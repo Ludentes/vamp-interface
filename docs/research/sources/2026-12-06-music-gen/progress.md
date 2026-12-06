@@ -1,0 +1,6 @@
+- 2026-12-06T02:24:30-06:00 started; read baseline + tutorial
+- 2026-12-06T02:26:12-06:00 local ComfyUI source+templates+frontend inspected: new core music models MiniMax Music 3 (v0.33.0), YuE2 (v0.36.0); templates pkg 0.11.107; frontend 1.59.1 has App Mode, Browse Templates in Comfy logo menu/View
+- 2026-12-06T02:27:39-06:00 gh liveness + READMEs saved; YuE2 (CC BY-NC weights, 2026-09-09) and MiniMax Music 3 (community license, 2026-08-07) are the new models; ACE-Step no new version since v0.1.8
+- 2026-12-06T02:30:08-06:00 docs.comfy.org audio pages, blog, YuE2 benchmarks, third-party speed reports saved
+- 2026-12-06T02:32:00-06:00 changelog, templates index (upstream Audio split -> Music & SFX in templates 0.11.126, 2026-12-04), app-mode docs, frontend menu paths verified
+- 2026-12-06T02:33:58-06:00 research complete; report.md write was refused by harness (subagent report-file rule) — full report returned to caller in handback message instead

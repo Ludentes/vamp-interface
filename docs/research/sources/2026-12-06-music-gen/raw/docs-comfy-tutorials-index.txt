@@ -1,0 +1,734 @@
+# ComfyUI: English Tutorials
+
+## Tutorials
+
+### Basic Concepts
+
+- [ComfyUI Workflows: Nodes, Links, and Visual Programming](https://docs.comfy.org/basic-concepts/workflow.md): Learn what a workflow is in ComfyUI: a graph of connected nodes that creates images, video, audio, and 3D. Covers nodes, links, and saving workflows as JSON.
+- [ComfyUI Nodes: Types, Inputs, and Outputs](https://docs.comfy.org/basic-concepts/nodes.md): Nodes are ComfyUI's fundamental building blocks: independent Comfy Core or custom modules you connect with links to assemble complex workflows.
+- [Custom Nodes](https://docs.comfy.org/basic-concepts/custom-nodes.md): Custom nodes in ComfyUI: how they differ from Comfy Core nodes, plus installing, updating, enabling dependencies, disabling, and uninstalling them.
+- [ComfyUI Properties: Widgets, Inputs, and Data Types](https://docs.comfy.org/basic-concepts/properties.md): Learn how node properties work in ComfyUI: widgets for manual control, input slots for connections, and the data types that keep a node graph valid.
+- [ComfyUI Links: How Node Connections Work](https://docs.comfy.org/basic-concepts/links.md): Learn how links connect nodes in ComfyUI: drag a wire between ports, drop one on the canvas, hide or delete it, add a reroute, and change link render styles.
+- [ComfyUI Models: Files, Folders, and Loader Nodes](https://docs.comfy.org/basic-concepts/models.md): How model files fit into ComfyUI workflows: where they go, how to load them, and common fixes.
+- [Dependencies](https://docs.comfy.org/basic-concepts/dependencies.md): Learn what ComfyUI workflows depend on to run: media assets, custom nodes, Python packages, and models.
+
+### Interface Guide
+
+- [ComfyUI Interface Overview: Sidebar, Canvas, and Panels](https://docs.comfy.org/interface/overview.md): Map of the ComfyUI workspace: workspace regions, feature components, settings, account and credits, and Cloud exclusives, with links to each guide page.
+
+#### Workspace
+
+##### Left sidebar
+
+- [ComfyUI Menu: File, Edit, View, and Help Entries](https://docs.comfy.org/interface/comfy-menu.md): Reference for the Comfy menu in the left sidebar: every File, Edit, View, and Help entry, and the commands that free GPU memory without a restart.
+- [Assets - ComfyUI Media Asset Library](https://docs.comfy.org/interface/assets.md): Find, preview, and manage the images, videos, audio, and 3D files that ComfyUI generates or imports, including downloads, workflow export, and deletion.
+- [Node Library - Browse and Add Nodes](https://docs.comfy.org/interface/node-library.md): Browse Essentials and All nodes in the ComfyUI Node Library sidebar, bookmark favorites, and drag nodes onto the canvas.
+- [Model Library - Browse Local Models](https://docs.comfy.org/interface/model-library.md): Open the Model Library sidebar to find checkpoints and other models under your ComfyUI models folder, then drag them onto the canvas.
+- [Workflows Sidebar - Saved and Open Graphs](https://docs.comfy.org/interface/workflows.md): Use the Workflows left-sidebar panel to open saved ComfyUI workflows, bookmark favorites, manage open tabs, and search your graph library.
+- [Apps Sidebar - Packaged Workflow Apps](https://docs.comfy.org/interface/apps.md): The Apps left-sidebar tab lists packaged workflow apps (.app.json). For the linear run UI, see App Mode.
+- [Job History - Queue and Past Runs](https://docs.comfy.org/interface/job-history.md): When Comfy.Queue.QPOV2 is on, the Job History sidebar shows active and past ComfyUI jobs with status badges, filters, and job actions.
+
+##### Right side panel
+
+- [Right Side Panel: Node Properties and Issues](https://docs.comfy.org/interface/right-side-panel.md): Use the ComfyUI right side panel to edit node parameters and settings, favorite inputs, change node state, and fix workflow errors.
+
+##### Canvas
+
+- [Canvas Controls: Minimap, Zoom, Focus Mode, and Snapping](https://docs.comfy.org/interface/canvas-controls.md): ComfyUI canvas controls and the View menu: minimap, zoom, fit view, Focus Mode, link visibility, smart guides that snap nodes, and arranging a selection.
+- [ComfyUI Nodes 2.0](https://docs.comfy.org/interface/nodes-2.md): Nodes 2.0 moves ComfyUI node rendering from LiteGraph Canvas to a Vue-based system for faster iteration: what changed and how to enable it.
+
+##### Bottom & help
+
+- [Bottom Panel - Shortcuts, Logs, and Terminal](https://docs.comfy.org/interface/bottom-panel.md): The ComfyUI bottom panel hosts Shortcuts (Essentials and View Controls), runtime logs on non-Cloud builds, and a command terminal on Desktop only.
+- [ComfyUI Help Center: Release Notes, Support, and Feedback](https://docs.comfy.org/interface/help-center.md): Open the ComfyUI Help Center to reach release notes, documentation, community links, support, system status, feedback, and the ComfyUI update action.
+
+#### Feature components
+
+- [Templates - ComfyUI Built-in Workflow Templates](https://docs.comfy.org/interface/features/template.md): Browse ComfyUI Workflow Templates: natively supported model workflows and custom node examples, plus how to open, load, and download required models.
+- [ComfyUI APP Mode: Custom Input and Output Interfaces](https://docs.comfy.org/interface/app-mode.md): Turn a ComfyUI workflow into a form: choose which inputs and outputs people see, preview the result, set a default view, then save or share the workflow.
+- [Subgraph - Simplify your workflow](https://docs.comfy.org/interface/features/subgraph.md): An introduction to the Subgraph feature in ComfyUI, including how to create, navigate, and manage subgraphs.
+- [Partial Execution - Run Only Part of Your Workflow in ComfyUI](https://docs.comfy.org/interface/features/partial-execution.md): Run only the branch you need in ComfyUI: select an output node, then click the blue triangle in the selection toolbox to execute just that path.
+- [ComfyUI Node Docs: In-App Help for Any Node](https://docs.comfy.org/interface/features/node-docs.md): Open built-in documentation for any ComfyUI node from the selection toolbox, the Nodes 2.0 help button, or the Info tab, and add docs to your custom nodes.
+- [Dynamic Inputs - Autogrow Node Slots in ComfyUI](https://docs.comfy.org/interface/features/autogrow-inputs.md): Autogrow inputs add a new slot to a node when you fill the last one, so a single node can take as many images, masks or latents as you need.
+- [ComfyUI Mask Editor: Draw, Layer, and Refine Masks](https://docs.comfy.org/interface/maskeditor.md): Create and edit masks on images in the ComfyUI Mask Editor: five drawing tools, layers, brush settings, canvas shortcuts, and a video walkthrough.
+- [Layer Editor (Compositor): Combine Images as Layers in ComfyUI](https://docs.comfy.org/interface/layer-editor.md): The Layer Editor composites two or more images as layers with transforms, blend modes, and opacity, then exports the result as a PSD file.
+
+#### ComfyUI Settings
+
+- [ComfyUI Settings Overview](https://docs.comfy.org/interface/settings/overview.md): Index of the ComfyUI settings categories: account, interface, editor and Desktop settings, each linking to its guide.
+- [Comfy Settings](https://docs.comfy.org/interface/settings/comfy.md): Detailed description of ComfyUI core setting options
+- [ComfyUI LiteGraph (Canvas) Settings](https://docs.comfy.org/interface/settings/lite-graph.md): Settings for the ComfyUI LiteGraph renderer: canvas selection, zoom level of detail, frame rate, grid snapping, link render mode, and node widgets.
+- [ComfyUI Appearance: Themes and Custom CSS](https://docs.comfy.org/interface/appearance.md): Switch ComfyUI themes with the built-in color palette, import and export theme JSON, and extend the interface with the user.css file.
+- [ComfyUI 3D Settings](https://docs.comfy.org/interface/settings/3d.md): Defaults for new 3D controls in ComfyUI: camera type, light range and step, scene background, preview and grid visibility, and the point cloud engine.
+- [ComfyUI Mask Editor Settings](https://docs.comfy.org/interface/settings/mask-editor.md): Configure the ComfyUI mask editor: brush adjustment speed and dominant-axis locking.
+- [Keyboard and Mouse Shortcuts](https://docs.comfy.org/interface/shortcuts.md): ComfyUI keyboard and mouse shortcuts: the full default list, plus how to rebind commands and save your own keybinding presets in Settings.
+- [Extension Settings](https://docs.comfy.org/interface/settings/extension.md): Turn ComfyUI frontend extensions on or off, filter the list by Core or Custom, search it, and batch-enable or disable. Changes apply after a page reload.
+- [ComfyUI About Page: Version Badges and System Info](https://docs.comfy.org/interface/settings/about.md): Where to find version badges, custom node badges, and system information in ComfyUI, plus how extensions add their own About page badges.
+
+#### Account & credits
+
+- [ComfyUI Account Login: Email, Google, GitHub, and API Key](https://docs.comfy.org/interface/user.md): Sign in to ComfyUI from Settings → User: email, Google, GitHub, or API Key. After login, Plan & Credits appears under Workspace.
+- [Plan & Credits](https://docs.comfy.org/interface/credits.md): Open Plan & Credits in Settings to check your balance, top up credits, review usage, manage invoices, and set up automatic top-up on Cloud.
+
+#### Cloud Exclusive
+
+- [Comfy Cloud workspaces: teams and members](https://docs.comfy.org/cloud/workspace.md): Create and manage Comfy Cloud workspaces: create a team workspace, invite members, set roles and permissions, and share files, workflows, and credits.
+- [Comfy Cloud API Keys & Secrets: BYOK provider keys](https://docs.comfy.org/cloud/api-keys-and-secrets.md): Add and manage provider API keys in Comfy Cloud secrets, including Runway and Google Gemini BYOK keys for partner nodes and tokens for private models.
+- [Share Comfy Cloud Workflows With a Link](https://docs.comfy.org/cloud/share-workflow.md): Create a shareable link for a Comfy Cloud workflow, update that link after edits, and see which workflow assets the link exposes.
+- [Publish workflows to Comfy Workflows](https://docs.comfy.org/cloud/publish-workflow.md): Publish a Comfy Cloud workflow to Comfy Workflows, the official community hub, and set up a creator profile for your published graphs.
+- [Import Civitai and Hugging Face models into Comfy Cloud](https://docs.comfy.org/cloud/import-models.md): Import models from Civitai or Hugging Face into Comfy Cloud with a Creator plan or higher, including private models through your platform API keys.
+
+### Open-source Models
+
+#### Basic Examples
+
+- [ComfyUI Text to Image Workflow](https://docs.comfy.org/tutorials/basic/text-to-image.md): Build a text-to-image workflow in ComfyUI: load the default workflow, install an SD1.5 checkpoint, write prompts, and learn what each node does.
+- [ComfyUI Image to Image Workflow](https://docs.comfy.org/tutorials/basic/image-to-image.md): Build an image-to-image workflow in ComfyUI: load a reference image and generate new versions in a different style, from line art, or restore old images.
+- [ComfyUI Inpainting Workflow](https://docs.comfy.org/tutorials/basic/inpaint.md): ComfyUI inpainting tutorial: edit parts of an image, draw masks with the mask editor, and connect the VAE Encode (for Inpainting) node in a workflow.
+- [Outpainting in ComfyUI: Extend an Image Beyond Its Borders](https://docs.comfy.org/tutorials/basic/outpaint.md): Use the Pad Image for Outpainting node with an inpainting model to grow the canvas, keeping the new edges consistent with the original image.
+- [ComfyUI Image Upscale Workflow](https://docs.comfy.org/tutorials/basic/upscale.md): Upscale images in ComfyUI: load an upscale model, build the workflow, and chain it after text-to-image for higher resolution outputs.
+- [LoRA Models in ComfyUI: Install, Load, and Apply Styles](https://docs.comfy.org/tutorials/basic/lora.md): Install a LoRA file, load it with the Load LoRA node, and run a workflow that blends its style on top of a base checkpoint.
+- [ComfyUI Multiple LoRAs: Chain Loaders for Blended Styles](https://docs.comfy.org/tutorials/basic/multiple-loras.md): Apply two or more LoRA models at once in ComfyUI by chaining Load LoRA nodes, blending styles and characters in a single generation.
+- [Batch Generation in ComfyUI](https://docs.comfy.org/tutorials/basic/batch-generation.md): Run one workflow many times while changing the seed, the prompt or any setting, and compare the results side by side in a settings grid.
+
+#### ControlNet
+
+- [ControlNet in ComfyUI: Preprocessors, Models, and Workflows](https://docs.comfy.org/tutorials/controlnet/controlnet.md): ControlNet in ComfyUI: control image generation with condition images instead of trial-and-error prompting, plus a step-by-step workflow example.
+- [Pose ControlNet in ComfyUI: OpenPose and Two-Pass Workflows](https://docs.comfy.org/tutorials/controlnet/pose-controlnet-2-pass.md): Use OpenPose skeletons to control character posture, then sharpen detail with a two-pass workflow for large images.
+- [Depth ControlNet in ComfyUI: Control Scene Structure](https://docs.comfy.org/tutorials/controlnet/depth-controlnet.md): Read a depth map, wire it into ControlNet, and keep architecture, portraits, and product shots in the spatial layout you specify.
+- [Depth T2I Adapter in ComfyUI: Depth-Map Image Control](https://docs.comfy.org/tutorials/controlnet/depth-t2i-adapter.md): Control image structure with a depth map in ComfyUI using Tencent ARC's lightweight T2I-Adapter, a 77M-parameter adapter that leaves the base model unchanged.
+- [Mixing ControlNets in ComfyUI: Region-Based Image Control](https://docs.comfy.org/tutorials/controlnet/mixing-controlnets.md): Chain multiple Apply ControlNet nodes in ComfyUI to control separate regions of one image, with a Pose and Scribble example, strength balance, and prompt tips.
+
+#### Image
+
+- [Cosmos Predict2 in ComfyUI: Text-to-Image Generation](https://docs.comfy.org/tutorials/image/cosmos/cosmos-predict2-t2i.md): Run NVIDIA Cosmos-Predict2 text-to-image generation in ComfyUI: install the models and complete the workflow from a text prompt.
+- [OmniGen2 in ComfyUI: Text-to-Image and Instruction Editing](https://docs.comfy.org/tutorials/image/omnigen/omnigen2.md): Run OmniGen2 in ComfyUI for text-to-image and instruction-based image editing, pairing a 3B Qwen2.5-VL encoder with a 4B diffusion transformer.
+
+##### MiniMax
+
+- [MiniMax-H3-Image: 16 MP text to image and image editing in ComfyUI](https://docs.comfy.org/tutorials/image/minimax/minimax-h3-image.md): Run MiniMax-H3-Image in ComfyUI: one open-weights checkpoint for text to image and prompt-driven image editing at about 16 MP, distilled to 6 sampler steps.
+
+##### FIBO 2.0
+
+- [Bria FIBO 2.0 Open Weights in ComfyUI: Image Edit](https://docs.comfy.org/tutorials/image/bria/fibo-2-0.md): Run Bria FIBO 2.0 image editing locally in ComfyUI with the Turbo and Dev open-weight workflows.
+
+##### Pruna
+
+- [P-H3-Image in ComfyUI: 8-Step Text to Image and Edit](https://docs.comfy.org/tutorials/image/pruna/p-h3-image.md): Run P-H3-Image in ComfyUI to render 8 MP photoreal images in 8 steps without CFG, and to edit photos with a source image plus up to eight reference images.
+
+##### MOSS-Image
+
+- [MOSS-Image in ComfyUI: Text-to-Image, Edit, and Layout Workflows](https://docs.comfy.org/tutorials/image/moss-image/moss-image.md): Run MOSS-Image locally in ComfyUI: a 5B open-weights image model with a prompt enhancer, layout boxes, an edit LoRA, and depth control from a photo.
+
+##### FLUX
+
+- [FLUX 3 Image Klein in ComfyUI: Text-to-Image and Edit](https://docs.comfy.org/tutorials/flux/flux-3-klein.md): Run FLUX.3 [klein] locally in ComfyUI: open-weights text-to-image and instruction-driven image editing, with a distilled checkpoint for fast 4–16 step runs.
+- [FLUX.2 Dev in ComfyUI: Text-to-Image and Product Mockups](https://docs.comfy.org/tutorials/flux/flux-2-dev.md): Run FLUX.2 Dev in ComfyUI for photorealistic images up to 4MP with multi-reference consistency, legible text rendering, and product mockup workflows.
+- [FLUX.2 Klein in ComfyUI: Fast Text-to-Image and Editing](https://docs.comfy.org/tutorials/flux/flux-2-klein.md): Run FLUX.2 Klein 4B in ComfyUI for text-to-image and multi-reference image editing, with a distilled variant that finishes in about one second.
+- [FLUX.1 Krea Dev in ComfyUI: Text-to-Image Generation](https://docs.comfy.org/tutorials/flux/flux1-krea-dev.md): Generate images with the open-source FLUX.1 Krea Dev model in ComfyUI, built by Black Forest Labs and Krea for natural details and distinctive aesthetics.
+- [FLUX.1 Kontext Dev in ComfyUI: Local Image Editing](https://docs.comfy.org/tutorials/flux/flux-1-kontext-dev.md): Edit images locally in ComfyUI with FLUX.1 Kontext Dev, Black Forest Labs' 12B model for character-consistent edits, style reference, and iterative refinement.
+- [FLUX.1 Text-to-Image in ComfyUI: Dev and Schnell Workflows](https://docs.comfy.org/tutorials/flux/flux-1-text-to-image.md): Generate images with FLUX.1 in ComfyUI: the 12B dev and schnell models in both the full multi-file setup and the single-file FP8 checkpoint versions.
+- [ByteDance USO in ComfyUI: Style and Subject Reference Workflows](https://docs.comfy.org/tutorials/flux/flux-1-uso.md): Run ByteDance USO on FLUX.1-dev in ComfyUI to keep a subject's identity, transfer an artistic style from reference images, or combine both.
+- [ComfyUI Flux.1 fill dev Example](https://docs.comfy.org/tutorials/flux/flux-1-fill-dev.md): This guide demonstrates how to use Flux.1 fill dev to create Inpainting and Outpainting workflows.
+- [FLUX.1 ControlNet in ComfyUI: Canny and Depth Image Guidance](https://docs.comfy.org/tutorials/flux/flux-1-controlnet.md): Give FLUX.1 structural control in ComfyUI with the 12B FLUX.1 Canny and Depth dev models, the Depth LoRA workflow, and community ControlNets.
+
+##### Qwen
+
+- [Qwen-Image-2.1 in ComfyUI: Text-to-Image, Editing, and 2K Output](https://docs.comfy.org/tutorials/image/qwen/qwen-image-2-1.md): One Qwen-Image-2.1 checkpoint covers text-to-image and instruction editing in ComfyUI, with native 2K output, alpha channels, and up to 16 reference images.
+- [Qwen-Image in ComfyUI: Text-to-Image and ControlNet](https://docs.comfy.org/tutorials/image/qwen/qwen-image.md): Render multilingual text inside the images you generate with Qwen-Image in ComfyUI, plus ControlNet workflows for canny, depth, pose, and inpainting.
+- [Qwen-Image-2512 in ComfyUI: Photorealistic Text to Image](https://docs.comfy.org/tutorials/image/qwen/qwen-image-2512.md): Generate images at seven aspect ratios in ComfyUI with the December Qwen-Image update, tuned for human realism, natural detail, and accurate text layout.
+- [Qwen-Image-Edit ComfyUI Native Workflow Example](https://docs.comfy.org/tutorials/image/qwen/qwen-image-edit.md): Qwen-Image-Edit is the image editing version of Qwen-Image, a 20B model that supports precise text editing plus semantic and appearance editing.
+- [Qwen-Image-Edit-2511 in ComfyUI: Consistent Image Editing](https://docs.comfy.org/tutorials/image/qwen/qwen-image-edit-2511.md): Edit images with Qwen-Image-Edit-2511 in ComfyUI: stronger character and multi-person consistency, built-in LoRAs, and material replacement.
+- [Qwen-Image-Layered in ComfyUI: Image Layer Decomposition](https://docs.comfy.org/tutorials/image/qwen/qwen-image-layered.md): Decompose an image into multiple RGBA layers with Qwen-Image-Layered, then recolor, replace, resize, or reposition each layer independently.
+
+##### Sensenova
+
+- [SenseNova U1.6 in ComfyUI: Text to Image and Image Edit](https://docs.comfy.org/tutorials/image/sensenova/sensenova-u1-6.md): Run SenseNova U1.6 in ComfyUI for text-to-image and reference-based image edit: one 8B multimodal backbone, 8-step Turbo or 50-step Quality sampling.
+
+##### Z-Image
+
+- [Z-Image in ComfyUI: 6B Text-to-Image Foundation Model](https://docs.comfy.org/tutorials/image/z-image/z-image.md): Generate photorealistic images in ComfyUI with Z-Image (造相), Tongyi Lab's open 6B model, with accurate Chinese and English text rendering and prompt reasoning.
+- [Z-Image-Turbo in ComfyUI: 8-Step Text-to-Image](https://docs.comfy.org/tutorials/image/z-image/z-image-turbo.md): A distilled 6B text-to-image model that renders in 8 steps on 16GB of VRAM, with accurate Chinese and English text rendering in ComfyUI.
+
+##### Boogu
+
+- [Boogu-Image-0.1 in ComfyUI: 10B Image Generation and Editing](https://docs.comfy.org/tutorials/image/boogu/boogu-image-0.1.md): Generate and edit images with the Apache-2.0 Boogu-Image-0.1 family in ComfyUI: a 4-step Turbo text-to-image model, the Base model for fine-tuning, and Edit.
+
+##### HiDream
+
+- [HiDream-I1 in ComfyUI: Text-to-Image Workflows](https://docs.comfy.org/tutorials/image/hidream/hidream-i1.md): Run HiDream-I1 text-to-image workflows in ComfyUI with the Full, Dev, and Fast model variants, fp8 model files, and the sampling settings each version needs.
+- [HiDream-E1 and E1.1 in ComfyUI: Instruct Image Editing](https://docs.comfy.org/tutorials/image/hidream/hidream-e1.md): Edit images with natural language using HiDream-E1 and E1.1 in ComfyUI. The E1.1 update improves quality and pairs with HiDream-I1 text-to-image generation.
+- [HiDream-O1-Image in ComfyUI: Text-to-Image and Editing](https://docs.comfy.org/tutorials/image/hidream/hidream-o1.md): Generate images up to 2048 x 2048 with HiDream-O1-Image in ComfyUI, covering text-to-image, instruction-based editing, and subject personalization.
+
+##### Ovis
+
+- [Ovis-Image in ComfyUI: 7B Text Rendering Model](https://docs.comfy.org/tutorials/image/ovis/ovis-image.md): Run Ovis-Image in ComfyUI to render crisp Chinese and English text on posters, banners, logos, and UI mockups from a text prompt.
+
+##### NewBie-image
+
+- [NewBie-image-Exp0.1 in ComfyUI: Anime Text-to-Image](https://docs.comfy.org/tutorials/image/newbie-image/newbie-image-exp-0-1.md): NewBie-image-Exp0.1 brings 3.5B Next-DiT anime generation to ComfyUI, with XML structured prompts plus Gemma 3 and Jina CLIP text encoders.
+
+##### ERNIE-Image
+
+- [ERNIE-Image in ComfyUI: Text-to-Image With a Prompt Enhancer](https://docs.comfy.org/tutorials/image/ernie-image/ernie-image.md): Generate images with Baidu's 8B ERNIE-Image model in ComfyUI for dense text, posters, manga storyboards, and structured layouts on 24 GB of VRAM.
+
+##### Anima
+
+- [Anima Base v1 in ComfyUI: Anime Image Generation](https://docs.comfy.org/tutorials/image/anima/anima.md): Generate anime and non-photorealistic illustrations with the 2B Anima Base v1 model in ComfyUI, using a Subgraph-based text-to-image workflow.
+
+##### Lens
+
+- [Lens in ComfyUI: 3.8B Open Text-to-Image Model](https://docs.comfy.org/tutorials/image/lens/lens.md): Run Microsoft's open 3.8B Lens text-to-image model in ComfyUI, with standard and Turbo workflows built on a dual-stream MMDiT and FLUX.2 semantic VAE.
+
+##### PixelDiT
+
+- [PixelDiT in ComfyUI: NVIDIA Pixel-Space Text-to-Image](https://docs.comfy.org/tutorials/image/pixeldit/pixeldit.md): Run NVIDIA PixelDiT in ComfyUI for 1024px text-to-image generation directly in pixel space, with no VAE encode or decode step.
+- [PiD in ComfyUI: 4x Latent Upscale Without VAE Decode](https://docs.comfy.org/tutorials/image/nvidia/pid-latent-upscale.md): PiD (Pixel Diffusion Decoder) turns a diffusion latent into a 4x super-resolved image in 4 distilled pixel-space steps. No separate VAE decode needed.
+
+##### Krea 2
+
+- [Krea 2 in ComfyUI: Text-to-Image With RAW and Turbo](https://docs.comfy.org/tutorials/image/krea/krea-2.md): Krea 2 is a text-to-image model designed for high aesthetic quality and stylistic diversity. It comes in two variants: RAW (base) and Turbo (distilled).
+
+##### Ideogram
+
+- [Ideogram 4.0 in ComfyUI: Open-Source Text-to-Image Model](https://docs.comfy.org/tutorials/image/ideogram/ideogram-v4.md): Ideogram 4.0 in ComfyUI: run Ideogram's open-source text-to-image model locally, with accurate text rendering and JSON or natural-language style prompts.
+
+##### Mage-Flow
+
+- [Mage-Flow in ComfyUI: Text to Image and Instruction Editing](https://docs.comfy.org/tutorials/image/mage-flow/mage-flow.md): Run Microsoft's 4B Mage-Flow stack in ComfyUI: text-to-image generation and instruction-based image editing at native resolutions up to 2K.
+
+##### Ming Image
+
+- [Ming Image 0.2 Design: RGBA Text to Image in ComfyUI](https://docs.comfy.org/tutorials/image/ming-image/ming-image-0-1-design.md): Generate design layouts with legible text and transparent backgrounds using Ming Image 0.2 Design, a 6B open-weights model from inclusionAI in ComfyUI
+
+#### 3D
+
+- [Idol in ComfyUI: Image to 3D Gaussian Splat](https://docs.comfy.org/tutorials/3d/idol.md): Idol is Comfy-Org's TripoSplat fine-tune: turn one image into a 3D Gaussian splat, with BiRefNet cutting the backdrop and SPZ, GLB and video exports.
+- [UltraTex in ComfyUI: Texture a 3D Model From One Image](https://docs.comfy.org/tutorials/3d/ultratex.md): Texture an untextured 3D mesh in ComfyUI with UltraTex on FLUX.2 Klein 9B: render six normal views, paint albedo and metallic/roughness, and bake a PBR GLB.
+- [Pixal3D in ComfyUI: Single-Image to PBR 3D Models](https://docs.comfy.org/tutorials/3d/pixal3d.md): Turn one image into a textured 3D model in ComfyUI with Pixal3D, Tencent ARC's pixel-aligned image-to-3D model with full PBR materials.
+- [TRELLIS.2 in ComfyUI: Image to 3D Models With PBR Textures](https://docs.comfy.org/tutorials/3d/trellis2.md): Turn a single image into a textured 3D model in ComfyUI with Microsoft's open 4B-parameter TRELLIS.2, bundled with Pixal3D in one workflow.
+- [TripoSplat in ComfyUI: Image to 3D Gaussian Splat](https://docs.comfy.org/tutorials/3d/triposplat.md): Generate high-quality 3D Gaussian splat representations from a single 2D image using TripoSplat, with controllable density and budget for rendering.
+- [Hunyuan3D 2.0 and 2.1 in ComfyUI: Image to 3D Mesh Workflows](https://docs.comfy.org/tutorials/3d/hunyuan3D-2.md): Generate 3D meshes in ComfyUI from a single image or four consistent views with Tencent's open-source Hunyuan3D 2.0, 2.1, and turbo models.
+
+#### LLM
+
+- [Gemma 4 in ComfyUI: Multimodal LLM With TextGenerate](https://docs.comfy.org/tutorials/llm/gemma4/gemma4.md): Run Google's Gemma 4 in ComfyUI through the TextGenerate node for text generation, image understanding, and audio transcription.
+- [Qwen 3.0 in ComfyUI: LLM Text Generation With TextGenerate](https://docs.comfy.org/tutorials/llm/qwen/qwen3.md): Run Qwen3 4B Thinking in ComfyUI through the built-in TextGenerate node for prompt rewriting, chain-of-thought reasoning, and structured text analysis.
+- [Qwen3.5 in ComfyUI: Multimodal LLM for Image Captioning](https://docs.comfy.org/tutorials/llm/qwen/qwen3_5.md): Run Qwen3.5, Alibaba Cloud's open multimodal LLM, in ComfyUI with the built-in TextGenerate node for image captioning, reverse prompts, and visual Q&A.
+
+#### Video
+
+##### MiniMax H3
+
+- [ComfyUI MiniMax H3 Video Generation Guide](https://docs.comfy.org/tutorials/video/minimax/minimax-h3.md): How to use open-weights MiniMax H3 in ComfyUI: text-to-video, image-to-video, and reference-to-video workflows with native stereo audio, prompt writing tips, and Sage Attention speedups.
+- [FastVideo FastH3: ComfyUI Workflow Examples](https://docs.comfy.org/tutorials/video/minimax/minimax-h3-fastvideo.md): FastVideo FastH3 generates MiniMax H3 video with synchronized audio in 8 steps in ComfyUI, for text-to-video, first/last-frame and reference workflows.
+- [ComfyUI MiniMax H3 Text-to-Video, Image-to-Video, and Reference-to-Video Workflows](https://docs.comfy.org/tutorials/video/minimax/minimax-h3-native.md): Step-by-step MiniMax H3 native workflow examples in ComfyUI, including guide anchoring and latent noise masks for finer control over video generation.
+- [MiniMax H3 Multiframe: Video Continuations and Multi-Shot Scenes](https://docs.comfy.org/tutorials/video/minimax/minimax-h3-multiframe.md): Build MiniMax H3 video continuations and multi-shot scenes in ComfyUI by pinning reference frames to set points on the timeline with Add Guide nodes.
+- [MiniMax H3 Fun ControlNet Union: Pose, Depth, and Canny Control](https://docs.comfy.org/tutorials/video/minimax/minimax-h3-fun-controlnet.md): Guide MiniMax H3 video motion in ComfyUI with Canny, Depth, HED, MLSD, or Pose control videos, plus mask-based inpainting with the Fun ControlNet Union patch.
+- [ComfyUI MiniMax H3 Prompt Guide: Official Guides, Tips, and Prompt Embeddings](https://docs.comfy.org/tutorials/video/minimax/minimax-h3-prompt-guide.md): Write better MiniMax H3 prompts in ComfyUI: MiniMax's official prompt guides, general prompting tips, dialogue and speaker rules, and style embeddings.
+
+##### Pika
+
+- [Pika H3 Flex ComfyUI Workflows](https://docs.comfy.org/tutorials/video/pika/pika-h3-flex.md): Run Pika H3 Flex in ComfyUI: six-step text-to-video, reference-to-video, and first-and-last-frame Workflows with synchronized stereo audio.
+
+##### LTX
+
+- [LTX-2.5 DFR in ComfyUI: Image to Video with Audio](https://docs.comfy.org/tutorials/video/ltx/ltx-2-5-dfr.md): Run the LTX-2.5 DFR workflow in ComfyUI: a three-stage Diffusion Fidelity Rendering pipeline that generates video with synchronized audio from one image.
+- [LTX-2.5 in ComfyUI: Video, Audio, and Multishot Workflows](https://docs.comfy.org/tutorials/video/ltx/ltx-2-5.md): Lightricks' open-weights video model in ComfyUI: text-to-video, image-to-video, first-last-frame and DFR workflows, multishot scenes, synced audio, 4K HDR.
+- [LTX-2.3 in ComfyUI: Video and Audio Workflows](https://docs.comfy.org/tutorials/video/ltx/ltx-2-3.md): Use LTX-2.3 in ComfyUI with native workflows for text-to-video, image-to-video, FLF2V, audio-driven video, IC-LoRA control, and ID-LoRA personalization.
+- [LTX-2 in ComfyUI: Synchronized Audio-Video Workflows](https://docs.comfy.org/tutorials/video/ltx/ltx-2.md): Generate synchronized video and audio in ComfyUI with LTX-2: text-to-video, image-to-video, video-to-video control, keyframe interpolation, and 2x upscalers.
+- [LTX-Video 0.9.5 in ComfyUI: T2V, I2V, Multi-Frame Control](https://docs.comfy.org/tutorials/video/ltxv.md): Run LTX-Video 0.9.5 in ComfyUI for text-to-video, image-to-video, and multi-frame control from start and end images, with model download and setup steps.
+
+##### Wan Video
+
+- [Wan Animate 2: Motion Transfer](https://docs.comfy.org/tutorials/video/wan/wan-animate-2.md): Animate a still character with Wan Animate 2 in ComfyUI: transfer motion from a driving video directly, with no pose extraction or skeleton preprocessing.
+- [Wan2.2 in ComfyUI: Text-to-Video, Image-to-Video, and FLF2V](https://docs.comfy.org/tutorials/video/wan/wan2_2.md): Run Wan2.2 video workflows in ComfyUI: the 5B hybrid TI2V model plus 14B text-to-video, image-to-video, and first-last-frame examples, with downloads.
+- [Wan2.2 Animate ComfyUI native workflow](https://docs.comfy.org/tutorials/video/wan/wan2-2-animate.md): Unified character animation and replacement framework with precise motion and expression replication.
+- [Wan Dancer: Music to Dance Video Generation](https://docs.comfy.org/tutorials/video/wan/wan-dancer.md): Create synchronized dance videos from music with Wan Dancer in ComfyUI. Use a reference image and audio to generate coherent, expressive dance motion.
+- [Wan2.2-S2V in ComfyUI: Audio-Driven Video Generation](https://docs.comfy.org/tutorials/video/wan/wan2-2-s2v.md): Animate a portrait from audio with the Wan2.2-S2V workflow in ComfyUI: 14B fp8 or bf16 diffusion models plus video extension for minute-level output.
+- [Wan2.2 Fun InP in ComfyUI: Start and End Frame Video](https://docs.comfy.org/tutorials/video/wan/wan2-2-fun-inp.md): Run the Wan2.2 Fun InP 14B workflow in ComfyUI to generate video between a start and end frame, with high and low noise models and Lightning LoRAs.
+- [Wan2.2 Fun Control in ComfyUI: Control-Video Generation](https://docs.comfy.org/tutorials/video/wan/wan2-2-fun-control.md): Run the Wan2.2 Fun Control 14B workflow in ComfyUI to generate video guided by a control video, with high and low noise models and 4-step LoRAs.
+- [Wan2.2 Fun Camera Control in ComfyUI: Camera Motion Video](https://docs.comfy.org/tutorials/video/wan/wan2-2-fun-camera.md): Generate video with preset camera moves in ComfyUI using Wan2.2-Fun-Camera-Control: pan and zoom in any direction, with a 4-step Lightning LoRA for faster runs.
+
+###### Wan2.1
+
+- [Wan2.1 in ComfyUI: Text-to-Video and Image-to-Video Workflows](https://docs.comfy.org/tutorials/video/wan/wan-video.md): Run the 1.3B text-to-video model and the 14B image-to-video model, with model file installation and the native ComfyUI workflows for both.
+- [Wan2.1 InfiniteTalk in ComfyUI: Audio-Driven Lip Sync](https://docs.comfy.org/tutorials/video/wan/wan-infinitetalk.md): InfiniteTalk is an audio-driven full-body video dubbing model built on Wan2.1, enabling character lip-sync and body motion synchronization with any input audio.
+- [Causal Forcing in ComfyUI: Wan2.1 Image-to-Video in 1 to 4 Steps](https://docs.comfy.org/tutorials/video/wan/wan-causal-forcing.md): Generate temporally consistent video from a single image in ComfyUI with Causal Forcing or Causal Forcing++ on Wan2.1, using as few as 1 to 4 steps.
+- [Wan2.1 VACE in ComfyUI: Video Generation and Editing Workflows](https://docs.comfy.org/tutorials/video/wan/vace.md): Run Wan2.1 VACE 14B in ComfyUI for text-to-video, reference-to-video, control video, inpainting, outpainting and first-last frame generation.
+- [Wan-Move in ComfyUI: Motion Control From Point Trajectories](https://docs.comfy.org/tutorials/video/wan/wan-move.md): Control object motion in Wan-Move image-to-video by drawing point trajectories on the input image, producing 5-second 480p clips on the Wan-I2V-14B base.
+- [Wan-Alpha in ComfyUI: Transparent Video Generation](https://docs.comfy.org/tutorials/video/wan/wan-alpha.md): Generate videos with alpha channel transparency in ComfyUI using Wan-Alpha, built on Wan2.1-14B-T2V, for compositing and semi-transparent effects.
+- [Wan ATI Native Workflow](https://docs.comfy.org/tutorials/video/wan/wan-ati.md): Wan ATI trajectory control in ComfyUI: draw trajectories to direct object, region, and camera motion in generated video, built on Wan2.1.
+- [ComfyUI Wan2.1 Fun Control Video Examples](https://docs.comfy.org/tutorials/video/wan/fun-control.md): This guide demonstrates how to use Wan2.1 Fun Control in ComfyUI to generate videos with control videos
+- [Wan2.1 Fun Camera in ComfyUI: Camera-Motion Video Generation](https://docs.comfy.org/tutorials/video/wan/fun-camera.md): Generate video where the camera moves as you direct it with Wan2.1 Fun Camera in ComfyUI, in 1.3B and 14B versions at 512 to 1024 px, up to 81 frames.
+- [Wan2.1 Fun InP in ComfyUI: First and Last Frame Video](https://docs.comfy.org/tutorials/video/wan/fun-inp.md): Run the Wan2.1 Fun InP workflow in ComfyUI to generate video between a start and end frame, with 1.3B and 14B model options and full setup steps.
+- [Wan2.1 FLF2V in ComfyUI: First and Last Frame Video Generation](https://docs.comfy.org/tutorials/video/wan/wan-flf.md): Generate 720p video between a first and last frame with the Wan2.1 FLF2V native workflow in ComfyUI, including model files and setup steps.
+
+##### ByteDance
+
+- [Bernini-R in ComfyUI: In-Context Image and Video Editing](https://docs.comfy.org/tutorials/video/bytedance/bernini-r.md): Edit images and videos in ComfyUI with ByteDance Bernini-R, a renderer-only Wan 2.2 model that conditions on reference images or video without LoRA training.
+
+##### Hunyuan
+
+- [Hunyuan Video in ComfyUI: Text-to-Video and Image-to-Video](https://docs.comfy.org/tutorials/video/hunyuan/hunyuan-video.md): Generate video from text or a single image with Tencent's 13B Hunyuan Video in ComfyUI, with model downloads and both official workflows.
+- [HunyuanVideo 1.5 in ComfyUI: T2V and I2V on Consumer GPUs](https://docs.comfy.org/tutorials/video/hunyuan/hunyuan-video-1-5.md): Run HunyuanVideo 1.5 in ComfyUI on a 24GB GPU: 8.3B text-to-video and image-to-video at 720p, plus a super-resolution upscaler for 1080p.
+
+##### Cosmos
+
+- [Cosmos Predict2 Video2World in ComfyUI: Image to Video Generation](https://docs.comfy.org/tutorials/video/cosmos/cosmos-predict2-video2world.md): Generate physics-aware video from a still image in ComfyUI with the NVIDIA Cosmos-Predict2 Video2World workflow, including manual install steps.
+
+##### Kandinsky
+
+- [Kandinsky 5.0 in ComfyUI: Text-to-Video and Image-to-Video](https://docs.comfy.org/tutorials/video/kandinsky/kandinsky-5.md): Use Kandinsky 5.0 Video Lite in ComfyUI: text-to-video up to 10 seconds and image-to-video at 5 seconds, with 2B-parameter SFT, no-CFG, and distilled variants.
+
+##### ZAI
+
+- [SCAIL-2 in ComfyUI: Character Animation and Replacement](https://docs.comfy.org/tutorials/video/zai/scail2.md): Drive a reference character image with a driving video for character animation or in-video character replacement using SCAIL-2.
+
+#### Audio
+
+##### YuE2
+
+- [YuE2 in ComfyUI: Full-Song Generation With Vocals](https://docs.comfy.org/tutorials/audio/yue2/yue2.md): Generate complete songs with vocals in ComfyUI using the open-source YuE2 model: text to music with ABC planning, and melody-preserving covers with SheetSage2.
+
+##### MiniMax Music 3
+
+- [MiniMax Music 3 in ComfyUI: AI Music Generation](https://docs.comfy.org/tutorials/audio/minimax/minimax-music-3.md): Generate complete songs up to 5 minutes long in ComfyUI with the open-weights MiniMax Music 3 model, driven by a structured caption and tagged lyrics.
+
+##### Stable Audio
+
+- [Stable Audio 1.0 in ComfyUI: Text to Audio Workflow](https://docs.comfy.org/tutorials/audio/stable-audio/stable-audio-1.md): Generate audio clips from text prompts in ComfyUI with Stability AI's Stable Audio 1.0, loaded as a checkpoint alongside the t5-base text encoder.
+- [Stable Audio 3 in ComfyUI: Text-to-Audio Generation](https://docs.comfy.org/tutorials/audio/stable-audio/stable-audio-3.md): Run Stability AI's open-source Stable Audio 3 in ComfyUI for text-to-audio generation, with Qwen prompt expansion and category-aware reprompting.
+
+##### ACE-Step
+
+- [ACE-Step 1.0 in ComfyUI: Text-to-Music and Audio Editing](https://docs.comfy.org/tutorials/audio/ace-step/ace-step-v1.md): Generate music from style tags and lyrics, or restyle an existing track, with the 3.5B ACE-Step 1.0 model in ComfyUI. Apache-2.0 and free for commercial use.
+- [ACE-Step 1.5 in ComfyUI: Local AI Music Generation](https://docs.comfy.org/tutorials/audio/ace-step/ace-step-v1-5.md): Generate complete songs locally in ComfyUI with ACE-Step 1.5, an open-source music model that turns a text description and optional lyrics into audio.
+
+#### Utility
+
+- [ComfyUI preprocessors: depth, lineart, pose, and normals](https://docs.comfy.org/tutorials/utility/preprocessors.md): Run depth estimation, lineart, pose, and normals preprocessors as separate ComfyUI workflows to drive ControlNet, image-to-image, and video generation.
+
+##### Upscale & Restore
+
+- [Image Upscaling in ComfyUI: Local Models and Partner Nodes](https://docs.comfy.org/tutorials/utility/image-upscale.md): Upscale images in ComfyUI with local ESRGAN or Z-Image-Turbo upscalers, or SeedVR2, Topaz, HitPaw, and Magnific Precise and Creative partner nodes.
+- [Video Upscaling in ComfyUI: Models and Use Cases](https://docs.comfy.org/tutorials/utility/video-upscale.md): Upscale videos in ComfyUI with SeedVR2, Topaz Astra, FlashVSR, HitPaw, Fast GAN, and Wan 2.2 for quality, speed, restoration, and CGI use cases.
+- [SeedVR2: Image and video upscaling in ComfyUI](https://docs.comfy.org/tutorials/utility/seedvr2.md): Install SeedVR2 in ComfyUI and upscale images or videos with the 3B or 7B checkpoint, in FP16, FP8, INT8, MXFP8, and NVFP4 builds.
+- [RelayVSR: 2x and 4x video upscaling in ComfyUI](https://docs.comfy.org/tutorials/utility/relayvsr.md): Upscale footage 2x or 4x in ComfyUI with RelayVSR, a one-step Wan2.2 model that restores keyframes and fills in every frame with a Flash decoder.
+
+##### Segmentation & Background
+
+- [SAM 3.1 in ComfyUI: Segment Anything in Images and Videos](https://docs.comfy.org/tutorials/utility/video-segment-sam3.md): Segment and track objects in images and videos in ComfyUI with Meta's SAM 3.1, using text, point, box, or mask prompts, with no per-frame annotation.
+- [WeVisOne-VL in ComfyUI: Text-Prompted Segmentation and Detection](https://docs.comfy.org/tutorials/utility/wevisone-vl.md): Segment, detect, count, and OCR images in ComfyUI with WeVisOne-VL: one short text query in, alpha mattes, boxes, points, or the raw answer out.
+- [BiRefNet: Remove Image Background in ComfyUI](https://docs.comfy.org/tutorials/utility/remove-background-birefnet.md): Learn how to remove image backgrounds using the BiRefNet model, natively supported in ComfyUI
+- [RMBG 3.0: soft alpha mattes for background removal in ComfyUI](https://docs.comfy.org/tutorials/utility/rmbg-3-0.md): Remove image backgrounds with RMBG 3.0 in ComfyUI: a 4-step generative matting model returning a soft 8-bit alpha matte, an RGBA cutout and background plate.
+
+##### Pose & Detection
+
+- [SAM 3D Body: Extract 3D Human Mesh From Video in ComfyUI](https://docs.comfy.org/tutorials/utility/sam3d-body.md): Extract a full-body 3D human mesh from a video using SAM 3D Body, with pose and shape estimation, face expressions, and a rendered mesh overlay video.
+- [SDPose: Pose Detection in ComfyUI](https://docs.comfy.org/tutorials/utility/pose-detection-sdpose.md): Extract whole-body pose keypoints and pose maps from images and videos with SDPose in ComfyUI, plus RT-DETRv4 for multi-person and out-of-domain detection.
+
+###### Face Detection
+
+- [MediaPipe: Face Detection in ComfyUI](https://docs.comfy.org/tutorials/utility/face-detection/mediapipe.md): Detect faces in ComfyUI with MediaPipe BlazeFace, then get FaceMesh v2 landmarks, ARKit-52 blendshapes, bounding boxes, and region masks.
+
+##### Depth & 3D
+
+- [Marigold V2 in ComfyUI: Depth, Normal, and Albedo Maps](https://docs.comfy.org/tutorials/utility/marigold-v2.md): Estimate depth, surface normals, and albedo from a single image in ComfyUI with Marigold V2: Qwen-Image Edit based diffusion transformers with dedicated LoRAs.
+- [Depth Anything 3 in ComfyUI: Depth, Pose, and 3D Reconstruction](https://docs.comfy.org/tutorials/utility/depth-anything-3.md): Run Depth Anything 3 in ComfyUI for monocular and multi-view depth estimation, camera pose recovery, and 3D reconstruction from images and video.
+- [MoGe in ComfyUI: Depth, Point Maps, and 3D Mesh Workflows](https://docs.comfy.org/tutorials/utility/moge.md): Use MoGe in ComfyUI for monocular geometry estimation: metric depth and point maps, normal maps, and mesh generation from a single image.
+
+##### Video
+
+- [Frame Interpolation in ComfyUI: FILM and RIFE Workflows](https://docs.comfy.org/tutorials/utility/frame-interpolation.md): Raise a clip's frame rate in ComfyUI by generating intermediate frames with FILM or RIFE, smoothing 16fps stutter without regenerating the source video.
+- [VOID: Video Inpainting in ComfyUI](https://docs.comfy.org/tutorials/utility/void-video-inpainting.md): Remove an object from a video with VOID, Netflix's two-pass inpainting model in ComfyUI, which also deletes the shadows and physical interactions it caused.
+
+### Comfy Cloud Nodes
+
+- [Comfy Cloud nodes](https://docs.comfy.org/cloud-nodes/overview.md): Run curated workflows on Comfy Cloud's GPUs from a local ComfyUI install, no subscription required
+
+### Partner Nodes
+
+- [Partner Nodes](https://docs.comfy.org/tutorials/partner-nodes/overview.md): Partner Nodes call closed-source models such as OpenAI, Kling, and Luma through API requests inside ComfyUI: what they are, credits, and how to use them.
+- [Partner Node Pricing](https://docs.comfy.org/tutorials/partner-nodes/pricing.md): Partner Node pricing in credits for every provider, including Anthropic, OpenAI, Kling, and Luma, broken down by model, token type, and generation type.
+- [Partner model deprecations: retirement dates, replacements](https://docs.comfy.org/tutorials/partner-nodes/deprecations.md): Track retired and retiring partner models in ComfyUI and Comfy Router: when each one stops, replacements where available, and what happens to saved workflows.
+- [Partner Node Concurrency Limits: Tiers, 429 Errors, and Headers](https://docs.comfy.org/tutorials/partner-nodes/concurrency-limits.md): How Partner Node concurrency works: spend tiers with limits from 1 to 40 simultaneous calls, lower limits for costly models, 429 errors, and response headers.
+- [FAQs about Partner Nodes](https://docs.comfy.org/tutorials/partner-nodes/faq.md): Answers to common questions about ComfyUI Partner Nodes: credits and billing, login requirements, content moderation, and account deletion.
+- [Partner Node Data Retention](https://docs.comfy.org/tutorials/partner-nodes/data-retention.md): How Comfy stores and deletes Partner Node inputs and outputs, and how long media files are retained.
+- [Model provider verification, licensing, and data residency](https://docs.comfy.org/tutorials/partner-nodes/model-providers.md): Verification status, commercial licensing, and data residency for the model providers behind Comfy's Partner Nodes.
+
+#### Partner Models
+
+##### Image
+
+- [Image Models in ComfyUI: Text-to-Image, Editing, and Upscaling](https://docs.comfy.org/tutorials/partner-nodes/image/overview.md): Compare hosted image models in ComfyUI from Google, OpenAI, Qwen, ByteDance, Ideogram, and Bria for text-to-image, editing, upscaling, and background removal.
+
+###### Black Forest Labs
+
+- [FLUX 3.1 Image in ComfyUI: 4K Text to Image and Bounding-Box Edits](https://docs.comfy.org/tutorials/partner-nodes/black-forest-labs/flux-3-1-image.md): Run FLUX 3.1 Image in ComfyUI for 4K text to image, instruction edits, masks, and bounding-box edits, in fast or quality mode.
+- [FLUX 3 Image in ComfyUI: Text to Image and Image Edit](https://docs.comfy.org/tutorials/partner-nodes/black-forest-labs/flux-3-image.md): Run FLUX 3 Image in ComfyUI for text-to-image generation, multi-reference edits, and bounding-box layout control, at up to 4K with web search grounding.
+- [FLUX 1.1 Pro Ultra in ComfyUI: 4 MP Text-to-Image and Image Remix](https://docs.comfy.org/tutorials/partner-nodes/black-forest-labs/flux-1-1-pro-ultra-image.md): Use the FLUX 1.1 Pro Ultra partner node in ComfyUI for 4 MP text-to-image generation in Ultra or Raw mode, plus image-to-image remixing.
+- [FLUX.1 Kontext in ComfyUI: Pro and Max Image Editing](https://docs.comfy.org/tutorials/partner-nodes/black-forest-labs/flux-1-kontext.md): Edit images in ComfyUI with the FLUX.1 Kontext Pro and Max partner nodes: object and style changes, background swap, character consistency, and text editing.
+
+###### Beeble
+
+- [Beeble SwitchX in ComfyUI: Relighting and Environment Editing](https://docs.comfy.org/tutorials/partner-nodes/beeble/beeble-switchx.md): Relight images and videos with Beeble SwitchX in ComfyUI: replace backgrounds, composite a subject into a new scene, and export cutouts or alpha mattes.
+
+###### Bria
+
+- [Bria Upscale Exact in ComfyUI: 4x Image Upscale](https://docs.comfy.org/tutorials/partner-nodes/bria/upscale-exact.md): Upscale an image up to 4x with the Bria Upscale Exact partner node in ComfyUI, keeping the original detail with a 70-megapixel output cap.
+- [Bria Product Holding and Virtual Try-On in ComfyUI](https://docs.comfy.org/tutorials/partner-nodes/bria/product-compositing.md): Put a product in a person's hands or dress them in a garment with the Bria Product Holding and Virtual Try-On partner nodes in ComfyUI.
+- [Bria Eraser, Expand Image, and GenFill in ComfyUI](https://docs.comfy.org/tutorials/partner-nodes/bria/image-editing.md): Remove objects, expand images, and generate content inside masked regions with the Bria Eraser, Expand Image, and Generative Fill partner nodes in ComfyUI.
+- [Bria Background Removal in ComfyUI](https://docs.comfy.org/tutorials/partner-nodes/bria/background-removal.md): Remove backgrounds from images and video in ComfyUI with Bria Partner Nodes, including guided removal, transparent video, green screen, and replacement.
+- [Bria FIBO 2.0 in ComfyUI: Text to Image and Image Edit](https://docs.comfy.org/tutorials/partner-nodes/bria/fibo.md): Generate and edit images in ComfyUI with Bria FIBO 2.0 partner nodes: structured JSON prompts, instruction edits with an optional mask, and outpainting.
+
+###### ByteDance
+
+- [ByteDance Seedream 5.0 Flash: Fast Image Generation in ComfyUI](https://docs.comfy.org/tutorials/partner-nodes/bytedance/seedream-5-flash.md): Generate and edit images up to 2K with Seedream 5.0 Flash in ComfyUI, the flat-rate tier of the ByteDance Seedream 5.0 image family
+- [Seedream 5.5 in ComfyUI: Text to Image and Image Edit](https://docs.comfy.org/tutorials/partner-nodes/bytedance/seedream-5-5.md): Run ByteDance Seedream 5.5 in ComfyUI through the partner API: text to image, multi-reference editing and native transparent output at 1K to 4K.
+- [ByteDance Seedream 5.0 Pro - Professional AI Image Generation](https://docs.comfy.org/tutorials/partner-nodes/bytedance/seedream-5-pro.md): Generate high-quality images with enhanced instruction following, precise editing, and professional-grade output using Seedream 5.0 Pro in ComfyUI
+- [ByteDance Seedream 5.0 Lite - Smart AI Image Creation](https://docs.comfy.org/tutorials/partner-nodes/bytedance/seedream-5-lite.md): Generate images with web-connected retrieval and enhanced instruction following using Seedream 5.0 lite in ComfyUI
+
+###### Clarity AI
+
+- [Clarity AI Crystal Upscaler in ComfyUI: Faithful Upscaling](https://docs.comfy.org/tutorials/partner-nodes/clarityai/crystal-upscale.md): Upscale images with Clarity AI's Crystal Upscaler in ComfyUI: faithful detail restoration up to 100 megapixels, with scale factor and creativity controls.
+
+###### Google
+
+- [Gemini 4 Hydrogen: Image to Prompt in ComfyUI](https://docs.comfy.org/tutorials/partner-nodes/google/gemini-4-hydrogen.md): Read a reference image with Gemini 4 Hydrogen in ComfyUI to write art-directed prompts, detailed captions, or structured visual breakdowns.
+- [Nano Banana 2.1: AI Image Generation and Editing in ComfyUI](https://docs.comfy.org/tutorials/partner-nodes/google/nano-banana-2-1.md): Generate and edit images with Nano Banana 2.1 in ComfyUI, with 1K to 4K output, three thinking levels, and up to 14 reference images
+- [Nano Banana Pro: Studio-Quality AI Image Generation](https://docs.comfy.org/tutorials/partner-nodes/google/nano-banana-pro.md): Generate and edit production-ready 4K images with Nano Banana Pro (Gemini 3 Pro Image) in ComfyUI, with advanced text rendering and character consistency.
+- [Nano Banana 2 - Fast AI Image Generation](https://docs.comfy.org/tutorials/partner-nodes/google/nano-banana-2.md): Generate high-quality images with Pro-level quality at Flash speed using Nano Banana 2 in ComfyUI
+- [Nano Banana 2 Lite: Fast AI Image Generation](https://docs.comfy.org/tutorials/partner-nodes/google/nano-banana-2-lite.md): Generate images at Google's fastest speed and lowest cost using Nano Banana 2 Lite, the Gemini 3.1 Flash-Lite Image model in ComfyUI
+
+###### Grok
+
+- [Grok in ComfyUI: AI Image and Video Generation](https://docs.comfy.org/tutorials/partner-nodes/grok/grok-overview.md): Use xAI's Grok models in ComfyUI: Grok Imagine Image for text-to-image and image editing, and Grok Imagine Video for video generation, editing, and extension
+- [Grok Imagine Image in ComfyUI: AI Image Generation and Editing](https://docs.comfy.org/tutorials/partner-nodes/grok/grok-image.md): Generate and edit images with the Grok Imagine Image model in ComfyUI: text-to-image and natural-language image editing
+- [Grok Imagine Image 2.0 in ComfyUI: AI Image Generation and Editing](https://docs.comfy.org/tutorials/partner-nodes/grok/grok-image-2-0.md): Generate and edit images with Grok Imagine Image 2.0 in ComfyUI: Aurora engine, crisp short-text rendering, 1K/2K output, and up to 3 reference images
+- [Grok Imagine Image Quality in ComfyUI: Retired Image Model](https://docs.comfy.org/tutorials/partner-nodes/grok/grok-image-quality.md): How the retired Grok Imagine Image Quality model runs in ComfyUI now, and which model to use instead.
+
+###### HitPaw
+
+- [Image & Video Enhancement with HitPaw](https://docs.comfy.org/tutorials/partner-nodes/hitpaw/overview.md): Enhance and upscale images and video with HitPaw's AI models in ComfyUI: general image enhancement and video enhancement workflows.
+- [HitPaw Image Enhance in ComfyUI: AI Upscaling and Restoration](https://docs.comfy.org/tutorials/partner-nodes/hitpaw/hitpaw-image-enhance.md): Upscale and restore photos, renders, and AI images with HitPaw Image Enhance in ComfyUI, using content-aware processing for noise, blur, and low resolution.
+
+###### Ideogram
+
+- [Ideogram Vector 1 in ComfyUI: Text to SVG and Image to SVG](https://docs.comfy.org/tutorials/partner-nodes/ideogram/ideogram-vector.md): Turn prompts or bitmaps into editable SVG files with the Ideogram Vector 1 partner nodes in ComfyUI, with up to five reference images and detail modes.
+- [Ideogram 4.6 in ComfyUI: Native 4K Text to Image and Edit](https://docs.comfy.org/tutorials/partner-nodes/ideogram/ideogram-4-6.md): Run Ideogram 4.6 in ComfyUI for native 4K text to image, image edit, and precise edit that keeps untouched pixels unchanged.
+- [Ideogram 4.5 in ComfyUI: Text to Image and Edit](https://docs.comfy.org/tutorials/partner-nodes/ideogram/ideogram-4-5.md): Run the Ideogram 4.5 partner nodes in ComfyUI for text to image, image edit, and precise edit that keeps untouched pixels identical
+- [Ideogram P-Image - fast text-to-image](https://docs.comfy.org/tutorials/partner-nodes/ideogram/ideogram-p-image.md): Generate images from text descriptions using Ideogram's fast P-Image model in ComfyUI, with quality comparable to leading models at lower cost and latency
+- [Ideogram 4.0 in ComfyUI: Text-to-Image with JSON Prompts](https://docs.comfy.org/tutorials/partner-nodes/ideogram/ideogram-v4.md): Generate images with Ideogram 4.0 in ComfyUI from plain language or structured JSON prompts, with control over layout, color palettes, and rendered text.
+
+###### Krea
+
+- [Krea 3 in ComfyUI: Text to Image and Image Editing](https://docs.comfy.org/tutorials/partner-nodes/krea/krea-3.md): Run Krea 3 in ComfyUI through Partner Nodes: generate an image from text, or edit a photo from plain-language instructions and up to 8 reference images.
+- [Krea 2 in ComfyUI: Text-to-Image with Style References](https://docs.comfy.org/tutorials/partner-nodes/krea/krea-2-t2i.md): Generate images with the Krea 2 Image node in ComfyUI using Krea 2 Medium or Large, up to 10 style references, moodboards, and adjustable creativity.
+
+###### Luma
+
+- [Luma Uni-1 in ComfyUI: Create and Modify Image Workflows](https://docs.comfy.org/tutorials/partner-nodes/luma/luma-uni-1.md): Generate new images or edit an existing image with Luma Uni-1 partner nodes in ComfyUI: Create and Modify modes, up to 9 reference images, nine aspect ratios.
+- [Luma Text to Image in ComfyUI: Style and Character References](https://docs.comfy.org/tutorials/partner-nodes/luma/luma-text-to-image.md): Generate images from text with the Luma Text to Image node in ComfyUI: style images, style weight control, and up to four reference or character images.
+- [Luma Image to Image in ComfyUI: Prompt-Driven Image Editing](https://docs.comfy.org/tutorials/partner-nodes/luma/luma-image-to-image.md): Edit existing images with the Luma Image to Image node in ComfyUI: prompt-driven changes to objects and shapes, with image weight control over the input.
+
+###### Magnific
+
+- [Magnific AI in ComfyUI: Upscaling and Creative Tools](https://docs.comfy.org/tutorials/partner-nodes/magnific/overview.md): Upscale images up to 16x with Precise or Creative modes, then apply style transfer, relighting, and skin enhancement in ComfyUI.
+- [Magnific Upscale in ComfyUI: Precise and Creative Image Upscaling](https://docs.comfy.org/tutorials/partner-nodes/magnific/magnific-upscale.md): Enlarge images in ComfyUI with Magnific Precise mode for faithful detail, or Creative mode for up to 16x magnification, with a Creativity slider for new detail.
+- [Magnific Creative Tools in ComfyUI: Style Transfer and Relighting](https://docs.comfy.org/tutorials/partner-nodes/magnific/magnific-creative-tools.md): Apply Magnific Style Transfer, Relight, and Skin Enhancer in ComfyUI to restyle an image, match new lighting, and retouch portraits.
+
+###### Meta
+
+- [Meta Muse Image in ComfyUI: Text to Image and Image Edit](https://docs.comfy.org/tutorials/partner-nodes/meta/muse-image.md): Run Meta's agentic Muse Image 1.0 in ComfyUI: text-to-image with built-in web search, plus instruction-based editing across up to 10 reference images.
+
+###### MiniMax
+
+- [MiniMax H3 Image API: Text to Image and Image Edit in ComfyUI](https://docs.comfy.org/tutorials/partner-nodes/minimax/minimax-h3-image.md): Generate 2K or 4K images from a prompt, or edit up to 16 reference images with MiniMax H3 Image through the ComfyUI partner API.
+
+###### OpenAI
+
+- [OpenAI GPT Image 2.6: Flare and Sunburst Workflows](https://docs.comfy.org/tutorials/partner-nodes/openai/gpt-image-2-6.md): Generate and edit images in ComfyUI with the OpenAI GPT Image 2.6 Flare and Sunburst partner nodes: fast drafts, detail-first renders, and six templates including GIF and SVG.
+- [OpenAI GPT Image 2.5 Node: Flare and Sunburst Workflows](https://docs.comfy.org/tutorials/partner-nodes/openai/gpt-image-2-5.md): Generate and edit images in ComfyUI with the OpenAI GPT Image 2.5 Flare and Sunburst partner nodes: fast previews, high-fidelity edits, and workflow templates.
+- [OpenAI GPT-Image-2 in ComfyUI: Reasoning Image Generation](https://docs.comfy.org/tutorials/partner-nodes/openai/gpt-image-2.md): Use OpenAI GPT-Image-2 in ComfyUI for reasoning-driven image generation: dense text and UI rendering, 2K image editing, and up to eight consistent images.
+- [OpenAI GPT-Image-1 in ComfyUI: Text-to-Image and Inpainting](https://docs.comfy.org/tutorials/partner-nodes/openai/gpt-image-1.md): Generate and edit images with OpenAI GPT-Image-1 in ComfyUI: text-to-image, image-to-image from a reference, masked inpainting, and multiple image inputs.
+
+###### Quiver
+
+- [Quiver AI in ComfyUI: Text and Image to SVG Vectors](https://docs.comfy.org/tutorials/partner-nodes/quiver/overview.md): Generate editable SVG vector graphics in ComfyUI from text prompts or raster images with the Quiver Arrow 1.1 and Arrow 1.1 Max models.
+- [Quiver SVG in ComfyUI: Text-to-SVG and Image-to-SVG](https://docs.comfy.org/tutorials/partner-nodes/quiver/quiver-svg.md): Create editable SVG vector graphics in ComfyUI: describe an icon, logo, or illustration to generate it, or trace a PNG or JPG into scalable paths.
+
+###### Qwen
+
+- [Qwen Image 3.0 Pro - Advanced AI Image Generation](https://docs.comfy.org/tutorials/partner-nodes/qwen/qwen-image-3-0-pro.md): Generate information-dense images with ultra-long prompts, precise small-text rendering, and multi-image editing using Qwen Image 3.0 Pro in ComfyUI
+
+###### Recraft
+
+- [Recraft V4 & V4.1 Image & Vector Generation in ComfyUI](https://docs.comfy.org/tutorials/partner-nodes/recraft/recraft-v4.md): Generate professional images and production-ready vectors with Recraft V4 and V4.1 in ComfyUI
+- [Recraft Text to Image in ComfyUI: Images with Preset Styles](https://docs.comfy.org/tutorials/partner-nodes/recraft/recraft-text-to-image.md): Generate images from text in ComfyUI with the Recraft Text to Image partner node, using preset styles, RGB color control, and optional SVG vectorization.
+
+###### Reve
+
+- [Reve Image in ComfyUI: Retired Partner Node Reference](https://docs.comfy.org/tutorials/partner-nodes/reve/reve-image.md): Reve discontinued its image service, so these Partner Nodes no longer run. This page keeps the archived text-to-image, edit, and remix workflows as reference.
+
+###### Runway
+
+- [Runway Image Generation in ComfyUI: Text-to-Image and Reference Images](https://docs.comfy.org/tutorials/partner-nodes/runway/image-generation.md): Run Runway image partner nodes in ComfyUI to generate images from a text prompt, or a reference image with a prompt, with adjustable output aspect ratios.
+
+###### Tencent
+
+- [Tencent HY4 in ComfyUI: Image to Prompt and Image Analysis](https://docs.comfy.org/tutorials/partner-nodes/tencent/hy-4.md): Run Tencent HY4 in ComfyUI to turn a reference image into an art prompt, a caption, or a chart breakdown, with reasoning, multi-image, and token controls.
+- [Tencent Hunyuan Image 3.5 Preview in ComfyUI: Text to Image and Edit Workflows](https://docs.comfy.org/tutorials/partner-nodes/tencent/hy-image-3-5.md): Generate and edit images with Tencent Hunyuan Image 3.5 Preview in ComfyUI: multilingual text rendering, 5 reference images, and 4K output upscaled from 2K.
+
+###### Topaz
+
+- [Topaz Labs in ComfyUI: Image and Video Enhancement](https://docs.comfy.org/tutorials/partner-nodes/topaz/overview.md): Enhance and upscale images and video in ComfyUI with Topaz Labs: Reimagine prompt-guided upscaling, face enhancement, Starlight, and Apollo.
+- [Topaz Image Enhance Wonder 3.5 - AI image enhancement](https://docs.comfy.org/tutorials/partner-nodes/topaz/image-enhance-wonder-3-5.md): Upscale and enhance images with Topaz Image Enhance Wonder 3.5 in ComfyUI: generative detail restoration, noise reduction, and text sharpening
+- [Topaz Image Enhance Wonder 4 in ComfyUI: Image Upscaling](https://docs.comfy.org/tutorials/partner-nodes/topaz/image-enhance-wonder-4.md): Upscale soft or compressed images up to 6x with Topaz Image Enhance Wonder 4 in ComfyUI, rebuilding plausible detail in one pass instead of stretching pixels.
+- [Topaz Image Enhance Bloom 2 - AI creative image upscaling](https://docs.comfy.org/tutorials/partner-nodes/topaz/image-enhance-bloom-2.md): Upscale and enhance images with Topaz Image Enhance Bloom 2 in ComfyUI: creative upscaling that adds new detail, texture, and visual elements
+
+##### Video
+
+- [Video Models in ComfyUI: Text, Image, Enhance, and Motion](https://docs.comfy.org/tutorials/partner-nodes/video/overview.md): Compare hosted video models in ComfyUI from ByteDance, Google, Kling, Runway, Topaz, and Wan for text-to-video, image-to-video, and upscaling.
+
+###### Black Forest Labs
+
+- [FLUX 3 Max in ComfyUI: Keyframed Video with Native Audio](https://docs.comfy.org/tutorials/partner-nodes/black-forest-labs/flux-3-max.md): Generate 5 to 20 second videos in ComfyUI with FLUX 3 Max: text to video, keyframe-controlled image to video with up to 10 images, and native audio.
+- [FLUX 3 Video - AI video generation with native audio](https://docs.comfy.org/tutorials/partner-nodes/black-forest-labs/flux-3-video.md): Generate videos with synchronized audio using FLUX 3 in ComfyUI, from text or images, with up to 20 seconds of footage in a single pass
+- [FLUX Video Edit: Text-Prompt Video Editing in ComfyUI](https://docs.comfy.org/tutorials/partner-nodes/black-forest-labs/flux-video-edit.md): Edit an existing clip in ComfyUI with the FLUX Video Edit partner node: swap objects, restyle footage, or change on-screen text and dialogue.
+- [FLUX Video Upscale: AI video upscaling to 4K in ComfyUI](https://docs.comfy.org/tutorials/partner-nodes/black-forest-labs/flux-video-upscale.md): Upscale video to 1080p, 2K, or 4K with the FLUX Video Upscale partner node in ComfyUI. Precise mode preserves the source; creative mode adds fine detail.
+
+###### ByteDance
+
+- [ByteDance OmniHuman 2.0: Talking Avatar in ComfyUI](https://docs.comfy.org/tutorials/partner-nodes/bytedance/omnihuman-2-0.md): Turn one portrait and one audio track into a lip-synced talking or singing video with the ByteDance OmniHuman 2.0 partner node in ComfyUI.
+- [Seedance 2.5 - AI video generation with audio](https://docs.comfy.org/tutorials/partner-nodes/bytedance/seedance-2-5.md): Generate 30-second videos with synchronized audio, multimodal reference control, and precise editing using Seedance 2.5 in ComfyUI
+- [Seedance 2.5 Draft mode: preview at 480p, then render at 1080p or 4K](https://docs.comfy.org/tutorials/partner-nodes/bytedance/seedance-2-5-draft.md): Iterate cheaply with Seedance 2.5 Draft mode in ComfyUI: render a 480p preview, then render the 1080p or 4K final from its draft_task_id.
+- [Seedance 2.0 - AI video generation](https://docs.comfy.org/tutorials/partner-nodes/bytedance/seedance-2-0.md): Generate video from text, images, video, and audio with Seedance 2.0 in ComfyUI: synced audio, consistent characters, and cinematic camera control.
+- [Seedance 2.0 Real Human - Verified real person video generation](https://docs.comfy.org/tutorials/partner-nodes/bytedance/seedance-2-0-real-human.md): Generate videos of real people in Seedance 2.0 with consistent identity and native audio sync, after a one-time liveness check in ComfyUI.
+- [ByteDance vCube Video Enhance in ComfyUI](https://docs.comfy.org/tutorials/partner-nodes/bytedance/vcube.md): Upscale and restore video with ByteDance vCube in ComfyUI: super-resolution up to 8K, artifact removal, color enhancement, and frame interpolation.
+
+###### Clarity AI
+
+- [Clarity AI Crystal Video Upscaler in ComfyUI](https://docs.comfy.org/tutorials/partner-nodes/clarityai/crystal-video-upscale.md): Upscale video with the Clarity AI Crystal Video Upscaler partner node in ComfyUI: raise the frame size while keeping the source frame rate and audio.
+
+###### Creatify
+
+- [Creatify in ComfyUI: Boreal-H3 video ads and Aurora 2.0 avatars](https://docs.comfy.org/tutorials/partner-nodes/creatify/creatify-video.md): Run Creatify in ComfyUI through three partner nodes: Boreal-H3 text, frame, and reference to video up to 2k, plus Aurora 2.0 talking and singing portraits.
+
+###### Google
+
+- [Gemini Omni Flash 1.2: Conversational Video Generation](https://docs.comfy.org/tutorials/partner-nodes/google/gemini-omni-flash-1-2.md): Generate and edit video with Gemini Omni Flash 1.2 in ComfyUI: text, image, reference, edit and extend workflows, with native audio on every clip.
+- [Gemini Omni Flash: Conversational Video Generation](https://docs.comfy.org/tutorials/partner-nodes/google/gemini-omni-flash.md): Generate and edit videos through natural language using Gemini Omni Flash 1.1, Google's multimodal video model, available in ComfyUI through Partner Nodes
+
+###### Grok
+
+- [Grok Imagine Video in ComfyUI: AI Video Generation, Editing, and Extension](https://docs.comfy.org/tutorials/partner-nodes/grok/grok-video.md): Generate, edit, and extend videos with Grok Imagine in ComfyUI: text/image to video, video editing, video extension, and reference-to-video workflows
+- [Grok Imagine Video 1.5 in ComfyUI: Image and Text to Video](https://docs.comfy.org/tutorials/partner-nodes/grok/grok-imagine-video-1-5.md): Use the Grok Imagine Video 1.5 partner node in ComfyUI to generate video from an image or a text prompt with native audio, including the Lite workflows.
+
+###### HappyHorse
+
+- [HappyHorse 1.1 Video Generation in ComfyUI](https://docs.comfy.org/tutorials/partner-nodes/happyhorse/happyhorse1-1.md): Use HappyHorse 1.1 via ComfyUI Partner Nodes for image-to-video, text-to-video, and reference-to-video with native synchronized audio and multi-shot scenes.
+- [HappyHorse 1.0 Video Generation in ComfyUI](https://docs.comfy.org/tutorials/partner-nodes/happyhorse/happyhorse1-0.md): Generate cinematic video with Alibaba's HappyHorse 1.0 in ComfyUI: image, text, and reference-driven clips, plus edit-style workflows.
+
+###### HeyGen
+
+- [HeyGen Avatar 6 in ComfyUI: Photo and Identity to Video](https://docs.comfy.org/tutorials/partner-nodes/heygen/heygen-avatar-6.md): Make a photo, a stylized character, or a HeyGen avatar speak in ComfyUI with Avatar 6: your own audio, a written script, 1080p and 2K output.
+- [HeyGen Video 1.0 in ComfyUI: Text, Image, and Reference to Video](https://docs.comfy.org/tutorials/partner-nodes/heygen/heygen-video-1.md): Generate 5 to 30 second HeyGen Video 1.0 clips with synced dialogue from a prompt, a first frame, or up to 15 references in ComfyUI
+
+###### Higgsfield
+
+- [Higgsfield Genjutsu in ComfyUI: Video Motion Transfer](https://docs.comfy.org/tutorials/partner-nodes/higgsfield/genjutsu-motion-transfer.md): Recast a video in ComfyUI with Higgsfield Genjutsu: 1 to 8 reference images rebuild its cast, while the source clip keeps its motion, camera, and audio.
+
+###### HitPaw
+
+- [HitPaw Video Enhance in ComfyUI: AI Upscaling and Denoising](https://docs.comfy.org/tutorials/partner-nodes/hitpaw/hitpaw-video-enhance.md): Upscale and denoise compressed, recorded, or archival video frame by frame with HitPaw Video Enhance in ComfyUI while keeping quality consistent across frames.
+
+###### Kling
+
+- [Kling Image 4.0 in ComfyUI: Text to Image, Image Edit, and Long Image](https://docs.comfy.org/tutorials/partner-nodes/kling/kling-image-4-0.md): Generate and restyle images with Kling Image 4.0 in ComfyUI: stills up to 8K, edits that keep the face and framing, and long pages for webpages and ecommerce.
+- [Kling 4.0 in ComfyUI: Text, Image, Reference, and Edit Workflows](https://docs.comfy.org/tutorials/partner-nodes/kling/kling-4-0.md): Generate and edit video with Kling 4.0 in ComfyUI: text to video, ten-keyframe animation, reference shots, and prompt-driven edits, each with stereo audio.
+- [Kling 3.0 in ComfyUI: Video and Image Generation](https://docs.comfy.org/tutorials/partner-nodes/kling/kling-3-0.md): Run Kling 3.0 in ComfyUI for multi-shot video with native audio, first-last frame, and motion control, plus Kling Image 3.0 text-to-image generation.
+- [Kling Virtual Try-On in ComfyUI: Dress a Person in Any Garment](https://docs.comfy.org/tutorials/partner-nodes/kling/kling-virtual-try-on.md): Dress a person photo in any garment with the Kling Virtual Try-On partner node in ComfyUI, keeping the face and pose in a single cloud API workflow.
+- [Kling 2.6 Motion Control in ComfyUI: Reference Video Motion Transfer](https://docs.comfy.org/tutorials/partner-nodes/kling/kling-motion-control.md): Transfer motion from a reference video to a character image in ComfyUI with the Kling 2.6 Motion Control node, including orientation modes and tiers.
+
+###### Lightricks
+
+- [LTX-2.5 API Video Generation in ComfyUI](https://docs.comfy.org/tutorials/partner-nodes/lightricks/ltx-2-5.md): Use the LTX-2.5 API nodes in ComfyUI for text-to-video, image-to-video, and first-last-frame cloud workflows, with Fast and Pro model tiers.
+- [LTX Video VFX in ComfyUI: Reframe, Upscale and SDR to HDR](https://docs.comfy.org/tutorials/partner-nodes/lightricks/ltx-video-vfx.md): Run the LTX Video VFX partner nodes in ComfyUI: reframe a clip to a new aspect ratio, upscale it to 1080p, 4K or 8K, convert SDR to HDR, or pull an alpha matte.
+
+###### Luma
+
+- [Luma Text to Video in ComfyUI: Retired Legacy Node](https://docs.comfy.org/tutorials/partner-nodes/luma/luma-text-to-video.md): How the retired Luma Text to Video Partner node worked in ComfyUI, why it stopped working, and which node replaces it.
+- [Luma Image to Video in ComfyUI: Retired Legacy Node](https://docs.comfy.org/tutorials/partner-nodes/luma/luma-image-to-video.md): How the retired Luma Image to Video Partner node worked in ComfyUI, why it stopped working, and which node replaces it.
+
+###### MiniMax
+
+- [MiniMax (Hailuo) - AI video generation](https://docs.comfy.org/tutorials/partner-nodes/minimax/overview.md): Generate high-quality video from text, images, and subject references using MiniMax's T2V-01, I2V-01, and S2V-01 models in ComfyUI
+- [MiniMax-01 - Text and image to video](https://docs.comfy.org/tutorials/partner-nodes/minimax/minimax-01.md): Generate cinematic video from text or images using MiniMax-01 with Director mode and Live motion in ComfyUI
+- [MiniMax S2V-01 - Subject reference to video](https://docs.comfy.org/tutorials/partner-nodes/minimax/minimax-s2v-01.md): Generate video while maintaining character, face, or object identity using MiniMax S2V-01 subject reference in ComfyUI
+- [MiniMax H3 API Video Generation in ComfyUI](https://docs.comfy.org/tutorials/partner-nodes/minimax/minimax-h3.md): Use the MiniMax H3 API nodes in ComfyUI for text-to-video, first/last-frame, and reference-to-video cloud workflows with native stereo audio.
+- [MiniMax H3 Max Editing in ComfyUI](https://docs.comfy.org/tutorials/partner-nodes/minimax/minimax-h3-max-editing.md): Swap the cast, reframe, extend or insert shots, lip sync, and orbit the camera in finished clips with the MiniMax H3 Max editing API nodes in ComfyUI.
+
+###### Moonvalley
+
+- [Moonvalley Marey in ComfyUI: Video Generation (Deprecated)](https://docs.comfy.org/tutorials/partner-nodes/moonvalley/moonvalley-video-generation.md): Deprecated Moonvalley Marey partner nodes in ComfyUI for text-to-video, image-to-video, and video-to-video generation. The API is no longer available.
+
+###### Pika
+
+- [Pika H3 Flex API in ComfyUI: Text, Image, and Reference Video](https://docs.comfy.org/tutorials/partner-nodes/pika/pika-h3-flex.md): Run Pika H3 Flex through the partner API in ComfyUI: text, image, first-last-frame, and reference video with generated audio from 480p to 4K output.
+- [Pika Music and Pika SFX in ComfyUI: AI songs and sound effects](https://docs.comfy.org/tutorials/partner-nodes/pika/pika-audio.md): Write a full song from a style prompt and lyrics, cover an existing track, or build 1 to 20 second sound effects with Pika Music and Pika SFX.
+
+###### PixVerse
+
+- [PixVerse AI in ComfyUI: Text, Image, and Template Video](https://docs.comfy.org/tutorials/partner-nodes/pixverse/overview.md): Generate video in ComfyUI with PixVerse V5.6, V6, C1, and R1, from a text prompt, a single image, or a motion template.
+- [PixVerse Video in ComfyUI: Text-to-Video and Image-to-Video](https://docs.comfy.org/tutorials/partner-nodes/pixverse/pixverse-video.md): Generate video in ComfyUI with PixVerse V5.6, V6, C1, and R1 from a prompt or a reference image, or apply a motion template for repeatable output.
+- [PixVerse V6 and V6 Max in ComfyUI: Video Workflows](https://docs.comfy.org/tutorials/partner-nodes/pixverse/pixverse-v6.md): Generate video with PixVerse V6 and V6 Max in ComfyUI: text to video, image to video, and reference-driven Fusion clips up to 15 seconds with native audio.
+
+###### Pruna
+
+- [Pruna P-Video-2 in ComfyUI: text, image, reference, and avatar video](https://docs.comfy.org/tutorials/partner-nodes/pruna/p-video-2.md): Generate video with Pruna P-Video-2 partner nodes in ComfyUI: text and image to video, reference-driven Pro clips, and talking portraits from a script or audio.
+- [Pruna P-Video Upscale: Upscale Video to 720p, 1080p, 2K or 4K](https://docs.comfy.org/tutorials/partner-nodes/pruna/p-video-upscale.md): Upscale video to 720p, 1080p, 2K or 4K in ComfyUI with Pruna P-Video Upscale: it keeps the aspect ratio and audio, and can interpolate up to 60 fps.
+
+###### Runway
+
+- [Runway Gen4 Turbo in ComfyUI: Image-to-Video Workflow](https://docs.comfy.org/tutorials/partner-nodes/runway/video-generation.md): Generate video from a still image in ComfyUI with the Runway Gen4 Turbo partner node, with adjustable duration and aspect ratio.
+
+###### Sandbase
+
+- [MAGI-2 in ComfyUI: Text, Image, and Reference to Video](https://docs.comfy.org/tutorials/partner-nodes/sandbase/magi-2.md): Run MAGI-2 Partner Nodes in ComfyUI for 1080p video up to 30 seconds with native audio, from text, frames, or up to 20 mixed references.
+
+###### Topaz
+
+- [Topaz Starlight Precise 2.5 - AI video upscaling](https://docs.comfy.org/tutorials/partner-nodes/topaz/video-enhance-starlight-precise-2-5.md): Upscale videos with Topaz Starlight Precise 2.5 in ComfyUI: sharper 4K output with reduced artifacts for live-action footage
+- [Topaz Astra Video Creative Upscale - AI video upscaling](https://docs.comfy.org/tutorials/partner-nodes/topaz/video-enhance-astra.md): Upscale and enhance videos with Topaz Astra in ComfyUI: Starlight (Astra) Fast upscaling with optional apo-8 frame interpolation
+- [Astra 2 - Creative diffusion video upscaling](https://docs.comfy.org/tutorials/partner-nodes/topaz/astra-2.md): What Astra 2 does for your videos in ComfyUI, plus creative upscaling with control over detail and style.
+
+###### VEED
+
+- [VEED Fabric H3 in ComfyUI: Talking Photo from a Still Image](https://docs.comfy.org/tutorials/partner-nodes/veed/veed-fabric-h3.md): Animate one portrait with the VEED Fabric H3 partner node: 1 to 14 seconds of lip-synced video from a photo and a speech track, rendered at 768p up to 2K.
+- [VEED Dubbing: Translate and Lip Sync Video Speech in ComfyUI](https://docs.comfy.org/tutorials/partner-nodes/veed/veed-dubbing.md): Translate a video's speech into another language in ComfyUI with VEED Dubbing: each speaker's voice is cloned and the lips are re-synced to the translation.
+- [VEED Video Nodes: Talking Photo, Lip Sync & Background Removal](https://docs.comfy.org/tutorials/partner-nodes/veed/veed-video.md): Use VEED partner nodes in ComfyUI to make a photo talk, re-sync a speaker to new audio, and cut a subject out of a clip as an alpha matte.
+
+###### Veo
+
+- [Google Veo Video Generation in ComfyUI](https://docs.comfy.org/tutorials/partner-nodes/veo/overview.md): Generate video with Google DeepMind's Veo 3.1 in ComfyUI: cinema-grade 4K output with native audio, across Standard, Fast, and Lite tiers.
+- [Veo 3.1 in ComfyUI: Text-to-Video with Native Audio](https://docs.comfy.org/tutorials/partner-nodes/veo/veo-3-1.md): Run Google Veo 3.1 in ComfyUI through the partner node: 4K video with native audio, three speed tiers, billed in credits per second.
+- [Veo 2.0 in ComfyUI: Retired Image-to-Video Model](https://docs.comfy.org/tutorials/partner-nodes/veo/veo-2-0.md): Veo 2.0 was Google's video model in ComfyUI. The node is removed and the workflow archived; use Veo 3.1 for image-to-video instead.
+
+###### Vidu
+
+- [Vidu - AI video generation](https://docs.comfy.org/tutorials/partner-nodes/vidu/overview.md): Generate high-quality video from text, images, and reference materials using Vidu's Q1, Q2, and Q3 model generations in ComfyUI
+- [Vidu Q1 - Foundation video generation](https://docs.comfy.org/tutorials/partner-nodes/vidu/vidu-q1.md): Generate video from text, images, reference images, start-end frames, and extend existing clips using Vidu Q1 in ComfyUI
+- [Vidu Q2 - Fast generation with camera control](https://docs.comfy.org/tutorials/partner-nodes/vidu/vidu-q2.md): Generate video 3x faster with multi-reference support, cinematic camera controls, and enhanced dynamic rendering using Vidu Q2 in ComfyUI
+- [Vidu Q3 - Latest generation for narrative and animation](https://docs.comfy.org/tutorials/partner-nodes/vidu/vidu-q3.md): Generate high-quality video with improved narrative understanding, outstanding anime output, and audio support using Vidu Q3 in ComfyUI
+- [Vidu Q4 Preview in ComfyUI: Image and Reference to Video](https://docs.comfy.org/tutorials/partner-nodes/vidu/vidu-q4-preview.md): Generate 3 to 16 second videos with native audio from a first frame or up to 15 reference images using the Vidu Q4 Preview partner nodes in ComfyUI.
+
+###### Wan
+
+- [Wan 3.0 in ComfyUI: Video Generation with Synchronized Audio](https://docs.comfy.org/tutorials/partner-nodes/wan/wan3-0.md): Generate up to 30 seconds of video with synchronized audio in ComfyUI using Wan 3.0 Partner Nodes, from text prompts, first-frame images, or reference media.
+- [Wan2.7 in ComfyUI: T2V, I2V, R2V, and Video Editing](https://docs.comfy.org/tutorials/partner-nodes/wan/wan2-7.md): Generate video with Wan2.7 through ComfyUI Partner Nodes: image-to-video, text-to-video, reference-to-video, video continuation, and prompt-guided editing.
+
+###### WaveSpeed
+
+- [WaveSpeed in ComfyUI: Image and Video Upscaling](https://docs.comfy.org/tutorials/partner-nodes/wavespeed/overview.md): Upscale video and restore images in ComfyUI with WaveSpeed: FLSH-VSR temporal video upscaling, SeedVR2 photo restoration, and general upscaling.
+- [WaveSpeed Upscale](https://docs.comfy.org/tutorials/partner-nodes/wavespeed/wavespeed-upscale.md): Upscale images and restore old photos with WaveSpeed AI: general image upscaling and SeedVR2 image restoration in ComfyUI.
+- [WaveSpeed FlashVSR](https://docs.comfy.org/tutorials/partner-nodes/wavespeed/wavespeed-flashvsr.md): Upscale low-resolution video to higher quality using WaveSpeed's temporal-aware FLSH-VSR super-resolution model in ComfyUI.
+
+##### 3D
+
+- [3D Models in ComfyUI](https://docs.comfy.org/tutorials/partner-nodes/3d/overview.md): Choose the right 3D model for your use case: text-to-3D, image-to-3D, character reconstruction, and mesh export
+
+###### Hy3D
+
+- [Hy3D 3.6 in ComfyUI: Text, Image, and Multiview to 3D](https://docs.comfy.org/tutorials/partner-nodes/hy3d/hy3d-3-6.md): Generate textured 3D models with the Tencent Hy3D 3.6 partner nodes in ComfyUI from text, one image, or up to four views, with PBR maps and 8K textures.
+- [Hy3D 3.0 in ComfyUI: Text, Image, and Multi-View to 3D](https://docs.comfy.org/tutorials/partner-nodes/hunyuan3d/hunyuan3d-3-0.md): Generate 3D models in ComfyUI with the Hy3D 3.0 partner node from text, images, or multiple views, plus parts decomposition and UV unwrapping.
+
+###### Meshy
+
+- [Meshy Image to Relief in ComfyUI: Photo to Carved 3D Model](https://docs.comfy.org/tutorials/partner-nodes/meshy/meshy-image-to-relief.md): Turn one photo into a bas-relief 3D model and a 16-bit depth map with Meshy Image to Relief in ComfyUI for 3D printing, laser engraving, and CNC carving.
+- [Meshy T2.5 in ComfyUI: Game-Ready 3D at a Triangle Budget](https://docs.comfy.org/tutorials/partner-nodes/meshy/meshy-t2-5.md): Generate game-ready 3D meshes with Meshy T2.5 in ComfyUI: text to model and image to model built at the triangle budget you set, with optional PBR textures.
+- [Meshy 7 in ComfyUI: Text to 3D and Image to 3D Workflows](https://docs.comfy.org/tutorials/partner-nodes/meshy/meshy-7.md): Generate production-ready 3D models with Meshy 7 in ComfyUI: text-to-3D and image-to-3D workflows with ultra mode, PBR textures, rigging, and animation
+- [Meshy 6 in ComfyUI: Text, Image, and Multi-View to 3D](https://docs.comfy.org/tutorials/partner-nodes/meshy/meshy-6.md): Generate 3D models in ComfyUI with the Meshy 6 partner node: text-to-3D, image-to-3D, and multi-view workflows with PBR textures.
+
+###### Patina
+
+- [Patina Texture Nodes in ComfyUI: Tiling PBR Materials and Maps](https://docs.comfy.org/tutorials/partner-nodes/patina/material-generation.md): Turn a photo or prompt into seamlessly tiling PBR materials in ComfyUI with the Patina nodes, plus basecolor, normal, roughness, metalness and height maps.
+
+###### Rodin
+
+- [Hyper3D Rodin in ComfyUI: Single and Multi-View 3D Generation](https://docs.comfy.org/tutorials/partner-nodes/rodin/model-generation.md): Generate production-ready 3D models in ComfyUI with the Hyper3D Rodin partner node from a single image or up to five multi-view images.
+
+###### Tripo
+
+- [Tripo H3.5 in ComfyUI: 3D from Text, Image and Views](https://docs.comfy.org/tutorials/partner-nodes/tripo/tripo-3-5.md): Generate 3D models with Tripo H3.5 partner nodes in ComfyUI: better thin parts and recessed shapes than 3.1, plus input upscaling on all three templates.
+- [Tripo P2: Quad Topology 3D Model Generation in ComfyUI](https://docs.comfy.org/tutorials/partner-nodes/tripo/tripo-p2.md): Generate production-ready 3D models with Tripo P2 partner nodes in ComfyUI: native quad topology, face budgets up to 50,000, and texture levels from 2K to 8K.
+- [Tripo P1 in ComfyUI: Text, Image, and Multiview 3D Generation](https://docs.comfy.org/tutorials/partner-nodes/tripo/tripo-p1.md): Generate 3D models with Tripo P1 in ComfyUI from text, a single image, or multiview references: clean topology, texturing, rigging, and retargeting.
+- [Tripo 3.1 in ComfyUI: High-Detail 3D Asset Generation](https://docs.comfy.org/tutorials/partner-nodes/tripo/tripo-3-1.md): Generate high-detail 3D assets with Tripo 3.1 in ComfyUI Partner Nodes: denser geometry, improved surface quality, and PBR-ready materials.
+- [Tripo in ComfyUI: Text, Image, and Multi-view 3D Generation](https://docs.comfy.org/tutorials/partner-nodes/tripo/model-generation.md): Generate 3D models in ComfyUI from a text prompt, images, or multiple views with the Tripo partner nodes, then run follow-up tasks on the same task ID.
+
+##### Audio
+
+- [Audio Models in ComfyUI: Music, Sound Effects, and Speech](https://docs.comfy.org/tutorials/partner-nodes/audio/overview.md): Compare hosted audio models in ComfyUI from ByteDance, Mirelo, Sonilo, and VEED for text-to-audio, video-to-music, sound effects, and audio cleanup.
+
+###### Breeze
+
+- [Breeze TTS 2 in ComfyUI: Text to Speech and Voice Tools](https://docs.comfy.org/tutorials/partner-nodes/breeze/breeze-tts-2.md): Turn a script into speech in ComfyUI with Breeze TTS 2: native English and Chinese, 51 languages, voice cloning, voice design, remix and localization.
+
+###### ElevenLabs
+
+- [ElevenLabs in ComfyUI: Speech, Voice Tools, and Sound Effects](https://docs.comfy.org/tutorials/partner-nodes/elevenlabs/overview.md): Generate natural, emotionally rich speech, transcribe audio, create sound effects, and isolate voices using ElevenLabs in ComfyUI.
+- [ElevenLabs Text to Speech in ComfyUI: v3, Multilingual v2, Flash v2.5](https://docs.comfy.org/tutorials/partner-nodes/elevenlabs/eleven-multilingual-v2.md): Generate expressive speech in ComfyUI with ElevenLabs: Eleven v3 for emotional delivery, Multilingual v2 across 29 languages, and Flash v2.5 for low latency.
+- [ElevenLabs Scribe v2: Speech-to-Text](https://docs.comfy.org/tutorials/partner-nodes/elevenlabs/scribe-v2.md): Transcribe audio to text with high accuracy, speaker diarization, and entity detection using ElevenLabs Scribe v2 in ComfyUI.
+- [ElevenLabs Speech to Speech](https://docs.comfy.org/tutorials/partner-nodes/elevenlabs/speech-to-speech.md): Transform an existing audio recording into a different voice or style while preserving content and delivery using ElevenLabs in ComfyUI.
+- [ElevenLabs Text to Sound Effects](https://docs.comfy.org/tutorials/partner-nodes/elevenlabs/text-to-sound-effects.md): Generate sound effects, ambient audio, and foley from text descriptions using ElevenLabs in ComfyUI.
+- [ElevenLabs Text to Dialogue](https://docs.comfy.org/tutorials/partner-nodes/elevenlabs/text-to-dialogue.md): Generate multi-character dialogue with distinct voices from a single text input using ElevenLabs in ComfyUI.
+- [ElevenLabs Voice Isolation](https://docs.comfy.org/tutorials/partner-nodes/elevenlabs/voice-isolation.md): Separate voice tracks from background noise, music, or ambient sound using ElevenLabs in ComfyUI.
+
+###### Fish Audio
+
+- [Fish Audio: Text to Speech, Voice Cloning, and Speech to Text in ComfyUI](https://docs.comfy.org/tutorials/partner-nodes/fishaudio/fish-audio.md): Run Fish Audio TTS, voice cloning, and speech to text workflows in ComfyUI: template walkthroughs, node setup, and Cloud links
+- [Fish Audio Drama 3: directions, word tags, and templates](https://docs.comfy.org/tutorials/partner-nodes/fishaudio/drama-3.md): Run Fish Audio Drama 3 in ComfyUI: direct a performance with plain-language directions and paired word tags, then use the ready-made Drama 3 templates.
+- [Fish Audio Prompt Guide: writing prompts for Fish Audio TTS in ComfyUI](https://docs.comfy.org/tutorials/partner-nodes/fishaudio/prompt-guide.md): Write prompts for the Fish Audio partner nodes in ComfyUI: emotion tags, tone markers, audio effects, pauses, phoneme control, and multi-speaker dialogue.
+
+###### ByteDance
+
+- [ByteDance Seed Audio 1.5 in ComfyUI: Speech, Dubbing, and Stems](https://docs.comfy.org/tutorials/partner-nodes/bytedance/seed-audio-1-5.md): Generate scenes with speech, music and effects, clone voices, dub or translate video, and split a mix into stems with Seed Audio 1.5 in ComfyUI.
+- [ByteDance Seed Audio 1.0 - Universal Audio Generation](https://docs.comfy.org/tutorials/partner-nodes/bytedance/seed-audio-1-0.md): Generate speech, music, sound effects, and multi-speaker dialogue from one prompt with voice cloning and preset voices using Seed Audio 1.0 in ComfyUI
+
+###### Sonilo
+
+- [Sonilo in ComfyUI: Video to Music and Text to Audio Generation](https://docs.comfy.org/tutorials/partner-nodes/sonilo/video-to-music.md): Generate soundtracks synced to your video in ComfyUI with Sonilo partner nodes, covering video-to-music and text-to-audio workflows.
+- [Sonilo Music 1.5 in ComfyUI: Lyrics to Song](https://docs.comfy.org/tutorials/partner-nodes/sonilo/music-1-5.md): Generate a full song with sung vocals in ComfyUI using the Sonilo Music 1.5 partner node, with the prompt format, lyrics tags, and duration control.
+
+###### HeyGen
+
+- [HeyGen Voice 1.0 in ComfyUI: Voice Cloning and Text to Speech](https://docs.comfy.org/tutorials/partner-nodes/heygen/heygen-voice-1.md): Clone a voice from one recording and speak any script with HeyGen Voice 1.0 in ComfyUI: clone and speak in one node, or reuse a saved voice.
+
+###### Mirelo
+
+- [Mirelo SFX 2.0 in ComfyUI: Video to SFX and Text to SFX](https://docs.comfy.org/tutorials/partner-nodes/mirelo/mirelo-sfx.md): Generate sound effects in ComfyUI with Mirelo sfx-2.0: Foley timed to your video, or sound design from a text prompt, plus a separate speech track.
+
+###### VEED
+
+- [VEED Clean Audio: Speech Cleanup for Audio and Video](https://docs.comfy.org/tutorials/partner-nodes/veed/veed-clean-audio.md): Remove background noise from speech with VEED Clean Audio in ComfyUI, on a recording or a video soundtrack, with optional loudness normalization.
+
+##### LLMs
+
+- [LLMs in ComfyUI Workflows](https://docs.comfy.org/tutorials/partner-nodes/language/overview.md): Choose the right LLM for your use case: prompt writing, image understanding, chat, and agentic tasks in ComfyUI workflows
+
+###### Anthropic
+
+- [Anthropic Claude in ComfyUI: Chat and Image Analysis Workflows](https://docs.comfy.org/tutorials/partner-nodes/anthropic/claude.md): Use the Anthropic Claude partner node in ComfyUI for chat and image analysis across the Opus, Sonnet, Haiku, and Fable model families.
+
+###### Google
+
+- [Google Gemini in ComfyUI: Chat and Image Understanding](https://docs.comfy.org/tutorials/partner-nodes/google/gemini.md): Use the Google Gemini partner node in ComfyUI for multimodal chat, image interpretation, and turning an image into a drawing prompt.
+
+###### OpenAI
+
+- [OpenAI Chat in ComfyUI: Conversations and Image Understanding](https://docs.comfy.org/tutorials/partner-nodes/openai/chat.md): Use the OpenAI Chat partner node in ComfyUI for conversations, image interpretation, and generating prompts from images with selectable models.
+- [GPT-6 Astra in ComfyUI](https://docs.comfy.org/tutorials/partner-nodes/openai/gpt-6-astra.md): Use OpenAI GPT-6 Astra through the OpenAI Chat node for complex reasoning, image analysis, prompt generation, and LLM-driven workflows in ComfyUI
+
+###### OpenRouter
+
+- [OpenRouter LLM in ComfyUI: Many Models in One Node](https://docs.comfy.org/tutorials/partner-nodes/openrouter/llm.md): Use the OpenRouter LLM partner node in ComfyUI for chat, reasoning, vision, and web-grounded answers across many model providers.

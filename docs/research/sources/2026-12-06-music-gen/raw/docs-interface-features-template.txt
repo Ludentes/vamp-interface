@@ -1,0 +1,182 @@
+> ## Documentation Index
+> Fetch the complete documentation index at: https://docs.comfy.org/llms.txt
+> Use this file to discover all available pages before exploring further.
+
+# Templates - ComfyUI Built-in Workflow Templates
+
+> Browse ComfyUI Workflow Templates: natively supported model workflows and custom node examples, plus how to open, load, and download required models.
+
+Workflow Templates is the browser for ComfyUI's natively supported model workflows and also some example workflows from custom nodes.
+
+In ComfyUI’s Workflow Templates, you can find:
+
+* Natively supported model workflows
+* Example workflows from custom nodes
+
+![Template](https://mintcdn.com/dripart/EeFKEryMLH5667kk/images/interface/features/template/template_library.png?fit=max\&auto=format\&n=EeFKEryMLH5667kk\&q=85\&s=666049389fbe24cda29d1231ae6e4510)
+
+## How to open Templates in ComfyUI
+
+Click the **Templates** icon in the sidebar to open Workflow Templates. You can also open it from the menu **Workflow** → **Browse Workflow Templates**.
+
+![Template](https://mintcdn.com/dripart/7m9lukFrTCZs7Mhj/images/interface/features/template/template.png?fit=max\&auto=format\&n=7m9lukFrTCZs7Mhj\&q=85\&s=36d5b46c782c6235ec56bfba9d1ff346)
+
+## How to use templates
+
+1. Load a template: Click any template you want to load its workflow.
+2. Download models: When loading a template, ComfyUI automatically checks whether all required model files exist. If anything is missing, it will prompt you to download the models.
+3. Run the workflow: Once all requirements, such as models, input images, and prompts, are ready, click the Run button to start using the workflow.
+
+### Model setup on the desktop app
+
+Each workflow template embeds links to the required models. On the desktop app, loading a template whose models are not installed opens a **Template requirements** view before the workflow loads, so you see what is missing while nothing is running yet.
+
+The view opens with a **Models** list: every model file the template loads, with its file name, the folder under `ComfyUI/models` it belongs in, its size, and the nodes that use it. When every file declares a size, the list header shows the total. Templates that ship example media also get an **Input Assets** list with the sample image, video, or audio files, so you can see what the workflow expects before you run it.
+
+Each model row shows one of these states:
+
+| Row state | What it means | What you do |
+| - | - | - |
+| **Installed** | The file is already in the matching folder | Nothing, the row is complete |
+| **Download model** | The template carries a Hugging Face or Civitai link that ComfyUI can fetch | Click it to download that file into the folder shown |
+| **Get it manually** | The file lives in a gated repository | Open the repository link, accept the license, download the file, and place it in the folder shown |
+| **Unavailable** | The file is missing and the template has no link ComfyUI can download, for example an unsupported format | Download the file yourself and place it in the folder shown |
+| **Unknown** | ComfyUI has not finished scanning your model folders, or the file size and source could not be read | Open the template and check the loader nodes, or come back after the scan finishes |
+
+The buttons at the bottom of the view control what happens next:
+
+* **Open now** loads the workflow without downloading anything. Missing files stay unresolved.
+* **Download models & open** starts the missing downloads and opens the workflow right away, so the transfers continue in the background while you work. Once every pending file declares a size, the button shows what it will transfer, for example **Download models & open (6.46 GB)**. The figure counts only the files this click starts, so models you already have are not included. The button only appears when at least one missing file can be downloaded; if every missing file has to be fetched by hand, only **Open now** is offered.
+
+While a download runs, its row reports **Queued**, **Starting**, **Downloading**, **Paused**, **Downloaded**, **Download failed**, or **Download cancelled**. A failed row keeps the reason and offers **Retry**. Downloaded files are saved into the matching `ComfyUI/models/...` folders.
+
+If the example input media cannot be prepared, the workflow still opens, and you can pick your own file on the input node.
+
+### Missing models in the browser
+
+In the self-hosted browser version there is no setup view. Loading a template with missing models opens the workflow, and ComfyUI then:
+
+1. Highlights the affected loader nodes in red on the canvas.
+2. Shows a small banner such as **N issues found** with **View details**.
+3. Opens the details in the [Right Side Panel](https://docs.comfy.org/interface/right-side-panel.md) **Issues** tab under **Setup required** / **Missing Models**.
+
+![Missing models for a template: Setup required lists each file with folder and size, Download per row, and Download all](https://mintcdn.com/dripart/cWths51SAUr51YVL/images/interface/features/template/missing_models.jpg?fit=max\&auto=format\&n=cWths51SAUr51YVL\&q=85\&s=f10eb949eacf08ae5b6c08307df3c8b0)
+
+In that list you can **Download** one file, **Download all**, **Refresh**, or use the locate control to jump to the node that needs the model. The same **Missing models** group stays available in the Issues tab while you work.
+
+In a self-hosted browser, **Download** starts a browser download when a URL is available. Place each file under the matching folder. Example for the Qwen Image template in the screenshot:
+
+```
+📂 ComfyUI/
+├── 📂 models/
+│   ├── 📂 loras/
+│   │   └── Qwen-Image-Lightning-8steps-V1.0.safetensors
+│   ├── 📂 diffusion_models/
+│   │   └── qwen_image_fp8_e4m3fn.safetensors
+│   ├── 📂 vae/
+│   │   └── qwen_image_vae.safetensors
+│   └── 📂 text_encoders/
+│       └── qwen_2.5_vl_7b_fp8_scaled.safetensors
+```
+
+Missing-file detection compares each loader's selected value with the files that loader lists, so a value inside a subfolder such as `wan_video/model.safetensors` still matches.
+
+If you're curious how model links are embedded, we add a `models` field under the node’s `properties`. Below is a complete snippet of a `DualCLIPLoader` node with embedded model information:
+
+```json theme={null}
+    {
+      "id": 40,
+      "type": "DualCLIPLoader",
+      "pos": [
+        -320,
+        290
+      ],
+      "size": [
+        270,
+        130
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "CLIP",
+          "type": "CLIP",
+          "links": [
+            64
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "DualCLIPLoader",
+        "cnr_id": "comfy-core",
+        "ver": "0.3.40",
+        "models": [
+          {
+            "name": "clip_l.safetensors",
+            "url": "https://huggingface.co/comfyanonymous/flux_text_encoders/resolve/main/clip_l.safetensors",
+            "directory": "text_encoders"
+          },
+          {
+            "name": "t5xxl_fp16.safetensors",
+            "url": "https://huggingface.co/comfyanonymous/flux_text_encoders/resolve/main/t5xxl_fp16.safetensors",
+            "directory": "text_encoders"
+          }
+        ]
+      },
+      "widgets_values": [
+        "clip_l.safetensors",
+        "t5xxl_fp16.safetensors",
+        "flux",
+        "default"
+      ]
+    }
+```
+
+The `models` field inside `properties` includes `name`, `url`, and `directory`.
+
+* `name`: the model file name
+* `url`: a direct download link to the file (not a repository page)
+* `directory`: which subfolder under `ComfyUI/models` to store the file, e.g. `vae` means `ComfyUI/models/vae`
+
+Currently, only links from Hugging Face and Civitai are supported. The model format must be a safe format such as `.safetensors` or `.sft`. Files such as `.gguf` are not downloaded automatically, but the missing model row keeps a copy-link control, so users can fetch them by hand.
+
+You can use [this tool](https://comfyui-wiki.github.io/ComfyUI-Workflow-JSON-Editor/) to edit the model information in workflow templates. At the moment, [@ComfyUI-Wiki](https://github.com/ComfyUI-Wiki) only adds support for native nodes.
+
+## How to update templates?
+
+Templates are managed and updated as a separate dependency: [`comfyui-workflow-templates`](https://pypi.org/project/comfyui-workflow-templates/).
+
+If, after updating ComfyUI, you don’t see the documentation or newly announced templates, you may need to update the corresponding dependency. You can check versions in [`ComfyUI/requirements.txt`](https://github.com/Comfy-Org/ComfyUI/blob/master/requirements.txt).
+
+Typically, the following three dependencies may be upgraded together when ComfyUI is updated:
+
+```
+comfyui-frontend-package==1.24.4
+comfyui-workflow-templates==0.1.52
+comfyui-embedded-docs==0.2.4
+```
+
+If you’re not sure how to update correctly, see [Update ComfyUI](https://docs.comfy.org/installation/update_comfyui.md) for how to update ComfyUI and its dependencies.
+
+## How to contribute templates to the ComfyUI repository?
+
+All templates are hosted in the [workflow\_templates](https://github.com/Comfy-Org/workflow_templates/) repository. You can contribute templates by submitting a PR. For official templates, we require the following:
+
+1. Do not use any third-party nodes (to avoid extra installations for users who lack those nodes).
+2. The template must not duplicate existing ones and should target supported model capabilities.
+3. You may open an issue in the repository to ask questions.
+
+## Custom node templates
+
+If a custom node author provides templates and example workflows, you can also find them in the Templates browser. Usually, you can locate all templates by finding the category named after the node.
+
+If you are a custom node author, note that we currently only support a single directory level under the `templates` folder (no nested subdirectories), and only JSON-format templates are supported.
+
+## How to add templates for custom nodes?
+
+See [Custom Node Templates](https://docs.comfy.org/custom-nodes/workflow_templates.md) for how to add workflow templates for your custom nodes.
+
+
+This documentation is built and hosted on [Mintlify](https://mintlify.com), a developer documentation platform.

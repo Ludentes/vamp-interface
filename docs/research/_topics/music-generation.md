@@ -1,6 +1,6 @@
 ## Music generation (ComfyUI onboarding playground)
 
-**Status:** surveyed 2026-07-16; no experiments run yet.
+**Status:** surveyed 2026-07-16, delta 2026-12-06; no experiments run yet.
 **Current belief:** **ACE-Step 1.5 turbo** is the pick — MIT license,
 active repo, native in ComfyUI core since v0.12.0 (Feb 2026), and
 generates a full 4-minute song in **<10 s on an RTX 3090** (our shard
@@ -8,6 +8,14 @@ class). Audio runs through the same LATENT + KSampler machinery as our
 image pipelines (denoise dial = audio-to-audio, like img2img), which is
 why this thread exists: it's the onboarding exercise for a new
 photobooth dev — fast feedback, low stakes, same mental model.
+
+**2026-12-06 delta:** still ACE-Step 1.5 turbo AIO; ComfyUI still marks it
+"(Recommended)" and nothing changed in its file/template/node IDs. Two new
+song models went native in core: **MiniMax Music 3** (v0.33.0, community
+license with attribution) and **YuE2-3B** (v0.36.0, CC BY-NC weights, writes an
+editable ABC score first; tops its own benchmark). Both are much slower than
+ACE turbo, so they're the "what's next" section of the guide, not the core
+exercise. No LeVo 3, no new Stable Audio; Khala renamed Shao.
 
 Runner-ups: Tencent LeVo 2 sounds best but is non-commercial-licensed
 and its repo/HF access was flaky at survey time; Stable Audio 3 Small
@@ -21,6 +29,10 @@ Dead/superseded: YuE, DiffRhythm, MusicGen, ACE v1 wrapper packs.
   HeartMuLa, Khala, Muse, Stable Audio 3), licenses, ComfyUI native
   support matrix, core audio nodes, official templates, custom-node
   pack liveness, 3090 fit. **Start here.**
+- [`2026-12-06-music-gen-comfyui-update.md`](../2026-12-06-music-gen-comfyui-update.md)
+  — delta: MiniMax Music 3 and YuE2 native in core, frontend menu changes,
+  App Mode, real ACE template contents. Sources archived in
+  `sources/2026-12-06-music-gen/`.
 
 ### Next steps
 

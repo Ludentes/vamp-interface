@@ -1,0 +1,649 @@
+<!DOCTYPE html><html lang="en" data-astro-cid-z4jru4n3><head><script>
+  (function (w) {
+    w.dataLayer = w.dataLayer || [];
+    w.gtag = w.gtag || function () { w.dataLayer.push(arguments); };
+
+    // Consent Mode must be established before GTM can execute. Analytics is
+    // operational by default; advertising and marketing remain opt-in.
+    w.gtag('consent', 'default', {
+      ad_storage: 'denied',
+      ad_user_data: 'denied',
+      ad_personalization: 'denied',
+      analytics_storage: 'granted'
+    });
+    w.__wsGoogleConsentStateKey = 'denied:granted';
+
+    try {
+      var raw = null;
+      var cookieMatch = document.cookie.match(/(?:^|;\s*)cookie-consent=([^;]*)/);
+      if (cookieMatch) {
+        try { raw = decodeURIComponent(cookieMatch[1]); } catch (e) {}
+      } else {
+        raw = localStorage.getItem('cookie-consent');
+      }
+      var consent = raw ? JSON.parse(raw) : null;
+      if (consent &&
+          (consent.ads === 'granted' || consent.ads === 'denied') &&
+          (consent.analytics === 'granted' || consent.analytics === 'denied')) {
+        w.gtag('consent', 'update', {
+          ad_storage: consent.ads,
+          ad_user_data: consent.ads,
+          ad_personalization: consent.ads,
+          analytics_storage: consent.analytics
+        });
+        w.__wsGoogleConsentStateKey = consent.ads + ':' + consent.analytics;
+      }
+    } catch (e) {}
+  })(window);
+</script><script>
+  // Use the dashboard's direct Google tag, with its combined Ads destination.
+  // Load after the page is loaded and idle (at most 4s), never on first input.
+  (function (w, d, l, i) {
+    var hostname = (w.location.hostname || '').toLowerCase();
+    var productionHost = ['wavespeed.ai','www.wavespeed.ai','default.wavespeed.ai'].indexOf(hostname)!==-1;
+    if (!productionHost) { w.__wsLoadGoogleTracking = function () {}; return; }
+    var retryId = null, loadTimeoutId = null, attempts = 0;
+    var landingLocation = w.location.origin + w.location.pathname + w.location.search;
+    function clearLoadTimeout() {
+      if (loadTimeoutId !== null) w.clearTimeout(loadTimeoutId);
+      loadTimeoutId = null;
+    }
+    function scheduleRetry(reason) {
+      if (attempts >= 2 || retryId !== null || w.__wsGoogleTrackingLoaded) return;
+      retryId = w.setTimeout(function () { retryId = null; load(reason + '-retry'); }, 1000);
+    }
+      var initialCommands=null,initialIndex=0,initialTimer=null,initialFinish=null,businessRequested=false;
+  function prepareInitialCommands(){
+    if(initialCommands||w.__wsGoogleTrackingEventQueued)return;
+    var explicitView=false;
+    initialCommands=[
+      function(){w.gtag('js',new Date());},
+      function(){w.gtag('set','url_passthrough',true);},
+      function(){explicitView=w.location.origin+w.location.pathname+w.location.search!==landingLocation;if(explicitView)w.gtag('config',i,{send_page_view:false});else w.gtag('config',i);},
+      function(){if(explicitView)w.gtag('event','page_view',{page_location:landingLocation,send_to:i});}
+    ];
+  }
+  function flushInitialCommands(){
+    if(initialTimer!==null){w.clearTimeout(initialTimer);initialTimer=null;}
+    prepareInitialCommands();
+    if(initialCommands)while(initialIndex<initialCommands.length)initialCommands[initialIndex++]();
+    w.__wsGoogleTrackingEventQueued=true;
+    if(initialFinish){var finish=initialFinish;initialFinish=null;finish();}
+  }
+  function stageInitialCommands(finish){
+    initialFinish=finish;
+    if(businessRequested||d.hidden||w.__wsGoogleTrackingEventQueued){flushInitialCommands();return;}
+    function next(){
+      initialTimer=null;
+      if(initialIndex<initialCommands.length){initialCommands[initialIndex++]();initialTimer=w.setTimeout(next,0);}
+      else{flushInitialCommands();}
+    }
+    initialTimer=w.setTimeout(next,0);
+  }
+  w.addEventListener('pagehide',flushInitialCommands);
+function load(reason) {
+    if(!/^(?:head|idle|deferred-max)(?:-retry)?$/.test(reason||'business-event')){businessRequested=true;flushInitialCommands();}
+      if (w.__wsGoogleTrackingLoaded || w.__wsGoogleTrackingLoading || attempts >= 2 || d.getElementById('google-tag-script')) return;
+      attempts++;
+      w.__wsGoogleTrackingLoading = true;
+      w[l] = w[l] || [];
+    prepareInitialCommands();
+      var script = d.createElement('script');
+      script.id = 'google-tag-script';
+      script.async = true;
+      script.fetchPriority = 'auto';
+      script.dataset.wsLoadState = 'loading';
+      script.dataset.wsLoadReason = reason;
+      script.onload = function () {
+        clearLoadTimeout();
+        stageInitialCommands(function(){
+        w.__wsGoogleTrackingLoading = false;
+        w.__wsGoogleTrackingLoaded = true;
+        script.dataset.wsLoadState = 'loaded';
+        if (typeof w.__wsOnGoogleTrackingLoaded === 'function') w.__wsOnGoogleTrackingLoaded();
+        w.dispatchEvent(new Event('wavespeed:google-tracking-settled'));
+        });
+      };
+      script.onerror = function () {
+        clearLoadTimeout();
+        w.__wsGoogleTrackingLoading = false;
+        script.dataset.wsLoadState = 'failed';
+        script.remove();
+        scheduleRetry(reason);
+      };
+      script.src = 'https://www.googletagmanager.com/gtag/js?id=' + i;
+      (d.head || d.documentElement).appendChild(script);
+      loadTimeoutId = w.setTimeout(function () {
+        // Keep the in-flight classic script in place: replacing it can let a
+        // late response race a second Google tag and double-count the page.
+        if (!w.__wsGoogleTrackingLoaded && d.getElementById('google-tag-script') === script) script.dataset.wsLoadState = 'timed-out';
+      }, 15000);
+    }
+    w.__wsLoadGoogleTracking = load;
+    function whenIdle() {
+      if (w.requestIdleCallback) w.requestIdleCallback(function () { load('idle'); }, { timeout: 2000 });
+      else w.setTimeout(function () { load('idle'); }, 1);
+    }
+    if (d.readyState === 'complete') whenIdle();
+    else w.addEventListener('load', whenIdle, { once: true });
+    w.setTimeout(function () { load('deferred-max'); }, 4000);
+  })(window, document, 'dataLayer', 'G-H7DT07J3VC');
+</script><script type="module" src="/blog/_astro/Tracking.astro_astro_type_script_index_0_lang.DVA57LQr.js"></script><link rel="preconnect" href="https://img.wavespeed.ai"><link rel="preconnect" href="https://static.wavespeed.ai"><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><!-- Locale redirect — must run BEFORE paint and BEFORE other scripts so users
+       land on their preferred locale variant when no URL prefix is present.
+       Reads `ws_locale` cookie (shared across *.wavespeed.ai). Skips redirect
+       if URL already has a locale prefix or cookie is missing/default. --><script>
+    (function () {
+      var SUPPORTED = ['en','de','es','fr','pt','ru','id','ja','ko','zh-CN','zh-TW'];
+      var DEFAULT_LOCALE = 'en';
+      function getCookie(name) {
+        var m = document.cookie.match(new RegExp('(?:^|;\\s*)' + name + '=([^;]*)'));
+        return m ? decodeURIComponent(m[1]) : null;
+      }
+      function resolveLocale(value) {
+        if (!value) return null;
+        var lower = value.toLowerCase();
+        for (var i = 0; i < SUPPORTED.length; i++) {
+          if (SUPPORTED[i].toLowerCase() === lower) return SUPPORTED[i];
+        }
+        return null;
+      }
+      var path = window.location.pathname;
+      // Strip /blog base prefix
+      var basePath = path.indexOf('/blog') === 0 ? path.slice(5) : path;
+      var segments = basePath.split('/').filter(Boolean);
+      var firstSeg = (segments[0] || '').toLowerCase();
+      for (var i = 0; i < SUPPORTED.length; i++) {
+        if (SUPPORTED[i].toLowerCase() === firstSeg) return; // URL already has locale
+      }
+      var cookieLocale = resolveLocale(getCookie('ws_locale'));
+      if (!cookieLocale || cookieLocale === DEFAULT_LOCALE) return;
+      var newPath = '/blog/' + cookieLocale + (basePath || '/');
+      window.location.replace(newPath + window.location.search + window.location.hash);
+    })();
+  </script><!-- The blog-home pages pass a title like "WaveSpeed Blog" / "WaveSpeed 博客".
+       Always appending "| WaveSpeed Blog" produces "WaveSpeed Blog | WaveSpeed Blog"
+       which Google reads as duplicate brand stuffing — drop the suffix when the title
+       already starts with the brand. --><title>MiniMax Music 3 in ComfyUI: Setup, Prompts, and Fixes | WaveSpeed Blog</title><meta name="description" content="MiniMax Music 3 ComfyUI setup uses native nodes and official weights. Install the model, format prompts, run a song, and fix common failures."><!-- Open Graph --><meta property="og:title" content="MiniMax Music 3 in ComfyUI: Setup, Prompts, and Fixes - WaveSpeed Blog"><meta property="og:description" content="MiniMax Music 3 ComfyUI setup uses native nodes and official weights. Install the model, format prompts, run a song, and fix common failures."><meta property="og:type" content="article"><meta property="og:url" content="https://wavespeed.ai/blog/ai-workflows/minimax-music-3-comfyui/"><meta property="og:site_name" content="WaveSpeedAI"><meta property="og:image" content="https://static.wavespeed.ai/media/images/1790150837930531307_Ol2bowGP.webp"><!-- Twitter --><meta name="twitter:card" content="summary_large_image"><meta name="twitter:site" content="@wavespeed_ai"><meta name="twitter:title" content="MiniMax Music 3 in ComfyUI: Setup, Prompts, and Fixes - WaveSpeed Blog"><meta name="twitter:description" content="MiniMax Music 3 ComfyUI setup uses native nodes and official weights. Install the model, format prompts, run a song, and fix common failures."><meta name="twitter:image" content="https://static.wavespeed.ai/media/images/1790150837930531307_Ol2bowGP.webp"><!-- Canonical & Hreflang --><link rel="canonical" href="https://wavespeed.ai/blog/ai-workflows/minimax-music-3-comfyui/"><link rel="alternate" href="https://wavespeed.ai/blog/ai-workflows/minimax-music-3-comfyui/" hreflang="en"><link rel="alternate" href="https://wavespeed.ai/blog/ai-workflows/minimax-music-3-comfyui/" hreflang="x-default"><!-- Feed autodiscovery. Points at the current locale's feed so a reader
+       subscribing from a translated page gets that language, not English. --><link rel="alternate" type="application/rss+xml" title="MiniMax Music 3 in ComfyUI: Setup, Prompts, and Fixes RSS" href="https://wavespeed.ai/blog/rss.xml"><!-- Brand icons — keep these aligned with the main wavespeed.ai surface. --><link rel="icon" type="image/svg+xml" href="/blog/favicon.svg"><link rel="icon" href="/blog/favicon.ico" sizes="any"><link rel="icon" href="/blog/favicon-light.ico" media="(prefers-color-scheme: light)"><link rel="icon" href="/blog/favicon-dark.ico" media="(prefers-color-scheme: dark)"><link rel="icon" type="image/png" sizes="192x192" href="/blog/web-app-manifest-192x192.png"><link rel="icon" type="image/png" sizes="512x512" href="/blog/web-app-manifest-512x512.png"><link rel="apple-touch-icon" href="/blog/web-app-manifest-192x192.png"><!-- Font preloads — fetch before CSS is parsed (GeistMono deferred; not LCP-critical) --><link rel="preload" as="font" type="font/woff2" href="/blog/fonts/GeistVF-latin.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="/blog/fonts/Azeret-Bold.woff2" crossorigin><!-- Critical CSS - 首屏关键样式，不依赖Tailwind --><!-- Theme initialization — runs before paint to avoid flash.
+       States: 'dark' | 'light' | 'system' | missing.
+       Missing = first visit → follow the OS, same as 'system'. Only an explicit
+       'dark' or 'light' overrides it. Stored at .wavespeed.ai for cross-site sharing. --><script>
+    (function() {
+      function getCookie(name) {
+        var m = document.cookie.match(new RegExp('(?:^|;\\s*)' + name + '=([^;]*)'));
+        return m ? decodeURIComponent(m[1]) : null;
+      }
+      var saved = localStorage.getItem('theme');
+      if (saved !== 'dark' && saved !== 'light' && saved !== 'system') {
+        var cookieTheme = getCookie('theme');
+        if (cookieTheme === 'dark' || cookieTheme === 'light' || cookieTheme === 'system') {
+          saved = cookieTheme;
+        }
+      }
+      var dark;
+      if (saved === 'dark') dark = true;
+      else if (saved === 'light') dark = false;
+      else if (saved === 'system') dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      else dark = window.matchMedia('(prefers-color-scheme: dark)').matches; // first visit: follow the OS
+      if (dark) document.documentElement.classList.add('dark');
+      else document.documentElement.classList.remove('dark');
+    })();
+  </script><!-- Organization Schema --><script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","@id":"https://wavespeed.ai/#organization","name":"WaveSpeedAI","alternateName":["WaveSpeed AI","WaveSpeed"],"url":"https://wavespeed.ai","logo":"https://static.wavespeed.ai/media/images/1774373478663316186_tBgC1rQb.png","sameAs":["https://x.com/wavespeed_ai","https://github.com/WaveSpeedAI","https://huggingface.co/wavespeed","https://replicate.com/wavespeedai","https://www.youtube.com/@wavespeedai"],"foundingDate":"2025-02","contactPoint":{"@type":"ContactPoint","contactType":"customer support","email":"support@wavespeed.ai","url":"https://wavespeed.ai/user/support","availableLanguage":["en"]}}</script><!-- WebSite Schema with SearchAction --><script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"WaveSpeedAI Blog","alternateName":["WaveSpeed Blog"],"url":"https://wavespeed.ai/blog/","description":"AI image and video generation news, tutorials, and model announcements from WaveSpeedAI","publisher":{"@type":"Organization","@id":"https://wavespeed.ai/#organization","name":"WaveSpeedAI","url":"https://wavespeed.ai"},"potentialAction":{"@type":"SearchAction","target":{"@type":"EntryPoint","urlTemplate":"https://wavespeed.ai/blog?q={search_term_string}"},"query-input":"required name=search_term_string"}}</script><!-- Additional head content from child layouts --><link rel="preload" as="image" href="https://static.wavespeed.ai/media/images/1790150837930531307_Ol2bowGP.webp" fetchpriority="high"><meta property="article:published_time" content="2026-09-23"><meta property="article:modified_time" content="2026-09-23"><meta property="article:author" content="John"><meta property="article:section" content="Workflows"><meta name="twitter:creator" content="@wavespeed_ai"><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"MiniMax Music 3 in ComfyUI: Setup, Prompts, and Fixes","description":"MiniMax Music 3 ComfyUI setup uses native nodes and official weights. Install the model, format prompts, run a song, and fix common failures.","image":"https://static.wavespeed.ai/media/images/1790150837930531307_Ol2bowGP.webp","datePublished":"2026-09-23","dateModified":"2026-09-23","author":{"@type":"Person","name":"John"},"publisher":{"@type":"Organization","name":"WaveSpeedAI","logo":{"@type":"ImageObject","url":"https://static.wavespeed.ai/media/images/1774373478663316186_tBgC1rQb.png"}},"mainEntityOfPage":{"@type":"WebPage","@id":"https://wavespeed.ai/blog/ai-workflows/minimax-music-3-comfyui/"}}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"WaveSpeedAI","item":"https://wavespeed.ai/"},{"@type":"ListItem","position":2,"name":"Blog","item":"https://wavespeed.ai/blog/"},{"@type":"ListItem","position":3,"name":"Workflows","item":"https://wavespeed.ai/blog/ai-workflows/"},{"@type":"ListItem","position":4,"name":"MiniMax Music 3 in ComfyUI: Setup, Prompts, and Fixes","item":"https://wavespeed.ai/blog/ai-workflows/minimax-music-3-comfyui/"}]}</script><script type="module" src="/blog/_astro/ToltTracking.astro_astro_type_script_index_0_lang.DjmsrUSq.js"></script><link rel="stylesheet" href="/blog/_astro/BaseLayout.Cyf6j9Uk.css"></head><body class="bg-[#fafafb] dark:bg-[#131316] text-slate-900 dark:text-white min-h-screen flex flex-col" data-astro-cid-z4jru4n3><script type="module" src="/blog/_astro/BaseLayout.astro_astro_type_script_index_0_lang.Bk8oGuHG.js"></script><header class="fixed top-0 z-50 w-full glass font-sans"><div class="px-6 md:px-12 lg:px-20 w-full"><div class="flex items-center justify-between h-[60px] max-w-7xl mx-auto"><div class="flex min-w-0 flex-1 items-center gap-4 lg:flex-none"><a href="https://wavespeed.ai" class="flex min-w-0 items-center gap-2 lg:flex-shrink-0"><img src="/blog/svg/wavespeed-logo.svg" alt="WaveSpeedAI" width="176" height="40" class="h-auto w-[min(17.8125rem,100%)] dark:invert sm:h-10 sm:w-auto" fetchpriority="high"></a></div><!-- Desktop Navigation --><nav class="hidden lg:flex items-center flex-1 gap-8 ml-12"><a href="https://wavespeed.ai/models" class="font-mono text-sm font-medium leading-4 tracking-[0.1em] text-slate-700 dark:text-white/80 hover:text-slate-400 dark:hover:text-white/50 transition-colors">Explore</a><a href="https://wavespeed.ai/pricing" class="font-mono text-sm font-medium leading-4 tracking-[0.1em] text-slate-700 dark:text-white/80 hover:text-slate-400 dark:hover:text-white/50 transition-colors">Pricing</a><a href="https://wavespeed.ai/enterprise" class="font-mono text-sm font-medium leading-4 tracking-[0.1em] text-slate-700 dark:text-white/80 hover:text-slate-400 dark:hover:text-white/50 transition-colors">Enterprise</a><!-- Resources Dropdown --><div class="relative group"><button class="flex items-center gap-1 font-mono text-sm font-medium leading-4 tracking-[0.1em] text-slate-700 dark:text-white/80 hover:text-slate-400 dark:hover:text-white/50 transition-colors">Resources<svg class="w-4 h-4 transition-transform group-hover:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg></button><div class="absolute top-full right-0 mt-2 w-72 bg-white dark:bg-[#1b1b20] rounded-lg shadow-lg border border-slate-200 dark:border-[#2c2c33] opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50"><div class="grid grid-cols-2 gap-x-2 gap-y-1 p-3"><a href="https://wavespeed.ai/image-generator" class="px-3 py-2 text-sm text-slate-700 dark:text-white/80 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-md transition-colors">AI Generator</a><a href="https://wavespeed.ai/static/affiliate" class="px-3 py-2 text-sm text-slate-700 dark:text-white/80 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-md transition-colors">Affiliate</a><a href="https://wavespeed.ai/desktop" class="px-3 py-2 text-sm text-slate-700 dark:text-white/80 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-md transition-colors whitespace-nowrap">Download App</a><a href="https://wavespeed.ai/apps/trending-templates" class="px-3 py-2 text-sm text-slate-700 dark:text-white/80 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-md transition-colors">Inspiration</a><a href="https://wavespeed.ai/docs" class="px-3 py-2 text-sm text-slate-700 dark:text-white/80 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-md transition-colors">Documentation</a><a href="/blog/" class="px-3 py-2 text-sm text-slate-700 dark:text-white/80 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-md transition-colors">Blog</a><a href="https://wavespeed.ai/enterprise#contact-us" class="px-3 py-2 text-sm text-slate-700 dark:text-white/80 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-md transition-colors whitespace-nowrap">Contact Sales</a><a href="https://wavespeed.ai/static/collaborator" class="px-3 py-2 text-sm text-slate-700 dark:text-white/80 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-md transition-colors whitespace-nowrap">Be a Creator</a><a href="https://wavespeed.ai/user/support" class="px-3 py-2 text-sm text-slate-700 dark:text-white/80 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-md transition-colors">Support</a><a href="https://github.com/WaveSpeedAI" target="_blank" rel="nofollow noopener noreferrer" class="px-3 py-2 text-sm text-slate-700 dark:text-white/80 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-md transition-colors">Github</a></div></div></div><div class="flex items-center gap-3 ml-auto"><!-- Theme Toggle Button --><button id="theme-toggle" class="p-2 text-slate-500 dark:text-white/60 hover:text-slate-900 dark:hover:text-white transition-colors" aria-label="Toggle theme"><!-- Three icons; JS shows the one matching the explicit theme state.
+               Defaults to moon (dark) since first-visit default is dark. --><svg data-theme-icon="dark" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg><svg data-theme-icon="light" class="w-5 h-5 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg><svg data-theme-icon="system" class="w-5 h-5 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8a2.83 2.83 0 0 0 4 4 4 4 0 1 1-4-4M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M6.3 17.7l-1.4 1.4M19.1 4.9l-1.4 1.4"></path></svg></button><div class="language-selector relative" data-current-lang="en" data-base="/blog" data-path-without-lang="/ai-workflows/minimax-music-3-comfyui/"><button type="button" data-locale-trigger aria-label="Change language" aria-haspopup="true" aria-expanded="false" class="p-2 flex items-center justify-center text-slate-500 dark:text-white/60 hover:text-slate-900 dark:hover:text-white transition-colors"><svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path><path d="M2 12h20"></path></svg></button><div data-locale-menu class="hidden absolute right-0 top-full mt-2 z-50 min-w-[180px] py-1 bg-white dark:bg-[#1b1b20] border border-slate-200 dark:border-white/10 rounded-lg shadow-lg max-h-[70vh] overflow-y-auto" role="menu"><button type="button" data-locale-option="en" class="w-full flex items-center justify-between gap-3 px-4 py-2 text-sm transition-colors hover:bg-slate-100 dark:hover:bg-white/5 font-medium text-slate-900 dark:text-white" role="menuitem" aria-current="true"><span class="whitespace-nowrap">English</span><svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg></button><button type="button" data-locale-option="de" class="w-full flex items-center justify-between gap-3 px-4 py-2 text-sm transition-colors hover:bg-slate-100 dark:hover:bg-white/5 text-slate-700 dark:text-white/80" role="menuitem"><span class="whitespace-nowrap">Deutsch</span></button><button type="button" data-locale-option="es" class="w-full flex items-center justify-between gap-3 px-4 py-2 text-sm transition-colors hover:bg-slate-100 dark:hover:bg-white/5 text-slate-700 dark:text-white/80" role="menuitem"><span class="whitespace-nowrap">Español</span></button><button type="button" data-locale-option="fr" class="w-full flex items-center justify-between gap-3 px-4 py-2 text-sm transition-colors hover:bg-slate-100 dark:hover:bg-white/5 text-slate-700 dark:text-white/80" role="menuitem"><span class="whitespace-nowrap">Français</span></button><button type="button" data-locale-option="pt" class="w-full flex items-center justify-between gap-3 px-4 py-2 text-sm transition-colors hover:bg-slate-100 dark:hover:bg-white/5 text-slate-700 dark:text-white/80" role="menuitem"><span class="whitespace-nowrap">Português</span></button><button type="button" data-locale-option="ru" class="w-full flex items-center justify-between gap-3 px-4 py-2 text-sm transition-colors hover:bg-slate-100 dark:hover:bg-white/5 text-slate-700 dark:text-white/80" role="menuitem"><span class="whitespace-nowrap">Русский</span></button><button type="button" data-locale-option="id" class="w-full flex items-center justify-between gap-3 px-4 py-2 text-sm transition-colors hover:bg-slate-100 dark:hover:bg-white/5 text-slate-700 dark:text-white/80" role="menuitem"><span class="whitespace-nowrap">Indonesian</span></button><button type="button" data-locale-option="ja" class="w-full flex items-center justify-between gap-3 px-4 py-2 text-sm transition-colors hover:bg-slate-100 dark:hover:bg-white/5 text-slate-700 dark:text-white/80" role="menuitem"><span class="whitespace-nowrap">日本語</span></button><button type="button" data-locale-option="ko" class="w-full flex items-center justify-between gap-3 px-4 py-2 text-sm transition-colors hover:bg-slate-100 dark:hover:bg-white/5 text-slate-700 dark:text-white/80" role="menuitem"><span class="whitespace-nowrap">한국어</span></button><button type="button" data-locale-option="zh-CN" class="w-full flex items-center justify-between gap-3 px-4 py-2 text-sm transition-colors hover:bg-slate-100 dark:hover:bg-white/5 text-slate-700 dark:text-white/80" role="menuitem"><span class="whitespace-nowrap">简体中文</span></button><button type="button" data-locale-option="zh-TW" class="w-full flex items-center justify-between gap-3 px-4 py-2 text-sm transition-colors hover:bg-slate-100 dark:hover:bg-white/5 text-slate-700 dark:text-white/80" role="menuitem"><span class="whitespace-nowrap">繁體中文</span></button></div></div><script type="module">function e(e){if(e.getAttribute(`data-locale-bound`)===`1`)return;e.setAttribute(`data-locale-bound`,`1`);let t=e.querySelector(`[data-locale-trigger]`),n=e.querySelector(`[data-locale-menu]`);if(!t||!n)return;let r=e.getAttribute(`data-base`)||``,i=e.getAttribute(`data-path-without-lang`)||``;function a(e,t){document.cookie=e+`=`+encodeURIComponent(t)+`; domain=.wavespeed.ai; path=/; max-age=31536000; SameSite=Lax`}let o=null,s=null;function c(){n.classList.remove(`hidden`),t.setAttribute(`aria-expanded`,`true`),setTimeout(()=>{o=t=>{e.contains(t.target)||l()},s=e=>{e.key===`Escape`&&l()},document.addEventListener(`mousedown`,o),document.addEventListener(`keydown`,s)},0)}function l(){n.classList.add(`hidden`),t.setAttribute(`aria-expanded`,`false`),o&&=(document.removeEventListener(`mousedown`,o),null),s&&=(document.removeEventListener(`keydown`,s),null)}t.addEventListener(`click`,()=>{n.classList.contains(`hidden`)?c():l()}),e.querySelectorAll(`[data-locale-option]`).forEach(e=>{e.addEventListener(`click`,()=>{let t=e.getAttribute(`data-locale-option`)||``;if(!t)return;a(`ws_locale`,t),a(`ws_locale_prompted`,`1`);let n=t===`en`?`${r}${i||`/`}`:`${r}/${t}${i||`/`}`;window.location.href=n})})}document.querySelectorAll(`.language-selector`).forEach(e);</script><a href="https://wavespeed.ai/sign-in?redirect=https://wavespeed.ai" class="ml-2 h-8 flex items-center rounded-xs bg-slate-900 px-4 font-mono text-xs font-medium text-white transition-colors duration-150 hover:bg-slate-900/80 dark:bg-white dark:text-slate-900 dark:hover:bg-white/80">Try Free</a></div></nav><!-- Mobile right side: language switcher + menu button (always visible) --><div class="flex lg:hidden items-center gap-1 flex-shrink-0"><div class="language-selector relative" data-current-lang="en" data-base="/blog" data-path-without-lang="/ai-workflows/minimax-music-3-comfyui/"><button type="button" data-locale-trigger aria-label="Change language" aria-haspopup="true" aria-expanded="false" class="p-2 flex items-center justify-center text-slate-500 dark:text-white/60 hover:text-slate-900 dark:hover:text-white transition-colors"><svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path><path d="M2 12h20"></path></svg></button><div data-locale-menu class="hidden absolute right-0 top-full mt-2 z-50 min-w-[180px] py-1 bg-white dark:bg-[#1b1b20] border border-slate-200 dark:border-white/10 rounded-lg shadow-lg max-h-[70vh] overflow-y-auto" role="menu"><button type="button" data-locale-option="en" class="w-full flex items-center justify-between gap-3 px-4 py-2 text-sm transition-colors hover:bg-slate-100 dark:hover:bg-white/5 font-medium text-slate-900 dark:text-white" role="menuitem" aria-current="true"><span class="whitespace-nowrap">English</span><svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg></button><button type="button" data-locale-option="de" class="w-full flex items-center justify-between gap-3 px-4 py-2 text-sm transition-colors hover:bg-slate-100 dark:hover:bg-white/5 text-slate-700 dark:text-white/80" role="menuitem"><span class="whitespace-nowrap">Deutsch</span></button><button type="button" data-locale-option="es" class="w-full flex items-center justify-between gap-3 px-4 py-2 text-sm transition-colors hover:bg-slate-100 dark:hover:bg-white/5 text-slate-700 dark:text-white/80" role="menuitem"><span class="whitespace-nowrap">Español</span></button><button type="button" data-locale-option="fr" class="w-full flex items-center justify-between gap-3 px-4 py-2 text-sm transition-colors hover:bg-slate-100 dark:hover:bg-white/5 text-slate-700 dark:text-white/80" role="menuitem"><span class="whitespace-nowrap">Français</span></button><button type="button" data-locale-option="pt" class="w-full flex items-center justify-between gap-3 px-4 py-2 text-sm transition-colors hover:bg-slate-100 dark:hover:bg-white/5 text-slate-700 dark:text-white/80" role="menuitem"><span class="whitespace-nowrap">Português</span></button><button type="button" data-locale-option="ru" class="w-full flex items-center justify-between gap-3 px-4 py-2 text-sm transition-colors hover:bg-slate-100 dark:hover:bg-white/5 text-slate-700 dark:text-white/80" role="menuitem"><span class="whitespace-nowrap">Русский</span></button><button type="button" data-locale-option="id" class="w-full flex items-center justify-between gap-3 px-4 py-2 text-sm transition-colors hover:bg-slate-100 dark:hover:bg-white/5 text-slate-700 dark:text-white/80" role="menuitem"><span class="whitespace-nowrap">Indonesian</span></button><button type="button" data-locale-option="ja" class="w-full flex items-center justify-between gap-3 px-4 py-2 text-sm transition-colors hover:bg-slate-100 dark:hover:bg-white/5 text-slate-700 dark:text-white/80" role="menuitem"><span class="whitespace-nowrap">日本語</span></button><button type="button" data-locale-option="ko" class="w-full flex items-center justify-between gap-3 px-4 py-2 text-sm transition-colors hover:bg-slate-100 dark:hover:bg-white/5 text-slate-700 dark:text-white/80" role="menuitem"><span class="whitespace-nowrap">한국어</span></button><button type="button" data-locale-option="zh-CN" class="w-full flex items-center justify-between gap-3 px-4 py-2 text-sm transition-colors hover:bg-slate-100 dark:hover:bg-white/5 text-slate-700 dark:text-white/80" role="menuitem"><span class="whitespace-nowrap">简体中文</span></button><button type="button" data-locale-option="zh-TW" class="w-full flex items-center justify-between gap-3 px-4 py-2 text-sm transition-colors hover:bg-slate-100 dark:hover:bg-white/5 text-slate-700 dark:text-white/80" role="menuitem"><span class="whitespace-nowrap">繁體中文</span></button></div></div><button id="mobile-menu-btn" class="p-2 text-slate-700 dark:text-white/80 hover:text-slate-900 dark:hover:text-white" aria-label="Toggle menu"><svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg></button></div></div></div><!-- Mobile Menu --><div id="mobile-menu" class="hidden lg:hidden bg-[#fafafb]/95 dark:bg-[#131316]/95 backdrop-blur-md border-t border-slate-200 dark:border-white/10"><nav class="flex flex-col p-4 gap-2"><a href="https://wavespeed.ai/sign-in?redirect=https://wavespeed.ai" class="flex items-center justify-center rounded-xs bg-slate-900 px-4 py-2.5 font-mono text-sm font-medium text-white transition-colors hover:bg-slate-900/80 dark:bg-white dark:text-slate-900 dark:hover:bg-white/80 mb-2">Try Free</a><a href="https://wavespeed.ai/models" class="text-slate-700 dark:text-white/80 hover:text-slate-900 dark:hover:text-white py-2">Explore</a><a href="https://wavespeed.ai/pricing" class="text-slate-700 dark:text-white/80 hover:text-slate-900 dark:hover:text-white py-2">Pricing</a><a href="https://wavespeed.ai/enterprise" class="text-slate-700 dark:text-white/80 hover:text-slate-900 dark:hover:text-white py-2">Enterprise</a><!-- Mobile Resources Section --><div class="py-2"><button id="mobile-resources-btn" class="flex items-center justify-between w-full text-slate-700 dark:text-white/80">Resources<svg id="mobile-resources-icon" class="w-4 h-4 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg></button><div id="mobile-resources-menu" class="hidden mt-2 ml-4 flex flex-col gap-1"><a href="https://wavespeed.ai/image-generator" class="text-sm text-slate-600 dark:text-white/70 hover:text-slate-900 dark:hover:text-white py-1.5">AI Generator</a><a href="https://wavespeed.ai/desktop" class="text-sm text-slate-600 dark:text-white/70 hover:text-slate-900 dark:hover:text-white py-1.5">Download App</a><a href="https://wavespeed.ai/docs" class="text-sm text-slate-600 dark:text-white/70 hover:text-slate-900 dark:hover:text-white py-1.5">Documentation</a><a href="https://wavespeed.ai/enterprise#contact-us" class="text-sm text-slate-600 dark:text-white/70 hover:text-slate-900 dark:hover:text-white py-1.5">Contact Sales</a><a href="https://wavespeed.ai/user/support" class="text-sm text-slate-600 dark:text-white/70 hover:text-slate-900 dark:hover:text-white py-1.5">Support</a><a href="https://wavespeed.ai/static/affiliate" class="text-sm text-slate-600 dark:text-white/70 hover:text-slate-900 dark:hover:text-white py-1.5">Affiliate</a><a href="https://wavespeed.ai/apps/trending-templates" class="text-sm text-slate-600 dark:text-white/70 hover:text-slate-900 dark:hover:text-white py-1.5">Inspiration</a><a href="/blog/" class="text-sm text-slate-600 dark:text-white/70 hover:text-slate-900 dark:hover:text-white py-1.5">Blog</a><a href="https://wavespeed.ai/static/collaborator" class="text-sm text-slate-600 dark:text-white/70 hover:text-slate-900 dark:hover:text-white py-1.5">Be a Creator</a><a href="https://github.com/WaveSpeedAI" target="_blank" rel="nofollow noopener noreferrer" class="text-sm text-slate-600 dark:text-white/70 hover:text-slate-900 dark:hover:text-white py-1.5">Github</a></div></div><div class="flex items-center justify-between pt-4 border-t border-slate-200 dark:border-white/10"><div class="flex items-center gap-3"><!-- Mobile Theme Toggle --><button id="theme-toggle-mobile" class="p-2 text-slate-500 dark:text-white/60 hover:text-slate-900 dark:hover:text-white transition-colors" aria-label="Toggle theme"><!-- The same three state icons as the desktop toggle; the script below shows the one for the current choice. --><svg data-theme-icon="dark" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg><svg data-theme-icon="light" class="w-5 h-5 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg><svg data-theme-icon="system" class="w-5 h-5 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8a2.83 2.83 0 0 0 4 4 4 4 0 1 1-4-4M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M6.3 17.7l-1.4 1.4M19.1 4.9l-1.4 1.4"></path></svg></button></div><div class="flex items-center gap-4"><a href="https://discord.gg/ajhuc7hr79" target="_blank" rel="nofollow noopener noreferrer" class="text-slate-500 dark:text-white/60 hover:text-[#5865F2] transition-colors" aria-label="Join Discord"><svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028 14.09 14.09 0 0 0 1.226-1.994.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"></path></svg></a><a href="https://x.com/wavespeed_ai" target="_blank" rel="nofollow noopener noreferrer" class="text-slate-500 dark:text-white/60 hover:text-slate-900 dark:hover:text-white transition-colors" aria-label="Follow on X"><svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"></path></svg></a></div></div></nav></div></header><script type="module">var e=document.getElementById(`mobile-menu-btn`),t=document.getElementById(`mobile-menu`);e?.addEventListener(`click`,()=>{t?.classList.toggle(`hidden`)});var n=document.getElementById(`mobile-resources-btn`),r=document.getElementById(`mobile-resources-menu`),i=document.getElementById(`mobile-resources-icon`);n?.addEventListener(`click`,()=>{r?.classList.toggle(`hidden`),i?.classList.toggle(`rotate-180`)});function a(e){let t=document.cookie.match(RegExp(`(?:^|;\\s*)`+e+`=([^;]*)`));return t?decodeURIComponent(t[1]):null}function o(e){document.cookie=`theme=${e}; domain=.wavespeed.ai; path=/; max-age=31536000; SameSite=Lax`}function s(e){let t=document.documentElement,n=e===`dark`||e===`system`&&window.matchMedia(`(prefers-color-scheme: dark)`).matches;n!==t.classList.contains(`dark`)&&(t.classList.add(`ws-theme-switching`),t.classList.toggle(`dark`,n),t.offsetHeight,requestAnimationFrame(()=>requestAnimationFrame(()=>t.classList.remove(`ws-theme-switching`)))),localStorage.setItem(`theme`,e),o(e),document.querySelectorAll(`[data-theme-icon]`).forEach(t=>{let n=t.getAttribute(`data-theme-icon`)===e;t.classList.toggle(`hidden`,!n)})}function c(){let e=localStorage.getItem(`theme`);if(e===`dark`||e===`light`||e===`system`)return e;let t=a(`theme`);return t===`dark`||t===`light`||t===`system`?t:`system`}function l(){let e=c();s(e===`system`?`light`:e===`light`?`dark`:`system`)}(function(){let e=c();document.querySelectorAll(`[data-theme-icon]`).forEach(t=>{let n=t.getAttribute(`data-theme-icon`)===e;t.classList.toggle(`hidden`,!n)})})(),document.getElementById(`theme-toggle`)?.addEventListener(`click`,l),document.getElementById(`theme-toggle-mobile`)?.addEventListener(`click`,l),window.matchMedia&&window.matchMedia(`(prefers-color-scheme: dark)`).addEventListener?.(`change`,()=>{c()===`system`&&s(`system`)});</script><div id="locale-suggestion-popover" class="hidden fixed z-50 animate-in fade-in slide-in-from-top-1 duration-200" data-current-lang="en" data-base="/blog" role="dialog" aria-label="Locale suggestion"><div class="absolute right-3 -top-1 w-2 h-2 rotate-45 bg-white dark:bg-[#1b1b20] border-l border-t border-slate-200 dark:border-white/10"></div><div class="relative w-max p-2.5 rounded-lg bg-white dark:bg-[#1b1b20] border border-slate-200 dark:border-white/10 shadow-lg"><button type="button" data-action="dismiss" class="absolute top-1.5 right-1.5 p-0.5 text-slate-500 dark:text-white/60 hover:text-slate-900 dark:hover:text-white transition-colors" aria-label="Dismiss"><svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg></button><p id="locale-suggestion-title" class="text-xs font-medium text-slate-900 dark:text-white pr-5 mb-2 leading-snug whitespace-nowrap"></p><button type="button" data-action="switch" id="locale-suggestion-switch" class="text-xs h-6 px-2.5 bg-slate-900 text-white dark:bg-white dark:text-slate-900 rounded hover:opacity-80 transition-opacity font-medium"></button></div></div><script>
+  (function () {
+    var SUPPORTED = ['en','de','es','fr','pt','ru','id','ja','ko','zh-CN','zh-TW'];
+
+    var LOCALE_LABELS = {
+      en: 'English', de: 'Deutsch', es: 'Español', fr: 'Français',
+      pt: 'Português', ru: 'Русский', id: 'Bahasa Indonesia',
+      ja: '日本語', ko: '한국어', 'zh-CN': '简体中文', 'zh-TW': '繁體中文'
+    };
+
+    var SUGGEST_TITLES = {
+      en: 'View this site in English?',
+      de: 'Diese Seite auf Deutsch ansehen?',
+      es: '¿Ver este sitio en español?',
+      fr: 'Voir ce site en français ?',
+      pt: 'Ver este site em português?',
+      ru: 'Открыть этот сайт на русском?',
+      id: 'Lihat situs ini dalam Bahasa Indonesia?',
+      ja: 'このサイトを日本語で表示しますか？',
+      ko: '이 사이트를 한국어로 보시겠습니까?',
+      'zh-CN': '浏览中文版本？',
+      'zh-TW': '瀏覽中文版本？'
+    };
+
+    var SWITCH_LABELS = {
+      en: 'Switch to English',
+      de: 'Auf Deutsch wechseln',
+      es: 'Cambiar a español',
+      fr: 'Passer au français',
+      pt: 'Mudar para português',
+      ru: 'Переключить на русский',
+      id: 'Ganti ke Bahasa Indonesia',
+      ja: '日本語に切り替え',
+      ko: '한국어로 전환',
+      'zh-CN': '切换到中文',
+      'zh-TW': '切換到中文'
+    };
+
+    function getCookie(name) {
+      var m = document.cookie.match(new RegExp('(?:^|;\\s*)' + name + '=([^;]*)'));
+      return m ? decodeURIComponent(m[1]) : null;
+    }
+    function setRootCookie(name, value) {
+      var oneYear = 60 * 60 * 24 * 365;
+      document.cookie = name + '=' + encodeURIComponent(value) +
+        '; domain=.wavespeed.ai; path=/; max-age=' + oneYear + '; SameSite=Lax';
+    }
+
+    function detectBrowserLocale() {
+      if (typeof navigator === 'undefined') return null;
+      var candidates = [navigator.language].concat(navigator.languages || []);
+      for (var i = 0; i < candidates.length; i++) {
+        var langStr = candidates[i];
+        if (!langStr) continue;
+        var lower = langStr.toLowerCase();
+        // Exact match
+        for (var j = 0; j < SUPPORTED.length; j++) {
+          if (SUPPORTED[j].toLowerCase() === lower) return SUPPORTED[j];
+        }
+        // Special-case Chinese variants
+        if (lower.indexOf('zh-') === 0 || lower === 'zh') {
+          if (lower.indexOf('tw') !== -1 || lower.indexOf('hk') !== -1 || lower.indexOf('hant') !== -1) return 'zh-TW';
+          return 'zh-CN';
+        }
+        // Base-language match (e.g., "en-US" → "en")
+        var base = lower.split('-')[0];
+        for (var k = 0; k < SUPPORTED.length; k++) {
+          if (SUPPORTED[k].toLowerCase() === base) return SUPPORTED[k];
+        }
+      }
+      return null;
+    }
+
+    var popover = document.getElementById('locale-suggestion-popover');
+    if (!popover) return;
+    var currentLang = popover.getAttribute('data-current-lang') || 'en';
+    var siteBase = popover.getAttribute('data-base') || '';
+
+    // Already prompted? Skip entirely.
+    if (getCookie('ws_locale_prompted')) return;
+
+    var detected = detectBrowserLocale();
+    if (!detected || detected === currentLang) return;
+
+    var titleEl = document.getElementById('locale-suggestion-title');
+    var switchBtn = document.getElementById('locale-suggestion-switch');
+    if (!titleEl || !switchBtn) return;
+
+    titleEl.textContent = SUGGEST_TITLES[detected] || ('View this site in ' + (LOCALE_LABELS[detected] || detected) + '?');
+    switchBtn.textContent = SWITCH_LABELS[detected] || ('Switch to ' + (LOCALE_LABELS[detected] || detected));
+
+    var dismissTimer = null;
+    var outsideHandler = null;
+    var repositionHandler = null;
+
+    function findVisibleAnchor() {
+      var nodes = document.querySelectorAll('.language-selector');
+      for (var i = 0; i < nodes.length; i++) {
+        var rect = nodes[i].getBoundingClientRect();
+        if (rect.width > 0 && rect.height > 0) return nodes[i];
+      }
+      return null;
+    }
+
+    function position() {
+      var anchor = findVisibleAnchor();
+      if (!anchor) {
+        // Fallback: top-right corner with safe inset
+        popover.style.top = '68px';
+        popover.style.right = '16px';
+        popover.style.left = '';
+        return;
+      }
+      var rect = anchor.getBoundingClientRect();
+      var gap = 8;
+      // Place below the selector, right-aligned to its right edge.
+      var top = rect.bottom + gap;
+      var rightInset = Math.max(8, window.innerWidth - rect.right);
+      popover.style.top = top + 'px';
+      popover.style.right = rightInset + 'px';
+      popover.style.left = '';
+    }
+
+    function show() {
+      position();
+      popover.classList.remove('hidden');
+      dismissTimer = setTimeout(dismiss, 15000);
+      outsideHandler = function (e) {
+        if (!popover.contains(e.target)) dismiss();
+      };
+      repositionHandler = function () { position(); };
+      window.addEventListener('resize', repositionHandler);
+      window.addEventListener('scroll', repositionHandler, true);
+      // Defer one tick so the click that triggered render doesn't dismiss it.
+      setTimeout(function () {
+        document.addEventListener('mousedown', outsideHandler);
+      }, 0);
+    }
+
+    function hide() {
+      popover.classList.add('hidden');
+      if (dismissTimer) { clearTimeout(dismissTimer); dismissTimer = null; }
+      if (outsideHandler) {
+        document.removeEventListener('mousedown', outsideHandler);
+        outsideHandler = null;
+      }
+      if (repositionHandler) {
+        window.removeEventListener('resize', repositionHandler);
+        window.removeEventListener('scroll', repositionHandler, true);
+        repositionHandler = null;
+      }
+    }
+
+    function dismiss() {
+      setRootCookie('ws_locale_prompted', '1');
+      hide();
+    }
+
+    function switchLocale() {
+      setRootCookie('ws_locale', detected);
+      setRootCookie('ws_locale_prompted', '1');
+      // Strip current locale prefix from path, then add the new one (or none for English).
+      var path = window.location.pathname;
+      var basePath = path.indexOf('/blog') === 0 ? path.slice(5) : path;
+      var pathWithoutLang = basePath.replace(/^\/(en|de|es|fr|pt|ru|id|ja|ko|zh-CN|zh-TW)(?=\/|$)/i, '');
+      if (!pathWithoutLang) pathWithoutLang = '/';
+      var target = detected === 'en'
+        ? siteBase + pathWithoutLang
+        : siteBase + '/' + detected + pathWithoutLang;
+      window.location.href = target;
+    }
+
+    popover.querySelector('[data-action="dismiss"]').addEventListener('click', dismiss);
+    popover.querySelector('[data-action="switch"]').addEventListener('click', switchLocale);
+
+    setTimeout(show, 500);
+  })();
+</script><main class="flex-1 pt-[60px]" data-astro-cid-z4jru4n3><div class="max-w-[850px] mx-auto px-5 pt-8"><div class="mb-6 flex flex-wrap items-center gap-2 font-mono text-xs uppercase tracking-wider text-slate-400 dark:text-white/40"><a href="/blog/" class="hover:text-slate-700 dark:hover:text-white transition-colors">&larr; Blog</a><span>/</span><a href="/blog/ai-workflows/" class="hover:text-slate-700 dark:hover:text-white transition-colors">Workflows</a></div></div><article class="max-w-[850px] mx-auto px-5 pb-16"><!-- Title Section --><header class="mb-8"><h1 class="font-display text-2xl md:text-4xl lg:text-5xl font-bold text-slate-900 dark:text-white leading-tight tracking-tight mb-4">MiniMax Music 3 in ComfyUI: Setup, Prompts, and Fixes</h1><p class="text-slate-500 dark:text-white/60 text-base md:text-lg leading-relaxed mb-4">MiniMax Music 3 ComfyUI setup uses native nodes and official weights. Install the model, format prompts, run a song, and fix common failures.</p><div class="flex items-center gap-3 font-mono text-xs text-slate-400 dark:text-white/40 mb-4"><span>By <span class="text-slate-600 dark:text-white/70">John</span></span><span class="bg-slate-300 dark:bg-white/20 w-1 h-1 rounded-full"></span><time datetime="2026-09-23">Sep 23, 2026</time><span class="bg-slate-300 dark:bg-white/20 w-1 h-1 rounded-full"></span><span>Updated <time datetime="2026-09-23">Sep 23, 2026</time></span><span class="bg-slate-300 dark:bg-white/20 w-1 h-1 rounded-full"></span><span>6 min read</span></div></header><!-- Article Content --><div class="prose prose-lg dark:prose-invert max-w-none
+      prose-headings:tracking-tight prose-headings:text-slate-900 dark:prose-headings:text-white
+      prose-h2:text-xl prose-h2:md:text-2xl prose-h2:font-bold prose-h2:mt-14 prose-h2:mb-5
+      prose-h3:text-lg prose-h3:font-semibold prose-h3:mt-8 prose-h3:mb-3
+      prose-p:text-slate-700/80 dark:prose-p:text-white/80 prose-p:leading-7 prose-p:mb-5
+      prose-a:text-primary prose-a:underline prose-a:decoration-primary/30 hover:prose-a:decoration-primary
+      prose-code:bg-slate-100 dark:prose-code:bg-white/10 prose-code:px-1.5 prose-code:py-0.5 prose-code:rounded prose-code:text-sm
+      prose-strong:text-slate-900 dark:prose-strong:text-white prose-strong:font-medium"><div class="mb-6 rounded-lg md:rounded-xl overflow-hidden not-prose"><img src="https://static.wavespeed.ai/media/images/1790150837930531307_Ol2bowGP.webp" alt="MiniMax Music 3 in ComfyUI: Setup, Prompts, and Fixes" class="w-full" style="aspect-ratio: 16/9; object-fit: cover;" loading="eager" fetchpriority="high" width="850" height="478"></div><p>A MiniMax Music 3 ComfyUI setup often fails before generating a note: the build lacks native nodes, or a weight sits in the wrong folder. I treat the first run as an installation test, not a song contest. <strong>Start short, then attempt a full track.</strong></p>
+<h2 id="before-you-start-with-minimax-music-3-in-comfyui">Before You Start with MiniMax Music 3 in ComfyUI</h2>
+<p>Record the GPU, VRAM, ComfyUI version, model filenames, requested duration, generation time, and exact error. Without a hardware run, I will not invent a minimum VRAM figure or runtime.</p>
+<h3 id="check-your-comfyui-version-and-native-node-support">Check Your ComfyUI Version and Native Node Support</h3>
+<p>Update before installing custom nodes. Native Music 3 support appeared in v0.33.1; the current <a href="https://github.com/comfy-org/ComfyUI/releases" rel="nofollow noopener noreferrer" target="_blank">ComfyUI release page</a> lists v0.36.0, released September 15, 2026.</p>
+<p><img src="https://static.wavespeed.ai/media/images/1790150905235234309_KuS2bPZ9.webp" alt loading="lazy" decoding="async"/></p>
+<p>Restart and search for “MiniMax Music3 Text Encode” and “Empty MiniMax Music3 Latent Audio.” The native node source defines both. If absent, verify which Python environment and ComfyUI checkout launched.</p>
+<h3 id="download-the-official-model-files">Download the Official Model Files</h3>
+<p>Use these official template filenames:</p>
+<ul>
+<li><code>MiniMax_music3_dit_fp16.safetensors</code>, or low-memory <code>MiniMax_music3_dit_int8_convrot.safetensors</code></li>
+<li><code>MiniMax_music3_text_encoder_pruned_int8_convrot.safetensors</code></li>
+<li><code>MiniMax_music3_dav.safetensors</code></li>
+</ul>
+<p>Use the download links embedded in Comfy-Org’s <a href="https://github.com/Comfy-Org/workflow_templates/blob/main/templates/audio_minimax_music_3.json" rel="nofollow noopener noreferrer" target="_blank">official workflow template</a>. Do not rename the MiniMax Music 3 model files during setup.</p>
+<h2 id="build-your-first-music-generation-workflow">Build Your First Music Generation Workflow</h2>
+<p>Start from the template. Once the ComfyUI audio generation graph produces a short track, duplicate it for production.</p>
+<h3 id="connect-text-encoding-latent-audio-and-decode-nodes">Connect Text Encoding, Latent Audio, and Decode Nodes</h3>
+<p>The minimal MiniMax Music 3 workflow is:</p>
+<p><code>CLIPLoader → MiniMaxMusic3TextEncode → conditioning</code></p>
+<p><code>UNETLoader + conditioning + EmptyMiniMaxMusic3LatentAudio → KSampler → VAEDecodeAudio → Preview/Save Audio</code></p>
+<p>Load the DAV weight through <code>VAELoader</code>. Send the text encoder’s duration output to the empty latent node, and create negative conditioning with <code>ConditioningZeroOut</code>. Use <code>VAEDecodeAudioTiled</code> when memory pressure justifies tiled decoding.</p>
+<h3 id="place-each-model-file-in-the-correct-directory">Place Each Model File in the Correct Directory</h3>
+<p>The folder names are functional:</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>File</th><th>Directory</th></tr></thead><tbody><tr><td>DiT FP16 or INT8</td><td>models/diffusion_models/</td></tr><tr><td>Text encoder</td><td>models/text_encoders/</td></tr><tr><td>DAV decoder</td><td>models/vae/</td></tr></tbody></table>
+<p>Restart or refresh model lists after copying. If a loader remains empty, compare the literal filename and path before changing packages. ComfyUI will not search the folder someone optimistically named “New Folder 3.”</p>
+<h2 id="run-a-minimal-track-and-verify-the-output">Run a Minimal Track and Verify the Output</h2>
+<p><img src="https://static.wavespeed.ai/media/images/1790150919400750313_0DNW6fsC.webp" alt loading="lazy" decoding="async"/></p>
+<p>Use batch size 1 and 30–60 seconds. Keep the template sampler, one fixed seed, a plain caption, and two lyric sections.</p>
+<h3 id="confirm-the-workflow-completes-without-node-or-model-errors">Confirm the Workflow Completes Without Node or Model Errors</h3>
+<p>A successful run reaches decoding and returns an <code>AUDIO</code> object. Watch the terminal for the last completed node; “stalled” means little until loading, sampling, and decoding are separated.</p>
+<p>Save the full error text. Unknown-node MiniMax Music 3 errors point toward the build. Loader errors usually indicate a filename, directory, or weight mismatch. Rerun the unchanged graph before calling a workaround successful.</p>
+<h3 id="check-that-the-decoded-audio-file-opens-and-matches-the-requested-duration">Check That the Decoded Audio File Opens and Matches the Requested Duration</h3>
+<p>Open the result outside ComfyUI and confirm playable stereo audio. Compare measured and requested duration, but treat <code>max_duration</code> as a ceiling: the native node allows the song to end earlier.</p>
+<p>Record sample rate and channels. The <a href="https://github.com/MiniMax-AI/MiniMax-Music3/" rel="nofollow noopener noreferrer" target="_blank">MiniMax Music 3 repository</a> describes 32 kHz, 16-bit stereo output for its reference path. ComfyUI saving or later conversion can change the encoding.</p>
+<h2 id="write-captions-and-lyrics-the-model-can-follow">Write Captions and Lyrics the Model Can Follow</h2>
+<p>Keep musical direction in the caption and sung words in the lyrics field.</p>
+<h3 id="define-genre-vocals-arrangement-and-song-structure">Define Genre, Vocals, Arrangement, and Song Structure</h3>
+<p>Useful MiniMax Music 3 prompts have three compact blocks:</p>
+<ul>
+<li>Global Metadata: genre, mood, tempo, and production profile</li>
+<li>Vocal Details: voice, delivery, harmonies, and effects</li>
+<li>Arrangement: instruments, groove, density, and section development</li>
+</ul>
+<p>Prefer observable direction. “Close-miked female lead, restrained verse, doubled chorus” is more actionable than “beautiful emotional vocals.”</p>
+<h3 id="use-section-tags-without-overconstraining-the-track">Use Section Tags Without Overconstraining the Track</h3>
+<p>Use [Intro], [Verse], [Chorus], [Bridge], [Instrumental], and [Outro]. Keep the caption and lyric structure consistent.</p>
+<p>Do not assign a new instrument, vocal treatment, and key change every four bars. MiniMax says tags provide generative control, not symbolic guarantees. Fewer instructions make arrangement drift easier to diagnose.</p>
+<h2 id="fix-common-minimax-music-3-comfyui-problems">Fix Common MiniMax Music 3 ComfyUI Problems</h2>
+<p><img src="https://static.wavespeed.ai/media/images/1790150934950751968_CtGV4eOY.webp" alt loading="lazy" decoding="async"/></p>
+<p>Before running further, I narrow the variables: current build, official template, exact filenames, batch size 1, and short duration.</p>
+<h3 id="resolve-missing-nodes-and-incorrect-model-paths">Resolve Missing Nodes and Incorrect Model Paths</h3>
+<p>Update to a supported release, restart the correct environment, and reload the official template. Verify all three directories character for character.</p>
+<p>If nodes remain missing, launch once with custom nodes disabled and preserve the startup log. This separates a core-version problem from an extension conflict without pretending the fault is already solved.</p>
+<h3 id="reduce-vram-failures-and-long-generation-stalls">Reduce VRAM Failures and Long Generation Stalls</h3>
+<p>Shorten duration, keep batch size 1, try the INT8 DiT, and enable tiled decoding. Change one item per rerun; record peak VRAM and the last active node.</p>
+<p>MiniMax’s SGLang-Omni example assigns inference across two CUDA GPUs. That is not a published ComfyUI minimum. Local capacity depends on the graph, weights, duration, backend, and GPU.</p>
+<h2 id="faq">FAQ</h2>
+<h3 id="does-minimax-music-3-support-batch-generation-in-comfyui">Does MiniMax Music 3 support batch generation in ComfyUI?</h3>
+<p>Yes. The empty-latent node exposes <code>batch_size</code>, but memory rises with it. Compare true batches with sequential queued jobs before choosing a production route.</p>
+<h3 id="can-comfyui-save-minimax-music-3-output-as-flac-or-mp3">Can ComfyUI save MiniMax Music 3 output as FLAC or MP3?</h3>
+<p>Yes. Built-in audio saving supports FLAC, while advanced saving supports FLAC, MP3, and Opus. Keep a lossless master before delivery conversion.</p>
+<h3 id="does-the-native-workflow-support-resumable-music-generation">Does the native workflow support resumable music generation?</h3>
+<p>No partial-song resume is documented. Saving a workflow or latent does not resume interrupted autoregressive generation; failed jobs should be restarted.</p>
+<h3 id="can-one-seed-reproduce-a-song-across-comfyui-versions">Can one seed reproduce a song across ComfyUI versions?</h3>
+<p>Not reliably. Results also depend on the commit, weight hashes, sampler, scheduler, precision, backend, and hardware. Archive those details with the seed.</p>
+<h3 id="which-minimax-music-3-license-terms-apply-to-client-music">Which MiniMax Music 3 license terms apply to client music?</h3>
+<p><img src="https://static.wavespeed.ai/media/images/1790150945886495251_AbV4dnwG.webp" alt loading="lazy" decoding="async"/></p>
+<p>The current <a href="https://huggingface.co/MiniMaxAI/MiniMax-Music3/blob/main/LICENSE" rel="nofollow noopener noreferrer" target="_blank">MiniMax-Music3 Community License</a> permits commercial use subject to its applicable conditions, including the Acceptable Use Policy; branding, safeguard, and revenue-threshold requirements apply in the circumstances specified by the license. This is general information, not legal advice. Send client-delivery decisions to legal or compliance.</p>
+<h2 id="conclusion">Conclusion</h2>
+<p><strong>A stable MiniMax music 3 ComfyUI setup starts with version control, exact paths, and one short acceptance run.</strong> Improve the caption and duration only after it passes. Keep the environment record beside every approved track; the next failure needs the original error, not a memory of which dropdown looked right.</p>
+<p><strong>Previous posts:</strong></p>
+<ul>
+<li><a href="https://wavespeed.ai/blog/audio-and-voice-models/lyria-3-5-review/">Lyria 3.5 review</a></li>
+<li><a href="https://wavespeed.ai/blog/commercial-compliance/k2-horizon-open-source/">K2 Horizon open source</a></li>
+<li><a href="https://wavespeed.ai/blog/ai-guides/deepseek-v4-flash-mac-palm-infra/">DeepSeek V4 Flash on Mac</a></li>
+<li><a href="https://wavespeed.ai/blog/ai-news/humain-m3-open-weights/">HUMAIN M3 open weights</a></li>
+<li><a href="https://wavespeed.ai/blog/ai-models/k2-horizon-review/">K2 Horizon review</a></li>
+</ul><div class="clear-both"></div></div><div class="mt-12 mb-10 flex items-center gap-3"><span class="font-mono text-xs text-slate-400 dark:text-white/40 uppercase tracking-wider">Share</span><div class="flex items-center gap-2"><a href="https://x.com/intent/post?url=https%3A%2F%2Fwavespeed.ai%2Fblog%2Fai-workflows%2Fminimax-music-3-comfyui%2F&amp;text=MiniMax%20Music%203%20in%20ComfyUI%3A%20Setup%2C%20Prompts%2C%20and%20Fixes" target="_blank" rel="nofollow noopener noreferrer" title="Share on X" class="flex items-center justify-center w-8 h-8 rounded-full bg-slate-100 dark:bg-white/5 text-slate-500 dark:text-white/50 hover:text-white transition-colors
+          hover:bg-slate-700 dark:hover:bg-white/20"><svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a><a href="https://www.reddit.com/submit?url=https%3A%2F%2Fwavespeed.ai%2Fblog%2Fai-workflows%2Fminimax-music-3-comfyui%2F&amp;title=MiniMax%20Music%203%20in%20ComfyUI%3A%20Setup%2C%20Prompts%2C%20and%20Fixes" target="_blank" rel="nofollow noopener noreferrer" title="Share on Reddit" class="flex items-center justify-center w-8 h-8 rounded-full bg-slate-100 dark:bg-white/5 text-slate-500 dark:text-white/50 hover:text-white transition-colors
+          hover:bg-slate-700 dark:hover:bg-white/20"><svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0zm5.01 4.744c.688 0 1.25.561 1.25 1.249a1.25 1.25 0 0 1-2.498.056l-2.597-.547-.8 3.747c1.824.07 3.48.632 4.674 1.488.308-.309.73-.491 1.207-.491.968 0 1.754.786 1.754 1.754 0 .716-.435 1.333-1.01 1.614a3.111 3.111 0 0 1 .042.52c0 2.694-3.13 4.87-7.004 4.87-3.874 0-7.004-2.176-7.004-4.87 0-.183.015-.366.043-.534A1.748 1.748 0 0 1 4.028 12c0-.968.786-1.754 1.754-1.754.463 0 .898.196 1.207.49 1.207-.883 2.878-1.43 4.744-1.487l.885-4.182a.342.342 0 0 1 .14-.197.35.35 0 0 1 .238-.042l2.906.617a1.214 1.214 0 0 1 1.108-.701zM9.25 12C8.561 12 8 12.562 8 13.25c0 .687.561 1.248 1.25 1.248.687 0 1.248-.561 1.248-1.249 0-.688-.561-1.249-1.249-1.249zm5.5 0c-.687 0-1.248.561-1.248 1.25 0 .687.561 1.248 1.249 1.248.688 0 1.249-.561 1.249-1.249 0-.687-.562-1.249-1.25-1.249zm-5.466 3.99a.327.327 0 0 0-.231.094.33.33 0 0 0 0 .463c.842.842 2.484.913 2.961.913.477 0 2.105-.056 2.961-.913a.361.361 0 0 0 0-.463.327.327 0 0 0-.232-.094.32.32 0 0 0-.231.094c-.562.548-1.695.743-2.498.743-.803 0-1.951-.18-2.498-.743a.327.327 0 0 0-.232-.094z"/></svg></a><a href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fwavespeed.ai%2Fblog%2Fai-workflows%2Fminimax-music-3-comfyui%2F" target="_blank" rel="nofollow noopener noreferrer" title="Share on Facebook" class="flex items-center justify-center w-8 h-8 rounded-full bg-slate-100 dark:bg-white/5 text-slate-500 dark:text-white/50 hover:text-white transition-colors
+          hover:bg-slate-700 dark:hover:bg-white/20"><svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg></a><a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fwavespeed.ai%2Fblog%2Fai-workflows%2Fminimax-music-3-comfyui%2F" target="_blank" rel="nofollow noopener noreferrer" title="Share on LinkedIn" class="flex items-center justify-center w-8 h-8 rounded-full bg-slate-100 dark:bg-white/5 text-slate-500 dark:text-white/50 hover:text-white transition-colors
+          hover:bg-slate-700 dark:hover:bg-white/20"><svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg></a><a href="https://news.ycombinator.com/submitlink?u=https%3A%2F%2Fwavespeed.ai%2Fblog%2Fai-workflows%2Fminimax-music-3-comfyui%2F&amp;t=MiniMax%20Music%203%20in%20ComfyUI%3A%20Setup%2C%20Prompts%2C%20and%20Fixes" target="_blank" rel="nofollow noopener noreferrer" title="Share on Hacker News" class="flex items-center justify-center w-8 h-8 rounded-full bg-slate-100 dark:bg-white/5 text-slate-500 dark:text-white/50 hover:text-white transition-colors
+          hover:bg-slate-700 dark:hover:bg-white/20"><svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M0 0v24h24V0H0zm11.09 13.53L7.22 5.86h2.01l2.74 5.74 2.74-5.74h2.01l-3.87 7.67V18.1h-1.76v-4.57z"/></svg></a><a href="https://wa.me/?text=MiniMax%20Music%203%20in%20ComfyUI%3A%20Setup%2C%20Prompts%2C%20and%20Fixes%20https%3A%2F%2Fwavespeed.ai%2Fblog%2Fai-workflows%2Fminimax-music-3-comfyui%2F" target="_blank" rel="nofollow noopener noreferrer" title="Share on WhatsApp" class="flex items-center justify-center w-8 h-8 rounded-full bg-slate-100 dark:bg-white/5 text-slate-500 dark:text-white/50 hover:text-white transition-colors
+          hover:bg-slate-700 dark:hover:bg-white/20"><svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg></a><a href="https://t.me/share/url?url=https%3A%2F%2Fwavespeed.ai%2Fblog%2Fai-workflows%2Fminimax-music-3-comfyui%2F&amp;text=MiniMax%20Music%203%20in%20ComfyUI%3A%20Setup%2C%20Prompts%2C%20and%20Fixes" target="_blank" rel="nofollow noopener noreferrer" title="Share on Telegram" class="flex items-center justify-center w-8 h-8 rounded-full bg-slate-100 dark:bg-white/5 text-slate-500 dark:text-white/50 hover:text-white transition-colors
+          hover:bg-slate-700 dark:hover:bg-white/20"><svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12.056 0h-.112zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.479.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg></a></div></div><section id="related-posts" class="mt-16 pt-8 border-t border-slate-200 dark:border-white/10"><h2 class="text-2xl font-bold text-slate-900 dark:text-white mb-6">Related Articles</h2><div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"><a href="/blog/ai-news/happywan-alibaba-video-model-what-we-know/" class="group"><div class="aspect-video rounded-lg overflow-hidden mb-3"><img src="https://img.wavespeed.ai/960x540/filters:format(webp)/filters:quality(82)/media/images/1773962750383987480_n3hqzHRZ.webp" alt="HappyWan 1.0: Alibaba's Rumored Seedance 2.5 Challenger, and What You Can Use Today" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" loading="lazy"></div><h3 class="text-lg font-medium text-slate-900 dark:text-white group-hover:text-primary transition-colors line-clamp-2">HappyWan 1.0: Alibaba&#39;s Rumored Seedance 2.5 Challenger, and What You Can Use Today</h3><time class="text-sm text-slate-400 dark:text-white/40 mt-1 block">2026-12-03</time></a><a href="/blog/ai-news/seedance-space-immersive-video-what-we-know/" class="group"><div class="aspect-video rounded-lg overflow-hidden mb-3"><img src="https://img.wavespeed.ai/960x540/filters:format(webp)/filters:quality(82)/media/images/1773962750383987480_n3hqzHRZ.webp" alt="Seedance Space: What ByteDance Announced, What Is Confirmed, and What You Can Use Today" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" loading="lazy"></div><h3 class="text-lg font-medium text-slate-900 dark:text-white group-hover:text-primary transition-colors line-clamp-2">Seedance Space: What ByteDance Announced, What Is Confirmed, and What You Can Use Today</h3><time class="text-sm text-slate-400 dark:text-white/40 mt-1 block">2026-12-02</time></a><a href="/blog/ai-workflows/use-wavespeed-in-antigravity/" class="group"><div class="aspect-video rounded-lg overflow-hidden mb-3"><img src="https://img.wavespeed.ai/960x540/filters:format(webp)/filters:quality(82)/media/images/1773962750383987480_n3hqzHRZ.webp" alt="Generate Images and Video Inside Google Antigravity with WaveSpeed" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" loading="lazy"></div><h3 class="text-lg font-medium text-slate-900 dark:text-white group-hover:text-primary transition-colors line-clamp-2">Generate Images and Video Inside Google Antigravity with WaveSpeed</h3><time class="text-sm text-slate-400 dark:text-white/40 mt-1 block">2026-12-02</time></a><a href="/blog/ai-comparisons/best-ai-music-video-generators-2026/" class="group"><div class="aspect-video rounded-lg overflow-hidden mb-3"><img src="https://img.wavespeed.ai/960x540/filters:format(webp)/filters:quality(82)/media/images/1773962750383987480_n3hqzHRZ.webp" alt="Best AI Music Video Generators in 2026: An Honest Comparison" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" loading="lazy"></div><h3 class="text-lg font-medium text-slate-900 dark:text-white group-hover:text-primary transition-colors line-clamp-2">Best AI Music Video Generators in 2026: An Honest Comparison</h3><time class="text-sm text-slate-400 dark:text-white/40 mt-1 block">2026-11-30</time></a><a href="/blog/ai-guides/how-to-make-ai-music-video-from-any-song/" class="group"><div class="aspect-video rounded-lg overflow-hidden mb-3"><img src="https://img.wavespeed.ai/960x540/filters:format(webp)/filters:quality(82)/media/images/1773962750383987480_n3hqzHRZ.webp" alt="How to Make an AI Music Video From Any Song, No Filming Required" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" loading="lazy"></div><h3 class="text-lg font-medium text-slate-900 dark:text-white group-hover:text-primary transition-colors line-clamp-2">How to Make an AI Music Video From Any Song, No Filming Required</h3><time class="text-sm text-slate-400 dark:text-white/40 mt-1 block">2026-11-30</time></a><a href="/blog/ai-guides/how-to-turn-suno-song-into-music-video/" class="group"><div class="aspect-video rounded-lg overflow-hidden mb-3"><img src="https://img.wavespeed.ai/960x540/filters:format(webp)/filters:quality(82)/media/images/1773962750383987480_n3hqzHRZ.webp" alt="How to Turn a Suno Song Into a Music Video (MP3 to Video, Step by Step)" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" loading="lazy"></div><h3 class="text-lg font-medium text-slate-900 dark:text-white group-hover:text-primary transition-colors line-clamp-2">How to Turn a Suno Song Into a Music Video (MP3 to Video, Step by Step)</h3><time class="text-sm text-slate-400 dark:text-white/40 mt-1 block">2026-11-30</time></a></div></section></article><aside class="hidden xl:block fixed top-[140px] left-[calc((100vw-850px)/2-240px)] w-[200px] z-40 transition-opacity duration-300"><nav class="space-y-1"><p class="text-xs font-semibold text-slate-400 dark:text-white/40 uppercase tracking-wider mb-3">On this page</p><a href="#before-you-start-with-minimax-music-3-in-comfyui" class="block text-sm text-slate-500 dark:text-white/50 hover:text-slate-900 dark:hover:text-white border-l-2 border-slate-200 dark:border-white/10 hover:border-primary pl-3 py-1 truncate transition-colors toc-link" data-toc-link="before-you-start-with-minimax-music-3-in-comfyui">Before You Start with MiniMax Music 3 in ComfyUI</a><a href="#build-your-first-music-generation-workflow" class="block text-sm text-slate-500 dark:text-white/50 hover:text-slate-900 dark:hover:text-white border-l-2 border-slate-200 dark:border-white/10 hover:border-primary pl-3 py-1 truncate transition-colors toc-link" data-toc-link="build-your-first-music-generation-workflow">Build Your First Music Generation Workflow</a><a href="#run-a-minimal-track-and-verify-the-output" class="block text-sm text-slate-500 dark:text-white/50 hover:text-slate-900 dark:hover:text-white border-l-2 border-slate-200 dark:border-white/10 hover:border-primary pl-3 py-1 truncate transition-colors toc-link" data-toc-link="run-a-minimal-track-and-verify-the-output">Run a Minimal Track and Verify the Output</a><a href="#write-captions-and-lyrics-the-model-can-follow" class="block text-sm text-slate-500 dark:text-white/50 hover:text-slate-900 dark:hover:text-white border-l-2 border-slate-200 dark:border-white/10 hover:border-primary pl-3 py-1 truncate transition-colors toc-link" data-toc-link="write-captions-and-lyrics-the-model-can-follow">Write Captions and Lyrics the Model Can Follow</a><a href="#fix-common-minimax-music-3-comfyui-problems" class="block text-sm text-slate-500 dark:text-white/50 hover:text-slate-900 dark:hover:text-white border-l-2 border-slate-200 dark:border-white/10 hover:border-primary pl-3 py-1 truncate transition-colors toc-link" data-toc-link="fix-common-minimax-music-3-comfyui-problems">Fix Common MiniMax Music 3 ComfyUI Problems</a><a href="#faq" class="block text-sm text-slate-500 dark:text-white/50 hover:text-slate-900 dark:hover:text-white border-l-2 border-slate-200 dark:border-white/10 hover:border-primary pl-3 py-1 truncate transition-colors toc-link" data-toc-link="faq">FAQ</a><a href="#conclusion" class="block text-sm text-slate-500 dark:text-white/50 hover:text-slate-900 dark:hover:text-white border-l-2 border-slate-200 dark:border-white/10 hover:border-primary pl-3 py-1 truncate transition-colors toc-link" data-toc-link="conclusion">Conclusion</a></nav></aside><script type="module">function e(){let e=document.querySelector(`aside.fixed.left-\\[calc\\(\\(100vw-850px\\)\\/2-240px\\)\\]`),t=document.getElementById(`related-posts`),n=document.querySelector(`footer`),r=t||n;if(!e||!r)return;let i=r.getBoundingClientRect(),a=window.innerHeight;i.top<a-100?(e.style.opacity=`0`,e.style.pointerEvents=`none`):(e.style.opacity=`1`,e.style.pointerEvents=`auto`)}function t(){let e=Array.from(document.querySelectorAll(`h2[id]`)),t=document.querySelectorAll(`.toc-link`);if(e.length===0||t.length===0)return;let n=window.scrollY,r=0;for(let t=0;t<e.length&&e[t].offsetTop<=n+100;t++)r=t;t.forEach((e,t)=>{t===r?(e.classList.remove(`border-slate-200`,`dark:border-white/10`,`text-slate-500`,`dark:text-white/50`),e.classList.add(`border-primary`,`text-slate-900`,`dark:text-white`)):(e.classList.remove(`border-primary`,`text-slate-900`,`dark:text-white`),e.classList.add(`border-slate-200`,`dark:border-white/10`,`text-slate-500`,`dark:text-white/50`))})}var n=!1;window.addEventListener(`scroll`,()=>{n||=(requestAnimationFrame(()=>{t(),e(),n=!1}),!0)}),t(),e();</script><aside id="desktop-promo-card" class="hidden xl:block fixed top-[140px] right-[calc((100vw-850px)/2-260px)] w-[220px] z-40 transition-opacity duration-300"><div class="sticky top-24 space-y-8"><!-- AI Generators --><div><p class="text-xs font-bold text-slate-400 dark:text-white/40 font-mono uppercase tracking-widest mb-3">AI Generators</p><div class="space-y-2"><a href="https://wavespeed.ai/image-generator" class="group flex items-center gap-2 p-2 rounded border border-slate-200/50 dark:border-white/5 bg-slate-50/50 dark:bg-white/[0.03] hover:border-slate-300 dark:hover:border-white/10 hover:bg-slate-100/50 dark:hover:bg-white/[0.05] transition-colors"><svg class="w-4 h-4 text-primary flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg><div class="flex-1 min-w-0"><p class="text-xs font-medium text-slate-700 dark:text-white/90 group-hover:text-primary transition-colors">AI Image Generator</p><p class="text-[10px] text-slate-400 dark:text-white/40">Nano Banana, Seedream &amp; more</p></div></a><a href="https://wavespeed.ai/video-generator" class="group flex items-center gap-2 p-2 rounded border border-slate-200/50 dark:border-white/5 bg-slate-50/50 dark:bg-white/[0.03] hover:border-slate-300 dark:hover:border-white/10 hover:bg-slate-100/50 dark:hover:bg-white/[0.05] transition-colors"><svg class="w-4 h-4 text-primary flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg><div class="flex-1 min-w-0"><p class="text-xs font-medium text-slate-700 dark:text-white/90 group-hover:text-primary transition-colors">AI Video Generator</p><p class="text-[10px] text-slate-400 dark:text-white/40">Wan, Seedance, Kling &amp; more</p></div></a></div><p class="text-[10px] text-slate-400 dark:text-white/30 mt-2">Free &amp; Fast</p></div><div><p class="text-xs font-bold text-slate-400 dark:text-white/40 font-mono uppercase tracking-widest mb-3">More on WaveSpeed</p><div class="space-y-2"><a href="https://wavespeed.ai/cinema-studio" class="group flex items-center gap-2 p-2 rounded border border-slate-200/50 dark:border-white/5 bg-slate-50/50 dark:bg-white/[0.03] hover:border-slate-300 dark:hover:border-white/10 hover:bg-slate-100/50 dark:hover:bg-white/[0.05] transition-colors"><svg class="w-4 h-4 text-primary flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 4v16M17 4v16M3 8h4m10 0h4M3 12h18M3 16h4m10 0h4M4 20h16a1 1 0 001-1V5a1 1 0 00-1-1H4a1 1 0 00-1 1v14a1 1 0 001 1z"></path></svg><div class="flex-1 min-w-0"><p class="text-xs font-medium text-slate-700 dark:text-white/90 group-hover:text-primary transition-colors">AI Cinema Studio</p><p class="text-[10px] text-slate-400 dark:text-white/40">Cinematic shots, camera control</p></div></a><a href="https://wavespeed.ai/influencer-studio" class="group flex items-center gap-2 p-2 rounded border border-slate-200/50 dark:border-white/5 bg-slate-50/50 dark:bg-white/[0.03] hover:border-slate-300 dark:hover:border-white/10 hover:bg-slate-100/50 dark:hover:bg-white/[0.05] transition-colors"><svg class="w-4 h-4 text-primary flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg><div class="flex-1 min-w-0"><p class="text-xs font-medium text-slate-700 dark:text-white/90 group-hover:text-primary transition-colors">AI Influencer Studio</p><p class="text-[10px] text-slate-400 dark:text-white/40">One consistent AI persona</p></div></a><a href="https://wavespeed.ai/chat" class="group flex items-center gap-2 p-2 rounded border border-slate-200/50 dark:border-white/5 bg-slate-50/50 dark:bg-white/[0.03] hover:border-slate-300 dark:hover:border-white/10 hover:bg-slate-100/50 dark:hover:bg-white/[0.05] transition-colors"><svg class="w-4 h-4 text-primary flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"></path></svg><div class="flex-1 min-w-0"><p class="text-xs font-medium text-slate-700 dark:text-white/90 group-hover:text-primary transition-colors">AI Chat</p><p class="text-[10px] text-slate-400 dark:text-white/40">Create images &amp; videos in chat</p></div></a><a href="https://wavespeed.ai/free-tools" class="group flex items-center gap-2 p-2 rounded border border-slate-200/50 dark:border-white/5 bg-slate-50/50 dark:bg-white/[0.03] hover:border-slate-300 dark:hover:border-white/10 hover:bg-slate-100/50 dark:hover:bg-white/[0.05] transition-colors"><svg class="w-4 h-4 text-primary flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 4a2 2 0 114 0v1a1 1 0 001 1h3a1 1 0 011 1v3a1 1 0 01-1 1h-1a2 2 0 100 4h1a1 1 0 011 1v3a1 1 0 01-1 1h-3a1 1 0 01-1-1v-1a2 2 0 10-4 0v1a1 1 0 01-1 1H7a1 1 0 01-1-1v-3a1 1 0 00-1-1H4a2 2 0 110-4h1a1 1 0 001-1V7a1 1 0 011-1h3a1 1 0 001-1V4z"></path></svg><div class="flex-1 min-w-0"><p class="text-xs font-medium text-slate-700 dark:text-white/90 group-hover:text-primary transition-colors">Free Tools</p><p class="text-[10px] text-slate-400 dark:text-white/40">In your browser, no upload</p></div></a></div></div></div></aside><script type="module">function e(){let e=document.getElementById(`desktop-promo-card`),t=document.getElementById(`related-posts`),n=document.querySelector(`footer`),r=t||n;if(!e||!r)return;let i=r.getBoundingClientRect(),a=window.innerHeight;i.top<a-100?(e.style.opacity=`0`,e.style.pointerEvents=`none`):(e.style.opacity=`1`,e.style.pointerEvents=`auto`)}var t=!1;window.addEventListener(`scroll`,()=>{t||=(requestAnimationFrame(()=>{e(),t=!1}),!0)}),e();</script></main><footer class="bg-[#0e1017] border-t border-white/10" data-site-footer><!-- CTA Banner with video background --><section class="relative h-[300px] overflow-hidden"><div class="absolute inset-0 scale-[1.05]"><video data-footer-video data-src="/blog/videos/get-started-bg.mp4" poster="/blog/videos/get-started-bg_poster.webp" preload="none" loop muted playsinline class="w-full h-full scale-105 object-cover blur-sm"></video></div><div class="absolute inset-0 dark:bg-black/50"></div><div class="relative mx-auto flex h-full max-w-7xl flex-col items-center justify-center gap-6 px-6 py-12 md:flex-row md:justify-between md:px-12 md:py-0 lg:px-20"><h2 class="font-display text-center text-2xl leading-none font-bold tracking-tight text-black dark:text-white md:text-left md:text-5xl">Ready to Experience Lightning-Fast AI Generation?</h2><div class="flex shrink-0 flex-col gap-3"><a href="https://wavespeed.ai/image-generator" class="flex items-center justify-center gap-3 rounded px-8 py-4 bg-black text-white hover:bg-black/80 transition-colors w-full"><span class="font-mono text-sm font-medium uppercase tracking-[0.1em] leading-4">Try AI Generator</span><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path></svg></a><div class="flex gap-3"><a href="https://wavespeed.ai/models" class="flex-1 flex items-center justify-center rounded px-8 py-4 border border-black/20 text-black hover:bg-black/10 dark:border-white/20 dark:text-white dark:hover:bg-white/10 transition-colors"><span class="font-mono text-sm font-medium uppercase tracking-[0.1em] leading-4">Explore Models</span></a><a href="https://wavespeed.ai/docs" class="flex-1 flex items-center justify-center rounded px-8 py-4 border border-black/20 text-black hover:bg-black/10 dark:border-white/20 dark:text-white dark:hover:bg-white/10 transition-colors"><span class="font-mono text-sm font-medium uppercase tracking-[0.1em] leading-4 whitespace-nowrap">API Documentation</span></a></div></div></div></section><div class="py-16 md:px-20 md:pt-20"><div class="mx-auto w-full max-w-7xl px-4 xl:px-0"><!-- Logo + Status --><div class="flex flex-col items-start gap-4 md:flex-row md:items-center md:justify-between"><a href="https://wavespeed.ai/home" class="flex items-center"><img src="/blog/svg/wavespeed-logo.svg" alt="WaveSpeed" class="h-5 w-auto invert"></a><div style="width: 250px; height: 30px" data-status-slot><a data-status-link href="https://status.wavespeed.ai" target="_blank" rel="noopener noreferrer" class="text-sm text-white/70 hover:text-white">24/7 API Status ↗</a><iframe hidden data-status-badge data-src="https://status.wavespeed.ai/badge?theme=dark" width="250" height="30" frameborder="0" scrolling="no" style="color-scheme: normal" title="24/7 API Status" loading="lazy"></iframe></div></div><!-- Link columns (same structure as the wavespeed.ai footer) --><div class="my-10 flex flex-col gap-10 lg:flex-row lg:justify-between"><div class="grid grid-cols-2 gap-8 lg:flex lg:gap-16"><div class="flex w-auto flex-col gap-6 lg:min-w-[140px]"><h2 class="font-mono text-xs leading-4 tracking-[1.2px] text-balance uppercase text-[#71717a]">Learn More</h2><div class="flex flex-col gap-4"><a class="font-mono text-xs leading-4 text-[#a1a1aa] transition-colors hover:text-white" href="https://wavespeed.ai/home">Home</a><a class="font-mono text-xs leading-4 text-[#a1a1aa] transition-colors hover:text-white" href="https://wavespeed.ai/dashboard">Dashboard</a><a class="font-mono text-xs leading-4 text-[#a1a1aa] transition-colors hover:text-white" href="https://wavespeed.ai/models">Explore</a><a class="font-mono text-xs leading-4 text-[#a1a1aa] transition-colors hover:text-white" href="https://wavespeed.ai/history">History</a><a class="font-mono text-xs leading-4 text-[#a1a1aa] transition-colors hover:text-white" href="https://wavespeed.ai/pricing">Pricing</a><a class="font-mono text-xs leading-4 text-[#a1a1aa] transition-colors hover:text-white" href="https://wavespeed.ai/enterprise">Enterprise</a><a class="font-mono text-xs leading-4 text-[#a1a1aa] transition-colors hover:text-white" href="https://wavespeed.ai/about">About Us</a><a class="font-mono text-xs leading-4 text-[#a1a1aa] transition-colors hover:text-white" href="https://wavespeed.ai/about#contact-us">Contact</a></div><div class="mt-10 flex w-auto flex-col gap-6 lg:min-w-[140px]"><h2 class="font-mono text-xs leading-4 tracking-[1.2px] text-balance uppercase text-[#71717a]">Legal</h2><div class="flex flex-col gap-4"><a class="font-mono text-xs leading-4 text-[#a1a1aa] transition-colors hover:text-white" href="https://wavespeed.ai/static/terms">Terms of Service</a><a class="font-mono text-xs leading-4 text-[#a1a1aa] transition-colors hover:text-white" href="https://wavespeed.ai/static/privacy">Privacy Policy</a><a class="font-mono text-xs leading-4 text-[#a1a1aa] transition-colors hover:text-white" href="https://wavespeed.ai/static/acceptable-use">Acceptable Use Policy</a><a class="font-mono text-xs leading-4 text-[#a1a1aa] transition-colors hover:text-white" href="https://wavespeed.ai/static/official-channels">Official Channels</a><a class="font-mono text-xs leading-4 text-[#a1a1aa] transition-colors hover:text-white" href="https://wavespeed.ai/static/official-apps">Official Apps</a><a class="font-mono text-xs leading-4 text-[#a1a1aa] transition-colors hover:text-white" href="https://wavespeed.ai/static/third-party-licenses">Third-Party Licenses</a></div></div></div><div class="flex w-auto flex-col gap-6 lg:min-w-[140px]"><h2 class="font-mono text-xs leading-4 tracking-[1.2px] text-balance uppercase text-[#71717a]">Resources</h2><div class="flex flex-col gap-4"><a class="font-mono text-xs leading-4 text-[#a1a1aa] transition-colors hover:text-white" href="https://wavespeed.ai/image-generator">Image Generator</a><a class="font-mono text-xs leading-4 text-[#a1a1aa] transition-colors hover:text-white" href="https://wavespeed.ai/video-generator">Video Generator</a><a class="font-mono text-xs leading-4 text-[#a1a1aa] transition-colors hover:text-white" href="https://wavespeed.ai/cinema-studio">AI Cinema Studio</a><a class="font-mono text-xs leading-4 text-[#a1a1aa] transition-colors hover:text-white" href="https://wavespeed.ai/influencer-studio">AI Influencer Studio</a><a class="font-mono text-xs leading-4 text-[#a1a1aa] transition-colors hover:text-white" href="https://wavespeed.ai/copycat">Copycat</a><a class="font-mono text-xs leading-4 text-[#a1a1aa] transition-colors hover:text-white" href="https://wavespeed.ai/chat">AI Chat</a><a class="font-mono text-xs leading-4 text-[#a1a1aa] transition-colors hover:text-white" href="https://wavespeed.ai/showcase">Showcase</a><a class="font-mono text-xs leading-4 text-[#a1a1aa] transition-colors hover:text-white" href="https://wavespeed.ai/avatar-generator">Avatar Generator</a><a class="font-mono text-xs leading-4 text-[#a1a1aa] transition-colors hover:text-white" href="https://wavespeed.ai/audio-generator">Audio Generator</a><a class="font-mono text-xs leading-4 text-[#a1a1aa] transition-colors hover:text-white" href="https://wavespeed.ai/3d-generator">3D Generator</a><a class="font-mono text-xs leading-4 text-[#a1a1aa] transition-colors hover:text-white" href="https://wavespeed.ai/tools">AI Tools</a><a class="font-mono text-xs leading-4 text-[#a1a1aa] transition-colors hover:text-white" href="https://wavespeed.ai/apps">AI Apps</a><a class="font-mono text-xs leading-4 text-[#a1a1aa] transition-colors hover:text-white" href="https://wavespeed.ai/free-tools">Free Tools</a><a class="font-mono text-xs leading-4 text-[#a1a1aa] transition-colors hover:text-white" href="https://wavespeed.ai/retake">Retake</a><a class="font-mono text-xs leading-4 text-[#a1a1aa] transition-colors hover:text-white" href="https://wavespeed.ai/desktop">Desktop App</a><a class="font-mono text-xs leading-4 text-[#a1a1aa] transition-colors hover:text-white" href="https://wavespeed.ai/mcp">MCP / CLI</a><a class="font-mono text-xs leading-4 text-[#a1a1aa] transition-colors hover:text-white" href="https://wavespeed.ai/llm">LLM API</a><a class="font-mono text-xs leading-4 text-[#a1a1aa] transition-colors hover:text-white" href="https://wavespeed.ai/docs/">Documentation</a><a class="font-mono text-xs leading-4 text-[#a1a1aa] transition-colors hover:text-white" href="https://wavespeed.ai/integrations">Integrations</a><a class="font-mono text-xs leading-4 text-[#a1a1aa] transition-colors hover:text-white" href="https://wavespeed.ai/for-ai">For AI Agents</a><a class="font-mono text-xs leading-4 text-[#a1a1aa] transition-colors hover:text-white" href="/blog/">Blog</a><a class="font-mono text-xs leading-4 text-[#a1a1aa] transition-colors hover:text-white" href="https://wavespeed.ai/enterprise#contact-us">Contact Sales</a><a class="font-mono text-xs leading-4 text-[#a1a1aa] transition-colors hover:text-white" href="https://wavespeed.ai/user/support">Support</a><a class="font-mono text-xs leading-4 text-[#a1a1aa] transition-colors hover:text-white" href="https://wavespeed.ai/static/affiliate">Affiliate</a><a class="font-mono text-xs leading-4 text-[#a1a1aa] transition-colors hover:text-white" href="https://wavespeed.ai/apis">APIs</a><a class="font-mono text-xs leading-4 text-[#a1a1aa] transition-colors hover:text-white" href="https://wavespeed.ai/studios">Studios</a><a class="font-mono text-xs leading-4 text-[#a1a1aa] transition-colors hover:text-white" href="https://wavespeed.ai/alternatives">Alternatives</a><a class="font-mono text-xs leading-4 text-[#a1a1aa] transition-colors hover:text-white" href="https://wavespeed.ai/llms.txt">llms.txt</a></div></div><div class="flex w-auto flex-col gap-6 lg:min-w-[280px]"><h2 class="font-mono text-xs leading-4 tracking-[1.2px] text-balance uppercase text-[#71717a]">Models</h2><div class="columns-1 gap-x-8 xl:columns-2"><a class="block break-inside-avoid mb-4 font-mono text-xs leading-4 text-[#a1a1aa] transition-colors hover:text-white" href="https://wavespeed.ai/seedance-2-5-api">Seedance 2.5 API</a><a class="block break-inside-avoid mb-4 font-mono text-xs leading-4 text-[#a1a1aa] transition-colors hover:text-white" href="https://wavespeed.ai/wan-3-api">Wan 3.0 API</a><a class="block break-inside-avoid mb-4 font-mono text-xs leading-4 text-[#a1a1aa] transition-colors hover:text-white" href="https://wavespeed.ai/kling-4-api">Kling 4.0 API</a><a class="block break-inside-avoid mb-4 font-mono text-xs leading-4 text-[#a1a1aa] transition-colors hover:text-white" href="https://wavespeed.ai/minimax-h3-api">MiniMax H3 API</a><a class="block break-inside-avoid mb-4 font-mono text-xs leading-4 text-[#a1a1aa] transition-colors hover:text-white" href="https://wavespeed.ai/seedream-5-api">Seedream 5 API</a><a class="block break-inside-avoid mb-4 font-mono text-xs leading-4 text-[#a1a1aa] transition-colors hover:text-white" href="https://wavespeed.ai/nano-banana-2-1-api">Nano Banana 2.1 API</a><a class="block break-inside-avoid mb-4 font-mono text-xs leading-4 text-[#a1a1aa] transition-colors hover:text-white" href="https://wavespeed.ai/gpt-image-2-5-api">GPT Image 2.5 API</a><a class="block break-inside-avoid mb-4 font-mono text-xs leading-4 text-[#a1a1aa] transition-colors hover:text-white" href="https://wavespeed.ai/gpt-image-2-api">GPT Image 2 API</a><a class="block break-inside-avoid mb-4 font-mono text-xs leading-4 text-[#a1a1aa] transition-colors hover:text-white" href="https://wavespeed.ai/nano-banana-2-api">Nano Banana 2 API</a><a class="block break-inside-avoid mb-4 font-mono text-xs leading-4 text-[#a1a1aa] transition-colors hover:text-white" href="https://wavespeed.ai/nano-banana-pro-api">Nano Banana Pro API</a><a class="block break-inside-avoid mb-4 font-mono text-xs leading-4 text-[#a1a1aa] transition-colors hover:text-white" href="https://wavespeed.ai/veo-3-1-api">Veo 3.1 API</a><a class="block break-inside-avoid mb-4 font-mono text-xs leading-4 text-[#a1a1aa] transition-colors hover:text-white" href="https://wavespeed.ai/flux-3-api">FLUX 3 API</a><a class="block break-inside-avoid mb-4 font-mono text-xs leading-4 text-[#a1a1aa] transition-colors hover:text-white" href="https://wavespeed.ai/qwen-image-3-api">Qwen Image 3.0 API</a><a class="block break-inside-avoid mb-4 font-mono text-xs leading-4 text-[#a1a1aa] transition-colors hover:text-white" href="https://wavespeed.ai/grok-imagine-video-1-5-api">Grok Imagine Video 1.5 API</a><a class="block break-inside-avoid mb-4 font-mono text-xs leading-4 text-[#a1a1aa] transition-colors hover:text-white" href="https://wavespeed.ai/happyhorse-1-1-api">Happy Horse 1.1 API</a><a class="block break-inside-avoid mb-4 font-mono text-xs leading-4 text-[#a1a1aa] transition-colors hover:text-white" href="https://wavespeed.ai/happyhorse-api">Happy Horse 1.0 API</a><a class="block break-inside-avoid mb-4 font-mono text-xs leading-4 text-[#a1a1aa] transition-colors hover:text-white" href="https://wavespeed.ai/wan-2-7-api">Wan 2.7 API</a><a class="block break-inside-avoid mb-4 font-mono text-xs leading-4 text-[#a1a1aa] transition-colors hover:text-white" href="https://wavespeed.ai/seedance-2-api">Seedance 2.0 API</a><a class="block break-inside-avoid mb-4 font-mono text-xs leading-4 text-[#a1a1aa] transition-colors hover:text-white" href="https://wavespeed.ai/kling-3-api">Kling 3.0 API</a><a class="block break-inside-avoid mb-4 font-mono text-xs leading-4 text-[#a1a1aa] transition-colors hover:text-white" href="https://wavespeed.ai/kling-o3-api">Kling Omni O3 API</a><a class="block break-inside-avoid mb-4 font-mono text-xs leading-4 text-[#a1a1aa] transition-colors hover:text-white" href="https://wavespeed.ai/vidu-q4-api">Vidu Q4 API</a><a class="block break-inside-avoid mb-4 font-mono text-xs leading-4 text-[#a1a1aa] transition-colors hover:text-white" href="https://wavespeed.ai/seedream-4-5-api">Seedream 4.5 API</a><a class="block break-inside-avoid mb-4 font-mono text-xs leading-4 text-[#a1a1aa] transition-colors hover:text-white" href="https://wavespeed.ai/qwen-image-api">Qwen Image API</a><a class="block break-inside-avoid mb-4 font-mono text-xs leading-4 text-[#a1a1aa] transition-colors hover:text-white" href="https://wavespeed.ai/grok-imagine-video-api">Grok Imagine Video API</a><a class="block break-inside-avoid mb-4 font-mono text-xs leading-4 text-[#a1a1aa] transition-colors hover:text-white" href="https://wavespeed.ai/flux-2-klein-api">Flux 2 Klein API</a><a class="block break-inside-avoid mb-4 font-mono text-xs leading-4 text-[#a1a1aa] transition-colors hover:text-white" href="https://wavespeed.ai/hunyuan3d-api">Hunyuan3D API</a><a class="block break-inside-avoid mb-4 font-mono text-xs leading-4 text-[#a1a1aa] transition-colors hover:text-white" href="https://wavespeed.ai/infinitetalk-api">InfiniteTalk API</a><a class="block break-inside-avoid mb-4 font-mono text-xs leading-4 text-[#a1a1aa] transition-colors hover:text-white" href="https://wavespeed.ai/hailuo-2-3-api">Hailuo 2.3 API</a><a class="block break-inside-avoid mb-4 font-mono text-xs leading-4 text-[#a1a1aa] transition-colors hover:text-white" href="https://wavespeed.ai/kling-3-motion-control-api">Kling 3.0 Motion Control API</a></div></div><div class="flex w-auto flex-col gap-6 lg:min-w-[280px]"><h2 class="font-mono text-xs leading-4 tracking-[1.2px] text-balance uppercase text-[#71717a]">Tools</h2><div class="columns-1 gap-x-8 xl:columns-2"><a class="block break-inside-avoid mb-4 font-mono text-xs leading-4 text-[#a1a1aa] transition-colors hover:text-white" href="https://wavespeed.ai/collections/text-to-video">Text to Video</a><a class="block break-inside-avoid mb-4 font-mono text-xs leading-4 text-[#a1a1aa] transition-colors hover:text-white" href="https://wavespeed.ai/collections/image-to-video">Image to Video</a><a class="block break-inside-avoid mb-4 font-mono text-xs leading-4 text-[#a1a1aa] transition-colors hover:text-white" href="https://wavespeed.ai/collections/reference-to-video">Reference to Video</a><a class="block break-inside-avoid mb-4 font-mono text-xs leading-4 text-[#a1a1aa] transition-colors hover:text-white" href="https://wavespeed.ai/collections/first-and-last-frame-video">First and Last Frame Video</a><a class="block break-inside-avoid mb-4 font-mono text-xs leading-4 text-[#a1a1aa] transition-colors hover:text-white" href="https://wavespeed.ai/collections/text-to-image">Text to Image</a><a class="block break-inside-avoid mb-4 font-mono text-xs leading-4 text-[#a1a1aa] transition-colors hover:text-white" href="https://wavespeed.ai/collections/image-editor">Image Editing</a><a class="block break-inside-avoid mb-4 font-mono text-xs leading-4 text-[#a1a1aa] transition-colors hover:text-white" href="https://wavespeed.ai/collections/video-edit">Video Edit</a><a class="block break-inside-avoid mb-4 font-mono text-xs leading-4 text-[#a1a1aa] transition-colors hover:text-white" href="https://wavespeed.ai/collections/video-extend">Video Extend</a><a class="block break-inside-avoid mb-4 font-mono text-xs leading-4 text-[#a1a1aa] transition-colors hover:text-white" href="https://wavespeed.ai/collections/motion-control-models">Motion Control Models</a><a class="block break-inside-avoid mb-4 font-mono text-xs leading-4 text-[#a1a1aa] transition-colors hover:text-white" href="https://wavespeed.ai/collections/avatar-lipsync">Avatar Lipsync Models</a><a class="block break-inside-avoid mb-4 font-mono text-xs leading-4 text-[#a1a1aa] transition-colors hover:text-white" href="https://wavespeed.ai/collections/swap-anything">Swap Anything</a><a class="block break-inside-avoid mb-4 font-mono text-xs leading-4 text-[#a1a1aa] transition-colors hover:text-white" href="https://wavespeed.ai/collections/remove-anything">Remove Anything</a><a class="block break-inside-avoid mb-4 font-mono text-xs leading-4 text-[#a1a1aa] transition-colors hover:text-white" href="https://wavespeed.ai/collections/enhance-video">Enhance Videos</a><a class="block break-inside-avoid mb-4 font-mono text-xs leading-4 text-[#a1a1aa] transition-colors hover:text-white" href="https://wavespeed.ai/collections/image-upscale">Upscale Image</a><a class="block break-inside-avoid mb-4 font-mono text-xs leading-4 text-[#a1a1aa] transition-colors hover:text-white" href="https://wavespeed.ai/collections/lora-generation">LoRA Generation</a><a class="block break-inside-avoid mb-4 font-mono text-xs leading-4 text-[#a1a1aa] transition-colors hover:text-white" href="https://wavespeed.ai/collections/text-to-speech">Speech Generation</a><a class="block break-inside-avoid mb-4 font-mono text-xs leading-4 text-[#a1a1aa] transition-colors hover:text-white" href="https://wavespeed.ai/collections/generate-music">Generate Music</a><a class="block break-inside-avoid mb-4 font-mono text-xs leading-4 text-[#a1a1aa] transition-colors hover:text-white" href="https://wavespeed.ai/collections/audio-for-video">Audio for Video</a><a class="block break-inside-avoid mb-4 font-mono text-xs leading-4 text-[#a1a1aa] transition-colors hover:text-white" href="https://wavespeed.ai/collections/speech-to-text">Speech to Text</a><a class="block break-inside-avoid mb-4 font-mono text-xs leading-4 text-[#a1a1aa] transition-colors hover:text-white" href="https://wavespeed.ai/collections/3d-creation">3D Creation</a><a class="block break-inside-avoid mb-4 font-mono text-xs leading-4 text-[#a1a1aa] transition-colors hover:text-white" href="https://wavespeed.ai/collections/best-video-models">Best Video Models</a><a class="block break-inside-avoid mb-4 font-mono text-xs leading-4 text-[#a1a1aa] transition-colors hover:text-white" href="https://wavespeed.ai/collections/best-image-models">Best Image Models</a><a class="block break-inside-avoid mb-4 font-mono text-xs leading-4 text-[#a1a1aa] transition-colors hover:text-white" href="https://wavespeed.ai/collections/object-detection-and-segmentation">Object Detection and Segmentation</a><a class="block break-inside-avoid mb-4 font-mono text-xs leading-4 text-[#a1a1aa] transition-colors hover:text-white" href="https://wavespeed.ai/collections/content-detection-models">Content Detection Models</a><a class="block break-inside-avoid mb-4 font-mono text-xs leading-4 text-[#a1a1aa] transition-colors hover:text-white" href="https://wavespeed.ai/collections/training-tools">Training Tools</a></div></div></div></div><!-- Bottom Bar --><div class="flex flex-col items-center justify-between gap-4 border-t border-white/20 pt-4 sm:flex-row sm:items-start sm:gap-0"><p class="font-mono text-[10px] leading-4 tracking-[1px] text-pretty text-white/40 uppercase">&copy; 2026 WAVESPEED</p><div class="flex items-center gap-6"><a href="https://github.com/WaveSpeedAI" target="_blank" rel="nofollow noopener noreferrer" aria-label="GitHub" class="text-white/40 hover:text-white transition-colors"><svg class="w-4 h-4" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"></path></svg></a><a href="https://discord.gg/ajhuc7hr79" target="_blank" rel="nofollow noopener noreferrer" aria-label="Discord" class="text-white/40 hover:text-white transition-colors"><svg class="w-4 h-4" viewBox="0 0 16 16" fill="currentColor"><path d="M13.545 2.907a13.227 13.227 0 00-3.257-1.011.05.05 0 00-.052.025c-.141.25-.297.577-.406.833a12.19 12.19 0 00-3.658 0 8.258 8.258 0 00-.412-.833.051.051 0 00-.052-.025c-1.125.194-2.22.534-3.257 1.011a.046.046 0 00-.021.018C.356 6.024-.213 9.047.066 12.032c.001.014.01.028.021.037a13.276 13.276 0 003.995 2.02.05.05 0 00.056-.019c.308-.42.582-.863.818-1.329a.05.05 0 00-.01-.05.051.051 0 00-.018-.011 8.875 8.875 0 01-1.248-.595.05.05 0 01-.005-.084c.084-.063.168-.129.248-.195a.05.05 0 01.051-.007c2.619 1.196 5.454 1.196 8.041 0a.05.05 0 01.053.007c.08.066.164.132.248.195a.05.05 0 01-.004.084c-.399.232-.813.43-1.249.596a.05.05 0 00-.028.06c.24.469.514.909.817 1.329a.05.05 0 00.056.019 13.235 13.235 0 004.001-2.02.049.049 0 00.021-.037c.334-3.451-.559-6.449-2.366-9.106a.034.034 0 00-.02-.019zM5.347 10.2c-.789 0-1.438-.724-1.438-1.612 0-.889.637-1.613 1.438-1.613.807 0 1.45.73 1.438 1.613 0 .888-.637 1.612-1.438 1.612zm5.316 0c-.788 0-1.438-.724-1.438-1.612 0-.889.637-1.613 1.438-1.613.807 0 1.451.73 1.438 1.613 0 .888-.631 1.612-1.438 1.612z"></path></svg></a><a href="https://x.com/wavespeed_ai" target="_blank" rel="nofollow noopener noreferrer" aria-label="X" class="text-white/40 hover:text-white transition-colors"><svg class="w-4 h-4" viewBox="0 0 16 16" fill="currentColor"><path d="M12.6.75h2.454l-5.36 6.142L16 15.25h-4.937l-3.867-5.07-4.425 5.07H.316l5.733-6.57L0 .75h5.063l3.495 4.633L12.601.75zm-.86 13.028h1.36L4.323 2.145H2.865l8.875 11.633z"></path></svg></a></div></div></div></div><div hidden aria-hidden="true" data-nosnippet><a href="/blog/full-index/all-posts" rel="nofollow" tabindex="-1">All posts index</a><a href="/blog/full-index/tags" rel="nofollow" tabindex="-1">All tags index</a><a href="/blog/full-index/archive" rel="nofollow" tabindex="-1">Full archive</a><a href="/blog/full-index/categories" rel="nofollow" tabindex="-1">All categories</a><a href="/blog/full-index/authors" rel="nofollow" tabindex="-1">Authors</a><a href="/blog/full-index/sitemap" rel="nofollow" tabindex="-1">Site index</a></div><!-- Back to Top Button --><button id="back-to-top" class="fixed bottom-8 right-8 w-12 h-12 bg-slate-700 hover:bg-indigo-600 text-white rounded-full flex flex-col items-center justify-center shadow-lg transition-all z-50 opacity-0 invisible" aria-label="Back to top"><svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 10l7-7m0 0l7 7m-7-7v18"></path></svg><span class="text-[9px] font-semibold">TOP</span></button></footer><script type="module">var e=document.querySelector(`[data-site-footer]`),t=e?.querySelector(`[data-footer-video]`),n=e?.querySelector(`[data-status-badge]`),r=e?.querySelector(`[data-status-link]`),i=()=>{n?.dataset.src&&!n.hasAttribute(`src`)&&(n.src=n.dataset.src,n.hidden=!1,r&&(r.hidden=!0))},a=()=>{if(!t||t.dataset.loaded===`1`)return;let e=t.dataset.src;if(!e)return;t.dataset.loaded=`1`,t.src=e,t.preload=`metadata`,t.load();let n=()=>{t.play().catch(()=>{})};t.readyState>=HTMLMediaElement.HAVE_CURRENT_DATA?n():t.addEventListener(`canplay`,n,{once:!0})};if(e&&t&&`IntersectionObserver`in window){let t=new IntersectionObserver(e=>{e.some(e=>e.isIntersecting)&&(t.disconnect(),a(),i())},{rootMargin:`400px 0px`});t.observe(e)}else a(),i();var o=document.getElementById(`back-to-top`);window.addEventListener(`scroll`,()=>{window.scrollY>300?(o?.classList.remove(`opacity-0`,`invisible`),o?.classList.add(`opacity-100`,`visible`)):(o?.classList.add(`opacity-0`,`invisible`),o?.classList.remove(`opacity-100`,`visible`))}),o?.addEventListener(`click`,()=>{window.scrollTo({top:0,behavior:`smooth`})});</script><div id="cookie-consent-banner" class="hidden animate-in fade-in slide-in-from-bottom-4 fixed bottom-2 right-2 left-2 z-50 duration-300 sm:left-auto sm:max-w-md sm:bottom-4 sm:right-4" role="dialog" aria-label="Cookie consent"><div class="flex items-center gap-1.5 rounded-xs border border-black/5 bg-white px-2.5 py-1.5 shadow-lg dark:border-white/5 dark:bg-[#1b1b20] sm:gap-2.5 sm:px-3 sm:py-2"><p class="min-w-0 shrink text-[10px] sm:text-xs leading-tight text-slate-700 dark:text-white/70">We use cookies to improve your experience and analyze website traffic. <a href="https://wavespeed.ai/static/privacy" class="text-slate-900 underline underline-offset-2 transition-colors duration-150 hover:text-slate-900/60 dark:text-white dark:hover:text-white/60">Learn more</a></p><div class="flex shrink-0 items-center gap-1 sm:gap-1.5"><button type="button" data-cookie-action="reject" class="h-5 sm:h-6 cursor-pointer rounded-xs border border-slate-900/10 bg-white px-1.5 sm:px-2 font-mono text-[9px] sm:text-[11px] font-medium text-slate-900/80 shadow-xs transition-colors duration-150 hover:bg-slate-900/5 dark:border-white/10 dark:bg-[#1b1b20] dark:text-white/80 dark:hover:bg-white/5">Reject</button><button type="button" data-cookie-action="accept" class="h-5 sm:h-6 cursor-pointer rounded-xs bg-slate-900 px-1.5 sm:px-2 font-mono text-[9px] sm:text-[11px] font-medium text-white transition-colors duration-150 hover:bg-slate-900/80 dark:bg-white dark:text-slate-900 dark:hover:bg-white/80">Accept</button></div></div></div><!-- Collapsed pill: shows after 5s of inactivity, tapping it re-expands the banner.
+     Mirrors api-dashboard's "Plan B" UX — keeps the banner present (required for
+     consent) but tucks it out of the way once the user has read it. --><button id="cookie-consent-pill" type="button" aria-label="Cookie preferences" class="hidden animate-in fade-in zoom-in-95 fixed bottom-3 right-3 z-50 h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-slate-900/10 bg-white text-slate-700 shadow-md transition-colors duration-150 hover:bg-slate-100 hover:text-slate-900 dark:border-white/10 dark:bg-[#1b1b20] dark:text-white/70 dark:hover:bg-slate-700 dark:hover:text-white sm:bottom-4 sm:right-4"><svg class="h-4 w-4 mx-auto" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 2a10 10 0 1010 10 4 4 0 01-5-5 4 4 0 01-5-5"></path><path stroke-linecap="round" stroke-linejoin="round" d="M8.5 8.5h.01M16 15h.01M12 13h.01M15 19h.01M8 17h.01"></path></svg></button><script type="module" src="/blog/_astro/CookieConsent.astro_astro_type_script_index_0_lang.Dos3B307.js"></script><button type="button" class="ws-chatwoot-launcher fixed bottom-24 z-40 flex size-11 cursor-pointer items-center justify-center rounded-full border border-white/10 bg-slate-900 text-white shadow-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary dark:bg-white dark:text-slate-900" aria-label="Chat with support" aria-busy="false" title="Chat with support" data-label-chat="Chat with support" data-label-loading="Loading support chat" data-label-retry="Retry support chat" data-title-unavailable="Chat unavailable. Click to retry." data-chatwoot-lazy-launcher><svg data-chatwoot-icon viewBox="0 0 24 24" aria-hidden="true" class="size-5 fill-none stroke-current" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 18.5 4.5 20l1-3.4A7.5 7.5 0 1 1 8 18.5Z"></path><path d="M8.5 11.5h.01M12 11.5h.01M15.5 11.5h.01"></path></svg><span data-chatwoot-spinner class="hidden size-4 animate-spin rounded-full border-2 border-current border-t-transparent" aria-hidden="true"></span></button><script type="module" src="/blog/_astro/SupportChat.astro_astro_type_script_index_0_lang.D2rjN4EM.js"></script><!-- First-touch attribution fallback: the nginx landing cookie is only
+       written on a real document navigation, which a prerendered or
+       prefetched first load never applies. Report this hard load's own
+       referrer and URL to the dashboard's /api/landing-touch (same host),
+       which keeps an existing first touch untouched. --><script>
+    (function(d,l){var r=d.referrer,h=l.href;function s(){fetch('/api/landing-touch',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({referrer:r,href:h}),credentials:'same-origin',keepalive:true}).catch(function(){})}if(d.prerendering){d.addEventListener('prerenderingchange',s,{once:true})}else{s()}})(document,location);
+  </script><!-- Hover-to-play for video covers + first-frame priming via seek.
+       The earlier version used a brief play()→pause() trick to coax
+       iOS Safari into painting the first frame, but play() forces the
+       browser to fetch enough data to actually start playback — on a
+       long card grid that meant downloading dozens of full(-ish) MP4s
+       on first paint. Switch to a seek-based primer: on
+       `loadedmetadata`, set currentTime = 0.001. Seeking only needs
+       enough buffered data to decode that one frame, so we get the
+       poster effect without the bandwidth tax.
+
+       Behaviour:
+         - All videos with data-hover-play OR data-prime-frame: seek to
+           first frame on loadedmetadata, then sit there.
+         - data-content-video (MDX body): upgrade preload from none to
+           metadata only when the video approaches the viewport.
+         - data-hover-play (cards): on mouseenter+500 ms debounce play(),
+           on mouseleave pause + reset to frame 0.
+         - data-prime-frame (article heroes with native controls): prime
+           only; user clicks the controls to play.
+
+       Wrapped in IntersectionObserver so off-screen videos don't all
+       decode at once on a long list. --><script>
+    (function () {
+      var videos = document.querySelectorAll('video[data-hover-play], video[data-prime-frame], video[data-content-video]');
+
+      function loadContentVideo(video) {
+        if (video.dataset.contentLoaded === '1') return;
+        video.dataset.contentLoaded = '1';
+        // With a first-frame poster nothing needs to load before play;
+        // checkPoster falls back to metadata + first frame if it fails.
+        if (video.getAttribute('poster')) return checkPoster(video);
+        video.preload = 'metadata';
+        try { video.load(); } catch (e) {}
+      }
+
+      // A video with a poster (img.wavespeed.ai first-frame WebP) needs no
+      // priming: the poster is the still frame and nothing of the video
+      // loads until hover/play. If the poster cannot load, drop it and
+      // prime the first frame the old way.
+      function checkPoster(video) {
+        if (video.dataset.posterChecked === '1') return;
+        video.dataset.posterChecked = '1';
+        var img = new Image();
+        img.onerror = function () {
+          video.style.background = '';
+          video.removeAttribute('poster');
+          video.preload = 'metadata';
+          primeFirstFrame(video, true);
+        };
+        img.src = video.getAttribute('poster');
+      }
+
+      function primeFirstFrame(video, force) {
+        if (!force && video.getAttribute('poster') && video.preload === 'none') return checkPoster(video);
+        if (video.dataset.primed === '1') return;
+        video.dataset.primed = '1';
+        video.muted = true;
+        video.playsInline = true;
+        // Seek to the first frame as soon as enough header data has
+        // loaded. No play()/pause() — that forces a much larger download.
+        var seekToStart = function () {
+          try { video.currentTime = 0.001; } catch (e) {}
+        };
+        if (video.readyState >= 1) {
+          // HAVE_METADATA already — seek immediately
+          seekToStart();
+        } else {
+          video.addEventListener('loadedmetadata', seekToStart, { once: true });
+          // Nudge load if preload="metadata" was deferred for any reason
+          try { video.load(); } catch (e) {}
+        }
+      }
+
+      // Chromium and Firefox draw a loading ring on a controls video; WebKit
+      // (Safari, every browser on iOS) shows nothing between play and the
+      // first frame, so add one there.
+      var ua = navigator.userAgent;
+      var isWebKit = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1) ||
+        (/AppleWebKit/.test(ua) && !/Chrome|Chromium|Edg|OPR|Android/.test(ua));
+
+      function wireSpinner(video) {
+        var host = video.parentElement;
+        if (!host) return;
+        if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
+        var spinner = document.createElement('div');
+        spinner.className = 'pointer-events-none absolute inset-0 z-10 hidden items-center justify-center';
+        spinner.innerHTML = '<svg class="h-7 w-7 animate-spin text-white drop-shadow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>';
+        host.appendChild(spinner);
+        var show = function () { spinner.classList.remove('hidden'); spinner.classList.add('flex'); };
+        var hide = function () { spinner.classList.add('hidden'); spinner.classList.remove('flex'); };
+        video.addEventListener('play', function () { if (video.readyState < 3) show(); });
+        video.addEventListener('waiting', show);
+        ['playing', 'pause', 'ended', 'error'].forEach(function (t) { video.addEventListener(t, hide); });
+      }
+
+      function wireHover(video) {
+        var hovering = false;
+        video.addEventListener('mouseenter', function () {
+          hovering = true;
+          setTimeout(function () {
+            if (!hovering) return;
+            if (video.readyState >= 2) {
+              video.play().catch(function () {});
+            } else {
+              video.addEventListener('canplay', function onCanPlay() {
+                video.removeEventListener('canplay', onCanPlay);
+                if (hovering) video.play().catch(function () {});
+              });
+              video.load();
+            }
+          }, 500);
+        });
+        video.addEventListener('mouseleave', function () {
+          hovering = false;
+          video.pause();
+          try { video.currentTime = 0.001; } catch (e) {}
+        });
+      }
+
+      // Prime first frame only when the card scrolls near the viewport
+      // — avoids hammering 50 videos on first paint of a list page.
+      var io;
+      if ('IntersectionObserver' in window) {
+        io = new IntersectionObserver(function (entries) {
+          entries.forEach(function (e) {
+            if (e.isIntersecting) {
+              if (e.target.hasAttribute('data-content-video')) loadContentVideo(e.target);
+              else primeFirstFrame(e.target);
+              io.unobserve(e.target);
+            }
+          });
+        }, { rootMargin: '200px' });
+      }
+
+      videos.forEach(function (video) {
+        // Safari removes the poster as soon as playback starts and leaves
+        // the element transparent until the first frame: paint the poster
+        // behind it so hover/play never flashes an empty box.
+        var poster = video.getAttribute('poster');
+        if (poster && video.preload === 'none') {
+          var fit = (video.style.objectFit || getComputedStyle(video).objectFit) === 'contain' ? 'contain' : 'cover';
+          video.style.background = 'url("' + poster + '") center / ' + fit + ' no-repeat';
+        }
+        // Hover wiring only for cards. Article heroes (data-prime-frame)
+        // get priming + their own native `controls` for playback.
+        if (video.hasAttribute('data-hover-play')) wireHover(video);
+        // Chrome ignores click-to-play on a controls video that has no data
+        // yet (preload="none" behind a poster): start it ourselves.
+        if (video.hasAttribute('data-prime-frame')) {
+          video.addEventListener('click', function () {
+            if (video.readyState === 0 && video.paused) video.play().catch(function () {});
+          });
+          if (isWebKit) wireSpinner(video);
+        }
+        if (io) io.observe(video);
+        else if (video.hasAttribute('data-content-video')) loadContentVideo(video);
+        else primeFirstFrame(video);
+      });
+    })();
+  </script></body></html>
