@@ -1,0 +1,222 @@
+# Cuda graphs + memory compiler on ace step 1.5 autoregressive model.
+comfyanonymous 2026-09-22 state=closed comments=1 reactions=0 https://github.com/Comfy-Org/ComfyUI/pull/16461
+null
+
+--- coderabbitai[bot] 2026-09-22 r=0
+<!-- This is an auto-generated comment: summarize by coderabbit.ai -->
+<!-- review_stack_entry_start -->
+
+<a href="https://app.coderabbit.ai/change-stack/Comfy-Org/ComfyUI/pull/16461"><img src="https://storage.googleapis.com/coderabbit_public_assets/review-stack-in-coderabbit-ui-dark.svg?v=2" alt="Review in Change Stack →" width="220" height="32"></a>
+
+Navigate logical layers of code changes, visualize relationships, and explore their blast radius.
+
+<!-- review_stack_entry_end -->
+<!-- recent_review_start -->
+
+No actionable comments were generated in the recent review. 🎉
+
+<details>
+<summary>ℹ️ Recent review info</summary>
+
+<details>
+<summary>⚙️ Run configuration</summary>
+
+**Configuration used**: Repository: Comfy-Org/ComfyUI/.coderabbit.yaml
+
+**Review profile**: ASSERTIVE
+
+**Plan**: Advanced
+
+**Run ID**: `2fcd7d21-4d9f-412f-91f9-a0ea6bcfc2a0`
+
+</details>
+
+<details>
+<summary>📥 Commits</summary>
+
+Reviewing files that changed from the base of the PR and between b16023b004d3b1bfbbd6463414dc20da1b36cc4d and 7a08a83a25e87e87b9dada571c9f7ec436fec906.
+
+</details>
+
+<details>
+<summary>📒 Files selected for processing (1)</summary>
+
+* `comfy/text_encoders/ace15.py`
+
+</details>
+
+**Included review availability:** Your plan provides up to 10 included reviews per hour; 9 remain after this review.
+
+</details>
+
+<details>
+<summary>📜 Recent review details</summary>
+
+<details>
+<summary>⏰ Context from checks skipped due to timeout. (14)</summary>
+
+* GitHub Check: test (macos-latest)
+* GitHub Check: test (ubuntu-latest)
+* GitHub Check: test (windows-2022)
+* GitHub Check: Run Pylint
+* GitHub Check: test (windows-latest)
+* GitHub Check: test (ubuntu-latest)
+* GitHub Check: Run Ruff
+* GitHub Check: check-line-endings
+* GitHub Check: test
+* GitHub Check: Check for AI agent co-author trailers
+* GitHub Check: test (macos-latest)
+* GitHub Check: cla-assistant
+* GitHub Check: Run Ruff
+* GitHub Check: Run Pylint
+
+</details>
+
+<details>
+<summary>🧰 Additional context used</summary>
+
+<details>
+<summary>📓 Path-based instructions (3)</summary>
+
+<details>
+<summary>Core ML/diffusion engine.</summary>
+
+
+**⚙️ CodeRabbit configuration file**
+
+**Files:**
+- `comfy/text_encoders/ace15.py`
+
+</details>
+<details>
+<summary>IMPORTANT: Only comment on issues directly introduced by this PR's code changes.</summary>
+
+
+**⚙️ CodeRabbit configuration file**
+
+**Files:**
+- `comfy/text_encoders/ace15.py`
+
+</details>
+<details>
+<summary>Documentation and README edits should be concise, factual, and tied to the changed behavior.</summary>
+
+
+**📄 CodeRabbit inference engine (AGENTS.md)**
+
+**Files:**
+- `comfy/text_encoders/ace15.py`
+
+</details>
+
+</details>
+
+</details>
+
+<details>
+<summary>🔇 Additional comments (4)</summary><blockquote>
+
+<details>
+<summary>comfy/text_encoders/ace15.py (4)</summary><blockquote>
+
+`31-83`: LGTM!
+
+<!-- cr-comment:v1:8896cf540422682e86061b77 -->
+
+---
+
+`140-155`: LGTM!
+
+<!-- cr-comment:v1:7687cf7fd52f2140c851ab60 -->
+
+---
+
+`136-136`: _🩺 Stability & Availability_
+
+**The prefill path does not consume `decode_buffers`.**
+
+`Llama2_.forward` enables buffer use only for `fixed_kv_decode` or `spec_decode`. Both require `past_len > 0`. The ACE15 prefill call starts with an empty `FixedKV` cache, so it bypasses the buffer copy even though the keyword is forwarded through `BaseLlama.forward`.
+
+<!-- cr-comment:v1:07b8d228a0f72f880f0f0720 -->
+
+---
+
+`71-71`: _🩺 Stability & Availability_
+
+The concern is refuted. `Llama2_.__init__` assigns `self.vocab_size = config.vocab_size`, and `Qwen3_06B_ACE15` creates this model through `self.model = Llama2_(...)`. Therefore `model.transformer.model.vocab_size` exists when `_sample_audio_token` reads it.
+
+<!-- cr-comment:v1:c1f6e7a7ea76dec741a28450 -->
+
+</blockquote></details>
+
+</blockquote></details>
+
+</details>
+
+---
+
+
+
+<!-- recent_review_end -->
+<!-- walkthrough_start -->
+
+<details>
+<summary>📝 Walkthrough</summary>
+
+## Walkthrough
+
+The PR extracts ACE-15 audio token sampling into `_sample_audio_token`. The decode loop now reuses `decode_tokens`, conditionally initializes malloc-graph decode buffers, and embeds the decode token after the first step. It retains EOS handling and attention-mask growth. The loop also calls `cleanup_prefetch_queues` in a `finally` block.
+
+</details>
+
+<!-- walkthrough_end -->
+<!-- change_assessment_start -->
+**Priority:** ⬇️ Low
+
+<!-- change_assessment_commit:"7a08a83a25e87e87b9dada571c9f7ec436fec906" -->
+
+<!-- change_assessment_end -->
+<!-- final_review_risk_start -->
+**Merge Risk:** _⚪ Minimal_ · up to `7a08a`
+<!-- final_review_risk_coverage:{"sourceCommitId":"7a08a83a25e87e87b9dada571c9f7ec436fec906","coveredCommitId":"7a08a83a25e87e87b9dada571c9f7ec436fec906","kind":"reviewed"} -->
+
+This refactors ACE-15 audio decoding and adds cleanup handling without establishing a concrete production-impacting failure, so it is mergeable with normal checks.
+<!-- final_review_risk_end -->
+<!-- pre_merge_checks_walkthrough_start -->
+
+<details>
+<summary>🚥 Pre-merge checks | ✅ 3 | ❌ 2</summary>
+
+### ❌ Failed checks (1 warning, 1 inconclusive)
+
+|     Check name     | Status         | Explanation                                                                                                                                                                               | Resolution                                                                                                                                                                                 |
+| :----------------: | :------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Docstring Coverage | ⚠️ Warning     | Docstring coverage is 0.00% which is insufficient. The required threshold is 80.00%. Docstring coverage is scoped to functions touched by this diff. Analyzed 3 functions across 1 files. | Write docstrings for the functions missing them to satisfy the coverage threshold.                                                                                                         |
+|  Description check | ❓ Inconclusive | No pull request description was provided, so the description cannot be evaluated for relevance to the changeset.                                                                          | Add a short description that explains the CUDA graph and memory compiler changes in comfy/text_encoders/ace15.py, including the refactored audio token sampling flow and prefetch cleanup. |
+
+<details>
+<summary>✅ Passed checks (3 passed)</summary>
+
+|         Check name         | Status   | Explanation                                                                                                                     |
+| :------------------------: | :------- | :------------------------------------------------------------------------------------------------------------------------------ |
+|         Title check        | ✅ Passed | The title clearly identifies the main change: adding CUDA graph and memory compiler support to the ACE-15 autoregressive model. |
+|     Linked Issues check    | ✅ Passed | Check skipped because no linked issues were found for this pull request.                                                        |
+| Out of Scope Changes check | ✅ Passed | Check skipped because no linked issues were found for this pull request.                                                        |
+
+</details>
+
+</details>
+
+<!-- pre_merge_checks_walkthrough_end -->
+
+- [ ] <!-- {"checkboxId":"585bb3f6-faf5-4dbf-96d2-74e382adf19a"} --> Fix all pre-merge checks with AI
+<!-- tips_start -->
+
+---
+
+
+
+
+<sub>Comment `@coderabbitai help` to get the list of available commands.</sub>
+
+<!-- tips_end -->

@@ -1,0 +1,81 @@
+# Community: 2.9x faster consumer-GPU inference (sub-realtime on RTX 4090) + two model-card findings
+TheDutchRuler 2026-08-15 state=open comments=3 reactions=3 https://github.com/MiniMax-AI/MiniMax-Music3/issues/2
+Hi MiniMax team — first, thank you for open-weighting Music 3; it is a
+remarkable model. We spent a focused engineering session getting it to run as
+fast as possible on a single consumer GPU (RTX 4090, Windows, the diffusers
+modular pipeline) and open-sourced the result as a local Suno-style studio:
+
+https://github.com/TheDutchRuler/minimax-music3-studio
+
+Measured results (20s songs, warm, seed-fixed, bf16 reference precision):
+
+| Configuration | Per song |
+|---|---|
+| Reference diffusers pipeline | 50.5s (2.52x realtime) |
+| Compiled AR decode (StaticCache + CUDA graphs) + batched-CFG DiT + sliced lm_head + Gumbel-max fused sampling | ~31s |
+| **Batched "ensemble" generation, 3 variations in one lockstep pass** | **17.7s (0.88x realtime)** |
+
+The ensemble idea may interest you most: the AR stage is memory-bandwidth
+bound (~23GB of weight reads per frame), so K same-prompt variations decoded
+in one batch-2K pass amortize the read — the third song is nearly free. All
+math stays row-independent and distribution-identical to the reference
+sampler (Gumbel-max equivalence unit-tested).
+
+Two findings you may want to reflect in the model card:
+
+1. **The low-VRAM snippet is counter-productive for the AR stage.** The card
+   suggests `apply_group_offloading(pipe.language_model, ..., use_stream=True)`
+   for small cards. Because the Global LLM decodes autoregressively at 25
+   forwards/second, per-layer offload re-streams the full 16.4GB across PCIe
+   every frame — we measured 10% GPU utilization and effectively no progress.
+   Additionally, `use_stream=True` pins host memory and roughly doubled
+   process RSS (31-38GB) on a 61GB machine. Whole-component offload
+   (`ComponentsManager.enable_auto_cpu_offload()` alone) works well.
+
+2. **Sample-rate mismatch:** the card says 32kHz output, but the diffusers
+   pipeline reports and produces 44.1kHz (`pipe.sampling_rate == 44100`).
+
+Also documented in the repo README: negative results (FP8 weight-only via
+torchao measured 2.1x slower on Windows/torch 2.11; per-layer offload above)
+so others don't repeat them.
+
+This work was engineered end-to-end with Claude (Fable 5 Max) by Anthropic.
+Happy to provide more detail on any measurement.
+
+
+--- Biglo2001 2026-08-18 r=0
+Did an LLM generate this text?
+
+--- TheDutchRuler 2026-08-18 r=0
+> Did an LLM generate this text?
+
+Then work is mostly done by using Fable 5.
+The goal was to see if in could get it to perform better on my RTX4090.
+I didn't had much hope for it, but I was surprised it didnfound a few ways to make it run faster.
+
+Mind you the 24GB is still the bottle neck. It's faster than real time for small 20 seconds clips. But multi minute clips isn faster, but not as fast as could be.
+
+--- sammcj 2026-08-18 r=0
+For comparison on my 3090 setup I get:
+
+```
+┌───────────────┬─────────────────┬───────────────────┐
+│  Song length  │ Generation time │ Speed vs realtime │
+├───────────────┼─────────────────┼───────────────────┤
+│ 3:15 (195.0s) │ 284.1s          │ 0.69×             │
+├───────────────┼─────────────────┼───────────────────┤
+│ 2:21 (141.2s) │ 243.3s          │ 0.58×             │
+├───────────────┼─────────────────┼───────────────────┤
+│ 2:08 (127.5s) │ 195.1s          │ 0.65×             │
+├───────────────┼─────────────────┼───────────────────┤
+│ 2:18 (137.9s) │ 215.5s          │ 0.64×             │
+├───────────────┼─────────────────┼───────────────────┤
+│ 2:36 (156.3s) │ 239.5s          │ 0.65×             │
+├───────────────┼─────────────────┼───────────────────┤
+│ 2:28 (147.7s) │ 226.1s          │ 0.65×             │
+└───────────────┴─────────────────┴───────────────────┘
+```
+
+30 steps / CFG 1.7, fp16 DiT, Average: 1.55s of compute per second of music (0.64× realtime). A 2.5 minute track lands around 4 minutes.
+
+That's with a little thermal throttling as my primary 3090 that needs it's pads replaced. It's a 2x3090 setup but even with splitting the VAE off to the secondary card it has to tile.

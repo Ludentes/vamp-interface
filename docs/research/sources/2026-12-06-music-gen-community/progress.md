@@ -1,0 +1,9 @@
+- 2026-12-06T08:39:47Z start: read background docs; dir created
+- 2026-12-06T08:40:42Z HN done: 6 searches + 10 items archived; YuE2 launch thread 109pts/101c mostly philosophical
+- 2026-12-06T08:41:36Z Reddit: blocked (old.reddit JSON 403, logged; WebFetch refuses reddit; WebSearch site:reddit returns nothing). Reddit coverage = none, stated as gap.
+- 2026-12-06T08:43:30Z GitHub: issue lists for 3 repos + 6 ComfyUI searches + 36 issue dumps saved in gh/
+- 2026-12-06T08:44:17Z GitHub issue reading done (YuE, MiniMax, ACE, ComfyUI)
+- 2026-12-06T08:45:19Z HF discussions: 7 lists + 41 threads archived
+- 2026-12-06T08:46:31Z third-party pages archived (17 ok, AA page 404, patreon 403)
+- 2026-12-06T08:48:24Z volume counts gathered; writing report
+- 2026-12-06T08:49:59Z report.md write refused by harness; full report delivered in handback message

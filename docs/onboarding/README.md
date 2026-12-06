@@ -8,6 +8,7 @@ setup baggage. Once the mental model clicks there, the photobooth
 pipeline reads as "the same thing, with faces".
 
 1. [ComfyUI basics — hands-on with music generation](comfyui-basics-music.md)
+   (verification checklist: [comfyui-basics-music-verification.md](comfyui-basics-music-verification.md))
    — what ComfyUI is, the graph model, generate your first song with
    ACE-Step 1.5, present workflows in the GUI.
 2. [Working on ComfyUI with Claude](comfyui-with-claude.md) — how this

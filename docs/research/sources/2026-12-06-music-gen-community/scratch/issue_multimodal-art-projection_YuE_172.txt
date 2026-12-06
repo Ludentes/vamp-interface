@@ -1,0 +1,118 @@
+# Is it not possible to generate instrumental tracks without lyrics or vocals?
+Neytiri7 2026-09-12 state=open comments=8 reactions=6 https://github.com/multimodal-art-projection/YuE/issues/172
+No matter what I do, it comes out with vocals layered on top, but I need an instrumental track without lyrics or vocals.
+
+--- lisitskyaa 2026-09-12 r=4
+Same here.
+I'm interested in instrumental track but whatever I tried it generates vocal.
+
+--- lisitskyaa 2026-09-12 r=1
+@Neytiri7 ,
+
+Looks like not supported: https://github.com/multimodal-art-projection/YuE/issues/112
+
+--- elias-didoo 2026-09-12 r=8
+I really need this feature. I want to generate single-track instrumental solos so I can truly edit and control the music via AI. If all outputs include vocals, having only musical notation doesn’t count as truly editable music.
+
+--- victor9000 2026-09-14 r=1
+This approach worked for me:
+
+> From my short tests I can tell you need to work in "Planning mode: full" to actually get an instrumental song. Then you need to:  
+> - **do not**  specify song language and singer in **style**
+> -  use correct lyric tags with empty sections
+> 
+> ```
+> [Verse]
+> 
+> [Pre-Chorus]
+> 
+> [Chorus]
+> 
+> [Bridge]
+> 
+> [Chorus]
+> 
+> [Outro]
+> 
+> ```
+
+
+
+https://huggingface.co/m-a-p/YuE2-3B/discussions/1#6aa560cee0aed7b5576fb274
+
+--- Dijkma 2026-09-14 r=0
+> This approach worked for me:
+> 
+> > From my short tests I can tell you need to work in "Planning mode: full" to actually get an instrumental song. Then you need to:
+> > 
+> > * **do not**  specify song language and singer in **style**
+> > * use correct lyric tags with empty sections
+> > 
+> > ```
+> > [Verse]
+> > 
+> > [Pre-Chorus]
+> > 
+> > [Chorus]
+> > 
+> > [Bridge]
+> > 
+> > [Chorus]
+> > 
+> > [Outro]
+> > ```
+> 
+> https://huggingface.co/m-a-p/YuE2-3B/discussions/1#6aa560cee0aed7b5576fb274
+
+This does not work for me. Sadly
+
+--- lisitskyaa 2026-09-14 r=0
+Found this later: https://github.com/multimodal-art-projection/YuE/issues/18
+
+So it works for me like in 5 out of 10 cases, you’ll need seed hunting.
+
+--- betweentwomidnights 2026-09-14 r=0
+> > This approach worked for me:
+> > > From my short tests I can tell you need to work in "Planning mode: full" to actually get an instrumental song. Then you need to:
+> > > 
+> > > * **do not**  specify song language and singer in **style**
+> > > * use correct lyric tags with empty sections
+> > > 
+> > > ```
+> > > [Verse]
+> > > 
+> > > [Pre-Chorus]
+> > > 
+> > > [Chorus]
+> > > 
+> > > [Bridge]
+> > > 
+> > > [Chorus]
+> > > 
+> > > [Outro]
+> > > ```
+> > 
+> > 
+> > https://huggingface.co/m-a-p/YuE2-3B/discussions/1#6aa560cee0aed7b5576fb274
+> 
+> This does not work for me. Sadly
+
+yeah... it seems to reduce the occurances of vocals but I am getting a lot of 'vocal chops' like chopped vocal samples. 
+
+What's really interesting is that when I give it instrumental audio to transcribe/cover/continue it does not seem to invent vocals along the way. 
+
+--- a43992899 2026-09-25 r=1
+Update: instrumental generation is now included in the **yue2-music skill**.
+
+[Download the updated skill](https://github.com/multimodal-art-projection/YuE/releases/tag/yue2-music-v1.2.0) · [Workflow and setup](https://github.com/multimodal-art-projection/YuE/blob/main/skills/yue2-music/instrumental/SKILL.md)
+
+We recommend **GPT-6 Astra as the agent**. After installing the skill, a request like this is enough:
+
+> Use the yue2-music skill to create gentle piano instrumental music with no vocals. Give me playable audio and the full prompt.
+
+The default workflow asks **YuE2 to write a score**, moves all Vocal notes into Ins, then renders the revised score with no sung lyrics. It checks that every transferred note retains its pitch, onset, and duration, and keeps the original plan for comparison. The agent writes a new composition only if explicitly requested.
+
+The same skill also supports instrumental covers from audio or ABC; audio first passes through SheetSage2 transcription. This is available through the released skill/CLI workflow; other frontends need to integrate it separately.
+
+The score conversion does not guarantee that every generated audio output is free of vocal artifacts. Please still listen to the result; if a sample leaks vocals, the saved prompt, seed, and score will help reproduce it.
+

@@ -1,0 +1,39 @@
+# Editing a track using YuE2! | #23 | 2026-09-24 | status=open
+
+--- pytraveler 2026-09-24 r=1
+
+https://cdn-uploads.huggingface.co/production/uploads/67e7ed996221f58722f6b482/wD8LOja6w0HIo2nLcmRtA.webm
+https://cdn-uploads.huggingface.co/production/uploads/67e7ed996221f58722f6b482/WVOlVd0CwGNEPnQUqSY8t.webm
+
+**YuE2 Edit Track: change part of a finished song, keep the rest**
+
+New in YuE2-ComfyUI 0.9.0, a node pack for m-a-p's YuE2-3B. `YuE2 Edit Track` opens a song the pack has sung as a track (waveform, bars and sections of its score, the lyrics beside it) and changes one stretch of it. Everything outside the edit stays the old recording, sample for sample.
+
+What it can do:
+- retake a few bars and keep the best of several takes
+- cut bars out
+- sing a line with new words
+- change notes in the score editor and re-sing only those bars
+- carry the song on past its end, with new lines or a new ending
+- drag a section to another place
+- insert an instrumental break
+
+A retake of a few bars in a four-minute song takes about 10 seconds on an RTX 5090; singing the whole song again takes about 100. Each take is a whole song you can switch to while it plays, and every song and edit stays in a list you can reopen after a restart without singing it again.
+
+The video (no narration, sound on) shows, in order: a retake of the intro, a four-bar break before a chorus, new words for one line, the song going on past its end, and the saved songs list with the edit history.
+
+Upstream YuE2 has no local editing, and neither does ComfyUI core.
+
+Also in 0.9.0: a faster attention backend that needs no extra packages, and a faster acoustic stage.
+
+GitHub: https://github.com/pytraveler/YuE2-ComfyUI
+Model: https://huggingface.co/m-a-p/YuE2-3B
+
+--- hvhpun 2026-10-04 r=0
+Awesome Dude, is there any option to remove vocal from existing song and make it completely instrumental. I tried your cover song workflow but still it render voice, i tried instrumental adapter too no success.
+
+--- pytraveler 2026-10-04 r=1
+Try it - https://github.com/pytraveler/YuE2-ComfyUI/blob/main/example_workflows/12%20-%20An%20instrumental.json
+
+--- hvhpun 2026-10-04 r=0
+i tried that too still no luck what i was trying to do is take a existing song and make it completely instrumental

@@ -1,0 +1,225 @@
+# YuE2 text encoder falls back to CPU on GTX 1650, causing "Expected a cuda device, but got: cpu"
+MPMortazavi 2026-09-16 state=open comments=6 reactions=3 https://github.com/Comfy-Org/ComfyUI/issues/16365
+## YuE2 text encoder falls back to CPU on GTX 1650, causing `Expected a cuda device, but got: cpu`
+
+### Environment
+
+* ComfyUI commit: `7a0b5eede3f9721c8faab290689893f36edc6d66`
+* Commit: `Aimdo 0.5.5 + Auto-detect and enable --fast-disk when the disk is fast (CORE-440) (#16333)`
+* Branch: `master`
+* OS: Parch Linux (Arch-based)
+* Kernel: `7.2.4-arch1-2`
+* GPU: NVIDIA GeForce GTX 1650 4GB
+* Compute Capability: 7.5
+* NVIDIA driver: `615.71.09`
+* CUDA UMD: `13.4`
+* Python: `3.11.14`
+* PyTorch: `2.14.0+cu130`
+* PyTorch CUDA: `13.0`
+* comfy-aimdo: `0.5.5`
+* comfy-kitchen: `0.2.34`
+
+### Model
+
+Using the official ComfyUI YuE2 model:
+
+`yue2_3b_int8_convrot.safetensors`
+
+The model loads successfully, but YuE2 generation fails when the text encoder is used.
+
+### Error
+
+The node:
+
+`YuE2GenerateABC`
+
+fails with:
+
+```text
+ValueError: Expected a cuda device, but got: cpu
+```
+
+The relevant call path is:
+
+```text
+YuE2GenerateABC
+ -> clip.generate()
+ -> comfy/sd.py
+ -> comfy.ops.use_quantized_matmul()
+ -> get_disabled_quant_formats()
+ -> supports_nvfp4_compute()
+ -> torch.cuda.get_device_properties(device)
+ -> ValueError: Expected a cuda device, but got: cpu
+```
+
+At model loading time ComfyUI reports:
+
+```text
+CLIP/text encoder model load device: cpu, offload device: cpu, current: cpu, dtype: torch.float16
+```
+
+### Relevant runtime checks
+
+PyTorch correctly detects the GPU:
+
+```text
+torch: 2.14.0+cu130
+cuda: 13.0
+cuda available: True
+device: NVIDIA GeForce GTX 1650
+capability: (7, 5)
+```
+
+ComfyUI also detects CUDA:
+
+```text
+device: cuda:0
+vram_state: VRAMState.NORMAL_VRAM
+gpu_only: False
+```
+
+However:
+
+```text
+text_encoder_device(): cpu
+text_encoder_offload_device(): cpu
+text_encoder_dtype(cuda): torch.float16
+
+should_use_fp16(cuda, prioritize=False): False
+should_use_fp16(cuda, prioritize=True): False
+
+supports_cast(cuda, fp16): True
+supports_cast(cuda, fp32): True
+
+supports_int8_compute(cuda): True
+supports_fp8_compute(cuda): False
+supports_nvfp4_compute(cuda): False
+```
+
+The relevant `text_encoder_device()` logic is:
+
+```python
+def text_encoder_device():
+    if args.gpu_only:
+        return get_torch_device()
+    elif vram_state in (VRAMState.HIGH_VRAM, VRAMState.NORMAL_VRAM) or comfy.memory_management.aimdo_enabled:
+        if should_use_fp16(prioritize_performance=False):
+            return get_torch_device()
+        else:
+            return torch.device("cpu")
+    else:
+        return torch.device("cpu")
+```
+
+Therefore, on this GPU, the text encoder is explicitly selected for CPU because:
+
+```text
+should_use_fp16(cuda, prioritize_performance=False) == False
+```
+
+`supports_cast(cuda, torch.float16)` itself returns `True`.
+
+### Workarounds tested
+
+Running with:
+
+```text
+--disable-dynamic-vram
+```
+
+does not change the behavior. The YuE2 text encoder is still loaded with:
+
+```text
+load device: cpu
+offload device: cpu
+current: cpu
+```
+
+Running with:
+
+```text
+--gpu-only
+```
+
+causes an out-of-memory condition on the 4GB GTX 1650, so it is not a practical workaround.
+
+### Expected behavior
+
+YuE2 should either:
+
+1. run the text encoder on CUDA when the hardware supports the required FP16/INT8 operations, or
+2. gracefully handle the CPU execution path instead of reaching CUDA-only code with a CPU device.
+
+### Actual behavior
+
+The text encoder is placed on CPU, but the YuE2 generation path subsequently assumes a CUDA device and calls CUDA-specific capability checks with `device=cpu`, resulting in:
+
+```text
+ValueError: Expected a cuda device, but got: cpu
+```
+
+This may be related to the text-encoder device selection / FP16 capability logic on Turing GPUs (compute capability 7.5), rather than an inability of PyTorch or CUDA to access the GPU.
+
+A similar class of issue exists in #15607, although the failure path here is different.
+
+### Additional information
+
+The GPU itself is functioning correctly and is detected by both PyTorch and ComfyUI. INT8 compute support is also reported as available:
+
+```text
+supports_int8_compute(cuda): True
+```
+
+The issue appears specifically when the YuE2 text encoder is assigned to CPU.
+
+
+--- ilvashde-lang 2026-09-17 r=1
+Same problem, I am using the same ComfyUI model too:
+- yue2_3b_int8_convrot.safetensors
+
+The model loads successfully, the issue is in the YuE2GenerateABC Node.
+
+# ComfyUI Error Report
+## Error Details
+- **Node ID:** 23
+- **Node Type:** YuE2GenerateABC
+- **Exception Type:** ValueError
+- **Exception Message:** ValueError: Expected a cuda device, but got: cpu
+
+## System Info
+Arguments: ComfyUI\main.py --windows-standalone-build
+Embedded Python: true
+Templates Version: 0.11.62
+OS: win32
+Python Version: 3.12.8 (tags/v3.12.8:2dc476b, Dec  3 2024, 19:30:04) [MSC v.1942 64 bit (AMD64)]
+PyTorch Version: 2.10.0+cu126
+
+## Devices
+- cuda:0 NVIDIA GeForce GTX 1660 : cudaMallocAsync (cuda)
+  VRAM Total: 6 GB
+  VRAM Free: 5 GB
+  Torch VRAM Total: 0 B
+  Torch VRAM Free: 0 B
+
+--- ksablu 2026-09-18 r=0
+my whole day gone behind this problem. No solution.
+
+--- Tarendax 2026-09-18 r=0
+I created a clean, separate ComfyUI installation and YuE2 worked on the first try on my GTX 1660 Super.
+My main installation (with kitchen + aimdo + MultiGPU) was forcing the text encoder to CPU, which triggered the “Expected a cuda device, but got: cpu” error.
+So the issue seems related to patched device guards rather than the model or the GPU.
+
+--- ilvashde-lang 2026-09-23 r=0
+I think I've found a solution in my case. All I had to do was update it using the file "update_comfyui_and_python_dependencies.bat"
+
+--- MPMortazavi 2026-09-24 r=0
+> I think I've found a solution in my case. All I had to do was update it using the file "update_comfyui_and_python_dependencies.bat"
+
+Thanks, but I use linux
+
+--- ilvashde-lang 2026-09-25 r=0
+> > I think I've found a solution in my case. All I had to do was update it using the file "update_comfyui_and_python_dependencies.bat"
+> 
+> Thanks, but I use linux
+
+Okay, you just need to upgrade Python in linux, in particular the primary ecosystem for deep learning in PyTorch ( torch torchvision torchaudio )

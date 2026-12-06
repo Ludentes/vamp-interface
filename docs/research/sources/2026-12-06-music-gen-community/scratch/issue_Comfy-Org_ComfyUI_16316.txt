@@ -1,0 +1,269 @@
+# Fix MiniMax-Music-3 fp16 compute silently producing NaN audio
+chelsealong 2026-09-14 state=open comments=3 reactions=0 https://github.com/Comfy-Org/ComfyUI/pull/16316
+Fixes #16249
+
+## Problem
+
+`MiniMaxMusic3`'s DiT checkpoint ships in fp16
+(`minimax_music3_dit_fp16.safetensors`). `unet_manual_cast()` trusts
+`should_use_fp16()` for any ROCm device (`torch.version.hip` unconditionally
+returns `True`), so on hardware like gfx1151 the model runs its forward pass
+in raw fp16 and silently overflows to NaN — no error, no warning, no crash,
+just an all-`-32768` (NaN→int16) audio file. `--fp32-unet` works around it,
+but it is far heavier than necessary since bf16 is enough to keep the
+compute in range.
+
+The issue includes detailed evidence isolating this to the fp16 compute
+path specifically (ruling out CUDA-graph/compiler flags and duration
+limits, and cross-checking against a separate non-PyTorch implementation on
+the same GPU/driver/runtime that renders the same prompt cleanly).
+
+## Fix
+
+`comfy/supported_models.py`: give `MiniMaxMusic3` a `set_inference_dtype`
+override that mirrors the existing `SeedVR2` pattern in the same file —
+when the selected weight dtype is `float16`, no manual cast has already
+been chosen, and the device natively supports bf16 compute
+(`should_use_bf16`), force a bf16 manual cast instead of computing in raw
+fp16. This keeps the fp16 storage/loading dtype (matching the checkpoint
+file, so no extra load-time conversion), and only changes the compute
+precision on hardware where fp16 was going to silently break anyway.
+
+## Testing
+
+Added `tests-unit/comfy_test/test_minimax_music3_dtype.py`, modeled on the
+existing `tests-unit/comfy_test/test_seedvr2_dtype.py`, asserting that
+`set_inference_dtype(torch.float16, None, device=...)` selects a bf16
+manual cast on a device that supports bf16, and leaves fp16 untouched
+(`manual_cast_dtype is None`) on a device that does not.
+
+Verified the test fails without the fix and passes with it:
+
+```
+$ git checkout HEAD~1 -- comfy/supported_models.py
+$ python -m pytest tests-unit/comfy_test/test_minimax_music3_dtype.py -v
+...
+FAILED ...::test_minimax_music3_fp16_manual_cast_only_for_bf16_device - assert None is torch.bfloat16
+1 failed in 3.37s
+
+$ git checkout HEAD -- comfy/supported_models.py
+$ python -m pytest tests-unit/comfy_test/test_minimax_music3_dtype.py -v
+...
+PASSED
+1 passed in 6.00s
+```
+
+Full `tests-unit/comfy_test/` suite (147 tests) passes:
+
+```
+$ python -m pytest tests-unit/comfy_test/ -q
+...................................................................................................................................................
+147 passed in 5.45s
+```
+
+`ruff check comfy/supported_models.py tests-unit/comfy_test/test_minimax_music3_dtype.py` passes with no findings.
+
+I don't have gfx1151/ROCm hardware to reproduce end-to-end; this fix is
+derived from the codebase's own established pattern (`SeedVR2`, same file)
+for exactly this class of bug, and verified at the unit level that it
+changes the dtype-selection decision the way the issue calls for. Happy to
+adjust if the reporter can confirm on their hardware.
+
+---
+
+This PR was authored with AI assistance (Claude Code).
+
+
+--- coderabbitai[bot] 2026-09-14 r=0
+<!-- This is an auto-generated comment: summarize by coderabbit.ai -->
+<!-- review_stack_entry_start -->
+
+<a href="https://app.coderabbit.ai/change-stack/Comfy-Org/ComfyUI/pull/16316#gh-light-mode-only"><img src="https://storage.googleapis.com/coderabbit_public_assets/review-stack-in-coderabbit-ui.svg" alt="Review Change Stack" width="202" height="32"></a><a href="https://app.coderabbit.ai/change-stack/Comfy-Org/ComfyUI/pull/16316#gh-dark-mode-only"><img src="https://storage.googleapis.com/coderabbit_public_assets/review-stack-in-coderabbit-ui-dark.svg" alt="Review Change Stack" width="202" height="32"></a>
+
+<!-- review_stack_entry_end -->
+<!-- recent_review_start -->
+
+No actionable comments were generated in the recent review. 🎉
+
+<details>
+<summary>ℹ️ Recent review info</summary>
+
+<details>
+<summary>⚙️ Run configuration</summary>
+
+**Configuration used**: Path: .coderabbit.yaml
+
+**Review profile**: ASSERTIVE
+
+**Plan**: Advanced
+
+**Run ID**: `b2e4d7d9-7f38-47e4-9488-6ccfca7962b6`
+
+</details>
+
+<details>
+<summary>📥 Commits</summary>
+
+Reviewing files that changed from the base of the PR and between e9152064b0836bf33cc274e9e13ef330435ac312 and ab6264a87c3abdcfad45911ae02f65c818c3e886.
+
+</details>
+
+<details>
+<summary>📒 Files selected for processing (1)</summary>
+
+* `tests-unit/comfy_test/test_minimax_music3_dtype.py`
+
+</details>
+
+**Included review availability:** Your plan provides up to 10 included reviews per hour; 7 remain after this review.
+
+</details>
+
+<details>
+<summary>📜 Recent review details</summary>
+
+<details>
+<summary>⏰ Context from checks skipped due to timeout. (8)</summary>
+
+* GitHub Check: test (macos-latest)
+* GitHub Check: test (ubuntu-latest)
+* GitHub Check: test (windows-latest)
+* GitHub Check: Run Pylint
+* GitHub Check: test
+* GitHub Check: test (windows-2022)
+* GitHub Check: test (ubuntu-latest)
+* GitHub Check: test (macos-latest)
+
+</details>
+
+<details>
+<summary>🧰 Additional context used</summary>
+
+<details>
+<summary>📓 Path-based instructions (2)</summary>
+
+<details>
+<summary>IMPORTANT: Only comment on issues directly introduced by this PR's code changes.</summary>
+
+
+**⚙️ CodeRabbit configuration file**
+
+**Files:**
+- `tests-unit/comfy_test/test_minimax_music3_dtype.py`
+
+</details>
+<details>
+<summary>Documentation and README edits should be concise, factual, and tied to the changed behavior.</summary>
+
+
+**📄 CodeRabbit inference engine (AGENTS.md)**
+
+**Files:**
+- `tests-unit/comfy_test/test_minimax_music3_dtype.py`
+
+</details>
+
+</details>
+
+</details>
+
+<details>
+<summary>🔇 Additional comments (1)</summary><blockquote>
+
+<details>
+<summary>tests-unit/comfy_test/test_minimax_music3_dtype.py (1)</summary><blockquote>
+
+`6-13`: LGTM!
+
+<!-- cr-comment:v1:543755d876d45a2d07959e70 -->
+
+</blockquote></details>
+
+</blockquote></details>
+
+</details>
+
+---
+
+
+
+<!-- recent_review_end -->
+<!-- walkthrough_start -->
+
+<details>
+<summary>📝 Walkthrough</summary>
+
+## Walkthrough
+
+`MiniMaxMusic3` now converts eligible float16 inference to bfloat16 when no manual cast is set and the device supports or prefers bfloat16. It then calls the inherited dtype configuration. A new test covers bf16-capable and other devices. Test setup restores the original CPU setting after imports.
+
+<!-- <fixed_issue_severity>Medium</fixed_issue_severity> -->
+
+</details>
+
+<!-- walkthrough_end -->
+<!-- change_assessment_start -->
+**Priority:** ➖ Normal
+
+<!-- change_assessment_commit:"ab6264a87c3abdcfad45911ae02f65c818c3e886" -->
+
+<!-- change_assessment_end -->
+<!-- final_review_risk_start -->
+**Merge Risk:** _⚪ Minimal_ · up to `ab626`
+<!-- final_review_risk_coverage:{"sourceCommitId":"ab6264a87c3abdcfad45911ae02f65c818c3e886","coveredCommitId":"ab6264a87c3abdcfad45911ae02f65c818c3e886","kind":"reviewed"} -->
+
+The PR provides the intended bfloat16 selection for eligible MiniMaxMusic3 inference without changing unsupported-device behavior.
+<!-- final_review_risk_end -->
+<!-- pre_merge_checks_walkthrough_start -->
+
+<details>
+<summary>🚥 Pre-merge checks | ✅ 3 | ❌ 2</summary>
+
+### ❌ Failed checks (2 warnings)
+
+|      Check name     | Status     | Explanation                                                                                                                                                                                               | Resolution                                                                                                                                                                                                                            |
+| :-----------------: | :--------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Linked Issues check | ⚠️ Warning | For [`#16249`], `MiniMaxMusic3.set_inference_dtype` selects `torch.bfloat16` for fp16 computation when `should_use_bf16(device)` is true and preserves explicit manual casts and unsupported-device behavi… | Add a runtime non-finite check at a latent or audio boundary and report the failure before int16 conversion. Add an automated generation-level regression test for the affected inference path when the test environment supports it. |
+|  Docstring Coverage | ⚠️ Warning | Docstring coverage is 0.00% which is insufficient. The required threshold is 80.00%. Docstring coverage is scoped to functions touched by this diff. Analyzed 3 functions across 2 files.                 | Write docstrings for the functions missing them to satisfy the coverage threshold.                                                                                                                                                    |
+
+<details>
+<summary>✅ Passed checks (3 passed)</summary>
+
+|         Check name         | Status   | Explanation                                                                                                                                                                                               |
+| :------------------------: | :------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+|         Title check        | ✅ Passed | The title clearly identifies the main change: preventing MiniMax-Music-3 fp16 inference from producing NaN audio.                                                                                         |
+|      Description check     | ✅ Passed | The description directly explains the fp16 failure, the bf16 manual-cast fix, the tests, and the validation results.                                                                                      |
+| Out of Scope Changes check | ✅ Passed | The PR changes only MiniMaxMusic3 inference dtype selection and adds a focused unit test for that behavior. The `try/finally` restoration supports test isolation. The changes directly support [`#16249`]… |
+
+</details>
+
+<details>
+<summary>Full details: Linked Issues check</summary>
+
+**Explanation**
+
+For [`#16249`], `MiniMaxMusic3.set_inference_dtype` selects `torch.bfloat16` for fp16 computation when `should_use_bf16(device)` is true and preserves explicit manual casts and unsupported-device behavior. The focused unit test covers these selections and restores `cli_args.cpu` in `finally`. The PR adds no runtime finite-value check or warning/error before corrupted output reaches int16 conversion. It adds no generation-level regression test that verifies valid MiniMax-Music-3 audio on the affected path. The dtype-selection change therefore does not establish all linked issue requirements.
+
+</details>
+
+</details>
+
+<!-- pre_merge_checks_walkthrough_end -->
+
+- [ ] <!-- {"checkboxId":"585bb3f6-faf5-4dbf-96d2-74e382adf19a"} --> Fix all pre-merge checks with AI
+<!-- tips_start -->
+
+---
+
+
+
+
+<sub>Comment `@coderabbitai help` to get the list of available commands.</sub>
+
+<!-- tips_end -->
+
+--- chelsealong 2026-09-14 r=0
+Addressed the CodeRabbit inline comment: `tests-unit/comfy_test/test_minimax_music3_dtype.py` was mutating the process-global `comfy.cli_args.args.cpu` without restoring it, which could leak CPU-mode into later tests in the same run. Fixed by saving the original value and restoring it right after the imports that need it (`e9152064`). Verified the leak reproduces without the fix (`cli_args.cpu` stays `True` after import) and is gone with it, and the full `tests-unit/comfy_test/` suite (147 tests) still passes.
+
+--- chelsealong 2026-09-14 r=0
+Addressed the remaining CodeRabbit inline comment: wrapped the `cli_args.cpu` override and the `comfy.sd`/`comfy.supported_models` imports in `try/finally` (`ab6264a`) so the process-global setting is restored even if one of those imports raises. Verified the leak reproduces without the fix (simulated an import failure; `cli_args.cpu` stayed `True` afterward) and is gone with it, and the full `tests-unit/comfy_test/` suite (147 tests) still passes.

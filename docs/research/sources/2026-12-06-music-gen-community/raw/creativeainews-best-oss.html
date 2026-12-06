@@ -1,0 +1,1333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Best Open-Source AI Music Models 2026: 12 Measured</title>
+    <link rel="icon" type="image/svg+xml" href="/assets/favicon/favicon.svg?v=hxIE9LlHgdUldyad">
+    <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon/favicon-32x32.png?v=wXR9uJYODKFSMJUT">
+    <link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon/favicon-16x16.png?v=9gG0Js7rMF4bDFJh">
+    <link rel="apple-touch-icon" sizes="180x180" href="/assets/favicon/apple-touch-icon.png?v=c_IYpwgXtRaXvjPV">
+    <link rel="manifest" href="/assets/favicon/site.webmanifest?v=O_XrDUGZYsJJAlGJ">
+    <meta name="theme-color" content="#C44C14">
+    <link rel="preload" href="/assets/fonts/inter-latin.woff2?v=Lc02EgOamqomYMDJ" as="font" type="font/woff2" crossorigin>
+    <style>@font-face{font-family:'Inter';font-style:normal;font-weight:100 900;font-display:swap;src:url('/assets/fonts/inter-latin.woff2?v=Lc02EgOamqomYMDJ') format('woff2')}*{margin:0;padding:0;box-sizing:border-box}:root{--bg-cream:#FAF9F6;--bg-white:#FFFFFF;--bg-dark:#1A1A1A;--primary:#C44C14;--primary-dark:#A33D0F;--text-dark:#1A1A1A;--text-muted:#6B7280;--text-light:#9CA3AF;--border:#E5E7EB;--card-shadow:0 4px 20px rgba(0,0,0,0.04)}body{font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;background-color:var(--bg-cream);color:var(--text-dark);line-height:1.6}a{color:inherit;text-decoration:none}h1,h2,h3,h4{font-weight:700;line-height:1.2;letter-spacing:-0.02em}h1{font-size:clamp(2.25rem,5vw,3.5rem)}h2{font-size:clamp(1.5rem,3vw,2.25rem)}h3{font-size:1.125rem}h4{font-size:0.8125rem;text-transform:uppercase;letter-spacing:0.05em;font-weight:600}p{color:var(--text-muted);font-size:0.9375rem;line-height:1.6}.container{max-width:1200px;margin:0 auto;padding:0 2rem}.section{padding:2rem 0}.section-alt{background:var(--bg-white)}.section-dark{background:var(--bg-dark);color:white;padding:1.75rem 0}.section-dark p{color:var(--text-light)}.section-header{text-align:center;margin-bottom:1.25rem}.section-header p{font-size:0.9375rem;max-width:600px;margin:0.25rem auto 0}.grid{display:grid;gap:1rem}.grid-3{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}.nav{position:fixed;top:0;left:0;right:0;padding:0.75rem 0;z-index:100;background:rgba(250,249,246,0.95);backdrop-filter:blur(10px);border-bottom:1px solid var(--border)}.nav-container{max-width:1200px;margin:0 auto;padding:0 2rem;display:flex;justify-content:space-between;align-items:center}.logo{font-weight:800;font-size:1.125rem;letter-spacing:-0.02em}.logo span{color:var(--primary)}.nav-links{display:flex;gap:2rem}.nav-links a{font-weight:500;font-size:0.875rem}.btn{display:inline-flex;align-items:center;justify-content:center;padding:0.5rem 1.25rem;border-radius:6px;font-weight:600;font-size:0.875rem;font-family:inherit;border:none;cursor:pointer}.btn-primary{background:var(--primary);color:white}.hero{min-height:auto;display:flex;align-items:center;padding:5.5rem 0 2rem;text-align:center}.hero .container{max-width:900px}.hero-badge{display:inline-flex;align-items:center;gap:0.5rem;background:white;padding:0.35rem 0.75rem;border-radius:100px;font-size:0.8125rem;font-weight:500;margin-bottom:1.25rem;box-shadow:var(--card-shadow)}.hero-badge .dot{width:8px;height:8px;background:#22C55E;border-radius:50%}.hero h1{margin-bottom:1rem}.hero h1 .highlight{color:var(--primary)}.hero-subtitle{font-size:0.9375rem;max-width:560px;margin:0 auto 1.25rem;line-height:1.6}.email-form{display:flex;gap:0.5rem;max-width:440px;margin:0 auto 0.75rem}.email-form input[type="email"]{flex:1;min-width:0;padding:0.6rem 1rem;border:2px solid var(--border);border-radius:6px;font-size:0.9rem;font-family:inherit;background:white}.form-note{font-size:0.8125rem;color:var(--text-muted);text-align:center}.card{background:var(--bg-cream);padding:1rem;border-radius:10px}.section-alt .card{background:var(--bg-cream)}.card-icon{width:36px;height:36px;background:var(--primary);color:white;border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:0.8rem;margin-bottom:0.75rem}.card h3{font-size:1.05rem;margin-bottom:0.5rem}.card p{font-size:0.85rem;line-height:1.5}.nav-toggle{display:none;background:none;border:none;cursor:pointer;padding:0.5rem;line-height:1}.nav-toggle svg{width:24px;height:24px;stroke:var(--text-dark);stroke-width:2;fill:none}@media(max-width:768px){.nav-toggle{display:block}.nav-links{display:none;position:absolute;top:100%;left:0;right:0;background:rgba(250,249,246,0.98);backdrop-filter:blur(10px);border-bottom:1px solid var(--border);flex-direction:column;padding:0.5rem 2rem 1rem;gap:0}.nav-links.open{display:flex}.nav-links a{padding:0.75rem 0;border-bottom:1px solid var(--border);font-size:1rem}.email-form{flex-direction:column}.email-form button{width:100%}.btn{padding:0.75rem 1.5rem;font-size:1rem}p{font-size:1rem}}@media(max-width:640px){.container,.container-narrow{padding:0 1rem}.nav-container{padding:0 1rem}.grid-2,.grid-3{grid-template-columns:1fr}}</style>
+    <link rel="stylesheet" href="/assets/css/screen.css?v=fYH-vvytFb4otNKh" media="print" onload="this.media='all'">
+    <noscript><link rel="stylesheet" href="/assets/css/screen.css?v=fYH-vvytFb4otNKh"></noscript>
+    <script type="application/ld+json">
+    [{
+        "@context": "https://schema.org",
+        "@type": "NewsMediaOrganization",
+        "@id": "https://www.creativeainews.com/#organization",
+        "name": "Creative AI News",
+        "alternateName": "CreativeAINews",
+        "url": "https://www.creativeainews.com",
+        "description": "Creative AI News is an independent publication covering AI tools, workflows, and analysis for creative professionals: image, video, audio, 3D, and coding.",
+        "slogan": "Creative AI tools, workflows, and news for working creators",
+        "foundingDate": "2026-02-01",
+        "email": "contact@creativeainews.com",
+        "logo": {
+            "@type": "ImageObject",
+            "url": "https://www.creativeainews.com/content/images/2026/02/creative-ai-news-logo.png",
+            "width": "512",
+            "height": "512"
+        },
+        "knowsAbout": [
+            "AI image generation", "AI video generation", "AI music generation",
+            "AI 3D modeling", "AI coding tools", "ComfyUI workflows",
+            "Midjourney", "Stable Diffusion", "Runway", "Suno",
+            "Claude", "ChatGPT", "creative AI workflows"
+        ],
+        "publishingPrinciples": "https://www.creativeainews.com/editorial-standards/",
+        "ethicsPolicy": "https://www.creativeainews.com/editorial-standards/",
+        "diversityPolicy": "https://www.creativeainews.com/editorial-standards/",
+        "actionableFeedbackPolicy": "https://www.creativeainews.com/editorial-standards/",
+        "correctionsPolicy": "https://www.creativeainews.com/editorial-standards/",
+        "founder": {"@id": "https://www.creativeainews.com/author/vanh/#person"},
+        "sameAs": [
+            "https://www.youtube.com/@CreativeDesignTools",
+            "https://github.com/VanhDc",
+            "https://www.linkedin.com/in/vannarot-roeung-868679341/",
+            "https://x.com/VanhDesign"
+        ],
+        "contactPoint": {
+            "@type": "ContactPoint",
+            "email": "contact@creativeainews.com",
+            "contactType": "editorial",
+            "availableLanguage": ["English"]
+        }
+    },
+    {
+        "@context": "https://schema.org",
+        "@type": "Person",
+        "@id": "https://www.creativeainews.com/author/vanh/#person",
+        "name": "Vannarot Roeung",
+        "alternateName": "Vanh",
+        "url": "https://www.creativeainews.com/author/vanh/",
+        "jobTitle": "Editor",
+        "worksFor": {"@id": "https://www.creativeainews.com/#organization"},
+        "knowsAbout": [
+            "AI image generation", "AI video generation", "AI music",
+            "ComfyUI", "creative AI workflows", "AI tools for designers",
+            "AI for video editors", "AI for podcasters", "AI for game developers"
+        ],
+        "sameAs": [
+            "https://x.com/VanhDesign",
+            "https://www.linkedin.com/in/vannarot-roeung-868679341/",
+            "https://github.com/VanhDc",
+            "https://www.youtube.com/@CreativeDesignTools"
+        ]
+    },
+    {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "@id": "https://www.creativeainews.com/#website",
+        "name": "Creative AI News",
+        "url": "https://www.creativeainews.com",
+        "publisher": {"@id": "https://www.creativeainews.com/#organization"},
+        "inLanguage": "en-US",
+        "potentialAction": {
+            "@type": "SearchAction",
+            "target": "https://www.creativeainews.com/blog/?q={search_term_string}",
+            "query-input": "required name=search_term_string"
+        }
+    }]
+    </script>
+    <meta name="robots" content="max-snippet:-1, max-image-preview:large, max-video-preview:-1">
+    
+    <link rel="alternate" type="application/rss+xml" title="Creative AI News" href="https://www.creativeainews.com/rss/">
+    <meta name="description" content="We measured 12 open AI music models. Only ACE-Step 1.5 is free to sell, runs in all 5 creator apps and fits a 4 GB GPU. YuE2 is non-commercial.">
+    <link rel="icon" href="https://www.creativeainews.com/content/images/size/w256h256/2026/03/android-chrome-512x512.png" type="image/png">
+    <link rel="canonical" href="https://www.creativeainews.com/articles/best-open-source-ai-music-models-2026/">
+    <meta name="referrer" content="no-referrer-when-downgrade">
+    
+    <meta property="og:site_name" content="Creative AI News">
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="Best Open-Source AI Music Models 2026: 12 Measured">
+    <meta property="og:description" content="Only one of 12 open-source AI music model families, ACE-Step 1.5, is free to sell from, runs in all five creator apps we checked and fits a 4 GB graphics card. We measured adoption, licenses and app support for every family, from YuE2 to MusicGen.">
+    <meta property="og:url" content="https://www.creativeainews.com/articles/best-open-source-ai-music-models-2026/">
+    <meta property="og:image" content="https://www.creativeainews.com/content/images/size/w1200/2026/10/tmp7sq04r4i.jpg">
+    <meta property="article:published_time" content="2026-10-14T14:00:00.000Z">
+    <meta property="article:modified_time" content="2026-10-14T15:09:21.000Z">
+    <meta property="article:tag" content="Deep Dive">
+    <meta property="article:tag" content="research">
+    <meta property="article:tag" content="data">
+    <meta property="article:tag" content="ai-music">
+    <meta property="article:tag" content="Open Source">
+    <meta property="article:tag" content="licensing">
+    
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Best Open-Source AI Music Models 2026: 12 Measured">
+    <meta name="twitter:description" content="Only one of 12 open-source AI music model families, ACE-Step 1.5, is free to sell from, runs in all five creator apps we checked and fits a 4 GB graphics card. We measured adoption, licenses and app support for every family, from YuE2 to MusicGen.">
+    <meta name="twitter:url" content="https://www.creativeainews.com/articles/best-open-source-ai-music-models-2026/">
+    <meta name="twitter:image" content="https://www.creativeainews.com/content/images/size/w1200/2026/10/tmp7sq04r4i.jpg">
+    <meta name="twitter:label1" content="Written by">
+    <meta name="twitter:data1" content="Vannarot Roeung">
+    <meta name="twitter:label2" content="Filed under">
+    <meta name="twitter:data2" content="Deep Dive, research, data, ai-music, Open Source, licensing">
+    <meta name="twitter:site" content="@VanhDesign">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="670">
+    
+    <script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "publisher": {
+        "@type": "Organization",
+        "name": "Creative AI News",
+        "url": "https://www.creativeainews.com/",
+        "logo": {
+            "@type": "ImageObject",
+            "url": "https://www.creativeainews.com/content/images/size/w256h256/2026/03/android-chrome-512x512.png",
+            "width": 60,
+            "height": 60
+        }
+    },
+    "author": {
+        "@type": "Person",
+        "name": "Vannarot Roeung",
+        "image": {
+            "@type": "ImageObject",
+            "url": "https://www.creativeainews.com/content/images/size/w1200/2026/04/img_reduced.jpg",
+            "width": 1200,
+            "height": 1339
+        },
+        "url": "https://www.creativeainews.com/author/vanh/",
+        "sameAs": []
+    },
+    "headline": "Best Open-Source AI Music Models 2026: 12 Measured",
+    "url": "https://www.creativeainews.com/articles/best-open-source-ai-music-models-2026/",
+    "datePublished": "2026-10-14T14:00:00.000Z",
+    "dateModified": "2026-10-14T15:09:21.000Z",
+    "image": {
+        "@type": "ImageObject",
+        "url": "https://www.creativeainews.com/content/images/size/w1200/2026/10/tmp7sq04r4i.jpg",
+        "width": 1200,
+        "height": 670
+    },
+    "keywords": "Deep Dive, research, data, ai-music, Open Source, licensing",
+    "description": "Only one of 12 open-source AI music model families, ACE-Step 1.5, is free to sell from, runs in all five creator apps we checked and fits a 4 GB graphics card. We measured adoption, licenses and app support for every family, from YuE2 to MusicGen.",
+    "mainEntityOfPage": "https://www.creativeainews.com/articles/best-open-source-ai-music-models-2026/"
+}
+    </script>
+
+    <meta name="generator" content="Ghost 6.67">
+    <link rel="alternate" type="application/rss+xml" title="Creative AI News" href="https://www.creativeainews.com/articles/rss/">
+    
+    <script defer src="https://cdn.jsdelivr.net/ghost/sodo-search@~1.8/umd/sodo-search.min.js" data-key="488e37bb664e0a35a536511568" data-styles="https://cdn.jsdelivr.net/ghost/sodo-search@~1.8/umd/main.css" data-sodo-search="https://www.creativeainews.com/" data-locale="en" crossorigin="anonymous"></script>
+    
+    <link href="https://www.creativeainews.com/webmentions/receive/" rel="webmention">
+    <script defer src="/public/cards.min.js?v=ShRHxgy4po8zN-Wf"></script><style>:root {--ghost-accent-color: #FF6B35;}</style>
+    <link rel="stylesheet" type="text/css" href="/public/cards.min.css?v=WwnU9jw5ancNC8Gc">
+    <!-- Google Search Console -->
+<meta name="google-site-verification" content="2Yw9IH4E-DnK8PR5tbGgl6bBcrRjmZ08Rce7ucM794s" />
+
+<!-- Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-0M58124V8C"></script>
+<script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-0M58124V8C');
+      gtag('config', 'AW-18026499912');
+</script>
+
+<!-- Pinterest Rich Pins -->
+<script async defer src="https://assets.pinterest.com/js/pinit.js"></script>
+    <script type="application/ld+json" data-jsonld="server">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://www.creativeainews.com/"}, {"@type": "ListItem", "position": 2, "name": "Articles", "item": "https://www.creativeainews.com/articles/"}, {"@type": "ListItem", "position": 3, "name": "Best Open-Source AI Music Models, Measured (2026)", "item": "https://www.creativeainews.com/articles/best-open-source-ai-music-models-2026/"}]}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What is the best open-source AI music generator in 2026?", "acceptedAnswer": {"@type": "Answer", "text": "For most creators, ACE-Step 1.5. It is MIT licensed with commercial use stated on its card, runs in ComfyUI, audio.cpp, Wan2GP, KoboldCpp and SwarmUI, sings lyrics in 50+ languages, and its makers say it runs in under 4 GB of video memory. YuE2 is the strongest newer option for vocals, but its weights are non-commercial."}}, {"@type": "Question", "name": "Can I sell songs made with YuE2?", "acceptedAnswer": {"@type": "Answer", "text": "No, not without separate permission from M-A-P. YuE2's weights are licensed under CC BY-NC 4.0, which rules out commercial use. The original YuE models are Apache 2.0, and their card encourages creators to monetize what they make, with credit to \"YuE by HKUST/M-A-P\"."}}, {"@type": "Question", "name": "Is ACE-Step 1.5 free for commercial use?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Its code and weights are MIT licensed, and the model card says the generated music can be used for commercial purposes. The ACE-Step team says it trained the model on licensed tracks, public domain and royalty-free music, and synthetic audio made from MIDI."}}, {"@type": "Question", "name": "Do I have to label songs made with MiniMax Music 3 as AI?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, if you publish them. Item 11 of the acceptable use policy in the MiniMax-Music3 Community License forbids putting generated content in any public environment without clearly and prominently disclosing that it is machine-generated. Commercial use is otherwise allowed, and businesses over $20 million in yearly revenue need written authorization from MiniMax."}}, {"@type": "Question", "name": "Can I use Stable Audio 3 music in paid work?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, if you or your company make under $1 million a year and you register with Stability AI first. The Stability AI Community License says you own your outputs. Above $1 million in annual revenue the license ends and you need an enterprise license from Stability."}}, {"@type": "Question", "name": "Which open music model runs on a small graphics card?", "acceptedAnswer": {"@type": "Answer", "text": "ACE-Step 1.5, which its makers say needs under 4 GB of video memory for the standard model. MiniMax Music 3's card says it can fit 8 GB cards by streaming the model layer by layer, at a cost in speed. YuE2's card recommends a 24 GB card, although compressed community versions aim lower."}}, {"@type": "Question", "name": "Which open music models can sing lyrics?", "acceptedAnswer": {"@type": "Answer", "text": "ACE-Step 1.5, ACE-Step v1, YuE2, YuE, MiniMax Music 3, HeartMuLa, DiffRhythm and Tencent's LeVo all take lyrics and generate vocals. Stable Audio 3, Stable Audio Open, MusicGen and Magenta RealTime 2 make instrumental music from a description."}}]}]}</script>
+</head>
+<body class="post-template tag-deep-dive tag-research tag-data tag-ai-music tag-open-source tag-licensing">
+    <a href="#main" class="skip-link">Skip to content</a>
+    <nav class="nav">
+    <div class="nav-container">
+        <a href="https://www.creativeainews.com" class="logo">Creative<span>AI</span>News</a>
+        <div class="nav-links" id="nav-links">
+            <a href="https://www.creativeainews.com/blog/">Blog</a>
+            <a href="https://www.creativeainews.com/articles/">Articles</a>
+            <a href="https://www.creativeainews.com/projects/">Projects</a>
+            <a href="https://www.creativeainews.com/advertise/">Advertise</a>
+            <a href="https://www.creativeainews.com/about/">About</a>
+        </div>
+        <button class="nav-toggle" id="nav-toggle" aria-label="Toggle navigation">
+            <svg viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <a href="https://www.creativeainews.com/" class="btn btn-primary">Subscribe</a>
+    </div>
+</nav>
+<script>
+(function(){
+    var t=document.getElementById('nav-toggle'),n=document.getElementById('nav-links');
+    if(t&&n){t.addEventListener('click',function(){n.classList.toggle('open')});}
+})();
+</script>
+
+    <main id="main">
+        
+<aside class="share-sticky" data-share-sticky>
+    <a class="share-btn share-btn-x" data-share-x href="https://twitter.com/intent/tweet?url=https://www.creativeainews.com/articles/best-open-source-ai-music-models-2026/&text=Best%20Open-Source%20AI%20Music%20Models%2C%20Measured%20(2026)&via=VanhDesign" target="_blank" rel="noopener" aria-label="Share on X">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+    </a>
+    <a class="share-btn share-btn-threads" data-share-threads href="https://www.threads.net/intent/post?text=Best%20Open-Source%20AI%20Music%20Models%2C%20Measured%20(2026)%20https://www.creativeainews.com/articles/best-open-source-ai-music-models-2026/" target="_blank" rel="noopener" aria-label="Share on Threads">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12.186 24h-.007c-3.581-.024-6.334-1.205-8.184-3.509C2.35 18.44 1.5 15.586 1.472 12.01v-.017c.03-3.579.879-6.43 2.525-8.482C5.845 1.205 8.6.024 12.18 0h.014c2.746.02 5.043.725 6.826 2.098 1.677 1.29 2.858 3.13 3.509 5.467l-2.04.569c-1.104-3.96-3.898-5.984-8.304-6.015-2.91.022-5.11.936-6.54 2.717C4.307 6.504 3.616 8.914 3.59 12c.025 3.086.718 5.496 2.057 7.164 1.432 1.781 3.632 2.695 6.54 2.717 2.155-.02 3.986-.548 5.44-1.608 1.55-1.131 2.322-2.635 2.322-4.503 0-1.27-.395-2.283-1.175-3.012-.728-.68-1.742-1.07-2.936-1.152.1.567.145 1.15.127 1.73-.045 1.485-.503 2.659-1.36 3.488-.87.84-2.048 1.266-3.502 1.266-1.07 0-2.02-.288-2.748-.834-.84-.63-1.303-1.544-1.303-2.573 0-1.263.574-2.27 1.66-2.913.948-.562 2.206-.876 3.638-.912.69-.016 1.37.024 2.027.118-.078-.525-.244-.956-.501-1.279-.37-.465-.958-.711-1.7-.711-.595 0-1.108.134-1.527.398-.332.21-.575.49-.73.829l-1.858-.726c.28-.716.755-1.313 1.416-1.778.824-.58 1.865-.873 3.093-.873 1.405 0 2.526.44 3.331 1.308.736.794 1.136 1.885 1.19 3.238.017.07.025.225.025.225.002.042.002.084.002.126 0 2.467-1.037 4.468-3.083 5.952C17.007 23.22 14.816 23.975 12.186 24zm.089-7.853c-.66.016-1.272.065-1.83.182-.9.188-1.592.503-1.992.838-.312.261-.47.585-.47.962 0 .468.2.828.612 1.1.43.283.986.427 1.654.427.958 0 1.748-.27 2.35-.805.498-.443.76-1.103.793-1.955.013-.379-.01-.754-.068-1.118-.333-.058-.68-.1-1.049-.118v-.513z"/></svg>
+    </a>
+    <a class="share-btn share-btn-facebook" data-share-facebook href="https://www.facebook.com/sharer/sharer.php?u=https://www.creativeainews.com/articles/best-open-source-ai-music-models-2026/" target="_blank" rel="noopener" aria-label="Share on Facebook">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+    </a>
+    <a class="share-btn share-btn-linkedin" data-share-linkedin href="https://www.linkedin.com/sharing/share-offsite/?url=https://www.creativeainews.com/articles/best-open-source-ai-music-models-2026/" target="_blank" rel="noopener" aria-label="Share on LinkedIn">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+    </a>
+    <button class="share-btn share-btn-copy" data-share-copy aria-label="Copy link">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+    </button>
+</aside>
+
+<article class="post-full post tag-deep-dive tag-research tag-data tag-ai-music tag-open-source tag-licensing">
+    <header class="post-header">
+        <div class="container">
+            <span class="post-tag">Deep Dive</span>
+            <h1 class="post-title">Best Open-Source AI Music Models, Measured (2026)</h1>
+            <p class="post-excerpt">Only one of 12 open-source AI music model families, ACE-Step 1.5, is free to sell from, runs in all five creator apps we checked and fits a 4 GB graphics card. We measured adoption, licenses and app support for every family, from YuE2 to MusicGen.</p>
+            <div class="post-meta">
+                <time datetime="2026-10-14">October 14, 2026</time>
+                <span class="post-reading-time">15 min read</span>
+            </div>
+        </div>
+    </header>
+
+
+    <figure class="post-feature-image">
+        <img src="/content/images/size/w2000/2026/10/tmp7sq04r4i.jpg" alt="Best Open-Source AI Music Models, Measured (2026)">
+    </figure>
+
+    <div class="house-ad-slot" data-slot="top" data-post="best-open-source-ai-music-models-2026"></div>
+
+    <section class="post-content gh-content container-narrow">
+        <p>Only one open-source AI music model passes all three tests a working creator cares about. <a href="https://huggingface.co/ACE-Step/Ace-Step1.5?ref=creativeainews.com">ACE-Step 1.5</a> is the only one of 12 open music model families that you can sell songs from with no conditions, that runs in all five creator apps we checked, and that its makers say fits on a graphics card with under 4 GB of memory. The newest model with the loudest launch, <a href="https://huggingface.co/m-a-p/YuE2-3B?ref=creativeainews.com">YuE2</a>, fails the first test: its weights are licensed for non-commercial use only.</p><p>We pulled data from five public sources: the Hugging Face Hub API for 12 open music model families (the official repos, the <a href="https://huggingface.co/Comfy-Org?ref=creativeainews.com">Comfy-Org</a> repackages, and every community model that declares one of them as its base in the Hub's <a href="https://huggingface.co/docs/hub/model-cards?ref=creativeainews.com">model tree</a>), the license text of every family, each model card's own speed and memory figures, and the source code of five creator apps that run these models: <a href="https://github.com/Comfy-Org/ComfyUI?ref=creativeainews.com">ComfyUI</a>, <a href="https://github.com/0xShug0/audio.cpp?ref=creativeainews.com">audio.cpp</a>, <a href="https://github.com/deepbeepmeep/Wan2GP?ref=creativeainews.com">Wan2GP</a>, <a href="https://github.com/LostRuins/koboldcpp?ref=creativeainews.com">KoboldCpp</a> and <a href="https://github.com/mcmonkeyprojects/SwarmUI?ref=creativeainews.com">SwarmUI</a>. Here is what the numbers say about which open music model is worth your time, which ones you can use for paid work, and which ones you can open in an app instead of a code editor.</p><h2 id="key-findings">Key Findings</h2><h3 id="1-ace-step-15-is-the-only-model-that-clears-every-bar">1. ACE-Step 1.5 is the only model that clears every bar</h3><p>Three questions decide whether an open music model is useful to someone making songs for a channel, a client or a release. Can you sell what it makes? Can you run it in an app you already have? Will it fit on your graphics card? <a href="https://huggingface.co/ACE-Step/Ace-Step1.5?ref=creativeainews.com">ACE-Step 1.5</a> is the only family that answers yes to all three.</p><p>Its weights are MIT licensed, and the model card says plainly that "you can strictly use the generated music for commercial purposes." It is also one of four families whose makers describe the training data: professionally licensed tracks, public domain and royalty-free music, and synthetic audio rendered from MIDI. It runs in all five apps we checked, the only family that does. And the card says the standard model "runs locally with less than 4GB of VRAM" and generates a full song in under 10 seconds on an RTX 3090. Those speed and memory figures are the vendor's, not ours; we did not generate audio for this report.</p><p>The community has noticed. ACE-Step 1.5 has 95 community models built on it, 38 of them LoRAs (small add-on files that teach a model a genre, a voice or a sound), the most of any family released in 2026, and 129 Hugging Face Spaces where you can try it in a browser.</p>
+<!--kg-card-begin: html-->
+<table>
+    <caption>The three tests, by model family</caption>
+    <thead><tr><th>Family</th><th>Sell your songs?</th><th>Creator apps (of 5)</th><th>Smallest GPU its makers name</th></tr></thead>
+    <tbody>
+        <tr><td><a href="https://huggingface.co/ACE-Step/Ace-Step1.5?ref=creativeainews.com">ACE-Step 1.5</a></td><td>Yes (MIT)</td><td>5</td><td>Under 4 GB</td></tr>
+        <tr><td><a href="https://huggingface.co/m-a-p/YuE2-3B?ref=creativeainews.com">YuE2</a></td><td>No (CC BY-NC 4.0)</td><td>4</td><td>24 GB recommended</td></tr>
+        <tr><td><a href="https://huggingface.co/MiniMaxAI/MiniMax-Music3?ref=creativeainews.com">MiniMax Music 3</a></td><td>Yes, labelled as AI</td><td>4</td><td>8 GB with layer streaming</td></tr>
+        <tr><td><a href="https://huggingface.co/stabilityai/stable-audio-3-medium?ref=creativeainews.com">Stable Audio 3</a></td><td>Yes under $1M revenue, after registering</td><td>3</td><td>Not stated</td></tr>
+        <tr><td><a href="https://huggingface.co/HeartMuLa/HeartMuLa-oss-3B?ref=creativeainews.com">HeartMuLa</a></td><td>Yes (Apache 2.0)</td><td>2</td><td>Not stated</td></tr>
+        <tr><td><a href="https://huggingface.co/ACE-Step/ACE-Step-v1-3.5B?ref=creativeainews.com">ACE-Step v1</a></td><td>Yes (Apache 2.0)</td><td>2</td><td>Not stated</td></tr>
+    </tbody>
+</table>
+<!--kg-card-end: html-->
+
+<!--kg-card-begin: html-->
+<figure><img src="https://www.creativeainews.com/content/images/2026/10/tmpvpgrqiqr.jpg" data-img="best-open-source-ai-music-models-2026-sub-1" class="kg-image" loading="lazy" alt="Creator apps that run each open music model: ACE-Step 1.5 in 5, YuE2 in 4, MiniMax Music 3 in 4, Stable Audio 3 in 3"><figcaption>Creator apps that run each model, out of five: ACE-Step 1.5 is the only one in all of them.</figcaption></figure>
+<!--kg-card-end: html-->
+<h3 id="2-the-most-downloaded-open-music-model-is-one-you-cannot-sell-from-or-open-in-any-app">2. The most downloaded open music model is one you cannot sell from or open in any app</h3><p>Meta's <a href="https://huggingface.co/facebook/musicgen-medium?ref=creativeainews.com">MusicGen</a> drew 2,182,993 downloads in the past 30 days, 51.5% of the 4,239,786 downloads across all 12 families. That makes it the most downloaded open music model on Hugging Face by a wide margin, more than ACE-Step 1.5, YuE2 and MiniMax Music 3 combined.</p><p>It is also a dead end for creators. MusicGen dates from June 2023, its weights are CC BY-NC 4.0, so no commercial use, its card names researchers and "amateurs seeking to better understand those models" as the intended users, and it takes a text description (plus a melody, in one version), no lyrics. None of the five creator apps we checked supports it. One repo, <a href="https://huggingface.co/facebook/musicgen-medium?ref=creativeainews.com">musicgen-medium</a>, accounts for 1,923,299 of those downloads. The Hub counts a download each time a script fetches a model's configuration file, so tutorials, notebooks and automated tests that load MusicGen every run count every time. The download number tells you MusicGen is the default in code examples. It does not tell you anyone is making music with it.</p><p>The same pattern holds across the board: the five families that run in no creator app (MusicGen, the original <a href="https://huggingface.co/m-a-p/YuE-s1-7B-anneal-en-cot?ref=creativeainews.com">YuE</a>, <a href="https://huggingface.co/google/magenta-realtime-2?ref=creativeainews.com">Magenta RealTime 2</a>, <a href="https://huggingface.co/ASLP-lab/DiffRhythm2?ref=creativeainews.com">DiffRhythm</a> and Tencent's LeVo) account for 2,220,521 downloads, more than half the total, yet drew just 4 new community models between them in the past month.</p><h3 id="3-yue2-moved-backwards-on-licensing-and-is-still-growing-fastest">3. YuE2 moved backwards on licensing, and is still growing fastest</h3><p>M-A-P's first YuE models went the other way. In January 2025 the team moved YuE to Apache 2.0 "in response to overwhelming requests from our community," and the card still says it encourages creators "to sample and incorporate outputs generated by our model into their own works, and even monetize them," asking only for credit. <a href="https://huggingface.co/m-a-p/YuE2-3B?ref=creativeainews.com">YuE2</a>, released on 9 September 2026, ships its weights under <a href="https://huggingface.co/m-a-p/YuE2-3B/blob/main/LICENSE?ref=creativeainews.com">CC BY-NC 4.0</a>. <a href="https://github.com/inikolax/remiqora?ref=creativeainews.com">Remiqora</a>, a desktop music studio that runs YuE2, spells out the result in its own README: YuE2 tracks cannot be used commercially without separate permission.</p><p>That has not slowed it down. YuE2 gathered 31 new community models in the past 30 days, the most of any family and nearly twice ACE-Step 1.5's 17. Twenty of the 31 are LoRAs, 8 are compressed versions for smaller graphics cards and 3 are fine-tunes, so people are already training styles and voices on a model they cannot sell from. MiniMax Music 3, released a month earlier, added 3. YuE2 also sits in four of the five apps already, five weeks after launch.</p><p>The quality case is real but narrower than the launch line. As we found when we read <a href="https://www.creativeainews.com/articles/yue2-vs-suno-v5-open-music-model-2026/">YuE2's benchmark tables against Suno v5</a>, its headline win depends on generating several songs and keeping the best one. On speed, M-A-P's own card reports a 3.6-minute song in 71 seconds on an RTX 4090, peaking at 11.18 GiB of video memory, and recommends a 24 GB card.</p>
+<!--kg-card-begin: html-->
+<table>
+    <caption>New community models built on each family in the past 30 days</caption>
+    <thead><tr><th>Family</th><th>Released</th><th>New in 30 days</th><th>All community models</th><th>LoRAs</th></tr></thead>
+    <tbody>
+        <tr><td><a href="https://huggingface.co/m-a-p/YuE2-3B?ref=creativeainews.com">YuE2</a></td><td>9 Sep 2026</td><td>31</td><td>41</td><td>20</td></tr>
+        <tr><td><a href="https://huggingface.co/ACE-Step/Ace-Step1.5?ref=creativeainews.com">ACE-Step 1.5</a></td><td>23 Jan 2026</td><td>17</td><td>95</td><td>38</td></tr>
+        <tr><td><a href="https://huggingface.co/MiniMaxAI/MiniMax-Music3?ref=creativeainews.com">MiniMax Music 3</a></td><td>7 Aug 2026</td><td>3</td><td>68</td><td>23</td></tr>
+        <tr><td><a href="https://huggingface.co/facebook/musicgen-medium?ref=creativeainews.com">MusicGen</a></td><td>8 Jun 2023</td><td>3</td><td>240</td><td>201</td></tr>
+        <tr><td><a href="https://huggingface.co/stabilityai/stable-audio-3-medium?ref=creativeainews.com">Stable Audio 3</a></td><td>16 May 2026</td><td>2</td><td>24</td><td>1</td></tr>
+        <tr><td><a href="https://huggingface.co/ASLP-lab/DiffRhythm2?ref=creativeainews.com">DiffRhythm</a></td><td>2 Mar 2025</td><td>1</td><td>2</td><td>1</td></tr>
+        <tr><td>Every other family</td><td></td><td>0</td><td></td><td></td></tr>
+    </tbody>
+</table>
+<!--kg-card-end: html-->
+<h3 id="4-comfyui-is-the-front-door-813-of-downloads-go-through-its-repackages">4. ComfyUI is the front door: 81.3% of downloads go through its repackages</h3><p>Six of the 12 families have an official repackage from Comfy-Org, the company behind <a href="https://github.com/Comfy-Org/ComfyUI?ref=creativeainews.com">ComfyUI</a>. For those six, the repackages drew 1,634,123 downloads in the past 30 days against 376,224 for the original repos: 81.3% of the traffic. For <a href="https://huggingface.co/Comfy-Org/MiniMax-Music-3?ref=creativeainews.com">MiniMax Music 3</a> it is 98.6%: 456,886 downloads of the ComfyUI files against 6,383 of MiniMax's own repo.</p><p>Comfy-Org also moves fast. The <a href="https://huggingface.co/Comfy-Org/MiniMax-Music-3?ref=creativeainews.com">MiniMax Music 3</a> repackage went up one day after the model, <a href="https://huggingface.co/Comfy-Org/YuE2?ref=creativeainews.com">YuE2</a>'s two days after, and the <a href="https://huggingface.co/Comfy-Org/stable-audio-3?ref=creativeainews.com">Stable Audio 3</a> files are dated 12 May, before Stability's own repos. If you want to know whether a new open music model is ready for people who do not write code, the Comfy-Org page is the signal to watch.</p>
+<!--kg-card-begin: html-->
+<figure><img src="https://www.creativeainews.com/content/images/2026/10/tmpk1patm56.jpg" data-img="best-open-source-ai-music-models-2026-sub-2" class="kg-image" loading="lazy" alt="Comfy-Org repackages drew 81.3% of downloads for the six open music models that have one; original repos drew 18.7%"><figcaption>For the six families with a ComfyUI repackage, 81.3% of downloads went to the ComfyUI files.</figcaption></figure>
+<!--kg-card-end: html-->
+
+<!--kg-card-begin: html-->
+<table>
+    <caption>Downloads in the past 30 days: original repos vs ComfyUI repackages</caption>
+    <thead><tr><th>Family</th><th>Original repos</th><th>Comfy-Org repackage</th><th>ComfyUI share</th></tr></thead>
+    <tbody>
+        <tr><td><a href="https://huggingface.co/Comfy-Org/ace_step_1.5_ComfyUI_files?ref=creativeainews.com">ACE-Step 1.5</a></td><td>131,319</td><td>552,168</td><td>80.8%</td></tr>
+        <tr><td><a href="https://huggingface.co/Comfy-Org/MiniMax-Music-3?ref=creativeainews.com">MiniMax Music 3</a></td><td>6,383</td><td>456,886</td><td>98.6%</td></tr>
+        <tr><td><a href="https://huggingface.co/Comfy-Org/YuE2?ref=creativeainews.com">YuE2</a></td><td>65,923</td><td>435,934</td><td>86.9%</td></tr>
+        <tr><td><a href="https://huggingface.co/Comfy-Org/stable-audio-3?ref=creativeainews.com">Stable Audio 3</a></td><td>150,111</td><td>124,624</td><td>45.4%</td></tr>
+        <tr><td><a href="https://huggingface.co/Comfy-Org/stable-audio-open-1.0_repackaged?ref=creativeainews.com">Stable Audio Open</a></td><td>22,488</td><td>24,049</td><td>51.7%</td></tr>
+        <tr><td><a href="https://huggingface.co/Comfy-Org/ACE-Step_ComfyUI_repackaged?ref=creativeainews.com">ACE-Step v1</a></td><td>0</td><td>40,462</td><td>100.0%</td></tr>
+    </tbody>
+</table>
+<!--kg-card-end: html-->
+<h3 id="5-free-to-sell-means-four-different-things">5. "Free to sell" means four different things</h3><p>Every family here is called open, and the licenses split four ways. Six let you sell what you make with nothing more than a credit: ACE-Step 1.5 (MIT), ACE-Step v1, the original YuE, HeartMuLa and DiffRhythm (all Apache 2.0), and Magenta RealTime 2, whose weights are CC BY 4.0 and whose card says Google "claims no rights in outputs you generate."</p><p>Three let you sell with conditions. The <a href="https://huggingface.co/MiniMaxAI/MiniMax-Music3/blob/main/LICENSE?ref=creativeainews.com">MiniMax-Music3 Community License</a> allows commercial use, but item 11 of its acceptable use policy forbids publishing generated content "in or to any public environment" without "clearly and prominently disclosing" that it is machine-generated. Upload a MiniMax Music 3 track to a streaming service or a video and you have to say it is AI. Businesses above $20 million in yearly revenue need MiniMax's written sign-off. Stable Audio 3 and Stable Audio Open use the <a href="https://huggingface.co/stabilityai/stable-audio-open-1.0?ref=creativeainews.com">Stability AI Community License</a>: you own your outputs, commercial use is free if you or your company make under $1 million a year, and you must register with Stability at <a href="https://stability.ai/community-license?ref=creativeainews.com">stability.ai/community-license</a> first.</p><p>Two forbid it: YuE2 and MusicGen, both CC BY-NC 4.0. And one is unclear. Tencent's LeVo song model, also called SongGeneration, no longer has an official home: on 14 October its Hugging Face page returned an access error and its GitHub repository returned "not found". What remains are re-uploads by other users, the largest carrying an "unknown" license tag.</p>
+<!--kg-card-begin: html-->
+<figure><img src="https://www.creativeainews.com/content/images/2026/10/tmpj30d3izx.jpg" data-img="best-open-source-ai-music-models-2026-sub-3" class="kg-image" loading="lazy" alt="Open music model licenses: 6 families free to sell, 3 with conditions, 2 non-commercial, 1 unclear"><figcaption>Of 12 open music families: 6 free to sell, 3 with conditions, 2 non-commercial, 1 unclear.</figcaption></figure>
+<!--kg-card-end: html-->
+
+<!--kg-card-begin: html-->
+<table>
+    <caption>Can you sell what you make?</caption>
+    <thead><tr><th>Family</th><th>License</th><th>Selling your songs</th></tr></thead>
+    <tbody>
+        <tr><td><a href="https://huggingface.co/ACE-Step/Ace-Step1.5?ref=creativeainews.com">ACE-Step 1.5</a></td><td>MIT</td><td>Yes. Card says outputs may be used commercially</td></tr>
+        <tr><td><a href="https://huggingface.co/ACE-Step/ACE-Step-v1-3.5B?ref=creativeainews.com">ACE-Step v1</a></td><td>Apache 2.0</td><td>Yes</td></tr>
+        <tr><td><a href="https://huggingface.co/m-a-p/YuE-s1-7B-anneal-en-cot?ref=creativeainews.com">YuE (v1)</a></td><td>Apache 2.0</td><td>Yes. Card encourages it, asks for credit</td></tr>
+        <tr><td><a href="https://huggingface.co/HeartMuLa/HeartMuLa-oss-3B?ref=creativeainews.com">HeartMuLa</a></td><td>Apache 2.0</td><td>Yes</td></tr>
+        <tr><td><a href="https://huggingface.co/ASLP-lab/DiffRhythm2?ref=creativeainews.com">DiffRhythm 2</a></td><td>Apache 2.0</td><td>Yes</td></tr>
+        <tr><td><a href="https://huggingface.co/google/magenta-realtime-2?ref=creativeainews.com">Magenta RealTime 2</a></td><td>CC BY 4.0 weights</td><td>Yes. Google claims no rights in outputs</td></tr>
+        <tr><td><a href="https://huggingface.co/MiniMaxAI/MiniMax-Music3?ref=creativeainews.com">MiniMax Music 3</a></td><td>MiniMax-Music3 Community</td><td>Yes, if you label it as machine-generated</td></tr>
+        <tr><td><a href="https://huggingface.co/stabilityai/stable-audio-3-medium?ref=creativeainews.com">Stable Audio 3</a></td><td>Stability AI Community</td><td>Yes under $1M revenue, after registering</td></tr>
+        <tr><td><a href="https://huggingface.co/stabilityai/stable-audio-open-1.0?ref=creativeainews.com">Stable Audio Open</a></td><td>Stability AI Community</td><td>Yes under $1M revenue, after registering</td></tr>
+        <tr><td><a href="https://huggingface.co/m-a-p/YuE2-3B?ref=creativeainews.com">YuE2</a></td><td>CC BY-NC 4.0 weights</td><td>No</td></tr>
+        <tr><td><a href="https://huggingface.co/facebook/musicgen-medium?ref=creativeainews.com">MusicGen</a></td><td>CC BY-NC 4.0 weights</td><td>No</td></tr>
+        <tr><td>LeVo / SongGeneration</td><td>Unknown, official repos offline</td><td>Unclear</td></tr>
+    </tbody>
+</table>
+<!--kg-card-end: html-->
+<h3 id="6-eight-of-twelve-can-sing-your-lyrics-the-big-brand-models-cannot">6. Eight of twelve can sing your lyrics; the big-brand models cannot</h3><p>If you want a finished song with vocals, the field narrows. Eight families take lyrics and sing them: ACE-Step 1.5, ACE-Step v1, YuE2, YuE, MiniMax Music 3, HeartMuLa, DiffRhythm and LeVo. The three backed by the largest companies, Stability's Stable Audio, Meta's MusicGen and Google's Magenta RealTime 2, take a text or audio description and make instrumental music. Stability's <a href="https://stability.ai/news-updates/meet-stable-audio-3-the-model-family-built-for-artistic-experimentation-with-open-weight-models?ref=creativeainews.com">Stable Audio 3 announcement</a> does not mention vocals, and the apps that run it offer a prompt box with no lyrics field.</p><p>That makes the instrumental models a different tool, not a worse one. Stable Audio 3 Medium generates tracks up to 6 minutes 20 seconds and is trained on fully licensed data, according to Stability, which makes it a strong fit for video beds, podcast intros and game loops. Magenta RealTime 2 is built for live, streaming generation you steer as it plays, steered by text, audio examples and MIDI, and Google says it runs on-device.</p>
+<!--kg-card-begin: html-->
+<table>
+    <caption>What each model makes, and what it needs, according to its makers</caption>
+    <thead><tr><th>Family</th><th>Lyrics and vocals</th><th>Longest output its makers state</th><th>Memory its makers state</th></tr></thead>
+    <tbody>
+        <tr><td><a href="https://huggingface.co/ACE-Step/Ace-Step1.5?ref=creativeainews.com">ACE-Step 1.5</a></td><td>Yes, 50+ languages</td><td>Up to 10 minutes</td><td>Under 4 GB VRAM</td></tr>
+        <tr><td><a href="https://huggingface.co/ACE-Step/acestep-v15-xl-turbo?ref=creativeainews.com">ACE-Step 1.5 XL</a></td><td>Yes</td><td>Same family</td><td>12 GB with offload and INT8; 20 GB recommended</td></tr>
+        <tr><td><a href="https://huggingface.co/m-a-p/YuE2-3B?ref=creativeainews.com">YuE2</a></td><td>Yes, Chinese and English</td><td>3.6-minute example song</td><td>24 GB GPU and 24 GB RAM recommended</td></tr>
+        <tr><td><a href="https://huggingface.co/MiniMaxAI/MiniMax-Music3?ref=creativeainews.com">MiniMax Music 3</a></td><td>Yes</td><td>Up to 5 minutes</td><td>Under 24 GB; about 22 GB with offload; 8 GB with layer streaming</td></tr>
+        <tr><td><a href="https://huggingface.co/HeartMuLa/HeartMuLa-oss-3B?ref=creativeainews.com">HeartMuLa</a></td><td>Yes: Chinese, English, Japanese, Korean, Spanish</td><td>Not stated</td><td>Not stated</td></tr>
+        <tr><td><a href="https://huggingface.co/ASLP-lab/DiffRhythm2?ref=creativeainews.com">DiffRhythm 2</a></td><td>Yes</td><td>"Full-length songs"</td><td>Not stated</td></tr>
+        <tr><td><a href="https://huggingface.co/stabilityai/stable-audio-3-medium?ref=creativeainews.com">Stable Audio 3</a></td><td>No lyrics input</td><td>Medium 6:20; Small 2 minutes</td><td>Not stated</td></tr>
+        <tr><td><a href="https://huggingface.co/google/magenta-realtime-2?ref=creativeainews.com">Magenta RealTime 2</a></td><td>No, instrumental</td><td>Continuous, real time</td><td>On-device; 2.4B and 230M sizes</td></tr>
+        <tr><td><a href="https://huggingface.co/facebook/musicgen-medium?ref=creativeainews.com">MusicGen</a></td><td>No, English descriptions</td><td>Not stated</td><td>Not stated</td></tr>
+    </tbody>
+</table>
+<!--kg-card-end: html-->
+<h3 id="7-five-families-run-in-no-app-at-all">7. Five families run in no app at all</h3><p>We read the source code of five apps that creators use to run open models locally and checked which music models each one actually registers, not which ones are mentioned in a comment. <a href="https://github.com/Comfy-Org/ComfyUI?ref=creativeainews.com">ComfyUI</a> supports six families: ACE-Step 1.5, ACE-Step v1, YuE2, MiniMax Music 3, Stable Audio 3 and Stable Audio Open. <a href="https://github.com/deepbeepmeep/Wan2GP?ref=creativeainews.com">Wan2GP</a>, a one-window app aimed at people with modest graphics cards, also supports six: both ACE-Step versions, YuE2, MiniMax Music 3, Stable Audio 3 and HeartMuLa. <a href="https://github.com/0xShug0/audio.cpp?ref=creativeainews.com">audio.cpp</a>, which ships its own web interface, supports five. <a href="https://github.com/mcmonkeyprojects/SwarmUI?ref=creativeainews.com">SwarmUI</a> supports three, and <a href="https://github.com/LostRuins/koboldcpp?ref=creativeainews.com">KoboldCpp</a>, a single-file app better known for chat models, supports one: ACE-Step 1.5.</p><p>MusicGen, the original YuE, Magenta RealTime 2, DiffRhythm and LeVo appear in none of them. For a creator that means a model you can only reach through a browser demo on Hugging Face Spaces or by installing it yourself from code.</p>
+<!--kg-card-begin: html-->
+<table>
+    <caption>Which creator apps run which open music models</caption>
+    <thead><tr><th>Family</th><th>ComfyUI</th><th>audio.cpp</th><th>Wan2GP</th><th>KoboldCpp</th><th>SwarmUI</th><th>Total</th></tr></thead>
+    <tbody>
+        <tr><td>ACE-Step 1.5</td><td>Yes</td><td>Yes</td><td>Yes</td><td>Yes</td><td>Yes</td><td>5</td></tr>
+        <tr><td>YuE2</td><td>Yes</td><td>Yes</td><td>Yes</td><td></td><td>Yes</td><td>4</td></tr>
+        <tr><td>MiniMax Music 3</td><td>Yes</td><td>Yes</td><td>Yes</td><td></td><td>Yes</td><td>4</td></tr>
+        <tr><td>Stable Audio 3</td><td>Yes</td><td>Yes</td><td>Yes</td><td></td><td></td><td>3</td></tr>
+        <tr><td>ACE-Step v1</td><td>Yes</td><td></td><td>Yes</td><td></td><td></td><td>2</td></tr>
+        <tr><td>HeartMuLa</td><td></td><td>Yes</td><td>Yes</td><td></td><td></td><td>2</td></tr>
+        <tr><td>Stable Audio Open</td><td>Yes</td><td></td><td></td><td></td><td></td><td>1</td></tr>
+        <tr><td>MusicGen, YuE (v1), Magenta RealTime 2, DiffRhythm, LeVo</td><td></td><td></td><td></td><td></td><td></td><td>0</td></tr>
+    </tbody>
+</table>
+<!--kg-card-end: html-->
+<h2 id="trend-analysis">Trend Analysis</h2><p><strong>Rising:</strong> YuE2, on momentum alone: 31 new community models in a month and four apps in five weeks. ACE-Step 1.5, the steady base: the largest 2026 community, 95 models, and the only five-app family.</p><p><strong>Stable:</strong> MiniMax Music 3 and Stable Audio 3. Both have big ComfyUI download numbers but little new community work, 3 and 2 new models in the past month. People are using them as they ship rather than building on them.</p><p><strong>Emerging:</strong> the all-in-one desktop music studio. <a href="https://github.com/inikolax/remiqora?ref=creativeainews.com">Remiqora</a> (MIT) packages ACE-Step 1.5 and YuE2 with stem splitting, a multitrack editor and LoRA training, and offers an experimental installer for Windows and Apple Silicon Macs that needs no Python or command-line setup.</p><p><strong>Declining:</strong> MusicGen and the first-generation research models. MusicGen still tops the download chart, but 3 new community models in a month on a base of 240, and zero creator apps, say the work has moved on.</p><h2 id="predictions">Predictions</h2><p><strong>1. The next major open song model will be in ComfyUI within three days of release.</strong> MiniMax Music 3's repackage took one day, YuE2's two, and Stable Audio 3's was ready before launch. ACE-Step 1.5's took 11 days in January; the gap has closed since.</p><p><strong>2. YuE2 will pass MiniMax Music 3 in community models by the end of December.</strong> YuE2 has 41 after five weeks and is adding about 30 a month; MiniMax Music 3 has 68 and added 3 in the past month.</p><p><strong>3. ACE-Step 1.5 will still be the only open music family in all five apps at the end of 2026.</strong> YuE2 and MiniMax Music 3 each lack only KoboldCpp, whose music support is a dedicated ACE-Step port rather than a general music engine.</p><p><strong>4. More open music licenses will add an AI-disclosure clause like MiniMax's.</strong> A license that makes labelling the creator's job moves that responsibility off the model maker, and MiniMax wrote one for its first open music model. We will count how many open music releases in the first half of 2027 carry one.</p><h2 id="what-this-means-for-creators">What This Means for Creators</h2><p><strong>If you make songs to sell or release:</strong> start with ACE-Step 1.5. It is the one model with a clean commercial license, a stated licensed-data training set, every major app and a small memory footprint. HeartMuLa is the Apache 2.0 second option if you sing in Japanese, Korean or Spanish, and it runs in Wan2GP and audio.cpp.</p><p><strong>If you want the best-sounding open vocals and do not plan to sell them:</strong> try YuE2 for demos, songwriting sketches and personal projects. Keep those tracks out of anything paid, including monetized videos, unless M-A-P gives you separate permission.</p><p><strong>If you publish to streaming services or video platforms:</strong> MiniMax Music 3 is commercially usable, but every public upload has to be clearly labelled as machine-generated. If you would rather not label, pick a model whose license does not require it.</p><p><strong>If you need background music for video, podcasts or games:</strong> Stable Audio 3 is built for instrumental beds up to 6:20, trained on licensed data according to Stability. Register with Stability before you use it for paid work, and plan for an enterprise license if your business passes $1 million a year.</p><p><strong>If you do not want to touch code:</strong> ComfyUI is where the open music models arrive first, and its repackages carry 81.3% of the downloads for the models that have one. Wan2GP covers six families in one window, and Remiqora offers a desktop installer, with the caveat that it is experimental and unsigned, so Windows and macOS will warn you on first launch.</p>
+<!--kg-card-begin: html-->
+<figure><img src="https://www.creativeainews.com/content/images/2026/10/tmp4vrp8_m8.jpg" data-img="best-open-source-ai-music-models-2026-sub-4" class="kg-image" loading="lazy" alt="YuE2 added 31 new community models in 30 days, ACE-Step 1.5 added 17, MiniMax Music 3 added 3"><figcaption>New community models in the past 30 days: YuE2 31, ACE-Step 1.5 17, MiniMax Music 3 3.</figcaption></figure>
+<!--kg-card-end: html-->
+<h2 id="full-data">Full Data</h2>
+<!--kg-card-begin: html-->
+<table>
+    <caption>Open music model families: adoption, apps and license</caption>
+    <thead><tr><th>Family</th><th>First released</th><th>Downloads, original repos (30 days)</th><th>Downloads, Comfy-Org (30 days)</th><th>Community models</th><th>LoRAs</th><th>New in 30 days</th><th>Spaces</th><th>Apps (of 5)</th><th>License</th></tr></thead>
+    <tbody>
+        <tr><td><a href="https://huggingface.co/ACE-Step/Ace-Step1.5?ref=creativeainews.com">ACE-Step 1.5</a></td><td>23 Jan 2026</td><td>131,319</td><td>552,168</td><td>95</td><td>38</td><td>17</td><td>129</td><td>5</td><td>MIT</td></tr>
+        <tr><td><a href="https://huggingface.co/ACE-Step/ACE-Step-v1-3.5B?ref=creativeainews.com">ACE-Step v1</a></td><td>28 Apr 2025</td><td>0</td><td>40,462</td><td>18</td><td>12</td><td>0</td><td>42</td><td>2</td><td>Apache 2.0</td></tr>
+        <tr><td><a href="https://huggingface.co/m-a-p/YuE2-3B?ref=creativeainews.com">YuE2</a></td><td>9 Sep 2026</td><td>65,923</td><td>435,934</td><td>41</td><td>20</td><td>31</td><td>62</td><td>4</td><td>CC BY-NC 4.0</td></tr>
+        <tr><td><a href="https://huggingface.co/m-a-p/YuE-s1-7B-anneal-en-cot?ref=creativeainews.com">YuE (v1)</a></td><td>26 Jan 2025</td><td>9,946</td><td>0</td><td>72</td><td>1</td><td>0</td><td>63</td><td>0</td><td>Apache 2.0</td></tr>
+        <tr><td><a href="https://huggingface.co/MiniMaxAI/MiniMax-Music3?ref=creativeainews.com">MiniMax Music 3</a></td><td>7 Aug 2026</td><td>6,383</td><td>456,886</td><td>68</td><td>23</td><td>3</td><td>57</td><td>4</td><td>MiniMax-Music3 Community</td></tr>
+        <tr><td><a href="https://huggingface.co/stabilityai/stable-audio-3-medium?ref=creativeainews.com">Stable Audio 3</a></td><td>16 May 2026</td><td>150,111</td><td>124,624</td><td>24</td><td>1</td><td>2</td><td>28</td><td>3</td><td>Stability AI Community</td></tr>
+        <tr><td><a href="https://huggingface.co/stabilityai/stable-audio-open-1.0?ref=creativeainews.com">Stable Audio Open</a></td><td>24 May 2024</td><td>22,488</td><td>24,049</td><td>30</td><td>0</td><td>0</td><td>118</td><td>1</td><td>Stability AI Community</td></tr>
+        <tr><td><a href="https://huggingface.co/facebook/musicgen-medium?ref=creativeainews.com">MusicGen</a></td><td>8 Jun 2023</td><td>2,182,993</td><td>0</td><td>240</td><td>201</td><td>3</td><td>257</td><td>0</td><td>CC BY-NC 4.0</td></tr>
+        <tr><td><a href="https://huggingface.co/google/magenta-realtime-2?ref=creativeainews.com">Magenta RealTime 2</a></td><td>28 May 2026</td><td>25,798</td><td>0</td><td>7</td><td>0</td><td>0</td><td>18</td><td>0</td><td>CC BY 4.0</td></tr>
+        <tr><td><a href="https://huggingface.co/HeartMuLa/HeartMuLa-oss-3B?ref=creativeainews.com">HeartMuLa</a></td><td>14 Jan 2026</td><td>8,918</td><td>0</td><td>8</td><td>0</td><td>0</td><td>46</td><td>2</td><td>Apache 2.0</td></tr>
+        <tr><td><a href="https://huggingface.co/ASLP-lab/DiffRhythm2?ref=creativeainews.com">DiffRhythm (1 and 2)</a></td><td>2 Mar 2025</td><td>1,784</td><td>0</td><td>2</td><td>1</td><td>1</td><td>26</td><td>0</td><td>Apache 2.0</td></tr>
+        <tr><td>LeVo / SongGeneration</td><td>Official repos offline</td><td>0</td><td>0</td><td>11</td><td>0</td><td>0</td><td>0</td><td>0</td><td>Unknown</td></tr>
+    </tbody>
+</table>
+<!--kg-card-end: html-->
+<p>Downloads are the Hugging Face Hub's 30-day counts, which record requests for a model's configuration or weight files, so they are a rough signal and favor models that scripts load often. Community models are repos that declare a family's official or Comfy-Org repo as their base, excluding the audio.cpp model bundle, which declares ACE-Step 1.5 but packages more than 100 models. App support was checked in each app's source code on 14 October 2026. Speed and memory figures come from each model's card and were not measured by us.</p><h2 id="frequently-asked-questions">Frequently asked questions</h2><h3 id="what-is-the-best-open-source-ai-music-generator-in-2026">What is the best open-source AI music generator in 2026?</h3><p>For most creators, ACE-Step 1.5. It is MIT licensed with commercial use stated on its card, runs in ComfyUI, audio.cpp, Wan2GP, KoboldCpp and SwarmUI, sings lyrics in 50+ languages, and its makers say it runs in under 4 GB of video memory. YuE2 is the strongest newer option for vocals, but its weights are non-commercial.</p><h3 id="can-i-sell-songs-made-with-yue2">Can I sell songs made with YuE2?</h3><p>No, not without separate permission from M-A-P. YuE2's weights are licensed under CC BY-NC 4.0, which rules out commercial use. The original YuE models are Apache 2.0, and their card encourages creators to monetize what they make, with credit to "YuE by HKUST/M-A-P".</p><h3 id="is-ace-step-15-free-for-commercial-use">Is ACE-Step 1.5 free for commercial use?</h3><p>Yes. Its code and weights are MIT licensed, and the model card says the generated music can be used for commercial purposes. The ACE-Step team says it trained the model on licensed tracks, public domain and royalty-free music, and synthetic audio made from MIDI.</p><h3 id="do-i-have-to-label-songs-made-with-minimax-music-3-as-ai">Do I have to label songs made with MiniMax Music 3 as AI?</h3><p>Yes, if you publish them. Item 11 of the acceptable use policy in the MiniMax-Music3 Community License forbids putting generated content in any public environment without clearly and prominently disclosing that it is machine-generated. Commercial use is otherwise allowed, and businesses over $20 million in yearly revenue need written authorization from MiniMax.</p><h3 id="can-i-use-stable-audio-3-music-in-paid-work">Can I use Stable Audio 3 music in paid work?</h3><p>Yes, if you or your company make under $1 million a year and you register with Stability AI first. The Stability AI Community License says you own your outputs. Above $1 million in annual revenue the license ends and you need an enterprise license from Stability.</p><h3 id="which-open-music-model-runs-on-a-small-graphics-card">Which open music model runs on a small graphics card?</h3><p>ACE-Step 1.5, which its makers say needs under 4 GB of video memory for the standard model. MiniMax Music 3's card says it can fit 8 GB cards by streaming the model layer by layer, at a cost in speed. YuE2's card recommends a 24 GB card, although compressed community versions aim lower.</p><h3 id="which-open-music-models-can-sing-lyrics">Which open music models can sing lyrics?</h3><p>ACE-Step 1.5, ACE-Step v1, YuE2, YuE, MiniMax Music 3, HeartMuLa, DiffRhythm and Tencent's LeVo all take lyrics and generate vocals. Stable Audio 3, Stable Audio Open, MusicGen and Magenta RealTime 2 make instrumental music from a description.</p>
+<!--kg-card-begin: html-->
+<aside>
+<h3>Related deep dives</h3>
+<ul>
+<li><a href="https://www.creativeainews.com/articles/yue2-vs-suno-v5-open-music-model-2026/">YuE2 vs Suno v5: what the benchmarks actually say</a></li>
+<li><a href="https://www.creativeainews.com/articles/minimax-music-3-open-weights-comfyui/">MiniMax Music 3: open-weight songs, now in ComfyUI</a></li>
+<li><a href="https://www.creativeainews.com/articles/best-open-source-ai-image-models-2026/">Best open-source AI image models, measured</a></li>
+</ul>
+</aside>
+<!--kg-card-end: html-->
+<hr><p><em>This research was produced by Creative AI News.</em></p><p><em>Subscribe for free to get the weekly digest every Tuesday.</em></p>
+    </section>
+
+    <footer class="post-footer container-narrow">
+        <div class="post-tags">
+            <a href="/tag/deep-dive/" class="tag-link">Deep Dive</a>
+            <a href="/tag/research/" class="tag-link">research</a>
+            <a href="/tag/data/" class="tag-link">data</a>
+            <a href="/tag/ai-music/" class="tag-link">ai-music</a>
+            <a href="/tag/open-source/" class="tag-link">Open Source</a>
+            <a href="/tag/licensing/" class="tag-link">licensing</a>
+        </div>
+    </footer>
+
+    <aside class="author-bio-block container-narrow" itemscope itemtype="https://schema.org/Person">
+        <div class="author-bio-card">
+            <img class="author-bio-avatar" src="/content/images/size/w100/2026/04/img_reduced.jpg" alt="Vannarot Roeung" width="64" height="64" itemprop="image">
+            <div class="author-bio-meta">
+                <p class="author-bio-byline">By <a href="/author/vanh/" itemprop="url"><span itemprop="name">Vannarot Roeung</span></a><span class="author-bio-role">, Editor</span></p>
+                <p class="author-bio-text" itemprop="description">Editor of Creative AI News. Covering the AI tools and workflows that ship for designers, video editors, audio producers, 3d artists and more.</p>
+                <ul class="author-bio-links">
+                    <li><a href="/author/vanh/">More posts</a></li>
+                    
+                    
+                    
+                </ul>
+            </div>
+        </div>
+    </aside>
+
+
+    <div class="house-ad-slot" data-slot="bottom" data-post="best-open-source-ai-music-models-2026"></div>
+
+    <aside class="inline-offer" data-inline-offer hidden>
+        <p class="inline-offer-heading">Get the next comparison first</p>
+        <p class="inline-offer-text">We test the new creative AI tools and send the ones worth your time, weekly. Free, no spam.</p>
+        <form class="email-form email-form-inline" data-listmonk-subscribe>
+            <input type="email" name="email" placeholder="Enter your email" required aria-label="Email address">
+            <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;top:-9999px;opacity:0;height:0;width:0">
+            <button type="submit" class="btn btn-primary">Subscribe Free</button>
+        </form>
+    </aside>
+    <template data-lead-magnet-copy data-slug="best-open-source-ai-music-models-2026">
+    <p class="inline-offer-heading">Free: the AI image generator comparison sheet</p>
+    <p class="inline-offer-text">Prices, free plans, best uses and Arena scores for the top AI image tools, plus which free models you can sell from, on two pages (PDF and spreadsheet). Subscribe and confirm your email: the download is on the confirmation page.</p>
+</template>
+<template data-blender-copy>
+    <p class="inline-offer-heading">Get the next Blender and AI workflow</p>
+    <p class="inline-offer-text">We test new AI tools for 3D artists, like the Claude connector for Blender, and send the setups that work, weekly. Free, no spam.</p>
+</template>
+<script>
+(function() {
+    var tpl = document.querySelector('template[data-lead-magnet-copy]');
+    var offer = document.querySelector('[data-inline-offer]');
+    if (!tpl || !offer || !tpl.content) return;
+    var slug = tpl.getAttribute('data-slug') || '';
+    var isComparison = slug.indexOf('best-') === 0 || document.body.classList.contains('tag-comparison');
+    var isBlender = slug.indexOf('blender') !== -1;
+    var source = null, offerName = '';
+    if (isComparison) { source = tpl; offerName = 'image-sheet-2026-10'; }
+    else if (isBlender) { source = document.querySelector('template[data-blender-copy]'); offerName = 'blender-2026-11'; }
+    if (!source || !source.content) return;
+    var heading = offer.querySelector('.inline-offer-heading');
+    var text = offer.querySelector('.inline-offer-text');
+    var newHeading = source.content.querySelector('.inline-offer-heading');
+    var newText = source.content.querySelector('.inline-offer-text');
+    if (heading && newHeading) heading.textContent = newHeading.textContent;
+    if (text && newText) text.textContent = newText.textContent;
+    offer.setAttribute('data-offer', offerName);
+    if (isComparison) offer.classList.add('inline-offer-magnet');
+})();
+</script>
+
+    <section class="post-subscribe-cta">
+        <div class="post-subscribe-cta-inner">
+            <h3 class="post-subscribe-cta-heading">Stay ahead of AI</h3>
+            <p class="post-subscribe-cta-text">Get the latest creative AI tools, workflows, and insights delivered to your inbox weekly.</p>
+            <form class="email-form" data-listmonk-subscribe>
+                <input type="email" name="email" placeholder="Enter your email" required>
+                <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;top:-9999px;opacity:0;height:0;width:0">
+                <button type="submit" class="btn btn-primary">Subscribe Free</button>
+            </form>
+            <p class="post-subscribe-cta-note">Free, no spam. Unsubscribe anytime.</p>
+        </div>
+    </section>
+</article>
+
+<script>
+// In-article subscribe offer: moved into deep dives before the second H2, only for readers not
+// known as subscribers. Sits before the mid house-ad slot, which is placed at the middle H2 of
+// posts with 4 or more H2s. Fires subscribe_offer_view once when half of it is on screen, so the
+// placement's conversion rate can be read in GA4 (signups carry source inline-article:...).
+// No Handlebars expressions in this block, per the theme rule.
+(function() {
+    var offer = document.querySelector('[data-inline-offer]');
+    if (!offer) return;
+    function drop() { if (offer.parentNode) offer.parentNode.removeChild(offer); }
+    var subscriber = false;
+    try {
+        subscriber = !!localStorage.getItem('isSubscriber') ||
+            new URLSearchParams(window.location.search).get('ref') === 'newsletter';
+    } catch (e) { /* storage blocked */ }
+    if (!document.body.classList.contains('tag-deep-dive') || subscriber) { drop(); return; }
+    var content = document.querySelector('.post-content');
+    var h2s = content ? content.querySelectorAll('h2') : [];
+    if (h2s.length < 3 || !h2s[1].parentNode) { drop(); return; }
+    h2s[1].parentNode.insertBefore(offer, h2s[1]);
+    offer.hidden = false;
+    if ('IntersectionObserver' in window && typeof gtag === 'function') {
+        var io = new IntersectionObserver(function(entries) {
+            if (!entries[0].isIntersecting) return;
+            io.disconnect();
+            try { gtag('event', 'subscribe_offer_view', { placement: 'inline-article' }); } catch (e) { /* ignore */ }
+        }, { threshold: 0.5 });
+        io.observe(offer);
+    }
+})();
+</script>
+
+<script>
+(function(){
+    // Remove Ghost auto-injected Article schema to avoid duplicates
+    // Ghost head injects generic Article; we inject a more specific type below
+    document.querySelectorAll('script[type="application/ld+json"]').forEach(function(el) {
+        try {
+            var data = JSON.parse(el.textContent);
+            if (data['@type'] === 'Article' && data.publisher && data.publisher.name === 'Creative AI News' && !el.hasAttribute('data-theme')) {
+                el.remove();
+            }
+        } catch(e) {}
+    });
+
+    // Fast-news posts carry their NewsArticle as server-side microdata on the article element;
+    // adding a second article object here would give the page two.
+    var serverArticle = !!document.querySelector('article[itemtype="https://schema.org/NewsArticle"]');
+    var s = document.createElement('script');
+    s.type = 'application/ld+json';
+    s.setAttribute('data-theme', '1');
+    var h1 = document.querySelector('.post-title');
+    var time = document.querySelector('.post-meta time');
+    var img = document.querySelector('.post-feature-image img');
+    if (!h1) return;
+    var isResearch = document.body.classList.contains('tag-hash-research') || document.body.classList.contains('tag-research');
+    var isDeepDive = document.body.classList.contains('tag-deep-dive');
+    var articleType = isResearch ? 'ScholarlyArticle' : (isDeepDive ? 'Article' : 'NewsArticle');
+
+    // Author signal for E-E-A-T. Read from the in-page author bio block which
+    // already carries the canonical name + URL + sameAs links populated by
+    // Handlebars from the Ghost author profile. No JS-side hardcoding.
+    var authorName = 'Creative AI News';
+    var authorUrl = 'https://www.creativeainews.com';
+    var authorSameAs = [];
+    var bylineLink = document.querySelector('.author-bio-byline a[itemprop="url"]');
+    if (bylineLink) {
+        var nameEl = bylineLink.querySelector('[itemprop="name"]');
+        if (nameEl && nameEl.textContent.trim()) authorName = nameEl.textContent.trim();
+        if (bylineLink.href) authorUrl = bylineLink.href;
+        document.querySelectorAll('.author-bio-links a[itemprop="sameAs"]').forEach(function(a){
+            if (a.href) authorSameAs.push(a.href);
+        });
+    }
+    var authorObj = bylineLink ? {
+        "@type": "Person",
+        "name": authorName,
+        "url": authorUrl
+    } : { "@type": "Organization", "name": "Creative AI News" };
+    if (authorSameAs.length) authorObj.sameAs = authorSameAs;
+
+    var d = {
+        "@context": "https://schema.org",
+        "@type": articleType,
+        "headline": h1.textContent.trim(),
+        "url": window.location.href,
+        "datePublished": time ? time.getAttribute('datetime') : '',
+        "author": authorObj,
+        "publisher": {"@type": "Organization", "name": "Creative AI News", "url": "https://www.creativeainews.com"},
+        "mainEntityOfPage": {"@type": "WebPage", "@id": window.location.href},
+        "isAccessibleForFree": true
+    };
+    if (img) d.image = img.src;
+    s.textContent = JSON.stringify(d);
+    if (!serverArticle) document.head.appendChild(s);
+
+    // news_keywords meta tag
+    var tags = document.querySelectorAll('.tag-link');
+    if (tags.length) {
+        var nk = document.createElement('meta');
+        nk.name = 'news_keywords';
+        nk.content = Array.from(tags).map(function(t){return t.textContent.trim()}).join(', ');
+        document.head.appendChild(nk);
+    }
+
+    // A post that carries server-side JSON-LD (scripts/post-jsonld.py writes it into the post's code
+    // injection, marked data-jsonld="server") already has its breadcrumb and FAQ in the served HTML;
+    // adding them again here would duplicate them.
+    var hasServerJsonld = !!document.querySelector('script[data-jsonld="server"]');
+    // BreadcrumbList schema
+    var bc = document.createElement('script');
+    bc.type = 'application/ld+json';
+    var isArticlesPage = window.location.pathname.startsWith('/articles/');
+    var section = isArticlesPage ? 'Articles' : 'Blog';
+    var sectionUrl = isArticlesPage ? '/articles/' : '/blog/';
+    bc.textContent = JSON.stringify({
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": "Home", "item": "https://www.creativeainews.com/"},
+            {"@type": "ListItem", "position": 2, "name": section, "item": "https://www.creativeainews.com" + sectionUrl},
+            {"@type": "ListItem", "position": 3, "name": h1.textContent.trim()}
+        ]
+    });
+    if (!hasServerJsonld) document.head.appendChild(bc);
+
+    // FAQPage schema for research and deep-dive posts
+    // Extracts question-like H2/H3 headings (ending with ?) and their following content
+    if ((isResearch || isDeepDive) && !hasServerJsonld) {
+        var content = document.querySelector('.post-content');
+        if (content) {
+            var faqs = [];
+            var headings = content.querySelectorAll('h2, h3');
+            headings.forEach(function(heading) {
+                var text = heading.textContent.trim();
+                if (text.indexOf('?') !== -1) {
+                    // Collect text from sibling elements until next heading
+                    var answer = '';
+                    var next = heading.nextElementSibling;
+                    while (next && next.tagName !== 'H2' && next.tagName !== 'H3') {
+                        if (next.textContent.trim()) {
+                            answer += (answer ? ' ' : '') + next.textContent.trim();
+                        }
+                        next = next.nextElementSibling;
+                    }
+                    if (answer) {
+                        faqs.push({
+                            "@type": "Question",
+                            "name": text,
+                            "acceptedAnswer": {
+                                "@type": "Answer",
+                                "text": answer.substring(0, 500)
+                            }
+                        });
+                    }
+                }
+            });
+            if (faqs.length >= 2) {
+                var faqScript = document.createElement('script');
+                faqScript.type = 'application/ld+json';
+                faqScript.textContent = JSON.stringify({
+                    "@context": "https://schema.org",
+                    "@type": "FAQPage",
+                    "mainEntity": faqs
+                });
+                document.head.appendChild(faqScript);
+            }
+        }
+    }
+})();
+</script>
+
+<script>
+// House-ad injection + GA4 attribution.
+//  - Fetches the currently-active campaign as data from admin.creativeainews.com
+//    /ads-widget/<slot>?post=<slug>&format=json and builds the card (buildCard below).
+//  - After inject, fires a GA4 'house_ad_impression' event when the card is
+//    50% visible for 1s (IntersectionObserver).
+//  - On click, fires 'house_ad_click' with ad_id/slot/post BEFORE the navigation
+//    proceeds. Because target=_blank keeps this tab alive, the gtag beacon
+//    always has time to complete. Sponsors can audit the numbers against GA4.
+//  - No Handlebars expressions in this script block -- values come from
+//    data-* attrs on the injected <a>.
+(function() {
+    // On deep dives, remove the bottom placeholder so the in-content mid slot
+    // is the only "in body" ad on long reads. Quick posts keep the bottom
+    // slot since they're too short for a mid placement to make sense.
+    if (document.body.classList.contains('tag-deep-dive')) {
+        var bottomSlot = document.querySelector('.house-ad-slot[data-slot="bottom"]');
+        if (bottomSlot && bottomSlot.parentNode) {
+            bottomSlot.parentNode.removeChild(bottomSlot);
+        }
+    }
+
+    // Insert a mid-article slot ONLY on deep dives (long posts).
+    // Quick posts use the bottom slot (rendered server-side) instead, since
+    // a mid slot in a 600-word post sits too close to the top to be useful.
+    // Skips short deep dives (<4 H2s or <6 paragraphs) as a safety net.
+    // The widget endpoint returns 204 if no campaign is active for mid,
+    // which leaves the placeholder empty -- zero layout impact when unused.
+    (function insertMidSlot() {
+        if (!document.body.classList.contains('tag-deep-dive')) return;
+        var content = document.querySelector('.post-content');
+        if (!content) return;
+        if (content.querySelector('.house-ad-slot[data-slot="mid"]')) return;
+        var topSlot = document.querySelector('.house-ad-slot[data-slot="top"]');
+        var post = topSlot ? (topSlot.getAttribute('data-post') || '') : '';
+        var h2s = content.querySelectorAll('h2');
+        if (h2s.length < 4) return;
+        var paragraphs = content.querySelectorAll('p');
+        if (paragraphs.length < 6) return;
+        var midIndex = Math.floor(h2s.length / 2);
+        var target = h2s[midIndex];
+        if (!target || !target.parentNode) return;
+        var midSlot = document.createElement('div');
+        midSlot.className = 'house-ad-slot';
+        midSlot.setAttribute('data-slot', 'mid');
+        midSlot.setAttribute('data-post', post);
+        target.parentNode.insertBefore(midSlot, target);
+    })();
+
+    var slots = document.querySelectorAll('.house-ad-slot');
+    if (!slots.length) return;
+
+    function fireGA(name, payload) {
+        if (typeof gtag === 'function') {
+            try { gtag('event', name, payload); } catch (e) { /* ignore */ }
+        }
+    }
+
+    function fireImpressionBeacon(adId, slot, post) {
+        // navigator.sendBeacon is fire-and-forget, CORS-safe for simple POSTs
+        // with url-encoded bodies. Falls back to fetch keepalive if unavailable.
+        try {
+            var body = new URLSearchParams();
+            body.append('id', adId);
+            body.append('slot', slot);
+            if (post) body.append('post', post);
+            // Path is deliberately generic; "ad-impression" was being blocked by
+            // ad-blocker filter lists (EasyPrivacy) dropping ~80% of real beacons.
+            var url = 'https://admin.creativeainews.com/api/engagement';
+            if ('sendBeacon' in navigator) {
+                navigator.sendBeacon(url, body);
+            } else if ('fetch' in window) {
+                fetch(url, { method: 'POST', body: body, keepalive: true, mode: 'no-cors', credentials: 'omit' }).catch(function(){});
+            }
+        } catch (e) { /* ignore */ }
+    }
+
+    function attachTracking(slotEl) {
+        var link = slotEl.querySelector('.house-ad__link');
+        if (!link) return;
+        var post = slotEl.getAttribute('data-post') || '';
+        var adId = link.getAttribute('data-ad-id') || '';
+        var slot = link.getAttribute('data-ad-slot') || '';
+
+        // Impression: fire once when the card is >=50% visible for >=1 s.
+        // Simple state machine: on enter, start a dwell timer; on leave, cancel
+        // it. The timer callback fires the GA event + disconnects.
+        if ('IntersectionObserver' in window) {
+            var fired = false;
+            var dwellTimer = null;
+            var io = new IntersectionObserver(function(entries) {
+                entries.forEach(function(entry) {
+                    if (fired) return;
+                    if (entry.isIntersecting && entry.intersectionRatio >= 0.5) {
+                        if (!dwellTimer) {
+                            dwellTimer = setTimeout(function() {
+                                fired = true;
+                                fireGA('house_ad_impression', { ad_id: adId, slot: slot, post: post });
+                                fireImpressionBeacon(adId, slot, post);
+                                io.disconnect();
+                                dwellTimer = null;
+                            }, 1000);
+                        }
+                    } else {
+                        if (dwellTimer) { clearTimeout(dwellTimer); dwellTimer = null; }
+                    }
+                });
+            }, { threshold: 0.5 });
+            io.observe(link);
+        } else {
+            fireGA('house_ad_impression', { ad_id: adId, slot: slot, post: post });
+        }
+
+        // Click: fire before the browser navigates.
+        link.addEventListener('click', function() {
+            fireGA('house_ad_click', { ad_id: adId, slot: slot, post: post });
+        });
+    }
+
+    // The card is built here from data (format=json), never from HTML sent by the ad server:
+    // text goes in through textContent, the link and image must start with our own fixed
+    // prefixes, and the label is chosen here from the paid flag. So neither a sponsor's creative
+    // nor a compromised ad server can put markup or script on this page, or drop the label.
+    // A paid card always says Sponsored; only our own promotion says From Creative AI News.
+    var AD_ID_RE = /^[a-z0-9][a-z0-9_-]{1,63}$/;
+    var AD_HREF_PREFIX = 'https://admin.creativeainews.com/r/ad?';
+    var AD_IMG_PREFIXES = ['https://admin.creativeainews.com/uploads/', 'https://www.creativeainews.com/content/images/'];
+
+    function textEl(tag, cls, text, max) {
+        var n = document.createElement(tag);
+        n.className = cls;
+        n.textContent = String(text || '').slice(0, max);
+        return n;
+    }
+
+    function buildCard(ad, slot) {
+        if (!ad || typeof ad !== 'object') return null;
+        if (typeof ad.id !== 'string' || !AD_ID_RE.test(ad.id)) return null;
+        if (typeof ad.href !== 'string' || ad.href.indexOf(AD_HREF_PREFIX) !== 0 || /[\s"'<>\\]/.test(ad.href)) return null;
+        var label = ad.paid === false ? 'From Creative AI News' : 'Sponsored';
+
+        var aside = document.createElement('aside');
+        aside.className = 'house-ad house-ad--' + slot;
+        aside.setAttribute('role', 'complementary');
+        aside.setAttribute('aria-label', label);
+
+        var link = document.createElement('a');
+        link.className = 'house-ad__link';
+        link.href = ad.href;
+        link.target = '_blank';
+        link.rel = 'sponsored nofollow noopener noreferrer';
+        link.setAttribute('data-ad-slot', slot);
+        link.setAttribute('data-ad-id', ad.id);
+
+        var card = document.createElement('div');
+        card.className = 'house-ad__card';
+        var visual = document.createElement('div');
+        visual.className = 'house-ad__visual';
+        visual.setAttribute('aria-hidden', 'true');
+        var img = typeof ad.image === 'string' ? ad.image : '';
+        var imgOK = AD_IMG_PREFIXES.some(function(p) { return img.indexOf(p) === 0; }) && img.indexOf('..') === -1 && !/[\s"'<>\\]/.test(img);
+        if (imgOK) {
+            var im = document.createElement('img');
+            im.src = img;
+            im.alt = '';
+            im.loading = 'lazy';
+            im.className = 'house-ad__img';
+            visual.appendChild(im);
+        }
+        card.appendChild(visual);
+
+        var body = document.createElement('div');
+        body.className = 'house-ad__body';
+        body.appendChild(textEl('p', 'house-ad__eyebrow', label, 40));
+        body.appendChild(textEl('h3', 'house-ad__headline', ad.headline, 120));
+        if (ad.sub) body.appendChild(textEl('p', 'house-ad__sub', ad.sub, 200));
+        var cta = textEl('span', 'house-ad__cta', ad.cta || 'Learn more', 40);
+        var arrow = document.createElement('span');
+        arrow.setAttribute('aria-hidden', 'true');
+        arrow.textContent = ' →';
+        cta.appendChild(arrow);
+        body.appendChild(cta);
+        card.appendChild(body);
+        link.appendChild(card);
+        aside.appendChild(link);
+        return aside;
+    }
+
+    slots.forEach(function(el) {
+        var slot = el.getAttribute('data-slot');
+        var post = el.getAttribute('data-post') || '';
+        if (slot !== 'top' && slot !== 'mid' && slot !== 'bottom') return;
+        var url = 'https://admin.creativeainews.com/ads-widget/' + slot + '?post=' + encodeURIComponent(post) + '&format=json';
+        fetch(url, { credentials: 'omit', mode: 'cors' })
+            .then(function(r) {
+                var type = r.headers.get('Content-Type') || '';
+                if (r.status === 204 || !r.ok || type.indexOf('application/json') !== 0) return null;
+                return r.json();
+            })
+            .then(function(ad) {
+                var card = buildCard(ad, slot);
+                if (card) {
+                    el.textContent = '';
+                    el.appendChild(card);
+                    attachTracking(el);
+                }
+            })
+            .catch(function() { /* silent: placeholder stays empty */ });
+    });
+})();
+</script>
+
+<script>
+// Paid links on sponsored articles.
+//
+// Google's spam policy: a link acquired through payment or a product exchange that passes
+// PageRank without rel="sponsored" (or nofollow) is a link scheme violation, and the manual
+// action lands on the whole domain, not the one page. That would cost far more than any single
+// placement earns.
+//
+// The published HTML is supposed to carry rel="sponsored" already, written in at authoring time
+// (docs/sponsored-articles.md). This is the safety net so a hand-edited or Ghost-editor-pasted
+// link cannot ship a paid dofollow by accident. It runs only on posts carrying the sponsored
+// tag, which the post_class helper puts on the article element as a class.
+//
+// No Handlebars expressions in this block, per the theme rule: values come from the DOM.
+(function() {
+    var article = document.querySelector('.post-full');
+    if (!article || !article.classList.contains('tag-sponsored')) return;
+    var content = document.querySelector('.post-content');
+    if (!content) return;
+    var host = window.location.hostname;
+    var links = content.querySelectorAll('a[href^="http"]');
+    for (var i = 0; i < links.length; i++) {
+        var a = links[i];
+        if (a.hostname === host) continue;
+        var rel = (a.getAttribute('rel') || '').split(/\s+/).filter(Boolean);
+        if (rel.indexOf('sponsored') === -1) rel.push('sponsored');
+        if (rel.indexOf('nofollow') === -1) rel.push('nofollow');
+        a.setAttribute('rel', rel.join(' '));
+    }
+})();
+</script>
+
+    <section class="section read-more">
+        <div class="container">
+            <h2>Latest deep dives</h2>
+            <div class="grid grid-3">
+                    <article class="article-card">
+    <a href="/articles/deepfake-of-you-what-creators-can-do-2026/">
+        <img class="article-image" src="/content/images/size/w600/2026/12/tmp7w1e2mvx.jpg" alt="AI Deepfakes of You: What Creators Can Do in 2026" loading="lazy">
+    </a>
+    <div class="article-meta">
+        <span class="article-date">Dec 4, 2026</span>
+    </div>
+    <h3><a href="/articles/deepfake-of-you-what-creators-can-do-2026/">AI Deepfakes of You: What Creators Can Do in 2026</a></h3>
+    <p>YouTube, TikTok and Instagram can now find AI deepfakes of creators. What each tool catches, which report gets a fake removed, and where the law stands on your face and voice.</p>
+</article>
+                    <article class="article-card">
+    <a href="/articles/youtube-fully-ai-songs-premium-payouts-2026/">
+        <img class="article-image" src="/content/images/size/w600/2026/12/tmpmjwcmzfk.jpg" alt="YouTube Cuts Fully AI Songs From Premium Payouts" loading="lazy">
+    </a>
+    <div class="article-meta">
+        <span class="article-date">Dec 4, 2026</span>
+    </div>
+    <h3><a href="/articles/youtube-fully-ai-songs-premium-payouts-2026/">YouTube Cuts Fully AI Songs From Premium Payouts</a></h3>
+    <p>YouTube is cutting fully AI-generated songs out of its Music and Premium subscription payouts. Which songs count as fully AI, what still earns from ads, how YouTube now compares with Tidal and Spotify, and what to do with your AI songs this week.</p>
+</article>
+                    <article class="article-card">
+    <a href="/articles/microsoft-copilot-code-describe-build-tool-2026/">
+        <img class="article-image" src="/content/images/size/w600/2026/12/tmpbvcx66jt.jpg" alt="Microsoft Copilot Code: Describe a Tool, Get an App" loading="lazy">
+    </a>
+    <div class="article-meta">
+        <span class="article-date">Dec 4, 2026</span>
+    </div>
+    <h3><a href="/articles/microsoft-copilot-code-describe-build-tool-2026/">Microsoft Copilot Code: Describe a Tool, Get an App</a></h3>
+    <p>Microsoft opened Copilot Code to Windows Insiders on December 4, 2026: describe a tool in plain words and Copilot builds it on your PC. It needs Microsoft 365 Premium or Pro, and personal accounts get no share link.</p>
+</article>
+                    <article class="article-card">
+    <a href="/articles/qwen4-35b-a3b-free-local-model-creators-2026/">
+        <img class="article-image" src="/content/images/size/w600/2026/12/tmp19eskl6c.jpg" alt="Qwen4-35B-A3B: Run Alibaba&#x27;s Free Model on a 24 GB Mac" loading="lazy">
+    </a>
+    <div class="article-meta">
+        <span class="article-date">Dec 3, 2026</span>
+    </div>
+    <h3><a href="/articles/qwen4-35b-a3b-free-local-model-creators-2026/">Qwen4-35B-A3B: Run Alibaba&#x27;s Free Model on a 24 GB Mac</a></h3>
+    <p>Alibaba&#x27;s Qwen4-35B-A3B, released 3 December 2026, is the first Qwen 4 model you can run on your own computer for free. It reads text, images and video and runs on a Mac with 24 GB of memory.</p>
+</article>
+                    <article class="article-card">
+    <a href="/articles/can-you-use-ai-images-commercially-2026/">
+        <img class="article-image" src="/content/images/size/w600/2026/12/tmpzxi4n1z7.jpg" alt="Can You Use AI Images Commercially? 6 Apps Compared" loading="lazy">
+    </a>
+    <div class="article-meta">
+        <span class="article-date">Dec 3, 2026</span>
+    </div>
+    <h3><a href="/articles/can-you-use-ai-images-commercially-2026/">Can You Use AI Images Commercially? 6 Apps Compared</a></h3>
+    <p>Yes, you can use AI images commercially with ChatGPT, Gemini, Midjourney, Adobe Firefly, Ideogram and Canva. The differences are who can see your images, what a business must pay, and who backs you in a dispute.</p>
+</article>
+                    <article class="article-card">
+    <a href="/articles/google-pillowfort-sketch-to-browser-game-2026/">
+        <img class="article-image" src="/content/images/size/w600/2026/12/tmpatvwf9w6.jpg" alt="Google Pillowfort: Turn a Sketch Into a Browser Game" loading="lazy">
+    </a>
+    <div class="article-meta">
+        <span class="article-date">Dec 3, 2026</span>
+    </div>
+    <h3><a href="/articles/google-pillowfort-sketch-to-browser-game-2026/">Google Pillowfort: Turn a Sketch Into a Browser Game</a></h3>
+    <p>Google Labs launched Pillowfort on 3 December 2026, a free browser canvas that turns an idea, a photo of your own sketch or a remix into a playable 2D or 3D game you edit by circling problems on screen, share by link and export as a ZIP.</p>
+</article>
+            </div>
+        </div>
+    </section>
+
+    </main>
+
+    <footer class="footer">
+    <div class="container">
+        <div class="footer-grid">
+            <div class="footer-brand">
+                <div class="logo">Creative<span>AI</span>News</div>
+                <p>The weekly newsletter for creators who use AI tools.</p>
+            </div>
+            <div class="footer-links">
+                <p class="footer-heading">Content</p>
+                <a href="https://www.creativeainews.com/blog/">Blog</a>
+                <a href="https://www.creativeainews.com/articles/">Articles</a>
+                <a href="https://www.creativeainews.com/projects/">Projects</a>
+                <a href="https://www.creativeainews.com/advertise/">Advertise</a>
+            </div>
+            <div class="footer-links">
+                <p class="footer-heading">Company</p>
+                <a href="https://www.creativeainews.com/about/">About</a>
+                <a href="https://www.creativeainews.com/privacy/">Privacy Policy</a>
+                <a href="https://www.creativeainews.com/terms/">Terms of Service</a>
+            </div>
+            <div class="footer-links">
+                <p class="footer-heading">Connect</p>
+                <a href="https://www.youtube.com/@CreativeDesignTools">YouTube</a>
+                <a href="https://x.com/VanhDesign">Twitter / X</a>
+                <a href="https://www.linkedin.com/in/vannarot-roeung-868679341/">LinkedIn</a>
+                <a href="https://www.creativeainews.com/feed/" title="RSS Feed"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="14" height="14" fill="currentColor" style="vertical-align:-2px;margin-right:4px"><circle cx="6.18" cy="17.82" r="2.18"/><path d="M4 4.44v2.83c7.03 0 12.73 5.7 12.73 12.73h2.83c0-8.59-6.97-15.56-15.56-15.56zm0 5.66v2.83c3.9 0 7.07 3.17 7.07 7.07h2.83c0-5.47-4.43-9.9-9.9-9.9z"/></svg>RSS Feed</a>
+                <a href="mailto:contact@creativeainews.com">Contact</a>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>2026 Creative AI News. All rights reserved.</p>
+        </div>
+    </div>
+</footer>
+
+    <!-- Exit-Intent Popup -->
+    <div class="exit-popup-overlay" id="exitPopup">
+        <div class="exit-popup">
+            <button class="exit-popup-close" id="exitPopupClose" aria-label="Close">&times;</button>
+            <span class="exit-popup-badge">Free Weekly Newsletter</span>
+            <h3>Stay ahead of Creative AI</h3>
+            <p>Join creators getting the latest AI tools, model releases, and workflow tips delivered weekly.</p>
+            <form class="email-form" data-listmonk-subscribe>
+                <input type="email" name="email" placeholder="Enter your email" required>
+                <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;top:-9999px;opacity:0;height:0;width:0">
+                <button type="submit" class="btn btn-primary">Subscribe Free</button>
+            </form>
+            <p class="form-note">No spam. Unsubscribe anytime.</p>
+        </div>
+    </div>
+
+    
+    <script type="module" src="/assets/js/altcha-3.2.4.min.js?v=HuQaoJ6quCBcXZ0j"></script>
+    <script type="module" src="/assets/js/subscribe-altcha.js?v=MHlR7tHAHwav4N4d"></script>
+    <script>
+    (function() {
+        var ADMIN_URL = 'https://admin.creativeainews.com';
+
+        // Detect subscribe source from URL params, referrer, or page context
+        function getSource() {
+            var params = new URLSearchParams(window.location.search);
+            // 1. Explicit UTM/ref params (highest priority)
+            if (params.get('utm_source')) return params.get('utm_source');
+            if (params.get('ref')) return params.get('ref');
+
+            // 2. Referrer domain (where they came from)
+            var ref = document.referrer;
+            if (ref) {
+                try {
+                    var refHost = new URL(ref).hostname.replace('www.', '');
+                    // Known referrers
+                    if (refHost.includes('google')) return 'google-organic';
+                    if (refHost.includes('bing')) return 'bing';
+                    if (refHost.includes('duckduckgo')) return 'duckduckgo';
+                    if (refHost.includes('chatgpt') || refHost.includes('openai')) return 'chatgpt';
+                    if (refHost.includes('perplexity')) return 'perplexity';
+                    if (refHost.includes('claude') || refHost.includes('anthropic')) return 'claude-ai';
+                    if (refHost.includes('twitter') || refHost.includes('x.com')) return 'x-twitter';
+                    if (refHost.includes('linkedin')) return 'linkedin';
+                    if (refHost.includes('facebook')) return 'facebook';
+                    if (refHost.includes('threads')) return 'threads';
+                    if (refHost.includes('reddit')) return 'reddit';
+                    if (refHost.includes('inboxreads')) return 'inboxreads';
+                    if (refHost.includes('findnewsletters') || refHost.includes('find-your-newsletter')) return 'findnewsletters';
+                    if (refHost.includes('theresanaiforthat') || refHost.includes('taaft')) return 'taaft';
+                    if (refHost.includes('readsom')) return 'readsom';
+                    if (refHost.includes('letterlist')) return 'letterlist';
+                    if (refHost.includes('producthunt')) return 'producthunt';
+                    if (refHost !== 'creativeainews.com' && refHost !== 'lists.creativeainews.com') return 'ref:' + refHost;
+                } catch(e) {}
+            }
+
+            // 3. Page context (fallback)
+            var path = window.location.pathname;
+            if (path.indexOf('/blog/') === 0 || path.indexOf('/articles/') === 0) return 'blog-post';
+            if (path === '/' || path === '') return 'homepage';
+            return 'website';
+        }
+
+        // Save first-touch source on landing (before user navigates around)
+        if (!sessionStorage.getItem('firstSource')) {
+            sessionStorage.setItem('firstSource', getSource());
+        }
+
+        // Anti-bot: record page load time for timing check
+        var _pageLoadedAt = Date.now();
+
+        document.querySelectorAll('[data-listmonk-subscribe]').forEach(function(form) {
+            form.addEventListener('submit', function(e) {
+                e.preventDefault();
+                var emailInput = form.querySelector('input[type="email"]');
+                var btn = form.querySelector('button[type="submit"]');
+                var email = emailInput.value.trim();
+                if (!email) return;
+
+                // Anti-bot: honeypot check (hidden field filled = bot)
+                var honeypot = form.querySelector('input[name="website"]');
+                if (honeypot && honeypot.value) return;
+
+                btn.disabled = true;
+                btn.textContent = 'Subscribing...';
+
+                // Use first-touch source (how they found us), fall back to current page
+                var source = sessionStorage.getItem('firstSource') || getSource();
+                // Check if this is the exit popup form
+                if (form.closest('#exitPopup')) source = 'exit-popup';
+                // In-article offer on deep dives: record the placement and keep the first touch
+                // A topic offer (data-offer, set by partials/lead-magnet-cta.hbs) is recorded too, so
+                // each offer's signups can be counted: inline-article:<offer>:<first touch>.
+                var inlineOffer = form.closest('[data-inline-offer]');
+                if (inlineOffer) {
+                    var offerName = inlineOffer.getAttribute('data-offer');
+                    source = 'inline-article:' + (offerName ? offerName + ':' : '') + source;
+                }
+
+                // Read referral code from URL (8-char alphanumeric, not "newsletter")
+                var urlRef = new URLSearchParams(window.location.search).get('ref') || '';
+                var refCode = (/^[a-z0-9]{8}$/.test(urlRef)) ? urlRef : '';
+
+                // Anti-bot: send elapsed seconds since page load
+                var elapsed = Math.floor((Date.now() - _pageLoadedAt) / 1000);
+
+                // Proof-of-work solution from the hidden ALTCHA widget (assets/js/subscribe-altcha.js).
+                // Without one (script blocked, or still solving after 25 s) the form still posts.
+                var altchaWait = typeof form.caiAltcha === 'function' ? form.caiAltcha() : Promise.resolve('');
+                var altchaTimeout = new Promise(function(resolve) { setTimeout(function() { resolve(''); }, 25000); });
+
+                Promise.race([altchaWait, altchaTimeout]).then(function(altchaPayload) {
+                    return fetch(ADMIN_URL + '/api/subscribe', {
+                        method: 'POST',
+                        headers: {'Content-Type': 'application/json'},
+                        body: JSON.stringify({email: email, source: source, ref: refCode, _hp: '', _t: elapsed, altcha: altchaPayload || ''}),
+                        mode: 'cors'
+                    });
+                }).then(function(resp) {
+                    if (!resp.ok) throw new Error('Subscribe failed');
+                    return resp.json();
+                }).then(function(data) {
+                    localStorage.setItem('isSubscriber', '1');
+
+                    if (data.status === 'exists') {
+                        // Already subscribed
+                        emailInput.value = '';
+                        btn.textContent = 'Already subscribed!';
+                        btn.style.background = '#22c55e';
+                        var note = form.nextElementSibling;
+                        if (note && note.classList.contains('form-note')) {
+                            note.textContent = 'You are already on the list. Check your inbox for the next issue.';
+                        }
+                        setTimeout(function() {
+                            btn.textContent = 'Subscribe Free';
+                            btn.style.background = '';
+                            btn.disabled = false;
+                        }, 4000);
+                        return;
+                    }
+
+                    if (data.status === 'pending') {
+                        // Confirmation required: the address first gets an email with a link
+                        if (typeof gtag === 'function') {
+                            gtag('event', 'newsletter_subscribe_pending', {
+                                method: 'website_form',
+                                source: source
+                            });
+                        }
+                        window.location.href = '/confirm/?e=' + encodeURIComponent(email);
+                        return;
+                    }
+
+                    if (typeof gtag === 'function') {
+                        gtag('event', 'newsletter_subscribe', {
+                            method: 'website_form',
+                            source: source
+                        });
+                    }
+
+                    // Redirect to welcome page with email + referral code
+                    var confirmURL = '/confirmed/?e=' + encodeURIComponent(email);
+                    if (data.referral_code) confirmURL += '&ref=' + data.referral_code;
+                    window.location.href = confirmURL;
+                }).catch(function() {
+                    btn.textContent = 'Try again';
+                    btn.style.background = '#ef4444';
+                    btn.disabled = false;
+                    setTimeout(function() {
+                        btn.textContent = 'Subscribe Free';
+                        btn.style.background = '';
+                    }, 3000);
+                });
+            });
+        });
+    })();
+
+    // Exit-intent popup (shows once per session on blog/article pages)
+    (function() {
+        var overlay = document.getElementById('exitPopup');
+        var closeBtn = document.getElementById('exitPopupClose');
+        if (!overlay || !closeBtn) return;
+
+        // Only show on blog/article pages, not homepage or static pages
+        var path = window.location.pathname;
+        var isBlogPage = path.indexOf('/blog/') === 0 || path.indexOf('/articles/') === 0;
+        if (!isBlogPage) return;
+
+        // Never show popup to subscribers (persistent across sessions)
+        if (localStorage.getItem('isSubscriber')) return;
+
+        // Came from newsletter link -- mark as subscriber, skip popup
+        var urlParams = new URLSearchParams(window.location.search);
+        if (urlParams.get('ref') === 'newsletter') {
+            localStorage.setItem('isSubscriber', '1');
+            return;
+        }
+
+        // Don't show if already dismissed this session or already subscribed
+        if (sessionStorage.getItem('exitPopupDismissed')) return;
+
+        var shown = false;
+
+        function showPopup() {
+            if (shown) return;
+            shown = true;
+            overlay.classList.add('active');
+        }
+
+        function hidePopup() {
+            overlay.classList.remove('active');
+            sessionStorage.setItem('exitPopupDismissed', '1');
+        }
+
+        // Desktop: mouse leaves viewport at top
+        document.addEventListener('mouseout', function(e) {
+            if (e.clientY < 5 && !e.relatedTarget && !e.toElement) {
+                showPopup();
+            }
+        });
+
+        // No popup on mobile -- only desktop exit-intent (mouse leaves viewport)
+        var isMobile = window.innerWidth <= 768;
+        if (isMobile) return;
+
+        closeBtn.addEventListener('click', hidePopup);
+        overlay.addEventListener('click', function(e) {
+            if (e.target === overlay) hidePopup();
+        });
+    })();
+
+    // Share buttons
+    (function() {
+        var url = window.location.href;
+
+        // Copy link buttons
+        document.querySelectorAll('[data-share-copy]').forEach(function(btn) {
+            btn.addEventListener('click', function() {
+                navigator.clipboard.writeText(url).then(function() {
+                    var textEl = btn.querySelector('.share-btn-copy-text');
+                    var svgEl = btn.querySelector('svg');
+                    btn.classList.add('copied');
+                    if (svgEl) svgEl.style.display = 'none';
+                    if (textEl) textEl.textContent = 'Copied!';
+                    setTimeout(function() {
+                        btn.classList.remove('copied');
+                        if (svgEl) svgEl.style.display = '';
+                        if (textEl) textEl.textContent = 'Copy link';
+                    }, 2000);
+                });
+                if (typeof gtag === 'function') {
+                    gtag('event', 'share', { method: 'copy_link', content_type: 'article' });
+                }
+            });
+        });
+
+        // Track share clicks
+        var shareTrackers = [
+            ['[data-share-x]', 'twitter'],
+            ['[data-share-threads]', 'threads'],
+            ['[data-share-facebook]', 'facebook'],
+            ['[data-share-linkedin]', 'linkedin']
+        ];
+        shareTrackers.forEach(function(pair) {
+            document.querySelectorAll(pair[0]).forEach(function(a) {
+                a.addEventListener('click', function() {
+                    if (typeof gtag === 'function') gtag('event', 'share', { method: pair[1] });
+                });
+            });
+        });
+
+        // Cite copy button
+        document.querySelectorAll('[data-cite-copy]').forEach(function(btn) {
+            btn.addEventListener('click', function() {
+                var snippet = btn.closest('.cite-block-content').querySelector('.cite-snippet');
+                if (snippet) {
+                    navigator.clipboard.writeText(snippet.textContent.trim());
+                    btn.textContent = 'Copied!';
+                    setTimeout(function() { btn.textContent = 'Copy citation'; }, 2000);
+                }
+            });
+        });
+
+        // Click-to-tweet
+        document.querySelectorAll('.click-to-tweet').forEach(function(el) {
+            el.addEventListener('click', function() {
+                var tweet = el.getAttribute('data-tweet') || el.textContent.trim();
+                var tweetUrl = 'https://twitter.com/intent/tweet?text=' +
+                    encodeURIComponent(tweet) +
+                    '&url=' + encodeURIComponent(url) +
+                    '&via=VanhDesign';
+                window.open(tweetUrl, '_blank', 'width=550,height=420');
+                if (typeof gtag === 'function') gtag('event', 'share', { method: 'click_to_tweet' });
+            });
+        });
+
+        // Sticky share bar visibility
+        var sticky = document.querySelector('.share-sticky');
+        var content = document.querySelector('.post-content');
+        if (sticky && content) {
+            var observer = new IntersectionObserver(function(entries) {
+                sticky.classList.toggle('visible', entries[0].isIntersecting);
+            }, { threshold: 0 });
+            observer.observe(content);
+        }
+    })();
+    </script>
+</body>
+</html>

@@ -1,0 +1,98 @@
+# Minimax Music 3: optional NVFP4 quantization (MM3_NVFP4=1)
+F1LIP3 2026-08-15 state=closed comments=4 reactions=0 https://github.com/Comfy-Org/ComfyUI/pull/15650
+## What
+
+Adds an opt-in load-time conversion of the int8-quantized MiniMax Music 3 checkpoints (AR/TE and DiT) to NVFP4 using comfy-kitchen's \TensorCoreNVFP4Layout\.
+
+## Why
+
+The MM3 AR model's int8-tensorwise weights take ~2x the storage bytes of NVFP4. On 8 GB VRAM GPUs the AR weights + KV cache exceed the budget, so the aimdo pages weights in and out every step (~10 it/s). NVFP4 keeps the same 2D quantized-weight contract (\weight\ + \weight_scale\ (+ \weight_scale_2\), \.comfy_quant\ metadata) with half the bytes, so the whole pipeline fits and generation stays fast.
+
+## How
+
+\_to_nvfp4()\ in \comfy/text_encoders/minimax_music.py\ walks the state dict in place: layers with \int8_tensorwise\ \.comfy_quant\ metadata are dequantized (tensorwise, with or without convrot) and re-quantized with comfy-kitchen's NVFP4 tensor core layout; non-quantized layers are untouched. \comfy/sd.py\ applies the same conversion to the DiT state dict at load.
+
+Gated behind the \MM3_NVFP4=1\ environment variable — default behavior is unchanged.
+
+## Notes
+
+- About 1-2 minutes of extra load time per checkpoint (can be pre-baked offline for instant startup).
+- Verified by ear on a 300 s generation: no audible difference vs int8.
+- Comfy-kitchen is already a hard dependency of ComfyUI (used by \comfy/quant_ops.py\, \comfy/float.py\).
+
+--- github-actions[bot] 2026-08-15 r=0
+✅ All contributors have signed the CLA. Thank you! This PR is ready to be merged.<br/><sub>Posted by the ****CLA Assistant Lite bot****.</sub>
+
+--- F1LIP3 2026-08-15 r=0
+I have read and agree to the Contributor License Agreement
+
+
+
+--- coderabbitai[bot] 2026-08-15 r=0
+<!-- This is an auto-generated comment: summarize by coderabbit.ai -->
+<!-- review_stack_entry_start -->
+
+[![Review Change Stack](https://storage.googleapis.com/coderabbit_public_assets/review-stack-in-coderabbit-ui.svg)](https://app.coderabbit.ai/change-stack/Comfy-Org/ComfyUI/pull/15650?utm_source=github_walkthrough&utm_medium=github&utm_campaign=change_stack)
+
+<!-- review_stack_entry_end -->
+<!-- walkthrough_start -->
+
+<details>
+<summary>📝 Walkthrough</summary>
+
+## Walkthrough
+
+When `MM3_NVFP4` is set, MiniMax Music3 checkpoint loading converts eligible int8 weights, including convrot variants, to NVFP4. The conversion updates weight scales and quantization metadata. The diffusion model loader applies the conversion when checkpoint metadata identifies `minimax_music3_dit`. The text encoder loader applies it before pruning and superclass loading.
+
+</details>
+
+<!-- walkthrough_end -->
+<!-- final_review_risk_start -->
+**Merge Risk:** _🟡 Moderate_ · up to `28729`
+
+When NVFP4 conversion is enabled, some layers may lose their full-precision execution requirement and produce incorrect numerical behavior. Merge should wait until that metadata is preserved.
+<!-- final_review_risk_end -->
+<!-- pre_merge_checks_walkthrough_start -->
+
+<details>
+<summary>🚥 Pre-merge checks | ✅ 5</summary>
+
+<details>
+<summary>✅ Passed checks (5 passed)</summary>
+
+|         Check name         | Status   | Explanation                                                                                                                           |
+| :------------------------: | :------- | :------------------------------------------------------------------------------------------------------------------------------------ |
+|         Title check        | ✅ Passed | The title clearly and concisely identifies the MiniMax Music 3 NVFP4 quantization change and its opt-in environment variable.         |
+|      Description check     | ✅ Passed | The description directly explains the NVFP4 conversion, affected checkpoints, opt-in behavior, rationale, implementation, and impact. |
+|     Docstring Coverage     | ✅ Passed | No functions found in the changed files to evaluate docstring coverage. Skipping docstring coverage check.                            |
+|     Linked Issues check    | ✅ Passed | Check skipped because no linked issues were found for this pull request.                                                              |
+| Out of Scope Changes check | ✅ Passed | Check skipped because no linked issues were found for this pull request.                                                              |
+
+</details>
+
+</details>
+
+<!-- pre_merge_checks_walkthrough_end -->
+<!-- tips_start -->
+
+---
+
+Thanks for using [CodeRabbit](https://coderabbit.ai?utm_source=oss&utm_medium=github&utm_campaign=Comfy-Org/ComfyUI&utm_content=15650)! It's free for OSS, and your support helps us grow. If you like it, consider giving us a shout-out.
+
+<details>
+<summary>❤️ Share</summary>
+
+- [X](https://twitter.com/intent/tweet?text=I%20just%20used%20%40coderabbitai%20for%20my%20code%20review%2C%20and%20it%27s%20fantastic%21%20It%27s%20free%20for%20OSS%20and%20offers%20a%20free%20trial%20for%20the%20proprietary%20code.%20Check%20it%20out%3A&url=https%3A//coderabbit.ai)
+- [Mastodon](https://mastodon.social/share?text=I%20just%20used%20%40coderabbitai%20for%20my%20code%20review%2C%20and%20it%27s%20fantastic%21%20It%27s%20free%20for%20OSS%20and%20offers%20a%20free%20trial%20for%20the%20proprietary%20code.%20Check%20it%20out%3A%20https%3A%2F%2Fcoderabbit.ai)
+- [Reddit](https://www.reddit.com/submit?title=Great%20tool%20for%20code%20review%20-%20CodeRabbit&text=I%20just%20used%20CodeRabbit%20for%20my%20code%20review%2C%20and%20it%27s%20fantastic%21%20It%27s%20free%20for%20OSS%20and%20offers%20a%20free%20trial%20for%20proprietary%20code.%20Check%20it%20out%3A%20https%3A//coderabbit.ai)
+- [LinkedIn](https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fcoderabbit.ai&mini=true&title=Great%20tool%20for%20code%20review%20-%20CodeRabbit&summary=I%20just%20used%20CodeRabbit%20for%20my%20code%20review%2C%20and%20it%27s%20fantastic%21%20It%27s%20free%20for%20OSS%20and%20offers%20a%20free%20trial%20for%20proprietary%20code)
+
+</details>
+
+
+<sub>Comment `@coderabbitai help` to get the list of available commands.</sub>
+
+<!-- tips_end -->
+
+--- alexisrolland 2026-08-15 r=0
+Thanks for the PR, but we should not make a custom piece of code for this model to quantize it on the fly, this would be an exception and anti-pattern compared to other models. A better solution would be to create the nvfp4 quant offline and to distribute it with other versions: https://huggingface.co/Comfy-Org/MiniMax-Music-3

@@ -1,0 +1,106 @@
+# win11-5090-cuda13 “RuntimeError: USE_FLASH_ATTENTION was not enabled for build”
+osagem 2026-10-10 state=closed comments=2 reactions=0 https://github.com/multimodal-art-projection/YuE/issues/221
+`(.venv) PS M:\ai\YuE> python examples/generate.py --output outputs/first-song
+Fetching 11 files: 100%|█████████████████████████████████████████████████████████████| 11/11 [00:00<00:00, 3589.90it/s]
+Fetching 8 files: 100%|████████████████████████████████████████████████████████████████| 8/8 [00:00<00:00, 1324.48it/s]
+[YuE2] Completed Resolving model files: 2.1s
+[YuE2] Completed Verifying model files: 5.4s
+[YuE2] \ Loading model: 2.8s`torch_dtype` is deprecated! Use `dtype` instead!
+[YuE2] Completed Loading model: 6.2s
+[YuE2] Failed Planning score: 0 tokens | 0.0 tokens/s | 0.4s
+Traceback (most recent call last):
+  File "M:\ai\YuE\examples\generate.py", line 42, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "M:\ai\YuE\examples\generate.py", line 35, in main
+    song = pipe(**request)
+           ^^^^^^^^^^^^^^^
+  File "M:\ai\YuE\.venv\Lib\site-packages\yue2\pipeline.py", line 384, in __call__
+    plan = self.plan(request=request, abc_sampling=abc_sampling, cancelled=cancelled, on_token=on_token)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "M:\ai\YuE\.venv\Lib\site-packages\yue2\pipeline.py", line 266, in plan
+    ids, timing, truncated = self._generate(token_prefixes(request, self.tokenizer), sampling,
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "M:\ai\YuE\.venv\Lib\site-packages\yue2\pipeline.py", line 249, in _generate
+    result = generate_tokens(model, prefix, sampling, seed, phase,
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "M:\ai\YuE\.venv\Lib\site-packages\torch\utils\_contextlib.py", line 124, in decorate_context
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "M:\ai\YuE\.venv\Lib\site-packages\yue2\sampling.py", line 93, in generate_tokens
+    logits = graph.prefill()
+             ^^^^^^^^^^^^^^^
+  File "M:\ai\YuE\.venv\Lib\site-packages\torch\utils\_contextlib.py", line 124, in decorate_context
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "M:\ai\YuE\.venv\Lib\site-packages\yue2\cuda_graph.py", line 203, in prefill
+    self._capture()
+  File "M:\ai\YuE\.venv\Lib\site-packages\torch\utils\_contextlib.py", line 124, in decorate_context
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "M:\ai\YuE\.venv\Lib\site-packages\yue2\cuda_graph.py", line 180, in _capture
+    self._decode()
+  File "M:\ai\YuE\.venv\Lib\site-packages\torch\utils\_contextlib.py", line 124, in decorate_context
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "M:\ai\YuE\.venv\Lib\site-packages\yue2\cuda_graph.py", line 145, in _decode
+    h = torch.ops.aten._flash_attention_forward(
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "M:\ai\YuE\.venv\Lib\site-packages\torch\_ops.py", line 1209, in __call__
+    return self._op(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: USE_FLASH_ATTENTION was not enabled for build.`
+
+my pip list:
+`(.venv) PS M:\ai\YuE> pip list
+Package            Version
+------------------ ------------
+accelerate         1.13.0
+certifi            2026.7.22
+cffi               2.1.1
+charset-normalizer 3.5.2
+colorama           0.4.6
+filelock           3.32.3
+flash-attention    1.0.0
+fsspec             2026.7.0
+huggingface_hub    0.36.2
+idna               3.20
+Jinja2             3.1.6
+MarkupSafe         3.0.3
+mpmath             1.3.0
+networkx           3.6.1
+numpy              2.2.6
+packaging          26.3
+pillow             12.3.0
+pip                26.2.1
+psutil             7.2.2
+pycparser          3.11
+PyYAML             6.0.3
+regex              2026.9.29
+requests           2.34.2
+safetensors        0.7.0
+setuptools         78.1.0
+soundfile          0.13.1
+sympy              1.14.0
+tiktoken           0.12.0
+tokenizers         0.22.2
+torch              2.10.0+cu130
+torchaudio         2.10.0+cu130
+torchvision        0.25.0+cu130
+tqdm               4.70.1
+transformers       4.57.6
+typing_extensions  4.16.0
+urllib3            2.8.0
+yue2-infer         0.1.6
+(.venv) PS M:\ai\YuE>`
+
+https://github.com/multimodal-art-projection/YuE/pull/222
+
+
+--- proc0 2026-10-30 r=0
+Same issue, did a little troubleshooting but no luck. I can run the model in ComyUI but there's no option for using music sheets. Can't find the error string in source either.
+
+--- a43992899 2026-10-31 r=1
+Addressed on main by #271. AR attention selection now checks whether FlashAttention is compiled and usable, then selects cuDNN or public SDPA. The cuDNN GQA head ordering is also corrected. Please update the source checkout and reinstall with `python -m pip install .`; the existing v0.1.6 release wheel does not include this change.
+
+Closing the reported missing-kernel failure. Native Windows end-to-end acceptance is still pending; please reopen with the current commit and traceback if it persists. The separate NAR performance problem is tracked in #209.

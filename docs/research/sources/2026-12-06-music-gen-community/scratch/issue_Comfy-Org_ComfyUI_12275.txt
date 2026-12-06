@@ -1,0 +1,112 @@
+# ace step 1.5 10 times slower than diffusers
+zwukong 2026-02-04 state=closed comments=13 reactions=0 https://github.com/Comfy-Org/ComfyUI/issues/12275
+ they provide a windows package, run gradle and disable thinking ,very fast  **2 songs 10 seconds** . But comfyui needs **100 seconds** to generate one song.  
+
+**Maybe it is thinking's problem**
+3.12, 2.9.1 cu130
+
+--- comfyanonymous 2026-02-04 r=0
+The LLM is the slowest part of the generation. If you disable it it's normal that the official version is faster.
+
+--- zwukong 2026-02-05 r=0
+Thanks for your optimization. Can we disble thinking,disable llm as well like them, as quality is still very good without thinking
+
+--- zwukong 2026-02-05 r=0
+I found a  'generate audio codes' option, but after disable it , quality is very bad, there is no human sounds at all ,just noises.  And the fp8 _e4m_fast can not run in that option. @comfyanonymous 
+
+--- hum-ma 2026-02-05 r=0
+The conditioning tensors seem to be broken when `generate_audio_codes` is disabled, I get a "Expected all tensors to be on the same device" error most of the time. At one point the workflow ran somehow but it didn't actually sample the model, just flew past the KSampler to the decoder and the result of course was just a useless continuous noise. On another machine with only a CPU it actually worked and produced some clean melodic sounds, occasional rhythms and something resembling voices but it took almost 2 hours so I won't be trying that again.
+
+--- cosjak 2026-02-05 r=1
+I set up Ace from github and see no issues running its native application. Nvidia 3060 with 6G generates a song in less than a minute with LLM on.
+
+2026-02-05 19:02:32.035 | INFO     | acestep.llm_inference:_load_model_context:2377 - Loading LLM to cuda
+2026-02-05 19:02:32.529 | INFO     | acestep.llm_inference:_load_model_context:2382 - Loaded LLM to cuda in 0.4943s
+LLM CFG Generation:  62%|███████████████████████████████████████████████████████████████████████▋                                            | 810/1310 [00:23<00:14, 34.72token/s]
+2026-02-05 19:02:55.862 | INFO     | acestep.llm_inference:_load_model_context:2388 - Offloading LLM to CPU
+2026-02-05 19:02:56.498 | INFO     | acestep.llm_inference:_load_model_context:2394 - Offloaded LLM to CPU in 0.6359s
+
+But ComfyUI takes about 25-30 minutes executing Ace text encoder . Both AIO and split models take the same time.
+
+<img width="1090" height="547" alt="Image" src="https://github.com/user-attachments/assets/fd22aef8-b099-47f2-9e25-142ee02d40dc" />
+
+--- comfyanonymous 2026-02-05 r=0
+On latest git comfyui you can disable "audio_codes_generation" and it will generate music.
+
+I think their demo uses the 0.6B model for code generation on 6GB vram so it's normal that it's faster.
+
+--- cosjak 2026-02-06 r=1
+> On latest git comfyui you can disable "audio_codes_generation" and it will generate music.
+> 
+> I think their demo uses the 0.6B model for code generation on 6GB vram so it's normal that it's faster.
+
+acestep-5Hz-lm-1.7B model is used.
+
+2026-02-06 10:55:28.341 | INFO     | acestep.llm_inference:_load_model_context:2377 - Loading LLM to cuda
+2026-02-06 10:55:58.256 | INFO     | acestep.llm_inference:generate_with_stop_condition:1203 - Phase 2 completed in 29.93s. Generated 975 audio codes
+
+I know that my GPU is far from good for AI but cmon. I played enough with LLMs and know that 1.7B should not be an issue. My GPU handles 1..2B good enough. It can handle Q4 7B.
+
+If I read Comfy's logs right then it simply uses CPU for the same task.
+`
+CLIP/text encoder model load device: cpu, offload device: cpu, current: cpu, dtype: torch.float16`
+
+I just went to the code and changed
+
+        `load_device = model_options.get("load_device", model_management.text_encoder_device())`
+
+to
+
+        `load_device = 'cuda:0' `
+
+in sd.py
+
+And here is the result:
+`Prompt executed in 36.57 seconds`
+
+generate_audio_codes is on. That is it: 35 seconds instead of 25 minutes.
+
+--- hum-ma 2026-02-06 r=0
+> On latest git comfyui you can disable "audio_codes_generation" and it will generate music.
+
+It runs without a problem now but the result is mostly silence with just a few rare musical elements minutes apart. I wonder if it needs to be prompted in some very specific format when the LM isn't interpreting it...
+
+--- cosjak 2026-02-07 r=0
+Actually native Ace application works 4 times faster than Comfy even on CPU. Device CPU with 1.7B LM:
+
+```
+2026-02-07 20:17:20.978 | INFO     | acestep.inference:generate_music:387 - [generate_music] LLM usage decision: thinking=True, use_cot_caption=False, use_cot_language=True, use_cot_metas=True, need_lm_for_cot=True, llm_initialized=True, use_lm=True
+
+2026-02-07 20:24:18.983 | INFO     | acestep.handler:generate_music:2961 - [generate_music] Done! Generated 1 audio tensors.
+```
+
+
+--- trmusson 2026-02-08 r=0
+Just a note to confirm what cosjak wrote above, about editing that `load_device` assignment in `sd.py`. Doing so causes the generation to use my GPU (in just a few seconds) rather than taking minutes on my CPU.
+
+In case it's relevant, my card's a 12Gb 3060, and I'm testing this using the two Ace-Step 1.5 templates that install with ComfyUI 0.12.3.
+
+--- michaelmarziani 2026-02-20 r=0
+A workaround is to start comfy with the GPU only switch, assuming one has enough VRAM to load everything:
+```bash
+python main.py --gpu-only
+```
+
+If I don't do this, the text encoder takes 10+ minutes and I see in the console it's using CPU not GPU:
+```bash
+CLIP/text encoder model load device: cpu, offload device: cpu, current: cpu, dtype: torch.float16
+```
+
+The text encoder only takes about 1 minute (10x faster) when offloaded to GPU. There's a lot of code in `model_management.py` for deciding which device to use. I assumed that everything possible would be offloaded to the GPU (i.e. if there is available VRAM), but this does not seem to be the case.
+
+--- hum-ma 2026-02-20 r=0
+> A workaround is to start comfy with the GPU only switch, assuming one has enough VRAM to load everything:
+
+Or use a custom node to force loading just the text encoder onto GPU. I borrowed some code from the old MultiGPU node pack for this purpose.
+
+> I assumed that everything possible would be offloaded to the GPU (i.e. if there is available VRAM), but this does not seem to be the case.
+
+Right, the model loader assumes for some old GTX cards that loading a model in float16 doesn't work or isn't optimal so it's kept on CPU instead. What's your GPU?
+
+--- michaelmarziani 2026-02-21 r=0
+@hum-ma Hi there, thanks for the additional workaround/solution. I use the MPS backend on a Mac Mini M4.

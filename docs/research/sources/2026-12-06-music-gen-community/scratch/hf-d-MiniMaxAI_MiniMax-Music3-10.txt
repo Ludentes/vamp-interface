@@ -1,0 +1,563 @@
+# Is the model trainable? | #10 | 2026-08-13 | status=open
+
+--- PabloFG 2026-08-13 r=5
+Lora, Lokrs, etc
+Important, important thing for making the model relevant on actual use.
+
+Thankss
+
+--- RazzzHF 2026-08-14 r=3
+Until they release the Encoder, it's not.
+
+--- bghira 2026-08-14 r=2
+~~yes: https://docs.simpletuner.io/quickstart/MINIMAX_MUSIC/~~ better answer: **not really in a useful manner just yet. don't waste your compute budgets on this; try ACE-Step or HeartMuLa instead.**
+
+LyCORIS and PEFT LoRA trainable via SimpleTuner, with lyrics + caption validation libraries too. though that's not easily configured via the webui just yet (the validation library), the example prompts and captions from their website are included as a built in validation prompt library if you're doing eg. a broad finetune and want to validate a number of separate concepts.
+
+~~it works with distillation too, so, the next project i'm on with MM Music is to throw AnyFlow at it and bring it down to a decent 4-step generation pipeline in the flow transformer.~~
+
+what we're limited by is the lack of RVQ encoder's semantic audio tokens from raw audio. i think we could reverse engineer one though if so inclined, i'm not sure whether i'd be going against the license to do so.
+
+--- PabloFG 2026-08-14 r=1
+Nice.. Its something.
+Would it make any sense to opensource a model to then not share a fundamental piece? A model that  is not trainable/conditionable is pretty much a toy.
+
+--- ostris 2026-08-14 r=3
+The RVQ encoder is required for properly fine-tuning the model. Without it, you can maybe adjust some tone and pitches, though you would be doing  so 100% without proper conditioning. It is like training an image model but instead of captions, you are just typing pure nonsense random text in the encoder for the conditioning. I mean sure, you CAN train it that way. But you will not get good results. The RVQ encoder is absolutely needed. 
+
+--- bghira 2026-08-14 r=0
+that's not true, look at how the pipeline actually works. the depth decoder gives the model its tokens from text. the encoder just does it from raw audio.
+
+--- bghira 2026-08-14 r=0
+the inference path mirrors training. you're not required to supply RVQ encoder output (audio references) at inference time. why would you think it'd be mandatory at training?
+
+our training target for the flow matching objective is the  **VAE audio latents**, not the RVQ encoder output.
+
+we wouldn't even be able to run the model for inference if the encoder were required for training.
+
+--- ostris 2026-08-14 r=1
+@bghira You are attempting to train on non aligned tokens. During inference, they are aligned because they were trained to be that way, with the RVQ tokenizer, something you will be breaking with your "training" method..  You are just swapping out a non aligned target and breaking the alignment and saying you trained it. It is like training an LLM without a tokenizer. You have your output tokens, but you are feeding complete garbage on the input. 
+
+--- ostris 2026-08-14 r=0
+Think of it this way. RVQ hidden state token are like a MIDI track.  A super high detail, frame by frame, MIDI track that contains lyrics for each time step, drums, the beat, when the guitar strums are, to the millisecond, when the chorus starts, everything. It is play by play, perfectly time aligned sheet music and detailed composition for each frame of the song. Without the RVQ tokenizer, you are generating this precise midi track, and throwing a completely different song at it where none of the timing aligns , the lyrics are completely different, this one does not even have drums, the "E note piano key" is now a "F note flute". It is in a different key, pitch, everything is 100% misaligned. And you are teaching the model,"make this sound like that" You are just completely breaking down the model doing this. 100%. And maybe, just maybe, before the model is completely broken, it may sound a little bit like the 100% misaligned song you fed into it. But that does not mean you trained it, you just broke it pretty. 
+
+--- bghira 2026-08-14 r=0
+i don't get where you're getting any of that from. sorry, it's just not the case. 
+
+- RVQ encoder gives target-audio-derived discrete tokens.
+- RVQ depth decoder gives text-derived residual-code hidden states.
+- the transformer consumes condition-encoder outputs, not raw RVQ encoder states.
+- the model supports text-to-audio inference, which is conditioning generated **from text** via the feedback loop with the LM and depth decoder, not from the RVQ encoder
+- text-to-audio LoRAs train against the same conditioning used at inference
+- RVQ encoder is ONLY needed for target-token supervision, reference-audio conditioning
+
+we're not training on "garbage text", but sure, if you have really bad captions and lyrics inputs that don't align at all with the latents the audio latent encoder creates, you'd get bad results.
+
+have you actually tried training it, or just repeating yourself hoping that people believe it?
+
+--- ostris 2026-08-14 r=2
+No point arguing with arrogance.
+
+--- bghira 2026-08-14 r=0
+agreed
+
+--- PabloFG 2026-08-14 r=2
+I don't understand enough of the tech details to get those intricacies but Ostris and Bghira arguing on my question thread is an honor I guess.. 😁 
+
+--- TheLatentSpacer 2026-08-14 r=0
+> agreed
+
+@bghira you've implemented training modules for it on SimpleTuner, do you have any examples we can test? Have you produced any LoRA/LyCORIS/finetune with your method that we can try? I can provide a small dataset with some relatively obscure genres/styles, and evaluate the results if you want. 
+
+That's the easiest way to find out whether it works or not without the RVQ encoder. 
+
+--- bghira 2026-08-14 r=1
+yes, but it was using internal datasets and i'm contractually barred from sharing those results. i've put together a public dataset after identifying that Jamaican patois / reggaeton is really badly generated by the model (its' actually kind of funny how bad it is), you can check the data i'm using under RareConcepts/suno-reggae-test-dataset
+
+edit: **and the test LoRA using internal data wasn't different enough from what the model could already produce, it doesn't work when trying something the model doesn't already know**
+
+--- dernet 2026-08-14 r=1
+@bghira
+
+Isn't their whole documentation about the LMs (both Global and Local) giving structure that the DiT then turns into decodable latents?
+
+Think ACE-Step 1.5, i actually wrote Side-Step (which to be fair, compared to SimpleTuner and ai-toolkit, not even God himself knows), they *do* use an LM as well for "planning" and pre-conditioning their generations. On ACE-Step 1.5 it is not mandatory to use, and text encoding is provided by another Qwen model separate from the causal LM providing their so-called audio codes, but Minimax Music 3 apparently uses its hidden states which are already text-conditioned, which for training is a gut punch.
+
+You said "the inference path mirrors training... we wouldn't even be able to run the model for inference if the encoder were required for training."
+
+But at inference, condition and latent are aligned automatically, no? The DiT generates the latent from the condition, so the alignment is just given, there's no external target it has to align to.
+
+At training there *is* an external target, and something has to supply that alignment between the condition and the target. MiniMax supplied it with their RVQ tokenizer/encoder, which is basically what we're asking for here.
+
+I don't think @ostris or anyone else is saying that the RVQ output was the target during training. It's what makes the conditioning actually mean the target in the first place. /shrug
+
+All that said, I'll gladly be educated by anyone on this thread. if misaligned rollout conditioning really is sufficient for adapter training and/or If the LMs are an optional path as it is on ACE-Step 1.5 during inference, it is a win for everyone training adapters, arguably even people just generating without them.
+
+In any case @bghira i was personally also in the side-quest of reverse engineering the tokenizer, but for a solo dev this is high risk, no reward, not to mention im broke. If you guys ever decide to go that path, i will do everything on my power to help out, i figured what is the most time-consuming is just having a sheer volume of generations to save intermediary artifacts; that alone (given how slow a generation is to, well, generate) on consumer hardware at batch 1 already talked me out of doing it solo.
+
+
+--- marduk191 2026-08-15 r=0
+so does this work or do i have to keep banging my head with the RVQ encoder. i guess we need it for real reference, but training? and i agree, imma give it 9 hours to finish this run and then done if it doesn't  work lol
+
+--- siavash-h 2026-08-15 r=0
+why didn't they release the encoder? would it reveal they trained on copyrighted music? isn't there a good enough open RVQ encoder that could be trained a little with an adapter to work with this?
+
+--- marduk191 2026-08-15 r=0
+> why didn't they release the encoder? would it reveal they trained on copyrighted music? isn't there a good enough open RVQ encoder that could be trained a little with an adapter to work with this?
+
+most people just don't because they don't want to be liable for cloning and stuff.
+
+--- bghira 2026-08-15 r=1
+> @bghira
+> 
+> Isn't their whole documentation about the LMs (both Global and Local) giving structure that the DiT then turns into decodable latents?
+> 
+> ... 
+> At training there *is* an external target, and something has to supply that alignment between the condition and the target. MiniMax supplied it with their RVQ tokenizer/encoder, which is basically what we're asking for here.
+
+firstly, the LM is indeed generating structured states from the text. because the encoder and decoder were trained together. the depth decoder's knowledge on how to structure lyrics embeds comes from being co-trained against the encoders' outputs from raw audio latents. it's trained to match the text to audio. like how CLIP is trained on image-text pairs, the text embeds end up containing a tiny squished image.
+
+secondly, it's the DiT that's generating the alignment between the conditioning and target. they're not "automatically aligned" based on just text input unless the model has actually seen only text inputs at training time as well.
+
+here's the first LoRA I can share, it's 4000 steps but i was too conservative with learning rate.
+
+https://huggingface.co/bghira/minimax-music-suno-reggae-rank128
+
+i'm putting together a 2nd round, and since i've got the embeds cached it won't take as long. i'm not super happy with the dataset, but it's clearly shifting the distribution toward the inputs.
+
+where that LoRA will load and inference other than SimpleTuner's codebase i'm not sure, it'll likely require changes to ComfyUI or even Diffusers since there's no PEFT LoRA loader mixin for it over there yet.
+
+--- bghira 2026-08-15 r=0
+it's indeed a real struggle to train this model, but also it was pointed out to me that using too-short of a track duration results in broken outputs / poor adherence.
+
+still, as everyone who was doubting me was hoping would be the case, it's likely i'm wrong about the RVQ encoder being required. but the model isn't degrading like i'd expect for a mismatched objective. in any case, i'm sorry if i gave anyone unwarranted hope that we could train it. i hoped it would be a repeat of flux.1 [dev] "distilled models can't be finetuned" myth.
+
+a few thoughts;
+
+1) if it does work, it's probably still not worth the cost. the precaching of LM outputs for 299 tracks consumed 35gb of disk space. yikes.
+2) if we don't precache to save disk space, you're adding the time to run the LM to each step. for a batch size of 8, it's taken 33 seconds.
+3) it's possible that providing the audio tokens so the LM is conditioned on the real track timings would speed it up a little? but we don't have any code examples to even know whether that's true.
+4) if it doesn't work, congratulations to minimax music team for achieving what no image/video model creator has done yet, produce an untrainable artifact that is frozen forever with no further liability to the creators. even flux.1 [schnell] was finetunable given enough effort and compute burnt.
+
+
+
+--- bghira 2026-08-15 r=1
+for more context, it took 8 hours to pre-cache the 299 embeds on H200 node and i reuploaded them to huggingface for reuse so that others don't have to spend much to try and experiment with the model.
+
+it's been about $500 in GPU time spent on the experiments, so, even if we discover we can't train shit into the weights of the flow transformer without the RVQ encoder's raw audio handling, well, at least it was just me who burnt that budget.
+
+--- bghira 2026-08-15 r=0
+running the 4k step lora at 0.25 strength in ComfyUI does seem to work. 🤷🏽‍♂️
+
+i dont know anymore lol
+
+--- ostris 2026-08-15 r=0
+> as everyone who was doubting me was hoping would be the case, it's likely i'm wrong about the RVQ encoder being required.
+
+@bghira I don't think anyone was hoping that you were wrong. We all want the model to be trainable, and it is with the RVQ tokenizer. We were just trying to save you that $500 by trying to explain why it is not trainable without it.
+
+--- bghira 2026-08-15 r=1
+thanks for trying, i appreciate the attempts to explain - my questions earlier weren't rhetorical either, i genuinely was looking for more answers and information to help me understand.
+
+the $500 of GPU time is contracted, i didn't spend anything that wouldn't have been spent anyway. i did learn things along the way - this architecture i really didn't know anything about.
+
+i'm moving on to deploying a cluster of H100s to generate data from the Music 3 model that we can use for creating a compatible encoder. i know we cannot recover the original one, but maybe we can build something suitable anyway. 
+
+if anyone would like to pitch in on the efforts, the simpletuner discord server is [here](https://discord.gg/JGkSwEbjRb) and i can make the hidden-states/codebook extraction code public too.
+
+--- marduk191 2026-08-15 r=0
+samples would be real handy, i had a oracle harness churning but i mean, i hit the point we all knew was going to happen, mass compute or tying up local for 20 hours at a time lol
+
+--- bghira 2026-08-15 r=2
+here ya go @marduk191 https://huggingface.co/datasets/bghira/minimax-music3-rvq-reverse-distillation
+
+--- marduk191 2026-08-15 r=0
+sweet, samples samples samples, the code isn't hard. now we can all get on it and try stuff
+
+--- bghira 2026-08-15 r=0
+i'm adding a bit of varying temperature and CFG as iRedsneth on Discord suggested, and will update the previous shards to include the fixed values they used as well as new shards including the dynamic values.
+
+--- marduk191 2026-08-15 r=1
+here's a little set of wav outputs with codes  in case you feel like doing reruns on different stuff. if someone is dipping their toes in, it'll get you to the mass training part lol.
+https://huggingface.co/marduk191/Minmax_music3_experiments/tree/main/corpus
+
+--- Serveurperso 2026-08-16 r=2
+LOL, I had the same idea last night, currently generating a self-distillation corpus overnight on a single RTX PRO 6000 (power capped at 400W). You can literally watch it grow here, aligned WAV + replay JSON pairs with the audio codes:
+https://www.serveurperso.com/ia/ssd/workspace/git/minimaxmusic.cpp/training/datasets/pilot/
+
+The training stack (corpus generator, dataset loader, 41M param encoder, e2e eval that replays predicted codes through the pipeline) is in the parent folder:
+https://www.serveurperso.com/ia/ssd/workspace/git/minimaxmusic.cpp/training/
+
+Anyway, I won't have enough compute for the final model, that will take a massive corpus, my goal here is to prove the approach works and nail the alignment details on a single GPU.
+
+@marduk191 I'll gladly add your corpus to mine as an external validation set. One heads-up for anyone building datasets from generated tracks: the frame-to-latent timeline is NOT a naive t*441/128, the stitched output uses an integer 345-latent hop per 100-frame window, and the code stream carries one warm-up frame more than the audio. Get those wrong and your labels drift up to ~100ms by the end of a track.
+
+(Note that my AI pod's workspace and .git folders are shared read-only on purpose there are no tokens, credentials, or private data in there, it's all meant to be public.)
+
+--- marduk191 2026-08-16 r=0
+yea the massive training is the catch lol. i put a very very early trained mel versioned poc in the repo. it only works for using model output audio as reference and isn't good at that in every case, real audio is out of the question at tiny sample sets.. i have a few different encoders running on a bigger set to see if the numbers get better before the big train, prolly won't get to the big boy though. i'll release all my mmx scripts and stuff at some point. the code is easy though, samples take all the time really. training the model is light work unless we hit some limitation that doesn't make sense. it's straight forward basically. i did all mine on a 5090 so it took a min lol.
+
+--- bghira 2026-08-16 r=0
+have you considered attaching a LoRA to the *LM* instead and feed it depth tokens and lyrics/style, to backprop gradients through the music DiT? sorta like how we "train" CLIP using Unet gradients in SDXL etc
+
+it'll adjust *something* 🥸 
+
+--- scragnog 2026-08-16 r=1
+We've been building MM3 LoRA training into HOT-Step CPP (native C++/GGML engine) and just ran a controlled calibration against SimpleTuner main as the reference implementation. A few measurements that might sharpen this discussion:
+
+1. A shared axis would help: relative weight movement. Most reports here are anecdotal ("not different enough"). Measuring ‖ΔW‖_F / ‖W_base‖_F per module puts everyone on one scale:
+
+SimpleTuner's example recipe (r=64, α=64, lr 5e-5, 200 steps, batch 1, 69×38 s clips): mean relative delta 0.019% → 0.045% → 0.074% at steps 50/100/200. Fixed-seed A/B against base: waveform correlation 0.97, difference −10.7 dB — measurably different, perceptually identical.
+Our native trainer's early over-cooked runs (lr 5e-4 × 8k steps): 17% median / 34% max — audibly damaged at strength 1.0, invariant to rank/crop/CFG changes.
+bghira's 4000-step LoRA needing 0.25 strength presumably sits between.
+Notable dynamics: AdamW total movement tracks lr×steps roughly independent of rank — which is why rank and other knobs appear to "do nothing." The audible-but-not-broken band, if it exists, is somewhere in the ~1–5% middle that nobody (us included, yet) has actually tested with correct training math.
+
+2. Flat loss is what a healthy run looks like. Over 200 reference steps, per-step MSE bounces 1.1–2.4 with zero trend (first/second-half means 1.577/1.596). At <0.1% weight movement, improvement is invisible under logit-normal timestep noise. Corollary: if your loss visibly descends on a small music dataset, you're likely moving weights at percent scale and cooking the model.
+
+3. Heads-up for anyone using structured captions with SimpleTuner's textfile strategy: multi-line .txt captions are split per line, all lines share one text-embed cache key, and dedup keeps only the first — so a structured MM3 caption silently degrades to its header line. disable_multiline_split: true on the dataset backend fixes it. Since MM3 structured captions are inherently multi-line, some reported training results may have effectively trained caption-blind. (Two smaller ones: point pretrained_vae_model_name_or_path at the dav.pth file itself, not the model root; and the end-of-training export has _orig_mod. key pollution from torch.compile — the checkpoint-N files are clean.)
+
+4. On the alignment dispute — one mechanism observation from our side supports a partial version of ostris's position: we found that training crops straddling conditioning-rollout seams (where independently AR-generated segments join) actively teach the DiT to ignore its conditioning. But the same reasoning cuts the other way for timbre: low-sigma denoising is well-posed regardless of what the conditioning says, and in ACE-Step-land adapters demonstrably learn timbre/production without tight temporal alignment. So the missing encoder may cap structure/adherence learning while leaving timbre learnable — testable, and it's what we're testing next with delta-gated checkpoints into the 1–5% band.
+
+5. For the encoder-substitute efforts (marduk191, Serveurperso): an inference engine already knows the exact semantic + RVQ codes for everything it generates — so (audio, codes) pairs for encoder training are free at generation time, no alignment re-derivation needed. At ~1× realtime on a 5090, minting a large paired corpus is cheap.
+
+FWIW on interop: SimpleTuner's ComfyUI-format export loaded into our GGML engine unmodified (all 146 tensors merged at load) — the format is a solid ecosystem anchor.
+
+--- Serveurperso 2026-08-16 r=2
+Follow-up: it works. Overnight corpus, 7 minutes of training, and the encoder is real.
+
+Results on held-out prompts: quality takes a small hit, but it's clearly the SAME music with the SAME lyrics. STFT similarity 0.83 to 0.87 against the originals (exact codes replay at 0.998). The wild part: only 3 to 6% of acoustic tokens match exactly. The code space is hugely redundant, you don't need to nail the tokens, just land in the right equivalence class. That's why this is tractable at all.
+
+Listen for yourself: https://www.serveurperso.com/ia/ssd/workspace/rvq-eval/
+
+Each track comes as a trio: the original wav, the reconstruction, and a replay-request json holding the predicted codes. The test path: original wav to VAE latents, my encoder predicts the 8 codes per frame, and those codes go teacher-forced through the full official pipeline (LM replay regenerates the hidden states, then condition encoder, DiT, VAE decode). Nothing downstream ever sees the original audio, the whole song travels through 8 integers per frame, and anyone can re-render it from the 78 kB json.
+
+One more alignment trap found since my last post, on top of the two I mentioned: the last partial chunk interpolates with its own L = floor(F*441/128), not the global ratio.
+
+It overfits 550 tracks by epoch 17, so the ceiling is purely corpus diversity. With a real corpus (synthetic captions, thousands of tracks) this should get very close to the 0.998 line.
+
+https://github.com/ServeurpersoCom/minimaxmusic.cpp/commit/d19efe9f94e41ac4c900aa30d56fe90c8dac7ef1
+
+--- bghira 2026-08-16 r=0
+i had a stupid idea that actually ended up working: https://huggingface.co/bghira/minimaxh3-suno-reggae-rank128
+
+this is not minimax music, it's minimax h3 finetuned on only music tracks with a specific input format for the text prompt:
+
+```
+<STYLE>
+a style tag like you'd give suno or something, heavy metal, singer type, etc
+
+<LYRICS>
+[intro]
+this is where everything else goes
+
+[verse]
+and so on...
+```
+
+it doesn't take more than 1000 steps on the 299 song deep Suno reggae test dataset to learn;
+
+1) the voice should ignore the `<STYLE>` tags, do not sing this part
+2) that `<STYLE>` tags should impact the output (but i haven't checked a more broad dataset for this effect yet)
+3) that `<LYRICS>` contents should be sung
+4) that the `[headers]` for different sections should not be sung
+
+thanks to SECourses Furkan for the idea to train on only 32px video (a single 2x2 latent token).
+
+the video layers are frozen, the video output can be fully discarded. the video loss is masked away. we target the audio+video joint fusion block and the audio attention layers.
+
+in SimpleTuner, if you only define `audio` datasets for training `minimaxh3`, this automatically enables audio-only training behaviour.
+
+so even if one minimax model doesn't work for you to train in some music, the other does. h3 makes a much *faster* music model as well, denoising at 0.13 sec/step as opposed to the monumental time taken for very-long tracks from minimax music.
+
+--- marduk191 2026-08-16 r=0
+ok this went way out of scope, i'm out lol. 
+
+--- Serveurperso 2026-08-16 r=2
+It's outside of the training distribution, but it's proof that it works. it's like a 2.1 kbps codec!
+
+<audio controls src="https://cdn-uploads.huggingface.co/production/uploads/65ac396eac588f2a1c8c83bb/jczKRglBsL3RKI4mtlONp.mpga"></audio>
+
+
+--- bghira 2026-08-16 r=0
+sorry pal 🙃 
+
+back on scope, https://huggingface.co/SimpleTuner/open-rvq-encoder-minimax-music-3-41m-v1-wip
+
+attributions given for the people in this thread who all directly or otherwise contributed to the project
+
+checkpoints will be uploading there as i work to improve the accuracy
+
+--- bghira 2026-08-17 r=0
+
+![image](https://cdn-uploads.huggingface.co/production/uploads/641caf6c043963b1c0a27256/XSHU3QXubquPYG720mOic.png)
+
+87% replay accuracy (the green training run) up from the original demo above that reached 66%, and some attempts of my own that earlier i thought might plateau around 75%-77%
+
+now however, it's feeling like it's at an upper bound on the current training corpus of 3k tracks, if anyone wants to train later ones on more audio, i heartily encourage attempting it
+
+--- marduk191 2026-08-17 r=0
+tracks from the early days. dang, it's going to be like this lol. there are tricks you can do to make the acoustic accuracy appearing to be better, but it just needs more corpus
+
+--- bghira 2026-08-17 r=1
+currently i think the next challenge is trying to get the LM and music transformer to actually *transform* the input audio instead of just reconstructing it, maybe @ostris or @Serveurperso have an idea on that
+
+--- marduk191 2026-08-17 r=0
+i mean i have methods i'm still playing with on this first part, it's under 6% acoustic accuracy because of corpus atm, but it's something to play with for tricks i suppose. they are going fast enough i can prolly add in some other datasets and just see. this is a ~300 sample set, no depth conditioning. obvious timing blip
+<audio controls src="https://cdn-uploads.huggingface.co/production/uploads/646bb2521da1b6d027fc7b8a/8MA8nktiN09m5GOUSUO4H.wav"></audio>
+
+
+--- bghira 2026-08-17 r=0
+here's my input (a Suno output)
+<audio controls src="https://cdn-uploads.huggingface.co/production/uploads/641caf6c043963b1c0a27256/NaW8FpWsRTjUj20KNCQYQ.wav"></audio>
+
+when popping its audio tokens into the top-k sampler for the audio structure LM
+
+asking it for a 'soft' cover (i shared the wrong one at first)
+<audio controls src="https://cdn-uploads.huggingface.co/production/uploads/641caf6c043963b1c0a27256/gm9yqmpzP_ezkCMsKP-Yu.wav"></audio>
+
+
+asking for 'metal' cover
+<audio controls src="https://cdn-uploads.huggingface.co/production/uploads/641caf6c043963b1c0a27256/AiVy1u22VOt8Ne4v_fdjc.wav"></audio>
+
+so there's definitely something i'm missing 🙃 but at the end of the metal example, at least it.. became metal..
+
+
+--- bghira 2026-08-17 r=0
+trying a full length track does some truly wild shit
+
+these are when we're adding the audio tokens to every top-k sampling position
+
+input: <https://huggingface.co/SimpleTuner/open-rvq-encoder-minimax-music3/blob/main/assets/It%20Takes%20A%20Lot%20To%20Try%20(Acoustic%20Version).flac>
+output: <https://huggingface.co/SimpleTuner/open-rvq-encoder-minimax-music3/blob/main/assets/private_aviram_it_takes_a_lot_semantic_top5_metal_full_cfg15_00001.wav>
+
+so artifacted but pretty wicked to even get this far i guess
+
+then i reduce the number of injected token positions to just 10%
+
+https://huggingface.co/SimpleTuner/open-rvq-encoder-minimax-music3/blob/main/assets/private_aviram_it_takes_a_lot_periodic_top5_every10_metal_full_cfg15_00001.wav
+
+probably too few. here's every 5th (20%)
+
+https://huggingface.co/SimpleTuner/open-rvq-encoder-minimax-music3/blob/main/assets/private_aviram_30s_periodic_top5_every5_metal_cfg15_00001.wav
+
+pretty cool results! but it's not quite what i'm wanting/expecting..
+
+--- scragnog 2026-08-17 r=0
+Making what I think is some progress on my end, targeting the LM rather than the DiT (although have made some progress there too, shifting the timbre in the direction of the given dataset).
+Anyway, I'll let Fabes explain further rather than waffle on myself - 
+
+First, the encoder side works. Using a self-distilled substitute encoder in the spirit of what Serveurperso described here, we exported frame-aligned codes for a 13-track single-artist corpus and validated them by teacher-forced replay through the full stack: re-rendering a track from its own codes gives back the same song with low-bitrate-MP3-ish degradation, and a latent-space reference render is audibly identical to the original. So aligned audio→codes conditioning is real and usable — Ostris's "tokenizer" framing is correct, and the missing tokenizer can be substituted.
+
+Here's the twist though: with aligned conditioning in hand, DiT LoRA training still doesn't capture artist identity. We trained flow-transformer LoRAs on properly frame-aligned codes and the result at strength 1.0 was audibly identical to base; pushing strength only added fuzz and artifacts before collapse. This matches ntc-ai's measurement in their concept-sliders work (a "gender" direction on the transformer moved median F0 by ~1 Hz). The architecture explains it: the DiT only ever sees a finished plan from the LM, so it can re-render the plan — timbre, production — but it can't rewrite it. Structure, melody, phrasing, i.e. the things that make an artist recognisable, are decided upstream.
+
+So we moved the target to the LM itself: LoRA on the Qwen3 language model, trained with teacher-forced next-semantic-code cross-entropy on the encoder's codes (mask logits to the 16k semantic slice + EOS, feed frames through the same embedding path inference uses). This works. Holdout CE dropped from ~7.97 to ~5.47 nats on held-out tracks from the same artist, and — the part that matters — blind listening with a neutral caption and fresh lyrics at adapter scales 0.35–0.5 produces song structure and vocal melody that are recognisably in the artist's style, with no quality collapse. Caption-based steering can't do this; captions carry style descriptors, not identity.
+
+One negative result worth sharing so others don't burn compute on it: extending the objective to the 7 acoustic codebooks (LoRA on the RVQ depth decoder as well) is a clean regression, with a dose–response signature — runaway tempo that compounds over the track, ending in noise at higher rank/scale. The mechanism is that the depth decoder's outputs are part of the LM's own autoregressive frame-feedback embedding, so shifting its distribution corrupts the LM's input every frame and errors compound. Semantic-only is the stable recipe; for timbre, a DiT-side adapter stacked on top looks like the right split (plan from the LM adapter, rendering from the DiT adapter), which is what we're testing now.
+
+Happy to go deeper on any of this — the short version is: the substitute-encoder approach is vindicated, but its real payoff isn't DiT training, it's making the LM trainable on audio.
+
+--- scragnog 2026-08-17 r=0
+
+<audio controls src="https://cdn-uploads.huggingface.co/production/uploads/6804bfd8202a159aa5b9f1e2/hokkFPw418rO3LFeIOfLN.wav"></audio>
+
+Example of the runaway tempo madness.
+
+
+--- bghira 2026-08-17 r=1
+yup i started generating audio pairs using ace-step to train a conditioning adapter for the LM, like controlnet moving the residual around. funny how we still ended up going the same direction but i briefly experimented with CLAP embed conditioning the DiT to try and avoid the overpowering effect of c0 constrained generation. it isnt strong enough. that is what led me to the LM, which cannot natively steer its output by input audio.
+
+quite honestly i dont think it was trained to do what we are wanting, we have to train the task into the LM.
+
+here's the WIP dataset with a couple shards of data so far https://huggingface.co/datasets/bghira/suno-various-94k-style-pairs
+
+--- scragnog 2026-08-18 r=0
+So I think I'm gonna step away from trying to push this any further from my end. My own results have been middling at best, with a whole lot of 'this isn't working' mixed in there.
+I'll let Fable sum up the position from its own perspective, and yes, it *does* say 'load-bearing' in there!
+
+
+Following up on this thread with results from a multi-day investigation — we tested most of what's been proposed here, by ear at every step, and the picture that emerged is sharper than the encoder debate suggests.
+
+On substitute encoders: they work, and SimpleTuner's v4 deserves specific credit. We ran a paired comparison between a self-distilled 41M encoder (Serveurperso-style, independent heads) and the open-rvq v4 (169M, causal depth decoder) on real studio recordings: v4 won on frozen-model cross-entropy for both semantic and acoustic codes, on codebook-usage diversity, and decisively on ear — a teacher-forced replay of a real track through v4 codes was close enough to the original that our listener said he'd barely notice without the reference, where the 41M replay was "a watery compressed mess." The model card's "real-audio generalization is not established" can be considered established now, at least for full-band rock.
+
+On DiT LoRA training: we believe it's a dead end for artist identity, on four independent recipes' worth of evidence. Caption-sampled conditioning, fully-aligned encoder conditioning, semantic-only-aligned conditioning (our stack), and a trigger-word DreamBooth-style trainer (ThuGie's) — none moved identity a perceptible amount at any checkpoint. Our best measured DiT-LoRA effect, with aligned v4 conditioning: a ~1 dB EQ-like band tilt that wasn't even directionally oriented toward the training corpus's spectrum, riding under the audibility threshold. The architecture explains it: the DiT re-renders a finished plan and cannot rewrite it.
+
+The LM is where identity lives, and code-SFT on it works. Rank-16 LoRA on the Qwen3 planner's attention projections, teacher-forced next-semantic-code CE on encoder codes from ~40 minutes of one artist (mask logits to the 16k semantic slice + EOS, feed frames through the inference embedding path), with one non-obvious but load-bearing addition: two-pass scheduled sampling (p≈0.3 — feed the model its own sampled codes during training so free-running drift has a trained recovery path). Rendered at LoRA scale ~0.5 against a generic caption and unseen lyrics, blind-judged: recognisably the artist's songwriting, structure, and vocal melody. The same two-command pipeline generalised across five artists (rock deepest; electronic converges ~3× earlier — checkpoint accordingly).
+
+Three honest caveats from the same experiments. High-energy corpora (fast punk, in our case — two different albums of the same band, while four calmer artists were immune) induce an upward tempo drift in free-running generation: exposure bias compounding the corpus's energy prior, anchored wherever lyrics constrain the timeline, worst in instrumental passages. Scheduled sampling suppresses the catastrophic tail but doesn't cure it; we handle the residue with cheap detection + regeneration. Second: rich prose captions made better SFT conditioning than the official structured format in our runs — structured captions measurably destabilised training (they're still the right choice at generation time). Third: vocal timbre never transferred through any code-level route — codes and DiT alike. Identity-of-the-writing is trainable; identity-of-the-voice appears to live in spectral detail below what 8×~1k-way codes at 25 Hz carry, and our current plan is to decouple it (generate with the LM adapter, voice-convert the vocal stem with dedicated tooling).
+
+So to the thread's original question: MiniMax-Music3 is trainable today, without official encoder weights — but the trainable thing is the planner, the substitute encoder is what unlocks it, and the DiT is better left alone.
+
+--- dernet 2026-08-18 r=0
+@scragnog This dit is being overpowered by the LM conditioning possibly by design, probably just a better-than-convolution upsampling from 25Hz -> 86Hz, I think it was pretty predictable from the beginning where the efforts should've gone, that being the LM.
+
+As I think the collective consensus is (or will be when people experiment more), the LM might genuinely not be able to do the things we want it to do out of the box, in which case our best interests are on training controlnets or similar modules.
+
+All of which is unlocked only after we have peak RVQ encoder.
+
+--- scragnog 2026-08-18 r=0
+Makes sense. Going into this blind I incorrectly assumed that the DiT would be way more important, as it is in AS1.5, where it can be easily trained and shifted towards the trained data quite clearly. Here, it's a far less important piece of the puzzle.
+
+--- Mothersuperior 2026-08-19 r=3
+I've been lurking and thought this was a super interesting thread so I decided while I had some extra compute this week that I'd try the rvq distillation again with a larger corpus than the original experiments. Here's fable's writeup of my exploits:  (If the dataset 404's from the link in this writeup, it's still uploading and needs time. The weights are already live on my hf repo though)
+
+Following up on the data-bottleneck theory: we generated a fresh self-distillation corpus and it confirms it. We
+  minted 8,122 tracks / 132 hours through the official diffusers pipeline, capturing per track the audio, sampled
+  codes, the teacher's top-50 distribution at every sampling call, and DAV latents — with alignment validated at
+  generation time against the stitched-timeline rules (8,122/8,122 clean). The difference from prior corpora is
+  diversity engineering on the prompt side: captions come from a genre-first coherence engine (355 genres, each with
+  BPM/meter/key/ensemble/duration priors, drawing on ~1,760 curated descriptors — instruments, era-matched production
+  1920s–2020s, 16 meters with odd meters overweighted, 131 keys/modes) sampled with parity floors so every genre family
+  and meter is guaranteed representation (73.9% 4/4, every odd meter ≥1.5%, ~31% instrumental, 30–150s durations,
+  original English lyrics only, so it's fully publishable). Corpus is up here:
+  Mothersuperior/minimax-music3-rvq-distill-corpus-8k.
+
+  We then fine-tuned bghira's open-rvq-encoder-minimax-music3-41m-v1 (from checkpoint-17500) on this pooled with his
+  2,837 train tracks — same architecture, same loss, same μP config, same training script, only the data changed (3.6×)
+  — and evaluated on his untouched 130-record holdout with his own replay harness (which reproduces his published
+  0.762 cosine / 0.411 sem top-1 exactly, so the comparison is clean). Results: replay conditioning cosine 0.762 →
+  0.784, semantic top-1 0.411 → 0.456, semantic top-5 0.784 → 0.832, acoustic top-1 +19% relative. Every metric moved
+  from data alone, and the validation curve only flattened near the end — the encoder was data-starved, as suspected.
+  Weights + raw eval JSONs: Mothersuperior/open-rvq-encoder-minimax-music3-41m-pooled-v3. Likely next wins: the
+  depth-decoder path already in the trainer (conditioning d1–d7 on c0 instead of independent heads — acoustic is where
+  the headroom is) and longer windows than 128 frames (5s is a small peephole for music structure).
+  https://huggingface.co/Mothersuperior/open-rvq-encoder-minimax-music3-41m-pooled-v3
+
+--- scragnog 2026-08-19 r=1
+@Mothersuperior — we ran your 41m-pooled-v3 through the same evaluation we used to compare the earlier encoders in this thread, on real studio recordings (a 13-track rock album), and your pooled corpus clearly works. Sharing the results because they point at something exciting.
+
+Protocol: all encoders run from the same FLACs through the official dav.pth, codes evaluated two ways — (1) cross-entropy of the frozen official LM/depth-decoder predicting each encoder's codes on held-out tracks (how "native" the codes look to the model that has to consume them), and (2) a frame-matched teacher-forced replay of the same track through the full stack, judged by ear against the original. Attached: ground truth, the v4 replay, and your PV3 replay.
+
+- self-distilled 41M (independent heads, small corpus) — semantic CE 8.45 (top-1 5.8%), acoustic CE 6.76 (top-1 2.3%)
+- your 41m-pooled-v3 — semantic CE 7.26 (top-1 8.5%), acoustic CE 6.35 (top-1 4.5%)
+- SimpleTuner v4 (169M, causal depth) — semantic CE 7.16 (top-1 8.9%), acoustic CE 5.64 (top-1 5.8%)
+- (lower CE is better; all on the same frozen official LM/depth-decoder, same held-out real-audio tracks)
+
+Two things stand out. First, on the semantic channel you essentially tie v4 with 4× fewer parameters — your pooled corpus bought back nearly the entire gap, and your codes have the highest semantic diversity of the three (no oversmoothing). That's a real result about corpus construction, not just scale. Second, the remaining gap is concentrated almost entirely in the acoustic channel, and by ear it's audible: your replay is far better than the older 41M, but v4's is still noticeably closer to the record. We think that gap is architectural rather than data or params: v4's depth decoder predicts each acoustic codebook conditioned on the previous ones (like the official decoder), where the 41M family's independent heads can't model within-frame acoustic structure at all — no corpus fixes that.
+
+Which leads to the friendly ask: your corpus + the v4 causal-depth architecture looks like the best encoder anyone could build right now, and you've already done the expensive part (the 10,959-track diversity-engineered corpus and the training pipeline). If you ever run a v4-base fine-tune on that corpus, we'd be glad to run it through this same real-audio evaluation — it's become our standard gate, and on current evidence a pooled-v4 would likely become the community reference encoder outright.
+
+--- scragnog 2026-08-19 r=0
+Original input
+<audio controls src="https://cdn-uploads.huggingface.co/production/uploads/6804bfd8202a159aa5b9f1e2/W5b3dGdvu8pfcBUjYEQ89.wav"></audio>
+
+Pooled v3
+<audio controls src="https://cdn-uploads.huggingface.co/production/uploads/6804bfd8202a159aa5b9f1e2/XG-R_p4BpV3RfjakHOs0N.wav"></audio>
+
+SimpleTuner v4
+<audio controls src="https://cdn-uploads.huggingface.co/production/uploads/6804bfd8202a159aa5b9f1e2/pz-Ua68tkj8pt-nNJ1eTT.wav"></audio>
+
+
+
+
+--- Mothersuperior 2026-08-19 r=0
+Oh this is exciting! Following through on your ask now. I'll update in a few hours after if trains!
+
+--- Mothersuperior 2026-08-19 r=0
+@scragnog — pooled-v4 is done, and your architectural read was right. We warm-started SimpleTuner's 169m-v4 final and
+  ran the same fine-tune we used for the 41M: the pooled 10,959-track corpus, unchanged architecture/loss/μP/trainer,
+  12 epochs at 3e-4 polynomial. On the synthetic holdout with the replay harness (which reproduces v4-base's published
+  0.8748 cosine / 0.432 sem top-1 exactly when we run it as control): replay conditioning cosine 0.8748 → 0.8936,
+  semantic top-1 0.4323 → 0.4701, semantic top-5 0.8056 → 0.8449, acoustic top-1 0.0730 → 0.0862. The corpus effect
+  composed cleanly with the causal depth decoder — it now leads every community encoder on every axis we can measure,
+  including both channels where our pooled-41M and base-v4 each held an edge before.
+
+  Weights + config + raw eval JSONs: Mothersuperior/open-rvq-encoder-minimax-music3-169m-pooled-v4. We'd love to see it
+  through your real-audio gate — on current evidence it should hold up, but your 13-track album eval is the test that
+  matters, and semantic diversity on real recordings (no oversmoothing) is the property we most want confirmed. If it
+  passes, the corpus + recipe are fully public, so the reference encoder stays reproducible end to end.
+https://huggingface.co/Mothersuperior/open-rvq-encoder-minimax-music3-169m-pooled-v4
+
+--- scragnog 2026-08-19 r=1
+Yep, nailed it! Definitely the best reconstruction so far.
+
+- Pascal 41M — semantic CE 8.45 (top-1 5.8%), acoustic CE 6.76 (top-1 2.3%)
+- pooled-v3 41M — semantic CE 7.26 (top-1 8.5%), acoustic CE 6.35 (top-1 4.5%)
+- SimpleTuner v4 169M — semantic CE 7.16 (top-1 8.9%), acoustic CE 5.64 (top-1 5.8%)
+- pooled-v4 169M — semantic CE 6.84 (top-1 10.9%), acoustic CE 5.37 (top-1 7.5%)
+
+Aaaaaand no oversmoothing — semantic diversity is bit-for-bit level with v4 (1949 vs 1945 unique on burn, top-1 share unchanged), acoustic diversity slightly higher. The corpus effect and the architecture effect composed cleanly on our data too — both of the community's independent improvements stack.
+
+Latest test on this encoder, can be compared to the original V4 above.
+<audio controls src="https://cdn-uploads.huggingface.co/production/uploads/6804bfd8202a159aa5b9f1e2/TUqrBZLuxTNzbWp_k2urJ.wav"></audio>
+
+
+--- Mothersuperior 2026-08-19 r=0
+At this point, would it even benefit us for me to create another 8k corpus examples continuing with my diversity prompt forge and doing the loop one more time with near 20k corpus? 
+
+
+--- scragnog 2026-08-19 r=0
+Some more examples in different genres.
+Seems like it falls apart on alt-metal track the worst, likely because of the wall-of-sound.
+
+Original
+<audio controls src="https://cdn-uploads.huggingface.co/production/uploads/6804bfd8202a159aa5b9f1e2/g5pNJkak7qGHO5k7fGLoD.mpga"></audio>
+Reconstruction
+<audio controls src="https://cdn-uploads.huggingface.co/production/uploads/6804bfd8202a159aa5b9f1e2/6E6ixlJ_iTdGazF1bOWCk.mpga"></audio>
+
+Original
+<audio controls src="https://cdn-uploads.huggingface.co/production/uploads/6804bfd8202a159aa5b9f1e2/jcRhGMMipotetk0lbyt_k.mpga"></audio>
+Reconstruction
+<audio controls src="https://cdn-uploads.huggingface.co/production/uploads/6804bfd8202a159aa5b9f1e2/deb22k8RrYUoBmgw-hoql.mpga"></audio>
+
+Original
+<audio controls src="https://cdn-uploads.huggingface.co/production/uploads/6804bfd8202a159aa5b9f1e2/U8wGEB131E862H_Qbn_Zq.mpga"></audio>
+Reconstruction
+<audio controls src="https://cdn-uploads.huggingface.co/production/uploads/6804bfd8202a159aa5b9f1e2/R2MPjDPbNtFrO3vdNaWcJ.mpga"></audio>
+
+Original
+<audio controls src="https://cdn-uploads.huggingface.co/production/uploads/6804bfd8202a159aa5b9f1e2/mL6o27vP62Qn-H_iU8hZc.mpga"></audio>
+Reconstruction
+<audio controls src="https://cdn-uploads.huggingface.co/production/uploads/6804bfd8202a159aa5b9f1e2/Dpr_mcXnKB-FTPV2iGTYE.mpga"></audio>
+
+
+
+
+
+--- scragnog 2026-08-19 r=0
+> At this point, would it even benefit us for me to create another 8k corpus examples continuing with my diversity prompt forge and doing the loop one more time with near 20k corpus?
+
+I think so yes. I'm considering doing something similar here through Modal.
+
+--- Mothersuperior 2026-08-19 r=1
+> I think so yes. I'm considering doing something similar here through Modal.
+
+Cool! I'll spin mine back up and make some more examples with a slightly shifted focus on trying to improve alt rock and metal.. which is good cause that's what I want this shit for any way :D
+
+
+--- scragnog 2026-08-19 r=1
+@Mothersuperior we have a Discord group where there's a few of us working through the problem if you're up for joining - https://discord.gg/8UccZvHzB
+
+--- bghira 2026-08-20 r=2
+i've trained an artist/style LoRA: https://huggingface.co/terminusresearch/minimax-music3-lm-lora-fiona-crapple
+
+see the model card for extensive examples at various strengths and with/without trigger word.
+
+for what it's worth, training a new artist/style in with just the LM is pretty simple. what's been really hard is maintaining quality (off-manifold issue) or getting it to do some kind of decoupling of voice from content.
+
+so for the quality part at least, i built this in-context audio latent refiner: https://huggingface.co/terminusresearch/minimax-music3-latent-refiner-v0.10
+
+it repairs damage to the MM3 latent space, and works really well on unseen inputs with real damage - on **real audio clips**, not so much AI outputs. it doesn't take long to run and doesn't use a whole lot of VRAM.
+
+it has a comfyUI node and example workflow that i've verified works.
+
+--- bghira 2026-08-20 r=3
+here's my latent remixer/replanner experiment, incl checkpoints and a comfyUI node to play with it:
+
+https://github.com/bghira/minimax-music3-latent-replanner
+https://huggingface.co/terminusresearch/minimax-music3-replanner-experiment
+
+unlike the above latent refiner, this is trained not on a single real audio clip, it has only learnt to reconstruct ACE-Step and MM3 outputs.
+
+as a result, trying to restore quality/edit real music is not going to work super great - but it'll definitely "remix" audio and actually cleanly restores some AI audio streams that have a hiss, glitches, or similar.
+
+both the latent refiner and replanner are able to be used like img2img where we don't start with total noise but instead, strength-defined degraded inputs, and allow it to complete the trajectory from there.
+
+maybe it provides better luck when trying to transform/remix audio, but the issue for the "transfer" task being so hard to learn is because my training data sucked - it wasn't time aligned between input and output so there's hardly any structural anchor points for the model to latch onto. this is why i put "remix" in quotes - it changes the music a lot, maybe even in ways you want - but it's hard to control.
+
+at this point i feel like i've done pretty much everything i set out to do:
+
+- we can restore real audio with the DAV and a small DiT (latent refiner)
+- we can restore synthetic audio and improve the results when running the LM with LoRA (latent replanner)
+- we can train on single artist / style and make the LM more likely to produce its audio codes
+
+the one thing that still lacks hard is the "transfer" task, for structure and style. that'll be possible once my dataset completes generating, i'll run another training pass on the same replanner codebase and objective, resumed training from its best stopping point.

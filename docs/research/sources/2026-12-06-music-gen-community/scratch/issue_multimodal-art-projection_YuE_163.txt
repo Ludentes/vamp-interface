@@ -1,0 +1,36 @@
+# YuE2 3B is now available in audio.cpp release v0.8.0. Q8 GGUF. No Python required. Peak VRAM < 9GB. RTF 0.23 to 0.28
+0xShug0 2026-09-10 state=closed comments=3 reactions=6 https://github.com/multimodal-art-projection/YuE/issues/163
+Hi M.A.P team,
+
+Thank you for sharing this wonderful model! We’ve integrated it into audio.cpp so hopefully more people can access it. 
+
+Using the official longform test cases through the UI on an RTX 5090, I’m seeing RTF around 0.23-0.28. The numbers are a bit noisy because of background workloads, and CLI runs can be faster.  It can be even faster, with RTF below 0.2, if we cache more aggressively. The tradeoff is higher VRAM usage. I saw the discussions about VRAM usage and hardware requirements, so I decided to start with a lower-VRAM version.
+
+Update: tonight-awake test
+
+Combo | Audio dur | Wall | RTF | Peak VRAM
+-- | -- | -- | -- | --
+BF16 main + F32 VAE | 224.96s | 60.46s | 0.2688 | 12535 MiB
+Q8_0 main + F16 VAE | 194.84s | 38.81s | 0.1992 | 8867 MiB
+Q4_0 main + F16 VAE | 221.12s | 44.15s | 0.1997 | 7755 MiB
+
+I’d also love to invite you to help optimize the model further or fix any issues you spot in the audio.cpp integration.
+
+Also, please consider providing an English longform test case.
+
+Repo: https://github.com/0xShug0/audio.cpp
+GGUFs: https://huggingface.co/audio-cpp/Yue2-3B-GGUF
+
+https://github.com/user-attachments/assets/720d5961-2c46-47b2-850c-149115103c5b
+
+--- thygrrr 2026-09-11 r=1
+[left-behind-yue2.mp3](https://github.com/user-attachments/files/32128060/left-behind-yue2.mp3) (cc0, song by me)
+
+Works relatively stable for me, even on a 10GiB GPU (even with a few extra bells and whistles in my own workflow - 9.7 GiB peak, vs. 9.9 on Minimax Music3). And YuE2 even at Q8 is vastly superior.
+Thanks so much for that!
+
+--- 0xShug0 2026-09-11 r=0
+In release v0.8.0 now.
+
+--- hf-lin 2026-11-03 r=0
+Thanks for bringing YuE2 to audio.cpp and sharing the speed and VRAM numbers!

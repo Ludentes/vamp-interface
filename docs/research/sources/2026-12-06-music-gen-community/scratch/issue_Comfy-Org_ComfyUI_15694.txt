@@ -1,0 +1,74 @@
+# Speed up ace step 1.5 with cuda graphs.
+comfyanonymous 2026-08-17 state=closed comments=1 reactions=1 https://github.com/Comfy-Org/ComfyUI/pull/15694
+null
+
+--- coderabbitai[bot] 2026-08-17 r=0
+<!-- This is an auto-generated comment: summarize by coderabbit.ai -->
+<!-- review_stack_entry_start -->
+
+[![Review Change Stack](https://storage.googleapis.com/coderabbit_public_assets/review-stack-in-coderabbit-ui.svg)](https://app.coderabbit.ai/change-stack/Comfy-Org/ComfyUI/pull/15694?utm_source=github_walkthrough&utm_medium=github&utm_campaign=change_stack)
+
+<!-- review_stack_entry_end -->
+<!-- walkthrough_start -->
+
+<details>
+<summary>📝 Walkthrough</summary>
+
+## Walkthrough
+
+The PR adds `CompactFixedKV` support for shared cache tracking during Llama decode and prefill. It updates ACE15 audio generation to use initialized KV caches, restricted audio logits, CFG-aware EOS scoring, remapped sampling, and preallocated output storage. The alternate language model enables compact KV and dynamic V-bar settings. `ACE15TEModel` delegates dynamic VRAM units to its selected transformer.
+
+</details>
+
+<!-- walkthrough_end -->
+<!-- final_review_risk_start -->
+**Merge Risk:** _🟡 Moderate_ · up to `2726f`
+
+The change can score tokens with the wrong model weights in some configurations and has an off-by-one EOS boundary, which may produce incorrect generation. The PR is not merge-ready until both correctness issues are fixed.
+<!-- final_review_risk_end -->
+<!-- pre_merge_checks_walkthrough_start -->
+
+<details>
+<summary>🚥 Pre-merge checks | ✅ 4 | ❌ 1</summary>
+
+### ❌ Failed checks (1 inconclusive)
+
+|     Check name    | Status         | Explanation                                                                                     | Resolution                                                                             |
+| :---------------: | :------------- | :---------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------- |
+| Description check | ❓ Inconclusive | No pull request description was provided, so the changes are not documented in the description. | Add a brief description that explains the CUDA graph and KV-cache performance changes. |
+
+<details>
+<summary>✅ Passed checks (4 passed)</summary>
+
+|         Check name         | Status   | Explanation                                                                                                |
+| :------------------------: | :------- | :--------------------------------------------------------------------------------------------------------- |
+|         Title check        | ✅ Passed | The title clearly describes the PR's main goal of improving ACE Step 1.5 performance with CUDA graphs.     |
+|     Docstring Coverage     | ✅ Passed | No functions found in the changed files to evaluate docstring coverage. Skipping docstring coverage check. |
+|     Linked Issues check    | ✅ Passed | Check skipped because no linked issues were found for this pull request.                                   |
+| Out of Scope Changes check | ✅ Passed | Check skipped because no linked issues were found for this pull request.                                   |
+
+</details>
+
+</details>
+
+<!-- pre_merge_checks_walkthrough_end -->
+<!-- tips_start -->
+
+---
+
+Thanks for using [CodeRabbit](https://coderabbit.ai?utm_source=oss&utm_medium=github&utm_campaign=Comfy-Org/ComfyUI&utm_content=15694)! It's free for OSS, and your support helps us grow. If you like it, consider giving us a shout-out.
+
+<details>
+<summary>❤️ Share</summary>
+
+- [X](https://twitter.com/intent/tweet?text=I%20just%20used%20%40coderabbitai%20for%20my%20code%20review%2C%20and%20it%27s%20fantastic%21%20It%27s%20free%20for%20OSS%20and%20offers%20a%20free%20trial%20for%20the%20proprietary%20code.%20Check%20it%20out%3A&url=https%3A//coderabbit.ai)
+- [Mastodon](https://mastodon.social/share?text=I%20just%20used%20%40coderabbitai%20for%20my%20code%20review%2C%20and%20it%27s%20fantastic%21%20It%27s%20free%20for%20OSS%20and%20offers%20a%20free%20trial%20for%20the%20proprietary%20code.%20Check%20it%20out%3A%20https%3A%2F%2Fcoderabbit.ai)
+- [Reddit](https://www.reddit.com/submit?title=Great%20tool%20for%20code%20review%20-%20CodeRabbit&text=I%20just%20used%20CodeRabbit%20for%20my%20code%20review%2C%20and%20it%27s%20fantastic%21%20It%27s%20free%20for%20OSS%20and%20offers%20a%20free%20trial%20for%20proprietary%20code.%20Check%20it%20out%3A%20https%3A//coderabbit.ai)
+- [LinkedIn](https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fcoderabbit.ai&mini=true&title=Great%20tool%20for%20code%20review%20-%20CodeRabbit&summary=I%20just%20used%20CodeRabbit%20for%20my%20code%20review%2C%20and%20it%27s%20fantastic%21%20It%27s%20free%20for%20OSS%20and%20offers%20a%20free%20trial%20for%20proprietary%20code)
+
+</details>
+
+
+<sub>Comment `@coderabbitai help` to get the list of available commands.</sub>
+
+<!-- tips_end -->

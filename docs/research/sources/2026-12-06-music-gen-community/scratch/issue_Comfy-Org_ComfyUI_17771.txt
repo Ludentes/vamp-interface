@@ -1,0 +1,766 @@
+# ComfyUI Workflow Issue: Blank Audio Outputs & Excessive Generation Time with ACE-Step 1.5
+EmmanuelWorrell 2026-11-15 state=open comments=4 reactions=0 https://github.com/Comfy-Org/ComfyUI/issues/17771
+### Custom Node Testing
+
+- [x] I have tried disabling custom nodes and the issue persists (see [how to disable custom nodes](https://docs.comfy.org/troubleshooting/custom-node-issues#step-1%3A-test-with-all-custom-nodes-disabled) if you need help)
+
+### Expected Behavior
+
+Here's a structured GitHub post addressing the ComfyUI workflow issues with ACE-Step 1.5 and reference audio processing:
+
+---
+
+### **ComfyUI Workflow Issue: Blank Audio Outputs & Excessive Generation Time with ACE-Step 1.5**  
+**Hardware Specs**: CyberPowerPC - AMD Ryzen 7 7800X3D / RX 9070 XT / 32GB DDR5 / 2TB SSD  
+
+---
+
+#### **Problem Summary**  
+When using the ACE-Step 1.5 workflow with reference audio, the following issues occur:  
+1. **Silent/Blank Audio Outputs**: Generated files are completely silent despite valid input.  
+2. **Excessive Generation Time**: 3–4 minute songs take **10+ minutes** to generate (expected <300s).  
+3. **Inconsistent Behavior**: Works occasionally but fails unpredictably, even with the same inputs.  
+
+---
+
+### **Reproduction Steps**  
+1. Load a reference audio file (e.g., 3:59 song).  
+2. Use **negative duration/trim values** (e.g., `trim_duration = -190`, `duration = 190`).  
+3. Run workflow with ACE-Step 1.5XL Reference Audio node.  
+4. Observe:  
+   - Silent output files (no audio data).  
+   - Generation time >10 minutes (vs. expected <300s).  
+
+---
+
+### **Root Cause Analysis**  
+1. **Reference Audio Encoding Issues**:  
+   - `ACEStep15XLReferenceAudio` node may fail to encode/decode audio properly when using negative durations.  
+   - Logs show `VAEEncodeAudio` errors:  
+     ```  
+     [WARNING] Failed to decode reference audio (silent output).  
+     ```  
+   - Confirmed in `Manny_ACE_DURATION_CONTROL.json`:  
+     ```json  
+     "denoise": 1.0, "reference_start_seconds": 0.05 (likely incorrect).  
+     ```  
+
+2. **Node Compatibility Issues**:  
+   - `Power Puter (rgthree)` nodes using `random.int`/`random.choice` may introduce instability.  
+   - Missing dependencies (e.g., `srt`, `skimage`) in custom nodes (e.g., `ComfyUI-WhisperX`, `RyanOnTheInside`).  
+
+3. **GPU Utilization**:  
+   - ROCm/CUDA warnings in logs:  
+     ```  
+     [WARNING] Failed to run offload-arch: binary not found.  
+     ```  
+   - AMD RX 9070 XT may not be fully utilized due to ComfyUI's new **Nodes 2.0** rendering incompatibilities.  
+
+---
+
+### **Proposed Fixes**  
+1. **Correct Duration/Trim Logic**:  
+   - Replace negative values with **positive durations** (e.g., `trim_duration = 200`, `duration = 200`).  
+   - Set `reference_start_seconds = 0.0` (not `0.05`).  
+
+2. **Update Dependencies**:  
+   - Install missing modules:  
+     ```bash  
+     pip install srt scikit-image  
+     ```  
+
+3. **Optimize GPU Usage**:  
+   - Disable ComfyUI Nodes 2.0 (via `--disable-nodes2` flag) for stable rendering.  
+   - Ensure `comfy-kitchen` and `comfyui-ollama` are updated.  
+
+4. **Test with Latest ACE-Step 1.5**:  
+   - Use `acestep_v1.5_xl_merge_base_turbo_ta_0.5.safetensors` (see `Manny_ACE_AUDIO_1.5_LATENT_INIT.json`).  
+
+---
+
+### **Log Snippets**  
+```  
+[WARNING] Failed to decode reference audio (silent output).  
+[INFO] Model storage policy: fast_disk=True paths=['C:\\ComfyUI\\models\\acestep_v1.5_xl...']  
+[ERROR] Exception in callback: ConnectionResetError: [WinError 10054]  
+```  
+
+---
+
+### **Request**  
+Please investigate:  
+- ACE-Step 1.5 compatibility with negative duration/trim values.  
+- GPU acceleration bottlenecks on AMD hardware.  
+- Node stability with `rgthree-comfy` and `RES4LYF` samplers.  
+
+**Attachments**:  
+- [Manny_ACE_DURATION_CONTROL.json](#)  
+- [ComfyUI Log](#)  
+
+--- 
+
+This post isolates the issue, provides actionable steps, and highlights system-specific constraints. Let me know if you need further refinements!
+
+### Actual Behavior
+
+<img width="1920" height="1080" alt="cui blankfile_2026 11 15-14 48" src="https://github.com/user-attachments/assets/3d213050-f95d-4535-b5ae-23414abe3ce0" /> The screen shot shows a blank file's graph. 
+
+[Mystic Glass Divide_Gothic Rock_SFT_XL_00001_.mp3](https://github.com/user-attachments/files/34885716/Mystic.Glass.Divide_Gothic.Rock_SFT_XL_00001_.mp3) This is the output a very tiny file for a music file. This is the result of the graph. The graph of successful music files have a jagged pattern.
+
+### Steps to Reproduce
+
+Load a reference audio file (e.g., 3:59 song).
+Use negative duration/trim values (e.g., trim_duration = -190, duration = 190).
+Run workflow with ACE-Step 1.5XL Reference Audio node.
+Observe:
+Silent output files (no audio data).
+Generation time >10 minutes (vs. expected <300s).
+
+### Debug Logs
+
+```powershell
+2026-11-15 14:45:40
+
+←[32m[INFO]←[0m setup plugin alembic.autogenerate.schemas
+←[32m[INFO]←[0m setup plugin alembic.autogenerate.tables
+←[32m[INFO]←[0m setup plugin alembic.autogenerate.types
+←[32m[INFO]←[0m setup plugin alembic.autogenerate.constraints
+←[32m[INFO]←[0m setup plugin alembic.autogenerate.defaults
+←[32m[INFO]←[0m setup plugin alembic.autogenerate.comments
+←[32m[INFO]←[0m setup plugin alembic.autogenerate.checkconstraint_byname
+[WARNING] On windows we are currently forcing single GPU mode in ComfyUI due to a Nvidia related issue, if you want to disable this use: --cuda-device all
+[START] Security scan
+[DONE] Security scan
+** ComfyUI startup time: 2026-11-15 14:37:21.867
+** Platform: Windows
+** Python version: 3.12.10 (tags/v3.12.10:0cc8128, Apr  8 2025, 12:21:36) [MSC v.1943 64 bit (AMD64)]
+** Python executable: C:\ComfyUI_windows_portable\python_embeded\python.exe
+** ComfyUI Path: C:\ComfyUI_windows_portable\ComfyUI
+** ComfyUI Base Folder Path: C:\ComfyUI_windows_portable\ComfyUI
+** User directory: C:\ComfyUI_windows_portable\ComfyUI\user
+** ComfyUI-Manager config path: C:\ComfyUI_windows_portable\ComfyUI\user\__manager\config.ini
+** Log path: C:\ComfyUI_windows_portable\ComfyUI\user\comfyui.log
+[INFO] [PRE] ComfyUI-Manager
+[INFO]
+Prestartup times for custom nodes:
+[INFO]    0.0 seconds: C:\ComfyUI_windows_portable\ComfyUI\custom_nodes\rgthree-comfy
+[INFO]    0.0 seconds: C:\ComfyUI_windows_portable\ComfyUI\custom_nodes\ComfyUI-Easy-Use
+[INFO]
+[WARNING] failed to run offload-arch: binary not found.
+[INFO] Found comfy_kitchen backend eager: {'available': True, 'disabled': False, 'unavailable_reason': None, 'capabilities': ['adaln', 'apply_rope', 'apply_rope1', 'apply_rope1_', 'apply_rope_', 'apply_rope_split_half', 'apply_rope_split_half1', 'apply_rope_split_half1_', 'apply_rope_split_half_', 'convrot_w4a4_linear', 'dequantize_convrot_w4a4_weight', 'dequantize_int8_convrot_weight', 'dequantize_int8_convrot_weight_dtype', 'dequantize_int8_embedding', 'dequantize_int8_simple', 'dequantize_int8_simple_dtype', 'dequantize_mxfp8', 'dequantize_nvfp4', 'dequantize_per_tensor_fp8', 'dequantize_w4a8_int8_weight', 'fp16_conv3d', 'fp16_conv3d_out', 'fp16_linear', 'gemv_awq_w4a16', 'group_norm_silu_pad3d', 'group_norm_silu_pad3d_out', 'group_norm_stats3d', 'int8_linear', 'int8_linear_modulated', 'int8_linear_rms_modulated', 'na3d', 'prepare_int4_weight_for_int8_linear', 'quantize_and_rotate_rowwise', 'quantize_convrot_w4a4_weight', 'quantize_int8_convrot_weight', 'quantize_int8_rowwise', 'quantize_int8_tensorwise', 'quantize_mxfp8', 'quantize_nvfp4', 'quantize_per_tensor_fp8', 'quantize_svdquant_w4a4', 'quantize_w4a8_int8_weight', 'rms_adaln', 'rms_gated_residual', 'rms_rope', 'rms_rope1', 'rms_rope1_', 'rms_rope_', 'rms_rope_split_half', 'rms_rope_split_half1', 'rms_rope_split_half1_', 'rms_rope_split_half_', 'rotate_int8_convrot_weight', 'scaled_mm_mxfp8', 'scaled_mm_nvfp4', 'scaled_mm_svdquant_w4a4', 'sol_attn', 'stochastic_rounding_fp8', 'w4a8_int8_linear', 'w4a8_packed_linear', 'window_attention']}
+[INFO] Found comfy_kitchen backend hip: {'available': True, 'disabled': False, 'unavailable_reason': None, 'capabilities': ['adaln', 'apply_rope', 'apply_rope1', 'apply_rope1_', 'apply_rope_', 'apply_rope_split_half', 'apply_rope_split_half1', 'apply_rope_split_half1_', 'apply_rope_split_half_', 'convrot_w4a4_linear', 'dequantize_convrot_w4a4_weight', 'dequantize_int8_convrot_weight_dtype', 'dequantize_int8_simple_dtype', 'dequantize_per_tensor_fp8', 'dequantize_w4a8_int8_weight', 'fp16_conv3d', 'fp16_conv3d_out', 'fp16_linear', 'gemv_awq_w4a16', 'group_norm_silu_pad3d', 'group_norm_silu_pad3d_out', 'group_norm_stats3d', 'int8_linear', 'int8_linear_modulated', 'int8_linear_rms_modulated', 'na3d', 'quantize_and_rotate_rowwise', 'quantize_convrot_w4a4_weight', 'quantize_int8_convrot_weight', 'quantize_int8_rowwise', 'quantize_int8_tensorwise', 'quantize_per_tensor_fp8', 'quantize_svdquant_w4a4', 'quantize_w4a8_int8_weight', 'rms_adaln', 'rms_gated_residual', 'rms_rope', 'rms_rope1', 'rms_rope1_', 'rms_rope_', 'rms_rope_split_half', 'rms_rope_split_half1', 'rms_rope_split_half1_', 'rms_rope_split_half_', 'scaled_mm_svdquant_w4a4', 'sol_attn', 'stochastic_rounding_fp8', 'w4a8_int8_linear', 'window_attention']}
+[INFO] Found comfy_kitchen backend triton: {'available': True, 'disabled': True, 'unavailable_reason': None, 'capabilities': ['adaln', 'apply_rope', 'apply_rope1', 'apply_rope1_', 'apply_rope_', 'apply_rope_split_half', 'apply_rope_split_half1', 'apply_rope_split_half1_', 'apply_rope_split_half_', 'dequantize_nvfp4', 'dequantize_per_tensor_fp8', 'int8_linear', 'na3d', 'quantize_and_rotate_rowwise', 'quantize_int8_rowwise', 'quantize_mxfp8', 'quantize_nvfp4', 'quantize_per_tensor_fp8', 'rms_adaln', 'rms_rope', 'rms_rope1', 'rms_rope1_', 'rms_rope_', 'rms_rope_split_half', 'rms_rope_split_half1', 'rms_rope_split_half1_', 'rms_rope_split_half_', 'w4a8_int8_linear']}
+[INFO] Found comfy_kitchen backend cuda: {'available': True, 'disabled': True, 'unavailable_reason': None, 'capabilities': ['adaln', 'apply_rope', 'apply_rope1', 'apply_rope1_', 'apply_rope_', 'apply_rope_split_half', 'apply_rope_split_half1', 'apply_rope_split_half1_', 'apply_rope_split_half_', 'closest_hit_on_mesh', 'closest_point_on_mesh', 'connected_components', 'convrot_w4a4_linear', 'delaunay3d', 'dequantize_convrot_w4a4_weight', 'dequantize_int8_convrot_weight', 'dequantize_int8_convrot_weight_dtype', 'dequantize_int8_simple', 'dequantize_int8_simple_dtype', 'dequantize_nvfp4', 'dequantize_per_tensor_fp8', 'dequantize_w4a8_int8_weight', 'edge_collapse_checks', 'fp16_conv3d', 'fp16_conv3d_out', 'fp16_linear', 'gemv_awq_w4a16', 'group_norm_silu_pad3d', 'group_norm_silu_pad3d_out', 'group_norm_stats3d', 'mesh_bvh', 'min_cut', 'na3d', 'prepare_int4_weight_for_int8_linear', 'quantize_and_rotate_rowwise', 'quantize_convrot_w4a4_weight', 'quantize_int8_convrot_weight', 'quantize_int8_rowwise', 'quantize_int8_tensorwise', 'quantize_mxfp8', 'quantize_nvfp4', 'quantize_per_tensor_fp8', 'quantize_svdquant_w4a4', 'quantize_w4a8_int8_weight', 'rms_adaln', 'rms_rope', 'rms_rope1', 'rms_rope1_', 'rms_rope_', 'rms_rope_split_half', 'rms_rope_split_half1', 'rms_rope_split_half1_', 'rms_rope_split_half_', 'rotate_int8_convrot_weight', 'scaled_mm_svdquant_w4a4', 'sol_attn', 'stochastic_rounding_fp8', 'w4a8_int8_linear', 'w4a8_packed_linear', 'window_attention']}
+[INFO] Found comfy_kitchen backend ascend: {'available': False, 'disabled': False, 'unavailable_reason': "torch-npu is not installed: No module named 'torch_npu'", 'capabilities': []}
+[INFO] Checkpoint files will always be loaded safely.
+[INFO] Total VRAM 16304 MB, total RAM 31903 MB
+[INFO] pytorch version: 2.9.1+rocm7.2.1
+[INFO] Set: torch.backends.cudnn.enabled = False for better AMD performance.
+[INFO] AMD arch: gfx1201
+[INFO] ROCm version: (7, 2)
+[INFO] Set vram state to: NORMAL_VRAM
+[INFO] Device: cuda:0 AMD Radeon RX 9070 XT : native
+[INFO] Using async weight offloading with 2 streams
+[INFO] Enabled pinned memory 12761.0
+[INFO] Using pytorch attention
+[INFO] Python version: 3.12.10 (tags/v3.12.10:0cc8128, Apr  8 2025, 12:21:36) [MSC v.1943 64 bit (AMD64)]
+[INFO] ComfyUI version: 0.45.3
+[INFO] comfy-aimdo version: 0.6.0
+[INFO] comfy-kitchen version: 0.2.41
+[INFO] comfyui-frontend-package version: 1.58.5
+[INFO] comfyui-workflow-templates version: 0.11.107
+[INFO] comfyui-embedded-docs version: 0.5.16
+[INFO] comfy-aimdo version: 0.6.0
+[INFO] comfy-kitchen version: 0.2.41
+[INFO] [Prompt Server] web root: C:\ComfyUI_windows_portable\python_embeded\Lib\site-packages\comfyui_frontend_package\static
+[INFO] Asset seeder disabled
+[INFO] [START] ComfyUI-Manager
+[ComfyUI-Manager] Using GitPython backend
+[INFO] [ComfyUI-Manager] network_mode: public
+[WARNING] [ComfyUI-Manager] The matrix sharing feature has been disabled because the `matrix-nio` dependency is not installed.
+        To use this feature, please run the following command:
+        C:\ComfyUI_windows_portable\python_embeded\python.exe -m pip install matrix-nio
+
+[INFO] No OpenGL_accelerate module loaded: No module named 'OpenGL_accelerate'
+[AudioSeparation] Registering 6 node(s) for version 1.1.3.
+[ComfyUI-Easy-Use] server: v1.3.7 Loaded
+[ComfyUI-Easy-Use] web root: C:\ComfyUI_windows_portable\ComfyUI\custom_nodes\ComfyUI-Easy-Use\web_version/v2 Loaded
+[FL AceStep] Registered JS extension directory: C:\ComfyUI_windows_portable\ComfyUI\custom_nodes\ComfyUI-FL-AceStep-Training\js
+[INFO] Registered JS extension directory: C:\ComfyUI_windows_portable\ComfyUI\custom_nodes\ComfyUI-FL-AceStep-Training\js
+[FL AceStep] ACEStep models directory: C:\ComfyUI_windows_portable\ComfyUI\models\acestep
+[INFO] ACEStep models directory: C:\ComfyUI_windows_portable\ComfyUI\models\acestep
+
+     _    ____ _____   ____  _
+    / \  / ___| ____|_/ ___|| |_ ___ _ __
+   / _ \| |   |  _| |_\___ \| __/ _ \ '_ \
+  / ___ \ |___| |___ _ ___) | ||  __/ |_) |
+ /_/   \_\____|_____|_|____/ \__\___| .__/
+                                    |_|    Training
+
+FL AceStep Training Custom Nodes Loaded - Version 1.1.0
+[FL AceStep] Loaded 6 nodes successfully
+[INFO] Loaded 6 nodes successfully
+[WARNING] Traceback (most recent call last):
+  File "C:\ComfyUI_windows_portable\ComfyUI\nodes.py", line 2276, in load_custom_node
+    module_spec.loader.exec_module(module)
+  File "<frozen importlib._bootstrap_external>", line 999, in exec_module
+  File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+  File "C:\ComfyUI_windows_portable\ComfyUI\custom_nodes\ComfyUI-WhisperX\__init__.py", line 5, in <module>
+    from .nodes import LoadAudioPath,WhisperX,PreViewSRT,SRTToString
+  File "C:\ComfyUI_windows_portable\ComfyUI\custom_nodes\ComfyUI-WhisperX\nodes.py", line 2, in <module>
+    import srt
+ModuleNotFoundError: No module named 'srt'
+
+[WARNING] Cannot import C:\ComfyUI_windows_portable\ComfyUI\custom_nodes\ComfyUI-WhisperX module for custom nodes: No module named 'srt'
+RYAN ON THE INSIDE - Custom Nodes Loaded
+[RyanOnTheInside] Copying extension file: widget_hotkey.js
+[WARNING] [RyanOnTheInside] Failed to load .nodes.masks.temporal_masks: No module named 'skimage'
+[WARNING] [RyanOnTheInside] Failed to load .nodes.flex.feature_extractors: No module named 'skimage'
+[WARNING] [RyanOnTheInside] Failed to load .nodes.flex.feature_extractors_whisper: No module named 'skimage'
+[WARNING] [RyanOnTheInside] Failed to load .nodes.flex.feature_extractors_audio: No module named 'skimage'
+[WARNING] [RyanOnTheInside] Failed to load .nodes.flex.feature_extractors_midi: No module named 'skimage'
+[WARNING] [RyanOnTheInside] Failed to load .nodes.flex.feature_extractors_proximity: No module named 'skimage'
+[WARNING] [RyanOnTheInside] Failed to load .nodes.flex.flex_externals: No module named 'skimage'
+[WARNING] [RyanOnTheInside] Failed to load .nodes.masks.optical_flow_masks: No module named 'skimage'
+[WARNING] [RyanOnTheInside] Failed to load .nodes.masks.particle_system_masks: No module named 'skimage'
+[WARNING] [RyanOnTheInside] Failed to load .nodes.masks.flex_masks: No module named 'skimage'
+[WARNING] [RyanOnTheInside] Failed to load .nodes.video.flex_video: No module named 'skimage'
+Checking for AdvancedLivePortrait at: None
+Checking for Advanced-ControlNet at: None
+Checking for AnimateDiff-Evolved at: None
+ComfyUI-AdvancedLivePortrait not found. FlexExpressionEditor will not be available. Install ComfyUI-AdvancedLivePortrait and restart ComfyUI.
+ComfyUI-Advanced-ControlNet not found. Advanced-ControlNet feature nodes will not be available. Install ComfyUI-Advanced-ControlNet and restart ComfyUI.
+ComfyUI-AnimateDiff-Evolved not found. AnimateDiff feature nodes will not be available. Install ComfyUI-AnimateDiff-Evolved and restart ComfyUI.
+[comfyui_ryanontheinside.acestep] [ACE-Step Patches] Patched resolve_areas_and_cond_masks_multidim for 1D latent support
+[comfyui_ryanontheinside.acestep] [ACE-Step Patches] Patched comfy.utils.reshape_mask for 1D latent support
+[VAELoaderCPU] loaded: 'Load VAE (CPU, for encoding)'
+[INFO] Using pytorch attention
+(RES4LYF) Init
+(RES4LYF) Importing beta samplers.
+(RES4LYF) Importing legacy samplers.
+
+[rgthree-comfy] Loaded 48 magnificent nodes. 🎉
+
+[rgthree-comfy] ComfyUI's new Node 2.0 rendering may be incompatible with some rgthree-comfy nodes and features, breaking some rendering as well as losing the ability to access a node's properties (a vital part of many nodes). It also appears to run MUCH more slowly spiking CPU usage and causing jankiness and unresponsiveness, especially with large workflows. Personally I am not planning to use the new Nodes 2.0 and, unfortunately, am not able to invest the time to investigate and overhaul rgthree-comfy where needed. If you have issues when Nodes 2.0 is enabled, I'd urge you to switch it off as well and join me in hoping ComfyUI is not planning to deprecate the existing, stable canvas rendering all together.
+
+[INFO]
+Import times for custom nodes:
+[INFO]    0.0 seconds: C:\ComfyUI_windows_portable\ComfyUI\custom_nodes\websocket_image_save.py
+[INFO]    0.0 seconds: C:\ComfyUI_windows_portable\ComfyUI\custom_nodes\ComfyUI-NodeReset
+[INFO]    0.0 seconds: C:\ComfyUI_windows_portable\ComfyUI\custom_nodes\comfyui_vae_loader_cpu.py
+[INFO]    0.0 seconds (IMPORT FAILED): C:\ComfyUI_windows_portable\ComfyUI\custom_nodes\ComfyUI-WhisperX
+[INFO]    0.0 seconds: C:\ComfyUI_windows_portable\ComfyUI\custom_nodes\ComfyUI-ACEStep
+[INFO]    0.0 seconds: C:\ComfyUI_windows_portable\ComfyUI\custom_nodes\ComfyUI-DynPromptSimplified
+[INFO]    0.0 seconds: C:\ComfyUI_windows_portable\ComfyUI\custom_nodes\ComfyUI-FL-AceStep-Training
+[INFO]    0.0 seconds: C:\ComfyUI_windows_portable\ComfyUI\custom_nodes\ComfyUI-faster-whisper
+[INFO]    0.0 seconds: C:\ComfyUI_windows_portable\ComfyUI\custom_nodes\rgthree-comfy
+[INFO]    0.1 seconds: C:\ComfyUI_windows_portable\ComfyUI\custom_nodes\ComfyUI-VideoHelperSuite
+[INFO]    0.1 seconds: C:\ComfyUI_windows_portable\ComfyUI\custom_nodes\AudioSeparation
+[INFO]    0.2 seconds: C:\ComfyUI_windows_portable\ComfyUI\custom_nodes\RES4LYF
+[INFO]    0.2 seconds: C:\ComfyUI_windows_portable\ComfyUI\custom_nodes\comfyui-audio-expo
+[INFO]    0.2 seconds: C:\ComfyUI_windows_portable\ComfyUI\custom_nodes\comfyui-ollama
+[INFO]    0.6 seconds: C:\ComfyUI_windows_portable\ComfyUI\custom_nodes\ComfyUI_RyanOnTheInside
+[INFO]    1.8 seconds: C:\ComfyUI_windows_portable\ComfyUI\custom_nodes\ComfyUI-Easy-Use
+[INFO]
+[INFO] Using RAM pressure cache.
+[INFO] ComfyUI is developed by Comfy Org. We also offer commercial products to deploy ComfyUI as scalable cloud endpoints. Visit platform.comfy.org/ascii for more information.
+[INFO] Starting server
+
+[INFO] To see the GUI go to: http://0.0.0.0:8188
+[INFO] To see the GUI go to: http://[::]:8188
+[WARNING] [DEPRECATION WARNING] Detected import of deprecated legacy API: /extensions/core/widgetInputs.js. This is likely caused by a custom node extension using outdated APIs. Please update your extensions or contact the extension author for an updated version.
+[INFO] [ComfyUI-Manager] The ComfyRegistry cache update is still in progress, so an outdated cache is being used.
+FETCH DATA from: C:\ComfyUI_windows_portable\python_embeded\Lib\site-packages\comfyui_manager\custom-node-list.json [DONE]
+[INFO] HTTP Request: GET http://127.0.0.1:11434/api/tags "HTTP/1.1 200 OK"
+[INFO] HTTP Request: GET http://127.0.0.1:11434/api/tags "HTTP/1.1 200 OK"
+[INFO] HTTP Request: GET http://127.0.0.1:11434/api/tags "HTTP/1.1 200 OK"
+[ERROR] Exception in callback _ProactorBasePipeTransport._call_connection_lost(None)
+handle: <Handle _ProactorBasePipeTransport._call_connection_lost(None)>
+Traceback (most recent call last):
+  File "asyncio\events.py", line 88, in _run
+  File "asyncio\proactor_events.py", line 165, in _call_connection_lost
+ConnectionResetError: [WinError 10054] An existing connection was forcibly closed by the remote host
+[INFO] got prompt
+[rgthree-comfy][Power Puter] Note, Power Puter (node #189) cannot be cached b/c it's using a non-deterministic function call. Matches function call for `random.int`.
+[rgthree-comfy][Power Puter] Note, Power Puter (node #190) cannot be cached b/c it's using a non-deterministic function call. Matches function call for `random.int`.
+[rgthree-comfy][Power Puter] Note, Power Puter (node #204) cannot be cached b/c it's using a non-deterministic function call. Matches function call for `random.choice`.
+[rgthree-comfy][Power Puter] Note, Power Puter (node #202) cannot be cached b/c it's using a non-deterministic function call. Matches function call for `random.choice`.
+[rgthree-comfy][Power Puter] Note, Power Puter (node #203) cannot be cached b/c it's using a non-deterministic function call. Matches function call for `random.choice`.
+[rgthree-comfy][Power Puter] Power Puter node #203 should update to use the `random.choice` built-in instead of `random_choice`.
+[rgthree-comfy][Power Puter] Power Puter node #202 should update to use the `random.choice` built-in instead of `random_choice`.
+[rgthree-comfy][Power Puter] Power Puter node #204 should update to use the `random.choice` built-in instead of `random_choice`.
+[INFO] Model storage policy: fast_disk=True paths=['C:\\ComfyUI_windows_portable\\ComfyUI\\models\\vae\\ace_1.5_vae.safetensors']
+[INFO] VAE load device: cuda:0, offload device: cpu, dtype: torch.float16
+[INFO] HTTP Request: POST http://127.0.0.1:11434/api/generate "HTTP/1.1 200 OK"
+[INFO] HTTP Request: POST http://127.0.0.1:11434/api/generate "HTTP/1.1 200 OK"
+[INFO] HTTP Request: POST http://127.0.0.1:11434/api/generate "HTTP/1.1 200 OK"
+[EasyUse] Save Text: Saving to ComfyUI\output\Ace_Lyrics\Fading Light of Endless Nights_Gothic PostPunk.txt
+[INFO] Requested to load AudioOobleckVAE
+[INFO] 0 models unloaded.
+[INFO] loaded completely;  321.70 MB loaded, full load: True
+[WARNING] Warning: Ran out of memory when regular VAE encoding, retrying with tiled VAE encoding.
+[INFO] Model storage policy: fast_disk=True paths=['C:\\ComfyUI_windows_portable\\ComfyUI\\models\\text_encoders\\qwen_0.6b_ace15.safetensors', 'C:\\ComfyUI_windows_portable\\ComfyUI\\models\\text_encoders\\qwen_4b_ace15.safetensors']
+[INFO] CLIP/text encoder model load device: cuda:0, offload device: cpu, current: cpu, dtype: torch.float16
+[INFO] Requested to load ACE15TEModel_
+[INFO] 0 models unloaded.
+[INFO] loaded partially; 0.00 MB usable, 0.00 MB loaded, 9126.79 MB offloaded, 3525.43 MB buffer reserved, lowvram patches: 0
+C:\ComfyUI_windows_portable\ComfyUI\comfy\ops.py:105: UserWarning: Using AOTriton backend for Efficient Attention forward... (Triggered internally at C:/b/pytorch/aten/src/ATen/native/transformers/hip/attention.hip:1452.)
+  return torch.nn.functional.scaled_dot_product_attention(q, k, v, *args, **kwargs)
+LM sampling:  29%|███████████████████▋                                               | 176/600 [00:52<02:04,  3.42it/s][INFO] FETCH ComfyRegistry Data [DONE]
+[INFO] [ComfyUI-Manager] default cache updated: https://api.comfy.org/nodes
+FETCH DATA from: C:\ComfyUI_windows_portable\ComfyUI\user\__manager\cache\1514988643_custom-node-list.json [DONE]
+LM sampling:  30%|███████████████████▊                                               | 177/600 [00:53<02:36,  2.71it/s][INFO] [ComfyUI-Manager] All startup tasks have been completed.
+LM sampling: 100%|███████████████████████████████████████████████████████████████████| 600/600 [02:57<00:00,  3.39it/s]
+[INFO] 0 models unloaded.
+[INFO] loaded partially; 0.00 MB usable, 0.00 MB loaded, 9126.79 MB offloaded, 3525.43 MB buffer reserved, lowvram patches: 0
+[INFO] model weight dtype torch.bfloat16, manual cast: None
+[INFO] model_type FLOW
+[INFO] Model storage policy: fast_disk=True paths=['C:\\ComfyUI_windows_portable\\ComfyUI\\models\\diffusion_models\\acestep_v1.5_xl_merge_base_turbo_ta_0.5.safetensors']
+[INFO] Requested to load ACEStep15
+[INFO] 0 models unloaded.
+[INFO] loaded partially; 0.00 MB usable, 0.00 MB loaded, 9511.56 MB offloaded, 197.56 MB buffer reserved, lowvram patches: 0
+(RES4LYF) rk_type: res_2s
+100%|██████████████████████████████████████████████████████████████████████████████████| 46/46 [01:59<00:00,  2.60s/it]
+[INFO] Requested to load AudioOobleckVAE
+[INFO] 0 models unloaded.
+[INFO] loaded completely;  321.70 MB loaded, full load: True
+C:\ComfyUI_windows_portable\ComfyUI\custom_nodes\comfyui-audio-expo\src\nodes.py:242: RuntimeWarning: invalid value encountered in cast
+  data = (data * 32767).astype(np.int16)
+[INFO] Prompt executed in 355.85 seconds
+```
+
+### Other
+
+Flags did not solve these problems. 
+
+[ACE-Step 1.5 — Latent-Init Reference Audio (ComfyUI) v0.01.json](https://github.com/user-attachments/files/34885666/ACE-Step.1.5.Latent-Init.Reference.Audio.ComfyUI.v0.01.json)
+
+<img width="1920" height="1080" alt="cui blankfile_2026 11 15-14 48" src="https://github.com/user-attachments/assets/a538bdf9-0a78-4fe9-8750-daa8602f35e0" />
+
+Command line flags used:
+ --disable-dynamic-vram
+ --cpu-vae
+  --disable-async-offload --disable-pinned-memory
+
+--- urolovnuriddin94-code 2026-11-16 r=0
+urolovnuriddin94@gmail.com
+
+--- EmmanuelWorrell 2026-11-23 r=0
+
+
+Reference Audio Conditioning No Longer Producing Novel Songs in ACE-Step Workflow (ComfyUI 0.46.2)
+Environment
+ComfyUI: 0.46.2
+Windows 11
+AMD Radeon RX 9070 XT
+PyTorch 2.9.1+rocm7.2.1
+ACE-Step 1.5 workflow using reference audio conditioning and latent-init
+Description
+
+A workflow that previously allowed generation of new songs while preserving the reference singer's vocal identity no longer behaves as expected.
+
+The workflow uses:
+
+Reference audio → VAEEncodeAudio → latent initialization
+ACE-Step 1.5 / ACE-Step XL reference audio conditioning
+Custom lyrics and tags generated through Ollama
+Multiple ACE-Step samplers (Turbo, SFT, Turbo XL, SFT XL)
+
+The workflow previously produced:
+
+Reference singer vocal characteristics
+New arrangements
+New instrumentation
+New song structure
+Good lyric adherence
+
+Current behavior appears to have changed.
+
+Current Behavior
+
+At higher denoise values (approximately 0.55-0.60):
+
+Reference voice influence is mostly lost
+Vocals become generic/robotic
+Lyrics follow better
+
+At lower denoise values (approximately 0.25-0.35):
+
+Reference voice returns strongly
+However arrangement, instrumentation, and overall musical structure remain extremely similar to the source reference audio
+Generated output sounds closer to a reconstruction/remix of the source rather than a new song
+
+The result is an apparent tradeoff:
+
+Higher denoise:
+  New song structure
+  Incorrect/generic voice
+
+Lower denoise:
+  Correct voice
+  Arrangement copied from source
+
+
+Previously the workflow was capable of:
+
+Correct voice
++
+New arrangement
++
+New song
+
+Troubleshooting Performed
+Confirmed Working
+Reference audio loads successfully
+Reference voice influence still exists
+ACE-Step samplers complete successfully
+No conditioning or sampling errors appear in logs
+Tested
+Denoise values from 0.25 to 0.60
+Reference strength changes
+Turbo XL sampler
+Empty latent initialization
+Different duration settings
+Different reference audio segments
+generate_audio_codes enabled and disabled
+Results
+Lower denoise
+
+Reference voice returns, but generated music remains heavily tied to source arrangement.
+
+Empty latent
+
+Replacing latent-init with EmptyLatent produced noisy/distorted outputs and did not restore previous behavior.
+
+Reference strength
+
+Changing reference strength had minimal effect on arrangement similarity.
+
+Expected Behavior
+
+Reference audio should primarily guide:
+
+vocal identity
+vocal timbre
+singing style
+
+while still allowing generation of:
+
+new instrumentation
+new arrangement
+new composition
+
+instead of largely reproducing the source audio structure.
+
+Additional Notes
+
+The issue appears more related to reference-audio conditioning / latent-init behavior than to GPU execution. Generation completes successfully and logs do not show conditioning failures.
+
+It is unclear whether the change originates from:
+
+ComfyUI 0.46.2
+ACE-Step nodes
+ACE-Step model behavior
+Changes in latent audio conditioning
+
+but the behavior differs noticeably from the workflow's previous output characteristics.
+
+I would also attach:
+
+The workflow JSON.
+One "old good" output.
+One "new problematic" output.
+The exact reference audio used.
+
+
+
+--- EmmanuelWorrell 2026-11-23 r=0
+
+
+Steps to Reproduce
+Start ComfyUI 0.46.2.
+Load the attached ACE-Step 1.5 workflow utilizing:
+VAEEncodeAudio latent initialization
+ACE-Step Reference Audio conditioning
+Turbo XL sampler
+Load a reference song containing a clearly identifiable singer.
+Provide completely different lyrics and tags from the reference song.
+Generate a song using the Turbo XL branch.
+Test A - Low Denoise
+
+Set:
+
+denoise = 0.25 - 0.35
+reference_strength = 1.0
+
+
+Generate the song.
+
+Observed Result:
+
+Vocal identity strongly matches the reference singer.
+Arrangement, instrumentation, musical structure, and overall sonic character remain very similar to the source reference audio.
+Output sounds closer to a reconstruction/remix than a new composition.
+
+Expected Result:
+
+Preserve singer identity while generating a substantially new song, arrangement, and instrumentation.
+Test B - Higher Denoise
+
+Set:
+
+denoise = 0.55 - 0.60
+reference_strength = 1.0
+
+
+Generate the song again.
+
+Observed Result:
+
+Instrumentation becomes somewhat more independent.
+Reference vocal characteristics are largely lost.
+Vocals become generic/robotic and no longer resemble the reference singer.
+
+Expected Result:
+
+Reference singer identity should remain recognizable while still allowing generation of a novel composition.
+Additional Validation Performed
+Tested multiple denoise values between 0.25 and 0.60.
+Tested different reference_strength values.
+Tested Turbo XL sampler.
+Tested EmptyLatent input.
+Tested shorter reference clips.
+Tested generate_audio_codes enabled and disabled.
+Generation completes successfully without workflow errors.
+Summary
+
+Current behavior appears to force a tradeoff:
+
+Low denoise:
+  Correct voice
+  Song resembles reference too closely
+
+High denoise:
+  New song
+  Reference voice lost
+
+
+The workflow previously produced:
+
+Correct voice
++
+New lyrics
++
+New arrangement
++
+New instrumentation
+
+
+and no longer appears capable of achieving that result under ComfyUI 0.46.2.
+
+--- EmmanuelWorrell 2026-11-23 r=0
+`←[32m[INFO]←[0m setup plugin alembic.autogenerate.schemas
+←[32m[INFO]←[0m setup plugin alembic.autogenerate.tables
+←[32m[INFO]←[0m setup plugin alembic.autogenerate.types
+←[32m[INFO]←[0m setup plugin alembic.autogenerate.constraints
+←[32m[INFO]←[0m setup plugin alembic.autogenerate.defaults
+←[32m[INFO]←[0m setup plugin alembic.autogenerate.comments
+←[32m[INFO]←[0m setup plugin alembic.autogenerate.checkconstraint_byname
+[WARNING] On windows we are currently forcing single GPU mode in ComfyUI due to a Nvidia related issue, if you want to disable this use: --cuda-device all
+[START] Security scan
+[DONE] Security scan
+** ComfyUI startup time: 2026-11-23 14:58:22.729
+** Platform: Windows
+** Python version: 3.12.10 (tags/v3.12.10:0cc8128, Apr  8 2025, 12:21:36) [MSC v.1943 64 bit (AMD64)]
+** Python executable: C:\ComfyUI_windows_portable\python_embeded\python.exe
+** ComfyUI Path: C:\ComfyUI_windows_portable\ComfyUI
+** ComfyUI Base Folder Path: C:\ComfyUI_windows_portable\ComfyUI
+** User directory: C:\ComfyUI_windows_portable\ComfyUI\user
+** ComfyUI-Manager config path: C:\ComfyUI_windows_portable\ComfyUI\user\__manager\config.ini
+** Log path: C:\ComfyUI_windows_portable\ComfyUI\user\comfyui.log
+[INFO] [PRE] ComfyUI-Manager
+[INFO]
+Prestartup times for custom nodes:
+[INFO]    0.0 seconds: C:\ComfyUI_windows_portable\ComfyUI\custom_nodes\rgthree-comfy
+[INFO]    0.0 seconds: C:\ComfyUI_windows_portable\ComfyUI\custom_nodes\ComfyUI-Easy-Use
+[INFO]
+[WARNING] failed to run offload-arch: binary not found.
+[INFO] Found comfy_kitchen backend triton: {'available': True, 'disabled': True, 'unavailable_reason': None, 'capabilities': ['adaln', 'apply_rope', 'apply_rope1', 'apply_rope1_', 'apply_rope_', 'apply_rope_split_half', 'apply_rope_split_half1', 'apply_rope_split_half1_', 'apply_rope_split_half_', 'dequantize_nvfp4', 'dequantize_per_tensor_fp8', 'int8_linear', 'na3d', 'quantize_and_rotate_rowwise', 'quantize_int8_rowwise', 'quantize_mxfp8', 'quantize_nvfp4', 'quantize_per_tensor_fp8', 'rms_adaln', 'rms_rope', 'rms_rope1', 'rms_rope1_', 'rms_rope_', 'rms_rope_split_half', 'rms_rope_split_half1', 'rms_rope_split_half1_', 'rms_rope_split_half_', 'w4a8_int8_linear']}
+[INFO] Found comfy_kitchen backend eager: {'available': True, 'disabled': False, 'unavailable_reason': None, 'capabilities': ['adaln', 'apply_rope', 'apply_rope1', 'apply_rope1_', 'apply_rope_', 'apply_rope_split_half', 'apply_rope_split_half1', 'apply_rope_split_half1_', 'apply_rope_split_half_', 'convrot_w4a4_linear', 'dequantize_convrot_w4a4_weight', 'dequantize_int8_convrot_weight', 'dequantize_int8_convrot_weight_dtype', 'dequantize_int8_embedding', 'dequantize_int8_simple', 'dequantize_int8_simple_dtype', 'dequantize_mxfp8', 'dequantize_nvfp4', 'dequantize_per_tensor_fp8', 'dequantize_w4a8_int8_weight', 'fp16_conv3d', 'fp16_conv3d_out', 'fp16_linear', 'gemv_awq_w4a16', 'group_norm_silu_pad3d', 'group_norm_silu_pad3d_out', 'group_norm_stats3d', 'int8_linear', 'int8_linear_modulated', 'int8_linear_rms_modulated', 'na3d', 'prepare_int4_weight_for_int8_linear', 'quantize_and_rotate_rowwise', 'quantize_convrot_w4a4_weight', 'quantize_int8_convrot_weight', 'quantize_int8_rowwise', 'quantize_int8_tensorwise', 'quantize_mxfp8', 'quantize_nvfp4', 'quantize_per_tensor_fp8', 'quantize_svdquant_w4a4', 'quantize_w4a8_int8_weight', 'rms_adaln', 'rms_gated_residual', 'rms_rope', 'rms_rope1', 'rms_rope1_', 'rms_rope_', 'rms_rope_split_half', 'rms_rope_split_half1', 'rms_rope_split_half1_', 'rms_rope_split_half_', 'rotate_int8_convrot_weight', 'scaled_mm_mxfp8', 'scaled_mm_nvfp4', 'scaled_mm_svdquant_w4a4', 'sol_attn', 'stochastic_rounding_fp8', 'w4a8_int8_linear', 'w4a8_packed_linear', 'window_attention']}
+[INFO] Found comfy_kitchen backend ascend: {'available': False, 'disabled': False, 'unavailable_reason': "torch-npu is not installed: No module named 'torch_npu'", 'capabilities': []}
+[INFO] Found comfy_kitchen backend hip: {'available': True, 'disabled': False, 'unavailable_reason': None, 'capabilities': ['adaln', 'apply_rope', 'apply_rope1', 'apply_rope1_', 'apply_rope_', 'apply_rope_split_half', 'apply_rope_split_half1', 'apply_rope_split_half1_', 'apply_rope_split_half_', 'convrot_w4a4_linear', 'dequantize_convrot_w4a4_weight', 'dequantize_int8_convrot_weight_dtype', 'dequantize_int8_simple_dtype', 'dequantize_per_tensor_fp8', 'dequantize_w4a8_int8_weight', 'fp16_conv3d', 'fp16_conv3d_out', 'fp16_linear', 'gemv_awq_w4a16', 'group_norm_silu_pad3d', 'group_norm_silu_pad3d_out', 'group_norm_stats3d', 'int8_linear', 'int8_linear_modulated', 'int8_linear_rms_modulated', 'na3d', 'quantize_and_rotate_rowwise', 'quantize_convrot_w4a4_weight', 'quantize_int8_convrot_weight', 'quantize_int8_rowwise', 'quantize_int8_tensorwise', 'quantize_per_tensor_fp8', 'quantize_svdquant_w4a4', 'quantize_w4a8_int8_weight', 'rms_adaln', 'rms_gated_residual', 'rms_rope', 'rms_rope1', 'rms_rope1_', 'rms_rope_', 'rms_rope_split_half', 'rms_rope_split_half1', 'rms_rope_split_half1_', 'rms_rope_split_half_', 'scaled_mm_svdquant_w4a4', 'sol_attn', 'stochastic_rounding_fp8', 'w4a8_int8_linear', 'window_attention']}
+[INFO] Found comfy_kitchen backend cuda: {'available': True, 'disabled': True, 'unavailable_reason': None, 'capabilities': ['adaln', 'apply_rope', 'apply_rope1', 'apply_rope1_', 'apply_rope_', 'apply_rope_split_half', 'apply_rope_split_half1', 'apply_rope_split_half1_', 'apply_rope_split_half_', 'closest_hit_on_mesh', 'closest_point_on_mesh', 'connected_components', 'convrot_w4a4_linear', 'delaunay3d', 'dequantize_convrot_w4a4_weight', 'dequantize_int8_convrot_weight', 'dequantize_int8_convrot_weight_dtype', 'dequantize_int8_simple', 'dequantize_int8_simple_dtype', 'dequantize_nvfp4', 'dequantize_per_tensor_fp8', 'dequantize_w4a8_int8_weight', 'edge_collapse_checks', 'fp16_conv3d', 'fp16_conv3d_out', 'fp16_linear', 'gemv_awq_w4a16', 'group_norm_silu_pad3d', 'group_norm_silu_pad3d_out', 'group_norm_stats3d', 'mesh_bvh', 'min_cut', 'na3d', 'prepare_int4_weight_for_int8_linear', 'quantize_and_rotate_rowwise', 'quantize_convrot_w4a4_weight', 'quantize_int8_convrot_weight', 'quantize_int8_rowwise', 'quantize_int8_tensorwise', 'quantize_mxfp8', 'quantize_nvfp4', 'quantize_per_tensor_fp8', 'quantize_svdquant_w4a4', 'quantize_w4a8_int8_weight', 'rms_adaln', 'rms_rope', 'rms_rope1', 'rms_rope1_', 'rms_rope_', 'rms_rope_split_half', 'rms_rope_split_half1', 'rms_rope_split_half1_', 'rms_rope_split_half_', 'rotate_int8_convrot_weight', 'scaled_mm_svdquant_w4a4', 'sol_attn', 'stochastic_rounding_fp8', 'w4a8_int8_linear', 'w4a8_packed_linear', 'window_attention']}
+[INFO] Checkpoint files will always be loaded safely.
+[INFO] Total VRAM 16304 MB, total RAM 31903 MB
+[INFO] pytorch version: 2.9.1+rocm7.2.1
+[INFO] Set: torch.backends.cudnn.enabled = False for better AMD performance.
+[INFO] AMD arch: gfx1201
+[INFO] ROCm version: (7, 2)
+[INFO] Set vram state to: NORMAL_VRAM
+[INFO] Device: cuda:0 AMD Radeon RX 9070 XT : native
+[INFO] Using async weight offloading with 2 streams
+[INFO] Enabled pinned memory 12761.0
+[INFO] Using pytorch attention
+[INFO] Python version: 3.12.10 (tags/v3.12.10:0cc8128, Apr  8 2025, 12:21:36) [MSC v.1943 64 bit (AMD64)]
+[INFO] ComfyUI version: 0.46.2
+[INFO] comfy-aimdo version: 0.6.0
+[INFO] comfy-kitchen version: 0.2.41
+[INFO] comfyui-frontend-package version: 1.59.6
+[INFO] comfyui-workflow-templates version: 0.11.114
+[INFO] comfyui-embedded-docs version: 0.5.17
+[INFO] comfy-aimdo version: 0.6.0
+[INFO] comfy-kitchen version: 0.2.41
+[INFO] [Prompt Server] web root: C:\ComfyUI_windows_portable\python_embeded\Lib\site-packages\comfyui_frontend_package\static
+[INFO] Asset seeder disabled
+[INFO] [START] ComfyUI-Manager
+[ComfyUI-Manager] Using GitPython backend
+[INFO] [ComfyUI-Manager] network_mode: public
+[WARNING] [ComfyUI-Manager] The matrix sharing feature has been disabled because the `matrix-nio` dependency is not installed.
+        To use this feature, please run the following command:
+        C:\ComfyUI_windows_portable\python_embeded\python.exe -m pip install matrix-nio
+
+[INFO] No OpenGL_accelerate module loaded: No module named 'OpenGL_accelerate'
+[AudioSeparation] Registering 6 node(s) for version 1.1.3.
+[ComfyUI-Easy-Use] server: v1.3.7 Loaded
+[ComfyUI-Easy-Use] web root: C:\ComfyUI_windows_portable\ComfyUI\custom_nodes\ComfyUI-Easy-Use\web_version/v2 Loaded
+[FL AceStep] Registered JS extension directory: C:\ComfyUI_windows_portable\ComfyUI\custom_nodes\ComfyUI-FL-AceStep-Training\js
+[INFO] Registered JS extension directory: C:\ComfyUI_windows_portable\ComfyUI\custom_nodes\ComfyUI-FL-AceStep-Training\js
+[FL AceStep] ACEStep models directory: C:\ComfyUI_windows_portable\ComfyUI\models\acestep
+[INFO] ACEStep models directory: C:\ComfyUI_windows_portable\ComfyUI\models\acestep
+
+     _    ____ _____   ____  _
+    / \  / ___| ____|_/ ___|| |_ ___ _ __
+   / _ \| |   |  _| |_\___ \| __/ _ \ '_ \
+  / ___ \ |___| |___ _ ___) | ||  __/ |_) |
+ /_/   \_\____|_____|_|____/ \__\___| .__/
+                                    |_|    Training
+
+FL AceStep Training Custom Nodes Loaded - Version 1.1.0
+[FL AceStep] Loaded 6 nodes successfully
+[INFO] Loaded 6 nodes successfully
+[WARNING] Traceback (most recent call last):
+  File "C:\ComfyUI_windows_portable\ComfyUI\nodes.py", line 2276, in load_custom_node
+    module_spec.loader.exec_module(module)
+  File "<frozen importlib._bootstrap_external>", line 999, in exec_module
+  File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+  File "C:\ComfyUI_windows_portable\ComfyUI\custom_nodes\ComfyUI-WhisperX\__init__.py", line 5, in <module>
+    from .nodes import LoadAudioPath,WhisperX,PreViewSRT,SRTToString
+  File "C:\ComfyUI_windows_portable\ComfyUI\custom_nodes\ComfyUI-WhisperX\nodes.py", line 2, in <module>
+    import srt
+ModuleNotFoundError: No module named 'srt'
+
+[WARNING] Cannot import C:\ComfyUI_windows_portable\ComfyUI\custom_nodes\ComfyUI-WhisperX module for custom nodes: No module named 'srt'
+RYAN ON THE INSIDE - Custom Nodes Loaded
+[RyanOnTheInside] Copying extension file: widget_hotkey.js
+[WARNING] [RyanOnTheInside] Failed to load .nodes.masks.temporal_masks: No module named 'skimage'
+[WARNING] [RyanOnTheInside] Failed to load .nodes.flex.feature_extractors: No module named 'skimage'
+[WARNING] [RyanOnTheInside] Failed to load .nodes.flex.feature_extractors_whisper: No module named 'skimage'
+[WARNING] [RyanOnTheInside] Failed to load .nodes.flex.feature_extractors_audio: No module named 'skimage'
+[WARNING] [RyanOnTheInside] Failed to load .nodes.flex.feature_extractors_midi: No module named 'skimage'
+[WARNING] [RyanOnTheInside] Failed to load .nodes.flex.feature_extractors_proximity: No module named 'skimage'
+[WARNING] [RyanOnTheInside] Failed to load .nodes.flex.flex_externals: No module named 'skimage'
+[WARNING] [RyanOnTheInside] Failed to load .nodes.masks.optical_flow_masks: No module named 'skimage'
+[WARNING] [RyanOnTheInside] Failed to load .nodes.masks.particle_system_masks: No module named 'skimage'
+[WARNING] [RyanOnTheInside] Failed to load .nodes.masks.flex_masks: No module named 'skimage'
+[WARNING] [RyanOnTheInside] Failed to load .nodes.video.flex_video: No module named 'skimage'
+Checking for AdvancedLivePortrait at: None
+Checking for Advanced-ControlNet at: None
+Checking for AnimateDiff-Evolved at: None
+ComfyUI-AdvancedLivePortrait not found. FlexExpressionEditor will not be available. Install ComfyUI-AdvancedLivePortrait and restart ComfyUI.
+ComfyUI-Advanced-ControlNet not found. Advanced-ControlNet feature nodes will not be available. Install ComfyUI-Advanced-ControlNet and restart ComfyUI.
+ComfyUI-AnimateDiff-Evolved not found. AnimateDiff feature nodes will not be available. Install ComfyUI-AnimateDiff-Evolved and restart ComfyUI.
+[comfyui_ryanontheinside.acestep] [ACE-Step Patches] Patched resolve_areas_and_cond_masks_multidim for 1D latent support
+[comfyui_ryanontheinside.acestep] [ACE-Step Patches] Patched comfy.utils.reshape_mask for 1D latent support
+[VAELoaderCPU] loaded: 'Load VAE (CPU, for encoding)'
+[INFO] Using pytorch attention
+(RES4LYF) Init
+(RES4LYF) Importing beta samplers.
+(RES4LYF) Importing legacy samplers.
+
+[rgthree-comfy] Loaded 48 fantastic nodes. 🎉
+
+[rgthree-comfy] ComfyUI's new Node 2.0 rendering may be incompatible with some rgthree-comfy nodes and features, breaking some rendering as well as losing the ability to access a node's properties (a vital part of many nodes). It also appears to run MUCH more slowly spiking CPU usage and causing jankiness and unresponsiveness, especially with large workflows. Personally I am not planning to use the new Nodes 2.0 and, unfortunately, am not able to invest the time to investigate and overhaul rgthree-comfy where needed. If you have issues when Nodes 2.0 is enabled, I'd urge you to switch it off as well and join me in hoping ComfyUI is not planning to deprecate the existing, stable canvas rendering all together.
+
+[INFO]
+Import times for custom nodes:
+[INFO]    0.0 seconds: C:\ComfyUI_windows_portable\ComfyUI\custom_nodes\websocket_image_save.py
+[INFO]    0.0 seconds: C:\ComfyUI_windows_portable\ComfyUI\custom_nodes\comfyui_vae_loader_cpu.py
+[INFO]    0.0 seconds: C:\ComfyUI_windows_portable\ComfyUI\custom_nodes\ComfyUI-NodeReset
+[INFO]    0.0 seconds (IMPORT FAILED): C:\ComfyUI_windows_portable\ComfyUI\custom_nodes\ComfyUI-WhisperX
+[INFO]    0.0 seconds: C:\ComfyUI_windows_portable\ComfyUI\custom_nodes\ComfyUI-ACEStep
+[INFO]    0.0 seconds: C:\ComfyUI_windows_portable\ComfyUI\custom_nodes\ComfyUI-DynPromptSimplified
+[INFO]    0.0 seconds: C:\ComfyUI_windows_portable\ComfyUI\custom_nodes\ComfyUI-FL-AceStep-Training
+[INFO]    0.0 seconds: C:\ComfyUI_windows_portable\ComfyUI\custom_nodes\ComfyUI-faster-whisper
+[INFO]    0.0 seconds: C:\ComfyUI_windows_portable\ComfyUI\custom_nodes\rgthree-comfy
+[INFO]    0.1 seconds: C:\ComfyUI_windows_portable\ComfyUI\custom_nodes\ComfyUI-VideoHelperSuite
+[INFO]    0.1 seconds: C:\ComfyUI_windows_portable\ComfyUI\custom_nodes\AudioSeparation
+[INFO]    0.2 seconds: C:\ComfyUI_windows_portable\ComfyUI\custom_nodes\RES4LYF
+[INFO]    0.2 seconds: C:\ComfyUI_windows_portable\ComfyUI\custom_nodes\comfyui-ollama
+[INFO]    0.6 seconds: C:\ComfyUI_windows_portable\ComfyUI\custom_nodes\ComfyUI_RyanOnTheInside
+[INFO]    0.9 seconds: C:\ComfyUI_windows_portable\ComfyUI\custom_nodes\comfyui-audio-expo
+[INFO]    1.8 seconds: C:\ComfyUI_windows_portable\ComfyUI\custom_nodes\ComfyUI-Easy-Use
+[INFO]
+[INFO] Using RAM pressure cache.
+[INFO] ComfyUI is developed by Comfy Org. We also offer commercial products to deploy ComfyUI as scalable cloud endpoints. Visit platform.comfy.org/ascii for more information.
+[INFO] Starting server
+
+[INFO] To see the GUI go to: http://0.0.0.0:8188
+[INFO] To see the GUI go to: http://[::]:8188
+[WARNING] [DEPRECATION WARNING] Detected import of deprecated legacy API: /extensions/core/widgetInputs.js. This is likely caused by a custom node extension using outdated APIs. Please update your extensions or contact the extension author for an updated version.
+[INFO] HTTP Request: GET http://127.0.0.1:11434/api/tags "HTTP/1.1 200 OK"
+[INFO] HTTP Request: GET http://127.0.0.1:11434/api/tags "HTTP/1.1 200 OK"
+[INFO] HTTP Request: GET http://127.0.0.1:11434/api/tags "HTTP/1.1 200 OK"
+[WARNING] Cannot connect to comfyregistry.
+FETCH DATA from: C:\ComfyUI_windows_portable\ComfyUI\user\__manager\cache\1514988643_custom-node-list.json [DONE]
+[INFO] [ComfyUI-Manager] All startup tasks have been completed.
+[INFO] [ComfyUI-Manager] The ComfyRegistry cache update is still in progress, so an outdated cache is being used.
+FETCH DATA from: C:\ComfyUI_windows_portable\python_embeded\Lib\site-packages\comfyui_manager\custom-node-list.json [DONE]
+[INFO] got prompt
+[rgthree-comfy][Power Puter] Note, Power Puter (node #189) cannot be cached b/c it's using a non-deterministic function call. Matches function call for `random.int`.
+[rgthree-comfy][Power Puter] Note, Power Puter (node #190) cannot be cached b/c it's using a non-deterministic function call. Matches function call for `random.int`.
+[rgthree-comfy][Power Puter] Note, Power Puter (node #204) cannot be cached b/c it's using a non-deterministic function call. Matches function call for `random.choice`.
+[rgthree-comfy][Power Puter] Note, Power Puter (node #202) cannot be cached b/c it's using a non-deterministic function call. Matches function call for `random.choice`.
+[rgthree-comfy][Power Puter] Note, Power Puter (node #203) cannot be cached b/c it's using a non-deterministic function call. Matches function call for `random.choice`.
+[rgthree-comfy][Power Puter] Power Puter node #203 should update to use the `random.choice` built-in instead of `random_choice`.
+[rgthree-comfy][Power Puter] Power Puter node #202 should update to use the `random.choice` built-in instead of `random_choice`.
+[rgthree-comfy][Power Puter] Power Puter node #204 should update to use the `random.choice` built-in instead of `random_choice`.
+[INFO] Model storage policy: fast_disk=True paths=['C:\\ComfyUI_windows_portable\\ComfyUI\\models\\vae\\ace_1.5_vae.safetensors']
+[INFO] VAE load device: cuda:0, offload device: cpu, dtype: torch.float16
+[INFO] HTTP Request: POST http://127.0.0.1:11434/api/generate "HTTP/1.1 200 OK"
+[INFO] HTTP Request: POST http://127.0.0.1:11434/api/generate "HTTP/1.1 200 OK"
+[INFO] HTTP Request: POST http://127.0.0.1:11434/api/generate "HTTP/1.1 200 OK"
+[INFO] Requested to load AudioOobleckVAE
+[INFO] loaded completely;  321.70 MB loaded, full load: True
+[INFO] Model storage policy: fast_disk=True paths=['C:\\ComfyUI_windows_portable\\ComfyUI\\models\\text_encoders\\qwen_0.6b_ace15.safetensors', 'C:\\ComfyUI_windows_portable\\ComfyUI\\models\\text_encoders\\qwen_4b_ace15.safetensors']
+[INFO] Requested to load ACE15TEModel_
+[INFO] loaded completely;  9127.29 MB loaded, full load: True
+[INFO] CLIP/text encoder model load device: cuda:0, offload device: cpu, current: cuda:0, dtype: torch.float16
+C:\ComfyUI_windows_portable\ComfyUI\comfy\ops.py:105: UserWarning: Using AOTriton backend for Efficient Attention forward... (Triggered internally at C:/b/pytorch/aten/src/ATen/native/transformers/hip/attention.hip:1452.)
+  return torch.nn.functional.scaled_dot_product_attention(q, k, v, *args, **kwargs)
+[INFO] model weight dtype torch.bfloat16, manual cast: None
+[INFO] model_type FLOW
+[INFO] Model storage policy: fast_disk=True paths=['C:\\ComfyUI_windows_portable\\ComfyUI\\models\\diffusion_models\\acestep_v1.5_merge_sft_turbo_ta_0.5.safetensors']
+[INFO] Requested to load ACEStep15
+[INFO] Unloaded partially: 38.50 MB freed, 9088.79 MB remains loaded, 10.00 MB buffer reserved, lowvram patches: 0
+[INFO] loaded completely; 5027.53 MB usable, 4565.35 MB loaded, full load: True
+100%|██████████████████████████████████████████████████████████████████████████████████| 22/22 [00:14<00:00,  1.53it/s]
+[INFO] Unloaded partially: 964.00 MB freed, 8124.79 MB remains loaded, 30.00 MB buffer reserved, lowvram patches: 0
+[EasyUse] Save Text: Saving to ComfyUI\output\Ace_Lyrics\Stardust Melodies in Eternal Decay_Futuristic R&B.txt
+[INFO] Prompt executed in 62.94 seconds
+[INFO] got prompt
+[rgthree-comfy][Power Puter] Note, Power Puter (node #189) cannot be cached b/c it's using a non-deterministic function call. Matches function call for `random.int`.
+[rgthree-comfy][Power Puter] Note, Power Puter (node #190) cannot be cached b/c it's using a non-deterministic function call. Matches function call for `random.int`.
+[rgthree-comfy][Power Puter] Note, Power Puter (node #204) cannot be cached b/c it's using a non-deterministic function call. Matches function call for `random.choice`.
+[rgthree-comfy][Power Puter] Note, Power Puter (node #202) cannot be cached b/c it's using a non-deterministic function call. Matches function call for `random.choice`.
+[rgthree-comfy][Power Puter] Note, Power Puter (node #203) cannot be cached b/c it's using a non-deterministic function call. Matches function call for `random.choice`.
+[INFO] HTTP Request: POST http://127.0.0.1:11434/api/generate "HTTP/1.1 200 OK"
+[rgthree-comfy][Power Puter] Power Puter node #203 should update to use the `random.choice` built-in instead of `random_choice`.
+[rgthree-comfy][Power Puter] Power Puter node #202 should update to use the `random.choice` built-in instead of `random_choice`.
+[rgthree-comfy][Power Puter] Power Puter node #204 should update to use the `random.choice` built-in instead of `random_choice`.
+[INFO] HTTP Request: POST http://127.0.0.1:11434/api/generate "HTTP/1.1 200 OK"
+[INFO] HTTP Request: POST http://127.0.0.1:11434/api/generate "HTTP/1.1 200 OK"
+[INFO] Unloaded partially: 8124.79 MB freed, 0.00 MB remains loaded, 3525.43 MB buffer reserved, lowvram patches: 0
+[WARNING] Warning: Ran out of memory when regular VAE encoding, retrying with tiled VAE encoding.
+[INFO] Unloaded partially: 3965.30 MB freed, 600.65 MB remains loaded, 72.00 MB buffer reserved, lowvram patches: 0
+[INFO] loaded partially; 6948.37 MB usable, 6847.29 MB loaded, 2280.00 MB offloaded, 100.00 MB buffer reserved, lowvram patches: 0
+`

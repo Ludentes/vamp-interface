@@ -1,0 +1,272 @@
+YuE2 Music Generation Test: 4 Local Models Compared - Quantslant 
+
+ Skip to content / Quantslant Editor’s guides News AI Tools Benchmarks Magazine AI Ranking Search Menu trending AI in Education Build Your Own AI Agent AI Coding Tools Qwen-Image-2.1 FLUX 3 Image Ideogram 4.5 AI Opinion & Essays AI Calendar Close / Quantslant Search the archive (1,551) Search Sections Does the cheaper UK software quote already include VAT? → What Is AI: How It Works and Where to Start (2026) → ElevenLabs Tutorial: Text to Speech in Minutes → Cloudflare WARP and 1.1.1.1: Is It a VPN and Worth Using? → DeepL Review (2026): Pricing, Free Tier, and Translation Test → Geoffrey Hinton: AI Godfather, Nobel Winner Who Left Google → News → AI Tools → Benchmarks → Magazine → AI Ranking → Glossary → State of AI → Guides → Top topics AI in Education 14 articles Build Your Own AI Agent 18 articles AI Coding Tools 30 articles Qwen-Image-2.1 15 articles FLUX 3 Image 14 articles Ideogram 4.5 10 articles Quantslant About Contact Benchmarks YuE2 Music Generation Test: 4 Local Models Compared We tested YuE2, ACE-Step 1.5, MiniMax Music 3 and DiffRhythm 2 with Polish and English lyrics on an RTX 4090. By Piotr Olszewski 18.10.2026 7 min read Popular 7 days ai tools · 25.10 Best AI Video Generator Apps for Your Phone (2026) / 1 Best AI Video Generator Apps for Your Phone (2026) 2 Claude Opus 5.5 Motion Graphics: 60s Showreel from One Prompt 3 Wan 2.2 on RTX 4090: timings, VRAM and four test clips 4 FLUX 3 Image: 5 Edits in One Prompt vs 6 Other Models 5 Motion Graphics with Claude Opus 5.5 and Remotion Tutorial 
+ Share 
+
+ 👁 163 reads 
+ YuE2 is an open model from the m-a-p team that turns lyrics and a style description into a complete song with vocals. It works natively in ComfyUI from version 0.41. I gave it the same Polish lyrics as three other local models (ACE-Step 1.5, MiniMax Music 3 and DiffRhythm 2), ran three attempts per model, then processed the recordings with Whisper. YuE2 sings clearly in Polish, with an average of 91.2% of the words recognized, but ACE-Step 1.5 edged it out with 95.6%. 
+ Read the full guide to the Polish-language test winner: ACE-Step 1.5 running locally . 
+
+ As of October 17, 2026 
+
+ YuE2: 3 billion parameters; a roughly 2-minute song takes 1-2 minutes on an RTX 4090, with peak VRAM use of 13-16 GB. 
+ Polish vocals (average of 3 attempts): ACE-Step 1.5 95.6%, YuE2 91.2%, MiniMax Music 3 89.2%, DiffRhythm 2 4.8% (one attempt). 
+ English (one attempt): YuE2 and DiffRhythm 2 100%, ACE-Step 96.1%, MiniMax 92.1%. 
+ YuE2 license: CC BY-NC 4.0, which does not allow commercial use. ACE-Step 1.5 (MIT) and DiffRhythm 2 (Apache 2.0) can be used commercially. 
+
+ Series: Local AI on an RTX 4090, tests from October 17, 2026 
+
+ Roundup: New local AI models (October 2026) 
+ AI influencer without the plastic look: 5 characters across 5 models 
+ Talking AI influencer: video with Polish speech 
+ FLUX 3 Image Klein: 7.5 GB VRAM, 6 seconds per image 
+ Qwen-Image 2.1 Turbo: 4 seconds per image 
+ Kandinsky 6.0: video with sound and Polish speech 
+ YuE2 and 3 other models: making Polish songs locally (you’re reading it now) 
+
+ What is YuE2? 
+ YuE2 is the second version of the YuE model, released on September 9, 2026. It has about 3 billion parameters. You give it lyrics marked with section labels ( [Verse] , [Chorus] , [Bridge] ) and a style description in English; it returns a finished song with vocals, instruments and structure. It can also create covers and edit sheet music in ABC mode, but I haven’t tested those features yet. 
+ The original GitHub version requires about 24 GB of VRAM and Linux. In ComfyUI 0.41, it runs natively on Windows, with a ready-made template and weights repackaged by Comfy-Org (bf16 7.8 GB or int8 4 GB). 
+ My test: 4 models, the same Polish lyrics 
+ I wrote a short ballad with two verses and two choruses, 83 words in total, including Polish diacritics. The opening line, translated from the Polish test lyrics, is: “It’s raining over the Vistula again; trams glide into the gray mist…” I used the same style for all four models: “Polish pop ballad, warm female vocals, piano and soft synth pads, slow tempo”. Each model got three attempts with different seeds (11, 22 and 33). I ran the recordings through Whisper large-v3 with Polish selected, then calculated what percentage of the words from the lyrics appeared in the transcript in the same order. The test itself used Polish lyrics; the translated excerpt above is not a new test prompt. 
+ This score measures intelligibility, not musical quality. Whisper sometimes picks up a word a person can’t understand, and sometimes misses one a person can. It is still useful for comparing models on the same lyrics. 
+
+ Model 
+ Polish: 3 attempts 
+ Average 
+ License 
+
+ ACE-Step 1.5 turbo 
+ 94.0 / 94.0 / 98.8% 
+ 95.6% 
+ MIT 
+
+ YuE2 (bf16) 
+ 98.8 / 90.4 / 84.3% 
+ 91.2% 
+ CC BY-NC 4.0 
+
+ MiniMax Music 3 
+ 91.6 / 88.0 / 88.0% 
+ 89.2% 
+ MiniMax Community 
+
+ DiffRhythm 2 
+ 4.8% (one attempt) 
+ 4.8% 
+ Apache 2.0 
+
+ What the scores show 
+
+ YuE2 had the best single attempt (98.8%, or 82 of 83 words), but also the most variation. In the attempt with seed 22, it repeated “[translation from the Polish original: By the Vistula]” (“By the Vistula”) twice and added phrases of its own. In the attempt with seed 33, it skipped several lines. 
+ ACE-Step 1.5 was the most consistent. It was the only one of the four models with a language selector in its settings, and I set it to “pl”. You set the song length in advance (120 seconds). 
+ MiniMax Music 3 sings clearly, but has two issues. It changes the order of the lyrics (two attempts started with the second verse, whose opening line translates as “Someone’s playing old jazz in Praga”) and cuts songs short: 73, 111 and 92 seconds with a 150-second limit. 
+ DiffRhythm 2 supports phonetics only for Chinese and English. It turns Polish lyrics into gibberish; one garbled phrase sounded roughly like “[corrupted lettering in the original Polish test]” in the Polish recording. Also, this model dates from October 2025, so it is not a new release from this year. 
+
+ Listen: Polish lyrics, seed 11 
+ YuE2: 98.8% of words recognized, 2:18 min. 
+ ACE-Step 1.5: 94.0%, 2:00 min. 
+ MiniMax Music 3: 91.6%, but only 1:13 min. 
+ DiffRhythm 2: 4.8%. There’s a melody, but the Polish words are unintelligible. 
+ English lyrics: YuE2 gets every word 
+ The second set of lyrics was in English, with an ’80s synth-pop style and male vocals. I ran one attempt per model. 
+
+ Model 
+ English: words recognized 
+ Length 
+ Time on RTX 4090 
+
+ YuE2 
+ 100% 
+ 1:57 min 
+ 32 seconds 
+
+ DiffRhythm 2 
+ 100% 
+ 1:58 min 
+ about 1 minute 
+
+ ACE-Step 1.5 
+ 96.1% 
+ 2:00 min 
+ 8 seconds 
+
+ MiniMax Music 3 
+ 92.1% 
+ 2:30 min 
+ 305 seconds 
+
+ YuE2, English synth-pop: 76 of 76 words. 
+ DiffRhythm 2, the same lyrics. 
+ ACE-Step 1.5, the same lyrics. 
+ MiniMax Music 3, the same lyrics. 
+ Generation time and VRAM use 
+
+ Model 
+ Time per Polish song 
+ Peak VRAM 
+
+ YuE2 bf16 
+ 61-108 seconds 
+ 13.3-16.3 GB 
+
+ ACE-Step 1.5 turbo 
+ 34-91 seconds 
+ 10.7-20.0 GB 
+
+ MiniMax Music 3 
+ 113-178 seconds 
+ 18.4-24.1 GB 
+
+ DiffRhythm 2 
+ about 60 seconds 
+ not measured 
+
+ The times cover everything from submitting the job to getting the file, including model loading when ComfyUI switched between models. Generation itself is faster, as ACE-Step shows: it took 8 seconds when the model was already in memory. MiniMax Music 3 uses the entire 24 GB graphics card and slows down as a result. 
+ How to run YuE2 in ComfyUI 
+
+ Update ComfyUI to version 0.41 or later. 
+ From the Comfy-Org/YuE2 repository, download checkpoints/yue2_3b_bf16.safetensors (7.8 GB, or the 4 GB int8 version for lower-end cards) to models/checkpoints . Also download audio_encoders/sheetsage2_bf16.safetensors (1.4 GB) to models/audio_encoders . 
+ Open Workflow, then Browse Templates, and select “YuE2 Text to Music”. The template defaults to the int8 version, so if you downloaded bf16, change the file in the loader node. 
+ In the style field, describe the genre, vocals, instruments and tempo in English. In the lyrics field, paste the words with section labels such as [Verse] and [Chorus] . For Polish lyrics, type them normally with Polish diacritics. 
+ Set the maximum length (I used 150 seconds). The model ends the song when it runs out of lyrics. 
+
+ My settings were: “full” mode, temperature 1.0, top-p 0.95, top-k 100, repetition penalty 1.2, then 32 dpm_2 sampler steps with the sgm_uniform scheduler and CFG 1. These are the values from the official template. 
+ I explain how to install ComfyUI from scratch in my ComfyUI from scratch guide. For more local models released in October, see the new local AI models roundup . 
+ Which model should you choose? 
+
+ Polish songs for commercial use: ACE-Step 1.5. It was the most consistent in Polish, the fastest, and is released under the MIT license. 
+ Polish songs for personal use: YuE2 or ACE-Step. YuE2 had the best single attempt, but you may want to generate 2-3 versions and choose one. 
+ English: YuE2, which recognized 100% of the words in 32 seconds. 
+ MiniMax Music 3 is worth choosing if you specifically like its sound. It is the slowest and most memory-intensive. I cover it in more detail in my MiniMax Music 3 running locally article. 
+ DiffRhythm 2 is for English and Chinese lyrics only. 
+
+ See how these models compare with Suno , Udio and Mureka in my AI music generator rankings . 
+ The easiest option: Hangar 
+ YuE2 is also listed in Hangar, my free manager for local image, video and music models on Windows. It needs no account or subscription and uses the ComfyUI engine. Hangar has the int8 version, which is smaller than the bf16 version I tested: the model is 3.96 GB and the sheetsage2 encoder is 1.39 GB, for 5.35 GB total. It is intended for lower-end cards, but I haven’t measured its speed or quality. The listing shows the CC BY-NC 4.0 license, which means you cannot sell songs made with YuE2. 
+
+ Download the 14 MB installer from the Hangar page. It is not digitally signed yet, so Windows SmartScreen will show a warning: click “More info”, then “Run anyway”. 
+ Hangar detects your graphics card (Nvidia with CUDA, from 8 GB VRAM; 12 GB or more is recommended) and shows whether the model will fit. 
+ Find YuE2 3B in the catalog to see the file sizes, license and whether the model is allowed for use in the EU. 
+ For now, generate songs in ComfyUI using the instructions above. Hangar can set up ComfyUI portable from scratch (it took 231 seconds on my system) or connect to an existing ComfyUI installation. 
+
+ Hangar lists the model, but generation through Hangar is not yet available. As of October 17, 2026, you still need to use ComfyUI as described above. Read more about the tool on the Hangar page. 
+ Frequently asked questions 
+ Can YuE2 sing in Polish? 
+ Yes. In my three attempts, Whisper recognized 84-99% of the words, averaging 91.2%. YuE2 may repeat a line or skip a section, so it’s worth generating 2-3 versions. 
+ How much VRAM does YuE2 need? 
+ The bf16 version used 13.3-16.3 GB of VRAM at peak on my system. The 4 GB int8 version should fit on a 12 GB card, but I haven’t tested that. 
+ Can I sell songs made with YuE2? 
+ No. The CC BY-NC 4.0 license prohibits commercial use. For music you want to sell, choose ACE-Step 1.5 (MIT) or DiffRhythm 2 (Apache 2.0); the latter is suitable only for English lyrics in this test. 
+ How long are YuE2 songs? 
+ Length depends on the lyrics and the limit you set. With 83 words and a 150-second limit, the songs came out at 2:07-2:18 min. 
+ Is it better than Suno? 
+ I didn’t compare the sound with Suno in this test. One advantage of a local model is that there are no download limits (Suno has had monthly limits since September 3, 2026) and you don’t pay for each song. 
+ Google · Your sources Quantslant higher in your Google - one click Add to preferred sources → 
+ Sources 
+
+ m-a-p/YuE2-3B on Hugging Face 
+ Comfy-Org/YuE2 (ComfyUI weights, CC BY-NC 4.0 license) 
+ DiffRhythm 2 on GitHub 
+ My measurements on an RTX 4090, October 17, 2026: 13 recordings, Whisper large-v3. 
+
+ // read more New Local AI Models, October 2026: Video, Images and Music Benchmarks AI Music Generator Test: 7 Models Compared, Prices & Results Benchmarks Eleven Music: music_v2_5 vs music_v1 API Default Test Benchmarks Kinetyra 
+
+ // read next 
+ More on this from QUANTSLANT 
+
+ Guides Ollama vs LM Studio: Which to Use for Local AI (Measured) 
+
+ Guides GGUF Quantization Tested: Q4_K_M vs Q6_K vs Q8_0 
+
+ Benchmarks AI Censorship Test: 9 Models, 16 Difficult Questions 
+
+ P 
+
+ Piotr Olszewski 
+ Editorial team 
+ Independent AI publication. Models and tools are tested on real tasks, prices are checked against official rate cards, and articles are updated when things change. 
+
+ All articles 
+
+ read next guides · 18.10.2026 AI Course Certificate: What You Get and What the Law Requires The AI Act does not require a training certificate. Here’s what course documents can prove, what to look for, and which sales claims to question. Most read 1 Best AI Video Generator Apps for Your Phone (2026) 2 Claude Opus 5.5 Motion Graphics: 60s Showreel from One Prompt 3 Wan 2.2 on RTX 4090: timings, VRAM and four test clips Related guides & tests Xiaomi models, access and benchmark guide 2026-11-18 XHToken models, access and benchmark guide 2026-11-18 VUI Labs models, access and benchmark guide 2026-11-18 Utopai Studios models, access and benchmark guide 2026-11-18 Higgsfield Credit Packs vs Upgrade: Cover a Shortfall Without Overbuying 2026-12-06 Higgsfield Team vs Individual: Seats, Shared Credits and Client Work 2026-12-04 
+
+ // site map 
+
+ Content 
+
+ Latest 
+ AI news 
+ Guides 
+ AI tools 
+ Benchmarks 
+ Magazine 
+ State of AI 
+ Premium 
+
+ Models 
+
+ AI model ranking 
+ Model benchmark 
+ Model vs model 
+ Compare 1:1 
+ Model reviews 
+ Which model for the task 
+ Model atlas 
+
+ Prices and data 
+
+ API prices by model 
+ Cheapest models 
+ Price of intelligence 
+ How much AI costs 
+ API cost calculator 
+ AI subscriptions 
+
+ AI service status 
+
+ Trackers and law 
+
+ AI layoffs 
+ AI in companies 
+ Transparency 
+ Context test 
+ AI Act 
+ Before you buy 
+
+ Learn 
+
+ Start here 
+ Guides to AI tools 
+ Learning paths 
+ AI glossary 
+ Prompt library 
+ Prompt generator 
+ AI quiz 
+ Questions about AI 
+
+ Tools and more 
+
+ Tool catalogue 
+ Games 
+ My list 
+
+ / Quantslant QUANTSLANT _ 🤖 
+ Everything about AI, in English and to the point. 
+
+ New articles straight to your feed reader. 
+ Follow via RSS → 
+
+ About Contact Privacy policy Terms of use Free tools 
+
+ © 2026 Quantslant. All rights reserved. 
+
+ Quantslant in numbers 
+ 1,550 posts in archive 18 video models in the observatory 
+
+ × 
+ ‹ 
+
+ › 
+
+ 1 a0 c6 -->

@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <link rel="icon" type="image/png" sizes="32x32" href="https://blog.sogni.ai/assets/sogni-favicon-32.png?v=sogni1">
+  <link rel="apple-touch-icon" sizes="256x256" href="https://blog.sogni.ai/assets/sogni-apple-touch.png?v=sogni1">
+  <title>MiniMax Music 3 vs. ACE-Step 1.5 XL | Sogni</title>
+  <meta name="description" content="We wired MiniMax Music 3 into the Sogni Supernet and rendered the same six songs on it and ACE-Step 1.5 XL, on the same GPU. Here is what each model is actually for.">
+  <meta name="author" content="Sogni Labs">
+  <link rel="canonical" href="https://blog.sogni.ai/blogs/minimax-music3-vs-ace-step-15-xl/">
+
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:site_name" content="Sogni">
+  <meta property="og:url" content="https://blog.sogni.ai/blogs/minimax-music3-vs-ace-step-15-xl/">
+  <meta property="og:title" content="MiniMax Music 3 vs. ACE-Step 1.5 XL">
+  <meta property="og:description" content="Same six briefs. Same GPU. An 11B autoregressive composer against a diffusion workhorse — with real render times from the Sogni Supernet.">
+  <meta property="og:image" content="https://blog.sogni.ai/assets/og-minimax-music3.png?v=ball-20260916">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@sogni_protocol">
+  <meta name="twitter:title" content="MiniMax Music 3 vs. ACE-Step 1.5 XL">
+  <meta name="twitter:description" content="Same six briefs. Same GPU. An 11B autoregressive composer against a diffusion workhorse.">
+  <meta name="twitter:image" content="https://blog.sogni.ai/assets/og-minimax-music3.png?v=ball-20260916">
+
+  <meta property="article:author" content="Sogni Labs">
+  <meta property="article:published_time" content="2026-08-14">
+  <meta property="article:modified_time" content="2026-08-15">
+  <meta property="article:section" content="AI Music">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "headline": "MiniMax Music 3 vs. ACE-Step 1.5 XL",
+    "description": "A controlled head-to-head between MiniMax Music 3 and ACE-Step 1.5 XL on the Sogni Supernet.",
+    "image": "https://blog.sogni.ai/assets/og-minimax-music3.png?v=ball-20260916",
+    "datePublished": "2026-08-14",
+    "dateModified": "2026-08-15",
+    "author": { "@type": "Organization", "name": "Sogni Labs" },
+    "publisher": { "@type": "Organization", "name": "Sogni", "url": "https://www.sogni.ai/" },
+    "mainEntityOfPage": {
+      "@type": "WebPage",
+      "@id": "https://blog.sogni.ai/blogs/minimax-music3-vs-ace-step-15-xl/"
+    }
+  }
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Open+Sans:wght@400;500;600;700&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../assets/persistent-nav.css?v=20261130-header-footer">
+  <script src="../../assets/persistent-nav.js?v=nav-20261203-launch-train" defer></script>
+  <script src="../../assets/persistent-footer.js?v=20261130-footer" defer></script>
+
+  <style>
+    :root {
+      --bg: #060903;
+      --panel: #0d130b;
+      --panel-2: #121a0f;
+      --line: rgba(255, 255, 255, 0.1);
+      --line-mint: rgba(0, 255, 157, 0.24);
+      --ink: #f5f8f2;
+      --soft: #c4cdbd;
+      --muted: #8f9b87;
+      --mint: #00ff9d;
+      --cyan: #00d3ff;
+      --magenta: #ff00cf;
+      --violet: #7d72ff;
+      --display: "Inter", sans-serif;
+      --body: "Open Sans", sans-serif;
+      --mono: "Space Mono", monospace;
+      --max: 1180px;
+      --copy: 850px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background:
+        radial-gradient(circle at 14% 7%, rgba(77, 64, 254, 0.17), transparent 30%),
+        radial-gradient(circle at 87% 17%, rgba(0, 211, 255, 0.1), transparent 25%),
+        linear-gradient(180deg, #0a0e02 0%, var(--bg) 42%, #040602 100%);
+      color: var(--ink);
+      font-family: var(--body);
+      line-height: 1.72;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(255,255,255,.022) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.022) 1px, transparent 1px);
+      background-size: 56px 56px;
+      mask-image: linear-gradient(180deg, #000, transparent 88%);
+    }
+    a { color: var(--mint); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    strong { color: var(--ink); }
+    code {
+      font-family: var(--mono);
+      font-size: .86em;
+      color: #d9fff0;
+      background: rgba(0, 255, 157, .08);
+      border: 1px solid rgba(0, 255, 157, .13);
+      border-radius: 6px;
+      padding: .14em .4em;
+      overflow-wrap: anywhere;
+    }
+
+    .hero {
+      width: min(var(--copy), calc(100% - 44px));
+      margin: 0 auto;
+      padding: 86px 0 30px;
+    }
+    .kicker {
+      font-family: var(--mono);
+      font-size: 12px;
+      letter-spacing: .28em;
+      text-transform: uppercase;
+      color: var(--mint);
+      margin: 0 0 18px;
+    }
+    h1 {
+      font-family: var(--display);
+      font-size: clamp(34px, 5.4vw, 58px);
+      font-weight: 800;
+      letter-spacing: -0.022em;
+      line-height: 1.06;
+      margin: 0 0 22px;
+    }
+    .standfirst {
+      font-size: 19px;
+      color: var(--soft);
+      max-width: 46em;
+      margin: 0 0 26px;
+    }
+    .meta-row {
+      font-family: var(--mono);
+      font-size: 12.5px;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 22px;
+      padding-bottom: 26px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .hero-art {
+      width: min(1040px, calc(100% - 44px));
+      margin: 34px auto 10px;
+    }
+    .hero-art img {
+      display: block;
+      width: 100%;
+      border-radius: 18px;
+      border: 1px solid var(--line);
+    }
+    .hero-art figcaption {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 10px;
+      text-align: center;
+    }
+
+    .article {
+      width: min(var(--copy), calc(100% - 44px));
+      margin: 0 auto;
+      padding: 20px 0 90px;
+    }
+    .article h2 {
+      font-family: var(--display);
+      font-size: clamp(24px, 3vw, 32px);
+      font-weight: 800;
+      letter-spacing: -0.016em;
+      line-height: 1.18;
+      margin: 54px 0 16px;
+    }
+    .article h3 {
+      font-family: var(--display);
+      font-size: 20px;
+      font-weight: 700;
+      margin: 34px 0 10px;
+    }
+    .article p { margin: 0 0 18px; color: var(--soft); }
+    .article li { color: var(--soft); margin-bottom: 8px; }
+
+    .callout {
+      border: 1px solid var(--line-mint);
+      border-radius: 14px;
+      background: linear-gradient(180deg, rgba(0,255,157,.06), rgba(0,255,157,.015));
+      padding: 18px 22px;
+      margin: 26px 0;
+    }
+    .callout p { margin: 0; }
+
+    .vs-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin: 26px 0;
+    }
+    .vs-card {
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: var(--panel);
+      padding: 20px 22px;
+    }
+    .vs-card h3 { margin-top: 0; }
+    .vs-card .tag {
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+      display: inline-block;
+      margin-bottom: 10px;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+    .tag-m3 { color: var(--cyan); border: 1px solid rgba(0,211,255,.4); }
+    .tag-ace { color: var(--mint); border: 1px solid rgba(0,255,157,.4); }
+    .vs-card ul { padding-left: 18px; margin: 0; }
+
+    .table-wrap { overflow-x: auto; margin: 24px 0; border: 1px solid var(--line); border-radius: 14px; }
+    table { border-collapse: collapse; width: 100%; min-width: 640px; background: var(--panel); }
+    th, td {
+      text-align: left;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--line);
+      font-size: 14.5px;
+      color: var(--soft);
+      vertical-align: top;
+    }
+    th {
+      font-family: var(--mono);
+      font-size: 12px;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      background: var(--panel-2);
+    }
+    tr:last-child td { border-bottom: 0; }
+    td.win { color: var(--mint); font-weight: 600; }
+
+    .listen-block {
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: var(--panel);
+      padding: 20px 22px;
+      margin: 22px 0;
+    }
+    .listen-block h3 { margin: 0 0 6px; }
+    .listen-brief {
+      font-family: var(--mono);
+      font-size: 12.5px;
+      color: var(--muted);
+      margin: 0 0 14px;
+    }
+    .listen-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .listen-pair figure { margin: 0; }
+    .listen-pair figcaption {
+      font-family: var(--mono);
+      font-size: 12px;
+      margin-bottom: 6px;
+    }
+    .cap-m3 { color: var(--cyan); }
+    .cap-ace { color: var(--mint); }
+    audio { width: 100%; }
+
+    .range-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin: 22px 0;
+    }
+    .range-card {
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: var(--panel);
+      padding: 16px 18px;
+    }
+    .range-card h3 { margin: 0 0 4px; font-size: 17px; }
+    .range-card .range-brief {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--muted);
+      margin: 0 0 10px;
+    }
+    .range-card.wide { grid-column: 1 / -1; }
+
+    @media (max-width: 760px) {
+      .vs-grid, .listen-pair, .range-grid { grid-template-columns: 1fr; }
+      .range-card.wide { grid-column: auto; }
+    }
+  </style>
+<style id="sogni-related-cards">
+/* "More from Sogni" thumbnail cards (AGENTS.md item 6). Scoped so page styles cannot restyle the cards; colors inherit from the page. */
+section.sogni-related{box-sizing:border-box;width:min(1120px,calc(100% - 40px));margin:64px auto 72px;padding:0}
+section.sogni-related.sogni-related--narrow{width:min(640px,calc(100% - 40px));color:#f4f4f0;font-family:Inter,Helvetica,Arial,sans-serif}
+section.sogni-related>h2{margin:0 0 20px;font-size:clamp(1.5rem,2.6vw,2rem);line-height:1.15;letter-spacing:-.02em}
+.sogni-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-column:1/-1;gap:18px;margin:18px 0 8px;padding:0;list-style:none}
+.sogni-related--narrow .sogni-cards{grid-template-columns:1fr}
+.sogni-cards a.related-card{display:flex;flex-direction:column;min-width:0;margin:0;padding:0;border:1px solid color-mix(in srgb,currentColor 18%,transparent);border-radius:14px;overflow:hidden;background:color-mix(in srgb,currentColor 5%,transparent);color:inherit;text-decoration:none;box-shadow:none;transform:none}
+.sogni-cards a.related-card:hover{border-color:#00ff9d}
+.sogni-cards a.related-card img{display:block;width:100%;height:160px;max-width:none;margin:0;object-fit:cover;border:0;border-radius:0;background:#000}
+.sogni-cards .related-copy{display:block;padding:14px 16px 16px;margin:0;color:inherit;font-size:inherit;text-align:left}
+.sogni-cards .related-copy small{display:block;margin:0 0 5px;color:inherit;opacity:.65;font-size:12px;line-height:1.4;letter-spacing:.07em;text-transform:uppercase}
+.sogni-cards .related-copy strong{display:block;font-size:16px;line-height:1.35;font-weight:700;color:inherit}
+.sogni-related--narrow .sogni-cards a.related-card,.sogni-cards a.related-card:only-child{display:grid;grid-template-columns:150px minmax(0,1fr);align-items:center}
+.sogni-related--narrow .sogni-cards a.related-card img{height:100%;min-height:100px}
+@media(max-width:720px){.sogni-cards{grid-template-columns:1fr;gap:12px}.sogni-cards a.related-card{display:grid;grid-template-columns:112px minmax(0,1fr);align-items:center}.sogni-cards a.related-card img{height:100%;min-height:96px}}
+</style>
+</head>
+<body data-bn-current="blog-minimax-music3">
+
+<!-- HEADER -->
+<div class="bn-header">
+  <div class="bn-header-inner">
+    <a class="bn-brand" href="https://blog.sogni.ai/">
+      <span class="sogni-lockup" role="img" aria-label="Sogni"><span class="sogni-lockup-ball" aria-hidden="true"></span><svg class="bn-brand-logo sogni-lockup-type" xmlns="http://www.w3.org/2000/svg" viewBox="738 75 1262 503" aria-hidden="true"><path fill="currentColor" d="M872.346 75.4438C943.813 75.4438 989.947 115.342 994.087 180.146H942.778C940.216 142.813 913.748 121.063 871.804 121.063C824.636 121.063 794.078 144.933 794.078 181.725C794.078 211.809 811.181 229.958 846.421 238.243L908.08 252.743C969.197 266.749 1000.3 299.94 1000.3 352.809C1000.3 420.178 947.954 463.233 868.206 463.233C788.459 463.233 741.291 423.335 738.186 359.024H789.987C791.022 394.779 821.087 417.614 868.206 417.614C917.938 417.614 949.531 394.286 949.531 356.952C949.531 327.411 933.463 308.719 897.73 300.434L836.071 286.427C774.954 272.421 743.361 237.158 743.361 183.253C743.361 118.992 795.162 75.4438 872.396 75.4438H872.346ZM1172.95 196.718C1248.61 196.718 1304.55 251.658 1304.55 329.926C1304.55 408.194 1248.61 463.135 1172.95 463.135C1097.3 463.135 1040.81 408.194 1040.81 329.926C1040.81 251.658 1096.75 196.718 1172.95 196.718ZM1172.95 419.636C1221.65 419.636 1255.85 382.845 1255.85 329.976C1255.85 277.106 1221.65 240.315 1172.95 240.315C1124.26 240.315 1090.05 277.106 1090.05 329.976C1090.05 382.845 1123.71 419.636 1172.95 419.636ZM1464.59 196.224C1505.5 196.224 1537.14 214.866 1553.16 246.529L1556.8 203.523H1600.33V446.662C1600.33 526.508 1551.09 577.306 1473.41 577.306C1404.51 577.306 1357.34 538.443 1348.02 474.132H1396.72C1402.93 511.466 1430.92 533.215 1473.36 533.215C1521.02 533.215 1552.12 502.096 1552.12 453.912V403.114C1535.56 432.656 1502.39 450.312 1462.52 450.312C1390.51 450.312 1344.92 394.829 1344.92 323.81C1344.92 252.792 1391 196.273 1464.59 196.273V196.224ZM1470.8 407.701C1520.04 407.701 1550.05 372.438 1550.05 322.676C1550.05 272.914 1521.02 238.687 1471.29 238.687C1421.56 238.687 1393.56 276.021 1393.56 322.676C1393.56 369.331 1423.09 407.701 1470.75 407.701H1470.8ZM1654.94 456.97V203.474H1699L1704.17 242.337C1720.24 213.288 1752.33 196.224 1788.11 196.224C1854.94 196.224 1885.5 237.158 1885.5 301.962V456.97H1836.81V312.862C1836.81 261.521 1812.95 240.808 1775.69 240.808C1730.1 240.808 1703.68 273.456 1703.68 322.725V456.97H1654.98H1654.94ZM1935.73 111.199C1935.73 93.0503 1950.22 79.0439 1967.86 79.0439C1985.51 79.0439 2000 93.0503 2000 111.199C2000 129.349 1985.51 143.355 1967.86 143.355C1950.22 143.355 1935.73 128.855 1935.73 111.199ZM1944.01 203.474H1992.71V456.969H1944.01V203.474Z"/></svg></span>
+      <span class="bn-brand-divider">/</span>
+      <span class="bn-brand-sub">Blogs &amp; Newsletters</span>
+    </a>
+    <nav class="bn-nav" aria-label="Blogs and newsletters">
+      <div class="bn-menu" data-bn-menu>
+        <button class="bn-trigger" type="button" aria-expanded="false">
+          <span>Blogs</span>
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><polyline points="6 9 12 15 18 9" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></polyline></svg>
+        </button>
+        <div class="bn-dropdown">
+          <a class="bn-drop-link" data-bn-page="blog-sogni-create-step-by-step" href="https://blog.sogni.ai/blogs/sogni-create-step-by-step/">
+            <span class="bn-drop-title">Your first steps with Sogni</span>
+            <span class="bn-drop-meta">Guide &middot; Getting Started</span>
+          </a>
+          <a class="bn-drop-link" data-bn-page="blog-krea-2-identity-edit" href="https://blog.sogni.ai/blogs/krea-2-identity-edit/">
+            <span class="bn-drop-title">Edit the Photo, Not the Person</span>
+            <span class="bn-drop-meta">Tutorial &middot; Identity Editing</span>
+          </a>
+          <a class="bn-drop-link" data-bn-page="blog-unlimited-compute-model" href="https://blog.sogni.ai/blogs/unlimited-compute-model/">
+            <span class="bn-drop-title">Powering an Unlimited AI Economy That Works</span>
+            <span class="bn-drop-meta">Essay &middot; Unlimited</span>
+          </a>
+          <a class="bn-drop-link" data-bn-page="blog-ugc-without-creators" href="https://blog.sogni.ai/blogs/ugc-without-creators/">
+            <span class="bn-drop-title">UGC Without the Creators</span>
+            <span class="bn-drop-meta">Blog &middot; UGC Ads</span>
+          </a>
+          <a class="bn-drop-link" data-bn-page="blog-storyboards-to-ad" href="https://blog.sogni.ai/blogs/storyboards-to-ad/">
+            <span class="bn-drop-title">How to Turn a Product Photo into a Video Ad with AI</span>
+            <span class="bn-drop-meta">Blog &middot; Video Ads</span>
+          </a>
+          <a class="bn-drop-link" data-bn-page="blog-storyboards-that-move" href="https://blog.sogni.ai/blogs/storyboards-that-move/">
+            <span class="bn-drop-title">Storyboards that move: from one prompt to a finished video</span>
+            <span class="bn-drop-meta">Blog &middot; Storyboards</span>
+          </a>
+          <a class="bn-drop-link" data-bn-page="blog-personas" href="https://blog.sogni.ai/blogs/personas/">
+            <span class="bn-drop-title">Meet your Personas: your face in every render</span>
+            <span class="bn-drop-meta">Blog &middot; Personas</span>
+          </a>
+          <a class="bn-drop-link" data-bn-page="blog-architectural-renders" href="https://blog.sogni.ai/blogs/architectural-renders/">
+            <span class="bn-drop-title">Why You No Longer Need to Outsource Your Architectural Renders</span>
+            <span class="bn-drop-meta">Blog &middot; Architecture</span>
+          </a>
+          <a class="bn-drop-link" data-bn-page="blog-creative-assistant" href="https://blog.sogni.ai/blogs/creative-assistant/">
+            <span class="bn-drop-title">Meet the New Creative Assistant in Sogni Studio / Pro</span>
+            <span class="bn-drop-meta">Blog &middot; AI Workflows</span>
+          </a>
+          <a class="bn-drop-link" data-bn-page="blog-starting-ending-frames" href="https://blog.sogni.ai/blogs/starting-ending-frames/">
+            <span class="bn-drop-title">Starting &amp; Ending Frames</span>
+            <span class="bn-drop-meta">Blog &middot; Video &amp; Motion</span>
+          </a>
+        </div>
+      </div>
+      <div class="bn-menu" data-bn-menu>
+        <button class="bn-trigger" type="button" aria-expanded="false">
+          <span>Newsletters</span>
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><polyline points="6 9 12 15 18 9" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></polyline></svg>
+        </button>
+        <div class="bn-dropdown">
+          <a class="bn-drop-link" data-bn-page="newsletter-21" href="https://blog.sogni.ai/newsletters/21/">
+            <span class="bn-drop-title">Your ideas are unlimited</span>
+            <span class="bn-drop-meta">Newsletter &middot; Volume 21</span>
+          </a>
+          <a class="bn-drop-link" data-bn-page="newsletter-20" href="https://blog.sogni.ai/newsletters/20/">
+            <span class="bn-drop-title">Creativity enters the agentic era</span>
+            <span class="bn-drop-meta">Newsletter &middot; Volume 20</span>
+          </a>
+          <a class="bn-drop-link" data-bn-page="newsletter-19" href="https://blog.sogni.ai/newsletters/19/">
+            <span class="bn-drop-title">Season 6 is live</span>
+            <span class="bn-drop-meta">Newsletter &middot; Volume 19</span>
+          </a>
+          <a class="bn-drop-link" data-bn-page="newsletter-18" href="https://blog.sogni.ai/newsletters/18/">
+            <span class="bn-drop-title">2025: The Year Sogni Came Alive</span>
+            <span class="bn-drop-meta">Newsletter &middot; Volume 18</span>
+          </a>
+        </div>
+      </div>
+      <a class="bn-home" href="https://blog.sogni.ai/">Back to main page</a>
+      <a class="bn-subscribe" href="https://www.sogni.ai/#wf-form-Marketing-Email-Signup" target="_blank" rel="noopener">Subscribe</a>
+    </nav>
+  </div>
+</div>
+
+  <header class="hero">
+    <p class="kicker">Sogni Labs · AI Music · Head-to-Head</p>
+    <h1>MiniMax Music 3 vs. ACE-Step&nbsp;1.5&nbsp;XL</h1>
+    <p class="standfirst">
+      MiniMax just open-weighted the strongest music model we've heard, so we wired it into the
+      Sogni Supernet and made it fight our reigning workhorse. Same six briefs, same lyrics, same
+      GPU, both models on their official recipes. One of them writes music like a language model.
+      The other paints it like a diffusion model. The difference is audible — and billable.
+    </p>
+    <div class="meta-row">
+      <span>2026-08-14</span>
+      <span>Sogni Labs</span>
+      <span>RTX 5090 + RTX 4090 · Sogni comfy-worker 1.0.170</span>
+      <span>24 renders · 6 matched briefs · 12-genre showcase</span>
+    </div>
+  </header>
+
+  <figure class="hero-art">
+    <img src="assets/hero-minimax-music3.jpg" alt="Two glowing waveforms — one cyan, one mint — erupting from a single GPU chip amid a swirling vortex of musical notation" />
+    <figcaption>One GPU, two composers. Rendered on the Sogni Supernet with Krea&nbsp;2&nbsp;Turbo.</figcaption>
+  </figure>
+
+  <main class="article">
+
+    <h2>Two philosophies of making a song</h2>
+    <p>
+      These models disagree about what music generation <em>is</em>.
+      <strong>ACE-Step 1.5 XL</strong> treats a song as one big canvas: a 4B language model
+      sketches the semantic plan, then a 4B diffusion transformer denoises the entire track in
+      50 steps, whole-song-at-once. <strong>MiniMax Music 3</strong> treats a song as a
+      story told in order: an 8B language model (a retuned Qwen3-8B) writes the track
+      frame-by-frame, 25 frames per second of audio, each frame refined by a small depth decoder
+      across 8 RVQ codebooks — and only then does a 2.4B flow-matching transformer polish the
+      result into the final waveform.
+    </p>
+
+    <div class="vs-grid">
+      <div class="vs-card">
+        <span class="tag tag-m3">MiniMax Music 3 · ~11B total</span>
+        <h3>The autoregressive composer</h3>
+        <ul>
+          <li>8B planner LLM + 0.6B RVQ depth decoder + 2.4B flow-matching DiT + Flow-VAE decoder</li>
+          <li>Structured caption (genre / vocal detail / arrangement) + tagged lyrics</li>
+          <li>Decides its own ending — duration is a ceiling, not a target</li>
+          <li>Up to 5 minutes · 44.1 kHz stereo out of our pipeline</li>
+          <li>Open weights (Apache-2.0 repack), day-one ComfyUI support</li>
+        </ul>
+      </div>
+      <div class="vs-card">
+        <span class="tag tag-ace">ACE-Step 1.5 XL Turbo · ~8.6B total</span>
+        <h3>The diffusion workhorse</h3>
+        <ul>
+          <li>4B DiT + 4B Qwen3 composer LM + 0.6B caption encoder + Oobleck VAE</li>
+          <li>Tag-list prompt + lyrics + musician controls: BPM, key/scale, time signature, language</li>
+          <li>Renders exactly the duration you ask for</li>
+          <li>Up to 10 minutes · 48 kHz stereo</li>
+          <li>Few-step Turbo build — the stable production workhorse on Sogni</li>
+        </ul>
+      </div>
+    </div>
+
+    <h2>The test: six briefs, one GPU, official recipes only</h2>
+    <p>
+      We rendered six matched briefs on both models — identical lyrics, identical creative
+      intent, translated into each model's native prompt idiom (structured caption for Music 3,
+      tag list plus BPM/key for ACE). Anthemic pop-rock with a female lead, lo-fi instrumental,
+      cinematic orchestral, a male-crooner jazz ballad, festival house, and a boom-bap rap verse.
+      Full-length takes this time — every test on this page runs at least two minutes — with
+      fixed seeds, rendered back-to-back on the same RTX 5090 through the same Sogni worker
+      image, saved straight to MP3.
+    </p>
+    <p>
+      Both models ran their official recipes, unmodified: ACE-Step 1.5 XL <strong>Turbo</strong>
+      — the stable production build, not the experimental SFT — at 8 steps / shift 3 /
+      euler-simple, and Music 3 at 30 steps / euler-simple with top-k 50 — the exact settings in each model's official ComfyUI template, on the exact
+      int8 planner variant production serves. No cherry-picking: every take is the first render
+      of its brief; the only re-roll rule is length (anything under two minutes gets a larger
+      ceiling and a fresh take, noted where it happened).
+    </p>
+    <p>
+      One structural difference shows up before you press play: ACE fills exactly the
+      duration you ask for, every time — 2:30 on the nose, all six briefs. Music 3 treats the
+      requested duration as a ceiling and writes its own ending, so its takes land wherever
+      the arrangement resolves.
+    </p>
+
+    <h2>Speed: the composer makes you wait for it</h2>
+    <p>
+      Autoregression has a price. Music 3's planner emits 25 frames for every second of audio —
+      a two-and-a-half-minute song is 3,750 sequential passes through an 8B model before
+      diffusion even starts. ACE-Step XL Turbo denoises the entire song in eight parallel
+      steps.
+    </p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Configuration</th><th>2½-minute song</th><th>Peak VRAM</th><th>Notes</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>ACE-Step 1.5 XL Turbo · RTX 5090</td>
+            <td class="win">~25 s (hot)</td>
+            <td>~20 GB</td>
+            <td>Eight diffusion steps for the whole song; a cold start adds the first model load (~1 min)</td>
+          </tr>
+          <tr>
+            <td>MiniMax Music 3 · RTX 5090 · int8 planner</td>
+            <td>~4–5 min</td>
+            <td>~11 GB</td>
+            <td>The cleanly timed 2:05–3:00 takes on this page measured 201–376 s (1.6–2.1 s of GPU per audio-second); same-seed bench take: 306 s cold / 277 s hot</td>
+          </tr>
+          <tr>
+            <td>MiniMax Music 3 · RTX 4090 · int8 planner</td>
+            <td>~6½–8½ min</td>
+            <td>~14 GB</td>
+            <td>24 GB tier, estimated from the measured 1.6× planner-rate gap (13.9 vs 22.7 frames/s)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>
+      One integration lesson hides in that table, and it nearly fooled us: our first int8 measurements were 4× worse than
+      the numbers above, because the quant kernels silently ran in eager PyTorch mode on a
+      CUDA-12 PyTorch build — comfy-kitchen only enables its optimized CUDA backend on cu130+.
+      If your int8 renders seem inexplicably slow, read your startup log: a
+      <code>backend cuda: disabled</code> line is the whole story. Benchmark the stack you'll
+      actually ship, then benchmark it again on the stack you <em>thought</em> you were shipping.
+    </p>
+
+    <div class="callout">
+      <p>
+        <strong>Sogni tiering:</strong> Music 3 serves from 24 GB+ Fast Workers on the CUDA-13
+        image track, with a single int8 planner variant fleet-wide. ACE-Step 1.5 XL keeps
+        serving from 20 GB workers.
+      </p>
+    </div>
+
+    <h2>Listening: six briefs, twelve takes</h2>
+    <p>
+      Every player below is wired to a real first-take render on the recipes above. We're not
+      going to tell you what to hear before you press play — each pair notes what the brief
+      stresses, and the verdict waits until the end.
+    </p>
+
+    <div class="listen-block">
+      <h3>1 · Anthemic pop-rock, female lead</h3>
+      <p class="listen-brief">122 BPM · E minor · full lyric sheet · Music 3 2:31 · Turbo 2:30</p>
+      <div class="listen-pair">
+        <figure>
+          <figcaption class="cap-m3">MiniMax Music 3</figcaption>
+          <audio controls preload="none" src="assets/music3_s1_pop_rock_vocal.mp3"></audio>
+        </figure>
+        <figure>
+          <figcaption class="cap-ace">ACE-Step 1.5 XL Turbo</figcaption>
+          <audio controls preload="none" src="assets/ace_s1_pop_rock_vocal.mp3"></audio>
+        </figure>
+      </div>
+      <p>What this brief stresses: vocal realism on a sustained belt, line-by-line lyric adherence, and how much the chorus lifts over the verse.</p>
+    </div>
+
+    <div class="listen-block">
+      <h3>2 · Lo-fi hip-hop, instrumental</h3>
+      <p class="listen-brief">78 BPM · D♭ major · Rhodes, vinyl crackle, boom-bap · Music 3 2:52 · Turbo 2:30</p>
+      <div class="listen-pair">
+        <figure>
+          <figcaption class="cap-m3">MiniMax Music 3</figcaption>
+          <audio controls preload="none" src="assets/music3_s2_lofi_instrumental.mp3"></audio>
+        </figure>
+        <figure>
+          <figcaption class="cap-ace">ACE-Step 1.5 XL Turbo</figcaption>
+          <audio controls preload="none" src="assets/ace_s2_lofi_instrumental.mp3"></audio>
+        </figure>
+      </div>
+      <p>What this brief stresses: texture — the Rhodes character and vinyl crackle — plus which groove sits deeper in the pocket.</p>
+    </div>
+
+    <div class="listen-block">
+      <h3>3 · Cinematic orchestral trailer</h3>
+      <p class="listen-brief">100 BPM · D minor · ostinato build to tutti climax · Music 3 2:06 · Turbo 2:30</p>
+      <div class="listen-pair">
+        <figure>
+          <figcaption class="cap-m3">MiniMax Music 3</figcaption>
+          <audio controls preload="none" src="assets/music3_s3_cinematic_orchestral.mp3"></audio>
+        </figure>
+        <figure>
+          <figcaption class="cap-ace">ACE-Step 1.5 XL Turbo</figcaption>
+          <audio controls preload="none" src="assets/ace_s3_cinematic_orchestral.mp3"></audio>
+        </figure>
+      </div>
+      <p>What this brief stresses: the dynamics arc from ostinato to tutti, brass and string realism, and whether the percussion carries real weight.</p>
+    </div>
+
+    <div class="listen-block">
+      <h3>4 · Late-night jazz ballad, male crooner</h3>
+      <p class="listen-brief">62 BPM · B♭ major · brushed drums, upright bass, muted trumpet · Music 3 2:11 · Turbo 2:30</p>
+      <div class="listen-pair">
+        <figure>
+          <figcaption class="cap-m3">MiniMax Music 3</figcaption>
+          <audio controls preload="none" src="assets/music3_s4_jazz_ballad_male.mp3"></audio>
+        </figure>
+        <figure>
+          <figcaption class="cap-ace">ACE-Step 1.5 XL Turbo</figcaption>
+          <audio controls preload="none" src="assets/ace_s4_jazz_ballad_male.mp3"></audio>
+        </figure>
+      </div>
+      <p>What this brief stresses: how the crooner shapes a phrase, the swing feel in the brushes, and how intimate the room sounds at 62 BPM.</p>
+    </div>
+
+    <div class="listen-block">
+      <h3>5 · Festival progressive house</h3>
+      <p class="listen-brief">126 BPM · A minor · build–drop–breakdown–second drop · Music 3 3:00 · Turbo 2:30</p>
+      <div class="listen-pair">
+        <figure>
+          <figcaption class="cap-m3">MiniMax Music 3</figcaption>
+          <audio controls preload="none" src="assets/music3_s5_edm_house.mp3"></audio>
+        </figure>
+        <figure>
+          <figcaption class="cap-ace">ACE-Step 1.5 XL Turbo</figcaption>
+          <audio controls preload="none" src="assets/ace_s5_edm_house.mp3"></audio>
+        </figure>
+      </div>
+      <p>What this brief stresses: transient punch, sub-bass power under the drop, and whether the second drop still pays off. Community reviewers call EDM Music 3's weak territory — judge for yourself.</p>
+    </div>
+
+    <div class="listen-block">
+      <h3>6 · Boom-bap rap verse</h3>
+      <p class="listen-brief">92 BPM · G minor · dense lyric sheet, chanted hook · Music 3 2:14 · Turbo 2:30</p>
+      <div class="listen-pair">
+        <figure>
+          <figcaption class="cap-m3">MiniMax Music 3</figcaption>
+          <audio controls preload="none" src="assets/music3_s6_rap_verse.mp3"></audio>
+        </figure>
+        <figure>
+          <figcaption class="cap-ace">ACE-Step 1.5 XL Turbo</figcaption>
+          <audio controls preload="none" src="assets/ace_s6_rap_verse.mp3"></audio>
+        </figure>
+      </div>
+      <p>What this brief stresses: how the verse rides the pocket, whether diction survives a dense lyric sheet, and where the ad-libs land around the chanted hook.</p>
+    </div>
+
+    <h2>The range: twelve more songs, one model</h2>
+    <p>
+      A versus test tells you who wins a fight; it doesn't tell you how big the winner's world
+      is. So we pointed Music 3 at twelve briefs chosen to stress everything the six-genre
+      suite doesn't: vocals in three languages, a gospel choir in call-and-response, a
+      male–female country duet, an a cappella group with beatboxed percussion, metal, slow
+      blues, two instrumental electronic idioms, a genre fusion that shouldn't work, solo
+      piano with nothing to hide behind — and one full three-minute song with an intro, two
+      verses, a bridge, and an outro. Every take below is the first render of its brief on the
+      production int8 recipe, fixed seed, no cherry-picking; the only re-roll rule is length
+      (every test on this page must clear two minutes). Durations still vary because Music 3
+      ends a song when the arrangement resolves — we asked for ceilings, it wrote endings.
+    </p>
+
+    <div class="range-grid">
+      <div class="range-card">
+        <h3>Mandopop ballad · Mandarin vocal</h3>
+        <p class="range-brief">68 BPM · C major · 2:13 · RTX 5090</p>
+        <audio controls preload="none" src="assets/music3_x01_mandarin_ballad.mp3"></audio>
+      </div>
+      <div class="range-card">
+        <h3>Reggaeton · Spanish vocal</h3>
+        <p class="range-brief">96 BPM · A minor · 2:05 · RTX 5090</p>
+        <audio controls preload="none" src="assets/music3_x02_spanish_reggaeton.mp3"></audio>
+      </div>
+      <div class="range-card">
+        <h3>City pop · Japanese vocal</h3>
+        <p class="range-brief">104 BPM · F major · 2:33 · RTX 5090</p>
+        <audio controls preload="none" src="assets/music3_x03_japanese_citypop.mp3"></audio>
+      </div>
+      <div class="range-card">
+        <h3>Gospel · lead + choir call-and-response</h3>
+        <p class="range-brief">88 BPM · E♭ major · 2:11 · RTX 5090</p>
+        <audio controls preload="none" src="assets/music3_x04_gospel_choir.mp3"></audio>
+      </div>
+      <div class="range-card">
+        <h3>Country duet · two voices in harmony</h3>
+        <p class="range-brief">76 BPM · G major · 2:15 · RTX 5090</p>
+        <audio controls preload="none" src="assets/music3_x06_country_duet.mp3"></audio>
+      </div>
+      <div class="range-card">
+        <h3>A cappella · voices only, beatboxed drums</h3>
+        <p class="range-brief">92 BPM feel · B♭ major · 2:29 · RTX 5090</p>
+        <audio controls preload="none" src="assets/music3_x07_acappella.mp3"></audio>
+      </div>
+      <div class="range-card">
+        <h3>Melodic metal · double-kick + twin leads</h3>
+        <p class="range-brief">148 BPM · E minor · 2:45 · RTX 5090</p>
+        <audio controls preload="none" src="assets/music3_x05_melodic_metal.mp3"></audio>
+      </div>
+      <div class="range-card">
+        <h3>Slow blues · gravel vocal, guitar answers</h3>
+        <p class="range-brief">58 BPM · A minor · 2:21 · RTX 5090</p>
+        <audio controls preload="none" src="assets/music3_x12_slow_blues.mp3"></audio>
+      </div>
+      <div class="range-card">
+        <h3>Synthwave · instrumental</h3>
+        <p class="range-brief">100 BPM · A minor · 3:01 · RTX 5090</p>
+        <audio controls preload="none" src="assets/music3_x08_synthwave.mp3"></audio>
+      </div>
+      <div class="range-card">
+        <h3>Bossa nova × liquid drum &amp; bass · fusion</h3>
+        <p class="range-brief">172 BPM half-time feel · D major · 2:55 · RTX 5090</p>
+        <audio controls preload="none" src="assets/music3_x09_bossa_dnb_fusion.mp3"></audio>
+      </div>
+      <div class="range-card">
+        <h3>Solo piano nocturne · nowhere to hide</h3>
+        <p class="range-brief">58 BPM rubato · D♭ major · 2:51 · RTX 5090</p>
+        <audio controls preload="none" src="assets/music3_x10_solo_piano.mp3"></audio>
+      </div>
+      <div class="range-card wide">
+        <h3>“Paper Planes” · full three-minute song — intro, two verses, pre-choruses, bridge, doubled final chorus, outro</h3>
+        <p class="range-brief">112 BPM · F major · 2:53 · RTX 5090 · rendered in 5:26</p>
+        <audio controls preload="none" src="assets/music3_x11_longform_song.mp3"></audio>
+      </div>
+    </div>
+
+    <h2>What the community is hearing</h2>
+    <p>
+      We are not the only ones running this comparison. Across multiple independent Reddit
+      threads and community reviews, a consistent picture has emerged — and it largely matches
+      what our matched briefs surface.
+    </p>
+    <p>
+      <strong>On sound quality, Music 3 wins.</strong> The recurring praise: cleaner
+      instrument separation, more realistic mixing and mastering, better-sounding drums and
+      bass, and higher perceived production quality — especially for pop and orchestral
+      material. "The instruments sound way better." "Sounds better than AceStep XL." "Best
+      open source music generator." Community consensus puts its strongest genres at pop,
+      cinematic, orchestral, piano, classical, and Chinese music — which tracks with our
+      Mandarin ballad and trailer-cue takes above.
+    </p>
+    <p>
+      <strong>ACE-Step keeps real advantages.</strong> Users consistently credit it with more
+      creativity, more unusual song structures, broader language coverage, finer prompt
+      control, and editing workflows Music 3 simply doesn't have — cover, repaint, and
+      section-level rework. One commenter put it neatly: "AceStep is ahead in creativity,
+      MiniMax has better sound quality."
+    </p>
+    <p>
+      <strong>Vocals split the room.</strong> Many hear Music 3's vocals as smoother, less
+      synthetic, and more cleanly produced; others find them emotionally flatter and too
+      locked to the rhythm grid — "composition is solid but dynamic emotion is lacking," as
+      one reviewer wrote. Our belt-vocal pop-rock pair above is a good place to form your own
+      opinion.
+    </p>
+    <p>
+      <strong>Reported weak spots: metal, rock, EDM, and experimental genres.</strong> We
+      deliberately kept a melodic-metal brief and a festival-house brief on this page so you
+      can judge the community's least-favorite territory yourself rather than take anyone's
+      word for it.
+    </p>
+    <p>
+      On speed, community reports for consumer GPUs put equivalent-length songs at roughly
+      30–60 seconds on ACE-Step 1.5 XL versus 120–180 seconds on Music 3 — a 3–5× gap.
+      Against XL Turbo's eight-step recipe specifically, our measured gap is wider (see the
+      table above); against ACE's higher-step configs it narrows toward the community's
+      number. Either way the direction is the same: Music 3 charges you real GPU time for its
+      fidelity.
+    </p>
+
+    <h2>Control surfaces: musician knobs vs. producer prose</h2>
+    <p>
+      ACE speaks musician: you hand it a BPM, a key, a time signature, a lyric language, and it
+      obeys — which makes it the better instrument when a video already has a tempo grid or a
+      brand spot needs exactly 30.0 seconds. Music 3 speaks producer: you <em>describe</em> the
+      record — "female belt, doubled hooks, stripped-back bridge, tape saturation" — and it
+      interprets. It also reserves the right to end the song early when the arrangement
+      resolves, which is musically honest and occasionally inconvenient.
+    </p>
+    <p>
+      One structural note: Music 3 caps at 5 minutes; ACE goes to 10. And because Music 3's
+      planner is literally a language model, lyric adherence and section structure are where it
+      should earn its render time — that's exactly what the listening section above tests.
+    </p>
+
+    <h2>What this costs on Sogni</h2>
+    <p>
+      Pricing follows the physics. A 60-second Music 3 render costs about
+      <strong>51 Spark (~$0.26)</strong>; the same minute on ACE-Step 1.5 XL Turbo is about
+      <strong>2.2 Spark (~$0.011)</strong>. That's roughly a 23× premium — Turbo denoises a
+      whole song in eight parallel steps while Music 3's 11B composer writes it frame by
+      frame, and the meter reflects it. Both scale linearly with duration (and with extra
+      steps, if you raise them): a two-and-a-half-minute Music 3 song runs about 128 Spark
+      (~$0.64) versus ~5.4 Spark (~$0.03) on Turbo, and a full five-minute Music 3 song tops
+      out around 256 Spark (~$1.28).
+    </p>
+    <p>
+      One quoting subtlety worth knowing: you're billed on the duration you <em>request</em>,
+      and Music 3 treats that as a ceiling — it may resolve the song early. Ask for the length
+      you actually want rather than defaulting to the maximum.
+    </p>
+
+    <h2>Notes for prompt writers</h2>
+    <p>
+      Music 3 wants a <strong>structured caption</strong>, not a tag soup. Write it in three
+      movements, and label them: <em>Global Metadata</em> (genre, BPM, key, emotional arc),
+      <em>Vocal Details</em> (voice type, delivery, diction — or “none, purely instrumental”),
+      and <em>Arrangement</em> (instruments and how sections evolve). Every brief on this page
+      uses exactly that shape.
+    </p>
+    <p>
+      Lyrics get their own field, with section tags on their own lines —
+      <code>[verse]</code>, <code>[pre-chorus]</code>, <code>[chorus]</code>,
+      <code>[bridge]</code>, <code>[outro]</code>, or <code>[instrumental]</code> for no
+      vocals. The planner genuinely reads them: it places your words in the sections you
+      tagged, and the three-minute cut above followed an eight-section sheet through to its
+      outro. Vocals follow the language of the lyrics you write — English, Mandarin, Spanish,
+      and Japanese all worked first-take above.
+    </p>
+    <p>
+      A length lesson we learned the honest way: with a bare <code>[instrumental]</code>
+      lyric field, the composer resolves instrumental pieces early — our lo-fi and solo-piano
+      briefs came back at twenty seconds from a three-minute ceiling. The fix is structure:
+      give instrumentals a skeleton of empty section tags
+      (<code>[intro] [verse] [chorus] [solo] [bridge] [outro]</code>) and open the caption
+      with the duration ("a full three-minute piece…"), and they play out their whole arc.
+      Vocal tracks pace themselves by the lyric sheet — write enough verses for the length
+      you want.
+    </p>
+    <p>
+      Three behaviors to plan around. The duration you set is a <em>maximum</em> — the
+      composer writes an ending and may stop early, so describing a structure that fills your
+      target length matters more than the number itself. One seed drives both the planner and
+      the diffusion sampler, so a seed genuinely reproduces a take. And the official recipe
+      (30 steps, euler/simple, top-k 50) is what we ship as
+      defaults — raising top-k buys variety, not quality.
+    </p>
+
+    <h2>Verdict</h2>
+    <p>
+      MiniMax Music 3 is the new quality bar for open-weight music on the Sogni Supernet.
+      Across the six matched briefs and the twelve-genre showcase it delivered cleaner mixes,
+      more believable vocals in four languages, and song structures that genuinely follow the
+      lyric sheet — all eight sections of the three-minute cut, through to the outro. That is
+      exactly what an 11B autoregressive composer should buy with all those sequential passes,
+      and it is why Music 3 launches as Sogni's premium music tier.
+    </p>
+    <p>
+      On sound quality and production quality, Music 3 does dethrone the workhorse. In these
+      first-take renders it delivers cleaner mixes, more believable vocals, stronger
+      separation, and more coherent long-form song structure. ACE-Step 1.5 XL Turbo remains
+      exceptionally competitive — and it is the better, more efficient choice for many
+      workflows. It renders the same minute of music at roughly 1/23rd the price and more than
+      ten times the speed, hits an exact requested duration every time, and keeps the
+      musician-grade controls — BPM, key, time signature — and editing workflows Music 3
+      simply doesn't have. Reach for Music 3 when the song is the product and final-record
+      fidelity matters most. Reach for ACE-Step when speed, exact duration, control, editing,
+      or drafts by the dozen matter more. The Supernet now serves both, and every take above
+      stays up so you can re-run the comparison by ear.
+    </p>
+
+    <div class="callout">
+      <p>
+        <strong>Hear it and make your own.</strong> Visit the
+        <a href="https://www.sogni.ai/models/minimax-music-3" target="_blank" rel="noopener">MiniMax Music 3 model page on Sogni</a>
+        to replay the 18-track gallery, reuse matching briefs, see current pricing, and launch
+        the model.
+      </p>
+    </div>
+
+    <h2>Sources and further reading</h2>
+    <ul>
+      <li><a href="https://huggingface.co/MiniMaxAI/MiniMax-Music3">MiniMax-Music3 model card (MiniMax AI)</a></li>
+      <li><a href="https://huggingface.co/Comfy-Org/MiniMax-Music-3">Comfy-Org repackaged weights</a></li>
+      <li><a href="https://docs.comfy.org/tutorials/audio/minimax/minimax-music-3">ComfyUI MiniMax Music 3 tutorial</a></li>
+      <li><a href="https://blog.comfy.org/p/minimax-music-3-state-of-the-art">Comfy Blog: MiniMax Music 3</a></li>
+      <li><a href="https://minimax-ai.github.io/music3-demo/">Official Music 3 demo page</a></li>
+      <li><a href="https://huggingface.co/ACE-Step">ACE-Step on Hugging Face</a></li>
+    </ul>
+
+    <h2>More from Sogni</h2>
+    <div class="related-grid sogni-cards"><a class="related-card" href="https://blog.sogni.ai/blogs/minimax-h3/"><img src="../../blogs/minimax-h3/assets/watchmaker-source.jpg?v=20260810" alt="" loading="lazy"><span class="related-copy"><small>MiniMax H3</small><strong>Your Prompt Is Now a Director — MiniMax H3 on Sogni</strong></span></a><a class="related-card" href="https://blog.sogni.ai/blogs/rtx-vsr-upscaling/"><img src="../../assets/thumb-rtx-vsr-upscaling.jpg?v=20261130t" alt="" loading="lazy"><span class="related-copy"><small>RTX Video Super Resolution</small><strong>Upscale to 16K Without Changing Your Image — RTX Video Super Resolution on Sogni</strong></span></a><a class="related-card" href="https://blog.sogni.ai/blogs/unlimited-compute-model/"><img src="../../assets/thumb-unlimited-compute-model.jpg?v=20261130t" alt="" loading="lazy"><span class="related-copy"><small>Unlimited</small><strong>Powering an Unlimited AI Economy That Works</strong></span></a></div>
+
+  </main>
+
+  <script>
+    // One player at a time: starting any audio pauses every other one.
+    // The play event doesn't bubble, so listen in the capture phase.
+    document.addEventListener(
+      'play',
+      (event) => {
+        const started = event.target;
+        if (!(started instanceof HTMLAudioElement)) return;
+        document.querySelectorAll('audio').forEach((player) => {
+          if (player !== started) player.pause();
+        });
+      },
+      true
+    );
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,1183 @@
+<!DOCTYPE html>
+<html id="pw-g1" lang="en-US" data-theme-mode="dark" data-mode-behavior="dark" data-rounded-images="1" style="background:#0C110F">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script>(function(){try{var s=null;if(s==='dark'||s==='light')document.documentElement.setAttribute('data-theme-mode',s);}catch(e){}})();</script>
+
+<style id="nr-accent-noflash">:root{--pw-accent:#A3E635!important;--accent:#A3E635!important}</style>
+
+<style id="pw-accent-noflash">:root{--pw-accent:#7C6CFF!important;--accent:#7C6CFF!important}</style>
+<link rel="preload" href="https://quantslant.com/wp-content/themes/noxora/assets/fonts/tDbv2o-flEEny0FZhsfKu5WU4zr3E_BX0PnT8RD8yKwBNntkaToggR7BYRbKPxDcwg.woff2" as="font" type="font/woff2" crossorigin>
+<title>YuE2 Music Generation Test: 4 Local Models Compared - Quantslant</title>
+<meta name="robots" content="max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+<link rel="icon" type="image/svg+xml" href="https://quantslant.com/wp-content/uploads/fav/favicon.svg?v=3">
+<link rel="icon" type="image/png" sizes="32x32" href="https://quantslant.com/wp-content/uploads/fav/favicon-32.png?v=3">
+<link rel="apple-touch-icon" sizes="180x180" href="https://quantslant.com/wp-content/uploads/fav/favicon-180.png?v=3">
+<meta name="theme-color" content="#7c3aed">
+<meta name="impact-site-verification" value="0bfc4a9d-0aa0-42e0-8a6f-3fb64a6bcd71">
+
+<script>document.documentElement.classList.add("qsf52");</script>
+
+<link rel="alternate" type="application/rss+xml" title="Quantslant &raquo; Feed" href="https://quantslant.com/feed/" />
+<link rel="preload" as="image" fetchpriority="high" href="https://quantslant.com/wp-content/uploads/2026/10/yue2-cover-astra-1024x576.webp" imagesrcset="https://quantslant.com/wp-content/uploads/2026/10/yue2-cover-astra-1024x576.webp 1024w, https://quantslant.com/wp-content/uploads/2026/10/yue2-cover-astra-300x169.webp 300w, https://quantslant.com/wp-content/uploads/2026/10/yue2-cover-astra-768x432.webp 768w, https://quantslant.com/wp-content/uploads/2026/10/yue2-cover-astra-1536x864.webp 1536w, https://quantslant.com/wp-content/uploads/2026/10/yue2-cover-astra.webp 1600w" imagesizes="(max-width: 1024px) 100vw, 1024px">
+
+
+
+
+
+
+
+<link rel="alternate" title="oEmbed (JSON)" type="application/json+oembed" href="https://quantslant.com/wp-json/oembed/1.0/embed?url=https%3A%2F%2Fquantslant.com%2Fyue2%2F" />
+<link rel="alternate" title="oEmbed (XML)" type="text/xml+oembed" href="https://quantslant.com/wp-json/oembed/1.0/embed?url=https%3A%2F%2Fquantslant.com%2Fyue2%2F&#038;format=xml" />
+<meta name="description" content="We tested YuE2 against three local music models using Polish and English lyrics. See intelligibility scores, generation times, VRAM use and licensing.">
+<meta property="og:site_name" content="Quantslant">
+<meta property="og:locale" content="en_US">
+<meta property="og:type" content="article">
+<meta property="og:title" content="YuE2 Music Generation Test: 4 Local Models Compared">
+<meta property="og:description" content="We tested YuE2 against three local music models using Polish and English lyrics. See intelligibility scores, generation times, VRAM use and licensing.">
+<meta property="og:url" content="https://quantslant.com/yue2/">
+<meta property="og:image" content="https://quantslant.com/wp-content/uploads/2026/10/yue2-cover-astra.webp">
+<meta property="og:image:width" content="1600"><meta property="og:image:height" content="900">
+<meta property="article:published_time" content="2026-10-18T01:35:17+02:00">
+<meta property="article:modified_time" content="2026-10-18T01:35:17+02:00">
+<meta property="article:section" content="Benchmarks">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json" id="siec-ld">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://quantslant.com/#org","name":"Quantslant","url":"https://quantslant.com/","logo":{"@type":"ImageObject","url":"https://quantslant.com/wp-content/uploads/fav/favicon-180.png","width":180,"height":180},"founder":{"@id":"https://quantslant.com/#redaktor"},"publishingPrinciples":"https://quantslant.com/editorial-standards/"},{"@type":"WebSite","@id":"https://quantslant.com/#website","url":"https://quantslant.com/","name":"Quantslant","inLanguage":"en-US","publisher":{"@id":"https://quantslant.com/#org"},"potentialAction":{"@type":"SearchAction","target":{"@type":"EntryPoint","urlTemplate":"https://quantslant.com/?s={search_term_string}"},"query-input":"required name=search_term_string"}},{"@type":"Person","@id":"https://quantslant.com/#redaktor","name":"Piotr Olszewski","url":"https://quantslant.com/about-us/","jobTitle":"Editor and publisher","worksFor":{"@id":"https://quantslant.com/#org"}},{"@type":"WebPage","@id":"https://quantslant.com/yue2/#webpage","url":"https://quantslant.com/yue2/","name":"YuE2 Music Generation Test: 4 Local Models Compared - Quantslant","isPartOf":{"@id":"https://quantslant.com/#website"},"inLanguage":"en-US","description":"We tested YuE2 against three local music models using Polish and English lyrics. See intelligibility scores, generation times, VRAM use and licensing.","breadcrumb":{"@id":"https://quantslant.com/yue2/#breadcrumb"}},{"@type":"Article","@id":"https://quantslant.com/yue2/#article","headline":"YuE2 Music Generation Test: 4 Local Models Compared","description":"We tested YuE2 against three local music models using Polish and English lyrics. See intelligibility scores, generation times, VRAM use and licensing.","datePublished":"2026-10-18T01:35:17+02:00","dateModified":"2026-10-18T01:35:17+02:00","mainEntityOfPage":{"@id":"https://quantslant.com/yue2/#webpage"},"author":{"@id":"https://quantslant.com/#redaktor"},"publisher":{"@id":"https://quantslant.com/#org"},"isPartOf":{"@id":"https://quantslant.com/yue2/#webpage"},"inLanguage":"en-US","wordCount":1576,"articleSection":"Benchmarks","keywords":"AI Music, benchmarks, ComfyUI, Local AI, YuE2","image":["https://quantslant.com/wp-content/uploads/2026/10/yue2-cover-astra.webp","https://quantslant.com/wp-content/uploads/2026/10/yue2-cover-astra-1200x900.webp"]},{"@type":"BreadcrumbList","@id":"https://quantslant.com/yue2/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Quantslant","item":"https://quantslant.com/"},{"@type":"ListItem","position":2,"name":"Benchmarks","item":"https://quantslant.com/benchmarks/"},{"@type":"ListItem","position":3,"name":"YuE2 Music Generation Test: 4 Local Models Compared","item":"https://quantslant.com/yue2/"}]},{"@type":"FAQPage","@id":"https://quantslant.com/yue2/#faq","mainEntity":[{"@type":"Question","name":"What is YuE2?","acceptedAnswer":{"@type":"Answer","text":"YuE2 is the second version of the YuE model, released on September 9, 2026. It has about 3 billion parameters. You give it lyrics marked with section labels ([Verse], [Chorus], [Bridge]) and a style description in English; it returns a finished song with vocals, instruments and structure. It can also create covers and edit sheet music in ABC mode, but I haven’t tested those features yet."}},{"@type":"Question","name":"How much VRAM does YuE2 need?","acceptedAnswer":{"@type":"Answer","text":"The bf16 version used 13.3-16.3 GB of VRAM at peak on my system. The 4 GB int8 version should fit on a 12 GB card, but I haven’t tested that."}},{"@type":"Question","name":"Can I sell songs made with YuE2?","acceptedAnswer":{"@type":"Answer","text":"No. The CC BY-NC 4.0 license prohibits commercial use. For music you want to sell, choose ACE-Step 1.5 (MIT) or DiffRhythm 2 (Apache 2.0); the latter is suitable only for English lyrics in this test."}},{"@type":"Question","name":"How long are YuE2 songs?","acceptedAnswer":{"@type":"Answer","text":"Length depends on the lyrics and the limit you set. With 83 words and a 150-second limit, the songs came out at 2:07-2:18 min."}},{"@type":"Question","name":"Is it better than Suno?","acceptedAnswer":{"@type":"Answer","text":"I didn’t compare the sound with Suno in this test. One advantage of a local model is that there are no download limits (Suno has had monthly limits since September 3, 2026) and you don’t pay for each song."}}]}]}</script>
+<meta name="google-adsense-account" content="ca-pub-2977232003593293">
+<script>(function(){var ua=navigator.userAgent||"";if(navigator.webdriver||/HeadlessChrome|Cloudflare-AI-Search|Lighthouse|PTST/i.test(ua))return;var s=document.createElement("script");s.async=true;s.crossOrigin="anonymous";s.src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2977232003593293";document.head.appendChild(s);})();</script>
+
+
+
+
+
+
+<link rel="stylesheet" id="siec-css-1" href="https://quantslant.com/wp-content/uploads/siec-css/s-105f58c09b781dd7574f.css">
+<link rel='stylesheet' id='noxora-fonts-css' href='https://quantslant.com/wp-content/themes/noxora/assets/css/fonts-local.css?ver=20260612' media='all' />
+<link rel='stylesheet' id='noxora-core-css' href='https://quantslant.com/wp-content/themes/noxora/assets/css/core.css?ver=5.20.8' media='all' />
+<link rel='stylesheet' id='noxora-templates-css' href='https://quantslant.com/wp-content/uploads/pw-css/templates-base.css?v=56d680b6' media='all' />
+<link rel="https://api.w.org/" href="https://quantslant.com/wp-json/" /><link rel="alternate" title="JSON" type="application/json" href="https://quantslant.com/wp-json/wp/v2/posts/3484" />
+<link rel='shortlink' href='https://quantslant.com/?p=3484' />
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<link rel="preload" href="https://quantslant.com/wp-content/uploads/fonts/recursive/recursive-dev-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="https://quantslant.com/wp-content/uploads/fonts/geist/space-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+
+
+
+	
+	
+	
+
+
+		<script>(function(){var l=document.createElement("link");l.rel="stylesheet";l.href="https:\/\/quantslant.com\/wp-content\/uploads\/pw-fonty\/97101337fff0b0712c25cd8d3b2cba4e.css";document.head.appendChild(l);})();</script><link rel="stylesheet" id="siec-css-2" href="https://quantslant.com/wp-content/uploads/siec-css/s-2d2b1a9e1382adde62a3.css"><link rel="stylesheet" id="noxora-design-skins-css" href="https://quantslant.com/wp-content/uploads/pw-css/f72da5ecbb9bed76.css" media="all">
+
+
+	<script>(function(){var S=".pw-sl-img,.pw-pop-card .thumb img,.pw-hot-thumb img,.pw-fb-rt img,.pw-feat-item .thumb img,.pw-fb-cov img,.pw-feat-main .thumb img";function f(i){if(!i.naturalWidth)return;var r=i.getBoundingClientRect();if(!r.height)return;var a=i.naturalWidth/i.naturalHeight,b=r.width/r.height;if(Math.abs(a-b)/b>.05){i.style.objectFit="contain";i.style.background="color-mix(in srgb,currentColor 6%,transparent)";}}function go(){document.querySelectorAll(S).forEach(function(i){i.complete?f(i):i.addEventListener("load",function(){f(i)},{once:true});});}document.readyState==="loading"?document.addEventListener("DOMContentLoaded",go):go();})();</script>
+
+
+
+	<link rel="stylesheet" id="siec-css-3" href="https://quantslant.com/wp-content/uploads/siec-css/s-575b7591419ab895c0f5.css">
+<link rel="stylesheet" href="https://quantslant.com/wp-content/uploads/pw-fonty/1148e5d195b8200fd0ced02f481f1f70.css"><link rel="stylesheet" id="siec-css-4" href="https://quantslant.com/wp-content/uploads/siec-css/s-bf8bb41fb18c0351eb4b.css"><script>document.documentElement.classList.add("rn","zg","zg-en");</script>
+<link rel="preload" as="font" type="font/woff2" crossorigin href="https://quantslant.com/wp-content/mu-plugins/zg1911/f/figtree-n-latin.woff2">
+<style id="zg1911-ac">html{--zg-a:#3DDC84}</style>
+<link rel="stylesheet" id="zg1911-css" href="https://quantslant.com/wp-content/mu-plugins/zg1911/zg.css?v=1795049888">
+<link rel="stylesheet" id="qsf52-css" href="https://quantslant.com/wp-content/mu-plugins/qs_fable52/qsf52.css?v=1796306119">
+<link rel="stylesheet" id="siec-css-5" href="https://quantslant.com/wp-content/uploads/siec-css/s-31b15b67ef75fd683e6a.css">
+    <link rel="stylesheet" id="pw-astra-editorial-css" href="https://quantslant.com/wp-content/mu-plugins/astra12/editorial.css?v=1.0.2"><link rel="stylesheet" id="pw-astra-selected-css" href="https://quantslant.com/wp-content/mu-plugins/astra12/selected.css?v=1.0.2"><link rel="stylesheet" id="pw-astra-unified-css" href="https://quantslant.com/wp-content/mu-plugins/astra12/unified.css?v=1.0.4"><link rel="stylesheet" id="siec-css-6" href="https://quantslant.com/wp-content/uploads/siec-css/s-071f78ec157996861817.css"><style id="rg1-kc">html#pw-g1{--kc:#FACC15}</style><link rel="canonical" href="https://quantslant.com/yue2/">
+<!-- Verified translation group: Astra 0811 -->
+</head>
+<body class="wp-singular post-template-default single single-post postid-3484 single-format-standard wp-embed-responsive wp-theme-noxora px-body px-width-threequarter px-menu-upper pw-design-terminal a17-unified a17-post a13-page a13-article a16-page a16-article px-mode-dark g1 rg1">
+
+<a class="px-skiplink g1-skip" href="#main">Skip to content</a><header class="rg-hdr" data-rg-hdr><div class="g1-w rg-hdr-in"><a class="rg-logo " href="https://quantslant.com/" aria-label="Quantslant"><span class="rg-mark" aria-hidden="true">/</span>Quantslant</a><nav class="rg-nav" aria-label="Sections"><ul class="g1-sek-l"><li><a href="https://quantslant.com/#editors-guides">Editor’s guides</a></li><li style="--c:#3DDC84"><a href="https://quantslant.com/ai-news/">News</a></li><li style="--c:#3DDC84"><a href="https://quantslant.com/ai-tools/">AI Tools</a></li><li style="--c:#3DDC84"><a href="https://quantslant.com/benchmarks/">Benchmarks</a></li><li style="--c:#3DDC84"><a href="https://quantslant.com/magazine/">Magazine</a></li><li style="--c:#3DDC84"><a href="https://quantslant.com/ai-ranking/">AI Ranking</a></li></ul></nav><button class="rg-ib rg-szuk" type="button" data-px-search aria-label="Search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.6-4.6"/></svg><span>Search</span></button><button class="rg-ib rg-burger" type="button" data-g1-menu aria-controls="g1-menu" aria-expanded="false" aria-label="Open menu"><svg width="20" height="14" viewBox="0 0 20 14" aria-hidden="true"><path d="M0 1h20M0 7h20M0 13h20" stroke="currentColor" stroke-width="2"/></svg><span>Menu</span></button></div></header><div class="g1-gor" aria-label="trending"><div class="g1-w g1-gor-in"><span class="g1-gor-k">trending</span><ul><li style="--tt:#10A37F;--tt-hov:#40B599;--tt-on:#0D0E11;--tt-bg:#0D1819;--tt-card:#0D201E;--tt-b1:#0E2C27;--tt-b2:#0E362F;--tt-b3:#0E4238;--tt-txt:#EAF1EF;--tt-mut:#B3C4C0;--tt-mut2:#798F8A"><a href="https://quantslant.com/ai-in-education-guide/"><i aria-hidden="true"></i>AI in Education</a></li><li style="--tt:#39FF88;--tt-hov:#8CFFB9;--tt-on:#04140B;--tt-bg:#07090B;--tt-card:#0E1215;--tt-b1:#1A2127;--tt-b2:#24303A;--tt-b3:#2F8F5B;--tt-txt:#FFFFFF;--tt-mut:#C9D6CF;--tt-mut2:#8FA39A"><a href="https://quantslant.com/ai-agents-from-scratch/"><i aria-hidden="true"></i>Build Your Own AI Agent</a></li><li style="--tt:#39FF88;--tt-hov:#8CFFB9;--tt-on:#04140B;--tt-bg:#07090B;--tt-card:#0E1215;--tt-b1:#1A2127;--tt-b2:#24303A;--tt-b3:#2F8F5B;--tt-txt:#FFFFFF;--tt-mut:#C9D6CF;--tt-mut2:#8FA39A"><a href="https://quantslant.com/ai-coding-tools-2026/"><i aria-hidden="true"></i>AI Coding Tools</a></li><li style="--tt:#FFFFFF;--tt-hov:#E9E8FF;--tt-on:#4A44D6;--tt-bg:#4A44D6;--tt-card:#5751E3;--tt-b1:#6A65EC;--tt-b2:#7D78F2;--tt-b3:#A9A6FF;--tt-txt:#FFFFFF;--tt-mut:#EDECFF;--tt-mut2:#CFCDFF"><a href="https://quantslant.com/qwen-image-2-1-open-model-single-gpu/"><i aria-hidden="true"></i>Qwen-Image-2.1</a></li><li style="--tt:#FFFFFF;--tt-hov:#E6E6E6;--tt-on:#0C0C0C;--tt-bg:#0C0C0C;--tt-card:#161616;--tt-b1:#262626;--tt-b2:#333333;--tt-b3:#5A5A5A;--tt-txt:#FFFFFF;--tt-mut:#D4D4D4;--tt-mut2:#9A9A9A"><a href="https://quantslant.com/flux-2-models-versions-pricing-test/"><i aria-hidden="true"></i>FLUX 3 Image</a></li><li style="--tt:#BD9FFF;--tt-hov:#D6C4FF;--tt-on:#272038;--tt-bg:#272038;--tt-card:#33294A;--tt-b1:#44375F;--tt-b2:#544673;--tt-b3:#7547FF;--tt-txt:#FFFFFF;--tt-mut:#E2D9FF;--tt-mut2:#B5A8D6"><a href="https://quantslant.com/ideogram-4-5-guide/"><i aria-hidden="true"></i>Ideogram 4.5</a></li><li style="--tt:#f59e0b;--tt-hov:#ffb02e;--tt-on:#17120E;--tt-bg:#17120E;--tt-card:#1F1913;--tt-b1:#3a2e1f;--tt-b2:#4a3b28;--tt-b3:#5a4a33;--tt-txt:#F7F2EA;--tt-mut:#CFC6B8;--tt-mut2:#9C8F7C"><a href="https://quantslant.com/ai-commentary/"><i aria-hidden="true"></i>AI Opinion &amp; Essays</a></li><li style="--tt:#f59e0b;--tt-hov:#ffb02e;--tt-on:#17120E;--tt-bg:#17120E;--tt-card:#1F1913;--tt-b1:#3a2e1f;--tt-b2:#4a3b28;--tt-b3:#5a4a33;--tt-txt:#F7F2EA;--tt-mut:#CFC6B8;--tt-mut2:#9C8F7C"><a href="https://quantslant.com/ai-calendar-2026-2028/"><i aria-hidden="true"></i>AI Calendar</a></li></ul></div></div><div class="g1-menu" id="g1-menu" hidden role="dialog" aria-modal="true" aria-label="Menu"><div class="g1-menu-in"><div class="g1-menu-top"><button class="g1-ib g1-zamknij" type="button" data-g1-menu aria-controls="g1-menu"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M1 1l14 14M15 1 1 15" stroke="currentColor" stroke-width="2"/></svg><span>Close</span></button><a class="rg-logo rg-logo-m" href="https://quantslant.com/" aria-label="Quantslant"><span class="rg-mark" aria-hidden="true">/</span>Quantslant</a><span class="g1-menu-sp"></span></div><form class="g1-sz" role="search" action="https://quantslant.com/" method="get"><label for="g1-s">Search the archive (1,551)</label><div class="g1-sz-r"><input id="g1-s" type="search" name="s" placeholder="e.g. Claude, pricing, local AI" autocomplete="off"><button type="submit">Search</button></div></form><div class="g1-menu-g"><div><p class="g1-mh">Sections</p><ul class="g1-idx"><li class="astra-uk-editor"><a href="https://quantslant.com/uk-software-quote-vat-net-and-gross/"><i aria-hidden="true"></i><b>Does the cheaper UK software quote already include VAT?</b><span aria-hidden="true">&rarr;</span></a></li><li class="astra-uk-editor"><a href="https://quantslant.com/what-is-ai-how-it-works-where-to-start/"><i aria-hidden="true"></i><b>What Is AI: How It Works and Where to Start (2026)</b><span aria-hidden="true">&rarr;</span></a></li><li class="astra-uk-editor"><a href="https://quantslant.com/elevenlabs-text-to-speech-tutorial/"><i aria-hidden="true"></i><b>ElevenLabs Tutorial: Text to Speech in Minutes</b><span aria-hidden="true">&rarr;</span></a></li><li class="astra-uk-editor"><a href="https://quantslant.com/cloudflare-warp-review/"><i aria-hidden="true"></i><b>Cloudflare WARP and 1.1.1.1: Is It a VPN and Worth Using?</b><span aria-hidden="true">&rarr;</span></a></li><li class="astra-uk-editor"><a href="https://quantslant.com/deepl-translator-pricing-features-translation-test/"><i aria-hidden="true"></i><b>DeepL Review (2026): Pricing, Free Tier, and Translation Test</b><span aria-hidden="true">&rarr;</span></a></li><li class="astra-uk-editor"><a href="https://quantslant.com/geoffrey-hinton-ai-godfather-nobel/"><i aria-hidden="true"></i><b>Geoffrey Hinton: AI Godfather, Nobel Winner Who Left Google</b><span aria-hidden="true">&rarr;</span></a></li><li style="--c:#3DDC84"><a href="https://quantslant.com/ai-news/"><i aria-hidden="true"></i><b>News</b><span aria-hidden="true">&rarr;</span></a></li><li style="--c:#3DDC84"><a href="https://quantslant.com/ai-tools/"><i aria-hidden="true"></i><b>AI Tools</b><span aria-hidden="true">&rarr;</span></a></li><li style="--c:#3DDC84"><a href="https://quantslant.com/benchmarks/"><i aria-hidden="true"></i><b>Benchmarks</b><span aria-hidden="true">&rarr;</span></a></li><li style="--c:#3DDC84"><a href="https://quantslant.com/magazine/"><i aria-hidden="true"></i><b>Magazine</b><span aria-hidden="true">&rarr;</span></a></li><li style="--c:#3DDC84"><a href="https://quantslant.com/ai-ranking/"><i aria-hidden="true"></i><b>AI Ranking</b><span aria-hidden="true">&rarr;</span></a></li><li style="--c:#3DDC84"><a href="https://quantslant.com/ai-glossary/"><i aria-hidden="true"></i><b>Glossary</b><span aria-hidden="true">&rarr;</span></a></li><li style="--c:#3DDC84"><a href="https://quantslant.com/state-of-ai/"><i aria-hidden="true"></i><b>State of AI</b><span aria-hidden="true">&rarr;</span></a></li><li style="--c:#3DDC84"><a href="https://quantslant.com/guides-cat/"><i aria-hidden="true"></i><b>Guides</b><span aria-hidden="true">&rarr;</span></a></li></ul></div><div><p class="g1-mh">Top topics</p><ul class="g1-menu-t"><li style="--tt:#10A37F;--tt-hov:#40B599;--tt-on:#0D0E11;--tt-bg:#0D1819;--tt-card:#0D201E;--tt-b1:#0E2C27;--tt-b2:#0E362F;--tt-b3:#0E4238;--tt-txt:#EAF1EF;--tt-mut:#B3C4C0;--tt-mut2:#798F8A"><a href="https://quantslant.com/ai-in-education-guide/"><b>AI in Education</b><span>14 articles</span></a></li><li style="--tt:#39FF88;--tt-hov:#8CFFB9;--tt-on:#04140B;--tt-bg:#07090B;--tt-card:#0E1215;--tt-b1:#1A2127;--tt-b2:#24303A;--tt-b3:#2F8F5B;--tt-txt:#FFFFFF;--tt-mut:#C9D6CF;--tt-mut2:#8FA39A"><a href="https://quantslant.com/ai-agents-from-scratch/"><b>Build Your Own AI Agent</b><span>18 articles</span></a></li><li style="--tt:#39FF88;--tt-hov:#8CFFB9;--tt-on:#04140B;--tt-bg:#07090B;--tt-card:#0E1215;--tt-b1:#1A2127;--tt-b2:#24303A;--tt-b3:#2F8F5B;--tt-txt:#FFFFFF;--tt-mut:#C9D6CF;--tt-mut2:#8FA39A"><a href="https://quantslant.com/ai-coding-tools-2026/"><b>AI Coding Tools</b><span>30 articles</span></a></li><li style="--tt:#FFFFFF;--tt-hov:#E9E8FF;--tt-on:#4A44D6;--tt-bg:#4A44D6;--tt-card:#5751E3;--tt-b1:#6A65EC;--tt-b2:#7D78F2;--tt-b3:#A9A6FF;--tt-txt:#FFFFFF;--tt-mut:#EDECFF;--tt-mut2:#CFCDFF"><a href="https://quantslant.com/qwen-image-2-1-open-model-single-gpu/"><b>Qwen-Image-2.1</b><span>15 articles</span></a></li><li style="--tt:#FFFFFF;--tt-hov:#E6E6E6;--tt-on:#0C0C0C;--tt-bg:#0C0C0C;--tt-card:#161616;--tt-b1:#262626;--tt-b2:#333333;--tt-b3:#5A5A5A;--tt-txt:#FFFFFF;--tt-mut:#D4D4D4;--tt-mut2:#9A9A9A"><a href="https://quantslant.com/flux-2-models-versions-pricing-test/"><b>FLUX 3 Image</b><span>14 articles</span></a></li><li style="--tt:#BD9FFF;--tt-hov:#D6C4FF;--tt-on:#272038;--tt-bg:#272038;--tt-card:#33294A;--tt-b1:#44375F;--tt-b2:#544673;--tt-b3:#7547FF;--tt-txt:#FFFFFF;--tt-mut:#E2D9FF;--tt-mut2:#B5A8D6"><a href="https://quantslant.com/ideogram-4-5-guide/"><b>Ideogram 4.5</b><span>10 articles</span></a></li></ul><p class="g1-mh">Quantslant</p><ul class="g1-menu-x"><li><a href="https://quantslant.com/about-us/">About</a></li><li><a href="https://quantslant.com/contact/">Contact</a></li></ul></div></div></div></div><main id="main" class="px-main g1-main"><article class="px-single g1-art rg-bez-hero" data-post-id="3484" style="--kc:#FACC15"><header class="px-single-head g1-head"><div class="g1-col"><p class="g1-kick"><a class="px-kicker" href="https://quantslant.com/benchmarks/"><i aria-hidden="true"></i>Benchmarks</a></p><h1 class="px-single-title pw-keep-font">YuE2 Music Generation Test: 4 Local Models Compared</h1><p class="px-single-dek g1-dek">We tested YuE2, ACE-Step 1.5, MiniMax Music 3 and DiffRhythm 2 with Polish and English lyrics on an RTX 4090.</p><div class="px-single-meta g1-meta"><span class="g1-meta-a">By <a class="px-author-link" href="https://quantslant.com/about-us/" rel="author">Piotr Olszewski</a></span><span class="px-dot"></span><time datetime="2026-10-18T01:35:17+02:00">18.10.2026</time><span class="px-dot"></span><span>7 min read</span><span class="px-wrap-sm g1-bmslot"></span></div></div></header><div class="g1-col g1-jedna"><aside class="g1-side" aria-label="Popular"><div class="g1-side-in"><p class="g1-side-h"><span>Popular</span><em>7 days</em></p><ol class="g1-side-p"><li class="g1-side-1"><a href="https://quantslant.com/best-ai-video-generator-apps-phone/"><span class="g1-side-im"><span class="g1-img g1-ok g1-ok-m" style="--c:#60A5FA" aria-hidden="true"><span class="g1-ok-k">ai tools · 25.10</span><span class="g1-ok-w"><b class="g1-ok-t">Best AI Video Generator Apps for Your Phone (2026)</b></span><span class="g1-ok-z">/</span><i class="g1-ok-b"></i></span></span><i>1</i><b>Best AI Video Generator Apps for Your Phone (2026)</b></a></li><li><a href="https://quantslant.com/claude-opus-5-5-motion-graphics/"><i>2</i><b>Claude Opus 5.5 Motion Graphics: 60s Showreel from One Prompt</b></a></li><li><a href="https://quantslant.com/wan-2-2-local-gpu-test/"><i>3</i><b>Wan 2.2 on RTX 4090: timings, VRAM and four test clips</b></a></li><li><a href="https://quantslant.com/flux-3-image-five-edits-one-prompt-test/"><i>4</i><b>FLUX 3 Image: 5 Edits in One Prompt vs 6 Other Models</b></a></li><li><a href="https://quantslant.com/claude-opus-5-5-remotion-tutorial/"><i>5</i><b>Motion Graphics with Claude Opus 5.5 and Remotion Tutorial</b></a></li></ol></div></aside>    <aside class="px-share" aria-label="Share article">
+      <span class="px-share-label">Share</span>
+      <a class="px-share-btn" href="https://twitter.com/intent/tweet?url=https%3A%2F%2Fquantslant.com%2Fyue2%2F&text=YuE2%20Music%20Generation%20Test%3A%204%20Local%20Models%20Compared" target="_blank" rel="noopener" aria-label="X / Twitter">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+      </a>
+      <a class="px-share-btn" href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fquantslant.com%2Fyue2%2F" target="_blank" rel="noopener" aria-label="LinkedIn">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.063 2.063 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452z"/></svg>
+      </a>
+      <a class="px-share-btn" href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fquantslant.com%2Fyue2%2F" target="_blank" rel="noopener" aria-label="Facebook">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647Z"/></svg>
+      </a>
+      <a class="px-share-btn" href="/cdn-cgi/l/email-protection#f0cf8385929a959384cda985b5c2d5c2c0bd85839993d5c2c0b7959e95829184999f9ed5c2c0a4958384d5c3b1d5c2c0c4d5c2c0bc9f93919cd5c2c0bd9f94959c83d5c2c0b39f9d8091829594d6929f9489cd9884848083d5c3b1d5c2b6d5c2b68185919e84839c919e84de939f9dd5c2b6898595c2d5c2b6" aria-label="Email">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg>
+      </a>
+      <button class="px-share-btn px-share-copy" type="button" data-px-share-copy data-url="https://quantslant.com/yue2/" aria-label="Copy link">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+      </button>
+    </aside>
+    <div class="px-single-body"><p><span class="pw-reads" id="pw-reads">👁 <b class="pw-reads-n">163</b> reads</span></p>
+<p class="pw-lead">YuE2 is an open model from the m-a-p team that turns lyrics and a style description into a complete song with vocals. It works natively in ComfyUI from version 0.41. I gave it the same Polish lyrics as three other <a href="https://quantslant.com/local-ai-vs-api-cost-comparison/" class="pw-autolink">local models</a> (ACE-Step 1.5, MiniMax Music 3 and DiffRhythm 2), ran three attempts per model, then processed the recordings with Whisper. YuE2 sings clearly in Polish, with an average of 91.2% of the words recognized, but ACE-Step 1.5 edged it out with 95.6%.</p>
+<p class="pw-lok1710-link">Read the full guide to the Polish-language test winner: <a data-pw-czeka="ace-step">ACE-Step 1.5 running locally</a>.</p>
+<div class="pw-status-box" style="margin:1.5em 0;padding:16px 20px;border:1px solid color-mix(in srgb,currentColor 18%,transparent);border-left:4px solid #F0FF41">
+<p style="margin:0 0 8px"><strong>As of October 17, 2026</strong></p>
+<ul style="margin:0 0 0 1.1em">
+<li>YuE2: 3 billion parameters; a roughly 2-minute song takes 1-2 minutes on an RTX 4090, with peak VRAM use of 13-16 GB.</li>
+<li>Polish vocals (average of 3 attempts): ACE-Step 1.5 95.6%, YuE2 91.2%, MiniMax Music 3 89.2%, DiffRhythm 2 4.8% (one attempt).</li>
+<li>English (one attempt): YuE2 and DiffRhythm 2 100%, ACE-Step 96.1%, MiniMax 92.1%.</li>
+<li>YuE2 license: CC BY-NC 4.0, which does not allow commercial use. ACE-Step 1.5 (MIT) and DiffRhythm 2 (Apache 2.0) can be used commercially.</li>
+</ul>
+</div>
+<div class="pw-seria" style="margin:1.5em 0;padding:16px 20px;border:1px solid color-mix(in srgb,currentColor 18%,transparent);border-left:4px solid #F0FF41">
+<p style="margin:0 0 8px"><strong>Series: Local AI on an RTX 4090, tests from October 17, 2026</strong></p>
+<ul style="margin:0 0 0 1.1em">
+<li><a href="/new-local-ai-models-october-2026/">Roundup: New local AI models (October 2026)</a></li>
+<li><a href="/realistic-ai-influencer-image-model-test/">AI influencer without the plastic look: 5 characters across 5 models</a></li>
+<li><a href="/kandinsky-6-wan-22-ai-influencer-video/">Talking AI influencer: video with Polish speech</a></li>
+<li><a href="/flux-3-klein-local-test/">FLUX 3 Image Klein: 7.5 GB VRAM, 6 seconds per image</a></li>
+<li><a href="/qwen-image-2-1-turbo/">Qwen-Image 2.1 Turbo: 4 seconds per image</a></li>
+<li><a href="/kandinsky-6-video-rtx-4090/">Kandinsky 6.0: video with sound and Polish speech</a></li>
+<li><strong>YuE2 and 3 other models: making Polish songs locally</strong> (you’re reading it now)</li>
+</ul>
+</div>
+<h2 id="what-is-yue2">What is YuE2?</h2>
+<p>YuE2 is the second version of the YuE model, released on September 9, 2026. It has about 3 billion parameters. You give it lyrics marked with section labels (<code>[Verse]</code>, <code>[Chorus]</code>, <code>[Bridge]</code>) and a style description in English; it returns a finished song with vocals, instruments and structure. It can also create covers and edit sheet music in ABC mode, but I haven’t tested those features yet.</p>
+<p>The original GitHub version requires about 24 GB of <a href="https://quantslant.com/ai-glossary/vram/" class="pw-autolink">VRAM</a> and Linux. In ComfyUI 0.41, it runs natively on Windows, with a ready-made template and weights repackaged by Comfy-Org (bf16 7.8 GB or int8 4 GB).</p>
+<h2 id="my-test-4-models-the-same-polish-lyrics">My test: 4 models, the same Polish lyrics</h2>
+<p>I wrote a short ballad with two verses and two choruses, 83 words in total, including Polish diacritics. The opening line, translated from the Polish test lyrics, is: “It’s raining over the Vistula again; trams glide into the gray mist&#8230;” I used the same style for all four models: “Polish pop ballad, warm female vocals, piano and soft synth pads, slow tempo”. Each model got three attempts with different seeds (11, 22 and 33). I ran the recordings through <a href="https://quantslant.com/whisper-ai-speech-to-text-transcription/" class="pw-autolink">Whisper</a> large-v3 with Polish selected, then calculated what percentage of the words from the lyrics appeared in the transcript in the same order. The test itself used Polish lyrics; the translated excerpt above is not a new test prompt.</p>
+<p>This score measures intelligibility, not musical quality. Whisper sometimes picks up a word a person can’t understand, and sometimes misses one a person can. It is still useful for comparing models on the same lyrics.</p>
+<div class="pw-tab-wrap">
+<table>
+<thead>
+<tr>
+<th>Model</th>
+<th>Polish: 3 attempts</th>
+<th>Average</th>
+<th>License</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ACE-Step 1.5 turbo</td>
+<td>94.0 / 94.0 / 98.8%</td>
+<td><strong>95.6%</strong></td>
+<td>MIT</td>
+</tr>
+<tr>
+<td>YuE2 (bf16)</td>
+<td>98.8 / 90.4 / 84.3%</td>
+<td><strong>91.2%</strong></td>
+<td>CC BY-NC 4.0</td>
+</tr>
+<tr>
+<td>MiniMax Music 3</td>
+<td>91.6 / 88.0 / 88.0%</td>
+<td>89.2%</td>
+<td>MiniMax Community</td>
+</tr>
+<tr>
+<td>DiffRhythm 2</td>
+<td>4.8% (one attempt)</td>
+<td>4.8%</td>
+<td>Apache 2.0</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h3 id="what-the-scores-show">What the scores show</h3>
+<ul>
+<li><strong>YuE2</strong> had the best single attempt (98.8%, or 82 of 83 words), but also the most variation. In the attempt with seed 22, it repeated “[translation from the Polish original: By the Vistula]” (“By the Vistula”) twice and added phrases of its own. In the attempt with seed 33, it skipped several lines.</li>
+<li><strong>ACE-Step 1.5</strong> was the most consistent. It was the only one of the four models with a language selector in its settings, and I set it to “pl”. You set the song length in advance (120 seconds).</li>
+<li><strong>MiniMax Music 3</strong> sings clearly, but has two issues. It changes the order of the lyrics (two attempts started with the second verse, whose opening line translates as “Someone’s playing old jazz in Praga”) and cuts songs short: 73, 111 and 92 seconds with a 150-second limit.</li>
+<li><strong>DiffRhythm 2</strong> supports phonetics only for Chinese and English. It turns Polish lyrics into gibberish; one garbled phrase sounded roughly like “[corrupted lettering in the original Polish test]” in the Polish recording. Also, this model dates from October 2025, so it is not a new release from this year.</li>
+</ul>
+<h3 id="listen-polish-lyrics-seed-11">Listen: Polish lyrics, seed 11</h3>
+<figure><audio controls preload="none" src="/wp-content/uploads/lokalne1710/yue2-pl.mp3"></audio><figcaption>YuE2: 98.8% of words recognized, 2:18 min.</figcaption></figure>
+<figure><audio controls preload="none" src="/wp-content/uploads/lokalne1710/ace15-pl.mp3"></audio><figcaption>ACE-Step 1.5: 94.0%, 2:00 min.</figcaption></figure>
+<figure><audio controls preload="none" src="/wp-content/uploads/lokalne1710/minimax3-pl.mp3"></audio><figcaption>MiniMax Music 3: 91.6%, but only 1:13 min.</figcaption></figure>
+<figure><audio controls preload="none" src="/wp-content/uploads/lokalne1710/diffrhythm2-pl.mp3"></audio><figcaption>DiffRhythm 2: 4.8%. There’s a melody, but the Polish words are unintelligible.</figcaption></figure>
+<h2 id="english-lyrics-yue2-gets-every-word">English lyrics: YuE2 gets every word</h2>
+<p>The second set of lyrics was in English, with an ’80s synth-pop style and male vocals. I ran one attempt per model.</p>
+<div class="pw-tab-wrap">
+<table>
+<thead>
+<tr>
+<th>Model</th>
+<th>English: words recognized</th>
+<th>Length</th>
+<th>Time on RTX 4090</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>YuE2</td>
+<td><strong>100%</strong></td>
+<td>1:57 min</td>
+<td>32 seconds</td>
+</tr>
+<tr>
+<td>DiffRhythm 2</td>
+<td><strong>100%</strong></td>
+<td>1:58 min</td>
+<td>about 1 minute</td>
+</tr>
+<tr>
+<td>ACE-Step 1.5</td>
+<td>96.1%</td>
+<td>2:00 min</td>
+<td>8 seconds</td>
+</tr>
+<tr>
+<td>MiniMax Music 3</td>
+<td>92.1%</td>
+<td>2:30 min</td>
+<td>305 seconds</td>
+</tr>
+</tbody>
+</table>
+</div>
+<figure><audio controls preload="none" src="/wp-content/uploads/lokalne1710/yue2-en.mp3"></audio><figcaption>YuE2, English synth-pop: 76 of 76 words.</figcaption></figure>
+<figure><audio controls preload="none" src="/wp-content/uploads/lokalne1710/diffrhythm2-en.mp3"></audio><figcaption>DiffRhythm 2, the same lyrics.</figcaption></figure>
+<figure><audio controls preload="none" src="/wp-content/uploads/lokalne1710/ace15-en.mp3"></audio><figcaption>ACE-Step 1.5, the same lyrics.</figcaption></figure>
+<figure><audio controls preload="none" src="/wp-content/uploads/lokalne1710/minimax3-en.mp3"></audio><figcaption>MiniMax Music 3, the same lyrics.</figcaption></figure>
+<h2 id="generation-time-and-vram-use">Generation time and VRAM use</h2>
+<div class="pw-tab-wrap">
+<table>
+<thead>
+<tr>
+<th>Model</th>
+<th>Time per Polish song</th>
+<th>Peak VRAM</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>YuE2 bf16</td>
+<td>61-108 seconds</td>
+<td>13.3-16.3 GB</td>
+</tr>
+<tr>
+<td>ACE-Step 1.5 turbo</td>
+<td>34-91 seconds</td>
+<td>10.7-20.0 GB</td>
+</tr>
+<tr>
+<td>MiniMax Music 3</td>
+<td>113-178 seconds</td>
+<td>18.4-24.1 GB</td>
+</tr>
+<tr>
+<td>DiffRhythm 2</td>
+<td>about 60 seconds</td>
+<td>not measured</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The times cover everything from submitting the job to getting the file, including model loading when ComfyUI switched between models. Generation itself is faster, as ACE-Step shows: it took 8 seconds when the model was already in memory. MiniMax Music 3 uses the entire 24 GB graphics card and slows down as a result.</p>
+<h2 id="how-to-run-yue2-in-comfyui">How to run YuE2 in ComfyUI</h2>
+<ol>
+<li>Update ComfyUI to version 0.41 or later.</li>
+<li>From the Comfy-Org/YuE2 repository, download <code>checkpoints/yue2_3b_bf16.safetensors</code> (7.8 GB, or the 4 GB int8 version for lower-end cards) to <code>models/checkpoints</code>. Also download <code>audio_encoders/sheetsage2_bf16.safetensors</code> (1.4 GB) to <code>models/audio_encoders</code>.</li>
+<li>Open Workflow, then Browse Templates, and select “YuE2 Text to Music”. The template defaults to the int8 version, so if you downloaded bf16, change the file in the loader node.</li>
+<li>In the style field, describe the genre, vocals, instruments and tempo in English. In the lyrics field, paste the words with section labels such as <code>[Verse]</code> and <code>[Chorus]</code>. For Polish lyrics, type them normally with Polish diacritics.</li>
+<li>Set the maximum length (I used 150 seconds). The model ends the song when it runs out of lyrics.</li>
+</ol>
+<p>My settings were: “full” mode, temperature 1.0, top-p 0.95, top-k 100, repetition penalty 1.2, then 32 dpm_2 sampler steps with the sgm_uniform scheduler and CFG 1. These are the values from the official template.</p>
+<p>I explain how to install ComfyUI from scratch in my <a href="/comfyui-install-windows-requirements/">ComfyUI from scratch</a> guide. For more local models released in October, see the <a href="/new-local-ai-models-october-2026/">new local AI models roundup</a>.</p>
+<h2 id="which-model-should-you-choose">Which model should you choose?</h2>
+<ul>
+<li><strong>Polish songs for commercial use:</strong> ACE-Step 1.5. It was the most consistent in Polish, the fastest, and is released under the MIT license.</li>
+<li><strong>Polish songs for personal use:</strong> YuE2 or ACE-Step. YuE2 had the best single attempt, but you may want to generate 2-3 versions and choose one.</li>
+<li><strong>English:</strong> YuE2, which recognized 100% of the words in 32 seconds.</li>
+<li><strong>MiniMax Music 3</strong> is worth choosing if you specifically like its sound. It is the slowest and most memory-intensive. I cover it in more detail in my <a href="/minimax-music-3-local-guide/">MiniMax Music 3 running locally</a> article.</li>
+<li><strong>DiffRhythm 2</strong> is for English and Chinese lyrics only.</li>
+</ul>
+<p>See how these models compare with <a href="https://quantslant.com/suno-ai-music-generator-review/" class="pw-autolink">Suno</a>, Udio and Mureka in my <a href="/best-ai-music-generators-2026/">AI music generator rankings</a>.</p>
+<h2 id="the-easiest-option-hangar">The easiest option: Hangar</h2>
+<p>YuE2 is also listed in Hangar, my free manager for local image, video and music models on Windows. It needs no account or subscription and uses the ComfyUI engine. Hangar has the int8 version, which is smaller than the bf16 version I tested: the model is 3.96 GB and the sheetsage2 encoder is 1.39 GB, for 5.35 GB total. It is intended for lower-end cards, but I haven’t measured its speed or quality. The listing shows the CC BY-NC 4.0 license, which means you cannot sell songs made with YuE2.</p>
+<ol>
+<li>Download the 14 MB installer from the Hangar page. It is not digitally signed yet, so Windows SmartScreen will show a warning: click “More info”, then “Run anyway”.</li>
+<li>Hangar detects your graphics card (Nvidia with CUDA, from 8 GB VRAM; 12 GB or more is recommended) and shows whether the model will fit.</li>
+<li>Find YuE2 3B in the catalog to see the file sizes, license and whether the model is allowed for use in the EU.</li>
+<li>For now, generate songs in ComfyUI using the instructions above. Hangar can set up ComfyUI portable from scratch (it took 231 seconds on my system) or connect to an existing ComfyUI installation.</li>
+</ol>
+<p>Hangar lists the model, but generation through Hangar is not yet available. As of October 17, 2026, you still need to use ComfyUI as described above. Read more about the tool on the Hangar page.</p>
+<h2 id="frequently-asked-questions">Frequently asked questions</h2>
+<h3 id="can-yue2-sing-in-polish">Can YuE2 sing in Polish?</h3>
+<p>Yes. In my three attempts, Whisper recognized 84-99% of the words, averaging 91.2%. YuE2 may repeat a line or skip a section, so it’s worth generating 2-3 versions.</p>
+<h3 id="how-much-vram-does-yue2-need">How much VRAM does YuE2 need?</h3>
+<p>The bf16 version used 13.3-16.3 GB of VRAM at peak on my system. The 4 GB int8 version should fit on a 12 GB card, but I haven’t tested that.</p>
+<h3 id="can-i-sell-songs-made-with-yue2">Can I sell songs made with YuE2?</h3>
+<p>No. The CC BY-NC 4.0 license prohibits commercial use. For music you want to sell, choose ACE-Step 1.5 (MIT) or DiffRhythm 2 (Apache 2.0); the latter is suitable only for English lyrics in this test.</p>
+<h3 id="how-long-are-yue2-songs">How long are YuE2 songs?</h3>
+<p>Length depends on the lyrics and the limit you set. With 83 words and a 150-second limit, the songs came out at 2:07-2:18 min.</p>
+<h3 id="is-it-better-than-suno">Is it better than Suno?</h3>
+<p>I didn’t compare the sound with Suno in this test. One advantage of a local model is that there are no download limits (Suno has had monthly limits since September 3, 2026) and you don’t pay for each song.</p>
+<a class="pw-gf" href="https://www.google.com/preferences/source?q=quantslant.com" target="_blank" rel="noopener"><span class="pw-gf-top"><span class="pw-gf-g"><svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg></span><span class="pw-gf-pre">Google · Your sources</span></span><span class="pw-gf-h">Quantslant higher in your Google - one click</span><span class="pw-gf-btn">Add to preferred sources <i>&rarr;</i></span></a>
+<h2 id="sources">Sources</h2>
+<ul>
+<li><a href="https://huggingface.co/m-a-p/YuE2-3B" rel="nofollow">m-a-p/YuE2-3B on Hugging Face</a></li>
+<li><a href="https://huggingface.co/Comfy-Org/YuE2" rel="nofollow">Comfy-Org/YuE2</a> (ComfyUI weights, CC BY-NC 4.0 license)</li>
+<li><a href="https://github.com/ASLP-lab/DiffRhythm2" rel="nofollow">DiffRhythm 2 on GitHub</a></li>
+<li>My measurements on an RTX 4090, October 17, 2026: 13 recordings, Whisper large-v3.</li>
+</ul>
+<style>
+.pw-lw{margin:38px 0 0;padding-top:24px;border-top:1px solid var(--border)}
+.pw-lw b.hd{display:block;font-family:var(--font-mono,monospace);font-size:10.5px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin-bottom:12px}
+.pw-lw a{display:grid;grid-template-columns:78px 1fr;gap:14px;align-items:center;padding:11px 0;border-bottom:1px solid var(--border);text-decoration:none}
+.pw-lw a:last-child{border-bottom:0}
+.pw-lw img{width:78px;aspect-ratio:4/3;object-fit:cover;border-radius:8px;display:block;background:var(--border)}
+.pw-lw span{font-family:var(--font-display);font-size:16px;line-height:1.36;color:var(--text)}
+.pw-lw em{display:block;font-family:var(--font-mono,monospace);font-style:normal;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-top:4px}
+.pw-lw a:hover span{color:var(--accent)}
+@media(max-width:600px){.pw-lw a{grid-template-columns:60px 1fr;gap:11px}.pw-lw img{width:60px}}
+</style><div class="pw-lw"><b class="hd">// read more</b><a href="https://quantslant.com/new-local-ai-models-october-2026/"><img src="https://quantslant.com/wp-content/uploads/2026/10/new-local-ai-models-october-2026-cover-astra-300x169.webp" alt="" loading="lazy"><span>New Local AI Models, October 2026: Video, Images and Music<em>Benchmarks</em></span></a><a href="https://quantslant.com/ai-music-generator-test-comparison/"><img src="https://quantslant.com/wp-content/uploads/2026/10/ai-music-generator-test-comparison-cover-300x169.webp" alt="" loading="lazy"><span>AI Music Generator Test: 7 Models Compared, Prices &#038; Results<em>Benchmarks</em></span></a><a href="https://quantslant.com/eleven-music-v2-5-vs-v1-test/"><img src="https://quantslant.com/wp-content/uploads/2026/10/eleven-music-plaska-300x169.webp" alt="" loading="lazy"><span>Eleven Music: music_v2_5 vs music_v1 API Default Test<em>Benchmarks</em></span></a></div><p style="margin:32px 0;padding:14px 18px;border:1px solid var(--border,#333);border-radius:10px;font-size:15px;"><a href="https://kinetyra.com/en/" rel="noopener">Kinetyra</a></p></div><section class="pw-rc" aria-label="Read next">
+<style>
+.pw-rc{margin:56px 0 8px;border-top:1px solid var(--border);padding-top:22px}
+.pw-rc-kick{font-family:var(--font-mono,monospace);font-size:11px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:var(--accent,#A3E635)}
+.pw-rc-tyt{font-size:clamp(20px,2.4vw,26px);font-weight:800;letter-spacing:-.01em;margin:6px 0 18px;color:var(--text)}
+.pw-rc-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.pw-rc-card{display:flex;flex-direction:column;border:1px solid var(--border);border-radius:12px;overflow:hidden;background:color-mix(in srgb,var(--text) 2%,transparent);text-decoration:none!important;transition:transform .14s,border-color .14s}
+.pw-rc-card:hover{transform:translateY(-2px);border-color:var(--accent,#A3E635)}
+.pw-rc-card img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;border:0!important;border-radius:0!important}
+.pw-rc-txt{padding:12px 14px 14px}
+.pw-rc-meta{font-family:var(--font-mono,monospace);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent,#A3E635)}
+.pw-rc-t{display:block;color:var(--text)!important;font-size:15px!important;font-weight:700;line-height:1.3!important;margin-top:6px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+@media(max-width:760px){.pw-rc-grid{grid-template-columns:1fr}}
+</style>
+	<span class="pw-rc-kick">// read next</span>
+	<h2 class="pw-rc-tyt">More on this from QUANTSLANT</h2>
+	<div class="pw-rc-grid">
+			<a class="pw-rc-card" href="https://quantslant.com/ollama-vs-lm-studio/">
+			<img src="https://quantslant.com/wp-content/uploads/2026/11/ollama-vs-lm-studio-which-to-use-for-v3-2048-768x432.webp" alt="" loading="lazy" decoding="async">
+			<span class="pw-rc-txt">
+				<span class="pw-rc-meta">Guides</span>				<span class="pw-rc-t">Ollama vs LM Studio: Which to Use for Local AI (Measured)</span>
+			</span>
+		</a>
+			<a class="pw-rc-card" href="https://quantslant.com/gguf-quantization/">
+			<img src="https://quantslant.com/wp-content/uploads/2026/10/gguf-quantization-cover-astra-768x432.webp" alt="" loading="lazy" decoding="async">
+			<span class="pw-rc-txt">
+				<span class="pw-rc-meta">Guides</span>				<span class="pw-rc-t">GGUF Quantization Tested: Q4_K_M vs Q6_K vs Q8_0</span>
+			</span>
+		</a>
+			<a class="pw-rc-card" href="https://quantslant.com/ai-censorship-test-9-models-16-questions/">
+			<img src="https://quantslant.com/wp-content/uploads/2026/11/ai-bez-cenzury-test-768x432.webp" alt="" loading="lazy" decoding="async">
+			<span class="pw-rc-txt">
+				<span class="pw-rc-meta">Benchmarks</span>				<span class="pw-rc-t">AI Censorship Test: 9 Models, 16 Difficult Questions</span>
+			</span>
+		</a>
+		</div>
+</section>
+	    <section class="px-author-bio" aria-label="About the author">
+      <div class="px-author-bio-inner">
+        <div class="px-author-bio-avatar"><span class="avatar px-author-mono" aria-hidden="true">P</span><style>.px-author-mono{display:flex;align-items:center;justify-content:center;width:96px;height:96px;border-radius:50%;background:var(--accent);color:var(--bg);font-family:var(--font-display,inherit);font-size:42px;font-weight:800;line-height:1}</style></div>
+        <div class="px-author-bio-body">
+          <h3 class="px-author-bio-name">Piotr Olszewski</h3>
+                      <div class="px-author-bio-roles">Editorial team</div>
+                                <p class="px-author-bio-text">Independent AI publication. Models and tools are tested on real tasks, prices are checked against official rate cards, and articles are updated when things change.</p>
+                    <div class="px-author-bio-actions">
+            <a class="px-author-bio-btn" href="https://quantslant.com/about-us/">
+              All articles            </a>
+                                              </div>
+        </div>
+      </div>
+    </section>
+    <section class="g1-nast" aria-label="read next" style="--c:#3DDC84"><span class="g1-k">read next</span><a href="https://quantslant.com/ai-course-certificate-law-requirements/"><span class="g1-img"><img width="768" height="432" src="https://quantslant.com/wp-content/uploads/2026/10/okladka-kurs-ai-z-certyfikatem-768x432.webp" class="attachment-medium_large size-medium_large wp-post-image" alt="AI Course Certificate: What You Get and What the Law Requires" decoding="async" loading="lazy" sizes="auto, (max-width: 860px) 120px, 280px" srcset="https://quantslant.com/wp-content/uploads/2026/10/okladka-kurs-ai-z-certyfikatem-768x432.webp 768w, https://quantslant.com/wp-content/uploads/2026/10/okladka-kurs-ai-z-certyfikatem-300x169.webp 300w, https://quantslant.com/wp-content/uploads/2026/10/okladka-kurs-ai-z-certyfikatem-1024x576.webp 1024w, https://quantslant.com/wp-content/uploads/2026/10/okladka-kurs-ai-z-certyfikatem-1536x864.webp 1536w, https://quantslant.com/wp-content/uploads/2026/10/okladka-kurs-ai-z-certyfikatem.webp 1920w" /></span><span><span class="g1-m"><i style="--c:#3DDC84">guides</i><em aria-hidden="true">·</em><time datetime="2026-10-17T23:28:23+00:00" data-g1-k>18.10.2026</time></span><b class="g1-hl">AI Course Certificate: What You Get and What the Law Requires</b><span class="g1-zj">The AI Act does not require a training certificate. Here’s what course documents can prove, what to look for, and which sales claims to question.</span></span></a></section><section class="g1-koniec" aria-label="Most read"><div class="g1-sh" style="--c:#3DDC84"><h2 class="pw-keep-font">Most read</h2></div><ol><li style="--c:#60A5FA"><a href="https://quantslant.com/best-ai-video-generator-apps-phone/"><i>1</i><b>Best AI Video Generator Apps for Your Phone (2026)</b></a></li><li style="--c:#FACC15"><a href="https://quantslant.com/claude-opus-5-5-motion-graphics/"><i>2</i><b>Claude Opus 5.5 Motion Graphics: 60s Showreel from One Prompt</b></a></li><li style="--c:#FACC15"><a href="https://quantslant.com/wan-2-2-local-gpu-test/"><i>3</i><b>Wan 2.2 on RTX 4090: timings, VRAM and four test clips</b></a></li></ol></section></div><style>.pw-rel3011{margin:34px 0 18px;padding:22px 24px;background:var(--g-bg2,rgba(255,255,255,.04));border:1px solid var(--g-line,rgba(255,255,255,.12));border-top:2px solid var(--g-ac,#7c8cff)}.pw-rel3011-h{margin:0 0 14px;font:700 17px/1.2 var(--g-head,inherit);color:var(--g-ink,inherit);letter-spacing:-.01em}.pw-rel3011 ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}.pw-rel3011 li{margin:0}.pw-rel3011 a{display:flex;flex-direction:column;gap:4px;padding:11px 13px;background:var(--g-bg,rgba(0,0,0,.2));border:1px solid var(--g-line,rgba(255,255,255,.1));text-decoration:none!important;color:var(--g-ink,inherit);transition:border-color .15s}.pw-rel3011 a:hover{border-color:var(--g-ac,#7c8cff)}.pw-rel3011 b{font:600 14px/1.35 var(--g-sans,inherit);color:var(--g-ink,inherit)}.pw-rel3011 span{font:500 11px/1 var(--g-mono,monospace);color:var(--g-mu2,#9ca3af)}</style><aside class="pw-rel3011" aria-label="Related guides &amp; tests"><p class="pw-rel3011-h">Related guides &amp; tests</p><ul><li><a href="https://quantslant.com/xiaomi-ai-model-family/"><b>Xiaomi models, access and benchmark guide</b><span>2026-11-18</span></a></li><li><a href="https://quantslant.com/xhtoken-ai-model-family/"><b>XHToken models, access and benchmark guide</b><span>2026-11-18</span></a></li><li><a href="https://quantslant.com/vui-labs-ai-model-family/"><b>VUI Labs models, access and benchmark guide</b><span>2026-11-18</span></a></li><li><a href="https://quantslant.com/utopai-studios-ai-model-family/"><b>Utopai Studios models, access and benchmark guide</b><span>2026-11-18</span></a></li><li><a href="https://quantslant.com/higgsfield-credit-packs-vs-upgrade/"><b>Higgsfield Credit Packs vs Upgrade: Cover a Shortfall Without Overbuying</b><span>2026-12-06</span></a></li><li><a href="https://quantslant.com/higgsfield-team-vs-individual/"><b>Higgsfield Team vs Individual: Seats, Shared Credits and Client Work</b><span>2026-12-04</span></a></li></ul></aside></article></main>
+
+<section class="pw-sitemap" aria-label="Sitemap">
+  <div class="pw-sitemap-inner">
+    <div class="pw-sitemap-head">
+      <span class="pw-sitemap-kick">// site map</span>
+    </div>
+    <div class="pw-sitemap-cols">
+              <div class="pw-sitemap-col">
+          <h3>Content</h3>
+          <ul>
+                          <li><a href="https://quantslant.com/latest/">Latest</a></li>
+                          <li><a href="https://quantslant.com/ai-news/">AI news</a></li>
+                          <li><a href="https://quantslant.com/guides-cat/">Guides</a></li>
+                          <li><a href="https://quantslant.com/ai-tools/">AI tools</a></li>
+                          <li><a href="https://quantslant.com/benchmarks/">Benchmarks</a></li>
+                          <li><a href="https://quantslant.com/magazine/">Magazine</a></li>
+                          <li><a href="https://quantslant.com/state-of-ai/">State of AI</a></li>
+                          <li><a href="https://quantslant.com/premium/">Premium</a></li>
+                      </ul>
+        </div>
+              <div class="pw-sitemap-col">
+          <h3>Models</h3>
+          <ul>
+                          <li><a href="https://quantslant.com/ai-ranking/">AI model ranking</a></li>
+                          <li><a href="https://quantslant.com/ai-model-benchmark/">Model benchmark</a></li>
+                          <li><a href="https://quantslant.com/compare/">Model vs model</a></li>
+                          <li><a href="https://quantslant.com/model-comparison/">Compare 1:1</a></li>
+                          <li><a href="https://quantslant.com/model-reviews/">Model reviews</a></li>
+                          <li><a href="https://quantslant.com/which-ai-model/">Which model for the task</a></li>
+                          <li><a href="https://quantslant.com/atlas/">Model atlas</a></li>
+                      </ul>
+        </div>
+              <div class="pw-sitemap-col">
+          <h3>Prices and data</h3>
+          <ul>
+                          <li><a href="https://quantslant.com/price/">API prices by model</a></li>
+                          <li><a href="https://quantslant.com/cheapest/">Cheapest models</a></li>
+                          <li><a href="https://quantslant.com/price-of-intelligence/">Price of intelligence</a></li>
+                          <li><a href="https://quantslant.com/ai-costs/">How much AI costs</a></li>
+                          <li><a href="https://quantslant.com/api-cost-calculator/">API cost calculator</a></li>
+                          <li><a href="https://quantslant.com/ai-subscriptions/">AI subscriptions</a></li>
+                          
+                          <li><a href="https://quantslant.com/ai-status/">AI service status</a></li>
+                      </ul>
+        </div>
+              <div class="pw-sitemap-col">
+          <h3>Trackers and law</h3>
+          <ul>
+                          <li><a href="https://quantslant.com/ai-layoffs/">AI layoffs</a></li>
+                          <li><a href="https://quantslant.com/ai-case-studies/">AI in companies</a></li>
+                          <li><a href="https://quantslant.com/ai-transparency/">Transparency</a></li>
+                          <li><a href="https://quantslant.com/context-test/">Context test</a></li>
+                          <li><a href="https://quantslant.com/ai-act/">AI Act</a></li>
+                          <li><a href="https://quantslant.com/before-you-buy/">Before you buy</a></li>
+                      </ul>
+        </div>
+              <div class="pw-sitemap-col">
+          <h3>Learn</h3>
+          <ul>
+                          <li><a href="https://quantslant.com/start/">Start here</a></li>
+                          <li><a href="https://quantslant.com/ai-guides/">Guides to AI tools</a></li>
+                          <li><a href="https://quantslant.com/learning-paths/">Learning paths</a></li>
+                          <li><a href="https://quantslant.com/ai-glossary/">AI glossary</a></li>
+                          <li><a href="https://quantslant.com/prompt-library/">Prompt library</a></li>
+                          <li><a href="https://quantslant.com/prompt-generator/">Prompt generator</a></li>
+                          <li><a href="https://quantslant.com/quiz-ai/">AI quiz</a></li>
+                          <li><a href="https://quantslant.com/questions/">Questions about AI</a></li>
+                      </ul>
+        </div>
+              <div class="pw-sitemap-col">
+          <h3>Tools and more</h3>
+          <ul>
+                          
+                          <li><a href="https://quantslant.com/ai-tool-catalogue/">Tool catalogue</a></li>
+                          <li><a href="https://quantslant.com/games/">Games</a></li>
+                          <li><a href="https://quantslant.com/my-list/">My list</a></li>
+                      </ul>
+        </div>
+          </div>
+  </div>
+</section>
+
+
+<footer class="px-footer" role="contentinfo">
+  <div class="px-footer-inner">
+    <div class="px-footer-top">
+      <div class="px-footer-brandcol"><a class="rg-logo rg-logo-f" href="https://quantslant.com/" aria-label="Quantslant"><span class="rg-mark" aria-hidden="true">/</span>Quantslant</a><a class="px-term-brand" href="https://quantslant.com/" aria-label="Quantslant">QUANTSLANT<span class="u">_</span><span class="bot">🤖</span></a>
+                <p class="px-footer-tag">Everything about AI, in English and to the point.</p>
+      </div>
+      <div class="px-footer-nl">
+        <span class="px-footer-nl-txt">New articles straight to your feed reader.</span>
+        <a class="px-footer-nl-btn" href="https://quantslant.com/newsletter/">Follow via RSS &rarr;</a>
+      </div>
+    </div>
+
+    <div class="px-footer-divider"></div>
+
+    <div class="px-footer-bottom">
+      <nav class="px-footer-legal" aria-label="Info">
+<a href="https://quantslant.com/about-us/">About</a><a href="https://quantslant.com/contact/">Contact</a><a href="https://quantslant.com/privacy-policy/">Privacy policy</a><a href="https://quantslant.com/terms/">Terms of use</a><a href="https://quantslant.com/free-tools/">Free tools</a></nav>
+          </div>
+
+    <style>.pw-jezyki{margin:0 0 14px;flex-wrap:wrap}.pw-jezyki-et{opacity:.7;margin-right:4px}</style><div class="px-footer-last">
+      <p class="px-footer-credit">&copy; 2026 Quantslant. All rights reserved.</p>
+      
+      <a href="https://elevenlabs.io/startup-grants" target="_blank" rel="noopener" aria-label="ElevenLabs Grants" class="px-footer-grant-img"></a>
+    </div>
+  </div>
+</footer>
+
+
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script id="pw-utm-js">
+(function(){
+ try{
+  var q=new URLSearchParams(location.search), m=q.get('utm_medium')||'', s=q.get('utm_source')||'';
+  if(!s || m.indexOf('siec')!==0) return;
+  if(sessionStorage.getItem('pw_utm_sent')) return;
+  sessionStorage.setItem('pw_utm_sent','1');
+  navigator.sendBeacon('https://quantslant.com/wp-admin/admin-ajax.php?action=pw_utm&src='+encodeURIComponent(s)+'&med='+encodeURIComponent(m)+'&_cb='+Date.now());
+ }catch(e){}
+})();
+</script>
+	<script>window.NRF={"posts":"https:\/\/quantslant.com\/wp-json\/wp\/v2\/posts","list":"https:\/\/quantslant.com\/my-list\/"};</script>
+<script type="speculationrules">
+{"prefetch":[{"source":"document","where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":["/wp-*.php","/wp-admin/*","/wp-content/uploads/*","/wp-content/*","/wp-content/plugins/*","/wp-content/themes/noxora/*","/*\\?(.+)"]}},{"not":{"selector_matches":"a[rel~=\"nofollow\"]"}},{"not":{"selector_matches":".no-prefetch, .no-prefetch a"}}]},"eagerness":"conservative"}]}
+</script>
+<script type="module">
+import {onLCP,onCLS,onINP,onFCP,onTTFB} from 'https://unpkg.com/web-vitals@4?module';
+function send(m){try{var b=new Blob([new URLSearchParams({action:'pw_cwv',name:m.name,value:Math.round(m.value*1000)/1000}).toString()],{type:'application/x-www-form-urlencoded'});navigator.sendBeacon('https://quantslant.com/wp-admin/admin-ajax.php',b);}catch(e){}}
+onLCP(send);onCLS(send);onINP(send);onFCP(send);onTTFB(send);
+</script>
+	<script>
+(function(){
+  var PID=3484;
+  var sid; try{sid=localStorage.getItem('pw_sid');if(!sid){sid='s'+Math.random().toString(36).slice(2,12);localStorage.setItem('pw_sid',sid);}}catch(e){sid='s'+Math.random().toString(36).slice(2,12);}
+  var first=1;
+  function paint(j){ if(!j||!j.data)return;
+    var on=document.getElementById('pw-online'); if(on)on.textContent=j.data.n;
+    var ow=document.getElementById('pw-online-wrap'); if(ow&&j.data.n>=1)ow.hidden=false;
+    var rd=document.querySelector('#pw-reads .pw-reads-n'); if(rd&&PID&&j.data.reads){ rd.textContent=Number(j.data.reads).toLocaleString('pl-PL'); }
+  }
+  function ping(){
+    var body=new URLSearchParams({action:'pw_live',sid:sid,pid:PID,first:first}).toString(); first=0;
+    // fetch (z odpowiedzią do badge'y); sendBeacon przy zamykaniu
+    fetch('https://quantslant.com/wp-admin/admin-ajax.php?_cb='+Date.now(),{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:body,credentials:'same-origin'})
+      .then(function(r){return r.json();}).then(paint).catch(function(){});
+  }
+  ping(); var iv=setInterval(ping,25000);
+  document.addEventListener('visibilitychange',function(){ if(!document.hidden)ping(); });
+  window.addEventListener('pagehide',function(){clearInterval(iv);try{navigator.sendBeacon('https://quantslant.com/wp-admin/admin-ajax.php?_cb='+Date.now(),new Blob([new URLSearchParams({action:'pw_live',sid:sid,pid:0}).toString()],{type:'application/x-www-form-urlencoded'}));}catch(e){}});
+})();
+</script>
+	
+<script id="noxora-app-js-extra">
+var noxoraData = {"restUrl":"https://quantslant.com/wp-json/noxora/v1/","nonce":"16ab6b2ed0","endMsg":"You've reached the end.","demoQuery":""};
+//# sourceURL=noxora-app-js-extra
+</script>
+<script id="noxora-app-js" defer src="https://quantslant.com/wp-content/themes/noxora/assets/js/app.js?ver=5.20.8&#038;pw_v=a7c295de8496"></script>
+<script id="nr-lista-js">
+(function(){
+  var C=window.NRF||{};
+  var KEY='nr_saved';
+  function saved(){ try{return JSON.parse(localStorage.getItem(KEY)||'[]');}catch(e){return [];} }
+  function setSaved(a){ localStorage.setItem(KEY,JSON.stringify(a)); paintPill(); }
+  function paintPill(){ var n=saved().length,pill=document.getElementById('pw-saved-pill');
+    if(n>0){ if(!pill){ pill=document.createElement('a'); pill.id='pw-saved-pill'; pill.href=C.list||'/my-list/'; pill.className='pw-moja-lista'; document.body.appendChild(pill); } pill.textContent='★ My list ('+n+')'; pill.style.display='inline-flex'; }
+    else if(pill){ pill.style.display='none'; } }
+  var art=document.querySelector('.px-single[data-post-id]');
+  if(art){
+    var id=String(art.getAttribute('data-post-id'));
+    var head=document.querySelector('.px-single-head .px-wrap-sm')||document.querySelector('.px-single-head');
+    if(head){
+      var b=document.createElement('button'); b.className='pw-bm'; b.type='button';
+      function paint(){ var on=saved().indexOf(id)>=0; b.innerHTML=on?'★ Saved':'☆ Save for later'; b.classList.toggle('on',on); }
+      b.addEventListener('click',function(){ var a=saved(),i=a.indexOf(id); if(i>=0)a.splice(i,1); else a.push(id); setSaved(a); paint(); });
+      paint(); head.appendChild(b);
+    }
+  }
+  paintPill();
+
+  /* --- My list --- */
+  var list=document.getElementById('pw-moja-lista');
+  if(list){
+    var ids=saved();
+    if(!ids.length){ list.innerHTML='<p class="pw-ml-empty">Nothing saved yet. Tap “☆ Save for later” on any story.</p>'; }
+    else{
+      fetch(C.posts+'?include='+ids.join(',')+'&per_page=50&_embed=1').then(function(r){return r.json();}).then(function(posts){
+        if(!posts||!posts.length){ list.innerHTML='<p class="pw-ml-empty">Nothing saved.</p>'; return; }
+        list.innerHTML='<div class="pw-ml-grid">'+posts.map(function(p){ var img=''; try{img=p._embedded['wp:featuredmedia'][0].source_url;}catch(e){} return '<a class="pw-ml-item" href="'+p.link+'">'+(img?'<span class="pw-ml-thumb"><img src="'+img+'" alt="" loading="lazy"></span>':'')+'<span class="pw-ml-ttl">'+(p.title&&p.title.rendered||'')+'</span></a>'; }).join('')+'</div>';
+      }).catch(function(){});
+    }
+  }
+
+  /* --- reading history --- */
+  function hist(){ try{return JSON.parse(localStorage.getItem('nr_hist')||'[]');}catch(e){return [];} }
+  if(art){
+    var hid=String(art.getAttribute('data-post-id'));
+    var hh=hist().filter(function(x){return x!==hid;}); hh.unshift(hid); hh=hh.slice(0,40);
+    try{localStorage.setItem('nr_hist',JSON.stringify(hh));}catch(e){}
+  }
+
+  /* --- For you (front page personalisation, returning readers only) --- */
+  var fy=document.getElementById('pw-for-you');
+  if(fy){
+    var h=hist();
+    if(h.length){
+      var seen=h.slice(0,20);
+      fetch(C.posts+'/'+h[0]+'?_fields=categories').then(function(r){return r.json();}).then(function(p){
+        var cat=(p&&p.categories&&p.categories[0])||0;
+        var u=C.posts+'?per_page=6&_embed=1&exclude='+seen.join(',')+(cat?('&categories='+cat):'');
+        return fetch(u);
+      }).then(function(r){return r.json();}).then(function(posts){
+        if(!posts||!posts.length)return;
+        var grid=fy.querySelector('.pw-fy-grid'); if(!grid)return;
+        grid.innerHTML=posts.slice(0,3).map(function(p){ var img=''; try{img=p._embedded['wp:featuredmedia'][0].source_url;}catch(e){} return '<a class="pw-fy-card" href="'+p.link+'">'+(img?'<span class="pw-fy-thumb"><img src="'+img+'" alt="" loading="lazy"></span>':'')+'<span class="pw-fy-ttl">'+(p.title&&p.title.rendered||'')+'</span></a>'; }).join('');
+        fy.style.display='block';
+      }).catch(function(){});
+    }
+  }
+})();
+</script>
+	<script id="pw-rk-js">
+	(function(){
+		var box=document.querySelector('.pw-rk'); if(!box) return;
+		var CFG; try{ CFG=JSON.parse(box.getAttribute('data-cfg')||'{}'); }catch(e){ return; }
+		if(!CFG||!CFG.pid) return;
+
+		var btns=box.querySelectorAll('.pw-rk-btn'),
+			thx=box.querySelector('.pw-rk-thx'),
+			dist=box.querySelector('.pw-rk-dist'),
+			err=box.querySelector('.pw-rk-err'),
+			hp=box.querySelector('.pw-rk-website'),
+			busy=false;
+
+		var LSK='pw_rk_mine';
+		function lsGet(){ try{ return JSON.parse(localStorage.getItem(LSK)||'{}'); }catch(e){ return {}; } }
+		function lsSet(v){ try{ localStorage.setItem(LSK,JSON.stringify(v)); }catch(e){} }
+		var MINE=lsGet(); 
+
+		function counts(){
+			var o={};
+			btns.forEach(function(b){ o[b.getAttribute('data-t')]=parseInt(b.getAttribute('data-c'),10)||0; });
+			return o;
+		}
+		var LABELS={ok:'Useful',wow:'Ciekawe',fix:'Do poprawy'};
+
+		function renderDist(){
+			var c=counts(), total=(c.ok||0)+(c.wow||0)+(c.fix||0);
+			if(total < (CFG.min||5)){
+				dist.innerHTML='<span class="pw-rk-few">Not enough reactions to distribute ('+total+').</span>';
+				dist.hidden=false; return;
+			}
+			var order=['ok','wow','fix'], html='';
+			order.forEach(function(t){
+				var n=c[t]||0, pct=Math.round(n/total*100);
+				html+='<span>'+LABELS[t]+': <b>'+pct+'%</b> ('+n+')</span>'; 			}); 			dist.innerHTML=html; dist.hidden=false; 		}  		function lock(mine){ 			btns.forEach(function(b){ 				b.disabled=true; 				var t=b.getAttribute('data-t'); 				b.classList.toggle('is-mine', t===mine); 				var n=b.querySelector('.pw-rk-n'); 				if(n){ n.textContent=parseInt(b.getAttribute('data-c'),10)||0; n.hidden=false; } 			}); 			thx.hidden=false; 			renderDist(); 		}  		function showErr(msg){ 			err.textContent=msg; err.hidden=false; 			setTimeout(function(){ err.hidden=true; }, 6000); 		}  		/* state on return: already reacted locally */		if(String(CFG.pid) in MINE){ lock(MINE[String(CFG.pid)]); }  		btns.forEach(function(b){ 			b.addEventListener('click',function(){ 				if(busy) return; 				if(String(CFG.pid) in MINE) return; 				var typ=b.getAttribute('data-t'); 				busy=true; btns.forEach(function(x){ x.disabled=true; }); 				var body=new URLSearchParams(); 				body.set('action','pw_reakcja'); 				body.set('nonce',CFG.nonce); 				body.set('post_id',CFG.pid); 				body.set('typ',typ); 				body.set('website',hp?hp.value:''); 				fetch(CFG.ajax,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:body.toString(),credentials:'same-origin'}) 					.then(function(r){ return r.json(); }) 					.then(function(j){ 						busy=false; 						if(!j||!j.success){ 							btns.forEach(function(x){ x.disabled=false; }); 							showErr((j&&j.data&&j.data.msg)||'Something went wrong - please try again.'); 							return; 						} 						var d=j.data||{}; 						/* update counters from server (authoritative) */		btns.forEach(function(x){ 							var t=x.getAttribute('data-t'); 							if(d[t]!==undefined) x.setAttribute('data-c', String(parseInt(d[t],10)||0)); 						}); 						var mine=(d.twoj!==undefined)?d.twoj:typ; 						MINE[String(CFG.pid)]=mine; lsSet(MINE); 						lock(mine); 					}) 					.catch(function(){ 						busy=false; 						btns.forEach(function(x){ x.disabled=false; }); 						showErr('Connection lost - please try again.'); 					}); 			}); 		}); 	})();</script>
+	<script id="pw-szukaj-js">
+(function(){
+var URL_I="https:\/\/quantslant.com\/wp-content\/uploads\/pw-szukaj\/indeks.json?v=1796536862", dane=null, ladowanie=null, tlo, inp, lista, wyniki=[], akt=0;
+function norm(s){return (s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ł/g,'l').replace(/[^a-z0-9.+# ]+/g,' ').replace(/\s+/g,' ').trim();}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function wczytaj(){if(dane)return Promise.resolve(dane);if(!ladowanie)ladowanie=fetch(URL_I).then(function(r){return r.json();}).then(function(j){
+  j.huby.forEach(function(h){h.n=norm(h[0]+' '+h[2]);});j.w.forEach(function(w){w.n=norm(w[0]+' '+w[1].replace(/[\/-]/g,' '));});dane=j;return j;});return ladowanie;}
+function data(d){d=String(d);return d.slice(6,8)+'.'+d.slice(4,6)+'.'+d.slice(0,4);}
+function podswietl(t,q){if(!q)return esc(t);var e=esc(t),sl=q.split(' ').filter(function(x){return x.length>1;});
+  sl.forEach(function(s){var re=new RegExp('('+s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','ig');e=e.replace(re,'<mark>$1</mark>');});return e;}
+function szukaj(qr){
+  var q=norm(qr),out=[];
+  if(!q){dane.huby.slice(0,8).forEach(function(h){out.push({s:'Hubs with tests',t:h[0],u:h[1],m:h[2]||'hub',k:h[3]});});
+    dane.w.slice(0,8).forEach(function(w){out.push({s:'Latest',t:w[0],u:w[1],m:data(w[2])});});return out;}
+  var sl=q.split(' '),dzis=+(new Date().toISOString().slice(0,10).replace(/-/g,''));
+  function pkt(n,t){var p=0;for(var i=0;i<sl.length;i++){var s=sl[i],ix=n.indexOf(s);if(ix<0)return -1;p+=(ix===0||n[ix-1]===' ')?10:4;if(t&&t.indexOf(s)>=0)p+=3;}return p;}
+  var h=[];dane.huby.forEach(function(x){var p=pkt(x.n,norm(x[0]));if(p>=0)h.push({p:p+20,s:'Hubs with tests',t:x[0],u:x[1],m:x[2]||'hub',k:x[3]});});
+  var w=[];dane.w.forEach(function(x){var p=pkt(x.n,norm(x[0]));if(p<0)return;var wiek=Math.max(0,(dzis-x[2])/10000);p+=Math.max(0,6-wiek*6);w.push({p:p,s:'Articles',t:x[0],u:x[1],m:(x[3]&&x[3]!=='Uncategorized'?x[3]+' · ':'')+data(x[2])});});
+  h.sort(function(a,b){return b.p-a.p;});w.sort(function(a,b){return b.p-a.p;});
+  out=h.slice(0,4).concat(w.slice(0,14));
+  out.push({s:'Full search',t:'Search for “'+qr+'” in all articles',u:'/?s='+encodeURIComponent(qr),m:'Enter'});
+  return out;}
+function rysuj(){
+  var q=inp.value;wyniki=szukaj(q);akt=0;
+  if(!wyniki.length){lista.innerHTML='<div class="pwk-pusto">Nothing found.</div>';return;}
+  var html='',sek='';wyniki.forEach(function(r,i){if(r.s!==sek){sek=r.s;html+='<div class="pwk-sek">'+esc(sek)+'</div>';}
+    html+='<a class="pwk-w'+(i===0?' akt':'')+'" data-i="'+i+'" href="'+esc(r.u)+'"'+(r.k?' style="--k:'+esc(r.k)+'"':'')+'><i></i><b>'+podswietl(r.t,norm(q)?q:'')+'</b><small>'+esc(r.m||'')+'</small></a>';});
+  lista.innerHTML=html;}
+function ustaw(i){var el=lista.querySelectorAll('.pwk-w');if(!el.length)return;akt=(i+el.length)%el.length;el.forEach(function(e){e.classList.remove('akt');});el[akt].classList.add('akt');el[akt].scrollIntoView({block:'nearest'});}
+function zbuduj(){
+  tlo=document.createElement('div');tlo.className='pwk-tlo';tlo.setAttribute('role','dialog');tlo.setAttribute('aria-modal','true');tlo.setAttribute('aria-label','Search Quantslant');
+  tlo.innerHTML='<div class="pwk"><div class="pwk-gora"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input class="pwk-in" type="search" placeholder="Search models, tools, articles…" autocomplete="off" spellcheck="false" aria-label="Search"><span class="pwk-esc">Esc</span></div><div class="pwk-lista" role="listbox"><div class="pwk-pusto">Loading the index…</div></div><div class="pwk-dol"><span><kbd>↑</kbd><kbd>↓</kbd>select</span><span><kbd>Enter</kbd>open</span><span><kbd>Esc</kbd>close</span></div></div>';
+  document.body.appendChild(tlo);inp=tlo.querySelector('.pwk-in');lista=tlo.querySelector('.pwk-lista');
+  tlo.addEventListener('mousedown',function(e){if(e.target===tlo)zamknij();});tlo.querySelector('.pwk-esc').addEventListener('click',zamknij);
+  inp.addEventListener('input',function(){if(dane)rysuj();});
+  inp.addEventListener('keydown',function(e){if(e.key==='ArrowDown'){e.preventDefault();ustaw(akt+1);}else if(e.key==='ArrowUp'){e.preventDefault();ustaw(akt-1);}
+    else if(e.key==='Enter'){e.preventDefault();var r=wyniki[akt];if(r)location.href=r.u;}else if(e.key==='Escape'){zamknij();}});
+  lista.addEventListener('mousemove',function(e){var a=e.target.closest('.pwk-w');if(a&&+a.dataset.i!==akt)ustaw(+a.dataset.i);});}
+function otworz(){if(!tlo)zbuduj();tlo.classList.add('on');document.documentElement.style.overflow='hidden';inp.value='';var t=document.querySelector('.px-search-overlay.is-open');if(t){t.classList.remove('is-open');document.body.classList.remove('px-search-open');}setTimeout(function(){inp.focus();},0);inp.focus();
+  wczytaj().then(rysuj).catch(function(){lista.innerHTML='<div class="pwk-pusto">Could not load the index. <a href="/?s=">Use the regular search</a>.</div>';});}
+function zamknij(){if(tlo){tlo.classList.remove('on');document.documentElement.style.overflow='';}}
+document.addEventListener('keydown',function(e){
+  if((e.ctrlKey||e.metaKey)&&(e.key==='k'||e.key==='K')){e.preventDefault();e.stopImmediatePropagation();tlo&&tlo.classList.contains('on')?zamknij():otworz();return;}
+  if(e.key==='/'&&!/input|textarea|select/i.test((e.target.tagName||''))&&!e.target.isContentEditable){e.preventDefault();e.stopImmediatePropagation();otworz();}},true); // 02.10: faza przechwytywania, zeby motyw nie otwieral drugiej nakladki
+document.addEventListener('click',function(e){var b=e.target.closest('[data-px-search],.px-search-btn');if(!b)return;e.preventDefault();e.stopImmediatePropagation();otworz();},true);
+var mac=/Mac|iPhone|iPad/.test(navigator.platform||'');
+document.querySelectorAll('.px-search-btn').forEach(function(b){if(b.querySelector('.pwk-kbd'))return;var k=document.createElement('span');k.className='pwk-kbd';k.textContent=mac?'⌘K':'Ctrl K';b.appendChild(k);});
+})();
+</script>
+<script id="pw-spis-js">
+(function(){
+var art=document.querySelector('article.px-single'),body=art&&art.querySelector('.px-single-body');if(!body)return;
+var zakt="",zaktIso="";
+if(zakt){var t=art.querySelector('.px-single-meta time');if(t&&!art.querySelector('.pw-zakt')){var d=document.createElement('span');d.className='px-dot';var z=document.createElement('time');z.className='pw-zakt';z.setAttribute('datetime',zaktIso);z.textContent='updated '+zakt;t.after(d,z);}}
+var pomin='.pw-zrodla,.pw-nlc-inline,.pw-nzw,.pw-shop-box,.pw-werdykt,.pw-esej-ramka,.pw-live-wpis,details,aside';
+var h=[].filter.call(body.querySelectorAll('h2'),function(x){return !x.closest(pomin)&&x.textContent.trim().length>1;});
+if(h.length<4)return;
+h.forEach(function(x,i){if(!x.id)x.id='r-'+(i+1)+'-'+x.textContent.trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/ł/g,'l').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,50);});
+function lista(){var ol=document.createElement('ol');h.forEach(function(x){var li=document.createElement('li'),a=document.createElement('a');a.href='#'+x.id;a.textContent=x.textContent.trim();li.appendChild(a);ol.appendChild(li);});return ol;}
+var mob=document.createElement('details');mob.className='pw-spis-mob';mob.innerHTML='<summary><span>In this article · '+h.length+' sections</span></summary>';mob.appendChild(lista());
+h[0].parentNode.insertBefore(mob,h[0]);
+var bok=document.createElement('nav');bok.className='pw-spis';bok.setAttribute('aria-label','Table of contents');
+bok.innerHTML='<div class="pw-spis-t">In this article</div><div class="pw-spis-pasek"><i></i></div>';bok.appendChild(lista());document.body.appendChild(bok);
+var linki=bok.querySelectorAll('a'),pasek=bok.querySelector('.pw-spis-pasek i');
+// 30.09: elementy szersze niż kolumna tekstu (szkice w esejach, okładka, kafle z liczbami, szerokie tabele) nie mogą wchodzić pod spis - wtedy spis się chowa
+var szer=[];function zbierz(){var r=body.getBoundingClientRect();szer=[].filter.call(art.querySelectorAll('figure,img,table,.pw-szkic,.px-single-hero,[class*="pwhl"],.pw-hub-liczby,.pwhk-siatka,.pw-lab-wykres,.pw-live-karty,iframe,video'),function(e){var q=e.getBoundingClientRect();return q.width>0&&q.left<r.left-12;});}
+function kolizja(){var b=bok.getBoundingClientRect();if(!b.height)return false;for(var i=0;i<szer.length;i++){var q=szer[i].getBoundingClientRect();if(q.left<b.right+8&&q.bottom>b.top-24&&q.top<b.bottom+24)return true;}return false;}
+function poz(){var r=body.getBoundingClientRect();bok.style.left=Math.max(16,r.left-220-56)+'px';
+  var pokaz=r.top<window.innerHeight*.35&&r.bottom>window.innerHeight*.5&&r.left>=290;bok.classList.toggle('on',pokaz&&!kolizja());
+  var p=Math.min(1,Math.max(0,(-r.top+window.innerHeight*.3)/(r.height-window.innerHeight*.5)));pasek.style.width=(p*100)+'%';
+  var a=0;h.forEach(function(x,i){if(x.getBoundingClientRect().top<window.innerHeight*.3)a=i;});linki.forEach(function(l,i){l.classList.toggle('akt',i===a);});}
+var tik=false;window.addEventListener('scroll',function(){if(!tik){tik=true;requestAnimationFrame(function(){poz();tik=false;});}},{passive:true});
+window.addEventListener('resize',function(){zbierz();poz();});window.addEventListener('load',function(){zbierz();poz();});(window.requestIdleCallback||function(f){setTimeout(f,200);})(function(){zbierz();poz();}); /* noc 2.10: bez wymuszonego przeliczenia układu w trakcie parsowania */
+})();
+</script>
+
+<section id="pw-liczby" aria-label="Quantslant in numbers"><div class="in">
+	<span class="kic">Quantslant in numbers</span>
+	<span class="kaf"><b data-cel="1550">1,550</b><i>posts in archive</i></span><a href="https://quantslant.com/ai-video/"><b data-cel="18">18</b><i>video models in the observatory</i></a></div></section>
+<script id="pw-liczby-js">
+(function(){
+	var p=document.getElementById('pw-liczby'); if(!p) return;
+	/* mapa strony (section.pw-sitemap) jest juz czescia stopki wizualnie, wiec pasek
+	   idzie PRZED nia; dopiero gdy jej nie ma, przed wlasciwa stopke */
+	var stopka=document.querySelector('section.pw-sitemap')||document.querySelector('.px-footer')||document.querySelector('footer');
+	if(!stopka||!stopka.parentNode) return;
+	stopka.parentNode.insertBefore(p,stopka); p.classList.add('jest');
+	var liczby=[].slice.call(p.querySelectorAll('b[data-cel]'));
+	var skok=matchMedia('(prefers-reduced-motion: reduce)').matches;
+	function odpal(b){
+		var cel=parseInt(b.dataset.cel,10)||0;
+		if(skok||cel<20){b.textContent=cel;return}
+		b.textContent='0';
+		var t0=performance.now(),d=900;
+		(function krok(t){
+			var x=Math.min(1,(t-t0)/d); x=1-Math.pow(1-x,3);
+			b.textContent=Math.round(cel*x);
+			if(x<1) requestAnimationFrame(krok);
+		})(t0);
+	}
+	if('IntersectionObserver'in window){
+		var io=new IntersectionObserver(function(es){
+			es.forEach(function(en){if(en.isIntersecting){liczby.forEach(odpal);io.disconnect()}});
+		},{rootMargin:'0px 0px -10% 0px'});
+		io.observe(p);
+	}else liczby.forEach(odpal);
+})();
+</script>
+	
+<script id="pw-ux-pakiet-js">
+(function(){
+	/* ---------- c) ostatnio czytales ---------- */
+	var K='pw_ost_czyt';
+	try{
+		var art=document.querySelector('body.single-post .px-single-body');
+		if(art){
+			/* na wpisie: notuj postep czytania (raz na 800 ms) */
+			var t=null;
+			addEventListener('scroll',function(){
+				if(t)return;
+				t=setTimeout(function(){
+					t=null;
+					var h=document.documentElement,max=h.scrollHeight-h.clientHeight;
+					var pr=max>0?Math.round(100*h.scrollTop/max):0;
+					if(pr>=12&&pr<=88){
+						var tt=document.querySelector('.px-single-title');
+						localStorage.setItem(K,JSON.stringify({u:location.pathname,t:tt?tt.textContent.trim():document.title,p:pr,ts:Date.now()}));
+					}else if(pr>88){localStorage.removeItem(K);}
+				},800);
+			},{passive:true});
+		}else{
+			/* poza wpisem: pokaz wstazke, jesli jest co wznowic (max 7 dni) */
+			var d=null;try{d=JSON.parse(localStorage.getItem(K)||'null')}catch(e){}
+			if(d&&d.u&&Date.now()-d.ts<7*864e5&&location.pathname!==d.u){
+				var el=document.createElement('div');el.id='pw-wroc';
+				el.innerHTML='<div class="in"><b>// back to reading · '+d.p+'%</b><a href="'+d.u+'"></a><div class="pas"><i style="width:'+d.p+'%"></i></div></div><button aria-label="Close">×</button>';
+				el.querySelector('a').textContent=d.t;
+				document.body.appendChild(el);
+				requestAnimationFrame(function(){requestAnimationFrame(function(){el.classList.add('jest')})});
+				el.querySelector('button').addEventListener('click',function(){localStorage.removeItem(K);el.remove()});
+				el.querySelector('a').addEventListener('click',function(){el.remove()});
+			}
+		}
+	}catch(e){}
+
+	/* ---------- d) gestosc strumienia newsow ---------- */
+	var kn=document.querySelector('.kn .kn-meta')||document.querySelector('.pwz-head');
+	if(kn){
+		var KK='pw_kn_kompakt';
+		var w=document.createElement('span');w.className='kn-gest';
+		w.innerHTML='<button type="button" data-v="0">full</button><button type="button" data-v="1">kompakt</button>';
+		kn.appendChild(w);
+		var ustaw=function(v){
+			document.body.classList.toggle('pw-kn-kompakt',v==='1');
+			w.querySelectorAll('button').forEach(function(b){b.classList.toggle('on',b.dataset.v===v)});
+			try{localStorage.setItem(KK,v)}catch(e){}
+		};
+		w.addEventListener('click',function(e){var b=e.target.closest('button');if(b)ustaw(b.dataset.v)});
+		var z='0';try{z=localStorage.getItem(KK)||'0'}catch(e){}
+		ustaw(z);
+	}
+
+	/* ---------- e) wejscia sekcji glownej ---------- */
+	if(matchMedia('(prefers-reduced-motion: no-preference)').matches&&'IntersectionObserver'in window){
+		var seki=[].slice.call(document.querySelectorAll('.pw section')).slice(1)
+			.filter(function(s){return !s.classList.contains('pw-slider')});
+		if(seki.length){
+			var io=new IntersectionObserver(function(es){
+				es.forEach(function(en){if(en.isIntersecting){en.target.classList.add('io-in');io.unobserve(en.target)}});
+			},{rootMargin:'0px 0px -8% 0px'});
+			seki.forEach(function(s){
+				var r=s.getBoundingClientRect();
+				if(r.top<innerHeight)return; /* to co juz widac, bez animacji */
+				s.classList.add('pw-io');io.observe(s);
+			});
+		}
+	}
+})();
+</script>
+<script id="pw-afil-js">(function(){var n=document.querySelector(".px-single-body .pw-afil-nota"),b=n&&n.closest(".px-single-body");if(n&&b&&b.lastElementChild!==n)b.appendChild(n);})();</script>
+
+<div id="pw-lb">
+ <span class="pw-lb-x">&times;</span>
+ <span class="pw-lb-nav pw-lb-prev">&#8249;</span>
+ <img alt="enlarge">
+ <span class="pw-lb-nav pw-lb-next">&#8250;</span>
+ <div class="pw-lb-c"></div>
+</div>
+<script id="pw-lb-js">
+(function(){
+ var lb=document.getElementById('pw-lb'),im=lb.querySelector('img'),ct=lb.querySelector('.pw-lb-c');
+ var sel='.px-single-body img,.entry-content img,article .wp-block-image img,.wp-block-image img,figure img.nb2-lb,img.nb2-lb';
+ var seen={},gal=[];
+ document.querySelectorAll(sel).forEach(function(img){
+  if(img.closest('#pw-lb'))return;
+  var s=img.currentSrc||img.src||''; if(seen[s])return; seen[s]=1;
+  gal.push(img);
+ });
+ if(!gal.length)return;
+ function full(img){
+  var a=img.closest('a');
+  if(a){var h=a.getAttribute('href')||'';if(/\.(jpe?g|png|webp|gif|avif)(\?|$)/i.test(h))return h;}
+  if(img.dataset.fullSrc)return img.dataset.fullSrc;
+  var s=img.currentSrc||img.src||'';
+  return s.replace(/-\d+x\d+(?=\.(jpe?g|png|webp|gif|avif))/i,'');
+ }
+ var idx=0;
+ function show(i){idx=(i+gal.length)%gal.length;var g=gal[idx];im.src=full(g);im.alt=g.alt||'';ct.textContent=(g.alt?g.alt+'  ·  ':'')+(idx+1)+' / '+gal.length;}
+ function open(i){show(i);lb.classList.add('on');document.body.style.overflow='hidden';}
+ function close(){lb.classList.remove('on');im.src='';document.body.style.overflow='';}
+ gal.forEach(function(img,i){img.style.cursor='zoom-in';img.addEventListener('click',function(e){var a=img.closest('a');if(a)e.preventDefault();open(i);});});
+ lb.querySelector('.pw-lb-prev').addEventListener('click',function(e){e.stopPropagation();show(idx-1);});
+ lb.querySelector('.pw-lb-next').addEventListener('click',function(e){e.stopPropagation();show(idx+1);});
+ lb.querySelector('.pw-lb-x').addEventListener('click',function(e){e.stopPropagation();close();});
+ lb.addEventListener('click',function(e){if(e.target===lb)close();});
+ document.addEventListener('keydown',function(e){if(!lb.classList.contains('on'))return;if(e.key==='Escape')close();else if(e.key==='ArrowLeft')show(idx-1);else if(e.key==='ArrowRight')show(idx+1);});
+ var x0=null;lb.addEventListener('touchstart',function(e){x0=e.touches[0].clientX;},{passive:true});
+ lb.addEventListener('touchend',function(e){if(x0===null)return;var dx=e.changedTouches[0].clientX-x0;if(Math.abs(dx)>40)show(idx+(dx<0?1:-1));x0=null;});
+})();
+</script>
+	
+<script id="pw-obrazki-straznik-js">
+(function(){
+	var body=document.querySelector('.px-single-body'); if(!body) return;
+	function sprawdz(img){
+		if(img.closest('.pw-apki-karta')||img.classList.contains('pw-maly')) return;
+		var nat=img.naturalWidth; if(!nat||nat>=360) return;
+		var box=img.getBoundingClientRect().width;
+		if(box>nat*1.5){ img.style.setProperty('--pw-maly', Math.round(nat*1.25)+'px'); img.classList.add('pw-maly'); }
+	}
+	body.querySelectorAll('img').forEach(function(img){
+		if(img.complete) sprawdz(img); else img.addEventListener('load',function(){sprawdz(img)},{once:true});
+	});
+})();
+</script>
+	
+	<script id="pw-tabele-js">(function(){
+"use strict";
+var KLASY_OK=/^(has-fixed-layout|wp-block-table|is-style-[\w-]+|has-[\w-]+|kzk-t|pwt[\w-]*)$/;
+var WYKLUCZ=/(^|\s)(rc-[\w-]*|a13-tool-root|er14[\w-]*|astra12|pwa|pwvs-[\w-]*|a14-root|pw-rk-[\w-]*|pw-rsc-[\w-]*)(\s|$)|kalk|arena|sortable|tablesorter|datatable/i;
+var WRAP=/wrap|scroll|frame|tabel|table|tw\b/i;
+var MOB=700;
+function vw(){return document.documentElement.clientWidth||window.innerWidth;}
+function korzenie(){
+  var r=[].slice.call(document.querySelectorAll(".px-single-body, .entry-content"));
+  return r.filter(function(e){return !(e.parentElement&&e.parentElement.closest(".px-single-body, .entry-content"));});
+}
+function wykluczona(t,root){
+  if(t.getAttribute("data-pwt")==="off")return true;
+  var k=(t.getAttribute("class")||"").trim();
+  if(k){var cz=k.split(/\s+/);for(var i=0;i<cz.length;i++){if(!KLASY_OK.test(cz[i]))return true;}}
+  if(t.parentElement&&t.parentElement.closest("table"))return true;
+  if(t.querySelector("table,input,select,button,textarea,form,[aria-sort],[data-s],[data-sort],[onclick],[contenteditable]"))return true;
+  var e=t.parentElement;
+  while(e&&e!==root){
+    if(e.getAttribute("data-pwt")==="off")return true;
+    var s=(e.id||"")+" "+(typeof e.className==="string"?e.className:"");
+    if(WYKLUCZ.test(s)||e.tagName==="FORM")return true;
+    e=e.parentElement;
+  }
+  return false;
+}
+function wiersze(t){return [].slice.call(t.rows);}
+function etykiety(t){
+  var hr=null;
+  if(t.tHead&&t.tHead.rows.length){hr=t.tHead.rows[t.tHead.rows.length-1];}
+  else{
+    var r0=t.rows[0];
+    if(r0&&r0.cells.length>1){
+      var all=true;for(var i=0;i<r0.cells.length;i++){if(r0.cells[i].tagName!=="TH"){all=false;break;}}
+      if(all){hr=r0;r0.classList.add("pwt-hr");}
+    }
+  }
+  var lab=[];
+  if(hr){for(var j=0;j<hr.cells.length;j++){var c=hr.cells[j],sp=c.colSpan||1,tx=(c.textContent||"").replace(/\s+/g," ").trim();for(var q=0;q<sp;q++)lab.push(tx);}}
+  return {hr:hr,lab:lab};
+}
+function przygotuj(t,root){
+  if(t.__pwt)return t.__pwt;
+  var rows=wiersze(t);
+  var n=0,rowspan=false;
+  rows.forEach(function(r){var s=0;[].forEach.call(r.cells,function(c){s+=c.colSpan||1;if((c.rowSpan||1)>1)rowspan=true;});if(s>n)n=s;});
+  t.classList.add("pwt");
+  if(n>=6)t.classList.add("pwt-c1");
+  /* opakowanie: najwyższy przodek-wrapper, który zawiera tylko tę tabelę */
+  var box=t,e=t.parentElement,inner=[];
+  while(e&&e!==root&&e.querySelectorAll("table").length===1&&e.children.length===1&&(WRAP.test(typeof e.className==="string"?e.className:"")||e.tagName==="FIGURE"||getComputedStyle(e).overflowX!=="visible")){
+    inner.push(e);box=e;e=e.parentElement;
+  }
+  if(box===t){var d=document.createElement("div");t.parentNode.insertBefore(d,t);d.appendChild(t);box=d;}
+  else{inner.pop();}
+  box.classList.add("pwt-box");
+  inner.forEach(function(w){w.classList.add("pwt-in");});
+  var info={box:box,inner:inner,n:n,root:root,direct:box.parentElement===root};
+  /* karty na telefonie */
+  if(n>=3&&!rowspan){
+    var L=etykiety(t);
+    t.classList.add("pwt-k");box.classList.add("pwt-kb");
+    var body=rows.filter(function(r){return r!==L.hr&&!(t.tHead&&r.parentElement===t.tHead);});
+    var rank=body.length>1;
+    body.forEach(function(r){
+      var cells=r.cells,col=0;
+      if(cells.length===1&&(cells[0].colSpan||1)>=2){r.classList.add("pwt-sec");return;}
+      for(var i=0;i<cells.length;i++){
+        var c=cells[i];
+        c.classList.add("pwt-c"+(i<2?i:"x"));
+        var lb=L.lab[col]||"";
+        if(lb&&i>0)c.setAttribute("data-label",lb);
+        col+=c.colSpan||1;
+      }
+      var f=(cells[0]&&cells[0].textContent||"").trim();
+      if(!/^#?\d{1,3}[.)]?$/.test(f)||cells.length<3)rank=false;
+    });
+    if(rank)t.classList.add("pwt-r");
+  }
+  t.__pwt=info;
+  return info;
+}
+function granice(colLeft){
+  var w=vw(),max=Math.min(1180,w-48),side=(w-max)/2,lewa=side,prawa=w-side;
+  var toc=document.querySelector(".px-toc");
+  if(toc){
+    var cs=getComputedStyle(toc),r=toc.getBoundingClientRect();
+    if(cs.display!=="none"&&cs.visibility!=="hidden"&&r.width>0&&r.right<=colLeft+2){lewa=Math.max(lewa,r.right+24);}
+  }
+  return [lewa,prawa];
+}
+function uloz(t){
+  var i=t.__pwt,box=i.box;
+  for(var w=t.parentElement;w&&w!==box;w=w.parentElement){w.classList.add("pwt-in");}
+  box.style.removeProperty("width");box.style.removeProperty("margin-left");
+  box.classList.remove("pwt-awaryjnie","pwt-wide");
+  t.classList.remove("pwt-c2");
+  if(i.n>=6)t.classList.add("pwt-c1");
+  if(vw()<=MOB)return;
+  var par=box.parentElement,ps=getComputedStyle(par),pr=par.getBoundingClientRect();
+  var colLeft=pr.left+parseFloat(ps.paddingLeft||0)+parseFloat(ps.borderLeftWidth||0);
+  var colW=par.clientWidth-parseFloat(ps.paddingLeft||0)-parseFloat(ps.paddingRight||0);
+  /* 5+ kolumn: nawet jeśli się mieści, daj jej więcej miejsca, żeby mniej zawijała */
+  var szeroka=i.n>=5&&i.direct;
+  if(t.offsetWidth<=colW+1&&!szeroka)return;
+  if(t.offsetWidth>colW+1&&!t.classList.contains("pwt-c1")&&i.n>=4){t.classList.add("pwt-c1");if(t.offsetWidth<=colW+1&&!szeroka)return;}
+  if(!i.direct){
+    t.classList.add("pwt-c2");
+    if(t.offsetWidth>colW+1)box.classList.add("pwt-awaryjnie");
+    return;
+  }
+  var g=granice(colLeft),avail=Math.floor(g[1]-g[0]);
+  if(avail<=colW){t.classList.add("pwt-c2");if(t.offsetWidth>colW+1)box.classList.add("pwt-awaryjnie");return;}
+  box.style.setProperty("width",avail+"px","important");box.style.setProperty("margin-left",(g[0]-colLeft)+"px","important");
+  t.style.setProperty("width","auto","important");
+  var nat=t.offsetWidth;
+  if(nat>avail+1){t.classList.add("pwt-c2");nat=t.offsetWidth;}
+  t.style.removeProperty("width");
+  if(nat<=colW+1){box.style.removeProperty("width");box.style.removeProperty("margin-left");return;}
+  var W=Math.min(avail,Math.max(colW,nat));
+  var left=colLeft+colW/2-W/2;
+  if(left<g[0])left=g[0];
+  if(left+W>g[1])left=g[1]-W;
+  box.style.setProperty("width",Math.round(W)+"px","important");
+  box.style.setProperty("margin-left",Math.round(left-colLeft)+"px","important");
+  box.classList.add("pwt-wide");
+  if(t.offsetWidth>box.clientWidth+1)box.classList.add("pwt-awaryjnie");
+}
+var gotowe=[];
+function start(){
+  korzenie().forEach(function(root){
+    [].forEach.call(root.querySelectorAll("table"),function(t){
+      if(t.__pwt||t.__pwtNie)return;
+      if(wykluczona(t,root)){t.__pwtNie=1;return;}
+      przygotuj(t,root);gotowe.push(t);
+    });
+  });
+  gotowe.forEach(uloz);
+}
+var tm=0;
+function pozniej(){clearTimeout(tm);tm=setTimeout(start,120);}
+window.pwTabele=start;
+start();
+document.addEventListener("DOMContentLoaded",pozniej);
+window.addEventListener("load",pozniej);
+window.addEventListener("resize",pozniej);
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(pozniej);
+if(window.MutationObserver){
+  new MutationObserver(function(m){
+    for(var i=0;i<m.length;i++){for(var j=0;j<m[i].addedNodes.length;j++){var a=m[i].addedNodes[j];if(a.nodeType===1&&(a.tagName==="TABLE"||a.querySelector&&a.querySelector("table"))){pozniej();return;}}}
+  }).observe(document.body,{childList:true,subtree:true});
+}
+})();</script>
+
+<div id="pw-czytnik" aria-hidden="true"></div>
+<script>
+(function(){
+	var b=document.getElementById('pw-czytnik'); if(!b) return;
+	var t=null;
+	function mierz(){
+		var h=document.documentElement, max=h.scrollHeight-h.clientHeight;
+		b.style.width=(max>0?Math.min(100,100*h.scrollTop/max):0)+'%';
+		t=null;
+	}
+	addEventListener('scroll',function(){ if(!t) t=requestAnimationFrame(mierz); },{passive:true});
+	mierz();
+})();
+(function(){
+	/* szerokie ilustracje: proporcje >= 2:1 albo klasa pw-arkusz -> wyjscie poza kolumne */
+	function szeroka(img){
+		var f=img.closest('figure'); if(!f||f.classList.contains('pw-szeroka')) return;
+		var w=img.naturalWidth||parseInt(img.getAttribute('width'),10)||0, h=img.naturalHeight||parseInt(img.getAttribute('height'),10)||0;
+		if(f.classList.contains('pw-arkusz')||(w&&h&&w/h>=2)) f.classList.add('pw-szeroka');
+	}
+	document.querySelectorAll('.px-single-body figure img').forEach(function(img){
+		szeroka(img); if(!img.complete) img.addEventListener('load',function(){szeroka(img)},{once:true});
+	});
+})();
+</script>
+	<script id="zz-media1711-js">
+(function(){
+ function cialo(){
+  var best=null,max=0;
+  document.querySelectorAll('article, main, .entry-content, .post-content, [class*="content"], [class*="tresc"], [class*="body"]').forEach(function(el){
+   var n=0;for(var i=0;i<el.children.length;i++){if(el.children[i].tagName==='P')n++;}
+   if(n>max){max=n;best=el;}
+  });
+  return max>=3?best:null;
+ }
+ function wlasnyUklad(el){
+  // nie ruszaj mediow w cudzych ukladach (siatki, karty, galerie, longformy z wlasnym designem)
+  var b=el.closest('.zzm-body'); var a=el.parentElement;
+  while(a&&a!==b){
+   if(a.classList.contains('zzm-grid'))return false;
+   var d=getComputedStyle(a).display;
+   if(/grid|flex|table/.test(d))return true;
+   if(/(grid|galer|gallery|karta|card|cols|kolumn|para|duo|row|slider|lf1711|bondpro|bnd|g6h|zelda|helix)/i.test(a.className||''))return true;
+   a=a.parentElement;
+  }
+  return false;
+ }
+ function oznacz(el,w,h){
+  if(!w||!h)return;
+  if(wlasnyUklad(el)){
+   if(el.tagName==='VIDEO'){el.style.setProperty('aspect-ratio',w+' / '+h,'important');el.style.setProperty('height','auto','important');el.style.setProperty('object-fit','contain','important');}
+   return;
+  }
+  var r=w/h, port=r<1.15;
+  el.classList.remove('zzm-port','zzm-land');
+  el.classList.add(port?'zzm-port':'zzm-land');
+  var f=el.closest('figure');
+  if(f&&port){f.classList.add('zzm-fig-port');if(el.tagName==='VIDEO')f.classList.add('zzm-fig-vport');}
+  if(el.tagName==='VIDEO'){el.style.setProperty('--zzm-ar',w+' / '+h);el.style.setProperty('aspect-ratio',w+' / '+h,'important');el.style.setProperty('height','auto','important');}
+  var imp=function(e,k,v){e.style.setProperty(k,v,'important');};
+  var wGrid=!!el.closest('.zzm-grid');
+  if(port){
+   imp(el,'display','block');imp(el,'width','100%');imp(el,'height','auto');
+   imp(el,'max-width', wGrid?'100%':(el.tagName==='VIDEO'?(window.innerWidth<=640?'340px':'420px'):'560px'));
+   imp(el,'margin-left','auto');imp(el,'margin-right','auto');
+   if(f&&!wGrid){imp(f,'max-width','none');imp(f,'width','100%');imp(f,'margin-left','auto');imp(f,'margin-right','auto');imp(f,'text-align','center');
+    var c=f.querySelector('figcaption');if(c){imp(c,'max-width',el.tagName==='VIDEO'?'420px':'560px');imp(c,'margin-left','auto');imp(c,'margin-right','auto');imp(c,'text-align','center');}}
+  }else{
+   imp(el,'width','100%');imp(el,'max-width','100%');imp(el,'height','auto');
+  }
+ }
+ function siatki(b){
+  // dwa lub wiecej kolejnych figure z pionowym wideo = siatka
+  var figs=[].slice.call(b.querySelectorAll('figure.zzm-fig-vport'));
+  var grupy=[],cur=[];
+  figs.forEach(function(f){
+   if(cur.length&&cur[cur.length-1].nextElementSibling===f&&cur[cur.length-1].parentElement===f.parentElement){cur.push(f);}
+   else{if(cur.length>1)grupy.push(cur);cur=[f];}
+  });
+  if(cur.length>1)grupy.push(cur);
+  grupy.forEach(function(g){if(g[0].parentElement.classList.contains('zzm-grid'))return;var d=document.createElement('div');d.className='zzm-grid';g[0].parentElement.insertBefore(d,g[0]);g.forEach(function(f){d.appendChild(f);f.style.setProperty('margin','0','important');f.style.setProperty('max-width','none','important');f.querySelectorAll('video,img').forEach(function(m){m.style.setProperty('max-width','100%','important');});});});
+ }
+ function start(){
+  var b=cialo(); if(!b)return; b.classList.add('zzm-body');
+  b.querySelectorAll('img').forEach(function(im){
+   if(im.closest('a.card, .zzm-skip, nav, aside, header, footer'))return;
+   var aw=parseInt(im.getAttribute('width')),ah=parseInt(im.getAttribute('height'));
+   if(aw&&ah&&aw<200)return;
+   if(aw&&ah)oznacz(im,aw,ah);
+   var f=function(){if(im.naturalWidth>=200)oznacz(im,im.naturalWidth,im.naturalHeight);};
+   if(im.complete)f();else im.addEventListener('load',f);
+  });
+  b.querySelectorAll('video').forEach(function(v){
+   var aw=parseInt(v.getAttribute('width')),ah=parseInt(v.getAttribute('height'));
+   if(aw&&ah)oznacz(v,aw,ah);
+   v.addEventListener('loadedmetadata',function(){oznacz(v,v.videoWidth,v.videoHeight);siatki(b);});
+   if(v.getAttribute('preload')==='none'){v.setAttribute('preload','metadata');}
+  });
+  siatki(b);
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
+})();
+</script>
+		
+<script>(function(){var main=document.querySelector("main.g1-main"),art=main&&main.querySelector("article.g1-art");if(!art||!("IntersectionObserver" in window))return;
+var ile=0,MAX=5,laduje=false,byly={};byly[location.pathname]=1;art.dataset.url=location.href;art.dataset.tytul=document.title;
+var sen=document.createElement("div");sen.className="g1-auto-load";main.appendChild(sen);
+function nastepny(a){var l=a.querySelector(".g1-nast a");return l?l.href:null}
+var obsT=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){var a=e.target.closest("article");if(a&&a.dataset.url&&location.href!==a.dataset.url){history.replaceState(null,"",a.dataset.url);document.title=a.dataset.tytul;}}})},{rootMargin:"0px 0px -70% 0px"});
+obsT.observe(art.querySelector("h1")||art);
+function laduj(){if(laduje||ile>=MAX)return;var ost=main.querySelectorAll("article.g1-art"),u=nastepny(ost[ost.length-1]);if(!u)return;try{var p=new URL(u).pathname;if(byly[p])return;byly[p]=1}catch(e){return}
+laduje=true;sen.classList.add("on");fetch(u,{credentials:"same-origin"}).then(function(r){return r.text()}).then(function(h){var d=new DOMParser().parseFromString(h,"text/html"),n=d.querySelector("article.g1-art");if(!n)return;
+var sep=document.createElement("div");sep.className="g1-auto-sep";sep.innerHTML="<span>Next article</span>";
+n.dataset.url=u;n.dataset.tytul=d.title;n.querySelectorAll("script").forEach(function(s){s.remove()});
+main.insertBefore(sep,sen);main.insertBefore(n,sen);ile++;obsT.observe(n.querySelector("h1")||n);
+}).catch(function(){}).then(function(){laduje=false;sen.classList.remove("on");});}
+new IntersectionObserver(function(es){if(es[0].isIntersecting)laduj()},{rootMargin:"1200px 0px"}).observe(sen);
+})();</script><script id="zz-wyglad-rynku-js">(function(){
+/* etykiety kolumn dla kart hubm-tab na telefonie */
+function etykiety(){document.querySelectorAll('table.hubm-tab').forEach(function(t){if(t.__zz)return;t.__zz=1;var h=t.tHead&&t.tHead.rows.length?t.tHead.rows[t.tHead.rows.length-1]:null;if(!h&&t.rows.length&&[].every.call(t.rows[0].cells,function(c){return c.tagName==='TH';})){h=t.rows[0];h.classList.add('zz-hr');}if(!h)return;var lab=[].map.call(h.cells,function(c){return (c.textContent||'').replace(/\s+/g,' ').trim();});[].forEach.call(t.tBodies,function(b){[].forEach.call(b.rows,function(r){if(r===h)return;[].forEach.call(r.cells,function(c,i){if(i>0&&lab[i])c.setAttribute('data-label',lab[i]);});});});});}
+/* okladki w ramce o innych proporcjach: cale (contain) zamiast ucietych */
+function cale(i){if(!i.naturalWidth||i.__zzc)return;var r=i.getBoundingClientRect();if(r.width<80||!r.height)return;var cs=getComputedStyle(i);if(cs.objectFit!=='cover')return;var a=i.naturalWidth/i.naturalHeight,b=r.width/r.height;if(Math.abs(a-b)/a>.035){i.__zzc=1;i.style.setProperty('object-fit','contain','important');i.style.setProperty('background','color-mix(in srgb,currentColor 6%,transparent)');}}
+function miniatury(){document.querySelectorAll('img').forEach(function(i){i.complete?cale(i):i.addEventListener('load',function(){cale(i)},{once:true});});}
+function go(){etykiety();miniatury();}
+document.readyState==='loading'?document.addEventListener('DOMContentLoaded',go):go();
+window.addEventListener('load',go);var tm;window.addEventListener('resize',function(){clearTimeout(tm);tm=setTimeout(function(){document.querySelectorAll('img').forEach(function(i){i.__zzc=0;});miniatury();},200);});
+if(window.MutationObserver)new MutationObserver(function(){clearTimeout(tm);tm=setTimeout(miniatury,150);}).observe(document.body,{childList:true,subtree:true});
+})();</script>
+	<script id="rg1-js">(function(){var d=document.documentElement,m=document.getElementById('g1-menu'),L="en",W=["today","yesterday"];
+function o(x){if(!m)return;m.hidden=!x;d.classList.toggle('g1-menu-on',x);[].forEach.call(document.querySelectorAll('[data-g1-menu][aria-expanded]'),function(b){b.setAttribute('aria-expanded',x?'true':'false')});if(x){var z=m.querySelector('.g1-zamknij');if(z)z.focus({preventScroll:true})}}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-g1-menu]');if(b){e.preventDefault();o(m.hidden);return}if(m&&!m.hidden&&e.target.closest&&e.target.closest('.g1-menu a'))o(false);});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&m&&!m.hidden)o(false);});
+if(innerWidth>860)[].forEach.call(document.querySelectorAll('.g1-ind-d'),function(x){x.open=true});
+try{var n=new Date(),z=function(x){return(x<10?'0':'')+x},dz=new Date(n.getFullYear(),n.getMonth(),n.getDate()).getTime();
+[].forEach.call(document.querySelectorAll('time[data-g1-k]'),function(e){var t=new Date(e.getAttribute('datetime'));if(isNaN(t))return;var q=new Date(t.getFullYear(),t.getMonth(),t.getDate()).getTime(),h=z(t.getHours())+':'+z(t.getMinutes());e.textContent=q===dz?W[0]+' '+h:(q===dz-864e5?W[1]+' '+h:(L==='ja'?t.getFullYear()+'/'+(t.getMonth()+1)+'/'+t.getDate():t.getDate()+'.'+z(t.getMonth()+1)+'.'+t.getFullYear()))})}catch(e){}
+var hd=document.querySelector('[data-rg-hdr]'),ly=0,tk=false;function sc(){tk=false;var y=scrollY||0;if(hd){hd.classList.toggle('rg-ukryj',y>160&&y>ly&&!d.classList.contains('g1-menu-on'));hd.classList.toggle('rg-cien',y>8)}ly=y}
+addEventListener('scroll',function(){if(!tk){tk=true;requestAnimationFrame(sc)}},{passive:true});
+if('IntersectionObserver' in window&&!matchMedia('(prefers-reduced-motion: reduce)').matches){d.classList.add('rg-anim');var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('rg-vis');io.unobserve(e.target)}})},{rootMargin:'0px 0px -40px 0px',threshold:.05});[].forEach.call(document.querySelectorAll('.rg-in,.g1-biez-k,.g1-pop li,.g1-dz'),function(x,i){x.style.setProperty('--rg-d',(i%6)*60+'ms');io.observe(x)})}
+})();</script>
+	<script>window.RN_T={"toc":"Contents","min":"min"};window.RN_Q="";</script>
+<script id="zg1911-js" defer src="https://quantslant.com/wp-content/mu-plugins/zg1911/zg.js?v=1795049888"></script>
+<script id="qsf52-js" defer src="https://quantslant.com/wp-content/mu-plugins/qs_fable52/qsf52.js?v=1796306119"></script>
+
+ 
+
+
+<script defer src="https://quantslant.com/wp-content/mu-plugins/astra12/editorial.js?v=1.0.2"></script><script defer src="https://quantslant.com/wp-content/mu-plugins/astra12/unified.js?v=1.0.4"></script><script defer src="https://quantslant.com/wp-content/mu-plugins/astra12/revision/revision.js?v=2.1.0.1791832369"></script><!-- siec 1.0.0 g1>1 a0 c6 --></body>
+</html>

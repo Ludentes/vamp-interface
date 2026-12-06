@@ -1,0 +1,102 @@
+# Issues with remix mode
+DjoleDzele 2026-06-24 state=closed comments=15 reactions=0 https://github.com/ACE-Music/ACE-Step-1.5/issues/1253
+Hello, i read the tutorial document and tried asking deepwiki bot but still have following issue in remix mode
+
+My goal is to use existing song, to replace lyrics in it with my custom lyrics, and to keep original soundtrack structure and basic melody but to modify its characteristic with custom caption
+
+The issue im getting is that big parts of the lyrics are getting skipped, sometimes whole sections are skipped and others get repeated, i read about ideal amount of syllables per line to be 5-6, tried to match my lyrics structure as close to original song but with changed words
+
+also what should be ideal "remix strength" and "cover strength" settings for such scenario?
+
+i noticed if i set **cover strength** to very low, more lyrics are kept but music loses resemblance to original soundtrack
+
+overall what are the best suggestion regarding this workflow? thank you
+
+--- FurkanGozukara 2026-06-25 r=0
+I just published a full tutorial about remix mode https://github.com/ace-step/ACE-Step-1.5/issues/1254
+
+
+
+--- idslash 2026-06-25 r=0
+Try flow-edit morph with this params :
+(for lyrics change)
+n_min = 0.60
+n_max = 1.00
+n_avg = 3
+(for style change) 
+n_min = 0.2
+n_max = 0.4
+n_avg = 3
+
+--- DjoleDzele 2026-06-25 r=0
+> I just published a full tutorial about remix mode [#1254](https://github.com/ace-step/ACE-Step-1.5/issues/1254)
+
+thank you, i think i tried most of the combinations of remix/cover that you've mentioned, the biggest issue it seems to me is to get correctly structured new lyrics so they fit naturally in place of original lyrics but i will play around with it, i only recently discovered ace-step 
+
+
+
+> Try flow-edit morph with this params : (for lyrics change) n_min = 0.60 n_max = 1.00 n_avg = 3 (for style change) n_min = 0.2 n_max = 0.4 n_avg = 3
+
+oh ok i found it now if this is correct one, inside edit mode? changing these keeps original instrumental with voices and does accept lyrics change somewhat but with a lot of morphing also, and ignores any changes to remix/cover strength, also it seems when i click "copy current -> source" it just plays original track unmodified 
+
+<img width="1151" height="376" alt="Image" src="https://github.com/user-attachments/assets/023e0a6e-5ae0-4fe9-b1b8-e86626c1c2c9" />
+
+
+
+--- idslash 2026-06-26 r=0
+Morphing when changing lyrics is normal — don't try to kill it with strength.
+
+To change the style, don't touch cover/remix strength (it's dead in edit mode) — instead set n_min 0.2 / n_max 0.4.
+
+Use "copy current → source" only after a successful generation, and don't expect the only_lyrics output to differ much from the original - it's not supposed to.
+
+--- DjoleDzele 2026-06-26 r=0
+hmm, not sure how usable that would be in my imagined scenario, the thing is i already mangad to get suitable mix of original melody mixed with my prompt music without edit mode, and in many cases new lyrics get applied very well also, i just have to figure out how to structure lyrics in order for AI to not skip so many lines, will be playing around with it some more
+
+--- pokepress 2026-06-30 r=0
+If your goal is strictly to change the lyrics, I find it useful to use a stem splitter to move the vocals to their own track and work with that.. That's how I made a POC for a recent song rewrite I did.
+
+
+--- DjoleDzele 2026-06-30 r=0
+> If your goal is strictly to change the lyrics, I find it useful to use a stem splitter to move the vocals to their own track and work with that.. That's how I made a POC for a recent song rewrite I did.
+
+do you mean something like separating song to instrumenta and vocals and using just instrumental as source audio in acestep?
+
+--- pokepress 2026-07-03 r=0
+> > If your goal is strictly to change the lyrics, I find it useful to use a stem splitter to move the vocals to their own track and work with that.. That's how I made a POC for a recent song rewrite I did.
+> 
+> do you mean something like separating song to instrumenta and vocals and using just instrumental as source audio in acestep?
+
+Yep.
+
+--- DjoleDzele 2026-07-03 r=0
+> > > If your goal is strictly to change the lyrics, I find it useful to use a stem splitter to move the vocals to their own track and work with that.. That's how I made a POC for a recent song rewrite I did.
+> > 
+> > 
+> > do you mean something like separating song to instrumenta and vocals and using just instrumental as source audio in acestep?
+> 
+> Yep.
+
+i tried that as well before (using ready made instrumentals of song) and setting it as source audio but didnt have much success, will try again tho
+
+--- pokepress 2026-07-03 r=1
+> i tried that as well before (using ready made instrumentals of song) and setting it as source audio but didnt have much success, will try again tho
+
+FWIW, I used Kim Vocal 2 in Ultimate Vocal Remover on a wav version of the song. It did take a fair amount of fiddling with settings (and multiple tries) to get good results. You can also try breaking the songs into segments and doing it in pieces, and spelling lyrics phonetically.
+
+--- pokepress 2026-07-11 r=0
+> Try flow-edit morph with this params : (for lyrics change) n_min = 0.60 n_max = 1.00 n_avg = 3 (for style change) n_min = 0.2 n_max = 0.4 n_avg = 3
+
+I've experimented with this a bit, and I'm curious why you have 0.6-1.0 for a lyric change as opposed to 0-1.
+
+--- github-actions[bot] 2026-08-01 r=0
+No activity for 28 days. Closing automatically unless updated.
+
+--- gohan2091 2026-08-03 r=0
+Set the cover strength to 0.1 or 0.15 for a lyric change. That works for me, in remix mode.
+
+--- github-actions[bot] 2026-08-26 r=0
+No activity for 28 days. Closing automatically unless updated.
+
+--- github-actions[bot] 2026-09-02 r=0
+Closing due to 28 days of inactivity. If this is still relevant, please comment to reopen.

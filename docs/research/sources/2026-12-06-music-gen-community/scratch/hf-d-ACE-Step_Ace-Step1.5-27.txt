@@ -1,0 +1,68 @@
+# Please add a LICENSE file to the weights repo (and clarify the Qwen2.5-Omni variant) | #27 | 2026-07-29 | status=open
+
+--- jasonvassallo 2026-07-29 r=1
+Hi — thanks for releasing ACE-Step 1.5. I'm porting it to Apple MLX and hit two small documentation gaps that are easy for you to close and would help every downstream porter.
+
+**1. LICENSE file for the weights.** The GitHub repo has a clear MIT `LICENSE` (`Copyright (c) 2026 ACEStep`), but this weights repo has no licence file — MIT here is the HF tag and the model card only. MIT's text grants rights in "the Software and associated documentation files," which doesn't obviously reach checkpoints in a separate repo. Could you either commit the MIT `LICENSE` here, or add a README line stating the MIT grant covers the model weights? (`ALT_VAE.md` currently lists the bundled VAE as "(project license)", which adds to the ambiguity.)
+
+**2. Which Qwen2.5-Omni variant trained ACE-Captioner/ACE-Transcriber?** The tech report §2.1 says "we fine-tuned Qwen2.5-Omni" without a size. This matters downstream: Qwen2.5-Omni-**7B** is Apache-2.0, while Qwen2.5-Omni-**3B** is the Qwen RESEARCH LICENSE (non-commercial, with a §4(b) "Built with Qwen" attribution duty that reaches models trained on its outputs). One sentence in the README would settle it permanently.
+
+**3. Minor:** `modeling_acestep_v15_turbo.py` and `configuration_acestep_v15.py` in this repo carry Apache-2.0 headers (and the latter a Qwen/HuggingFace copyright line), which differs from the MIT tag on the repo. Worth reconciling. There's also a typo — "The ACESTEO Team" — in six file headers.
+
+Happy to open a PR with the LICENSE file if that's easier. Thanks!
+
+--- Kazar2026 2026-11-06 r=1
+Hi, and thanks for ACE-Step 1.5. I'm a solo indie developer and I used the acestep-v15-turbo weights (DiT, VAE and text encoder, run locally) to make a few short sound stings for a game I plan to release commercially on Steam.
+
+I'm adding to this post because I need a clear answer before release. The model card and the Hugging Face tag say MIT and "Commercial-Ready", but this repo has no LICENSE file. Could you confirm in a comment, or by adding the MIT LICENSE or a README line, that the MIT grant covers the model weights in this repo, and that audio generated with them can be used commercially?
+
+A short written confirmation would be enough for me to keep with my release records. Thank you.
+
+--- Sayoyo 2026-11-09 r=0
+1. will add MIT LICENSE for it soon.
+2. ACE-Captioner/ACE-Transcriber was fine-tuned from Qwen2.5 Omni-7B.
+3. can be used commercially
+
+--- Kazar2026 2026-11-09 r=0
+Thank you for the reply and for the clarification on the captioner. Once the MIT LICENSE file is in the weights repo, could you also add a line to the README confirming that MIT covers both the weights and audio generated with them? That would give commercial users, including me with a Steam release, something concrete to point to. Thanks again!
+
+--- jasonvassallo 2026-11-09 r=0
+Thank you — that settles all three questions. Knowing the Captioner/Transcriber come from the 7B removes the licensing ambiguity for downstream ports like mine. And thanks in advance for adding the MIT LICENSE file to the weights repo; that will close this out completely.
+
+--- ATOMICPULSE23 2026-11-24 r=0
+Hello ACE-Step team (ACE Studio / StepFun),
+
+Thank you for releasing ACE-Step 1.5. We are Atomic Labs, a small music-software company. We would like to build ACE-Step 1.5 into our music software and an online music-generation service, and we want to be sure we use it correctly.
+
+The model cards say "License: MIT" and that generated music can be used for commercial purposes, and earlier in this thread a team member wrote that an MIT LICENSE file would be added soon. As of today, ACE-Step/Ace-Step1.5 (commit 19671f4) and ACE-Step/acestep-5Hz-lm-0.6B (commit 148d8ea) still do not contain a LICENSE file.
+
+Could you please:
+1. Add an MIT LICENSE file to ACE-Step/Ace-Step1.5 and to each model repository (acestep-v15-turbo, acestep-v15-base, vae, acestep-5Hz-lm-0.6B / 1.7B / 4B).
+2. Confirm that the MIT licence covers the model weights (including the VAE), and that audio generated with them may be used and sold commercially by us and by our users.
+3. Confirm that the VAE was trained by your team and does not include weights from Stable Audio Open or other models under different licences.
+4. Confirm that ACE-Captioner / ACE-Transcriber were built on Qwen2.5-Omni-7B (Apache-2.0).
+
+We will credit ACE-Step and include the MIT and Apache-2.0 notices in our products.
+
+Thank you very much for your work.
+Atomic Labs - support@atomiclabs.studio - https://atomiclabs.studio
+
+--- Recjawjind 2026-12-02 r=0
+Thank you for developing ACE-Step 1.5 and for the previous clarification regarding commercial use and Qwen2.5-Omni-7B.
+
+I've successfully tested ACE-Step 1.5 locally and would like to integrate it into my commercial creative workflow.
+
+Following the questions raised by Atomic Labs, I would appreciate clarification on the remaining licensing points:
+
+1. Does the MIT license cover all officially released model weights, including the bundled VAE?
+2. May generated music be used in commercially distributed video games, monetized YouTube and Twitch content, and promotional videos?
+3. May generated music be sold as part of digital products or delivered to clients, including permission for those customers to use it in their own commercial and monetized content?
+4. Are there any additional licensing restrictions arising from third-party model components, training data or annotation tools, including Gemini?
+5. Are there any attribution requirements or other obligations when distributing generated audio without distributing the model itself?
+
+Adding a LICENSE file and documenting these permissions explicitly would be extremely helpful for independent creators and small businesses.
+
+Thank you for your work and for making local music generation accessible!
+
+--- Creator2110 2026-12-04 r=0
+"Hello, and thank you for ACE-Step 1.5. I'm building a paid app that runs the released weights on our own infrastructure. Could you confirm in writing that the MIT license covers the weights, and that generated music may be used commercially in a paid app? A LICENSE file in this repository would settle it for everyone. I've asked the same on GitHub issue 1392. Thank you."

@@ -1,0 +1,326 @@
+# Speedup Yue2 AR
+rattus128 2026-09-28 state=closed comments=1 reactions=1 https://github.com/Comfy-Org/ComfyUI/pull/16626
+Yue2 has some easy speedups.
+
+1: Do less synchronous syncing of tokens back to the CPU by batching it a bit.
+2: Cuda graphs the sampler
+
+More speedups to come. This is the easy first round.
+
+Example test conditions:
+
+Linux, RTX5090 Yue2 template
+
+<img width="1324" height="567" alt="image" src="https://github.com/user-attachments/assets/4edac132-ec97-4588-b46b-f00d63f7c6cc" />
+
+Before:
+
+```
+[INFO] To see the GUI go to: http://0.0.0.0:8188
+[INFO] got prompt
+[INFO] Found quantization metadata version 1
+[INFO] Detected mixed precision quantization
+[INFO] Using mixed precision operations
+[INFO] Native ops: mxfp8, float8_e5m2, int8_tensorwise, convrot_w4a4, nvfp4, float8_e4m3fn, asym_w4a8_int8 
+[INFO] model weight dtype torch.bfloat16, manual cast: torch.bfloat16
+[INFO] model_type FLOW
+[INFO] Model storage policy: fast_disk=True paths=['/disk/sync/models/checkpoints/yue2_3b_int8_convrot.safetensors']
+[INFO] Model storage policy: fast_disk=True paths=['/disk/sync/models/checkpoints/yue2_3b_int8_convrot.safetensors']
+[INFO] VAE load device: cuda:0, offload device: cpu, dtype: torch.float16
+[INFO] Found quantization metadata version 1
+[INFO] Model storage policy: fast_disk=True paths=['/disk/sync/models/checkpoints/yue2_3b_int8_convrot.safetensors']
+[INFO] CLIP/text encoder model load device: cuda:0, offload device: cpu, current: cpu, dtype: torch.float16
+[INFO] Requested to load YuE2TEModel_
+[INFO] Model YuE2TEModel_ prepared for dynamic VRAM loading. 2069MB Staged. 0 patches attached. Force pre-loaded 113 weights: 242 KB.
+YuE2 ABC sampling:  17%|███████▊                                       | 1372/8192 [00:04<00:24, 283.62token/s]
+[INFO] Comfy model compiler graph breaks: 2, rogues: 1
+[INFO] Model YuE2TEModel_ prepared for dynamic VRAM loading. 2069MB Staged. 0 patches attached. Force pre-loaded 113 weights: 242 KB.
+YuE2 music sampling: 100%|█████████████████████████████████████████████| 3000/3000 [00:09<00:00, 300.09token/s]
+[INFO] Comfy model compiler graph breaks: 0, rogues: 0
+[WARNING] YuE2 semantic reached its token budget before the end token.
+[INFO] Requested to load YuE2
+[INFO] Model YuE2 prepared for dynamic VRAM loading. 1351MB Staged. 0 patches attached. Force pre-loaded 113 weights: 98549 KB.
+100%|██████████████████████████████████████████████████████████████████████████| 32/32 [00:03<00:00,  9.20it/s]
+[INFO] Requested to load AudioOobleckVAE
+[INFO] loaded completely;  252.88 MB loaded, full load: True
+[INFO] Prompt executed in 20.16 seconds
+```
+
+After:
+
+```
+[INFO] To see the GUI go to: http://0.0.0.0:8188
+[INFO] got prompt
+[INFO] Found quantization metadata version 1
+[INFO] Detected mixed precision quantization
+[INFO] Using mixed precision operations
+[INFO] Native ops: mxfp8, nvfp4, asym_w4a8_int8, convrot_w4a4, int8_tensorwise, float8_e4m3fn, float8_e5m2 
+[INFO] model weight dtype torch.bfloat16, manual cast: torch.bfloat16
+[INFO] model_type FLOW
+[INFO] Model storage policy: fast_disk=True paths=['/disk/sync/models/checkpoints/yue2_3b_int8_convrot.safetensors']
+[INFO] Model storage policy: fast_disk=True paths=['/disk/sync/models/checkpoints/yue2_3b_int8_convrot.safetensors']
+[INFO] VAE load device: cuda:0, offload device: cpu, dtype: torch.float16
+[INFO] Found quantization metadata version 1
+[INFO] Model storage policy: fast_disk=True paths=['/disk/sync/models/checkpoints/yue2_3b_int8_convrot.safetensors']
+[INFO] CLIP/text encoder model load device: cuda:0, offload device: cpu, current: cpu, dtype: torch.float16
+[INFO] Requested to load YuE2TEModel_
+[INFO] Model YuE2TEModel_ prepared for dynamic VRAM loading. 2069MB Staged. 0 patches attached. Force pre-loaded 113 weights: 242 KB.
+YuE2 ABC sampling:  17%|███████▉                                       | 1375/8192 [00:04<00:21, 317.51token/s]
+[INFO] Comfy model compiler graph breaks: 3, rogues: 1
+[INFO] Model YuE2TEModel_ prepared for dynamic VRAM loading. 2069MB Staged. 0 patches attached. Force pre-loaded 113 weights: 242 KB.
+YuE2 music sampling: 100%|█████████████████████████████████████████████| 3000/3000 [00:09<00:00, 315.85token/s]
+[INFO] Comfy model compiler graph breaks: 0, rogues: 0
+[WARNING] YuE2 semantic reached its token budget before the end token.
+[INFO] Requested to load YuE2
+[INFO] Model YuE2 prepared for dynamic VRAM loading. 1351MB Staged. 0 patches attached. Force pre-loaded 113 weights: 98549 KB.
+100%|██████████████████████████████████████████████████████████████████████████| 32/32 [00:03<00:00,  9.17it/s]
+[INFO] Requested to load AudioOobleckVAE
+[INFO] loaded completely;  252.88 MB loaded, full load: True
+[INFO] Prompt executed in 18.96 seconds
+```
+
+Regression tests
+
+Windows RTX5060
+
+
+--- coderabbitai[bot] 2026-09-28 r=0
+<!-- This is an auto-generated comment: summarize by coderabbit.ai -->
+<!-- review_stack_entry_start -->
+
+<a href="https://app.coderabbit.ai/change-stack/Comfy-Org/ComfyUI/pull/16626"><img src="https://storage.googleapis.com/coderabbit_public_assets/review-stack-in-coderabbit-ui-dark.svg?v=2" alt="Review in Change Stack →" width="220" height="32"></a>
+
+Navigate logical layers of code changes, visualize relationships, and explore their blast radius.
+
+<!-- review_stack_entry_end -->
+<!-- recent_review_start -->
+
+No actionable comments were generated in the recent review. 🎉
+
+<details>
+<summary>ℹ️ Recent review info</summary>
+
+<details>
+<summary>⚙️ Run configuration</summary>
+
+**Configuration used**: Repository: Comfy-Org/ComfyUI/.coderabbit.yaml
+
+**Review profile**: ASSERTIVE
+
+**Plan**: Advanced
+
+**Run ID**: `d37c0977-aa64-4b0f-ba6f-887361e0dfb8`
+
+</details>
+
+<details>
+<summary>📥 Commits</summary>
+
+Reviewing files that changed from the base of the PR and between 8d534945ebd53cff61e8def81757c6a6c1b9cf2d and c7a95b99fc77702a9583f4bd512049fa3a15460a.
+
+</details>
+
+<details>
+<summary>📒 Files selected for processing (1)</summary>
+
+* `comfy/text_encoders/yue2.py`
+
+</details>
+
+**Included review availability:** This review used your included allowance. Your plan provides up to 10 included reviews per hour; 9 remain after this review.
+
+</details>
+
+<details>
+<summary>📜 Recent review details</summary>
+
+<details>
+<summary>⏰ Context from checks skipped due to timeout. (8)</summary>
+
+* GitHub Check: test (ubuntu-latest)
+* GitHub Check: Run Pylint
+* GitHub Check: test (ubuntu-latest)
+* GitHub Check: test (macos-latest)
+* GitHub Check: test (windows-2022)
+* GitHub Check: test (macos-latest)
+* GitHub Check: test (windows-latest)
+* GitHub Check: test
+
+</details>
+
+<details>
+<summary>🧰 Additional context used</summary>
+
+<details>
+<summary>📓 Path-based instructions (3)</summary>
+
+<details>
+<summary>Core ML/diffusion engine.</summary>
+
+
+**⚙️ CodeRabbit configuration file**
+
+**Files:**
+- `comfy/text_encoders/yue2.py`
+
+</details>
+<details>
+<summary>IMPORTANT: Only comment on issues directly introduced by this PR's code changes.</summary>
+
+
+**⚙️ CodeRabbit configuration file**
+
+**Files:**
+- `comfy/text_encoders/yue2.py`
+
+</details>
+<details>
+<summary>Source excerpt: Treat `execution.py` as one example of this rule: it should consume the prompt graph and execution-relevant state, produce execution results and errors, and not know about workflow ids, frontend ids, persistence ids, or API-...</summary>
+
+
+**📄 CodeRabbit inference engine (AGENTS.md)**
+
+**Files:**
+- `comfy/text_encoders/yue2.py`
+
+</details>
+
+</details>
+
+</details>
+
+<details>
+<summary>🔇 Additional comments (4)</summary><blockquote>
+
+<details>
+<summary>comfy/text_encoders/yue2.py (4)</summary><blockquote>
+
+`29-29`: LGTM!
+
+
+
+Also applies to: 41-41
+
+<!-- cr-comment:v1:f059903f378520f01695aef5 -->
+
+---
+
+`116-118`: LGTM!
+
+<!-- cr-comment:v1:c06d9803af369a2f0fbcee49 -->
+
+---
+
+`177-215`: LGTM!
+
+<!-- cr-comment:v1:73ec226be04f9eddadd61ce1 -->
+
+---
+
+`172-173`: _🩺 Stability & Availability_
+
+The ABC node sets `penalty_window` to a minimum of `1` and forwards that validated value. The semantic path uses a fixed window of `50`, and the tokenizer default is `100`. The zero-window path is not reachable through the repository-owned callers, so no guard or clamp is required for this change.
+
+<!-- cr-comment:v1:2e7dfb87396c3c78c818cf91 -->
+
+</blockquote></details>
+
+</blockquote></details>
+
+</details>
+
+---
+
+
+
+<!-- recent_review_end -->
+<!-- walkthrough_start -->
+
+<details>
+<summary>📝 Walkthrough</summary>
+
+## Walkthrough
+
+Yue2 now applies repetition penalties using a device-resident recent-token window. Generation samples and stores tokens on-device, then transfers them to the host in batches of 16 or at the generation limit to detect the end token and build the returned history. Decoder buffers are allocated for all KV-cache modes, and prefetch graph execution begins after the minimum-token threshold. Dynamic VRAM units now include the embedding module.
+
+</details>
+
+<!-- walkthrough_end -->
+<!-- change_assessment_start -->
+**Priority:** ➖ Normal
+
+<!-- change_assessment_commit:"c7a95b99fc77702a9583f4bd512049fa3a15460a" -->
+
+<!-- change_assessment_end -->
+<!-- final_review_risk_start -->
+**Merge Risk:** _⚪ Minimal_ · up to `c7a95`
+<!-- final_review_risk_coverage:{"sourceCommitId":"c7a95b99fc77702a9583f4bd512049fa3a15460a","coveredCommitId":"c7a95b99fc77702a9583f4bd512049fa3a15460a","kind":"reviewed"} -->
+
+No identified issue prevents merging after normal checks. Generation may perform a few extra steps before detecting an end token, as part of the batching change.
+<!-- final_review_risk_end -->
+<!-- architecture_review_start -->
+### Security Architecture Review
+
+**Security architecture risk:** _🔵 Low_ · up to `c7a95`
+
+The change alters how Yue2 uses GPU memory and produces tokens, but the reviewed generation paths retain their existing callers and controls. No new privilege or data-access path was identified. Behavior outside the normal single-worker execution path remains unverified.
+
+**Retained concerns**
+No architecture-level concerns identified.
+
+<details>
+<summary>Security review details</summary>
+
+**Security Blast Radius**
+- _inferred_ — Prompt-controlled text and sampling settings reach GPU generation through the existing Yue2 node-to-model path. The reviewed changes add device computation and state within that path, without establishing a new file, network, credential, or cross-service sink.
+
+**Trust Boundaries and Controls**
+- _observed_ — Phase-specific token restrictions and minimum-token end gating remain in the sampling helper; context-length validation and loop interruption checks remain in generation.
+
+**Resilience and Maintainability Implications**
+- _inferred_ — Prefetch queues and captured graphs have shared ownership, so overlapping calls on one model would require serialization or invocation isolation. The reviewed default prompt worker is sequential; whether other integrations permit overlap is unverified.
+
+**Hardening Proposals**
+- _proposed_ — If shared-model parallel execution is supported, enforce serialization or make graph and prefetch ownership invocation-scoped before relying on this sampling path concurrently.
+
+</details>
+
+<!-- architecture_review_end -->
+<!-- pre_merge_checks_walkthrough_start -->
+
+<details>
+<summary>🚥 Pre-merge checks | ✅ 4 | ❌ 1</summary>
+
+### ❌ Failed checks (1 warning)
+
+|     Check name     | Status     | Explanation                                                                                                                                                                               | Resolution                                                                         |
+| :----------------: | :--------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :--------------------------------------------------------------------------------- |
+| Docstring Coverage | ⚠️ Warning | Docstring coverage is 0.00% which is insufficient. The required threshold is 80.00%. Docstring coverage is scoped to functions touched by this diff. Analyzed 6 functions across 1 files. | Write docstrings for the functions missing them to satisfy the coverage threshold. |
+
+<details>
+<summary>✅ Passed checks (4 passed)</summary>
+
+|         Check name         | Status   | Explanation                                                                                                                                         |
+| :------------------------: | :------- | :-------------------------------------------------------------------------------------------------------------------------------------------------- |
+|         Title check        | ✅ Passed | The title clearly identifies the main change: speeding up Yue2 autoregressive sampling.                                                             |
+|      Description check     | ✅ Passed | The description directly explains the Yue2 sampling optimizations, CUDA graph usage, batching changes, performance results, and regression testing. |
+|     Linked Issues check    | ✅ Passed | Check skipped because no linked issues were found for this pull request.                                                                            |
+| Out of Scope Changes check | ✅ Passed | Check skipped because no linked issues were found for this pull request.                                                                            |
+
+</details>
+
+</details>
+
+<!-- pre_merge_checks_walkthrough_end -->
+
+- [ ] <!-- {"checkboxId":"585bb3f6-faf5-4dbf-96d2-74e382adf19a"} --> Fix all pre-merge checks with AI
+<!-- tips_start -->
+
+---
+
+
+
+
+<sub>Comment `@coderabbitai help` to get the list of available commands.</sub>
+
+<!-- tips_end -->

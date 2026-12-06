@@ -1,0 +1,168 @@
+# Support Yue2 music model.
+comfyanonymous 2026-09-11 state=closed comments=15 reactions=23 https://github.com/Comfy-Org/ComfyUI/pull/16250
+Checkpoint (put in your models/checkpoints folder): https://huggingface.co/Comfy-Org/YuE2
+
+Test workflow: 
+[yue2_full.json](https://github.com/user-attachments/files/32133499/yue2_full.json)
+
+
+--- coderabbitai[bot] 2026-09-11 r=0
+<!-- This is an auto-generated comment: summarize by coderabbit.ai -->
+<!-- review_stack_entry_start -->
+
+<a href="https://app.coderabbit.ai/change-stack/Comfy-Org/ComfyUI/pull/16250#gh-light-mode-only"><img src="https://storage.googleapis.com/coderabbit_public_assets/review-stack-in-coderabbit-ui.svg" alt="Review Change Stack" width="202" height="32"></a><a href="https://app.coderabbit.ai/change-stack/Comfy-Org/ComfyUI/pull/16250#gh-dark-mode-only"><img src="https://storage.googleapis.com/coderabbit_public_assets/review-stack-in-coderabbit-ui-dark.svg" alt="Review Change Stack" width="202" height="32"></a>
+
+<!-- review_stack_entry_end -->
+<!-- This is an auto-generated comment: review paused by coderabbit.ai -->
+
+> [!NOTE]
+> ## Reviews paused
+> 
+> It looks like this branch is under active development. To avoid overwhelming you with review comments due to an influx of new commits, CodeRabbit has automatically paused this review. You can configure this behavior by changing the `reviews.auto_review.auto_pause_after_reviewed_commits` setting.
+> 
+> Use the following commands to manage reviews:
+> - `@coderabbitai resume` to resume automatic reviews.
+> - `@coderabbitai review` to trigger a single review.
+> 
+> Use the checkboxes below for quick actions:
+> - [ ] <!-- {"checkboxId":"7f6cc2e2-2e4e-497a-8c31-c9e4573e93d1"} --> ▶️ Resume reviews
+> - [ ] <!-- {"checkboxId":"e9bb8d72-00e8-4f67-9cb2-caf3b22574fe"} --> 🔍 Trigger review
+
+<!-- end of auto-generated comment: review paused by coderabbit.ai -->
+<!-- walkthrough_start -->
+
+<details>
+<summary>📝 Walkthrough</summary>
+
+## Walkthrough
+
+Adds end-to-end YuE2 support. The changes define YuE2 latent and audio VAE behavior, implement text and acoustic conditioning, add the acoustic diffusion transformer, detect and register YuE2 checkpoints, and expose generation nodes. Startup loading now includes the YuE2 CLIP type and extension.
+
+Adds SheetSage2 audio encoding, constrained score decoding, window stitching, ABC reconstruction, and an audio-to-ABC node.
+
+</details>
+
+<!-- walkthrough_end -->
+<!-- change_assessment_start -->
+**Priority:** ➖ Normal
+
+<!-- change_assessment_commit:"57d4c54632225b2bba5a7ba628aac41fca42535a" -->
+
+<!-- change_assessment_end -->
+<!-- final_review_risk_start -->
+**Merge Risk:** _🟡 Moderate_ · up to `57d4c`
+<!-- final_review_risk_coverage:{"sourceCommitId":"57d4c54632225b2bba5a7ba628aac41fca42535a","coveredCommitId":"57d4c54632225b2bba5a7ba628aac41fca42535a","kind":"reviewed"} -->
+
+YuE2 ABC generation can fail outright, and empty ABC input does not use the intended fallback mode. Additional reachable allocation and audio-to-ABC failures remain, so these issues should be resolved before merging.
+<!-- final_review_risk_end -->
+<!-- pre_merge_checks_walkthrough_start -->
+
+<details>
+<summary>🚥 Pre-merge checks | ✅ 4 | ❌ 1</summary>
+
+### ❌ Failed checks (1 warning)
+
+|     Check name     | Status     | Explanation                                                                                                                                                                                  | Resolution                                                                         |
+| :----------------: | :--------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :--------------------------------------------------------------------------------- |
+| Docstring Coverage | ⚠️ Warning | Docstring coverage is 3.27% which is insufficient. The required threshold is 80.00%. Docstring coverage is scoped to functions touched by this diff. Analyzed 153 functions across 15 files. | Write docstrings for the functions missing them to satisfy the coverage threshold. |
+
+<details>
+<summary>✅ Passed checks (4 passed)</summary>
+
+|         Check name         | Status   | Explanation                                                                                                                  |
+| :------------------------: | :------- | :--------------------------------------------------------------------------------------------------------------------------- |
+|     Linked Issues check    | ✅ Passed | Check skipped because no linked issues were found for this pull request.                                                     |
+| Out of Scope Changes check | ✅ Passed | Check skipped because no linked issues were found for this pull request.                                                     |
+|         Title check        | ✅ Passed | The title clearly identifies the main change: support for the YuE2 music model. It is concise and relevant to the changeset. |
+|      Description check     | ✅ Passed | The description provides a YuE2 checkpoint and a test workflow, which directly relates to the pull request changes.          |
+
+</details>
+
+</details>
+
+<!-- pre_merge_checks_walkthrough_end -->
+<!-- finishing_touch_checkbox_start -->
+
+<details>
+<summary>✨ Finishing Touches 💡 1</summary>
+
+<!-- finishing_touch_suggestion:fix_ci -->
+<details open>
+<summary>🛠️ Fix failing CI checks 💡</summary>
+
+- [ ] <!-- {"checkboxId": "6d21cfe8-ec3f-40e2-9222-b8318b64d3b0", "radioGroupId": "fix-ci-output-choice-group-unknown_comment_id"} -->   Create stacked PR
+- [ ] <!-- {"checkboxId": "9f0d24fb-b419-4f01-baf0-8b26b6424f34", "radioGroupId": "fix-ci-output-choice-group-unknown_comment_id"} -->   Commit on current branch
+
+</details>
+
+</details>
+
+<!-- finishing_touch_checkbox_end -->
+<!-- tips_start -->
+
+---
+
+
+
+
+<sub>Comment `@coderabbitai help` to get the list of available commands.</sub>
+
+<!-- tips_end -->
+
+--- supermind-poster 2026-09-11 r=0
+tested this patch in my computer with 128gb ram and 3070ti. It works without any problem. This model supports cover and editing. Also it has SageSheet2 to create ABC notation to create covers. Seems it wasn't added to this patch
+
+--- aksugat 2026-09-11 r=0
+Chef 🙏👨‍🍳 This model is insanely good 
+
+--- 0xDELUXA 2026-09-12 r=0
+If YuE2 crashes during sampling on Windows ROCm with `Windows fatal exception: code 0xc0000374` and the stack ends at `graph.replay()` in `comfy/model_prefetch.py`, check your launch script for `AMD_SERIALIZE_KERNEL` and unset it. It is a debugging variable that synchronizes every kernel launch. This can break HIP graph capture by corrupting the graph state, causing the crash to appear later at `hipGraphLaunch`. Keeping graphs enabled is also ~3.3x faster than using `--disable-cuda-graphs` on RDNA4.
+
+--- tsjslgy 2026-09-12 r=0
+When I use the INT8 model and leave all other settings at their defaults, the generated audio is just random noise with no musical content. Why is that?
+
+--- 0xDELUXA 2026-09-12 r=0
+> When I use the INT8 model and leave all other settings at their defaults, the generated audio is just random noise with no musical content. Why is that?
+
+Could you provide some system info?
+
+--- tsjslgy 2026-09-12 r=0
+> > When I use the INT8 model and leave all other settings at their defaults, the generated audio is just random noise with no musical content. Why is that?
+> 
+> Could you provide some system info?
+
+[Diagnostics-1789224305.log](https://github.com/user-attachments/files/32145083/Diagnostics-1789224305.log)
+
+
+--- 0xDELUXA 2026-09-12 r=0
+> 
+> [Diagnostics-1789224305.log](https://github.com/user-attachments/files/32145083/Diagnostics-1789224305.log)
+
+Oh, I thought you were on AMD. Unfortunately, I can't be of much help in your case.
+
+--- trollver9000 2026-09-13 r=0
+Is it normal that Yue2 Generate Music noide takes up 2 minutes to process if the music track is 2 minutes long ? Shouldnt this processing be faster than realtime? It takes out fun of it.
+Ksampler is very fast, im on 3090 , but gen music node its like it runs on cpu ? my 3090 fan does not spin at all during Yue2 Generate Music node processing .Im pretty sure it runs on cpu.
+
+--- Avroboros 2026-09-16 r=0
+Hi, I'm getting this error for YuE2 Generate ABC: "    raise ValueError(f"Expected a cuda device, but got: {device}")
+ValueError: Expected a cuda device, but got: cpu"
+
+Is there any way to fix this, or get a different workflow that works?
+
+--- panlian27-prog 2026-09-16 r=0
+Hello, we have discovered an issue: the official YuE2 node of ComfyUI generates inaccurate abc sheet music, resulting in inconsistent melodies when covering songs
+
+--- alexisrolland 2026-09-16 r=0
+Thanks @panlian27-prog could you elaborate on the issue please? Maybe push a PR to propose a fix?
+
+--- panlian27-prog 2026-09-16 r=0
+> Thanks @panlian27-prog could you elaborate on the issue please? Maybe push a PR to propose a fix?
+
+The abc generated by the node 'SheetSage2 Audio to ABC' is not accurate, especially for music with longer durations. I am not sure if it is a problem with the model. I can use the original 'SheetSage2' and 'MERT-v2-FullSong' models to obtain more accurate abc scores
+
+--- MrMyth 2026-09-17 r=0
+For some reason, only one job runs. If I queue a second one after the first finishes, it doesn't start.
+
+--- christian-byrne 2026-09-18 r=0
+I approve this PR 

@@ -1,0 +1,239 @@
+# Terribly slow speeds with the TextEncodeAceStepAudio1.5 node
+iChristGit 2026-02-04 state=open comments=22 reactions=3 https://github.com/Comfy-Org/ComfyUI/issues/12271
+### Custom Node Testing
+
+- [x] I have tried disabling custom nodes and the issue persists (see [how to disable custom nodes](https://docs.comfy.org/troubleshooting/custom-node-issues#step-1%3A-test-with-all-custom-nodes-disabled) if you need help)
+
+### Expected Behavior
+
+TextEncodeAceStepAudio1.5 uses regular ram and takes forever each time lyrics has changed
+6GB vram used and 20GB ram used, tried a fresh install of comfyui, no arguments, no extra custom nodes, disabled offload to ram in nvidia settings..
+
+Other stuff like Flux generate in breeze, nothing touches RAM
+I have 3090
+
+### Actual Behavior
+
+.
+
+### Steps to Reproduce
+
+1.Fresh install of Comfyui, Windows11, 3090
+2.Very slow each generation
+
+### Debug Logs
+
+```powershell
+G:\AI-Apps\Comfy_Ace_test>.\python_embeded\python.exe -s ComfyUI\main.py --windows-standalone-build
+Checkpoint files will always be loaded safely.
+WARNING: You need pytorch with cu130 or higher to use optimized CUDA operations.
+Found comfy_kitchen backend cuda: {'available': True, 'disabled': True, 'unavailable_reason': None, 'capabilities': ['apply_rope', 'apply_rope1', 'dequantize_nvfp4', 'dequantize_per_tensor_fp8', 'quantize_nvfp4', 'quantize_per_tensor_fp8']}
+Found comfy_kitchen backend eager: {'available': True, 'disabled': False, 'unavailable_reason': None, 'capabilities': ['apply_rope', 'apply_rope1', 'dequantize_nvfp4', 'dequantize_per_tensor_fp8', 'quantize_nvfp4', 'quantize_per_tensor_fp8', 'scaled_mm_nvfp4']}
+Found comfy_kitchen backend triton: {'available': False, 'disabled': True, 'unavailable_reason': "ImportError: No module named 'triton'", 'capabilities': []}
+Total VRAM 24564 MB, total RAM 65303 MB
+pytorch version: 2.10.0+cu128
+Set vram state to: NORMAL_VRAM
+Device: cuda:0 NVIDIA GeForce RTX 3090 Ti : cudaMallocAsync
+Using async weight offloading with 2 streams
+Enabled pinned memory 29386.0
+working around nvidia conv3d memory bug.
+Using pytorch attention
+Python version: 3.12.10 (tags/v3.12.10:0cc8128, Apr  8 2025, 12:21:36) [MSC v.1943 64 bit (AMD64)]
+ComfyUI version: 0.12.2
+ComfyUI frontend version: 1.37.11
+[Prompt Server] web root: G:\AI-Apps\Comfy_Ace_test\python_embeded\Lib\site-packages\comfyui_frontend_package\static
+
+Import times for custom nodes:
+   0.0 seconds: G:\AI-Apps\Comfy_Ace_test\ComfyUI\custom_nodes\websocket_image_save.py
+
+Context impl SQLiteImpl.
+Will assume non-transactional DDL.
+Assets scan(roots=['models']) completed in 0.018s (created=0, skipped_existing=22, orphans_pruned=0, total_seen=22)
+Starting server
+
+To see the GUI go to: http://127.0.0.1:8188
+got prompt
+model weight dtype torch.bfloat16, manual cast: None
+model_type FLOW
+VAE load device: cuda:0, offload device: cpu, dtype: torch.float16
+Requested to load ACE15TEModel_
+loaded completely;  4673.04 MB loaded, full load: True
+CLIP/text encoder model load device: cuda:0, offload device: cpu, current: cuda:0, dtype: torch.float16
+Requested to load ACEStep15
+loaded completely; 16946.63 MB usable, 4565.35 MB loaded, full load: True
+100%|████████████████████████████████████████████████████████████████████████████████████| 8/8 [00:03<00:00,  2.55it/s]
+Requested to load AudioOobleckVAE
+loaded completely;  321.70 MB loaded, full load: True
+Prompt executed in 201.35 seconds
+```
+
+### Other
+
+_No response_
+
+--- hum-ma 2026-02-04 r=0
+It doesn't use regular ram, at least not for me. GPU is being utilized 100% but text encoding takes 50-90 minutes. After the encoding is done, the model generates a song 30 seconds (plus a couple of minutes for the VAE).
+
+There is a 0.6B text encoder that could be used instead of the default 1.7B but ComfyUI hasn't added support for it: https://huggingface.co/ACE-Step/acestep-5Hz-lm-0.6B
+
+I tried loading it along with the 0.6B embedding model in the dual CLIP loader but it fails.
+
+```
+RuntimeError: Error(s) in loading state_dict for Qwen3_06B_ACE15:
+	size mismatch for model.embed_tokens.weight: copying a param with shape torch.Size([217204, 1024]) from checkpoint, the shape in current model is torch.Size([151669, 1024]).
+```
+
+Also converted it to GGUF but of course that doesn't work either.
+
+```
+ComfyUI-0.12.1/comfy/ops.py", line 209, in cast_bias_weight
+    if offloadable and (device != s.weight.device or
+                                  ^^^^^^^^^^^^^^^
+AttributeError: 'NoneType' object has no attribute 'device'
+```
+
+--- tester4488 2026-02-04 r=0
+use this and all work fast again, memory leask i presume
+
+<img width="730" height="533" alt="Image" src="https://github.com/user-attachments/assets/88f74839-7fb6-4d93-926b-7a343600a450" />
+
+
+--- hum-ma 2026-02-04 r=0
+Unloading/clearing models and caches doesn't have an effect on the encoding speed, it's slow even if the text encoders are run first in a fresh ComfyUI instance after a restart.
+
+It's all relative of course. I would be very happy to have same speed as OP at a little over 3 minutes, but with a 4GB GPU the 0.6B+1.7B LM at bfloat16 precision simply cannot fully load into VRAM. I actually got the 0.6B+0.6B LM to load by adding a new class for the small model and modifying the loader/detection methods in latest ComfyUI, it encodes fast but unfortunately there's something wrong with the implementation, the results are of unusably bad quality.
+
+--- iamrohitanshu 2026-02-04 r=0
+> There is a 0.6B text encoder that could be used instead of the default 1.7B but ComfyUI hasn't added support for it.
+
+What do you mean by this? Because the default ComfyUI template uses both of these in the DualCLIPLoader. The 1.7b TE can be replaced with the 4b TE.
+
+![Image](https://github.com/user-attachments/assets/81df1af0-0c12-4cc2-81b8-342762daa86b)
+
+I have a 3060 12GB, so same gen GPU, but I'm spending only around 40 seconds on the TE part. The whole process of generating a 120 second song takes around a minute, using the turbo model with 8 steps.
+
+--- iChristGit 2026-02-04 r=1
+An important point is:
+With the same PC I can generate a song in 2-3 seconds with the Official Ace step demo, 2 completely new songs simultaneously in 5.5 seconds.
+
+Something is off with the ComfyUI implementation 
+
+--- hum-ma 2026-02-04 r=0
+> > There is a 0.6B text encoder that could be used instead of the default 1.7B but ComfyUI hasn't added support for it.
+> 
+> What do you mean by this? Because the default ComfyUI template uses both of these in the DualCLIPLoader. The 1.7b TE can be replaced with the 4b TE.
+
+Yes, the qwen_0.6b_ace15 model is the default [embedding model](https://huggingface.co/ACE-Step/Ace-Step1.5/tree/main/Qwen3-Embedding-0.6B) which is always required, but there is [another qwen 0.6b model](https://huggingface.co/ACE-Step/acestep-5Hz-lm-0.6B/tree/main) which is optional and I think it's meant to be a drop-in replacement of the default 1.7b, just like the 4.0b.
+
+--- gelukuMLG 2026-02-04 r=0
+I can confirm the massive speed difference, with the original implementation is near real time generation with thinking enabled and using the 1.7B te.. In comfy the text part takes like 14 minutes for 2 minutes of audio. Ran on rtx 2060 with 32 ram.
+
+--- matze2001 2026-02-04 r=0
+> An important point is: With the same PC I can generate a song in 2-3 seconds with the Official Ace step demo, 2 completely new songs simultaneously in 5.5 seconds.
+> 
+> Something is off with the ComfyUI implementation
+
+I can confirm this on a 5090. It also occurs within ComfyUI.
+The first run in ComfyUI takes approximately 2-3 minutes for 120 seconds.
+All subsequent runs are faster: 10-15 seconds.
+
+If I use only 30 seconds for the first run and then extend it to 120 seconds, the text encoder is fast at the beginning and then slows down again. Once the 120 seconds (or whatever time you want) have completed, it's fast until ComfyUI is restarted.
+
+It seems that the ComfyUI implementation of ACE-Step feels the need to build some kind of "cache" (or whatever) that can be accessed once the process has been completed.
+
+--- Number6UK 2026-02-04 r=0
+Confirming the same here.
+This was a fresh install of ComfyUI Portable specifically to test Ace Step 1.5
+Takes about 15 minutes to generate, 14 minutes of which is the text encoder. I just assumed it was because I have a potato til I saw the other posts.
+
+OS: Windows 11 Pro
+Version: 23H2 (Build 22631.6199)
+Graphics card & VRAM: NVIDIA GTX 1060 6GB
+System RAM: 32GB
+
+--- comfyanonymous 2026-02-05 r=1
+This might be fixed now in the latest git version.
+
+--- sooxt98 2026-02-05 r=0
+> This might be fixed now in the latest git version.
+
+
+i dont think so, the default AIO version took 20sec on wsl rtx 5090
+<img width="1232" height="468" alt="Image" src="https://github.com/user-attachments/assets/699474ca-c379-4e08-ba07-7db4d3f15a58" />
+
+--- matze2001 2026-02-05 r=0
+@comfyanonymous 
+> This might be fixed now in the latest git version.
+
+I´ve updatet ComfyUI and now it works and is also fast even on the first generation.
+Thx!!
+
+--- iChristGit 2026-02-05 r=0
+For me on latest commit its still slow, 20 seconds just for textencoder and 1 second for the actual generation 
+
+
+
+--- iChristGit 2026-02-05 r=0
+<img width="1107" height="527" alt="Image" src="https://github.com/user-attachments/assets/8acf4f92-9306-41aa-b3a0-48fdeb168dd2" />
+This has improved, but 19 seconds is still 18 seconds more than what the demo gives me.
+
+--- comfyanonymous 2026-02-05 r=0
+If you disable the "generate_audio_codes" on latest git comfyui you can get very fast speeds but at a lower quality.
+
+--- iChristGit 2026-02-05 r=0
+> If you disable the "generate_audio_codes" on latest git comfyui you can get very fast speeds but at a lower quality.
+
+Thanks for the tip! now its exactly like the demo of ace step, which is assume also is lower quality
+
+<img width="347" height="96" alt="Image" src="https://github.com/user-attachments/assets/440b0fdb-8c06-4b02-9935-f8804db98bed" />
+
+--- iChristGit 2026-02-05 r=0
+> If you disable the "generate_audio_codes" on latest git comfyui you can get very fast speeds but at a lower quality.
+
+Almost all results are just pure silence, its unusable without generate_audio_codes..
+In the Ace-step demo its just like the full quality of comfyui (30 seconds, generate_audio_codes on) but in 2-3 seconds..
+
+--- kovern 2026-02-06 r=0
+On freshly intalled Comfyui the text encoding step is using only the CPU, and the generation time is more than 400 secs. However the last step is finally utilizing the 16GB RTX 4090, so it was fast. Anyway the generated file was totally silent. Also I can't find a way for the text encoder to use GPU instead of CPU. I'm using the split version of the model files.
+
+Edit: I tried the checkpoint AIO version too, and also terrible text encoding speed. Here is the relevant log:
+
+[ComfyUI-Manager] All startup tasks have been completed.
+got prompt
+model weight dtype torch.bfloat16, manual cast: None
+model_type FLOW
+VAE load device: cuda:0, offload device: cpu, dtype: torch.float16
+Requested to load ACE15TEModel_
+loaded completely;  4673.04 MB loaded, full load: True
+CLIP/text encoder model load device: cpu, offload device: cpu, current: cpu, dtype: torch.float16
+Requested to load ACEStep15
+loaded completely; 14384.67 MB usable, 4565.35 MB loaded, full load: True
+100%|█████████████████████████████████████████████████████████████████| 8/8 [00:01<00:00,  7.06it/s]
+Requested to load AudioOobleckVAE
+Unloaded partially: 1637.30 MB freed, 2928.65 MB remains loaded, 56.00 MB buffer reserved, lowvram patches: 0
+loaded completely;  321.70 MB loaded, full load: True
+Prompt executed in 00:10:12
+
+
+--- hum-ma 2026-02-06 r=0
+> Also I can't find a way for the text encoder to use GPU instead of CPU.
+
+I've been using [custom nodes](https://github.com/hum-ma/ComfyUI-GPUCLIP) to load CLIPs and text encoders on GPU.
+
+Alternatively you can install the full MultiGPU node pack, the nodes in my pack are simply copied from it.
+
+--- djtuBIG-MaliceX 2026-02-06 r=1
+M3 Ultra user here, this node appears to be stuck with using CPU instead of MPS so it takes ages.  All other nodes on default workflow uses MPS except this one, noticed CPU going 100% instead of GPU.
+I guess it's been made for CUDA only and probably needs to be patched to also check for MPS backend...
+
+--- djtuBIG-MaliceX 2026-02-23 r=1
+Bit of an update, the slowdown causing TextEncodeAceStepAudio1.5 node may be stemming from `generate_audio_codes` enabling the LM which is also known to be quite heavy depending on your hardware (certainly even using the LM on windows through normal means for ACE-Step-1.5 takes longer to load than the Mac Studio).
+
+In the case of macOS for this node, have to turn off the LM completely in the ComfyUI node and the generation progresses very quickly.   Leaving `generate_audio_codes` to true will use the LM but for some reason uses CPU instead of GPU for MPS setups.  May be a workaround for PC users who don't have more than 16GB VRAM.
+
+--- djtuBIG-MaliceX 2026-03-08 r=0
+So the source of the problem, the following PR attempts to resolve https://github.com/Comfy-Org/ComfyUI/pull/12809
+
+However it looks like there's some other factors with `get_torch_device()` that isn't correctly returning MPS in this instance even with the fix.  May be worth looking into, but for now forcing mps as the device on return seems to work.
+
+Word of warning: As usual.... leaky memory.  If `generate_audio_codes` is enabled, it eventually seems to want a TON of memory once it goes above a certain number of steps that should correlate to well above 10 minutes in duration.

@@ -1,0 +1,53 @@
+# Unable to reliably create music with set time signatures
+deadman3000 2026-10-16 state=open comments=2 reactions=0 https://github.com/multimodal-art-projection/YuE/issues/258
+Sorry but I used ChatGPT to write this as I am struggling to figure out how or if I can get YuE2 to output set time signatures reliably and ChatGPT will explain it better than I can'
+---
+**Title: Question about rhythmic conditioning and maintaining a consistent groove across YuE2 generations**
+
+I'm using YuE2 through a ComfyUI implementation, with SheetSage2 converting a musical reference into ABC notation.
+
+My reference is designed around a repeating six-note pitched motif: **A – C – E – G – E – D**, at 123 BPM.
+
+The intended rhythmic structure is:
+
+- **Meter:** 4/4, with an underlying tempo of 123 quarter-note beats per minute.
+- **Subdivision:** three equally spaced notes per quarter-note beat.
+- **Motif length:** six notes spanning two quarter-note beats, repeating continuously.
+- **Accents:** the first note is accented, with the remaining notes lighter.
+- **Musical goal:** retain the fast, rolling feel of the motif while generating a complete musical arrangement around it.
+
+The reference is processed through SheetSage2 and then passed to YuE2. In testing, I've found that the same reference can produce noticeably different rhythmic interpretations depending on the YuE2 generation seed.
+
+With SheetSage2 set to `full` and YuE2 set to `melody`, a particular seed reliably produces the intended rolling rhythm. Other seeds can produce a half-time feel or a substantially different groove. Changing the KSampler seed doesn't appear to resolve this. Lowering YuE2's temperature to 0.70 also resulted in an output consisting almost entirely of the arpeggiated motif, with little or no beat.
+
+**I'd appreciate clarification on the following:**
+
+1. How does YuE2 interpret rhythmic information supplied through ABC notation or audio-derived conditioning?
+2. Is there a supported method of constraining the generated music to a particular BPM and rhythmic subdivision, rather than relying on the model to infer the intended groove?
+3. Are there conditioning options, generation parameters or intermediate representations that could help preserve a repeating rhythmic pattern consistently across different seeds?
+4. Could this behaviour be an inherent limitation of the model, or might it relate to how the ComfyUI implementation passes conditioning information to YuE2?
+
+The aim isn't to force YuE2 to reproduce a complete reference recording. I'd like to preserve the reference's underlying rhythmic structure while allowing the model to generate its own accompaniment and arrangement.
+
+If there's a recommended conditioning method or a relevant part of the generation pipeline I should investigate, I'd be grateful for your advice.
+---
+Thanks!
+
+--- a43992899 2026-10-31 r=0
+The first useful check is the intermediate ABC exported by SheetSage2: confirm its `M:`, `Q:`, note durations and the six-note phrase before changing YuE2 sampling. Three equally spaced notes per quarter require a triplet/compound subdivision; the transcription-grid limitation reported in #183 is relevant here.
+
+ABC conditions generation, but the current inference API does not enforce waveform timing or groove across seeds. `cot="melody"` leaves harmony free; it does not add a hard rhythmic constraint. Please share the intermediate ABC and effective generation settings to distinguish transcription loss from generator adherence. Keeping this open; a temperature change cannot recover rhythm already missing from the score.
+
+--- deadman3000 2026-11-04 r=0
+Since a lot of this is incomprehensible to me I will leave it to ChatGPT to interpret.
+
+Me: 'I cannot see how it can be forced anyhow since the YuE2 generator changes time signatures per seed anyhow. So even if the ABC generator was somehow modded to provide the correct sheet YuE2 would do its own thing regardless.'
+
+ChatGPT: 'I think you're raising the fundamental limitation here, and I largely agree. There is an important distinction, though: YuE2 doesn't necessarily change the supplied time signature during generation; it can generate a different rhythmic interpretation despite the supplied meter. The developer's response supports your concern. ABC provides symbolic conditioning, but it doesn't impose exact waveform timing or guarantee that the groove survives across seeds. There's also something particularly relevant in the current YuE2 documentation: cot="full" plans melody and harmony. cot="melody" plans melody without chord symbols. Supplying external ABC bypasses the symbolic planner. Neither mode provides a hard rhythmic constraint.  Where I think this leaves us?  I'd distinguish three levels of control: 
+
+Level | What can be controlled
+ABC transcription | Written meter, note durations and subdivisions
+YuE2 semantic generation | Musical interpretation of that score
+Audio synthesis | Rendering of the generated musical tokens
+
+Even a perfect ABC score cannot guarantee that the semantic generation will reproduce the intended groove. And your observation about seed variation is especially important: if the same reference produces different rhythmic interpretations across seeds, then the model's adherence is probabilistic. My conclusion: I wouldn't invest more time trying to force YuE2 to reproduce that rolling groove through ABC manipulation alone. The more promising avenue, if the developers are interested, would be a genuine rhythmic-conditioning mechanism in the semantic generation stage — something stronger than simply supplying a musical score. Your original experiment has arguably uncovered a limitation in the generation architecture rather than a problem that another ComfyUI node can fix.'

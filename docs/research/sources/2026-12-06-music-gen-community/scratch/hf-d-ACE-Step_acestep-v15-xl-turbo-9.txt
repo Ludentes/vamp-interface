@@ -1,0 +1,144 @@
+# [Important] Technical Feedback on ACE-Step 1.5 XL (Music Quality & Expressiveness) | #9 | 2026-04-19 | status=open
+
+--- Rikunarita 2026-04-19 r=1
+I have been testing ACE-Step 1.5 extensively (including Turbo, and merged variants), and while the model demonstrates strong performance in structural consistency and lyric alignment, there are several critical limitations from a musical perspective.
+
+---
+
+## 1. Vocal Expressiveness (Major Limitation)
+
+The generated vocals are technically accurate but lack expressive nuance:
+
+* Little to no continuous pitch modulation (e.g., pitch bending, scooping, kobushi-like phrasing)
+* Vibrato is overly uniform
+* Phrasing feels segmented rather than naturally connected
+* Emotional delivery is weak, even in contexts that require intensity
+
+This results in vocals that sound “correct” but not “performed.”
+
+---
+
+## 2. Dynamics & Emotional Contour
+
+The model struggles with dynamic contrast:
+
+* Insufficient difference between verse and chorus intensity
+* Lack of gradual build-up toward key sections
+* Energy transitions feel abrupt rather than intentional
+
+Overall, the music lacks emotional trajectory.
+
+---
+
+## 3. Drum Arrangement & Transitions
+
+Drum patterns are functional but lack musical intent:
+
+* Drum entry often feels abrupt or mechanically placed
+* Fills are simplistic and do not act as effective transitions
+* No sense of anticipation before drops or chorus
+* Groove feels rigid and quantized
+
+This significantly reduces impact, especially in genre styles where rhythm drives emotion.
+
+---
+
+## 4. Groove & Timing
+
+* Timing is overly grid-aligned
+* Lacks human-like micro-timing variation (push/pull feel)
+* Rhythmic phrasing does not “breathe”
+
+The result is a sterile rhythmic feel.
+
+---
+
+## 5. Melody & Musicality
+
+* Melodies are scale-correct but often lack memorability
+* Weak tension-resolution design
+* Phrases feel statistically generated rather than intentionally composed
+
+---
+
+## 6. Observed Strengths
+
+* Excellent lyric alignment (almost no mispronunciation)
+* Strong structural consistency
+* High controllability compared to other systems
+
+These are significant advantages.
+
+---
+
+## 7. Test Conditions
+
+* Models tested:
+
+  * acestep_v1.5_xl (Turbo)
+  * acestep_v1.5_xl_merge_sft_turbo_ta_0.5
+
+* Sampling configurations:
+
+  * Sampler: er_sde
+  * Scheduler: beta
+  * Steps: 12 (Turbo), 32 (Merged)
+  * CFG: 1.0 (Turbo), 1.5(Merged)
+
+---
+
+## 8. Key Insight
+
+There is a clear distinction between:
+
+- “Technically correct music generation”
+vs
+- “Expressive musical performance”
+
+ACE-Step currently excels at the former but struggles with the latter.
+
+While benchmark results may suggest performance comparable to or exceeding systems like Suno v5, in practical listening experience it often feels closer to or below the level of Suno v4 in terms of expressiveness.
+
+---
+
+## 9. Suggestions for Improvement
+
+### (1) Continuous Pitch Modeling
+
+* Enable smoother pitch transitions for expressive singing
+* Better modeling of vibrato, pitch bends, and microtonal variation
+
+### (2) Temporal Dynamics Modeling
+
+* Improve energy flow across sections
+* Explicit modeling of build-ups and releases
+
+### (3) Drum & Rhythm Intelligence
+
+* Smarter fill generation
+* Context-aware drum entry (e.g., pre-chorus anticipation)
+* Humanized timing variation
+
+### (4) Multi-Track Interaction Modeling
+
+* Better coordination between vocals, drums, and harmony
+* More “band-like” interaction rather than isolated generation
+
+---
+
+## 10. Final Remarks
+
+ACE-Step1.5-XL is already very strong in controllability and structural reliability.
+
+However, improving expressive performance (especially vocals and rhythm) would significantly elevate it from a “correct generator” to a truly musical system.
+
+This is the key gap compared to current expressive audio-first models.
+
+---
+
+Thank you for your work on this project — it has strong potential.
+
+--- IrisColt 2026-05-27 r=0
+>Suggestions for Improvement
+
+So what you're really saying is, "get better training material"? ...Come on.

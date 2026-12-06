@@ -1,0 +1,93 @@
+# Windows (CUDA): NAR attention silently falls back to the MATH SDPA kernel (enable_gqa) — acoustic stage ~6x slower, +7 GB VRAM
+Axlis25 2026-09-28 state=closed comments=3 reactions=0 https://github.com/multimodal-art-projection/YuE/issues/209
+### Summary
+
+On Windows + CUDA, `yue2/nar.py::attention()` calls `F.scaled_dot_product_attention(..., enable_gqa=True)` (16 query heads / 8 KV heads). On this Windows build the FLASH backend reports "No available kernel" and the memory-efficient backend rejects `enable_gqa=True`, so PyTorch silently picks the MATH backend. The acoustic (NAR) stage then dominates generation time, grows roughly quadratically with song length (0.148 s per audio second for a 65 s song vs 0.356 s for a 178 s song), and allocates ~7 GB of extra VRAM.
+
+#166 fixes the AR path (`cuda_graph.py`) only; the NAR path is not covered.
+
+### Environment
+
+- Windows 11, RTX 5090 32 GB, driver 616.56
+- torch 2.10.0+cu130, cuDNN 9.12 (91200)
+- yue2-infer 0.1.6 (#166 applied locally), default settings (`cot=full`, 32 midpoint ODE steps, bf16)
+
+### Micro-benchmark
+
+Shapes of one ~3 min song chunk: q = 4463, kv = 11200, 16/8 heads, head_dim 128, bf16, with the pipeline's global flags (`cudnn.deterministic=True`, TF32 off).
+
+| call | ms / call | extra peak memory |
+|---|---|---|
+| current: auto + `enable_gqa=True` (→ MATH) | 32.31 | 7225 MiB |
+| auto, K/V expanded with `repeat_interleave` (→ EFFICIENT) | 5.37 | 35 MiB |
+| EFFICIENT forced + `enable_gqa=True` | No available kernel | |
+| FLASH forced | No available kernel | |
+| CUDNN forced + `enable_gqa=True` | 2.22 | 36 MiB |
+
+Accuracy vs an fp32 reference on the same tensors (max abs): MATH-bf16 2.44e-4, cuDNN-bf16 3.06e-4; cuDNN is bit-reproducible run to run.
+
+### End to end (same request and seed, ~3 min song)
+
+| | current | cuDNN first |
+|---|---|---|
+| total generation (excl. load) | 130.5 s | 62.3 s |
+| NAR (acoustic) stage | 69.2 s | 10.0 s |
+| whole-GPU peak VRAM (incl. ~5 GB desktop) | 22.1 GB | 14.7 GB |
+
+Same plan and semantic tokens fed to the NAR stage with both backends: latent relative L2 difference 0.017, waveform correlation 0.9992, mean log-spectral difference 0.17 dB, identical loudness. Both backends reproduce their own output exactly.
+
+### Workaround (no change to the package)
+
+```python
+import yue2.nar as nar
+from torch.nn.attention import SDPBackend, sdpa_kernel
+
+_orig = nar.attention
+_order = [SDPBackend.CUDNN_ATTENTION, SDPBackend.FLASH_ATTENTION,
+          SDPBackend.EFFICIENT_ATTENTION, SDPBackend.MATH]
+
+def attention(q, k, v, *, causal=False, backend="sdpa", query_chunk_size=None):
+    if backend != "sdpa" or q.device.type != "cuda":
+        return _orig(q, k, v, causal=causal, backend=backend, query_chunk_size=query_chunk_size)
+    with sdpa_kernel(_order, set_priority=True):
+        return _orig(q, k, v, causal=causal, backend=backend, query_chunk_size=query_chunk_size)
+
+nar.attention = attention   # CachedNAR._attention looks the module global up per call
+```
+
+### Suggested fix
+
+In `nar.attention()`, when the call is grouped on CUDA and flash attention is unavailable (the same probe as `_flash_attention_available` in #166), either prefer cuDNN with `sdpa_kernel(..., set_priority=True)` or expand K/V with `repeat_interleave` (as already done for MPS) so a fused kernel is used instead of MATH.
+
+Related: #166 (AR path on Windows), #191 (`enable_gqa` on MPS).
+
+--- a43992899 2026-10-31 r=0
+A small fix is ready in #273: shared attention expands grouped KV heads on NVIDIA builds without compiled FlashAttention, allowing efficient SDPA to run. Four regression cases fail on current main and pass with the fix, including causal and tiled attention.
+
+Using the reported long-sequence shape on Linux CUDA with FlashAttention and cuDNN disabled, temporary peak allocation fell from 7,217 MiB to 123 MiB; maximum absolute output difference was 0.0004883. This simulates the backend restriction, not a native Windows test. The default CUDA path and low-memory path also matched 16 fresh WSB candidates byte-for-byte against the accepted baseline.
+
+Keeping this open while the PR is reviewed and native Windows results are checked.
+
+--- a43992899 2026-10-31 r=0
+@Axlis25 @DocShotgun would you be willing to help validate the integrated Windows path? Your NAR report and #166 cover complementary failures. We can handle the patches and Linux CUDA/WSB regression checks; native Windows confirmation would make the next change much better grounded.
+
+Candidate: #273, [`8daaa70`](https://github.com/multimodal-art-projection/YuE/commit/8daaa7002efdb54d5ec003e602f0521c0d5e97db) (`codex/issue-portability-fixes`). Please test this exact source revision in an isolated environment, without the local cuDNN-priority workaround for the first run.
+
+Start with:
+```text
+python -m pytest -q tests/test_attention_portability.py::test_nar_without_flash_uses_efficient_gqa
+```
+Then replay the saved semantic input from #209 through all 32 NAR steps and VAE decoding. The useful comparison is main vs this commit with identical tokens, runtime and decoder: stage time, peak allocated/reserved memory, finite latents/audio, and numerical differences. Please also try one complete request twice; include failures and the stage where they occur.
+
+Umberto is already testing the 8 GB case in #262; our latest [controlled comparison](https://github.com/multimodal-art-projection/YuE/issues/262#issuecomment-6542738887) points to #273 before adding blanket query tiling. Your 32 GB card would give us an independent native Windows check.
+
+A short reply with GPU/VRAM, OS/driver/torch versions, model/VAE revisions, request/seed and results is enough. We will keep the implementation small, credit the source contributions, and turn reproduced failures into focused tests. No cross-backend bitwise-equality claim is assumed.
+
+
+--- a43992899 2026-10-31 r=0
+#273 is now merged into main. It fixes the grouped-query SDPA fallback described here by making the efficient kernel available on NVIDIA builds without FlashAttention.
+
+In addition to the CUDA regression tests, @umbertomaravigna61-debug [verified the tested revision on Windows with an RTX 5060 Laptop](https://github.com/multimodal-art-projection/YuE/issues/262#issuecomment-6545252119): four configurations completed NAR and VAE decoding. This is scoped native evidence, not a claim that every Windows card or song length has been validated.
+
+Closing the kernel-fallback issue as fixed. Use current main source to obtain the change; #262 remains open for long-prefix and FP8/graph work. The original RTX 5090 comparison would still be welcome as additional coverage.
+

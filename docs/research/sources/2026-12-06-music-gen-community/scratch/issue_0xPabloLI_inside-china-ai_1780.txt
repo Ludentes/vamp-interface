@@ -1,0 +1,40 @@
+# feat(music): 本地音乐模型 A/B — ACE-Step 1.5 vs YuE2 3B 8-bit vs SongGen v2 large
+0xPabloLI 2026-12-06 state=open comments=0 reactions=0 https://github.com/0xPabloLI/inside-china-ai/issues/1780
+## 背景
+
+深圳赛事歌曲版目前用的是外部 AI 歌 demo。为了把「AI 生成音乐」这条链路收回到本地、可复现，已下载 3 个可在 Apple Silicon 32GB 上试跑的音乐模型：
+
+- `ace-step-1.5-full`：9.4GB，29 个文件
+- `yue2-3b-mlx-8bit`：4.2GB，9 个文件（MLX 8-bit）
+- `songgeneration-v2-large-bf16`：9.5GB，177 个文件（分片完整）
+
+路径：`work/private/contests/shenzhen-2026/assets_local/music_models/`（私有仓库，不进公开仓）。
+
+## 目标
+
+用同一段中文歌词、同一组时长/风格参数，做一次可复现的 A/B 对比，回答：
+
+1. 32GB M2 Pro 上，哪个模型能稳定跑完 30–45 秒、44.1kHz 立体声、无爆音；
+2. 中文咬字、旋律完整度、编曲密度、人声自然度哪家更适合「城市宣传曲」；
+3. 生成耗时、峰值内存、可重复性（同 seed 是否稳定）；
+4. 是否值得替换当前外部 AI 歌 demo，进入深圳赛事 v4 或下一支片。
+
+## 对比设计
+
+- 歌词：固定一段 8–10 句中文歌词（与深圳片现有唱词同长度，约 40 秒）
+- 参数：同一 seed、同一 BPM/风格提示、同一输出时长；每模型至少 2 次
+- 输出：44.1kHz / 16-bit / stereo WAV，另存 320k MP3 试听
+- 记录：加载时间、生成时间、峰值 RSS/统一内存、失败/重试次数
+- 评审：盲听 3 项（咬字、旋律、编曲），每项 1–5 分；附试听片段
+- 通过线：能稳定出 40 秒、无爆音、中文可懂、旋律不塌，才进入成片候选
+
+## 交付
+
+- `docs/refs/music-model-ab-2026-12.md`：参数、耗时、内存、评分、结论
+- `assets_local/music_models/ab/`：每模型 2 条 WAV + 1 条 30 秒试听
+- 结论只回答「用哪个 / 不用哪个 / 还缺什么」，不把模型下载量当质量结论
+
+## 备注
+
+三个模型目前只是下载完成，尚未做推理对比；本 issue 只负责本地音乐模型对比，不阻塞深圳赛事当前投稿。
+

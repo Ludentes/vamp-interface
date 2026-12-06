@@ -1,0 +1,1066 @@
+# Bug Report: ACE-Step 1.5 Integration Memory Leak / CPU Fallback causing severe slowdowns and OOM on Windows/AMD
+EmmanuelWorrell 2026-08-29 state=open comments=12 reactions=0 https://github.com/Comfy-Org/ComfyUI/issues/15973
+### Custom Node Testing
+
+- [x] I have tried disabling custom nodes and the issue persists (see [how to disable custom nodes](https://docs.comfy.org/troubleshooting/custom-node-issues#step-1%3A-test-with-all-custom-nodes-disabled) if you need help)
+
+### Expected Behavior
+
+Following recent repository updates, running the ACE-Step 1.5 workflow (using `ACE15TEModel_` and `AudioOobleckVAE`) under Windows 11 with AMD GPUs leads to severe generation slowdowns and Out-of-Memory (OOM) errors. 
+
+The issue appears to stem from a regression where the Language Model sampling step (`LM sampling`) silently drops the heavy text encoder loop back onto system RAM/CPU or fails to free the KV-cache between generations, completely bypassing available VRAM allocations. This behavior is consistently observable across multiple driver versions
+
+### Actual Behavior
+
+Following recent repository updates, running the ACE-Step 1.5 workflow (using `ACE15TEModel_` and `AudioOobleckVAE`) under Windows 11 with AMD GPUs leads to severe generation slowdowns and Out-of-Memory (OOM) errors. 
+
+The issue appears to stem from a regression where the Language Model sampling step (`LM sampling`) silently drops the heavy text encoder loop back onto system RAM/CPU or fails to free the KV-cache between generations, completely bypassing a
+
+### Steps to Reproduce
+
+1. Load a standard ACE-Step 1.5 music generation workflow in ComfyUI.
+2. Load `ACE15TEModel_` (~9.1 GB) and `AudioOobleckVAE`.
+3. Execute a prompt generation.
+4. Observe the console output during the `LM sampling` phase.
+
+### Debug Logs
+
+```powershell
+### Console Logs
+
+[ERROR] Exception in callback _ProactorBasePipeTransport._call_connection_lost(None)
+handle: <Handle _ProactorBasePipeTransport._call_connection_lost(None)>
+Traceback (most recent call last):
+  File "asyncio\events.py", line 88, in _run
+  File "asyncio\proactor_events.py", line 165, in _call_connection_lost
+ConnectionResetError: [WinError 10054] An existing connection was forcibly closed by the remote host
+[INFO] got prompt
+[INFO] VAE load device: cuda:0, offload device: cpu, dtype: torch.float16
+[INFO] Requested to load ACE15TEModel_
+[INFO] loaded completely;  9127.29 MB loaded, full load: True
+[INFO] CLIP/text encoder model load device: cuda:0, offload device: cpu, current: cuda:0, dtype: torch.float16
+C:\ComfyUI_windows_portable_amd\ComfyUI_windows_portable\ComfyUI\comfy\ops.py:95: UserWarning: Using AOTriton backend for Efficient Attention forward... (Triggered internally at C:/b/pytorch/aten/src/ATen/native/transformers/hip/attention.hip:1452.)
+  return torch.nn.functional.scaled_dot_product_attention(q, k, v, *args, **kwargs)
+LM sampling: 100%|███████████████████████████████████████████████████████████████████| 600/600 [00:22<00:00, 27.18it/s]
+[INFO] model weight dtype torch.bfloat16, manual cast: None
+[INFO] model_type FLOW
+[INFO] Requested to load ACEStep15
+[INFO] loaded completely; 5085.47 MB usable, 4565.35 MB loaded, full load: True
+100%|████████████████████████████████████████████████████████████████████████████████████| 8/8 [00:03<00:00,  2.10it/s]
+[INFO] Requested to load AudioOobleckVAE
+[INFO] Unloaded partially: 6440.50 MB freed, 2686.79 MB remains loaded, 237.50 MB buffer reserved, lowvram patches: 0
+[INFO] loaded completely;  321.70 MB loaded, full load: True
+[INFO] Prompt executed in 63.24 seconds
+```
+
+### Other
+
+_No response_
+
+--- 0xDELUXA 2026-09-02 r=0
+Which environment variables and flags do you use?
+
+--- EmmanuelWorrell 2026-09-02 r=0
+I’ve tested multiple launch flags while trying to diagnose the slowdown and OOM behavior, including --lowvram, --force-fp16, --disable-cuda-malloc, --cpu-offload, --dont-upcast-attention, --gpu-only, and several others. None of these flags changed the LM sampling regression or the VRAM drop‑off behavior.
+
+I also experimented with several environment variables such as PYTORCH_HIP_ALLOC_CONF=max_split_size_mb:512, HSA_OVERRIDE_GFX_VERSION=11.0.0, COMFYUI_USE_TORCH_COMPILE=1, and temporary session variables like HIP_VISIBLE_DEVICES. These did not affect the issue either.
+
+At the moment I’m running ComfyUI with no special environment variables and no persistent flags — just the standard AMD launch script — but the slowdown and OOM errors occur regardless of which flags or variables I’ve tried.
+
+
+
+--- 0xDELUXA 2026-09-02 r=0
+Which GPU and ROCm/PyTorch versions are you using?
+
+--- EmmanuelWorrell 2026-09-03 r=0
+CyberPowerPC - Gaming Desktop - AMD Ryzen 7 7800X3D - AMD Radeon RX 9070 XT 16GB - 32GB DDR5 - 2TB PCIe 4.0 SSD - Black
+Model: SLC4400BSDFV6.
+PyTorch: 2.13.0+cpu
+HIP: None
+CUDA: None
+
+PS C:\ComfyUI_windows_portable> .\python_embeded\python.exe -c "import torch; print('PyTorch:', torch.__version__); print('ROCm/HIP:', torch.version.hip); print('GPU:', torch.cuda.get_device_name(0) if torch.cuda.is_available() else 'CUDA/HIP unavailable')"
+[WARNING] failed to run offload-arch: binary not found.
+PyTorch: 2.9.1+rocm7.2.1
+ROCm/HIP: 7.2.53211-158bd99533
+GPU: AMD Radeon RX 9070 XT
+PS C:\ComfyUI_windows_portable>
+
+--- 0xDELUXA 2026-09-03 r=0
+You can uninstall the system-wide `2.13.0+cpu` version, and then update ROCm/PyTorch with:
+```powershell
+.\python_embeded\python.exe -m pip install --pre torch[device-gfx1201] torchvision[device-gfx1201] torchaudio rocm-sdk-devel --index-url https://nightly.repo.amd.com/rocm/whl-next/ --force-reinstall
+```
+
+--- EmmanuelWorrell 2026-09-03 r=0
+After running that now it does this: `Node threw an error during execution.
+
+
+# ComfyUI Error Report
+## Error Details
+- **Node ID:** 94
+- **Node Type:** TextEncodeAceStepAudio1.5
+- **Exception Type:** torch.AcceleratorError
+- **Exception Message:** torch.AcceleratorError: CUDA error: invalid kernel file
+Search for `hipErrorInvalidKernelFile' in https://rocm.docs.amd.com/projects/HIP/en/latest/index.html for more information.
+Device-side assertion tracking was not enabled by user.
+
+## Stack Trace
+```
+  File "C:\ComfyUI_windows_portable\ComfyUI\execution.py", line 545, in execute
+    output_data, output_ui, has_subgraph, has_pending_tasks = await get_output_data(prompt_id, unique_id, obj, input_data_all, execution_block_cb=execution_block_cb, pre_execute_cb=pre_execute_cb, v3_data=v3_data)
+                                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+  File "C:\ComfyUI_windows_portable\ComfyUI\execution.py", line 344, in get_output_data
+    return_values = await _async_map_node_over_list(prompt_id, unique_id, obj, input_data_all, obj.FUNCTION, allow_interrupt=True, execution_block_cb=execution_block_cb, pre_execute_cb=pre_execute_cb, v3_data=v3_data)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+  File "C:\ComfyUI_windows_portable\ComfyUI\execution.py", line 318, in _async_map_node_over_list
+    await process_inputs(input_dict, i)
+
+  File "C:\ComfyUI_windows_portable\ComfyUI\execution.py", line 306, in process_inputs
+    result = f(**inputs)
+             ^^^^^^^^^^^
+
+  File "C:\ComfyUI_windows_portable\ComfyUI\comfy_api\internal\__init__.py", line 149, in wrapped_func
+    return method(locked_class, **inputs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+  File "C:\ComfyUI_windows_portable\ComfyUI\comfy_api\latest\_io.py", line 2046, in EXECUTE_NORMALIZED
+    to_return = cls.execute(*args, **kwargs)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+  File "C:\ComfyUI_windows_portable\ComfyUI\comfy_extras\nodes_ace.py", line 60, in execute
+    conditioning = clip.encode_from_tokens_scheduled(tokens)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+  File "C:\ComfyUI_windows_portable\ComfyUI\comfy\sd.py", line 341, in encode_from_tokens_scheduled
+    pooled_dict = self.encode_from_tokens(tokens, return_pooled=return_pooled, return_dict=True)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+  File "C:\ComfyUI_windows_portable\ComfyUI\comfy\sd.py", line 410, in encode_from_tokens
+    o = self.cond_stage_model.encode_token_weights(tokens)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+  File "C:\ComfyUI_windows_portable\ComfyUI\comfy\text_encoders\ace15.py", line 327, in encode_token_weights
+    base_out, _, extra = self.qwen3_06b.encode_token_weights(token_weight_pairs_base)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+  File "C:\ComfyUI_windows_portable\ComfyUI\comfy\sd1_clip.py", line 45, in encode_token_weights
+    o = self.encode(to_encode)
+        ^^^^^^^^^^^^^^^^^^^^^^
+
+  File "C:\ComfyUI_windows_portable\ComfyUI\comfy\sd1_clip.py", line 306, in encode
+    return self(tokens)
+           ^^^^^^^^^^^^
+
+  File "C:\ComfyUI_windows_portable\python_embeded\Lib\site-packages\torch\nn\modules\module.py", line 1787, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+  File "C:\ComfyUI_windows_portable\python_embeded\Lib\site-packages\torch\nn\modules\module.py", line 1798, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+  File "C:\ComfyUI_windows_portable\ComfyUI\comfy\sd1_clip.py", line 266, in forward
+    embeds, attention_mask, num_tokens, embeds_info = self.process_tokens(tokens, device)
+                                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+  File "C:\ComfyUI_windows_portable\ComfyUI\comfy\sd1_clip.py", line 213, in process_tokens
+    tokens_embed = self.transformer.get_input_embeddings()(tokens_embed, out_dtype=torch.float32)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+  File "C:\ComfyUI_windows_portable\python_embeded\Lib\site-packages\torch\nn\modules\module.py", line 1787, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+  File "C:\ComfyUI_windows_portable\python_embeded\Lib\site-packages\torch\nn\modules\module.py", line 1798, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+  File "C:\ComfyUI_windows_portable\ComfyUI\comfy\ops.py", line 801, in forward
+    return self.forward_comfy_cast_weights(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+  File "C:\ComfyUI_windows_portable\ComfyUI\comfy\ops.py", line 794, in forward_comfy_cast_weights
+    with CastBiasWeightContext(self, device=input.device, dtype=out_dtype, offloadable=True) as (weight, bias):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+  File "C:\ComfyUI_windows_portable\ComfyUI\comfy\ops.py", line 466, in __init__
+    self.state = (None, None) if self.slf is None else cast_bias_weight(*args, **kwargs)
+                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+  File "C:\ComfyUI_windows_portable\ComfyUI\comfy\ops.py", line 380, in cast_bias_weight
+    weight, bias = resolve_cast_module_with_vbar(s, dtype, device, bias_dtype, compute_dtype, want_requant)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+  File "C:\ComfyUI_windows_portable\ComfyUI\comfy\ops.py", line 281, in resolve_cast_module_with_vbar
+    post_cast.copy_(pre_cast)
+
+```
+## System Information
+- **ComfyUI Version:** 0.34.0
+- **Arguments:** ComfyUI\main.py --listen --enable-manager
+- **OS:** win32
+- **Python Version:** 3.12.10 (tags/v3.12.10:0cc8128, Apr  8 2025, 12:21:36) [MSC v.1943 64 bit (AMD64)]
+- **Embedded Python:** true
+- **PyTorch Version:** 2.15.0a0+rocm10.1.0a20260903
+## Devices
+
+- **Name:** cuda:0 AMD Radeon(TM) Graphics : native
+  - **Type:** cuda
+  - **VRAM Total:** 13081739264
+  - **VRAM Free:** 12787249152
+  - **Torch VRAM Total:** 2097152
+  - **Torch VRAM Free:** 2097152
+
+## Logs
+```
+2026-09-03T12:26:13.394421 - ^[[32m[INFO]^[[0m setup plugin alembic.autogenerate.schemas
+2026-09-03T12:26:13.395425 - ^[[32m[INFO]^[[0m setup plugin alembic.autogenerate.tables
+2026-09-03T12:26:13.395425 - ^[[32m[INFO]^[[0m setup plugin alembic.autogenerate.types
+2026-09-03T12:26:13.395425 - ^[[32m[INFO]^[[0m setup plugin alembic.autogenerate.constraints
+2026-09-03T12:26:13.395425 - ^[[32m[INFO]^[[0m setup plugin alembic.autogenerate.defaults
+2026-09-03T12:26:13.395425 - ^[[32m[INFO]^[[0m setup plugin alembic.autogenerate.comments
+2026-09-03T12:26:13.496544 - ^[[1m^[[33m[WARNING]^[[0m On windows we are currently forcing single GPU mode in ComfyUI due to a Nvidia related issue, if you want to disable this use: --cuda-device all
+2026-09-03T12:26:13.958014 - [START] Security scan2026-09-03T12:26:13.958014 - 
+2026-09-03T12:26:14.896062 - [DONE] Security scan2026-09-03T12:26:14.896062 - 
+2026-09-03T12:26:14.898065 - ** ComfyUI startup time:2026-09-03T12:26:14.898065 -  2026-09-03T12:26:14.899167 - 2026-09-03 12:26:14.8982026-09-03T12:26:14.899167 - 
+2026-09-03T12:26:14.899167 - ** Platform:2026-09-03T12:26:14.899167 -  2026-09-03T12:26:14.899167 - Windows2026-09-03T12:26:14.899167 - 
+2026-09-03T12:26:14.899167 - ** Python version:2026-09-03T12:26:14.899167 -  2026-09-03T12:26:14.899167 - 3.12.10 (tags/v3.12.10:0cc8128, Apr  8 2025, 12:21:36) [MSC v.1943 64 bit (AMD64)]2026-09-03T12:26:14.899167 - 
+2026-09-03T12:26:14.899167 - ** Python executable:2026-09-03T12:26:14.899167 -  2026-09-03T12:26:14.899167 - C:\ComfyUI_windows_portable\python_embeded\python.exe2026-09-03T12:26:14.899167 - 
+2026-09-03T12:26:14.900168 - ** ComfyUI Path:2026-09-03T12:26:14.900168 -  2026-09-03T12:26:14.900168 - C:\ComfyUI_windows_portable\ComfyUI2026-09-03T12:26:14.900168 - 
+2026-09-03T12:26:14.900168 - ** ComfyUI Base Folder Path:2026-09-03T12:26:14.900168 -  2026-09-03T12:26:14.900168 - C:\ComfyUI_windows_portable\ComfyUI2026-09-03T12:26:14.900168 - 
+2026-09-03T12:26:14.900168 - ** User directory:2026-09-03T12:26:14.900168 -  2026-09-03T12:26:14.900168 - C:\ComfyUI_windows_portable\ComfyUI\user2026-09-03T12:26:14.900168 - 
+2026-09-03T12:26:14.900168 - ** ComfyUI-Manager config path:2026-09-03T12:26:14.900168 -  2026-09-03T12:26:14.900168 - C:\ComfyUI_windows_portable\ComfyUI\user\__manager\config.ini2026-09-03T12:26:14.900168 - 
+2026-09-03T12:26:14.901168 - ** Log path:2026-09-03T12:26:14.901168 -  2026-09-03T12:26:14.901168 - C:\ComfyUI_windows_portable\ComfyUI\user\comfyui.log2026-09-03T12:26:14.901168 - 
+2026-09-03T12:26:15.628592 - ^[[32m[INFO]^[[0m [PRE] ComfyUI-Manager
+2026-09-03T12:26:15.630591 - ^[[32m[INFO]^[[0m 
+Prestartup times for custom nodes:
+2026-09-03T12:26:15.630591 - ^[[32m[INFO]^[[0m    0.0 seconds: C:\ComfyUI_windows_portable\ComfyUI\custom_nodes\rgthree-comfy
+2026-09-03T12:26:15.630591 - ^[[32m[INFO]^[[0m    0.0 seconds: C:\ComfyUI_windows_portable\ComfyUI\custom_nodes\comfyui-easy-use
+2026-09-03T12:26:15.630591 - ^[[32m[INFO]^[[0m 
+2026-09-03T12:26:18.114385 - ^[[32m[INFO]^[[0m Found comfy_kitchen backend hip: {'available': True, 'disabled': False, 'unavailable_reason': None, 'capabilities': ['adaln', 'apply_rope', 'apply_rope1', 'apply_rope1_', 'apply_rope_', 'apply_rope_split_half', 'apply_rope_split_half1', 'apply_rope_split_half1_', 'apply_rope_split_half_', 'dequantize_convrot_w4a4_weight', 'dequantize_int8_convrot_weight_dtype', 'dequantize_int8_simple_dtype', 'dequantize_per_tensor_fp8', 'dequantize_w4a8_int8_weight', 'gemv_awq_w4a16', 'quantize_and_rotate_rowwise', 'quantize_convrot_w4a4_weight', 'quantize_int8_convrot_weight', 'quantize_int8_rowwise', 'quantize_int8_tensorwise', 'quantize_per_tensor_fp8', 'quantize_svdquant_w4a4', 'quantize_w4a8_int8_weight', 'rms_adaln', 'rms_rope', 'rms_rope1', 'rms_rope1_', 'rms_rope_', 'rms_rope_split_half', 'rms_rope_split_half1', 'rms_rope_split_half1_', 'rms_rope_split_half_', 'stochastic_rounding_fp8']}
+2026-09-03T12:26:18.114385 - ^[[32m[INFO]^[[0m Found comfy_kitchen backend eager: {'available': True, 'disabled': False, 'unavailable_reason': None, 'capabilities': ['adaln', 'apply_rope', 'apply_rope1', 'apply_rope1_', 'apply_rope_', 'apply_rope_split_half', 'apply_rope_split_half1', 'apply_rope_split_half1_', 'apply_rope_split_half_', 'convrot_w4a4_linear', 'dequantize_convrot_w4a4_weight', 'dequantize_int8_convrot_weight', 'dequantize_int8_convrot_weight_dtype', 'dequantize_int8_embedding', 'dequantize_int8_simple', 'dequantize_int8_simple_dtype', 'dequantize_mxfp8', 'dequantize_nvfp4', 'dequantize_per_tensor_fp8', 'dequantize_w4a8_int8_weight', 'gemv_awq_w4a16', 'int8_linear', 'na3d', 'prepare_int4_weight_for_int8_linear', 'quantize_and_rotate_rowwise', 'quantize_convrot_w4a4_weight', 'quantize_int8_convrot_weight', 'quantize_int8_rowwise', 'quantize_int8_tensorwise', 'quantize_mxfp8', 'quantize_nvfp4', 'quantize_per_tensor_fp8', 'quantize_svdquant_w4a4', 'quantize_w4a8_int8_weight', 'rms_adaln', 'rms_rope', 'rms_rope1', 'rms_rope1_', 'rms_rope_', 'rms_rope_split_half', 'rms_rope_split_half1', 'rms_rope_split_half1_', 'rms_rope_split_half_', 'rotate_int8_convrot_weight', 'scaled_mm_mxfp8', 'scaled_mm_nvfp4', 'scaled_mm_svdquant_w4a4', 'stochastic_rounding_fp8', 'w4a8_int8_linear']}
+2026-09-03T12:26:18.114385 - ^[[32m[INFO]^[[0m Found comfy_kitchen backend cuda: {'available': True, 'disabled': True, 'unavailable_reason': None, 'capabilities': ['adaln', 'apply_rope', 'apply_rope1', 'apply_rope1_', 'apply_rope_', 'apply_rope_split_half', 'apply_rope_split_half1', 'apply_rope_split_half1_', 'apply_rope_split_half_', 'convrot_w4a4_linear', 'dequantize_convrot_w4a4_weight', 'dequantize_int8_convrot_weight', 'dequantize_int8_convrot_weight_dtype', 'dequantize_int8_simple', 'dequantize_int8_simple_dtype', 'dequantize_nvfp4', 'dequantize_per_tensor_fp8', 'dequantize_w4a8_int8_weight', 'gemv_awq_w4a16', 'na3d', 'prepare_int4_weight_for_int8_linear', 'quantize_and_rotate_rowwise', 'quantize_convrot_w4a4_weight', 'quantize_int8_convrot_weight', 'quantize_int8_rowwise', 'quantize_int8_tensorwise', 'quantize_mxfp8', 'quantize_nvfp4', 'quantize_per_tensor_fp8', 'quantize_svdquant_w4a4', 'quantize_w4a8_int8_weight', 'rms_adaln', 'rms_rope', 'rms_rope1', 'rms_rope1_', 'rms_rope_', 'rms_rope_split_half', 'rms_rope_split_half1', 'rms_rope_split_half1_', 'rms_rope_split_half_', 'rotate_int8_convrot_weight', 'scaled_mm_svdquant_w4a4', 'stochastic_rounding_fp8', 'w4a8_int8_linear']}
+2026-09-03T12:26:18.115390 - ^[[32m[INFO]^[[0m Found comfy_kitchen backend triton: {'available': False, 'disabled': True, 'unavailable_reason': "ImportError: No module named 'triton'", 'capabilities': []}
+2026-09-03T12:26:18.121608 - ^[[32m[INFO]^[[0m Checkpoint files will always be loaded safely.
+2026-09-03T12:26:18.306247 - ^[[32m[INFO]^[[0m Total VRAM 12476 MB, total RAM 31903 MB
+2026-09-03T12:26:18.306247 - ^[[32m[INFO]^[[0m pytorch version: 2.15.0a0+rocm10.1.0a20260903
+2026-09-03T12:26:18.306247 - ^[[32m[INFO]^[[0m Set: torch.backends.cudnn.enabled = False for better AMD performance.
+2026-09-03T12:26:18.307251 - ^[[32m[INFO]^[[0m AMD arch: gfx1036
+2026-09-03T12:26:18.307251 - ^[[32m[INFO]^[[0m ROCm version: (7, 16)
+2026-09-03T12:26:18.307251 - ^[[32m[INFO]^[[0m Set vram state to: NORMAL_VRAM
+2026-09-03T12:26:18.308250 - ^[[32m[INFO]^[[0m Device: cuda:0 AMD Radeon(TM) Graphics : native
+2026-09-03T12:26:18.321998 - ^[[32m[INFO]^[[0m Using async weight offloading with 2 streams
+2026-09-03T12:26:18.321998 - ^[[32m[INFO]^[[0m Enabled pinned memory 12761.0
+2026-09-03T12:26:18.391222 - ^[[32m[INFO]^[[0m Using sub quadratic optimization for attention, if you have memory or speed issues try using: --use-split-cross-attention
+2026-09-03T12:26:21.878156 - ^[[32m[INFO]^[[0m aimdo: src-win/cuda-detour.c:38:INFO:aimdo_setup_hooks: installing 6 hooks
+2026-09-03T12:26:21.890167 - ^[[32m[INFO]^[[0m aimdo: src-win/shmem-detect.c:80:INFO:comfy-aimdo WDDM adapter match: AMD Radeon(TM) Graphics runtime_luid=00000000:00016304 dxgi_luid=00000000:00016304
+2026-09-03T12:26:21.890167 - ^[[32m[INFO]^[[0m aimdo: src/control.c:277:INFO:comfy-aimdo inited for GPU: AMD Radeon(TM) Graphics (VRAM: 12475 MB)
+2026-09-03T12:26:21.890167 - ^[[32m[INFO]^[[0m DynamicVRAM support detected and enabled
+2026-09-03T12:26:21.891169 - ^[[32m[INFO]^[[0m Python version: 3.12.10 (tags/v3.12.10:0cc8128, Apr  8 2025, 12:21:36) [MSC v.1943 64 bit (AMD64)]
+2026-09-03T12:26:21.891169 - ^[[32m[INFO]^[[0m ComfyUI version: 0.34.0
+2026-09-03T12:26:21.891169 - ^[[32m[INFO]^[[0m comfy-aimdo version: 0.4.15
+2026-09-03T12:26:21.892168 - ^[[32m[INFO]^[[0m comfy-kitchen version: 0.2.31
+2026-09-03T12:26:21.894634 - ^[[32m[INFO]^[[0m comfyui-frontend-package version: 1.51.9
+2026-09-03T12:26:21.894634 - ^[[32m[INFO]^[[0m comfyui-workflow-templates version: 0.11.54
+2026-09-03T12:26:21.894634 - ^[[32m[INFO]^[[0m comfyui-embedded-docs version: 0.5.10
+2026-09-03T12:26:21.894634 - ^[[32m[INFO]^[[0m comfy-kitchen version: 0.2.31
+2026-09-03T12:26:21.895634 - ^[[32m[INFO]^[[0m comfy-aimdo version: 0.4.15
+2026-09-03T12:26:21.895634 - ^[[32m[INFO]^[[0m [Prompt Server] web root: C:\ComfyUI_windows_portable\python_embeded\Lib\site-packages\comfyui_frontend_package\static
+2026-09-03T12:26:21.896633 - ^[[32m[INFO]^[[0m Asset seeder disabled
+2026-09-03T12:26:21.896633 - ^[[32m[INFO]^[[0m [START] ComfyUI-Manager
+2026-09-03T12:26:22.024058 - [ComfyUI-Manager] Using GitPython backend2026-09-03T12:26:22.024058 - 
+2026-09-03T12:26:22.057877 - ^[[32m[INFO]^[[0m [ComfyUI-Manager] network_mode: public
+2026-09-03T12:26:23.442852 - ^[[32m[INFO]^[[0m No OpenGL_accelerate module loaded: No module named 'OpenGL_accelerate'
+2026-09-03T12:26:24.485534 - ^[[37m^[[1m[AudioSeparation] Registering 6 node(s) for version 1.1.3.^[[0m
+2026-09-03T12:26:25.882761 - ^[[1m^[[31m[ERROR]^[[0m Could not detect ROCm GPU architecture: [WinError 2] The system cannot find the file specified
+2026-09-03T12:26:25.882761 - ^[[1m^[[33m[WARNING]^[[0m 
+ROCm GPU architecture detection failed despite ROCm being available.
+                
+2026-09-03T12:26:25.883767 - ^[[1m^[[33m[WARNING]^[[0m No prebuilt binary for ROCm 7.16, loading ROCm 7.14 instead. Set BNB_ROCM_VERSION to override.
+2026-09-03T12:26:26.007472 - W0903 12:26:25.996000 13388 Lib\site-packages\torch\utils\flop_counter.py:113] triton not found; flop counting will not work for triton kernels
+2026-09-03T12:26:26.750553 - W0903 12:26:26.744000 13388 Lib\site-packages\torch\_inductor\heuristics\template\triton.py:115] ROCm origami GEMM selection is not supported on ROCm 10.0+ (detected 10.1); origami disabled.
+2026-09-03T12:26:27.578569 - ^[[34m[ComfyUI-Easy-Use] server: ^[[0mv1.3.6 ^[[92mLoaded^[[0m2026-09-03T12:26:27.578569 - 
+2026-09-03T12:26:27.578569 - ^[[34m[ComfyUI-Easy-Use] web root: ^[[0mC:\ComfyUI_windows_portable\ComfyUI\custom_nodes\comfyui-easy-use\web_version/v2 ^[[92mLoaded^[[0m2026-09-03T12:26:27.578569 - 
+2026-09-03T12:26:27.611188 - ^[[32m[INFO]^[[0m ### Loading: ComfyUI-Impact-Pack (V8.28.3)
+2026-09-03T12:26:27.761714 - ^[[32m[INFO]^[[0m [Impact Pack] Wildcard total size (0.00 MB) is within cache limit (50.00 MB). Using full cache mode.
+2026-09-03T12:26:27.762714 - ^[[32m[INFO]^[[0m [Impact Pack] Wildcards loading done.
+2026-09-03T12:26:27.784395 - ^[[1m^[[33m[WARNING]^[[0m KJNodes: PatchTritonVAE node could not be imported. PatchTritonVAE will be unavailable.
+Traceback (most recent call last):
+  File "C:\ComfyUI_windows_portable\ComfyUI\custom_nodes\comfyui-kjnodes\nodes\triton_vae.py", line 10, in <module>
+    import triton
+ModuleNotFoundError: No module named 'triton'
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "C:\ComfyUI_windows_portable\ComfyUI\custom_nodes\comfyui-kjnodes\__init__.py", line 382, in <module>
+    from .nodes.triton_vae import PatchTritonVAE
+  File "C:\ComfyUI_windows_portable\ComfyUI\custom_nodes\comfyui-kjnodes\nodes\triton_vae.py", line 13, in <module>
+    raise ImportError("PatchTritonVAE requires triton (pip install triton, or triton-windows)") from e
+ImportError: PatchTritonVAE requires triton (pip install triton, or triton-windows)
+2026-09-03T12:26:28.505104 - ^[[1m^[[33m[WARNING]^[[0m C:\ComfyUI_windows_portable\ComfyUI\custom_nodes\comfyui-ollamagemini\GeminiOllamaNode.py:3: FutureWarning: 
+
+All support for the `google.generativeai` package has ended. It will no longer be receiving 
+updates or bug fixes. Please switch to the `google.genai` package as soon as possible.
+See README for more details:
+
+https://github.com/google-gemini/deprecated-generative-ai-python/blob/main/README.md
+
+  import google.generativeai as genai
+
+2026-09-03T12:26:29.462739 - vtracer module found. SVG conversion will use vtracer.2026-09-03T12:26:29.462739 - 
+2026-09-03T12:26:29.880736 - Error loading module AILab_QwenVL_GGUF_PromptEnhancer: No module named 'llama_cpp'2026-09-03T12:26:29.880736 - 
+2026-09-03T12:26:29.960714 - ^[[36;20m[C:\ComfyUI_windows_portable\ComfyUI\custom_nodes\comfyui_controlnet_aux] | INFO -> Using ckpts path: C:\ComfyUI_windows_portable\ComfyUI\custom_nodes\comfyui_controlnet_aux\ckpts^[[0m
+2026-09-03T12:26:29.960714 - ^[[36;20m[C:\ComfyUI_windows_portable\ComfyUI\custom_nodes\comfyui_controlnet_aux] | INFO -> Using symlinks: False^[[0m
+2026-09-03T12:26:29.960714 - ^[[36;20m[C:\ComfyUI_windows_portable\ComfyUI\custom_nodes\comfyui_controlnet_aux] | INFO -> Using ort providers: ['CUDAExecutionProvider', 'DirectMLExecutionProvider', 'OpenVINOExecutionProvider', 'ROCMExecutionProvider', 'CPUExecutionProvider', 'CoreMLExecutionProvider']^[[0m
+2026-09-03T12:26:29.980173 - ^[[1m^[[33m[WARNING]^[[0m C:\ComfyUI_windows_portable\ComfyUI\custom_nodes\comfyui_controlnet_aux\node_wrappers\dwpose.py:26: UserWarning: DWPose: Onnxruntime not found or doesn't come with acceleration providers, switch to OpenCV with CPU device. DWPose might run very slowly
+  warnings.warn("DWPose: Onnxruntime not found or doesn't come with acceleration providers, switch to OpenCV with CPU device. DWPose might run very slowly")
+
+2026-09-03T12:26:30.414858 - warning: The `fitz` API is deprecated and will be removed in future. Use `import pymupdf` instead.2026-09-03T12:26:30.414858 - 
+2026-09-03T12:26:31.078198 - LOADED 6 FONTS2026-09-03T12:26:31.078198 - 
+2026-09-03T12:26:31.306227 - 
+
+███╗   ███╗ █████╗  ██████╗██╗  ██╗██╗███╗   ██╗███████╗               
+████╗ ████║██╔══██╗██╔════╝██║  ██║██║████╗  ██║██╔════╝               
+██╔████╔██║███████║██║     ███████║██║██╔██╗ ██║█████╗                 
+██║╚██╔╝██║██╔══██║██║     ██╔══██║██║██║╚██╗██║██╔══╝                 
+██║ ╚═╝ ██║██║  ██║╚██████╗██║  ██║██║██║ ╚████║███████╗               
+╚═╝     ╚═╝╚═╝  ╚═╝ ╚═════╝╚═╝  ╚═╝╚═╝╚═╝  ╚═══╝╚══════╝               
+                                                                       
+██████╗ ███████╗██╗     ██╗   ██╗███████╗██╗ ██████╗ ███╗   ██╗███████╗
+██╔══██╗██╔════╝██║     ██║   ██║██╔════╝██║██╔═══██╗████╗  ██║██╔════╝
+██║  ██║█████╗  ██║     ██║   ██║███████╗██║██║   ██║██╔██╗ ██║███████╗
+██║  ██║██╔══╝  ██║     ██║   ██║╚════██║██║██║   ██║██║╚██╗██║╚════██║
+██████╔╝███████╗███████╗╚██████╔╝███████║██║╚██████╔╝██║ ╚████║███████║
+╚═════╝ ╚══════╝╚══════╝ ╚═════╝ ╚══════╝╚═╝ ╚═════╝ ╚═╝  ╚═══╝╚══════╝
+                                                                       
+
+2026-09-03T12:26:31.306227 - 
+2026-09-03T12:26:31.321297 - RYAN ON THE INSIDE - Custom Nodes Loaded2026-09-03T12:26:31.321297 - 
+2026-09-03T12:26:31.322800 - [RyanOnTheInside] Copying extension file: widget_hotkey.js2026-09-03T12:26:31.322800 - 
+2026-09-03T12:26:31.328283 - ^[[1m^[[33m[WARNING]^[[0m [RyanOnTheInside] Failed to load .nodes.masks.temporal_masks: No module named 'pymunk'
+2026-09-03T12:26:31.377219 - ^[[1m^[[33m[WARNING]^[[0m [RyanOnTheInside] Failed to load .nodes.masks.optical_flow_masks: No module named 'pymunk'
+2026-09-03T12:26:31.379218 - ^[[1m^[[33m[WARNING]^[[0m [RyanOnTheInside] Failed to load .nodes.masks.particle_system_masks: No module named 'pymunk'
+2026-09-03T12:26:31.381323 - ^[[1m^[[33m[WARNING]^[[0m [RyanOnTheInside] Failed to load .nodes.masks.flex_masks: No module named 'pymunk'
+2026-09-03T12:26:31.391831 - Checking for AdvancedLivePortrait at: None2026-09-03T12:26:31.391831 - 
+2026-09-03T12:26:31.391831 - Checking for Advanced-ControlNet at: C:\ComfyUI_windows_portable\ComfyUI\custom_nodes\comfyui-advanced-controlnet2026-09-03T12:26:31.391831 - 
+2026-09-03T12:26:31.392832 - Checking for AnimateDiff-Evolved at: None2026-09-03T12:26:31.392832 - 
+2026-09-03T12:26:31.392832 - ComfyUI-AdvancedLivePortrait not found. FlexExpressionEditor will not be available. Install ComfyUI-AdvancedLivePortrait and restart ComfyUI.2026-09-03T12:26:31.392832 - 
+2026-09-03T12:26:31.396848 - ComfyUI-AnimateDiff-Evolved not found. AnimateDiff feature nodes will not be available. Install ComfyUI-AnimateDiff-Evolved and restart ComfyUI.2026-09-03T12:26:31.396848 - 
+2026-09-03T12:26:31.400076 - [comfyui_ryanontheinside.acestep] [ACE-Step Patches] Patched resolve_areas_and_cond_masks_multidim for 1D latent support
+2026-09-03T12:26:31.401075 - [comfyui_ryanontheinside.acestep] [ACE-Step Patches] Patched comfy.utils.reshape_mask for 1D latent support
+2026-09-03T12:26:31.410583 - [FL AceStep] Registered JS extension directory: C:\ComfyUI_windows_portable\ComfyUI\custom_nodes\fl-acestep-training\js
+2026-09-03T12:26:31.410583 - ^[[32m[INFO]^[[0m Registered JS extension directory: C:\ComfyUI_windows_portable\ComfyUI\custom_nodes\fl-acestep-training\js
+2026-09-03T12:26:31.411583 - [FL AceStep] ACEStep models directory: C:\ComfyUI_windows_portable\ComfyUI\models\acestep
+2026-09-03T12:26:31.411583 - ^[[32m[INFO]^[[0m ACEStep models directory: C:\ComfyUI_windows_portable\ComfyUI\models\acestep
+2026-09-03T12:26:31.419669 - ^[[35m
+     _    ____ _____   ____  _
+    / \  / ___| ____|_/ ___|| |_ ___ _ __
+   / _ \| |   |  _| |_\___ \| __/ _ \ '_ \
+  / ___ \ |___| |___ _ ___) | ||  __/ |_) |
+ /_/   \_\____|_____|_|____/ \__\___| .__/
+                                    |_|    Training
+^[[0m2026-09-03T12:26:31.419669 - 
+2026-09-03T12:26:31.419669 - FL AceStep Training Custom Nodes Loaded - Version 1.1.02026-09-03T12:26:31.419669 - 
+2026-09-03T12:26:31.420670 - [FL AceStep] Loaded 6 nodes successfully
+2026-09-03T12:26:31.420670 - ^[[32m[INFO]^[[0m Loaded 6 nodes successfully
+2026-09-03T12:26:31.445707 - 
+2026-09-03T12:26:31.445707 - ^[[92m[rgthree-comfy] Loaded 48 extraordinary nodes. 🎉^[[0m2026-09-03T12:26:31.445707 - 
+2026-09-03T12:26:31.445707 - 
+2026-09-03T12:26:31.445707 - ^[[33m[rgthree-comfy] ComfyUI's new Node 2.0 rendering may be incompatible with some rgthree-comfy nodes and features, breaking some rendering as well as losing the ability to access a node's properties (a vital part of many nodes). It also appears to run MUCH more slowly spiking CPU usage and causing jankiness and unresponsiveness, especially with large workflows. Personally I am not planning to use the new Nodes 2.0 and, unfortunately, am not able to invest the time to investigate and overhaul rgthree-comfy where needed. If you have issues when Nodes 2.0 is enabled, I'd urge you to switch it off as well and join me in hoping ComfyUI is not planning to deprecate the existing, stable canvas rendering all together.
+^[[0m2026-09-03T12:26:31.445707 - 
+2026-09-03T12:26:31.450209 - ^[[32m[INFO]^[[0m 
+Import times for custom nodes:
+2026-09-03T12:26:31.450209 - ^[[32m[INFO]^[[0m    0.0 seconds: C:\ComfyUI_windows_portable\ComfyUI\custom_nodes\websocket_image_save.py
+2026-09-03T12:26:31.450209 - ^[[32m[INFO]^[[0m    0.0 seconds: C:\ComfyUI_windows_portable\ComfyUI\custom_nodes\comfyui-workflow-prettier
+2026-09-03T12:26:31.450209 - ^[[32m[INFO]^[[0m    0.0 seconds: C:\ComfyUI_windows_portable\ComfyUI\custom_nodes\comfyui_nnlatentupscale
+2026-09-03T12:26:31.450209 - ^[[32m[INFO]^[[0m    0.0 seconds: C:\ComfyUI_windows_portable\ComfyUI\custom_nodes\ComfyUI-ACEStep
+2026-09-03T12:26:31.450209 - ^[[32m[INFO]^[[0m    0.0 seconds: C:\ComfyUI_windows_portable\ComfyUI\custom_nodes\text-utility
+2026-09-03T12:26:31.450209 - ^[[32m[INFO]^[[0m    0.0 seconds: C:\ComfyUI_windows_portable\ComfyUI\custom_nodes\dynpromptsimplified
+2026-09-03T12:26:31.450209 - ^[[32m[INFO]^[[0m    0.0 seconds: C:\ComfyUI_windows_portable\ComfyUI\custom_nodes\ComfyUI-DynPromptSimplified
+2026-09-03T12:26:31.450209 - ^[[32m[INFO]^[[0m    0.0 seconds: C:\ComfyUI_windows_portable\ComfyUI\custom_nodes\ACE-Step-ComfyUI
+2026-09-03T12:26:31.451213 - ^[[32m[INFO]^[[0m    0.0 seconds: C:\ComfyUI_windows_portable\ComfyUI\custom_nodes\comfyui_ipadapter_plus
+2026-09-03T12:26:31.451213 - ^[[32m[INFO]^[[0m    0.0 seconds: C:\ComfyUI_windows_portable\ComfyUI\custom_nodes\comfyui-apex-artist
+2026-09-03T12:26:31.451213 - ^[[32m[INFO]^[[0m    0.0 seconds: C:\ComfyUI_windows_portable\ComfyUI\custom_nodes\ComfyUI-QwenVL
+2026-09-03T12:26:31.451213 - ^[[32m[INFO]^[[0m    0.0 seconds: C:\ComfyUI_windows_portable\ComfyUI\custom_nodes\ComfyUI-Custom-Scripts
+2026-09-03T12:26:31.451213 - ^[[32m[INFO]^[[0m    0.0 seconds: C:\ComfyUI_windows_portable\ComfyUI\custom_nodes\fl-acestep-training
+2026-09-03T12:26:31.451213 - ^[[32m[INFO]^[[0m    0.0 seconds: C:\ComfyUI_windows_portable\ComfyUI\custom_nodes\comfyui-advanced-controlnet
+2026-09-03T12:26:31.451213 - ^[[32m[INFO]^[[0m    0.0 seconds: C:\ComfyUI_windows_portable\ComfyUI\custom_nodes\AudioSeparation
+2026-09-03T12:26:31.451213 - ^[[32m[INFO]^[[0m    0.0 seconds: C:\ComfyUI_windows_portable\ComfyUI\custom_nodes\comfyui-kjnodes
+2026-09-03T12:26:31.451213 - ^[[32m[INFO]^[[0m    0.0 seconds: C:\ComfyUI_windows_portable\ComfyUI\custom_nodes\rgthree-comfy
+2026-09-03T12:26:31.451213 - ^[[32m[INFO]^[[0m    0.0 seconds: C:\ComfyUI_windows_portable\ComfyUI\custom_nodes\comfyui-fast-whisper
+2026-09-03T12:26:31.451213 - ^[[32m[INFO]^[[0m    0.0 seconds: C:\ComfyUI_windows_portable\ComfyUI\custom_nodes\comfyui_controlnet_aux
+2026-09-03T12:26:31.451213 - ^[[32m[INFO]^[[0m    0.1 seconds: C:\ComfyUI_windows_portable\ComfyUI\custom_nodes\comfyui-videohelpersuite
+2026-09-03T12:26:31.451213 - ^[[32m[INFO]^[[0m    0.1 seconds: C:\ComfyUI_windows_portable\ComfyUI\custom_nodes\comfyui_ryanonyheinside
+2026-09-03T12:26:31.451213 - ^[[32m[INFO]^[[0m    0.2 seconds: C:\ComfyUI_windows_portable\ComfyUI\custom_nodes\ComfyUI-Impact-Pack
+2026-09-03T12:26:31.451213 - ^[[32m[INFO]^[[0m    0.2 seconds: C:\ComfyUI_windows_portable\ComfyUI\custom_nodes\comfyui-ollama
+2026-09-03T12:26:31.451213 - ^[[32m[INFO]^[[0m    0.3 seconds: C:\ComfyUI_windows_portable\ComfyUI\custom_nodes\comfyui-audio-expo
+2026-09-03T12:26:31.452716 - ^[[32m[INFO]^[[0m    1.3 seconds: C:\ComfyUI_windows_portable\ComfyUI\custom_nodes\comfyui_fill-nodes
+2026-09-03T12:26:31.452716 - ^[[32m[INFO]^[[0m    1.9 seconds: C:\ComfyUI_windows_portable\ComfyUI\custom_nodes\comfyui-ollamagemini
+2026-09-03T12:26:31.452716 - ^[[32m[INFO]^[[0m    2.7 seconds: C:\ComfyUI_windows_portable\ComfyUI\custom_nodes\comfyui-easy-use
+2026-09-03T12:26:31.452716 - ^[[32m[INFO]^[[0m 
+2026-09-03T12:26:31.454725 - ^[[32m[INFO]^[[0m Context impl SQLiteImpl.
+2026-09-03T12:26:31.454725 - ^[[32m[INFO]^[[0m Will assume non-transactional DDL.
+2026-09-03T12:26:31.525338 - ^[[32m[INFO]^[[0m Using RAM pressure cache.
+2026-09-03T12:26:31.525338 - ^[[32m[INFO]^[[0m Starting server
+
+2026-09-03T12:26:31.526339 - ^[[32m[INFO]^[[0m To see the GUI go to: http://0.0.0.0:8188
+2026-09-03T12:26:31.526339 - ^[[32m[INFO]^[[0m To see the GUI go to: http://[::]:8188
+2026-09-03T12:26:33.052584 - ^[[1m^[[33m[WARNING]^[[0m [DEPRECATION WARNING] Detected import of deprecated legacy API: /scripts/ui.js. This is likely caused by a custom node extension using outdated APIs. Please update your extensions or contact the extension author for an updated version.
+2026-09-03T12:26:33.053620 - ^[[1m^[[33m[WARNING]^[[0m [DEPRECATION WARNING] Detected import of deprecated legacy API: /extensions/core/widgetInputs.js. This is likely caused by a custom node extension using outdated APIs. Please update your extensions or contact the extension author for an updated version.
+2026-09-03T12:26:33.053620 - ^[[1m^[[33m[WARNING]^[[0m [DEPRECATION WARNING] Detected import of deprecated legacy API: /extensions/core/clipspace.js. This is likely caused by a custom node extension using outdated APIs. Please update your extensions or contact the extension author for an updated version.
+2026-09-03T12:26:33.980543 - Error fetching Gemini models: 400 API key not valid. Please pass a valid API key. [reason: "API_KEY_INVALID"
+domain: "googleapis.com"
+metadata {
+  key: "service"
+  value: "generativelanguage.googleapis.com"
+}
+, locale: "en-US"
+message: "API key not valid. Please pass a valid API key."
+]2026-09-03T12:26:33.980543 - 
+2026-09-03T12:26:33.981542 - Using default model list.2026-09-03T12:26:33.981542 - 
+2026-09-03T12:26:34.153518 - Error fetching Gemini models: 400 API key not valid. Please pass a valid API key. [reason: "API_KEY_INVALID"
+domain: "googleapis.com"
+metadata {
+  key: "service"
+  value: "generativelanguage.googleapis.com"
+}
+, locale: "en-US"
+message: "API key not valid. Please pass a valid API key."
+]2026-09-03T12:26:34.153518 - 
+2026-09-03T12:26:34.153518 - Using default model list.2026-09-03T12:26:34.153518 - 
+2026-09-03T12:26:38.421280 - Error fetching Gemini image models: 400 API key not valid. Please pass a valid API key. [reason: "API_KEY_INVALID"
+domain: "googleapis.com"
+metadata {
+  key: "service"
+  value: "generativelanguage.googleapis.com"
+}
+, locale: "en-US"
+message: "API key not valid. Please pass a valid API key."
+]2026-09-03T12:26:38.422281 - 
+2026-09-03T12:26:38.422281 - Using default image model list.2026-09-03T12:26:38.422281 - 
+2026-09-03T12:26:38.599750 - Error fetching Gemini image models: 400 API key not valid. Please pass a valid API key. [reason: "API_KEY_INVALID"
+domain: "googleapis.com"
+metadata {
+  key: "service"
+  value: "generativelanguage.googleapis.com"
+}
+, locale: "en-US"
+message: "API key not valid. Please pass a valid API key."
+]2026-09-03T12:26:38.599750 - 
+2026-09-03T12:26:38.599750 - Using default image model list.2026-09-03T12:26:38.599750 - 
+2026-09-03T12:26:38.676093 - ^[[32m[INFO]^[[0m [ComfyUI-Manager] The ComfyRegistry cache update is still in progress, so an outdated cache is being used.
+2026-09-03T12:26:38.754664 - FETCH DATA from: C:\ComfyUI_windows_portable\python_embeded\Lib\site-packages\comfyui_manager\custom-node-list.json2026-09-03T12:26:38.754664 - 2026-09-03T12:26:38.768170 -  [DONE]2026-09-03T12:26:38.768170 - 
+2026-09-03T12:26:39.067503 - ^[[1m^[[33m[WARNING]^[[0m [DEPRECATION WARNING] Detected import of deprecated legacy API: /scripts/ui/components/button.js. This is likely caused by a custom node extension using outdated APIs. Please update your extensions or contact the extension author for an updated version.
+2026-09-03T12:26:39.537535 - ^[[32m[INFO]^[[0m HTTP Request: GET http://127.0.0.1:11434/api/tags "HTTP/1.1 200 OK"
+2026-09-03T12:26:39.692785 - ^[[32m[INFO]^[[0m HTTP Request: GET http://127.0.0.1:11434/api/tags "HTTP/1.1 200 OK"
+2026-09-03T12:26:39.846677 - ^[[32m[INFO]^[[0m HTTP Request: GET http://127.0.0.1:11434/api/tags "HTTP/1.1 200 OK"
+2026-09-03T12:26:47.130495 - ^[[32m[INFO]^[[0m got prompt
+2026-09-03T12:26:47.343986 - ^[[32m[INFO]^[[0m VAE load device: cuda:0, offload device: cpu, dtype: torch.float16
+2026-09-03T12:26:47.665336 - ^[[32m[INFO]^[[0m CLIP/text encoder model load device: cuda:0, offload device: cpu, current: cpu, dtype: torch.float16
+2026-09-03T12:26:47.669339 - ^[[32m[INFO]^[[0m Requested to load ACE15TEModel_
+2026-09-03T12:26:47.729810 - ^[[32m[INFO]^[[0m Model ACE15TEModel_ prepared for dynamic VRAM loading. 9126MB Staged. 0 patches attached. Force pre-loaded 258 weights: 511 KB.
+2026-09-03T12:26:47.927351 - ^[[1m^[[31m[ERROR]^[[0m !!! Exception during processing !!! CUDA error: invalid kernel file
+Search for `hipErrorInvalidKernelFile' in https://rocm.docs.amd.com/projects/HIP/en/latest/index.html for more information.
+Device-side assertion tracking was not enabled by user.
+2026-09-03T12:26:47.934401 - ^[[1m^[[31m[ERROR]^[[0m Traceback (most recent call last):
+  File "C:\ComfyUI_windows_portable\ComfyUI\execution.py", line 545, in execute
+    output_data, output_ui, has_subgraph, has_pending_tasks = await get_output_data(prompt_id, unique_id, obj, input_data_all, execution_block_cb=execution_block_cb, pre_execute_cb=pre_execute_cb, v3_data=v3_data)
+                                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\ComfyUI_windows_portable\ComfyUI\execution.py", line 344, in get_output_data
+    return_values = await _async_map_node_over_list(prompt_id, unique_id, obj, input_data_all, obj.FUNCTION, allow_interrupt=True, execution_block_cb=execution_block_cb, pre_execute_cb=pre_execute_cb, v3_data=v3_data)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\ComfyUI_windows_portable\ComfyUI\execution.py", line 318, in _async_map_node_over_list
+    await process_inputs(input_dict, i)
+  File "C:\ComfyUI_windows_portable\ComfyUI\execution.py", line 306, in process_inputs
+    result = f(**inputs)
+             ^^^^^^^^^^^
+  File "C:\ComfyUI_windows_portable\ComfyUI\comfy_api\internal\__init__.py", line 149, in wrapped_func
+    return method(locked_class, **inputs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\ComfyUI_windows_portable\ComfyUI\comfy_api\latest\_io.py", line 2046, in EXECUTE_NORMALIZED
+    to_return = cls.execute(*args, **kwargs)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\ComfyUI_windows_portable\ComfyUI\comfy_extras\nodes_ace.py", line 60, in execute
+    conditioning = clip.encode_from_tokens_scheduled(tokens)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\ComfyUI_windows_portable\ComfyUI\comfy\sd.py", line 341, in encode_from_tokens_scheduled
+    pooled_dict = self.encode_from_tokens(tokens, return_pooled=return_pooled, return_dict=True)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\ComfyUI_windows_portable\ComfyUI\comfy\sd.py", line 410, in encode_from_tokens
+    o = self.cond_stage_model.encode_token_weights(tokens)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\ComfyUI_windows_portable\ComfyUI\comfy\text_encoders\ace15.py", line 327, in encode_token_weights
+    base_out, _, extra = self.qwen3_06b.encode_token_weights(token_weight_pairs_base)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\ComfyUI_windows_portable\ComfyUI\comfy\sd1_clip.py", line 45, in encode_token_weights
+    o = self.encode(to_encode)
+        ^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\ComfyUI_windows_portable\ComfyUI\comfy\sd1_clip.py", line 306, in encode
+    return self(tokens)
+           ^^^^^^^^^^^^
+  File "C:\ComfyUI_windows_portable\python_embeded\Lib\site-packages\torch\nn\modules\module.py", line 1787, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\ComfyUI_windows_portable\python_embeded\Lib\site-packages\torch\nn\modules\module.py", line 1798, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\ComfyUI_windows_portable\ComfyUI\comfy\sd1_clip.py", line 266, in forward
+    embeds, attention_mask, num_tokens, embeds_info = self.process_tokens(tokens, device)
+                                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\ComfyUI_windows_portable\ComfyUI\comfy\sd1_clip.py", line 213, in process_tokens
+    tokens_embed = self.transformer.get_input_embeddings()(tokens_embed, out_dtype=torch.float32)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\ComfyUI_windows_portable\python_embeded\Lib\site-packages\torch\nn\modules\module.py", line 1787, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\ComfyUI_windows_portable\python_embeded\Lib\site-packages\torch\nn\modules\module.py", line 1798, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\ComfyUI_windows_portable\ComfyUI\comfy\ops.py", line 801, in forward
+    return self.forward_comfy_cast_weights(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\ComfyUI_windows_portable\ComfyUI\comfy\ops.py", line 794, in forward_comfy_cast_weights
+    with CastBiasWeightContext(self, device=input.device, dtype=out_dtype, offloadable=True) as (weight, bias):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\ComfyUI_windows_portable\ComfyUI\comfy\ops.py", line 466, in __init__
+    self.state = (None, None) if self.slf is None else cast_bias_weight(*args, **kwargs)
+                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\ComfyUI_windows_portable\ComfyUI\comfy\ops.py", line 380, in cast_bias_weight
+    weight, bias = resolve_cast_module_with_vbar(s, dtype, device, bias_dtype, compute_dtype, want_requant)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\ComfyUI_windows_portable\ComfyUI\comfy\ops.py", line 281, in resolve_cast_module_with_vbar
+    post_cast.copy_(pre_cast)
+torch.AcceleratorError: CUDA error: invalid kernel file
+Search for `hipErrorInvalidKernelFile' in https://rocm.docs.amd.com/projects/HIP/en/latest/index.html for more information.
+Device-side assertion tracking was not enabled by user.
+
+2026-09-03T12:26:47.936403 - ^[[32m[INFO]^[[0m ^[[32mPrompt executed in 0.80 seconds^[[0m
+2026-09-03T12:27:26.317773 - ^[[32m[INFO]^[[0m HTTP Request: GET http://127.0.0.1:11434/api/tags "HTTP/1.1 200 OK"
+2026-09-03T12:27:26.471525 - ^[[32m[INFO]^[[0m HTTP Request: GET http://127.0.0.1:11434/api/tags "HTTP/1.1 200 OK"
+2026-09-03T12:27:26.624846 - ^[[32m[INFO]^[[0m HTTP Request: GET http://127.0.0.1:11434/api/tags "HTTP/1.1 200 OK"
+2026-09-03T12:27:28.640902 - ^[[32m[INFO]^[[0m got prompt
+2026-09-03T12:27:28.650535 - ^[[33m[rgthree-comfy][Power Puter]^[[0m Note, Power Puter (node #189) cannot be cached b/c it's using a non-deterministic function call. Matches function call for `random.int`.^[[0m2026-09-03T12:27:28.650535 - 
+2026-09-03T12:27:28.650535 - ^[[33m[rgthree-comfy][Power Puter]^[[0m Note, Power Puter (node #190) cannot be cached b/c it's using a non-deterministic function call. Matches function call for `random.int`.^[[0m2026-09-03T12:27:28.650535 - 
+2026-09-03T12:28:14.009429 - ^[[32m[INFO]^[[0m HTTP Request: POST http://127.0.0.1:11434/api/generate "HTTP/1.1 200 OK"
+2026-09-03T12:28:49.240466 - ^[[32m[INFO]^[[0m FETCH ComfyRegistry Data [DONE]
+2026-09-03T12:28:49.472337 - ^[[32m[INFO]^[[0m [ComfyUI-Manager] default cache updated: https://api.comfy.org/nodes
+2026-09-03T12:28:49.552385 - FETCH DATA from: C:\ComfyUI_windows_portable\ComfyUI\user\__manager\cache\1514988643_custom-node-list.json2026-09-03T12:28:49.552385 - 2026-09-03T12:28:49.602009 -  [DONE]2026-09-03T12:28:49.602009 - 
+2026-09-03T12:28:49.646038 - ^[[32m[INFO]^[[0m [ComfyUI-Manager] All startup tasks have been completed.
+2026-09-03T12:29:00.346166 - ^[[32m[INFO]^[[0m HTTP Request: POST http://127.0.0.1:11434/api/generate "HTTP/1.1 200 OK"
+2026-09-03T12:29:24.709469 - ^[[32m[INFO]^[[0m HTTP Request: POST http://127.0.0.1:11434/api/generate "HTTP/1.1 200 OK"
+2026-09-03T12:29:24.945896 - ^[[32m[INFO]^[[0m Model ACE15TEModel_ prepared for dynamic VRAM loading. 9126MB Staged. 0 patches attached. Force pre-loaded 258 weights: 511 KB.
+2026-09-03T12:29:24.965268 - ^[[1m^[[31m[ERROR]^[[0m !!! Exception during processing !!! CUDA error: invalid kernel file
+Search for `hipErrorInvalidKernelFile' in https://rocm.docs.amd.com/projects/HIP/en/latest/index.html for more information.
+Device-side assertion tracking was not enabled by user.
+2026-09-03T12:29:24.973776 - ^[[1m^[[31m[ERROR]^[[0m Traceback (most recent call last):
+  File "C:\ComfyUI_windows_portable\ComfyUI\execution.py", line 545, in execute
+    output_data, output_ui, has_subgraph, has_pending_tasks = await get_output_data(prompt_id, unique_id, obj, input_data_all, execution_block_cb=execution_block_cb, pre_execute_cb=pre_execute_cb, v3_data=v3_data)
+                                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\ComfyUI_windows_portable\ComfyUI\execution.py", line 344, in get_output_data
+    return_values = await _async_map_node_over_list(prompt_id, unique_id, obj, input_data_all, obj.FUNCTION, allow_interrupt=True, execution_block_cb=execution_block_cb, pre_execute_cb=pre_execute_cb, v3_data=v3_data)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\ComfyUI_windows_portable\ComfyUI\execution.py", line 318, in _async_map_node_over_list
+    await process_inputs(input_dict, i)
+  File "C:\ComfyUI_windows_portable\ComfyUI\execution.py", line 306, in process_inputs
+    result = f(**inputs)
+             ^^^^^^^^^^^
+  File "C:\ComfyUI_windows_portable\ComfyUI\comfy_api\internal\__init__.py", line 149, in wrapped_func
+    return method(locked_class, **inputs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\ComfyUI_windows_portable\ComfyUI\comfy_api\latest\_io.py", line 2046, in EXECUTE_NORMALIZED
+    to_return = cls.execute(*args, **kwargs)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\ComfyUI_windows_portable\ComfyUI\comfy_extras\nodes_ace.py", line 60, in execute
+    conditioning = clip.encode_from_tokens_scheduled(tokens)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\ComfyUI_windows_portable\ComfyUI\comfy\sd.py", line 341, in encode_from_tokens_scheduled
+    pooled_dict = self.encode_from_tokens(tokens, return_pooled=return_pooled, return_dict=True)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\ComfyUI_windows_portable\ComfyUI\comfy\sd.py", line 410, in encode_from_tokens
+    o = self.cond_stage_model.encode_token_weights(tokens)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\ComfyUI_windows_portable\ComfyUI\comfy\text_encoders\ace15.py", line 327, in encode_token_weights
+    base_out, _, extra = self.qwen3_06b.encode_token_weights(token_weight_pairs_base)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\ComfyUI_windows_portable\ComfyUI\comfy\sd1_clip.py", line 45, in encode_token_weights
+    o = self.encode(to_encode)
+        ^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\ComfyUI_windows_portable\ComfyUI\comfy\sd1_clip.py", line 306, in encode
+    return self(tokens)
+           ^^^^^^^^^^^^
+  File "C:\ComfyUI_windows_portable\python_embeded\Lib\site-packages\torch\nn\modules\module.py", line 1787, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\ComfyUI_windows_portable\python_embeded\Lib\site-packages\torch\nn\modules\module.py", line 1798, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\ComfyUI_windows_portable\ComfyUI\comfy\sd1_clip.py", line 266, in forward
+    embeds, attention_mask, num_tokens, embeds_info = self.process_tokens(tokens, device)
+                                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\ComfyUI_windows_portable\ComfyUI\comfy\sd1_clip.py", line 213, in process_tokens
+    tokens_embed = self.transformer.get_input_embeddings()(tokens_embed, out_dtype=torch.float32)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\ComfyUI_windows_portable\python_embeded\Lib\site-packages\torch\nn\modules\module.py", line 1787, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\ComfyUI_windows_portable\python_embeded\Lib\site-packages\torch\nn\modules\module.py", line 1798, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\ComfyUI_windows_portable\ComfyUI\comfy\ops.py", line 801, in forward
+    return self.forward_comfy_cast_weights(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\ComfyUI_windows_portable\ComfyUI\comfy\ops.py", line 794, in forward_comfy_cast_weights
+    with CastBiasWeightContext(self, device=input.device, dtype=out_dtype, offloadable=True) as (weight, bias):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\ComfyUI_windows_portable\ComfyUI\comfy\ops.py", line 466, in __init__
+    self.state = (None, None) if self.slf is None else cast_bias_weight(*args, **kwargs)
+                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\ComfyUI_windows_portable\ComfyUI\comfy\ops.py", line 380, in cast_bias_weight
+    weight, bias = resolve_cast_module_with_vbar(s, dtype, device, bias_dtype, compute_dtype, want_requant)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\ComfyUI_windows_portable\ComfyUI\comfy\ops.py", line 281, in resolve_cast_module_with_vbar
+    post_cast.copy_(pre_cast)
+torch.AcceleratorError: CUDA error: invalid kernel file
+Search for `hipErrorInvalidKernelFile' in https://rocm.docs.amd.com/projects/HIP/en/latest/index.html for more information.
+Device-side assertion tracking was not enabled by user.
+
+2026-09-03T12:29:24.978877 - ^[[32m[INFO]^[[0m ^[[32mPrompt executed in 116.34 seconds^[[0m
+
+```
+## Attached Workflow
+Please make sure that workflow does not contain any sensitive information such as API keys or passwords.
+```
+Workflow too large. Please manually upload the workflow from local file system.
+```
+
+## Additional Context
+(Please add any additional context or steps to reproduce the error here)
+`
+
+--- 0xDELUXA 2026-09-03 r=0
+Run the following command to install Triton:
+```powershell
+.\python_embeded\python.exe -m pip install triton-windows
+```
+Then try running ComfyUI with:
+```powershell
+ComfyUI\main.py --enable-manager --use-ck-attention
+```
+If it still doesn't work, try the following:
+```powershell
+ComfyUI\main.py --enable-manager --use-ck-attention --disable-dynamic-vram
+```
+You can also try removing `--disable-dynamic-vram` and adding either `--disable-smart-memory` or `--disable-pinned-memory`.
+
+--- EmmanuelWorrell 2026-09-03 r=0
+ComfyUI\main.py --enable-manager --use-ck-attention
+
+`Node threw an error during execution.
+
+
+# ComfyUI Error Report
+## Error Details
+- **Node ID:** 276:273
+- **Node Type:** KSampler
+- **Exception Type:** RuntimeError
+- **Exception Message:** RuntimeError: bincount only supports 1-d non-negative integral inputs.
+
+## Stack Trace
+```
+  File "C:\ComfyUI_windows_portable\ComfyUI\execution.py", line 545, in execute
+    output_data, output_ui, has_subgraph, has_pending_tasks = await get_output_data(prompt_id, unique_id, obj, input_data_all, execution_block_cb=execution_block_cb, pre_execute_cb=pre_execute_cb, v3_data=v3_data)
+                                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+  File "C:\ComfyUI_windows_portable\ComfyUI\execution.py", line 344, in get_output_data
+    return_values = await _async_map_node_over_list(prompt_id, unique_id, obj, input_data_all, obj.FUNCTION, allow_interrupt=True, execution_block_cb=execution_block_cb, pre_execute_cb=pre_execute_cb, v3_data=v3_data)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+  File "C:\ComfyUI_windows_portable\ComfyUI\execution.py", line 318, in _async_map_node_over_list
+    await process_inputs(input_dict, i)
+
+  File "C:\ComfyUI_windows_portable\ComfyUI\execution.py", line 306, in process_inputs
+    result = f(**inputs)
+             ^^^^^^^^^^^
+
+  File "C:\ComfyUI_windows_portable\ComfyUI\nodes.py", line 1623, in sample
+    return common_ksampler(model, seed, steps, cfg, sampler_name, scheduler, positive, negative, latent_image, denoise=denoise)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+  File "C:\ComfyUI_windows_portable\ComfyUI\nodes.py", line 1587, in common_ksampler
+    samples = comfy.sample.sample(model, noise, steps, cfg, sampler_name, scheduler, positive, negative, latent_image,
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+  File "C:\ComfyUI_windows_portable\ComfyUI\comfy\sample.py", line 82, in sample
+    samples = sampler.sample(noise, positive, negative, cfg=cfg, latent_image=latent_image, start_step=start_step, last_step=last_step, force_full_denoise=force_full_denoise, denoise_mask=noise_mask, sigmas=sigmas, callback=callback, disable_pbar=disable_pbar, seed=seed)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+  File "C:\ComfyUI_windows_portable\ComfyUI\comfy\samplers.py", line 1463, in sample
+    return sample(self.model, noise, positive, negative, cfg, self.device, sampler, sigmas, self.model_options, latent_image=latent_image, denoise_mask=denoise_mask, callback=callback, disable_pbar=disable_pbar, seed=seed)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+  File "C:\ComfyUI_windows_portable\ComfyUI\comfy\samplers.py", line 1353, in sample
+    return cfg_guider.sample(noise, latent_image, sampler, sigmas, denoise_mask, callback, disable_pbar, seed)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+  File "C:\ComfyUI_windows_portable\ComfyUI\comfy\samplers.py", line 1335, in sample
+    output = executor.execute(noise, latent_image, sampler, sigmas, denoise_mask, callback, disable_pbar, seed, latent_shapes=latent_shapes)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+  File "C:\ComfyUI_windows_portable\ComfyUI\comfy\patcher_extension.py", line 113, in execute
+    return self.original(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+  File "C:\ComfyUI_windows_portable\ComfyUI\comfy\samplers.py", line 1262, in outer_sample
+    output = self.inner_sample(noise, latent_image, device, sampler, sigmas, denoise_mask, callback, disable_pbar, seed, latent_shapes=latent_shapes)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+  File "C:\ComfyUI_windows_portable\ComfyUI\comfy\samplers.py", line 1237, in inner_sample
+    samples = executor.execute(self, sigmas, extra_args, callback, noise, latent_image, denoise_mask, disable_pbar)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+  File "C:\ComfyUI_windows_portable\ComfyUI\comfy\patcher_extension.py", line 113, in execute
+    return self.original(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+  File "C:\ComfyUI_windows_portable\ComfyUI\comfy\samplers.py", line 1005, in sample
+    samples = self.sampler_function(model_k, noise, sigmas, extra_args=extra_args, callback=k_callback, disable=disable_pbar, **self.extra_options)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+  File "C:\ComfyUI_windows_portable\ComfyUI\comfy\extra_samplers\uni_pc.py", line 873, in sample_unipc_bh2
+    return sample_unipc(model, noise, sigmas, extra_args, callback, disable, variant='bh2')
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+  File "C:\ComfyUI_windows_portable\ComfyUI\comfy\extra_samplers\uni_pc.py", line 868, in sample_unipc
+    x = uni_pc.sample(noise, timesteps=timesteps, skip_type="time_uniform", method="multistep", order=order, lower_order_final=True, callback=callback, disable_pbar=disable)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+  File "C:\ComfyUI_windows_portable\ComfyUI\comfy\extra_samplers\uni_pc.py", line 715, in sample
+    model_prev_list = [self.model_fn(x, vec_t)]
+                       ^^^^^^^^^^^^^^^^^^^^^^^
+
+  File "C:\ComfyUI_windows_portable\ComfyUI\comfy\extra_samplers\uni_pc.py", line 410, in model_fn
+    return self.data_prediction_fn(x, t)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+  File "C:\ComfyUI_windows_portable\ComfyUI\comfy\extra_samplers\uni_pc.py", line 394, in data_prediction_fn
+    noise = self.noise_prediction_fn(x, t)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+  File "C:\ComfyUI_windows_portable\ComfyUI\comfy\extra_samplers\uni_pc.py", line 388, in noise_prediction_fn
+    return self.model(x, t)
+           ^^^^^^^^^^^^^^^^
+
+  File "C:\ComfyUI_windows_portable\ComfyUI\comfy\extra_samplers\uni_pc.py", line 329, in model_fn
+    return noise_pred_fn(x, t_continuous)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+  File "C:\ComfyUI_windows_portable\ComfyUI\comfy\extra_samplers\uni_pc.py", line 297, in noise_pred_fn
+    output = model(x, t_input, **model_kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+  File "C:\ComfyUI_windows_portable\ComfyUI\comfy\extra_samplers\uni_pc.py", line 859, in <lambda>
+    lambda input, sigma, **kwargs: predict_eps_sigma(model, input, sigma, **kwargs),
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+  File "C:\ComfyUI_windows_portable\ComfyUI\comfy\extra_samplers\uni_pc.py", line 843, in predict_eps_sigma
+    return  (input - model(input, sigma_in, **kwargs)) / sigma
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+  File "C:\ComfyUI_windows_portable\ComfyUI\comfy\samplers.py", line 640, in __call__
+    out = self.inner_model(x, sigma, model_options=model_options, seed=seed)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+  File "C:\ComfyUI_windows_portable\ComfyUI\comfy\samplers.py", line 1208, in __call__
+    return self.outer_predict_noise(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+  File "C:\ComfyUI_windows_portable\ComfyUI\comfy\samplers.py", line 1215, in outer_predict_noise
+    ).execute(x, timestep, model_options, seed)
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+  File "C:\ComfyUI_windows_portable\ComfyUI\comfy\patcher_extension.py", line 113, in execute
+    return self.original(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+  File "C:\ComfyUI_windows_portable\ComfyUI\comfy\samplers.py", line 1218, in predict_noise
+    return sampling_function(self.inner_model, x, timestep, self.conds.get("negative", None), self.conds.get("positive", None), self.cfg, model_options=model_options, seed=seed)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+  File "C:\ComfyUI_windows_portable\ComfyUI\comfy\samplers.py", line 620, in sampling_function
+    out = calc_cond_batch(model, conds, x, timestep, model_options)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+  File "C:\ComfyUI_windows_portable\ComfyUI\comfy\samplers.py", line 211, in calc_cond_batch
+    return _calc_cond_batch_outer(model, conds, x_in, timestep, model_options)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+  File "C:\ComfyUI_windows_portable\ComfyUI\comfy\samplers.py", line 219, in _calc_cond_batch_outer
+    return executor.execute(model, conds, x_in, timestep, model_options)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+  File "C:\ComfyUI_windows_portable\ComfyUI\comfy\patcher_extension.py", line 113, in execute
+    return self.original(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+  File "C:\ComfyUI_windows_portable\ComfyUI\comfy\samplers.py", line 335, in _calc_cond_batch
+    output = model.apply_model(input_x, timestep_, **c).chunk(batch_chunks)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+  File "C:\ComfyUI_windows_portable\ComfyUI\comfy\model_base.py", line 205, in apply_model
+    return comfy.patcher_extension.WrapperExecutor.new_class_executor(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+  File "C:\ComfyUI_windows_portable\ComfyUI\comfy\patcher_extension.py", line 113, in execute
+    return self.original(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+  File "C:\ComfyUI_windows_portable\ComfyUI\comfy\model_base.py", line 249, in _apply_model
+    model_output = self.diffusion_model(xc, t, context=context, control=control, transformer_options=transformer_options, **extra_conds)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+  File "C:\ComfyUI_windows_portable\python_embeded\Lib\site-packages\torch\nn\modules\module.py", line 1775, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+  File "C:\ComfyUI_windows_portable\python_embeded\Lib\site-packages\torch\nn\modules\module.py", line 1786, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+  File "C:\ComfyUI_windows_portable\ComfyUI\comfy\ldm\ace\ace_step15.py", line 1137, in forward
+    enc_hidden, enc_mask, context_latents = self.prepare_condition(
+                                            ^^^^^^^^^^^^^^^^^^^^^^^
+
+  File "C:\ComfyUI_windows_portable\ComfyUI\comfy\ldm\ace\ace_step15.py", line 1086, in prepare_condition
+    encoder_hidden, encoder_mask = self.encoder(
+                                   ^^^^^^^^^^^^^
+
+  File "C:\ComfyUI_windows_portable\python_embeded\Lib\site-packages\torch\nn\modules\module.py", line 1775, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+  File "C:\ComfyUI_windows_portable\python_embeded\Lib\site-packages\torch\nn\modules\module.py", line 1786, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+  File "C:\ComfyUI_windows_portable\ComfyUI\comfy\ldm\ace\ace_step15.py", line 585, in forward
+    timbre_emb, timbre_mask = self.timbre_encoder(
+                              ^^^^^^^^^^^^^^^^^^^^
+
+  File "C:\ComfyUI_windows_portable\python_embeded\Lib\site-packages\torch\nn\modules\module.py", line 1775, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+  File "C:\ComfyUI_windows_portable\python_embeded\Lib\site-packages\torch\nn\modules\module.py", line 1786, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+  File "C:\ComfyUI_windows_portable\ComfyUI\comfy\ldm\ace\ace_step15.py", line 499, in forward
+    unpacked_embs, unpacked_mask = self.unpack_timbre_embeddings(flat_states, refer_audio_order_mask)
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+  File "C:\ComfyUI_windows_portable\ComfyUI\comfy\ldm\ace\ace_step15.py", line 455, in unpack_timbre_embeddings
+    counts = torch.bincount(refer_audio_order_mask, minlength=B)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+```
+## System Information
+- **ComfyUI Version:** 0.34.0
+- **Arguments:** ComfyUI\main.py --listen --enable-manager --use-ck-attention
+- **OS:** win32
+- **Python Version:** 3.12.10 (tags/v3.12.10:0cc8128, Apr  8 2025, 12:21:36) [MSC v.1943 64 bit (AMD64)]
+- **Embedded Python:** true
+- **PyTorch Version:** 2.9.1+rocm7.2.1
+## Devices
+
+- **Name:** cuda:0 AMD Radeon RX 9070 XT : native
+  - **Type:** cuda
+  - **VRAM Total:** 17095983104
+  - **VRAM Free:** 16939745280
+  - **Torch VRAM Total:** 2097152
+  - **Torch VRAM Free:** 2097152
+
+## Logs
+```
+Failed to retrieve server logs
+```
+## Attached Workflow
+Please make sure that workflow does not contain any sensitive information such as API keys or passwords.
+```
+Workflow too large. Please manually upload the workflow from local file system.
+```
+
+## Additional Context
+(Please add any additional context or steps to reproduce the error here)
+`
+
+--- EmmanuelWorrell 2026-09-03 r=0
+This generation of music took 10 minutes. I should only take 3 or 4 minutes for a song that just under 4 minutes. This has been the case for months until recently. Note: I can do hours of gaming with no problems. This happens on my Ubuntu 24.04 boot too. --enable-manager --use-ck-attention --disable-dynamic-vram
+
+
+`←[32m[INFO]←[0m setup plugin alembic.autogenerate.schemas
+←[32m[INFO]←[0m setup plugin alembic.autogenerate.tables
+←[32m[INFO]←[0m setup plugin alembic.autogenerate.types
+←[32m[INFO]←[0m setup plugin alembic.autogenerate.constraints
+←[32m[INFO]←[0m setup plugin alembic.autogenerate.defaults
+←[32m[INFO]←[0m setup plugin alembic.autogenerate.comments
+←[32m[INFO]←[0m setup plugin alembic.autogenerate.checkconstraint_byname
+[START] Security scan
+[DONE] Security scan
+** ComfyUI startup time: 2026-09-03 16:01:35.253
+** Platform: Windows
+** Python version: 3.12.10 (tags/v3.12.10:0cc8128, Apr  8 2025, 12:21:36) [MSC v.1943 64 bit (AMD64)]
+** Python executable: C:\ComfyUI_windows_portable\python_embeded\python.exe
+** ComfyUI Path: C:\ComfyUI_windows_portable\ComfyUI
+** ComfyUI Base Folder Path: C:\ComfyUI_windows_portable\ComfyUI
+** User directory: C:\ComfyUI_windows_portable\ComfyUI\user
+** ComfyUI-Manager config path: C:\ComfyUI_windows_portable\ComfyUI\user\__manager\config.ini
+** Log path: C:\ComfyUI_windows_portable\ComfyUI\user\comfyui.log
+[INFO] [PRE] ComfyUI-Manager
+[INFO]
+Prestartup times for custom nodes:
+[INFO]    0.0 seconds: C:\ComfyUI_windows_portable\ComfyUI\custom_nodes\rgthree-comfy
+[INFO]    0.0 seconds: C:\ComfyUI_windows_portable\ComfyUI\custom_nodes\ComfyUI-Easy-Use
+[INFO]
+Fatal error in launcher: Unable to create process using '"D:\a\ComfyUI\python_embeded\python.exe"  "C:\ComfyUI_windows_portable\python_embeded\Scripts\offload-arch.exe" ': The system cannot find the file specified.
+
+[WARNING] offload-arch failed with return code 1
+[stderr]
+[INFO] Found comfy_kitchen backend triton: {'available': True, 'disabled': True, 'unavailable_reason': None, 'capabilities': ['adaln', 'apply_rope', 'apply_rope1', 'apply_rope1_', 'apply_rope_', 'apply_rope_split_half', 'apply_rope_split_half1', 'apply_rope_split_half1_', 'apply_rope_split_half_', 'dequantize_nvfp4', 'dequantize_per_tensor_fp8', 'int8_linear', 'na3d', 'quantize_and_rotate_rowwise', 'quantize_int8_rowwise', 'quantize_mxfp8', 'quantize_nvfp4', 'quantize_per_tensor_fp8', 'rms_adaln', 'rms_rope', 'rms_rope1', 'rms_rope1_', 'rms_rope_', 'rms_rope_split_half', 'rms_rope_split_half1', 'rms_rope_split_half1_', 'rms_rope_split_half_', 'w4a8_int8_linear']}
+[INFO] Found comfy_kitchen backend eager: {'available': True, 'disabled': False, 'unavailable_reason': None, 'capabilities': ['adaln', 'apply_rope', 'apply_rope1', 'apply_rope1_', 'apply_rope_', 'apply_rope_split_half', 'apply_rope_split_half1', 'apply_rope_split_half1_', 'apply_rope_split_half_', 'convrot_w4a4_linear', 'dequantize_convrot_w4a4_weight', 'dequantize_int8_convrot_weight', 'dequantize_int8_convrot_weight_dtype', 'dequantize_int8_embedding', 'dequantize_int8_simple', 'dequantize_int8_simple_dtype', 'dequantize_mxfp8', 'dequantize_nvfp4', 'dequantize_per_tensor_fp8', 'dequantize_w4a8_int8_weight', 'gemv_awq_w4a16', 'int8_linear', 'na3d', 'prepare_int4_weight_for_int8_linear', 'quantize_and_rotate_rowwise', 'quantize_convrot_w4a4_weight', 'quantize_int8_convrot_weight', 'quantize_int8_rowwise', 'quantize_int8_tensorwise', 'quantize_mxfp8', 'quantize_nvfp4', 'quantize_per_tensor_fp8', 'quantize_svdquant_w4a4', 'quantize_w4a8_int8_weight', 'rms_adaln', 'rms_rope', 'rms_rope1', 'rms_rope1_', 'rms_rope_', 'rms_rope_split_half', 'rms_rope_split_half1', 'rms_rope_split_half1_', 'rms_rope_split_half_', 'rotate_int8_convrot_weight', 'scaled_mm_mxfp8', 'scaled_mm_nvfp4', 'scaled_mm_svdquant_w4a4', 'stochastic_rounding_fp8', 'w4a8_int8_linear']}
+[INFO] Found comfy_kitchen backend hip: {'available': True, 'disabled': False, 'unavailable_reason': None, 'capabilities': ['adaln', 'apply_rope', 'apply_rope1', 'apply_rope1_', 'apply_rope_', 'apply_rope_split_half', 'apply_rope_split_half1', 'apply_rope_split_half1_', 'apply_rope_split_half_', 'convrot_w4a4_linear', 'dequantize_convrot_w4a4_weight', 'dequantize_int8_convrot_weight_dtype', 'dequantize_int8_simple_dtype', 'dequantize_per_tensor_fp8', 'dequantize_w4a8_int8_weight', 'gemv_awq_w4a16', 'int8_linear', 'na3d', 'quantize_and_rotate_rowwise', 'quantize_convrot_w4a4_weight', 'quantize_int8_convrot_weight', 'quantize_int8_rowwise', 'quantize_int8_tensorwise', 'quantize_per_tensor_fp8', 'quantize_svdquant_w4a4', 'quantize_w4a8_int8_weight', 'rms_adaln', 'rms_rope', 'rms_rope1', 'rms_rope1_', 'rms_rope_', 'rms_rope_split_half', 'rms_rope_split_half1', 'rms_rope_split_half1_', 'rms_rope_split_half_', 'scaled_mm_svdquant_w4a4', 'stochastic_rounding_fp8', 'w4a8_int8_linear']}
+[INFO] Found comfy_kitchen backend cuda: {'available': True, 'disabled': True, 'unavailable_reason': None, 'capabilities': ['adaln', 'apply_rope', 'apply_rope1', 'apply_rope1_', 'apply_rope_', 'apply_rope_split_half', 'apply_rope_split_half1', 'apply_rope_split_half1_', 'apply_rope_split_half_', 'convrot_w4a4_linear', 'dequantize_convrot_w4a4_weight', 'dequantize_int8_convrot_weight', 'dequantize_int8_convrot_weight_dtype', 'dequantize_int8_simple', 'dequantize_int8_simple_dtype', 'dequantize_nvfp4', 'dequantize_per_tensor_fp8', 'dequantize_w4a8_int8_weight', 'gemv_awq_w4a16', 'na3d', 'prepare_int4_weight_for_int8_linear', 'quantize_and_rotate_rowwise', 'quantize_convrot_w4a4_weight', 'quantize_int8_convrot_weight', 'quantize_int8_rowwise', 'quantize_int8_tensorwise', 'quantize_mxfp8', 'quantize_nvfp4', 'quantize_per_tensor_fp8', 'quantize_svdquant_w4a4', 'quantize_w4a8_int8_weight', 'rms_adaln', 'rms_rope', 'rms_rope1', 'rms_rope1_', 'rms_rope_', 'rms_rope_split_half', 'rms_rope_split_half1', 'rms_rope_split_half1_', 'rms_rope_split_half_', 'rotate_int8_convrot_weight', 'scaled_mm_svdquant_w4a4', 'stochastic_rounding_fp8', 'w4a8_int8_linear']}
+[INFO] Checkpoint files will always be loaded safely.
+[INFO] Total VRAM 16304 MB, total RAM 31903 MB
+[INFO] pytorch version: 2.9.1+rocm7.2.1
+[INFO] Set: torch.backends.cudnn.enabled = False for better AMD performance.
+[INFO] AMD arch: gfx1201
+[INFO] ROCm version: (7, 2)
+[INFO] Set vram state to: NORMAL_VRAM
+[INFO] Device: cuda:0 AMD Radeon RX 9070 XT : native
+[INFO] Using async weight offloading with 2 streams
+[INFO] Enabled pinned memory 12761.0
+[INFO] Using pytorch attention
+[INFO] Using Comfy Kitchen attention
+[INFO] Python version: 3.12.10 (tags/v3.12.10:0cc8128, Apr  8 2025, 12:21:36) [MSC v.1943 64 bit (AMD64)]
+[INFO] ComfyUI version: 0.34.0
+[INFO] comfy-aimdo version: 0.4.15
+[INFO] comfy-kitchen version: 0.2.31
+[WARNING] Dynamic vram disabled with argument. If you have any issues with dynamic vram enabled please give us a detailed reports as this argument will be removed soon. If you use gguf we recommend keeping dynamic vram enabled and using native ComfyUI model formats instead. ComfyUI native formats like fp8 will be faster even if they are larger than your memory.
+[INFO] comfyui-frontend-package version: 1.49.6
+[INFO] comfyui-workflow-templates version: 0.11.48
+[INFO] comfyui-embedded-docs version: 0.5.10
+[INFO] comfy-kitchen version: 0.2.31
+[INFO] comfy-aimdo version: 0.4.15
+[INFO] [Prompt Server] web root: C:\ComfyUI_windows_portable\python_embeded\Lib\site-packages\comfyui_frontend_package\static
+[INFO] Asset seeder disabled
+[INFO] [START] ComfyUI-Manager
+[ComfyUI-Manager] Using GitPython backend
+[INFO] [ComfyUI-Manager] network_mode: public
+[WARNING] [ComfyUI-Manager] The matrix sharing feature has been disabled because the `matrix-nio` dependency is not installed.
+        To use this feature, please run the following command:
+        C:\ComfyUI_windows_portable\python_embeded\python.exe -m pip install matrix-nio
+
+[INFO] No OpenGL_accelerate module loaded: No module named 'OpenGL_accelerate'
+[ComfyUI-Easy-Use] server: v1.3.7 Loaded
+[ComfyUI-Easy-Use] web root: C:\ComfyUI_windows_portable\ComfyUI\custom_nodes\ComfyUI-Easy-Use\web_version/v2 Loaded
+[INFO] Using pytorch attention
+(RES4LYF) Init
+(RES4LYF) Importing beta samplers.
+(RES4LYF) Importing legacy samplers.
+
+[rgthree-comfy] Loaded 48 exciting nodes. 🎉
+
+[rgthree-comfy] ComfyUI's new Node 2.0 rendering may be incompatible with some rgthree-comfy nodes and features, breaking some rendering as well as losing the ability to access a node's properties (a vital part of many nodes). It also appears to run MUCH more slowly spiking CPU usage and causing jankiness and unresponsiveness, especially with large workflows. Personally I am not planning to use the new Nodes 2.0 and, unfortunately, am not able to invest the time to investigate and overhaul rgthree-comfy where needed. If you have issues when Nodes 2.0 is enabled, I'd urge you to switch it off as well and join me in hoping ComfyUI is not planning to deprecate the existing, stable canvas rendering all together.
+
+[INFO]
+Import times for custom nodes:
+[INFO]    0.0 seconds: C:\ComfyUI_windows_portable\ComfyUI\custom_nodes\websocket_image_save.py
+[INFO]    0.0 seconds: C:\ComfyUI_windows_portable\ComfyUI\custom_nodes\ComfyUI-DynPromptSimplified
+[INFO]    0.0 seconds: C:\ComfyUI_windows_portable\ComfyUI\custom_nodes\rgthree-comfy
+[INFO]    0.2 seconds: C:\ComfyUI_windows_portable\ComfyUI\custom_nodes\comfyui-audio-expo
+[INFO]    0.2 seconds: C:\ComfyUI_windows_portable\ComfyUI\custom_nodes\comfyui-ollama
+[INFO]    0.5 seconds: C:\ComfyUI_windows_portable\ComfyUI\custom_nodes\RES4LYF
+[INFO]    1.2 seconds: C:\ComfyUI_windows_portable\ComfyUI\custom_nodes\ComfyUI-Easy-Use
+[INFO]
+[INFO] Context impl SQLiteImpl.
+[INFO] Will assume non-transactional DDL.
+[INFO] Using RAM pressure cache.
+[INFO] Starting server
+
+[INFO] To see the GUI go to: http://0.0.0.0:8188
+[INFO] To see the GUI go to: http://[::]:8188
+[INFO] HTTP Request: GET http://127.0.0.1:11434/api/tags "HTTP/1.1 200 OK"
+[INFO] HTTP Request: GET http://127.0.0.1:11434/api/tags "HTTP/1.1 200 OK"
+[INFO] HTTP Request: GET http://127.0.0.1:11434/api/tags "HTTP/1.1 200 OK"
+[INFO] [ComfyUI-Manager] The ComfyRegistry cache update is still in progress, so an outdated cache is being used.
+FETCH DATA from: C:\ComfyUI_windows_portable\python_embeded\Lib\site-packages\comfyui_manager\custom-node-list.json [DONE]
+[INFO] got prompt
+[rgthree-comfy][Power Puter] Note, Power Puter (node #189) cannot be cached b/c it's using a non-deterministic function call. Matches function call for `random.int`.
+[rgthree-comfy][Power Puter] Note, Power Puter (node #190) cannot be cached b/c it's using a non-deterministic function call. Matches function call for `random.int`.
+[rgthree-comfy][Power Puter] Note, Power Puter (node #202) cannot be cached b/c it's using a non-deterministic function call. Matches function call for `random.choice`.
+[rgthree-comfy][Power Puter] Power Puter node #202 should update to use the `random.choice` built-in instead of `random_choice`.
+[rgthree-comfy][Power Puter] Power Puter node #190 should update to use the `random.int` built-in instead of `random_int`.
+[rgthree-comfy][Power Puter] Power Puter node #189 should update to use the `random.int` built-in instead of `random_int`.
+[INFO] VAE load device: cuda:0, offload device: cpu, dtype: torch.float16
+[INFO] HTTP Request: POST http://127.0.0.1:11434/api/generate "HTTP/1.1 200 OK"
+[INFO] HTTP Request: POST http://127.0.0.1:11434/api/generate "HTTP/1.1 200 OK"
+[INFO] HTTP Request: POST http://127.0.0.1:11434/api/generate "HTTP/1.1 200 OK"
+[EasyUse] Save Text: Saving to ComfyUI\output\lyrics\Frequency of Fractured Devotion_Darkwave.txt
+[INFO] Requested to load ACE15TEModel_
+[INFO] loaded completely;  9127.29 MB loaded, full load: True
+[INFO] CLIP/text encoder model load device: cuda:0, offload device: cpu, current: cuda:0, dtype: torch.float16
+C:\ComfyUI_windows_portable\ComfyUI\comfy\ops.py:95: UserWarning: Using AOTriton backend for Efficient Attention forward... (Triggered internally at C:/b/pytorch/aten/src/ATen/native/transformers/hip/attention.hip:1452.)
+  return torch.nn.functional.scaled_dot_product_attention(q, k, v, *args, **kwargs)
+LM sampling: 100%|███████████████████████████████████████████████████████████████████| 600/600 [00:17<00:00, 33.87it/s]
+LM sampling:  49%|████████████████████████████████▍                                 | 545/1110 [00:15<00:16, 33.98it/s][INFO] FETCH ComfyRegistry Data [DONE]
+LM sampling:  49%|████████████████████████████████▋                                 | 549/1110 [00:15<00:21, 26.22it/s][INFO] [ComfyUI-Manager] default cache updated: https://api.comfy.org/nodes
+FETCH DATA from: C:\ComfyUI_windows_portable\ComfyUI\user\__manager\cache\1514988643_custom-node-list.json [DONE]
+[INFO] [ComfyUI-Manager] All startup tasks have been completed.
+LM sampling: 100%|█████████████████████████████████████████████████████████████████| 1110/1110 [00:34<00:00, 32.11it/s]
+[INFO] model weight dtype torch.bfloat16, manual cast: None
+[INFO] model_type FLOW
+[INFO] Requested to load ACEStep15
+[INFO] Unloaded partially: 5823.00 MB freed, 3304.29 MB remains loaded, 237.50 MB buffer reserved, lowvram patches: 0
+[INFO] loaded completely; 10998.00 MB usable, 9511.56 MB loaded, full load: True
+100%|██████████████████████████████████████████████████████████████████████████████████| 80/80 [06:14<00:00,  4.68s/it]
+[INFO] Requested to load AudioOobleckVAE
+[INFO] Unloaded partially: 427.50 MB freed, 2876.79 MB remains loaded, 237.50 MB buffer reserved, lowvram patches: 0
+[INFO] loaded completely;  321.70 MB loaded, full load: True
+[INFO] model weight dtype torch.bfloat16, manual cast: None
+[INFO] model_type FLOW
+[INFO] Requested to load ACEStep15
+[INFO] loaded completely; 13664.86 MB usable, 9511.56 MB loaded, full load: True
+100%|██████████████████████████████████████████████████████████████████████████████████| 80/80 [00:33<00:00,  2.35it/s]
+[INFO] Prompt executed in 00:10:49
+`
+
+--- EmmanuelWorrell 2026-09-03 r=0
+It seems that '--disable-smart-memory' has got me closer to normal music generations. The execution time is about 300 or 400 seconds sometimes 500 seconds which is abnormally high by comparison to normal music generations. With the bug generating something would cause abrupt stops in execution time meaning I could not consecutively generate anything else without a complete restart of ComfyUI. That is for music or images.  The executions times vary more sometimes higher than normal (500 seconds) but okay for now. I need to test further to be sure. Is there a problem with ComfyUI? Different LLM's say there are a lot more complaints than normal. Is this because of ROCm 10?
+`[INFO] HTTP Request: POST http://127.0.0.1:11434/api/generate "HTTP/1.1 200 OK"
+[EasyUse] Save Text: Saving to ComfyUI\output\lyrics\Iron Throat of the Terminal Void_Darkwave.txt
+LM sampling: 100%|█████████████████████████████████████████████████████████████████| 1110/1110 [00:40<00:00, 27.68it/s]
+[INFO] model weight dtype torch.bfloat16, manual cast: None
+[INFO] model_type FLOW
+[INFO] Requested to load ACEStep15
+[INFO] loaded completely; 14322.80 MB usable, 9511.56 MB loaded, full load: True
+100%|██████████████████████████████████████████████████████████████████████████████████| 80/80 [01:22<00:00,  1.03s/it]
+[INFO] Requested to load AudioOobleckVAE
+[INFO] loaded completely;  321.70 MB loaded, full load: True
+[INFO] model weight dtype torch.bfloat16, manual cast: None
+[INFO] model_type FLOW
+[INFO] Requested to load ACEStep15
+[INFO] loaded completely; 14028.80 MB usable, 9511.56 MB loaded, full load: True
+100%|██████████████████████████████████████████████████████████████████████████████████| 80/80 [00:41<00:00,  1.93it/s]
+[INFO] Requested to load AudioOobleckVAE
+[INFO] loaded completely;  321.70 MB loaded, full load: True
+[INFO] Prompt executed in 384.74 seconds`
+
+--- 0xDELUXA 2026-09-04 r=0
+We can't really say ROCm 10 has issues that 7 didn't have, but you can roll back if you want. As for "Is there a problem with ComfyUI?", it isn't completely flawless, of course.
+
+--- EmmanuelWorrell 2026-09-04 r=0
+So is there a way to get ROCm 10 in portable ComfyUI through a set of commands? Can you tell me those terminal commands? It would seem that system wide ROCm 10 would not help portable ComfyUI, correct? 

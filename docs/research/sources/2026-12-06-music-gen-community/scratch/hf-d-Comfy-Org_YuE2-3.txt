@@ -1,0 +1,112 @@
+# Is it not possible to generate instrumental tracks without lyrics or vocals? | #3 | 2026-09-12 | status=open
+
+--- Coffeemix7 2026-09-12 r=4
+No matter what I do, it comes out with vocals layered on top, but I need an instrumental track without lyrics or vocals.
+
+--- LinuxLurker1 2026-09-12 r=0
++1 to that! This is very odd! 
+
+--- RuneXX 2026-09-12 r=3
+Can try this for lyrics:
+[Intro]
+[Instrumental]
+[Break]
+[Instrumental]
+[Outro]
+[End]
+
+or just [instrumental] 
+
+
+<audio controls src="https://cdn-uploads.huggingface.co/production/uploads/64afc36a09727d75e9ca79aa/PWEfNLmYXYddrvBTV-dML.mpga"></audio>
+
+
+Sometimes it works ;- ) but depending on the genre and prompt it tends to add vocals 
+
+--- Coffeemix7 2026-09-12 r=0
+This comment has been hidden
+
+--- Coffeemix7 2026-09-12 r=0
+[Intro]
+[Instrumental]
+[Break]
+[Instrumental]
+[Outro]
+[End]
+
+or
+
+[Instrumental]
+
+I tried it like this, and as expected, the vocals come through in some tracks.
+Since the developer says there are no planned songs, it looks like we’ll have to use Suno for the time being.
+
+--- nvmaxx 2026-09-12 r=0
+have you updated nodes or custom ? 
+
+
+--- Coffeemix7 2026-09-13 r=0
+> have you updated nodes or custom ?
+
+ComfyUI is always kept up to date, and I'm using the default YuE node.
+Other YuE nodes don't use ComfyUI-specific models, but rather general ones, and they won't even install, so I can't use them.
+
+Are there any nodes that support instrumental music?
+
+--- DavidZulu5 2026-09-15 r=0
+This video says you can do it by describing the sounds of the instruments in square brackets in the lyrics textbox:  https://youtu.be/9RtywbN--QE?si=rBQh4tZlhOQ6q-68&t=1170
+
+[steady buildup of staccato strings and drums]
+
+--- DavidZulu5 2026-09-15 r=0
+No, that doesn't work either. It still starts singing after about 20 to 30 seconds anyways.
+
+--- kalexan94 2026-09-15 r=0
++1. It makes pretty nice gens, but really needs some ways to make only instrumental compositions.
+
+--- jaykayenn 2026-09-15 r=0
+Wow.. forcing vocals severely limits this model. 
+
+--- aszn 2026-09-15 r=0
+yep, mentioning instrumental only seems to make weird vocals(that match the song, but dont make verbal sense). 
+would be nice to force the model to not have vocals or removing vocals from the final generated song 
+
+--- Kutches 2026-09-15 r=0
+For me i never use vocals for the music i use or is useful for me its always instrumental so i hope there are fixes for this.
+
+--- davoodice 2026-09-16 r=0
+++
+
+--- coliath 2026-09-17 r=1
+You can do instrument only!!!... somtetimes... I got 60 seconds using this, longer still forced vocals
+
+using the Yue full workflow, use this as the lyrics (seems like each section covers roughly 10-20 seconds of song time)
+
+[instrument solo]
+
+[instrument solo]
+
+[instrument solo]
+
+[instrument solo]
+
+[instrument solo]
+
+[instrument solo]
+
+--- 010O11 2026-09-17 r=0
+this would be helpfull https://huggingface.co/Mothersuperior/YuE2-instrumental-cot-full-loras
+
+--- OKalotto 2026-09-27 r=0
+Vocals can be avoided if you supply your melody as ABC by specifying vocals as first stem with full bar rests like
+V: Vocal clef=treble name="Vocal Melody" snm="Vocal"
+V: Ins clef=treble name="Ins Melody" snm="Inst."
+
+and later for every line of 4 bars
+V: Vocal
+Z4|
+V: Ins
+<any instrument melody>
+
+--- Arkinou 2026-10-19 r=0
+Hello personally I do not use yue 2 because I only make instrumental to accompany my videos and I expect an easy ergonomics of the application , to not complicate life in settings otherwise I go into console mode and I lose time, So I do not use yue

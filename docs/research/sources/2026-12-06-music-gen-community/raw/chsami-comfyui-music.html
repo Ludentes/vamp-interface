@@ -1,0 +1,1265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-40KNBS6D0Q"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-40KNBS6D0Q');
+  </script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>A Record Label on One GPU: AI Music and AI Artists in ComfyUI - CHSAMI</title>
+  <meta name="description" content="How to write, sing, picture and film an AI artist entirely on your own machine with ComfyUI: ACE-Step 1.5, YuE2, HeartMuLa, MelBandRoFormer, Wan S2V and MiniMax H3, with real songs and music videos from people who already did it.">
+  <meta name="author" content="Sami">
+  <link rel="canonical" href="https://chsami.com/posts/comfyui-local-ai-music-artists.html">
+
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://chsami.com/posts/comfyui-local-ai-music-artists.html">
+  <meta property="og:title" content="A Record Label on One GPU: AI Music and AI Artists in ComfyUI">
+  <meta property="og:description" content="How to write, sing, picture and film an AI artist entirely on your own machine with ComfyUI, with real songs and music videos from people who already did it.">
+  <meta property="og:image" content="https://images.unsplash.com/photo-1598488035139-bdbb2231ce04?w=1200&h=630&fit=crop">
+  <meta property="og:site_name" content="CHSAMI">
+  <meta property="article:published_time" content="2026-10-23">
+  <meta property="article:author" content="Sami">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="A Record Label on One GPU: AI Music and AI Artists in ComfyUI">
+  <meta name="twitter:description" content="How to write, sing, picture and film an AI artist entirely on your own machine with ComfyUI, with real songs and music videos from people who already did it.">
+  <meta name="twitter:image" content="https://images.unsplash.com/photo-1598488035139-bdbb2231ce04?w=1200&h=630&fit=crop">
+
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "headline": "A Record Label on One GPU: AI Music and AI Artists in ComfyUI",
+    "description": "How to write, sing, picture and film an AI artist entirely on your own machine with ComfyUI: ACE-Step 1.5, YuE2, HeartMuLa, MelBandRoFormer, Wan S2V and MiniMax H3, with real songs and music videos from people who already did it.",
+    "image": "https://images.unsplash.com/photo-1598488035139-bdbb2231ce04?w=1200&h=630&fit=crop",
+    "datePublished": "2026-10-23",
+    "dateModified": "2026-10-23",
+    "author": {
+      "@type": "Person",
+      "name": "Sami",
+      "url": "https://chsami.com/about.html"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "CHSAMI",
+      "url": "https://chsami.com",
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://chsami.com/og-image.png"
+      }
+    },
+    "mainEntityOfPage": {
+      "@type": "WebPage",
+      "@id": "https://chsami.com/posts/comfyui-local-ai-music-artists.html"
+    }
+  }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700,900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --bg-primary: #F8F6F1;
+      --bg-card: #FFFFFF;
+      --text-primary: #1A1A1A;
+      --text-secondary: #6B6B6B;
+      --text-muted: #888888;
+      --text-light: #A8A4A0;
+      --border-color: #E8E4DC;
+      --accent: #1A1A1A;
+    }
+
+    body {
+      min-height: 100vh;
+      background-color: var(--bg-primary);
+      font-family: 'Satoshi', 'Helvetica Neue', sans-serif;
+      color: var(--text-primary);
+      line-height: 1.6;
+    }
+
+    code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.88em;
+    }
+
+    .header {
+      padding: 48px 60px 32px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .back-link {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: color 0.2s ease;
+    }
+
+    .back-link:hover { color: var(--text-primary); }
+
+    .hero {
+      padding: 80px 60px;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    .hero-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 24px;
+    }
+
+    .hero-title {
+      font-size: 64px;
+      font-weight: 900;
+      letter-spacing: -0.04em;
+      line-height: 1.05;
+      margin-bottom: 16px;
+    }
+
+    .hero-title span {
+      display: block;
+      font-weight: 400;
+      font-size: 26px;
+      letter-spacing: 0.02em;
+      color: var(--text-secondary);
+      margin-top: 12px;
+    }
+
+    .hero-desc {
+      font-size: 19px;
+      line-height: 1.7;
+      color: var(--text-secondary);
+      max-width: 760px;
+      margin-top: 32px;
+    }
+
+    .hero-img {
+      width: 100%;
+      height: 520px;
+      object-fit: cover;
+      display: block;
+      margin-top: 56px;
+    }
+
+    .tracklist {
+      margin-top: 48px;
+      max-width: 760px;
+      border-top: 1px solid var(--border-color);
+    }
+
+    .track {
+      display: grid;
+      grid-template-columns: 48px 1fr;
+      gap: 16px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border-color);
+      text-decoration: none;
+      color: var(--text-primary);
+      transition: all 0.2s ease;
+    }
+
+    .track:hover { padding-left: 8px; }
+
+    .track-no {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      color: var(--text-light);
+      padding-top: 3px;
+    }
+
+    .track-name {
+      font-size: 15px;
+      font-weight: 500;
+    }
+
+    .content {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 0 60px 80px;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: baseline;
+      gap: 24px;
+      margin-bottom: 40px;
+      padding-top: 64px;
+      border-top: 1px solid var(--border-color);
+    }
+
+    .section-number {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 96px;
+      font-weight: 500;
+      color: var(--border-color);
+      line-height: 1;
+    }
+
+    .section-title {
+      font-size: 36px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .section-subtitle {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-top: 8px;
+    }
+
+    .prose {
+      font-size: 17px;
+      color: var(--text-secondary);
+      line-height: 1.7;
+      max-width: 820px;
+      margin-bottom: 32px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 32px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 24px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      padding: 36px;
+      position: relative;
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 4px;
+      height: 100%;
+      background: var(--text-primary);
+    }
+
+    .card-title {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 12px;
+    }
+
+    .card-desc {
+      font-size: 15px;
+      color: var(--text-secondary);
+      line-height: 1.7;
+    }
+
+    .card-desc + .card-desc { margin-top: 12px; }
+
+    .meta {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .stat {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 44px;
+      font-weight: 500;
+      letter-spacing: -0.02em;
+      line-height: 1;
+      margin-bottom: 16px;
+    }
+
+    .list {
+      display: grid;
+      gap: 16px;
+      margin-top: 16px;
+    }
+
+    .list-item {
+      display: grid;
+      grid-template-columns: 120px 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    .list-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .list-body {
+      font-size: 15px;
+      color: var(--text-secondary);
+      line-height: 1.7;
+    }
+
+    .flow {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 0;
+      margin-top: 8px;
+      background: var(--bg-card);
+    }
+
+    .flow-step {
+      padding: 28px 24px;
+      border-right: 1px solid var(--border-color);
+      position: relative;
+    }
+
+    .flow-step:last-child { border-right: none; }
+
+    .flow-step:not(:last-child)::after {
+      content: '→';
+      position: absolute;
+      right: -9px;
+      top: 26px;
+      background: var(--bg-card);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      color: var(--text-light);
+      line-height: 1;
+      padding: 2px 0;
+    }
+
+    .flow-verb {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin: 8px 0;
+    }
+
+    .flow-tool {
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    .code-block {
+      background: var(--text-primary);
+      color: var(--bg-primary);
+      padding: 32px;
+      margin-top: 24px;
+      overflow-x: auto;
+    }
+
+    .code-block pre {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 14px;
+      line-height: 1.8;
+      margin: 0;
+    }
+
+    .player {
+      background: var(--bg-card);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .player-title {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .player-note {
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+      flex: 1;
+    }
+
+    .player audio {
+      width: 100%;
+      height: 40px;
+      accent-color: var(--text-primary);
+    }
+
+    .source {
+      margin-top: 16px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.05em;
+      color: var(--text-light);
+    }
+
+    .source a { color: var(--text-muted); }
+
+    .video {
+      background: var(--bg-card);
+      padding: 24px;
+    }
+
+    .video iframe {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      display: block;
+      border: 0;
+      margin-bottom: 20px;
+    }
+
+    .post-link {
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-card);
+      padding: 28px;
+    }
+
+    .post-link .card-desc { flex: 1; }
+
+    .thread-link {
+      margin-top: 16px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-primary);
+      text-decoration: none;
+      border-bottom: 1.5px solid var(--text-primary);
+      align-self: flex-start;
+      padding-bottom: 2px;
+      transition: all 0.2s ease;
+    }
+
+    .thread-link:hover { opacity: 0.6; }
+
+    .post-link .card-title { font-size: 18px; margin-bottom: 8px; }
+
+    .post-link .card-desc { font-size: 14px; }
+
+    .table-wrap {
+      overflow-x: auto;
+      background: var(--bg-card);
+      margin-top: 8px;
+    }
+
+    table.spec {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      min-width: 760px;
+    }
+
+    table.spec th {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      text-align: left;
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--text-primary);
+    }
+
+    table.spec td {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border-color);
+      color: var(--text-secondary);
+      vertical-align: top;
+      line-height: 1.5;
+    }
+
+    table.spec td:first-child {
+      color: var(--text-primary);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 3px 8px;
+      border: 1px solid var(--text-primary);
+      color: var(--text-primary);
+      white-space: nowrap;
+    }
+
+    .tag.solid {
+      background: var(--text-primary);
+      color: var(--bg-primary);
+    }
+
+    .checklist {
+      display: grid;
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .check-item {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      font-size: 15px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    .check-bullet {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+      border: 1.5px solid var(--text-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      margin-top: 3px;
+    }
+
+    .highlight-box {
+      background: var(--text-primary);
+      color: var(--bg-primary);
+      padding: 40px;
+      margin-top: 32px;
+    }
+
+    .highlight-box .card-title { color: var(--bg-primary); }
+
+    .highlight-box .card-desc { color: rgba(248, 246, 241, 0.8); }
+
+    .highlight-box .meta { color: rgba(248, 246, 241, 0.55); }
+
+    .liner {
+      background: var(--bg-card);
+      padding: 40px;
+      margin-top: 32px;
+      border: 1px solid var(--border-color);
+    }
+
+    .liner-grid {
+      display: grid;
+      grid-template-columns: 160px 1fr;
+      gap: 10px 24px;
+      margin-top: 20px;
+      font-size: 14px;
+    }
+
+    .liner-grid dt {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      padding-top: 2px;
+    }
+
+    .liner-grid dd { color: var(--text-secondary); }
+
+    .cta {
+      background: var(--text-primary);
+      color: var(--bg-primary);
+      padding: 56px;
+      margin-top: 64px;
+      text-align: center;
+    }
+
+    .cta-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      opacity: 0.6;
+      margin-bottom: 12px;
+    }
+
+    .cta-title {
+      font-size: 30px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 12px;
+    }
+
+    .cta-desc {
+      font-size: 16px;
+      opacity: 0.85;
+      line-height: 1.7;
+      max-width: 640px;
+      margin: 0 auto;
+    }
+
+    .footer {
+      border-top: 1px solid var(--border-color);
+      padding: 40px 60px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .footer-text {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .footer-link {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--text-primary);
+      text-decoration: none;
+      letter-spacing: 0.05em;
+    }
+
+    .footer-link:hover { text-decoration: underline; }
+
+    .inline-link {
+      color: inherit;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      text-decoration-thickness: 1px;
+    }
+
+    .inline-link:hover { color: var(--text-primary); }
+
+    .cta-link {
+      display: inline-block;
+      margin-top: 24px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      text-decoration: none;
+      padding: 12px 20px;
+      color: var(--bg-primary);
+      border: 1.5px solid rgba(248, 246, 241, 0.6);
+      transition: all 0.2s ease;
+    }
+
+    .cta-link:hover {
+      background: var(--bg-primary);
+      color: var(--text-primary);
+    }
+
+    .mt-32 { margin-top: 32px; }
+
+    .player-row { margin-top: 2px; }
+
+    .sub-head {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin: 48px 0 16px;
+    }
+
+    .scroll-hint {
+      display: none;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-top: 8px;
+      text-align: right;
+    }
+
+    @media (max-width: 1100px) {
+      .grid-2 { grid-template-columns: 1fr; }
+      .grid-3 { grid-template-columns: repeat(2, 1fr); }
+      .grid-4 { grid-template-columns: repeat(2, 1fr); }
+      .flow { grid-template-columns: repeat(3, 1fr); }
+      .flow-step:nth-child(3) { border-right: none; }
+      .flow-step:nth-child(3)::after { display: none; }
+      .flow-step:nth-child(-n+3) { border-bottom: 1px solid var(--border-color); }
+    }
+
+    @media (max-width: 768px) {
+      .hero { padding: 56px 24px; }
+      .hero-title { font-size: 42px; }
+      .hero-title span { font-size: 18px; }
+      .hero-desc { font-size: 17px; }
+      .hero-img { height: 300px; margin-top: 40px; }
+      .content { padding: 0 24px 56px; }
+      .section-header { flex-direction: column; gap: 12px; padding-top: 48px; }
+      .section-number { font-size: 56px; }
+      .section-title { font-size: 26px; }
+      .grid-3, .grid-4 { grid-template-columns: 1fr; }
+      .card, .liner { padding: 28px; }
+      .code-block { padding: 24px; }
+      .list-item, .liner-grid { grid-template-columns: 1fr; gap: 4px; }
+      .liner-grid dd { margin-bottom: 12px; }
+      .flow { grid-template-columns: 1fr; }
+      .flow-step { border-right: none; border-bottom: 1px solid var(--border-color); }
+      .flow-step::after { display: none; }
+      .scroll-hint { display: block; }
+      .cta { padding: 40px 24px; }
+      .footer { flex-direction: column; gap: 16px; text-align: center; }
+    }
+
+    @media (max-width: 480px) {
+      .hero { padding: 40px 20px; }
+      .hero-title { font-size: 32px; }
+      .hero-desc { font-size: 15px; }
+      .content { padding: 0 20px 40px; }
+      .card-title { font-size: 18px; }
+      .card-desc { font-size: 14px; }
+      .track { grid-template-columns: 36px 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <a class="back-link" href="../index.html">← Back to Home</a>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-label">AI Tools · Audio · ComfyUI</div>
+      <h1 class="hero-title">A Record Label on One GPU<span>Making AI music and AI artists locally with ComfyUI</span></h1>
+      <p class="hero-desc">
+        The AI artists that made headlines, Xania Monet with her reported $3M record deal and The Velvet Sundown with almost half a million monthly Spotify listeners, were made with cloud AI services. You typed a prompt, they kept the model. In 2026 that is no longer the only way. The songwriter, the singer, the album cover, the face and the music video can all run as nodes in ComfyUI on a single graphics card, with nothing uploaded anywhere. This post covers which models to use for each part, what real people have already released with them, and the license fine print that decides whether you can sell any of it.
+      </p>
+      <nav class="tracklist" aria-label="Sections">
+        <a class="track" href="#intro"><span class="track-no">01</span><span class="track-name">Intro: the famous AI artists live in the cloud</span></a>
+        <a class="track" href="#band"><span class="track-no">02</span><span class="track-name">The session band: local music models in ComfyUI</span></a>
+        <a class="track" href="#artist"><span class="track-no">03</span><span class="track-name">Building an artist from scratch</span></a>
+        <a class="track" href="#samples"><span class="track-no">04</span><span class="track-name">People who already shipped it</span></a>
+        <a class="track" href="#hardware"><span class="track-no">05</span><span class="track-name">What your machine needs</span></a>
+        <a class="track" href="#fineprint"><span class="track-no">06</span><span class="track-name">Hidden track: the fine print</span></a>
+      </nav>
+      <img class="hero-img" src="https://images.unsplash.com/photo-1598488035139-bdbb2231ce04?w=1600&h=700&fit=crop" alt="A recording studio with a mixing console, guitars on the wall and a monitor showing Girl with a Pearl Earring" width="1600" height="700" loading="eager">
+    </section>
+
+    <section class="content">
+      <div class="section-header" id="intro">
+        <div class="section-number">01</div>
+        <div>
+          <div class="section-title">The famous AI artists live in the cloud</div>
+          <div class="section-subtitle">And the streaming platforms are drowning in them</div>
+        </div>
+      </div>
+      <div class="grid-3">
+        <div class="card">
+          <div class="meta">Xania Monet</div>
+          <div class="stat">$3M</div>
+          <p class="card-desc">Telisha Jones writes the lyrics, Suno sings them. The project signed a reported multimillion deal with Hallwood Media in September 2025 and reached No. 1 on Billboard's R&amp;B Digital Song Sales chart. <a class="inline-link" href="https://the-decoder.com/ai-artist-xania-monet-signs-3-million-record-deal-with-hallwood-media/" target="_blank" rel="noopener">The Decoder</a></p>
+        </div>
+        <div class="card">
+          <div class="meta">The Velvet Sundown</div>
+          <div class="stat">470K+</div>
+          <p class="card-desc">Monthly Spotify listeners for a 70s-style rock band that did not exist. In July 2025 a self-described spokesperson told the press it was made with Suno, then admitted he had never been part of the project. The band's own bio now calls it a synthetic project made with AI. <a class="inline-link" href="https://pressgazette.co.uk/news/ai-hoaxer-a-fake-x-account-and-the-case-of-margaux-blanchard/" target="_blank" rel="noopener">Press Gazette</a></p>
+        </div>
+        <div class="card">
+          <div class="meta">Deezer, July 2026</div>
+          <div class="stat">50%+</div>
+          <p class="card-desc">More than half of all daily uploads to Deezer are AI generated, roughly 90,000 tracks a day, up from about 10% in January 2025. Deezer plans to remove AI tracks that get no streams for six months. <a class="inline-link" href="https://techcrunch.com/2026/07/21/music-streamer-deezer-says-more-than-50-of-daily-uploads-are-ai-generated/" target="_blank" rel="noopener">TechCrunch</a></p>
+        </div>
+      </div>
+
+      <div class="highlight-box">
+        <div class="meta">Why go local</div>
+        <div class="card-title">You own the studio, not a subscription to one</div>
+        <p class="card-desc">Suno is the easiest way to get a song. It is also a monthly bill, a terms-of-service page that can change, a model that can be retired, and a training-data lawsuit you have no say in. A local pipeline flips that. The weights sit on your SSD, the workflow is a JSON file you can version, and the same seed gives you the same take next year. The trade-off is that you become the engineer: you pick the model, you watch the VRAM, and you read the licenses. The rest of this post is about making that trade-off worth it.</p>
+      </div>
+
+      <div class="section-header" id="band">
+        <div class="section-number">02</div>
+        <div>
+          <div class="section-title">The session band</div>
+          <div class="section-subtitle">Local music models you can load in ComfyUI today</div>
+        </div>
+      </div>
+      <p class="prose">
+        Two years ago, local music generation meant 47-second instrumental loops. Today there are several models that write a full song with vocals from a lyrics sheet and a style description. Most of them ship as official ComfyUI templates: open the template browser, pick the audio tab, and the workflow downloads its own weights.
+      </p>
+
+      <div class="scroll-hint">Scroll the table →</div>
+      <div class="table-wrap">
+        <table class="spec">
+          <thead>
+            <tr><th>Model</th><th>In ComfyUI</th><th>Vocals</th><th>Length</th><th>VRAM</th><th>License</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>ACE-Step 1.5</td>
+              <td>Native, since Feb 2026 (<a class="inline-link" href="https://docs.comfy.org/tutorials/audio/ace-step/ace-step-v1-5" target="_blank" rel="noopener">docs</a>)</td>
+              <td>Yes, 50+ languages</td>
+              <td>10 s to 10 min</td>
+              <td>Under 4 GB for the DiT alone</td>
+              <td><span class="tag solid">MIT</span></td>
+            </tr>
+            <tr>
+              <td>ACE-Step 1.5 XL</td>
+              <td>Official templates, April 2026</td>
+              <td>Yes</td>
+              <td>10 s to 10 min</td>
+              <td>12 GB with offload, 20 GB without</td>
+              <td><span class="tag solid">MIT</span></td>
+            </tr>
+            <tr>
+              <td>YuE2-3B</td>
+              <td>Native, Sept 2026 (<a class="inline-link" href="https://github.com/comfyanonymous/ComfyUI/pull/16250" target="_blank" rel="noopener">PR #16250</a>), text-to-music and cover templates</td>
+              <td>Yes, English and Mandarin</td>
+              <td>Longest demo 5:00</td>
+              <td>~11 GB peak on a 4090, 24 GB recommended</td>
+              <td><span class="tag">CC BY-NC 4.0</span></td>
+            </tr>
+            <tr>
+              <td>MiniMax Music 3</td>
+              <td>Native template, Aug 2026</td>
+              <td>Yes</td>
+              <td>Up to 5 min</td>
+              <td>Under 24 GB at full precision, 8 GB with layer streaming</td>
+              <td><span class="tag">Community</span> commercial with terms</td>
+            </tr>
+            <tr>
+              <td>HeartMuLa-oss-3B</td>
+              <td>Custom nodes (<a class="inline-link" href="https://github.com/filliptm/ComfyUI_FL-HeartMuLa" target="_blank" rel="noopener">FL-HeartMuLa</a>, <a class="inline-link" href="https://github.com/benjiyaya/HeartMuLa_ComfyUI" target="_blank" rel="noopener">HeartMuLa_ComfyUI</a>)</td>
+              <td>Yes, multilingual</td>
+              <td>4 min default</td>
+              <td>~8 GB in 4-bit, ~12 GB in bf16</td>
+              <td><span class="tag solid">Apache 2.0</span></td>
+            </tr>
+            <tr>
+              <td>DiffRhythm 2</td>
+              <td>Custom node (<a class="inline-link" href="https://github.com/billwuhao/ComfyUI_DiffRhythm2" target="_blank" rel="noopener">ComfyUI_DiffRhythm2</a>, not updated since Nov 2025)</td>
+              <td>Yes</td>
+              <td>210 s default</td>
+              <td>Not stated</td>
+              <td><span class="tag solid">Apache 2.0</span></td>
+            </tr>
+            <tr>
+              <td>Stable Audio 3</td>
+              <td>Native, day 0, May 2026 (<a class="inline-link" href="https://docs.comfy.org/tutorials/audio/stable-audio/stable-audio-3" target="_blank" rel="noopener">docs</a>)</td>
+              <td>No, instrumental and SFX</td>
+              <td>2 min (Small), ~6 min (Medium)</td>
+              <td>Small-SFX runs on CPU</td>
+              <td><span class="tag">Community</span> gated</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="source">Sources: ComfyUI docs and blog, the model cards on Hugging Face, and the node repositories linked above. VRAM figures are the authors' own numbers.</div>
+
+      <div class="grid-2 mt-32">
+        <div class="card">
+          <div class="meta">The default pick</div>
+          <div class="card-title">ACE-Step 1.5</div>
+          <p class="card-desc">Fast enough to treat like a slot machine. The authors claim under 10 seconds per full song on an RTX 3090. They also say outright that you can use the output commercially, with no revenue cap and no credit line required. A small Qwen3 language model plans the song structure before the diffusion model renders it, which helps the verses and choruses land where your lyrics say they should.</p>
+        </div>
+        <div class="card">
+          <div class="meta">The best singer</div>
+          <div class="card-title">YuE2</div>
+          <p class="card-desc">Released in September and merged into ComfyUI two days later. The longest official demo runs a full five minutes, and the cover mode can restyle an existing melody. A 3.6-minute song takes about 71 seconds on a 4090. The catch is the license: CC BY-NC, so anything you make with it is non-commercial.</p>
+        </div>
+        <div class="card">
+          <div class="meta">The newcomer</div>
+          <div class="card-title">MiniMax Music 3</div>
+          <p class="card-desc">Open weights since August, with an official ComfyUI template that downloads about 15 GB. It writes full songs with vocals up to five minutes long, from lyrics plus a structured description of the arrangement. The model card says it fits under 24 GB at full precision, or in 8 GB if you stream the language model layer by layer. Commercial use is allowed, with conditions covered in track 06.</p>
+        </div>
+        <div class="card">
+          <div class="meta">The dark horse</div>
+          <div class="card-title">HeartMuLa</div>
+          <p class="card-desc">Switched to Apache 2.0 in January and runs in about 8 GB when quantized. Its paper describes an audio watermark for provenance, although the open-source release does not mention one.</p>
+        </div>
+      </div>
+
+      <div class="card mt-32">
+        <div class="meta">Side by side</div>
+        <div class="card-title">Same prompt, four models, one generation back</div>
+        <p class="card-desc">The HeartMuLa team put the same English prompt through their model and three competitors: ACE-Step v1, DiffRhythm and YuE v1, not the newer ACE-Step 1.5 or YuE2 from the table above. These are the files from their demo page, so expect the comparison to favour HeartMuLa. It still shows how far vocal clarity and song structure differ between models given identical input.</p>
+      </div>
+      <div class="grid-4 player-row">
+        <div class="player">
+          <div class="meta">A</div>
+          <div class="player-title">HeartMuLa</div>
+          <audio aria-label="HeartMuLa" controls preload="none" src="https://heartmula.github.io/static/audios/heartmula/english/15.mp3"></audio>
+        </div>
+        <div class="player">
+          <div class="meta">B</div>
+          <div class="player-title">ACE-Step v1</div>
+          <audio aria-label="ACE-Step v1" controls preload="none" src="https://heartmula.github.io/static/audios/ace-step/english/15.mp3"></audio>
+        </div>
+        <div class="player">
+          <div class="meta">C</div>
+          <div class="player-title">DiffRhythm</div>
+          <audio aria-label="DiffRhythm" controls preload="none" src="https://heartmula.github.io/static/audios/diff-rhythm/english/15.mp3"></audio>
+        </div>
+        <div class="player">
+          <div class="meta">D</div>
+          <div class="player-title">YuE v1</div>
+          <audio aria-label="YuE v1" controls preload="none" src="https://heartmula.github.io/static/audios/yue/english/15.mp3"></audio>
+        </div>
+      </div>
+      <div class="source">Audio: <a href="https://heartmula.github.io/" target="_blank" rel="noopener">heartmula.github.io</a>, English sample 15.</div>
+
+      <div class="section-header" id="artist">
+        <div class="section-number">03</div>
+        <div>
+          <div class="section-title">Building an artist from scratch</div>
+          <div class="section-subtitle">A song is a file. An artist is a pipeline.</div>
+        </div>
+      </div>
+      <p class="prose">
+        Let's make one. Say you want a late-night synth-pop singer called Mara Vey: a slightly melancholy voice, neon-and-rain aesthetic, songs about night buses and missed calls. One good track is not enough. To feel like an artist she needs a recognisable voice across songs, the same face on every cover, and a music video where her lips move with the lyrics. In ComfyUI that becomes six stages, each one a workflow you can save and rerun.
+      </p>
+
+      <div class="flow">
+        <div class="flow-step">
+          <div class="meta">01</div>
+          <div class="flow-verb">Write</div>
+          <div class="flow-tool">Lyrics by you, or a local LLM through Ollama as a sparring partner</div>
+        </div>
+        <div class="flow-step">
+          <div class="meta">02</div>
+          <div class="flow-verb">Sing</div>
+          <div class="flow-tool">ACE-Step 1.5 for anything you might sell, YuE2 for personal projects</div>
+        </div>
+        <div class="flow-step">
+          <div class="meta">03</div>
+          <div class="flow-verb">Split</div>
+          <div class="flow-tool">MelBandRoFormer template pulls a clean vocal stem</div>
+        </div>
+        <div class="flow-step">
+          <div class="meta">04</div>
+          <div class="flow-verb">Picture</div>
+          <div class="flow-tool">Qwen-Image-Edit or Flux.2 for a character sheet and covers</div>
+        </div>
+        <div class="flow-step">
+          <div class="meta">05</div>
+          <div class="flow-verb">Perform</div>
+          <div class="flow-tool">Wan2.2-S2V, InfiniteTalk or HuMo for lip-sync, MiniMax H3 where its license allows</div>
+        </div>
+        <div class="flow-step">
+          <div class="meta">06</div>
+          <div class="flow-verb">Cut</div>
+          <div class="flow-tool">Stitch 5 to 15 second clips in DaVinci Resolve or Blender</div>
+        </div>
+      </div>
+
+      <div class="grid-2 mt-32">
+        <div class="card">
+          <div class="meta">Stage 02 · Sing</div>
+          <div class="card-title">The prompt is a lyric sheet</div>
+          <p class="card-desc">Music models take two inputs: a style description and lyrics with section markers. The markers do more work than people expect. A <code>[chorus]</code> tag is how the model knows to lift the energy and repeat the hook, and an <code>[instrumental]</code> break gives your video editor room to breathe. Generate eight takes with different seeds, keep the one where the hook sticks, and write down that seed. That is now Mara's voice.</p>
+        </div>
+        <div class="card">
+          <div class="meta">Stage 03 · Split</div>
+          <div class="card-title">Why you need the stems</div>
+          <p class="card-desc">Lip-sync models listen to the audio you give them. Feed them the full mix and the kick drum makes the mouth twitch. Run the song through the official <code>audio_melbandroformer_audio_separation</code> template first and drive the video with the vocal stem only, then put the full mix back on in the edit. Stems also let you swap the instrumental, or run the vocal through a voice conversion node like <a class="inline-link" href="https://github.com/billwuhao/ComfyUI_Seed-VC" target="_blank" rel="noopener">Seed-VC</a> to keep her timbre consistent across albums.</p>
+        </div>
+      </div>
+
+      <div class="code-block">
+<pre>style:
+  synth-pop, 2010s, female vocal, breathy, intimate,
+  analog pads, gated reverb drums, 104 bpm, A minor, melancholic
+
+lyrics:
+  [verse]
+  Night bus hums a minor key
+  Your name lights up, then lets me be
+  [pre-chorus]
+  I count the stops instead of sheep
+  [chorus]
+  Call me back before the morning
+  Neon rain without a warning
+  [instrumental]
+  [verse]
+  ...</pre>
+      </div>
+
+      <div class="grid-2 mt-32">
+        <div class="card">
+          <div class="meta">Stage 04 · Picture</div>
+          <div class="card-title">Lock the face before anything else</div>
+          <p class="card-desc">The video models in stage 05 animate a reference image, so whatever face you pick here becomes the artist. Generate one portrait you love, then use Qwen-Image-Edit to turn it into a character sheet: front, three-quarter, profile, two outfits, one lighting setup. Every album cover and every video clip starts from that sheet. u/ExportErrorMusic's write-up in the next section makes the same point.</p>
+        </div>
+        <div class="card">
+          <div class="meta">Stage 05 · Perform</div>
+          <div class="card-title">Short clips, many of them</div>
+          <p class="card-desc">No local model renders a four-minute music video in one go. Wan2.2-S2V extends in steps of about 4.8 seconds, MiniMax H3 produces roughly 15-second clips. So you slice the vocal stem into lines, render one clip per line with the character sheet as reference, and add some B-roll from a plain image-to-video model for the instrumental parts. The <a class="inline-link" href="https://comfy.org/workflows/templates-wan2_1_infinitetalk_music-1eab7aa23f6a/" target="_blank" rel="noopener">InfiniteTalk music template</a> is the easiest place to start.</p>
+          <p class="card-desc">If you live in the EU, the UK, the US or South Korea, leave MiniMax H3 out. Its community license excludes those regions for any use, and Comfy's Professional licence starts at $5,000 a month. Wan2.2-S2V, InfiniteTalk and HuMo are all Apache 2.0.</p>
+        </div>
+      </div>
+
+      <div class="liner">
+        <div class="meta">Hypothetical credits</div>
+        <div class="card-title">Mara Vey, "Night Bus"</div>
+        <p class="card-desc">What the credits would look like if you followed the walkthrough above. This track does not exist; I did not render it.</p>
+        <dl class="liner-grid">
+          <dt>Words</dt><dd>Written by a human. Track 06 explains why.</dd>
+          <dt>Vocals, music</dt><dd>ACE-Step 1.5, seed kept in the workflow file</dd>
+          <dt>Stems</dt><dd>MelBandRoFormer</dd>
+          <dt>Face, cover</dt><dd>Qwen-Image-Edit character sheet, five reference angles</dd>
+          <dt>Video</dt><dd>Wan2.2-S2V for the singing shots, image-to-video for B-roll</dd>
+          <dt>Edit</dt><dd>DaVinci Resolve</dd>
+          <dt>Hardware</dt><dd>One desktop, one GPU, no API keys</dd>
+        </dl>
+      </div>
+
+      <div class="section-header" id="samples">
+        <div class="section-number">04</div>
+        <div>
+          <div class="section-title">People who already shipped it</div>
+          <div class="section-subtitle">Real songs and videos made on home hardware</div>
+        </div>
+      </div>
+      <p class="prose">
+        Most of the AI music videos that go viral on r/StableDiffusion still use Suno for the song and a local model only for the visuals. In the ones below, the audio was generated locally too.
+      </p>
+
+      <div class="grid-2">
+        <div class="video">
+          <iframe src="https://www.youtube-nocookie.com/embed/rdBA3LQfO5I" title="AudioChef - Boy They Buried" loading="lazy" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+          <div class="meta">u/Darkseal · YuE2 + MiniMax H3 · RTX 5060 Ti</div>
+          <div class="card-title">AudioChef, "Boy They Buried"</div>
+          <p class="card-desc">A fully local music video on an RTX 5060 Ti, a mid-range card. The song comes from YuE2, the visuals are 8 to 10 second MiniMax H3 clips, and everything was cut together in Blender. Posted as "<a class="inline-link" href="https://www.reddit.com/r/StableDiffusion/comments/1wzhl0j/minimax_h3_yue_2_new_headcanon/" target="_blank" rel="noopener">Minimax H3 + Yue 2 = New Headcanon</a>". It shows that you do not need a 5090 to get here.</p>
+        </div>
+        <div class="video">
+          <iframe src="https://www.youtube-nocookie.com/embed/dkaFzAqpi_w" title="ComfyUI Song by Aurel Manea" loading="lazy" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+          <div class="meta">u/aurelm · HeartMuLa + LTX-2 + Z-Image Turbo</div>
+          <div class="card-title">Aurel Manea, "ComfyUI Song"</div>
+          <p class="card-desc">A song about the experience of using ComfyUI itself, made in ComfyUI. HeartMuLa for the track, Z-Image Turbo for stills, LTX-2 for motion, and an upscale pass at the end. The lyrics were drafted with ChatGPT, so not every step was local. The lyrics are, in the author's own words, <a class="inline-link" href="https://www.reddit.com/r/StableDiffusion/comments/1qj4x45/" target="_blank" rel="noopener">vulgar</a>. Anyone who has fought a missing custom node at 2 a.m. will relate.</p>
+        </div>
+      </div>
+
+      <div class="sub-head">More local songs and videos</div>
+      <div class="grid-2">
+        <div class="post-link">
+          <div class="meta">u/Delicious-Farmer-234 · Oct 2026</div>
+          <div class="card-title">H3 + UVR + YuE2-3B = Music Video</div>
+          <p class="card-desc">Stock 8-bit YuE2 for the song, vocals split with BS-RoFormer, and the clean stem fed to H3 for lip-sync at 1152×640, 24 fps. The same trick as stage 03, with BS-RoFormer instead of MelBandRoFormer.</p>
+          <a class="thread-link" href="https://www.reddit.com/r/StableDiffusion/comments/1x5h0re/h3_uvr_yue23b_music_video/" target="_blank" rel="noopener">Open thread →</a>
+        </div>
+        <div class="post-link">
+          <div class="meta">u/External_Trainer_213 · Feb 2026</div>
+          <div class="card-title">Wan 2.2 HuMo + SVI Pro + ACE-Step 1.5 Turbo</div>
+          <p class="card-desc">ACE-Step 1.5 sings, HuMo animates the singer. Built on <a class="inline-link" href="https://civitai.com/models/2399224" target="_blank" rel="noopener">Thalion7's workflow on Civitai</a>, which has more than 800 downloads.</p>
+          <a class="thread-link" href="https://www.reddit.com/r/StableDiffusion/comments/1ravdcn/wan_22_humo_svi_pro_acestep_15_turbo/" target="_blank" rel="noopener">Open thread →</a>
+        </div>
+        <div class="post-link">
+          <div class="meta">u/noxietik3 · Feb 2026</div>
+          <div class="card-title">LTX-2 + Ace Step 1.5 Music Video</div>
+          <p class="card-desc">Posted a week after ACE-Step 1.5 landed in ComfyUI. Song and video both made locally, with LTX-2 for the visuals.</p>
+          <a class="thread-link" href="https://www.reddit.com/r/StableDiffusion/comments/1r0tpr8/ltx2_ace_step_15_music_video/" target="_blank" rel="noopener">Open thread →</a>
+        </div>
+        <div class="post-link">
+          <div class="meta">u/CryptoBeth96</div>
+          <div class="card-title">YuE 2 Cover Song</div>
+          <p class="card-desc">Uses YuE2's cover mode with only native ComfyUI nodes, and shares the workflow in the thread.</p>
+          <a class="thread-link" href="https://www.reddit.com/r/StableDiffusion/comments/1weuhip/yue_2_cover_song/" target="_blank" rel="noopener">Open thread →</a>
+        </div>
+      </div>
+
+      <div class="sub-head">Tools and write-ups</div>
+      <div class="grid-2">
+        <div class="post-link">
+          <div class="meta">u/ExportErrorMusic · RTX 4090</div>
+          <div class="card-title">Lessons learned after making a music video with H3</div>
+          <p class="card-desc">A practical write-up for the video side: character reference sheets first, and a warning that passing an audio reference bloats VRAM usage dramatically, although the lip-sync was worth it. The thread does not say how the song itself was made.</p>
+          <a class="thread-link" href="https://www.reddit.com/r/StableDiffusion/comments/1vofr86/lessons_learned_after_making_a_music_video_with_h3/" target="_blank" rel="noopener">Open thread →</a>
+        </div>
+        <div class="post-link">
+          <div class="meta">u/_roblaughter_ · 450+ upvotes</div>
+          <div class="card-title">A local Suno clone powered by ACE-Step 1.5</div>
+          <p class="card-desc"><a class="inline-link" href="https://github.com/roblaughter/ace-step-studio" target="_blank" rel="noopener">ace-step-studio</a> wraps the model in a Suno-style interface and calls ComfyUI for the cover art. Good if you want the pipeline without looking at nodes.</p>
+          <a class="thread-link" href="https://www.reddit.com/r/StableDiffusion/comments/1qy7kx1/" target="_blank" rel="noopener">Open thread →</a>
+        </div>
+      </div>
+
+      <div class="card mt-32">
+        <div class="meta">Steal a workflow</div>
+        <div class="card-title">Whole-artist pipelines on Civitai</div>
+        <div class="list">
+          <div class="list-item">
+            <div class="list-label">YuE2 × H3</div>
+            <div class="list-body"><a class="inline-link" href="https://civitai.com/models/2975051" target="_blank" rel="noopener">One prompt → one song → a music video</a> by koyan0418439. Generates the song, cuts on the bar lines and lip-syncs automatically. Over 1,000 downloads, updated 22 Oct 2026.</div>
+          </div>
+          <div class="list-item">
+            <div class="list-label">ACE-Step XL</div>
+            <div class="list-body"><a class="inline-link" href="https://civitai.com/models/2370592" target="_blank" rel="noopener">Song + Lyrics + Album Cover + Video Publisher</a> by Protagonist_NL. The closest thing to "AI artist in one graph" I found.</div>
+          </div>
+          <div class="list-item">
+            <div class="list-label">HuMo</div>
+            <div class="list-body"><a class="inline-link" href="https://civitai.com/models/2058189" target="_blank" rel="noopener">Wan HuMo Music Video Automation</a> by vrgamedevgirl. Bring your own song and reference image.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card mt-32">
+        <div class="meta">Official samples</div>
+        <div class="card-title">The authors' own demos</div>
+        <p class="card-desc">These are the demo files published by the model authors and the preview attached to ComfyUI's official template. They are best cases, not typical runs, so treat them as the ceiling of what each model can do.</p>
+      </div>
+      <div class="grid-3 player-row">
+        <div class="player">
+          <div class="meta">ACE-Step 1.5</div>
+          <div class="player-title">English metal</div>
+          <p class="player-note">Distorted guitars and a shouted chorus. A good stress test for whether the vocals survive a dense mix.</p>
+          <audio aria-label="ACE-Step 1.5, English metal" controls preload="none" src="https://ace-step.github.io/ace-step-v1.5.github.io/mp3/samples/GeneralSongs/en_metal.mp3"></audio>
+        </div>
+        <div class="player">
+          <div class="meta">ACE-Step 1.5</div>
+          <div class="player-title">Japanese pop</div>
+          <p class="player-note">Shows off the multilingual side. Mara Vey could release a Japanese single without changing the workflow.</p>
+          <audio aria-label="ACE-Step 1.5, Japanese pop" controls preload="none" src="https://ace-step.github.io/ace-step-v1.5.github.io/mp3/samples/GeneralSongs/ja_pop.mp3"></audio>
+        </div>
+        <div class="player">
+          <div class="meta">ACE-Step 1.5</div>
+          <div class="player-title">Phonk</div>
+          <p class="player-note">Cowbell, 808s and chopped vocals.</p>
+          <audio aria-label="ACE-Step 1.5, Phonk" controls preload="none" src="https://ace-step.github.io/ace-step-v1.5.github.io/mp3/samples/GeneralSongs/en_phonk.mp3"></audio>
+        </div>
+        <div class="player">
+          <div class="meta">ACE-Step 1.5 XL</div>
+          <div class="player-title">Pop rock anthem</div>
+          <p class="player-note">The 4B version. Listen to how the chorus opens up compared to the base model.</p>
+          <audio aria-label="ACE-Step 1.5 XL, Pop rock anthem" controls preload="none" src="https://ace-step.github.io/ace-step-v1.5.github.io/mp3/samples/XLDemos/en_pop_rock_anthem.mp3"></audio>
+        </div>
+        <div class="player">
+          <div class="meta">YuE2 cover mode</div>
+          <div class="player-title">Jingle Bells, heavy metal</div>
+          <p class="player-note">A public-domain melody restyled into metal. This is what the cover template does with your own song.</p>
+          <audio aria-label="YuE2 cover mode, Jingle Bells, heavy metal" controls preload="none" src="https://map-yue2.github.io/assets/covers/jingle-bells-heavy-metal/jingle-bells-heavy-metal.mp3"></audio>
+        </div>
+        <div class="player">
+          <div class="meta">ComfyUI template</div>
+          <div class="player-title">ACE-Step 1.5 default workflow</div>
+          <p class="player-note">The preview the ComfyUI team attached to the official template, made with its default settings.</p>
+          <audio aria-label="ComfyUI template, ACE-Step 1.5 default workflow" controls preload="none" src="https://raw.githubusercontent.com/Comfy-Org/workflow_templates/main/templates/audio_ace_step_1_5_checkpoint-1.mp3"></audio>
+        </div>
+      </div>
+      <div class="source">Audio: <a href="https://ace-step.github.io/ace-step-v1.5.github.io/" target="_blank" rel="noopener">ACE-Step 1.5 demo page</a>, <a href="https://map-yue2.github.io/" target="_blank" rel="noopener">YuE2 demo page</a>, <a href="https://github.com/Comfy-Org/workflow_templates" target="_blank" rel="noopener">Comfy-Org/workflow_templates</a>.</div>
+
+      <div class="section-header" id="hardware">
+        <div class="section-number">05</div>
+        <div>
+          <div class="section-title">What your machine needs</div>
+          <div class="section-subtitle">The song is cheap. The video is not.</div>
+        </div>
+      </div>
+      <div class="grid-3">
+        <div class="card">
+          <div class="meta">8 GB card</div>
+          <div class="card-title">Songwriter</div>
+          <p class="card-desc">ACE-Step 1.5 runs in under 4 GB and HeartMuLa fits in about 8 GB when quantized. You can produce a full album and its cover art. Lip-synced video will be slow or out of reach.</p>
+        </div>
+        <div class="card">
+          <div class="meta">16 GB card</div>
+          <div class="card-title">Indie artist</div>
+          <p class="card-desc">ACE-Step 1.5 XL with offload, YuE2, and short video clips. u/Darkseal made the AudioChef video above with MiniMax H3 on an RTX 5060 Ti, one 8 to 10 second clip at a time, over several days.</p>
+        </div>
+        <div class="card">
+          <div class="meta">24 to 32 GB card</div>
+          <div class="card-title">Label</div>
+          <p class="card-desc">Everything in this post at a comfortable pace. MiniMax Music 3 fits at full precision. MiniMax H3's pruned checkpoints are 16 to 40 GB on disk and the full one is 66 GB, so plan for SSD space as much as for VRAM.</p>
+        </div>
+      </div>
+      <div class="highlight-box">
+        <div class="meta">Where the time goes</div>
+        <div class="card-title">Minutes for the song, days for the video</div>
+        <p class="card-desc">ACE-Step gives you a new take in seconds, so you can audition dozens of seeds for a single song. YuE2 needs a bit over a minute per song on a 4090. The video is where the time goes: u/Darkseal wrote that the AudioChef video took a few days of rendering clips before the edit could start. Plan the video as the bulk of the project.</p>
+      </div>
+
+      <div class="section-header" id="fineprint">
+        <div class="section-number">06</div>
+        <div>
+          <div class="section-title">Hidden track: the fine print</div>
+          <div class="section-subtitle">Local does not mean license-free</div>
+        </div>
+      </div>
+      <p class="prose">
+        Running a model on your own machine means nobody can see what you make. It does not mean you can sell what you make. Each model carries its own license, and those licenses are much less alike than the "open weights" label suggests.
+      </p>
+      <div class="scroll-hint">Scroll the table →</div>
+      <div class="table-wrap">
+        <table class="spec">
+          <thead>
+            <tr><th>Tool</th><th>Can you sell the output?</th><th>What to watch for</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>ACE-Step 1.5</td><td><span class="tag solid">Yes</span></td><td>MIT, and the authors explicitly allow commercial use. They say the training data is licensed, royalty-free or synthetic, without listing it.</td></tr>
+            <tr><td>YuE2</td><td><span class="tag">No</span></td><td>CC BY-NC 4.0. Great for demos and fan projects, not for Spotify.</td></tr>
+            <tr><td>MiniMax Music 3</td><td><span class="tag">With terms</span></td><td>Free commercial use, but a product or service using the model must show "MiniMax-Music3" in its interface, and companies above $20M yearly revenue need written permission. No regional exclusions.</td></tr>
+            <tr><td>HeartMuLa</td><td><span class="tag solid">Yes</span></td><td>Apache 2.0. The paper describes an audio watermark; the open-source release does not mention one.</td></tr>
+            <tr><td>Stable Audio</td><td><span class="tag">Under $1M</span></td><td>Stability Community License: free below $1M yearly revenue.</td></tr>
+            <tr><td>MiniMax H3</td><td><span class="tag">Region locked</span></td><td>The community license excludes the EU, the UK, the US and South Korea for any use, including outputs. Elsewhere it is free under $20M yearly revenue with a "Powered by MiniMax H3" credit. Comfy sells a Professional licence from $5,000 a month.</td></tr>
+            <tr><td>Wan2.2-S2V, InfiniteTalk, HuMo</td><td><span class="tag solid">Yes</span></td><td>Apache 2.0. The safe choice for lip-sync if you are in one of H3's excluded regions.</td></tr>
+            <tr><td>Seed-VC</td><td><span class="tag">Check</span></td><td>The upstream project is GPL-3.0. That covers the code, but read it before you build a product around it.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="grid-2 mt-32">
+        <div class="card">
+          <div class="card-title">Before you upload</div>
+          <div class="checklist">
+            <div class="check-item"><span class="check-bullet">✓</span>Write the lyrics yourself. The US Copyright Office's <a class="inline-link" href="https://www.copyright.gov/ai/Copyright-and-Artificial-Intelligence-Part-2-Copyrightability-Report.pdf" target="_blank" rel="noopener">2025 report</a> holds that purely AI-generated material is not copyrightable. Your words are the part you can actually own.</div>
+            <div class="check-item"><span class="check-bullet">✓</span>Disclose it. DistroKid added AI credits to its upload flow in May 2026, and Spotify takes AI disclosures through distributors and says disclosing will not hurt your ranking.</div>
+            <div class="check-item"><span class="check-bullet">✓</span>Keep the workflow JSON and seed for every release. If anyone questions how a track was made, you can regenerate it.</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Things that will get you removed</div>
+          <div class="checklist">
+            <div class="check-item"><span class="check-bullet">!</span>Cloning a real singer's voice. Spotify only allows vocal impersonation with that artist's permission.</div>
+            <div class="check-item"><span class="check-bullet">!</span>Covers of commercial songs. The cover modes are impressive, and a takedown is the quickest way to learn that the melody still belongs to someone else.</div>
+            <div class="check-item"><span class="check-bullet">!</span>Mass uploads. Spotify has removed more than 75 million spam tracks, Deezer deletes AI tracks nobody plays, and Bandcamp bans AI music outright.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="cta">
+        <div class="cta-label">Outro</div>
+        <div class="cta-title">The song takes seconds. The artist takes a weekend.</div>
+        <p class="cta-desc">Every stage of an AI artist now runs on one desktop: the voice, the band, the face and the video. The best examples above did not need the biggest cards. Their makers locked a character early, separated the vocals before lip-sync, and spent most of their time on the edit. Open ComfyUI, load the ACE-Step 1.5 template, and write the first verse yourself.</p>
+        <a class="cta-link" href="https://docs.comfy.org/tutorials/audio/ace-step/ace-step-v1-5" target="_blank" rel="noopener">ACE-Step 1.5 in ComfyUI →</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-text">© 2026 CHSAMI</div>
+    <a class="footer-link" href="../index.html">Back to Home</a>
+  </footer>
+</body>
+</html>

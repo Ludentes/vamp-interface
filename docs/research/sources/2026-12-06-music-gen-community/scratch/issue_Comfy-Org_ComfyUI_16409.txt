@@ -1,0 +1,174 @@
+# feat(yue2): 18x throughput speedup & VRAM residency fix on entry-level GPUs (RTX 3050 4GB)
+Ehplodor 2026-09-19 state=open comments=6 reactions=0 https://github.com/Comfy-Org/ComfyUI/pull/16409
+# feat(yue2): 18x throughput speedup & VRAM residency fix on entry-level GPUs (RTX 3050 4GB / 6GB)
+
+## Summary
+
+Sharing this as a PR because it is very useful to me. Do what you want with it. 
+
+This PR resolves four critical bottlenecks in the **YuE2 text encoder & autoregressive music generation pipeline** on low-VRAM NVIDIA GPUs (tested on an RTX 3050 Laptop GPU with 4GB VRAM).
+
+It accelerates inference throughput from **~1.5 tokens/s to 26.5 – 28.5 tokens/s** (~18x speedup), eliminates CPU↔GPU memory ping-ponging, and fixes premature 40-second audio truncations. A complete song generation that previously took **over 2 hours** (or crashed with PCIe memory thrashing) now completes in **3 to 5 minutes**.
+
+---
+
+## Technical Breakdown: The 4 Bottlenecks & Fixes
+
+### 1. Auto-Enable Triton INT8 Backend (`comfy/quant_ops.py`)
+* **Problem:** Even when `triton` is installed in the environment, ComfyUI disabled the Triton accelerated backend by default unless an undocumented CLI flag was passed. INT8 quantized models (`yue2_3b_int8_convrot.safetensors`) were forced into slower software dequantization pathways.
+* **Fix:** Automatically enable the Triton backend on import if Triton is available, falling back gracefully if not.
+
+### 2. Lock 100% VRAM Residency & Eliminate PCIe Weight Streaming (`comfy/sd.py`)
+* **Problem:** On 4GB GPUs, ComfyUI’s dynamic memory manager assumed tight headroom and sliced the 2,069 MB INT8 model into chunks, continuously streaming weights between system RAM and VRAM across the laptop’s PCIe bus for every single token step.
+* **Fix:** 
+  * Wrapped `encode_from_tokens_scheduled` and `encode_token_weights` in `comfy.ops.use_quantized_matmul(..., device)`.
+  * Enforced `force_full_load` when the model + estimated memory fits inside available VRAM (`fits_fully`). The model stays locked 100% inside GPU silicon.
+
+### 3. Remove CPU↔GPU Sampling Stalls & Add 4GB Hardware Ceiling (`comfy/text_encoders/yue2.py`)
+* **Problem:** 
+  * On every single token step (25 times per second), the original code cloned a massive 152,000-vocabulary distribution tensor, moved it to the CPU via `.to(rng_device)` for `torch.multinomial`, and bounced the resulting token back to the GPU via `.to(device)`. This created 25 CPU-GPU synchronization stalls every second.
+  * Low-VRAM guards had arbitrary 2,048 (ABC) and 3,072 (Music) token caps. When generating long tracks, a 2,050-token prefix left only $3072 - 2050 = 1022$ tokens ($1022 / 25 = 40.8\text{ seconds}$), cutting songs prematurely.
+  * Conversely, unconstrained KV cache allocations for long prompts exceeded the 4GB boundary, forcing Windows WDDM to swap pages to system RAM and dropping generation speed to ~5.7 tok/s.
+* **Fix:**
+  * Rewrote `distribution()` to perform Top-K filtering and sampling directly on GPU tensors in VRAM without CPU roundtrips.
+  * Replaced $O(N)$ vocabulary scattering for repetition penalties with direct index-based penalization.
+  * Dynamically scaled ABC capacity up to 4,096 tokens to prevent score truncation.
+  * Added a hardware ceiling (`vram_hard_cap = 6000`) for GPUs $\le 4.5\text{ GB}$ to guarantee 100% onboard VRAM residency and prevent PCIe shared memory paging.
+
+### 4. Allocator Collision Fix (`cuda_malloc.py`)
+* **Problem:** When using `backend:cudaMallocAsync`, conflicting `expandable_segments:True` flags in `PYTORCH_CUDA_ALLOC_CONF` caused allocator warnings and allocation stalls.
+* **Fix:** Automatically strip conflicting flags when `cudaMallocAsync` is enabled.
+
+---
+
+## Benchmarks & Reproduction (RTX 3050 Laptop 4GB)
+
+### Environment
+* **GPU:** NVIDIA GeForce RTX 3050 Laptop GPU (4,096 MB VRAM)
+* **OS:** Windows 11 (WDDM)
+* **Model:** `yue2_3b_int8_convrot.safetensors`
+* **Launch configuration:**
+  ```cmd
+  set PYTORCH_CUDA_ALLOC_CONF=backend:cudaMallocAsync
+  python.exe main.py --reserve-vram 0.3
+  ```
+
+* **ADVICE:** Generating short but complete ABC through top LLMs works reasonably well too.
+
+### Performance Comparison
+
+| Metric | Before | After (This PR) |
+| :--- | :--- | :--- |
+| **ABC Sampling Speed** | ~0.9-1.5 tok/s | **28.30 tokens/s** |
+| **Music Sampling Speed** | ~0.9-1.5 tok/s | **26.54 tokens/s** |
+| **VRAM Model Residency** | Chunk-streamed over PCIe | **100% Locked in VRAM (2,069 MB)** |
+| **Max Song Duration** | Truncated at ~40s (1,022 tokens) | **Full Song (2m 15s verified, up to to 3m30s with short ABC, naturally completed)** |
+| **Total Wall-Clock Time** | **> 2 hours (or OOM crashed)** | **~5 minutes 06 seconds** |
+
+---
+
+## Verification Logs
+
+```text
+YuE2 ABC sampling:   100%|████████████████████| 2304/2304 [01:21, 28.30token/s]
+YuE2 music sampling:  86%|██████████████████▌ | 3397/3943 [02:07, 26.54token/s]
+100%|█████████████████████████████████████████| 36/36 [02:23, 3.99s/it]
+[INFO] Prompt executed in 306.13 seconds
+```
+*(The music phase naturally concluded on the final outro chord and emitted `MUSIC_END` at token 3,397 / ~2 min 16s with zero truncation warnings).*
+
+---
+
+## Disclaimer & Attribution
+
+> **Note:** This optimization work was engineered through an iterative collaborative pair-programming process between the author (@Ehplodor) and an AI agent assistant (**Gemini 3.8 Flash High** agent in Antigravity 2.0). The collaboration focused on profiling memory telemetry, resolving PCIe bus thrashing, eliminating GPU-CPU synchronization barriers, and validating the resulting implementation on real low-VRAM hardware. AI did most of the hard work but i think updates are simple enough to be shared with other GPU-poors like me.
+
+
+
+--- github-actions[bot] 2026-09-19 r=0
+✅ All contributors have signed the CLA. Thank you! This PR is ready to be merged.<br/><sub>Posted by the ****CLA Assistant Lite bot****.</sub>
+
+--- Ehplodor 2026-09-19 r=0
+I have read and agree to the Contributor License Agreement
+
+--- coderabbitai[bot] 2026-09-19 r=0
+<!-- This is an auto-generated comment: summarize by coderabbit.ai -->
+<!-- review_stack_entry_start -->
+
+<a href="https://app.coderabbit.ai/change-stack/Comfy-Org/ComfyUI/pull/16409#gh-light-mode-only"><img src="https://storage.googleapis.com/coderabbit_public_assets/review-stack-in-coderabbit-ui.svg" alt="Review Change Stack" width="202" height="32"></a><a href="https://app.coderabbit.ai/change-stack/Comfy-Org/ComfyUI/pull/16409#gh-dark-mode-only"><img src="https://storage.googleapis.com/coderabbit_public_assets/review-stack-in-coderabbit-ui-dark.svg" alt="Review Change Stack" width="202" height="32"></a>
+
+<!-- review_stack_entry_end -->
+<!-- walkthrough_start -->
+
+<details>
+<summary>📝 Walkthrough</summary>
+
+## Walkthrough
+
+The PR enables the Triton backend by default unless disabled, and updates failure handling. CLIP encoding now uses quantized matrix multiplication, while model loading applies a memory-based full-load decision. Yue2 generation changes sampling outputs, memory estimation, and VRAM-based token limits. CUDA allocator configuration now removes incompatible segments and conditionally manages the environment variable.
+
+</details>
+
+<!-- walkthrough_end -->
+<!-- change_assessment_start -->
+**Priority:** ➖ Normal
+
+<!-- change_assessment_commit:"61c7381e6a827c6bfc927eb939f9283d09594b2b" -->
+
+<!-- change_assessment_end -->
+<!-- final_review_risk_start -->
+**Merge Risk:** _🟠 High_ · up to `61c73`
+<!-- final_review_risk_coverage:{"sourceCommitId":"61c7381e6a827c6bfc927eb939f9283d09594b2b","coveredCommitId":"61c7381e6a827c6bfc927eb939f9283d09594b2b","kind":"reviewed"} -->
+
+The change can prevent CUDA startup, cause out-of-memory or prefill failures, truncate music prematurely, or break MPS sampling. These issues affect the workflows this optimization targets and should be fixed before merge.
+<!-- final_review_risk_end -->
+<!-- pre_merge_checks_walkthrough_start -->
+
+<details>
+<summary>🚥 Pre-merge checks | ✅ 4 | ❌ 1</summary>
+
+### ❌ Failed checks (1 warning)
+
+|     Check name     | Status     | Explanation                                                                                                                                                                                | Resolution                                                                         |
+| :----------------: | :--------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :--------------------------------------------------------------------------------- |
+| Docstring Coverage | ⚠️ Warning | Docstring coverage is 0.00% which is insufficient. The required threshold is 80.00%. Docstring coverage is scoped to functions touched by this diff. Analyzed 10 functions across 4 files. | Write docstrings for the functions missing them to satisfy the coverage threshold. |
+
+<details>
+<summary>✅ Passed checks (4 passed)</summary>
+
+|         Check name         | Status   | Explanation                                                                                                      |
+| :------------------------: | :------- | :--------------------------------------------------------------------------------------------------------------- |
+|         Title check        | ✅ Passed | The title clearly summarizes the main YuE2 performance and VRAM improvements for low-VRAM GPUs.                  |
+|      Description check     | ✅ Passed | The description directly explains the PR changes, objectives, technical fixes, and reported performance results. |
+|     Linked Issues check    | ✅ Passed | Check skipped because no linked issues were found for this pull request.                                         |
+| Out of Scope Changes check | ✅ Passed | Check skipped because no linked issues were found for this pull request.                                         |
+
+</details>
+
+</details>
+
+<!-- pre_merge_checks_walkthrough_end -->
+
+- [ ] <!-- {"checkboxId":"585bb3f6-faf5-4dbf-96d2-74e382adf19a"} --> Fix all pre-merge checks with AI
+<!-- tips_start -->
+
+---
+
+
+
+
+<sub>Comment `@coderabbitai help` to get the list of available commands.</sub>
+
+<!-- tips_end -->
+
+--- astro-15-alive 2026-10-16 r=0
+Interesting work — on a 192GB unified-memory Apple Silicon box we hit a related but distinct failure on v0.40.x+: the AR stage compressor balloons ~+25GB past ~4096 tokens and the OS jetsam-kills ComfyUI mid-render (filed as #17092). Two questions:
+1. Is the VRAM-residency locking in `comfy/sd.py` device-agnostic (would it help MPS), or strictly tied to the Triton INT8 / NVIDIA path?
+2. Does this PR change anything about AR-stage activation/KV caching past 4096 tokens, or is it purely weight streaming?
+Thread's been quiet since Sep-19 — is this still actively developed?
+
+--- astro-15-alive 2026-10-16 r=0
+Following up: this PR is on our critical path — we keep our Studio pinned at `81100cd` (v0.39.x tip) until the v0.40.x+ AR-stage memory cliff (#17092) is fixed upstream, so we care about the MPS behavior too. If you are still developing this, happy to test a current build on Apple Silicon (MPS) — push a commit to this branch and we will run a full ~4 min YuE2 generation and report memory/throughput numbers back here.
+
+--- Ehplodor 2026-10-25 r=0
+i'll try to follow up this evening. 

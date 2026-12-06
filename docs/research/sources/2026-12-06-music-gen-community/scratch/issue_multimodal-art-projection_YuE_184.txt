@@ -1,0 +1,90 @@
+# 廣東話的支持
+ShadowKozi 2026-09-15 state=open comments=8 reactions=0 https://github.com/multimodal-art-projection/YuE/issues/184
+請問會支持粵語嗎?
+
+--- gliang 2026-09-19 r=1
+I've tried many times, but it's not really working. The quality is really bad, and the vocals sound like half Mandarin, half Cantonese.
+The versions I tried were full BF16, INT8, and GGUF.
+I have to include these words in the lyrics: "喺度", "睇到", "點解", "諗緊", "咗", "嘅". Then the model will output Cantonese, but the overall quality is still really bad. I'm not sure if anyone else can generate good-quality Cantonese songs. I would like to know too
+
+--- xiangzhai 2026-09-28 r=0
+Hi @gliang  
+
+How about the song original Leslie Cheung cover by YuE2 https://www.bilibili.com/video/BV1TMh16WEJu/
+
+Thanks,
+Leslie Zhai
+
+--- ron0115 2026-10-27 r=0
+> 2\. Hi [@gliang](https://github.com/gliang)
+>     How about the song original Leslie Cheung cover by YuE2 https://www.bilibili.com/video/BV1TMh16WEJu/
+>     Thanks,
+>     Leslie Zhai
+
+你好 请问是怎么操作的啊
+
+--- xiangzhai 2026-10-27 r=0
+Hi,
+
+@ron0115 我直接使用的 ComfyUI  https://github.com/Comfy-Org/ComfyUI/releases/download/v0.43.0/ComfyUI_windows_portable_nvidia.7z
+工作流选择 YuE2 Music Cover： https://docs.comfy.org/zh/tutorials/audio/yue2/yue2#audio_yue2_music_cover
+
+Thanks,
+Leslie Zhai
+
+--- howDoILearnPython 2026-11-03 r=0
+when you directly copy some well known cantonese song lyrics for it, it might initiate cantonese singing with accurate cantonese pronounciation.  but when you use self innovated proper written chinese, it almost always sing in chinese.
+
+--- howDoILearnPython 2026-11-03 r=1
+> 1. I've tried many times, but it's not really working. The quality is really bad, and the vocals sound like half Mandarin, half Cantonese.
+>    The versions I tried were full BF16, INT8, and GGUF.
+>    I have to include these words in the lyrics: "喺度", "睇到", "點解", "諗緊", "咗", "嘅". Then the model will output Cantonese, but the overall quality is still really bad. I'm not sure if anyone else can generate good-quality Cantonese songs. I would like to know too
+
+Just in case you wanna enforce cantonese (the effect will not be good, but it speak cantonese even the lyrics is written chinese) in style, you can keep repeating the cantonese keyword for multiple time to increase the weight.
+i tried and it work. but for production, the performance isn't good.
+Just in case you wanna hear the sample, i made this testing.
+
+https://filedn.com/lWNEXt4K3B47IzAygOKsOPL/YuE2/01a1a175-e9f8-7646-82e1-75da5c12a055.flac
+
+
+--- xiangzhai 2026-11-04 r=0
+> when you directly copy some well known cantonese song lyrics for it, it might initiate cantonese singing with accurate cantonese pronounciation. but when you use self innovated proper written chinese, it almost always sing in chinese.
+
+Indeed. I tried [爱如潮水](https://open.spotify.com/track/0OOIgBn2ba6BQLInoUuZnj) with original Mandarin lyrics even used `Cantopop`, `Cantonese` prompt, it is still Mandarin.
+
+--- howDoILearnPython 2026-11-04 r=1
+> 7\. > when you directly copy some well known cantonese song lyrics for it, it might initiate cantonese singing with accurate cantonese pronounciation. but when you use self innovated proper written chinese, it almost always sing in chinese.
+>     
+>     
+>     Indeed. I tried [爱如潮水](https://open.spotify.com/track/0OOIgBn2ba6BQLInoUuZnj) with original Mandarin lyrics even used `Cantopop`, `Cantonese` prompt, it is still Mandarin.
+
+OK it sounds challenging.
+i tried that lyrics and actually it can use cantonese
+you can listen here
+
+https://filedn.com/lWNEXt4K3B47IzAygOKsOPL/YuE2/Enforced%20Cantonese.flac
+
+the prompt i use as below
+
+廣東話女聲, 廣東話女聲, 廣東話女聲, 廣東話女聲, Hong Kong city pop, Cantonese indie, Cantopop, Cantopop,Cantopop,Cantopop,Female Vocalist, Nostalgic, Acoustic Piano, Clear Cantonese Diction, Clear Cantonese Diction,Clear Cantonese Diction,pop, piano, 65bpm, sad mood
+
+[Intro]
+
+[Verse 1]
+不問你為何流眼淚 不在乎你心裡還有誰
+
+[Pre-Chorus]
+且讓我給你安慰 不論結局是喜是悲
+走過千山萬水 在我心裡你永遠是那麼美
+
+[Verse 2]
+既然愛了就不後悔 再多的苦我也願意背
+
+[Pre-Chorus]
+我的愛如潮水 愛如潮水將我向你推 
+緊緊跟隨 愛如潮水它將你我包圍
+[Chorus]
+我再也不願見你在深夜裡買醉 不願別的男人見識你的嫵媚
+你該知道這樣會讓我心碎
+答應我你從此不在深夜裡徘徊 不要輕易嘗試放縱的滋味
+你可知道這樣會讓我心碎

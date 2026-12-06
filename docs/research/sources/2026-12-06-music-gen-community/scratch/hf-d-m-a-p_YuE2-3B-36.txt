@@ -1,0 +1,44 @@
+# Tsunami Wave: two more open fine-tune merges of YuE2-3B, an eight-side ring against SUNO v6 and Musicful V3, and what the spectrum says | #36 | 2026-11-05 | status=open
+
+--- goldhub 2026-11-05 r=0
+Hello m-a-p team and everyone here,
+
+Thank you again for YuE2. Our studio stands on it every day.
+
+A short report from Ruach Studio, the open (AGPL-3.0) local studio built around YuE2: https://github.com/igrbible/Ruach_Studio
+
+**Two new merges.** The second wave of our fine-tune, the **Tsunami Wave (RS-TW 2.0)**, is now public beside the First Wave (RS-FW) in https://huggingface.co/goldhub/YuE2-RS-Finetunes:
+
+- **RS-TW 2.0 ×0.75** is the safe balance. From Ruach Studio 2.0.6 on, it is the Studio's default backbone.
+- **RS-TW 2.0 ×0.9** is bolder and wider («tectonic»), with no promise of stability.
+
+Both were grown over RS-FW 2.4 ×0.75, and each comes as a full set:
+- GGUF in BF16, Q8_0 and Q6_K;
+- BF16 safetensors in your own layout;
+- a ComfyUI pair, bf16 and int8 ConvRot;
+- a json with every file's size and sha256.
+
+The adapters themselves are not published, only the merges.
+
+**What it learned from.** 109,250 tracks, about 6,650 hours. Two thirds of it is instrumental, a third is sung, and a little is speech. English (7 %) and Russian (5.8 %) are the largest of the languages, Hebrew has 1.7 %, and dozens more come in smaller shares. The card gives the full numbers; the sources are described, not linked.
+
+**The ring.** We put our merges against two commercial services, so that we would not just be praising ourselves:
+- 20 songs across genres and languages;
+- eight sides: SUNO v6, Musicful V3, stock YuE2-3B, three First Wave merges and both Tsunami Wave merges;
+- our sides sung at two seeds;
+- every take playable side by side on the Studio's page: https://ruachstudio.igr.bible
+
+Under the takes is a table of measures, with each row's best value in bold. Not every bold is ours.
+
+**What the spectrum says,** in one line: our merges breathe wider.
+- Crest factor (peak over average): SUNO v6 14.4 dB, Musicful V3 15.7 dB, our merges 16.2 to 16.6 dB.
+- Loudness range: 5.9 and 6.0 LU against our 6.4 to 7.0 LU.
+- RS-TW 2.0 ×0.9 is the widest of our merges, as wide as stock YuE2.
+
+Since yue2.cpp's hard peak clipper went out of our build (see discussion #34), every peak in these takes is the model's own.
+
+**Licences.** Our merges are CC BY-NC-SA 4.0, following YuE2's CC BY-NC 4.0. Ruach Studio's code is AGPL-3.0.
+
+We would be glad of your ears and your critique: on the merges, on the measures, or on anything you hear that we don't.
+
+Viktor Zhuromskyy · Ruach Studio
