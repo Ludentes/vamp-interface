@@ -7,6 +7,11 @@ Major documentation changes, newest first. Research docs are append-only evidenc
 
 
 
+
+## 2026-12-20 — final songs build
+
+- `docs/research/2026-12-20-final-songs-build-decisions.md`: every decision of the full build and the diction
+  gap; `docs/runbooks/music-final-songs-manual-verification.md`: what to listen to and check.
 ## 2026-12-20 — ACE lyric-coverage node
 
 - `docs/research/2026-12-20-ace-lyric-coverage.md`: our ComfyUI node for ACE-Step's lyric-coverage score,

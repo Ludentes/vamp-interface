@@ -280,6 +280,10 @@ Every research thread, its report, what it decided, and where its follow-ups liv
 **Grading plan** (`2026-12-20-melody-grading-prior-art.md`, *Plan*): duration-variety reward → within-phrase
 motif measure; port ReLyMe's English scorer; melody-features, POP909 recalibration, IDyOM; ROC listening order.
 
+**Final songs (2026-12-20)** (`2026-12-20-final-songs-build-decisions.md`): symbolic route, CHiAKi without RVC,
+finals = approved YuE2 drafts ru_s5/en_s5, staged ru_S3/en_S2 as candidates, ACE best-of-16 as reference. Main
+open problem: diction (English word recall 0.40–0.46 vs ACE 0.80). Verification: `docs/runbooks/music-final-songs-manual-verification.md`.
+
 **ACE lyric coverage** (`2026-12-20-ace-lyric-coverage.md`): AAS node built and **adopted** for best-of-8
 on the ACE route (Spearman 0.70–0.86 vs Whisper; the pick always beats the group mean).
 
