@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Headless OpenUtau runner for the symbolic spike: imports a MusicXML/MIDI file with OpenUtau's own
+       importers, assigns a DiffSinger singer + phonemizer, dumps notes/phonemes as JSON and renders a WAV
+       through OpenUtau's own render path (PlaybackManager.RenderMixdown). Built against an OpenUtau checkout
+       given by OPENUTAU_SRC (default /home/newub/w/openutau/src). -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <LangVersion>12</LangVersion>
+    <OnnxRuntimeProvider>CPU</OnnxRuntimeProvider>
+    <OpenUtauSrc Condition="'$(OPENUTAU_SRC)' == ''">/home/newub/w/openutau/src</OpenUtauSrc>
+    <OpenUtauSrc Condition="'$(OPENUTAU_SRC)' != ''">$(OPENUTAU_SRC)</OpenUtauSrc>
+    <NoWarn>$(NoWarn);CS8600;CS8602;CS8604</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="$(OpenUtauSrc)/OpenUtau.Core/OpenUtau.Core.csproj" />
+    <PackageReference Include="Serilog.Sinks.Console" Version="6.0.0" />
+  </ItemGroup>
+</Project>

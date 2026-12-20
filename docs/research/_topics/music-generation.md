@@ -280,6 +280,10 @@ Every research thread, its report, what it decided, and where its follow-ups liv
 **Grading plan** (`2026-12-20-melody-grading-prior-art.md`, *Plan*): duration-variety reward → within-phrase
 motif measure; port ReLyMe's English scorer; melody-features, POP909 recalibration, IDyOM; ROC listening order.
 
+**Symbolic route** (`2026-12-20-lyric-import-spike.md`): lyric-import spike **go, with changes** — syllables
+exact, OpenUtau follows the tempo map by MIDI, piano and vocal in sync; needs tempo by MIDI, Pianist Transformer
+map rescaled, stress overrides, piano offset. Next: Kirill listens to the preview, then the one-verse spike.
+
 **Production chain** (`2026-12-20-music-studio-pipeline-design-v2.md`, *Todo*): lyric-import spike (OpenUtau,
 Pianist Transformer, sfizz); ACE AAS rerank, planner CFG fix, timbre reference node, lego/repaint node, YuE2
 melody mode, reward LoRA last; studio steps (key for the singer, whole-song lyrics with stress, lyric craft,

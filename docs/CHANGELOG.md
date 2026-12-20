@@ -4,6 +4,11 @@ Major documentation changes, newest first. Research docs are append-only evidenc
 `docs/research/_topics/` hold current beliefs.
 
 
+
+## 2026-12-20 — lyric-import spike
+
+- `docs/research/2026-12-20-lyric-import-spike.md`: the symbolic route (OpenUtau + CHiAKi, Pianist Transformer,
+  sfizz) works with five changes; report and scripts in `exp_output/song_spec/symbolic_spike/`.
 ## 2026-12-20 — third-party copies removed from the public repo
 
 - `docs/research/sources/*/{raw,text,gh,web,api}/` and a copied paper (1,073 files) are no longer tracked; a

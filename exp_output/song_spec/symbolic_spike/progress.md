@@ -1,0 +1,15 @@
+# Symbolic spike progress (2026-12-20)
+- 2026-12-20T09:19:35-06:00 started; archive dirs created
+- installs: OpenUtau src @3e6360b2 (/home/newub/w/openutau/src), .NET SDK 10.0.405 (/home/newub/w/dotnet/sdk), CHiAKi v1.8.1 zip sha256 3fed3be7… matches SHA256SUMS (installed under /home/newub/w/openutau/xdg-data/OpenUtau/Singers), Pianist Transformer @747df2d1 + HF yhj137/pianist-transformer-rendering (CPU torch 2.7.1, transformers 4.54.0), sfizz @8f58bd97 building, Salamander cloning
+- OpenUtau has no CLI render; wrote headless harness scripts/ou_headless (OpenUtau.Core importers + DIFFS RU phonemizer + PlaybackManager.RenderMixdown). Built OK.
+- finding (code): OpenUtau MusicXML import takes ONE tempo per measure (MeasureBPM returns the first <sound tempo>, placed at measure start) -> mid-bar rubato cannot survive MusicXML import; MIDI import keeps the full tempo map (double bpm).
+- finding (code): this OpenUtau has UNote.tuning (cents) feeding AdjustedTone into the pitch curve -> the microtone route exists, MusicXML import just never fills it ((int)alter).
+- 2026-12-20T09:31:46-06:00 verse score built: 51 notes, 51 syllables == lyrics sidecar lines 1-4, music21 round trip ok; alter probe on note 9; piano_score.mid (LH broken chords, 14 chords)
+- 2026-12-20T09:35:02-06:00 PT (CPU, 5 s) rendered piano; map_midi tempo map median 128 bpm for a 66-bpm score (probe: PT plays slow scores ~2x fast); rescaled map x0.514 -> shared map 56-80 bpm, median 65.8; piano_shared.mid / vocal_shared.mid / verse_bar_tempo.musicxml written
+- piano rendered: sfizz_render + Salamander V3, 0.6 s for 29 s of music
+- vocal rendered headless through OpenUtau (CHiAKi v1.8.1, DIFFS RU, CPU ONNX): ~17-22 s per 29 s verse; 5 variants (xml_shared, midi_shared, xml_bartempo, xml_flat, xml_shared_tuning50) + alter probe (import only)
+- checks run (first pass): (a) 0/51 syllable-note mismatches, 0/26 word import mismatches; (b) OpenUtau note times vs shared map 0.0 ms (tempo from MIDI), bar-tempo MusicXML 14/60 ms median/p95, flat 211 ms; (c) piano onsets +27 ms constant (attack/detector latency), vocal flux onsets 10.8/37 ms median/p95 vs map, vocal-piano after latency correction 13/40 ms; (d) alter 0.5 truncated to 0 (tone 67, tuning 0); UNote.tuning=50 gives +49 cents measured
+- sources saved: docs/research/sources/2026-12-20-symbolic-spike (PT HF card, CHiAKi SHA256SUMS, Salamander LICENSE, Salamander releases API = empty list)
+- reproduce.sh written; end-to-end rerun started
+- 2026-12-20T09:52:35-06:00 reproduce.sh rerun: identical tempo map and identical measure.json (all keys); one uv download hung in the reproduce shell's measure step (killed, re-ran the step)
+- 2026-12-20T09:54:02-06:00 report.md written; verdict go-with-changes. Archived scratch smoke-test outputs as project/openutau/fullsong_smoke.*

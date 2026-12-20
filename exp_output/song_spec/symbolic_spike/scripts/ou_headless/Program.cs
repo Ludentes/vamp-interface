@@ -1,0 +1,159 @@
+// Headless OpenUtau runner (symbolic spike, 2026-12-20).
+//
+// Usage:
+//   OuHeadless --in FILE.(musicxml|mid|ustx) --out-dir DIR --name NAME
+//              [--tempo-from FILE.mid]     replace the imported tempo map with the one in this MIDI file
+//              [--tuning NOTE_INDEX:CENTS] set UNote.tuning on one note (the microtone route)
+//              [--singer "CHiAKi v1.8.1"] [--phonemizer OpenUtau.Core.DiffSinger.DiffSingerRussianPhonemizer]
+//              [--no-render]
+// Writes DIR/NAME.import.json (notes + tempos exactly as OpenUtau's importer produced them),
+// DIR/NAME.ustx, DIR/NAME.phonemes.json (phonemizer output per note) and DIR/NAME.wav (unless --no-render).
+// Uses OpenUtau's own importers, phonemizer and render path; no weights are touched directly.
+// Data/cache dirs come from XDG_DATA_HOME / XDG_CACHE_HOME (set them to keep everything out of ~).
+using System.Collections.Concurrent;
+using System.Text.Json;
+using OpenUtau.Core;
+using OpenUtau.Classic;
+using OpenUtau.Core.Doc;
+using OpenUtau.Core.Format;
+using OpenUtau.Core.Ustx;
+using OpenUtau.Core.Util;
+using Serilog;
+
+class ErrSub : ICmdSubscriber {
+    public readonly List<string> Errors = new();
+    public void OnNext(UCommand cmd, bool isUndo) {
+        if (cmd is ErrorMessageNotification e) {
+            var msg = $"{e.message} {e.e}";
+            Errors.Add(msg);
+            Console.Error.WriteLine("[openutau error] " + msg);
+        }
+    }
+}
+
+static class Program {
+    static readonly BlockingCollection<Action> ui = new();
+
+    static void Pump(Func<bool> done, double timeoutS, string what) {
+        var t0 = DateTime.UtcNow;
+        while (!done()) {
+            if (ui.TryTake(out var a, 50)) a();
+            if ((DateTime.UtcNow - t0).TotalSeconds > timeoutS) throw new TimeoutException("waiting for " + what);
+        }
+        while (ui.TryTake(out var b)) b();
+    }
+
+    static string Arg(string[] args, string name, string? dflt = null) {
+        int i = Array.IndexOf(args, name);
+        if (i >= 0 && i + 1 < args.Length) return args[i + 1];
+        if (dflt != null) return dflt;
+        throw new ArgumentException("missing " + name);
+    }
+
+    static int Main(string[] args) {
+        System.Text.Encoding.RegisterProvider(System.Text.CodePagesEncodingProvider.Instance);  // as OpenUtau's Program does
+        Log.Logger = new LoggerConfiguration().MinimumLevel.Information().WriteTo.Console(standardErrorFromLevel: Serilog.Events.LogEventLevel.Verbose).CreateLogger();
+        string inFile = Path.GetFullPath(Arg(args, "--in"));
+        string outDir = Path.GetFullPath(Arg(args, "--out-dir"));
+        string name = Arg(args, "--name");
+        string singerName = Arg(args, "--singer", "CHiAKi v1.8.1");
+        string phonemizerType = Arg(args, "--phonemizer", "OpenUtau.Core.DiffSinger.DiffSingerRussianPhonemizer");
+        string? tempoFrom = Array.IndexOf(args, "--tempo-from") >= 0 ? Path.GetFullPath(Arg(args, "--tempo-from")) : null;
+        string? tuningArg = Array.IndexOf(args, "--tuning") >= 0 ? Arg(args, "--tuning") : null;
+        bool render = Array.IndexOf(args, "--no-render") < 0;
+        Directory.CreateDirectory(outDir);
+
+        // CPU only: OpenUtau's ONNX runner preference.
+        Preferences.Default.OnnxRunner = "CPU";
+        Preferences.Default.DiffSingerSteps = 20;          // CHiAKi card: acoustic 20, variance 40, pitch 10
+        Preferences.Default.DiffSingerStepsVariance = 40;
+        Preferences.Default.DiffSingerStepsPitch = 10;
+
+        var errs = new ErrSub();
+        ToolsManager.Inst.Initialize();
+        DocManager.Inst.Initialize(Thread.CurrentThread, a => ui.Add(a));
+        DocManager.Inst.AddSubscriber(errs);
+        SingerManager.Inst.Initialize();
+        var singer = SingerManager.Inst.Singers.Values.FirstOrDefault(s => s.Name == singerName)
+            ?? throw new Exception($"singer '{singerName}' not found; have: {string.Join(", ", SingerManager.Inst.Singers.Values.Select(s => s.Name))}");
+        singer.EnsureLoaded();
+        Log.Information($"Singer {singer.Id} / {singer.Name} loaded={singer.Loaded}");
+
+        // 1. Import with OpenUtau's own importer (the thing under test).
+        var doc0 = Formats.ReadProject(new[] { inFile }) ?? throw new Exception("import returned null");
+        var project = MutableProjectBridge.ToMutable(doc0);
+        if (tempoFrom != null) {
+            var tp = MidiWriter.LoadProject(tempoFrom);
+            project.tempos = tp.tempos;
+            Log.Information($"Tempo map replaced from {tempoFrom}: {tp.tempos.Count} changes");
+        }
+        var voiceParts = project.parts.OfType<UVoicePart>().ToList();
+        if (tuningArg != null) {
+            var sp = tuningArg.Split(':');
+            var n = voiceParts[0].notes.ElementAt(int.Parse(sp[0]));
+            n.tuning = int.Parse(sp[1]);
+            Log.Information($"note {sp[0]} tone={n.tone} tuning={n.tuning}");
+        }
+        var import = new {
+            source = inFile,
+            resolution = project.resolution,
+            tempos = project.tempos.Select(t => new { t.position, t.bpm }).ToList(),
+            time_signatures = project.timeSignatures.Select(t => new { t.barPosition, t.beatPerBar, t.beatUnit }).ToList(),
+            parts = voiceParts.Select(p => new {
+                p.trackNo, p.position,
+                notes = p.notes.Select(n => new { n.position, n.duration, n.tone, n.tuning, n.lyric }).ToList(),
+            }).ToList(),
+        };
+        File.WriteAllText(Path.Combine(outDir, name + ".import.json"), JsonSerializer.Serialize(import, new JsonSerializerOptions { WriteIndented = true }));
+
+        // 2. Singer + phonemizer + renderer on every voice track, save .ustx, open it like the GUI does.
+        foreach (var track in project.tracks) {
+            track.singer = singer.Id;
+            track.phonemizer = phonemizerType;
+            track.RendererSettings.renderer = OpenUtau.Core.Render.Renderers.DIFFSINGER;
+        }
+        string ustx = Path.Combine(outDir, name + ".ustx");
+        Ustx.Save(ustx, project);
+        Formats.LoadProject(new[] { ustx });
+        Pump(() => true, 1, "load");
+
+        // 3. Wait for the phonemizer and phrase building.
+        var doc = DocManager.Inst.ProjectDoc;
+        var wg = OpenUtau.Core.Execution.AppSession.Current.WorkGraph;
+        var vparts = doc.Parts.OfType<VoicePartDoc>().ToList();
+        Pump(() => vparts.All(p => wg.TryGetLivePhonemes(p.Id, out var s) && s.Phonemes.Length > 0
+                                   && wg.TryGetRenderPhrases(p.Id, out var ph) && ph.Length > 0), 300, "phonemes");
+        Thread.Sleep(500);
+        Pump(() => true, 1, "settle");
+        doc = DocManager.Inst.ProjectDoc;
+        var phon = new List<object>();
+        foreach (var p in doc.Parts.OfType<VoicePartDoc>()) {
+            wg.TryGetLivePhonemes(p.Id, out var snap);
+            var byNote = snap!.Phonemes.GroupBy(x => x.NoteId).ToDictionary(g => g.Key, g => g.OrderBy(x => x.PhonemeIndex).ToList());
+            int i = 0;
+            foreach (var n in p.Notes) {
+                byNote.TryGetValue(n.Id, out var ps);
+                phon.Add(new {
+                    index = i++, tick = p.Position + n.Position, dur_ticks = n.Duration, n.Tone, n.Tuning, n.Lyric,
+                    note_ms = doc.TimeAxis.TickPosToMsPos(p.Position + n.Position),
+                    note_end_ms = doc.TimeAxis.TickPosToMsPos(p.Position + n.End),
+                    phonemes = (ps ?? new()).Select(x => new { x.Phoneme, x.PositionMs, x.DurationMs, x.Error }).ToList(),
+                });
+            }
+        }
+        File.WriteAllText(Path.Combine(outDir, name + ".phonemes.json"),
+            JsonSerializer.Serialize(new { tempos = doc.TimeAxis, notes = phon, errors = errs.Errors },
+                new JsonSerializerOptions { WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping }));
+
+        // 4. Render through OpenUtau's export path.
+        if (render) {
+            string wav = Path.Combine(outDir, name + ".wav");
+            var t0 = DateTime.UtcNow;
+            var task = PlaybackManager.Inst.RenderMixdown(doc, wav);
+            Pump(() => task.IsCompleted, 1800, "render");
+            Log.Information($"Rendered {wav} in {(DateTime.UtcNow - t0).TotalSeconds:F1}s exists={File.Exists(wav)}");
+            if (!File.Exists(wav)) return 2;
+        }
+        return errs.Errors.Count == 0 ? 0 : 3;
+    }
+}
