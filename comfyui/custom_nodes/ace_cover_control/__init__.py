@@ -1,0 +1,79 @@
+"""ACE-Step 1.5 cover control for ComfyUI: guide codes + separate timbre reference + cover strength.
+
+Stock ComfyUI ("Set Reference Audio") sends ONE latent to both the timbre encoder and the cover source
+(comfy/model_base.py:2697-2717), so the guide's timbre (a sine synth, or a synthetic singer) leaks into the
+voice, and there is no cover strength. This node keeps ACE as the generator and patches the model so that:
+  * the cover source is the guide, tokenized to 5 Hz FSQ codes and detokenized (melody, rhythm, structure);
+  * the timbre reference is separate: none (silence; the caption sets the voice), another recording, or the
+    guide itself (timbre_crop=full is closest to stock, which feeds the whole guide);
+  * cover_strength = upstream audio_cover_strength: the guide condition holds for the first int(N*s) steps,
+    then the model continues as text2music (silence source) with the same lyrics, caption and timbre.
+cover_noise_strength (start from the noised guide) needs no patch: use KSamplerAdvanced with the guide
+latent and start_at_step from cover_core.noise_start_step().
+
+Use: TextEncodeAceStepAudio1.5 with generate_audio_codes = False (the LM is not needed; the guide is the plan),
+VAEEncodeAudio(guide) -> guide, VAEEncodeAudio(voice) -> timbre, this node on the model, KSampler cfg 1.0.
+Model-free logic and its upstream citations: cover_core.py.
+"""
+import logging
+
+import comfy.ldm.ace.ace_step15 as ace15
+
+from .cover_core import (TIMBRE_CROPS, TIMBRE_MODES, CoverState, make_prepare_condition, make_wrapper,
+                         timbre_latent)
+
+log = logging.getLogger("ace_cover_control")
+
+
+class AceStepCoverControl:
+    CATEGORY = "audio/ace"
+    RETURN_TYPES = ("MODEL",)
+    FUNCTION = "patch"
+    DESCRIPTION = __doc__
+
+    @classmethod
+    def INPUT_TYPES(cls):
+        return {
+            "required": {
+                "model": ("MODEL",),
+                "guide": ("LATENT", {"tooltip": "VAEEncodeAudio of the guide (melody/structure source)."}),
+                "cover_strength": ("FLOAT", {"default": 1.0, "min": 0.0, "max": 1.0, "step": 0.05,
+                                             "tooltip": "Fraction of sampling steps that see the guide codes "
+                                                        "(upstream audio_cover_strength)."}),
+                "timbre_mode": (list(TIMBRE_MODES), {"default": "none",
+                                                     "tooltip": "none = silence reference, voice from the caption; "
+                                                                "reference = the timbre input; guide = the guide "
+                                                                "itself (close to stock; stock feeds the whole "
+                                                                "guide, use timbre_crop=full)."}),
+                "timbre_crop": (list(TIMBRE_CROPS), {"default": "3x10s"}),
+            },
+            "optional": {
+                "timbre": ("LATENT", {"tooltip": "VAEEncodeAudio of the voice reference (timbre_mode=reference)."}),
+            },
+        }
+
+    def patch(self, model, guide, cover_strength, timbre_mode, timbre_crop, timbre=None):
+        if timbre_mode not in TIMBRE_MODES:
+            raise ValueError(f"timbre_mode {timbre_mode!r} not in {TIMBRE_MODES}")
+        if timbre_mode == "reference" and timbre is None:
+            raise ValueError("timbre_mode=reference needs the timbre input")
+        if not 0.0 <= float(cover_strength) <= 1.0:
+            raise ValueError(f"cover_strength {cover_strength} outside [0, 1]")
+        silence = ace15.get_silence_latent(max(750, guide["samples"].shape[-1]), "cpu")
+        ref = {"none": None, "reference": timbre["samples"] if timbre is not None else None,
+               "guide": guide["samples"]}[timbre_mode]
+        state = CoverState(guide=guide["samples"][:1].float().cpu(),
+                           timbre=timbre_latent(None if ref is None else ref.float().cpu(), timbre_crop, silence),
+                           strength=float(cover_strength))
+        m = model.clone()
+        dm = m.get_model_object("diffusion_model")
+        m.add_object_patch("diffusion_model.prepare_condition",
+                           make_prepare_condition(dm, state, ace15.get_silence_latent))
+        m.set_model_unet_function_wrapper(make_wrapper(state, m.model_options.get("model_function_wrapper")))
+        log.info("ace_cover_control: guide %s frames, timbre=%s/%s, strength=%.2f",
+                 guide["samples"].shape[-1], timbre_mode, timbre_crop, cover_strength)
+        return (m,)
+
+
+NODE_CLASS_MAPPINGS = {"AceStepCoverControl": AceStepCoverControl}
+NODE_DISPLAY_NAME_MAPPINGS = {"AceStepCoverControl": "ACE-Step 1.5 Cover Control (guide + timbre + strength)"}

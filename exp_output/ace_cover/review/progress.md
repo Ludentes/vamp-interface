@@ -1,0 +1,3 @@
+- 2026-12-20T18:16:09Z review-node: read node, core, tests, driver, ComfyUI ace_step15/model_base/samplers/model_patcher, upstream turbo+handler; 26 tests pass
+- 2026-12-20T18:17:16Z review-node: repro_order_mask / repro_step_mapping / repro_tag_collision written and reproduce
+- 2026-12-20T18:19:39Z review-node: repro_forward_reaches_patch (positive) written; report review-node.md written; done

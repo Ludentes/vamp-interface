@@ -1,0 +1,267 @@
+"""Stage a: song spec -> song (form, transposition, words, vocal note events).
+
+A `Song` is the draft as it will be rendered:
+- transposed into CHiAKi's stable range (rule in `choose_transpose`);
+- with a song form: the draft's own intro/outro when it has them, otherwise a 2-bar piano intro (the last two
+  bars of the song quoted by the right hand) and a 2-bar outro (IV - I) (rule in `build_song`);
+- with words rebuilt from the stress-marked lyric file, and the vocal as note events with OpenUtau lyrics:
+  the word on its first note, "+" on its other syllables, "+~" on melisma notes (vowel extension), and an
+  optional "AP" breath note before each phrase.
+"""
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass, field
+from fractions import Fraction
+
+from scripts.music_spec import abc_native
+from scripts.music_spec.lyrics import RU_VOWELS, norm
+from scripts.music_spec.spec import Chord, Note, Spec, parse_chord, syllable_tokens
+
+FLAT_NAMES = ["C", "Db", "D", "Eb", "E", "F", "Gb", "G", "Ab", "A", "Bb", "B"]
+SHARP_NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"]
+FLAT_KEYS = {"F", "Bb", "Eb", "Ab", "Db", "Gb", "Dm", "Gm", "Cm", "Fm", "Bbm", "Ebm"}
+
+# CHiAKi v1.8.1 readme: "Recommended range: C3-G5 (most stable) ... Above G#5 the pronunciation becomes unclear".
+VOCAL_LOW, VOCAL_HIGH = 48, 77  # C3 .. F5: two semitones of margin under the stable top G5
+BREATH_MIN_REST_Q = 0.5           # a rest of at least an eighth before a phrase gets a breath
+BREATH_MAX_Q = 0.5
+
+
+def pc_name(pc: int, flats: bool) -> str:
+    return (FLAT_NAMES if flats else SHARP_NAMES)[pc % 12]
+
+
+def transpose_key(key: str, semis: int) -> str:
+    minor = key.endswith("m")
+    from scripts.music_spec.spec import pitch_class
+    pc = (pitch_class(key.rstrip("m")) + semis) % 12
+    for flats in (True, False):  # prefer the conventional spelling of the new key
+        name = pc_name(pc, flats) + ("m" if minor else "")
+        if (name in FLAT_KEYS) == flats:
+            return name
+    return pc_name(pc, False) + ("m" if minor else "")
+
+
+def transpose_chord(c: Chord, semis: int, flats: bool, dt: float = 0.0) -> Chord:
+    if semis == 0 and dt == 0.0:
+        return c
+    m = re.fullmatch(r"([A-G](?:bb|##|b|#)?)(.*?)(?:/([A-G](?:bb|##|b|#)?))?", c.symbol)
+    from scripts.music_spec.spec import pitch_class
+    root = pc_name(pitch_class(m.group(1)) + semis, flats)
+    bass = "/" + pc_name(pitch_class(m.group(3)) + semis, flats) if m.group(3) else ""
+    return parse_chord(c.time + dt, root + m.group(2) + bass)
+
+
+def choose_transpose(pitches: list[int], low: int = VOCAL_LOW, high: int = VOCAL_HIGH) -> int:
+    """Smallest shift (fewest semitones; down preferred on a tie) that puts every vocal note in [low, high].
+    0 when the melody already fits. Raises if no shift fits (range wider than the window)."""
+    lo, hi = min(pitches), max(pitches)
+    if hi - lo > high - low:
+        raise ValueError(f"vocal range {lo}-{hi} is wider than the singer window {low}-{high}")
+    for k in range(0, 13):
+        for s in (-k, k):
+            if lo + s >= low and hi + s <= high:
+                return s
+    raise ValueError("no transposition fits")
+
+
+@dataclass
+class Word:
+    index: int
+    text: str                 # display/lyric text: lowercase, stress marks and hyphens removed, apostrophes kept
+    marked: str               # as in the lyric file, with '+' and '-'
+    syllables: list[str]
+    stress: int | None        # index of the '+'-marked syllable, None for an unmarked monosyllable
+    line: int
+    notes: list[int] = field(default_factory=list)   # indices into Song.vocal (syllable + melisma notes)
+
+
+@dataclass
+class VNote:
+    onset: float
+    dur: float
+    pitch: int
+    kind: str                 # word | cont | melisma | breath
+    word: int = -1
+    line: int = -1
+    syllable: str = ""
+    lyric: str = ""           # OpenUtau lyric as written into the MIDI (hint added later by the stress stage)
+
+
+@dataclass
+class Song:
+    name: str
+    lang: str
+    spec: Spec                # transposed and time-shifted copy, bars include intro/outro (for MusicXML)
+    transpose: int
+    intro_q: float            # quarters added in front of the draft
+    outro_q: float            # quarters added after the draft
+    end_q: float
+    vocal: list[VNote]
+    words: list[Word]
+    chords: list[Chord]
+    rh_melody: list[tuple[float, int, float]]   # (onset, pitch, dur): instrumental melody for the right hand
+    line_spans: list[tuple[float, float]]       # (first onset, last end) per lyric line
+    form: dict
+
+
+def lyric_words(lyrics) -> list[Word]:
+    """Words from the lyric file in order, with display text, syllables and the '+' syllable."""
+    flat = []
+    for li, line in enumerate(lyrics.lines):
+        for w in line:
+            flat.append((li, w))
+    out = []
+    for i, (li, w) in enumerate(flat):
+        parts = [p for p in w.split("-") if p]
+        stress = next((k for k, p in enumerate(parts) if "+" in p), None)
+        text = w.replace("+", "").replace("-", "").lower()
+        out.append(Word(i, text, w, [norm(p) for p in parts], stress, li))
+    return out
+
+
+def build_vocal(spec: Spec, words: list[Word], breaths: bool = True) -> list[VNote]:
+    """Vocal note events with OpenUtau lyrics. Requires an aligned draft (sidecar tokens = lyric syllables)."""
+    toks = syllable_tokens(spec)
+    syl = spec.lyrics.syllables
+    if len(toks) != len(syl):
+        raise ValueError(f"draft not aligned: {len(toks)} sung syllables vs {len(syl)} lyric syllables")
+    for (t, _, _), s in zip(toks, syl):
+        if t != s.text:
+            raise ValueError(f"sidecar syllable {t!r} != lyric syllable {s.text!r}")
+    first_of = {}
+    for (_, n0, ns), s in zip(toks, syl):
+        for j, n in enumerate(ns):
+            first_of[id(n)] = (s, j)
+    vocal: list[VNote] = []
+    seen_words = set()
+    for n in spec.notes:
+        s, j = first_of[id(n)]
+        w = words[s.word]
+        if j > 0:
+            kind, lyric = "melisma", "+~"
+        elif s.word not in seen_words:
+            kind, lyric = "word", w.text
+            seen_words.add(s.word)
+        else:
+            kind, lyric = "cont", "+"
+        vocal.append(VNote(n.onset, n.dur, n.pitch, kind, s.word, n.line, s.text, lyric))
+    if breaths:
+        out: list[VNote] = []
+        prev_end = 0.0
+        for k, v in enumerate(vocal):
+            rest = v.onset - prev_end
+            new_line = k == 0 or v.line != vocal[k - 1].line
+            starts_phrase = v.kind == "word" and (new_line or rest >= 1.0)
+            if starts_phrase and rest >= BREATH_MIN_REST_Q - 1e-9:
+                d = min(BREATH_MAX_Q, rest)
+                out.append(VNote(v.onset - d, d, v.pitch, "breath", lyric="AP"))
+            elif starts_phrase and new_line and k > 0 and rest < 1e-9:
+                # Lines joined with no rest: a singer breathes by shortening the held line end. Steal an eighth
+                # from a line end of two beats or more, a sixteenth from one of one beat or more.
+                p = out[-1]
+                steal = BREATH_MAX_Q if p.dur >= 2.0 - 1e-9 else 0.25 if p.dur >= 1.0 - 1e-9 else 0.0
+                if steal:
+                    p.dur -= steal
+                    out.append(VNote(v.onset - steal, steal, v.pitch, "breath", lyric="AP"))
+            out.append(v)
+            prev_end = v.onset + v.dur
+        vocal = out
+    for i, v in enumerate(vocal):
+        if v.word >= 0:
+            words[v.word].notes.append(i)
+    return vocal
+
+
+def _shift_spec(spec: Spec, semis: int, dt: float, bars_before: int, bars_after: int, key: str,
+                extra_chords: list[Chord]) -> Spec:
+    flats = key in FLAT_KEYS
+    meter = spec.bars[0][2]
+    blen = spec.bars[0][1]
+    bars = [(i * blen, blen, meter) for i in range(bars_before)]
+    bars += [(s + dt, l, m) for s, l, m in spec.bars]
+    end = bars[-1][0] + bars[-1][1]
+    bars += [(end + i * blen, blen, spec.bars[-1][2]) for i in range(bars_after)]
+    notes = [Note(n.onset + dt, n.pitch + semis, n.dur, n.token, n.line) for n in spec.notes]
+    chords = sorted([transpose_chord(c, semis, flats, dt) for c in spec.chords] + extra_chords, key=lambda c: c.time)
+    out = Spec(spec.name, spec.bpm, key, bars, notes, chords,
+               [(t + dt, lab) for t, lab in spec.sections], spec.lyrics, spec.abc_text)
+    return out
+
+
+def build_song(spec: Spec, breaths: bool = True, transpose: int | None = None) -> Song:
+    if spec.lyrics is None or not all(n.token for n in spec.notes):
+        raise ValueError("draft has no aligned lyric sidecar")
+    meters = {tuple(b[2]) for b in spec.bars}
+    if meters != {(4, 4)}:
+        # the MIDI writers, Pianist Transformer input and the RH strong-beat rule assume 4/4 (review finding 7)
+        raise ValueError(f"only 4/4 is supported, draft has {sorted(meters)}")
+    semis = choose_transpose([n.pitch for n in spec.notes]) if transpose is None else transpose
+    key = transpose_key(spec.key, semis)
+    flats = key in FLAT_KEYS
+    ins = [(float(t), int(p) + semis, float(d)) for t, p, d in abc_native.parse_abc(spec.abc_text).voices["Ins"].notes]
+    draft_end = spec.bars[-1][0] + spec.bars[-1][1]
+    first_on = spec.notes[0].onset
+    last_end = spec.notes[-1].onset + spec.notes[-1].dur
+    blen = spec.bars[0][1]
+    form = {"draft_bars": len(spec.bars), "draft_quarters": draft_end, "transpose_semitones": semis,
+            "key": f"{spec.key} -> {key}", "vocal_range": [min(n.pitch for n in spec.notes) + semis,
+                                                         max(n.pitch for n in spec.notes) + semis]}
+    need_intro = first_on < 2 * blen - 1e-9      # less than two bars before the voice enters
+    need_outro = draft_end - last_end < blen - 1e-9  # less than one bar after the voice ends
+    bars_before = 2 if need_intro else 0
+    bars_after = 2 if need_outro else 0
+    dt = bars_before * blen
+    extra: list[Chord] = []
+    rh = [(t + dt, p, d) for t, p, d in ins]
+    if need_intro:
+        # Intro: the last two bars of the song (chords and melody) played by the piano, the melody an octave up
+        # when that stays under C6. A song's closing line is the conventional piano intro of a ballad.
+        q0 = draft_end - 2 * blen
+        for c in spec.chords:
+            if c.time >= q0 - 1e-9:
+                extra.append(transpose_chord(c, semis, flats, -q0))
+        act = spec.chord_at(q0)
+        if act is not None and not any(abs(c.time) < 1e-9 for c in extra):
+            extra.append(transpose_chord(act, semis, flats, -act.time))
+        quote = [(n.onset - q0, n.pitch + semis, n.dur) for n in spec.notes if n.onset >= q0 - 1e-9]
+        up = 12 if max(p for _, p, _ in quote) + 12 <= 84 else 0
+        rh += [(t, p + up, d) for t, p, d in quote]
+        form["intro"] = f"2 bars added: the last 2 bars of the draft quoted by the piano (melody +{up} semitones)"
+    else:
+        form["intro"] = f"the draft's own intro ({first_on / blen:g} bars before the voice)"
+    if need_outro:
+        e = draft_end + dt
+        tonic = key.rstrip("m")
+        from scripts.music_spec.spec import pitch_class
+        iv = pc_name(pitch_class(tonic) + 5, flats)
+        extra.append(parse_chord(e, iv + ("m7" if key.endswith("m") else "maj7")))
+        extra.append(parse_chord(e + blen, tonic + ("m" if key.endswith("m") else "")))
+        form["outro"] = f"2 bars added: IV - I ({iv}{'m7' if key.endswith('m') else 'maj7'} - {key}), final chord held"
+    else:
+        form["outro"] = f"the draft's own ending ({(draft_end - last_end) / blen:.2f} bars after the voice)"
+    song_spec = _shift_spec(spec, semis, dt, bars_before, bars_after, key, extra)
+    end_q = song_spec.bars[-1][0] + song_spec.bars[-1][1]
+    words = lyric_words(spec.lyrics)
+    vocal = build_vocal(song_spec, words, breaths)
+    spans = {}
+    for v in vocal:
+        if v.line >= 0:
+            a, b = spans.get(v.line, (v.onset, v.onset + v.dur))
+            spans[v.line] = (min(a, v.onset), max(b, v.onset + v.dur))
+    form.update({"intro_quarters": dt, "outro_quarters": bars_after * blen, "song_quarters": end_q,
+                 "bars": len(song_spec.bars), "lines": len(spans), "rh_melody_notes": len(rh)})
+    return Song(spec.name, spec.lyrics.lang, song_spec, semis, dt, bars_after * blen, end_q, vocal, words,
+                song_spec.chords, sorted(rh), [spans[k] for k in sorted(spans)], form)
+
+
+def write_musicxml(song: Song, path) -> list[str]:
+    """MusicXML of the rendered form (notation artifact; the renders use MIDI). Returns round-trip problems."""
+    from scripts.music_spec.to_musicxml import check_roundtrip, to_score
+    to_score(song.spec).write("musicxml", fp=str(path))
+    return check_roundtrip(song.spec, path)
+
+
+def ru_vowel_letters(syllable: str) -> list[str]:
+    return [ch for ch in syllable if ch in RU_VOWELS]

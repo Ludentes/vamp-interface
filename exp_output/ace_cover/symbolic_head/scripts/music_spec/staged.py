@@ -1,0 +1,740 @@
+"""Staged song drafting: the composer's order of work, each stage a small artifact checked before the next.
+
+Why: drafting in one pass, note by note, gave melodies Kirill heard as "a collection of words"
+(docs/research/2026-12-20-melody-grading-prior-art.md). A composer works top-down: form, then the harmonic
+route planned from its cadences, then a skeleton of structural notes, then the rhythm of the words, then the
+surface. TeleMelody (lyrics -> rhythm -> template of key, chords and cadences -> melody) and MusicFrameworks
+work the same way. Rules come from docs/research/sources/2026-12-20-music-theory-basics/notes-motion.md and
+the lyric-melody prior art (ReLyMe, ROC, Pattison, Nichols 2009).
+
+Stages (JSON, one entry per lyric line):
+    plan      {"meter", "key", "bpm", "climax_line", "lines": [{"bars", "group"}]}
+    harmony   {"lines": [{"chords": "Eb Cm | Bb7 Eb", "cadence": "PAC|IAC|HC|DC|PC"}]}
+    skeleton  {"lines": [{"notes": "G4 F4 | Eb4 D4"}]}        one structural note per chord symbol
+    rhythm    {"lines": [{"rhythm": "3 1 2 2 | 1.5 0.5 4 ~2"}]}  eighths; "~n" rest; "_n" melisma slot
+    surface   {"lines": [{"pitches": "G4 F4 Eb4 ..."}]}       one pitch per note slot (syllables and melismas)
+    style     optional top-level name of a Style profile (default "common_practice"): chord roles, cadences,
+              which notes count as chord tones, tendency-tone rules and numeric limits all come from it.
+Groups: lines with the same letter share a melody ("A"); a primed letter ("A'") is the same melody with a
+different last bar (a period: same start, the first phrase ends open, the second ends home).
+
+`validate_<stage>(facts, artifacts)` returns a list of plain-language violations; empty means pass.
+`assemble(facts, artifacts)` writes the lead sheet for compose.py.
+"""
+from __future__ import annotations
+
+import functools
+import re
+from dataclasses import dataclass, field
+from pathlib import Path
+
+from .lyrics import load_lyrics, norm
+from .spec import parse_chord, pitch_class
+
+MIN_SYLLABLE_S = 0.15  # = score_spec.MIN_SYLLABLE_S (gate G5); score_spec imports nothing from here
+MAX_BREATHLESS_S = 10.0  # = score_spec.MAX_BREATHLESS_S
+
+REPO = Path(__file__).resolve().parents[2]
+METERS = {"2/4": 16, "3/4": 24, "4/4": 32, "6/8": 24, "12/8": 48}  # bar length in 32nds
+
+
+@dataclass(frozen=True)
+class Cadence:
+    last: str                  # role of the line's last chord
+    prev: str | None           # role of the chord before it (None: any)
+    needs: str                 # plain-language description for violations
+    skeleton_degrees: frozenset  # scale degrees the skeleton may end on
+
+
+@dataclass(frozen=True)
+class Style:
+    """Everything stylistic the validators use, so the stage order stays and the rules change per style.
+
+    Pitch stays 12-tone MIDI everywhere; a microtonal style would need cents through spec, compose and render,
+    which is deliberately out of scope (docs/research/2026-12-20-composing-process-handbook.md, *Styles*).
+    """
+    name: str
+    roles: dict                # root interval above the tonic -> role; anything else is "other"
+    cadences: dict             # name -> Cadence
+    final: str                 # the cadence the song must end with
+    closing: frozenset         # cadences that sound final (a comma mid-section must not get one)
+    open_: frozenset           # cadences that leave a question (at least one line needs one)
+    stable_extensions: tuple = ()   # intervals above the root sung as chord tones besides the chord's own
+    leading_tone_rises: bool = True
+    seventh_falls: bool = True
+    skeleton_step_share: float = 0.75
+    skeleton_max_leap: int = 9
+    gap_fill_from: int = 7
+    max_leap: int = 12
+    max_range: int = 15
+    stress_on_beat: float = 0.8
+    max_short_share: float = 0.2
+    max_equal_run: int = 4  # equal note lengths in a row within a line; rated drafts rarely exceed 4
+    handbook: tuple = field(default=("How chords are built", "How chords resolve"))
+
+    def chord_tones(self, c) -> frozenset:
+        return frozenset(c.pcs) | {(c.root + i) % 12 for i in self.stable_extensions}
+
+    def role(self, c, tonic: int) -> str:
+        return self.roles.get((c.root - tonic) % 12, "other")
+
+
+COMMON_PRACTICE = Style(
+    name="common_practice",
+    roles={0: "T", 7: "D", 5: "PD", 2: "PD", 9: "TS", 8: "TS"},  # TS: tonic substitute (vi, or VI in minor)
+    cadences={"PAC": Cadence("T", "D", "V (or V7) then I at the end of the line", frozenset({1})),
+              "IAC": Cadence("T", "D", "V then I", frozenset({3, 5})),
+              "HC": Cadence("D", None, "the line to end on V", frozenset({2, 5, 7})),
+              "PC": Cadence("T", "PD", "IV then I", frozenset({1, 3, 5})),
+              "DC": Cadence("TS", "D", "V then vi (VI in minor)", frozenset({1, 3, 6}))},
+    final="PAC", closing=frozenset({"PAC"}), open_=frozenset({"HC", "DC"}))
+STYLES = {s.name: s for s in (COMMON_PRACTICE,)}
+
+
+def style_of(a: dict) -> Style:
+    return STYLES[a.get("style", COMMON_PRACTICE.name)]
+
+
+@dataclass
+class Line:
+    index: int
+    section: str
+    tokens: list[str]       # syllables as sung (compose tokens)
+    stressed: list[bool]
+    word: list[int]         # word index per syllable
+    function_word: list[bool]  # an unstressed monosyllable (the, and, в, и)
+    end_punct: str          # "." "," "?" "!" or "" (from the raw lyric line)
+
+    @property
+    def pattern(self) -> str:
+        return "".join("/" if s else "x" for s in self.stressed)
+
+
+def facts(lyrics_path: str | Path) -> list[Line]:
+    lyr = load_lyrics(lyrics_path)
+    raw = [l for l in (x.strip() for x in Path(lyrics_path).read_text(encoding="utf-8").splitlines())
+           if l and not l.startswith(("#", "lang:", "[")) and re.search(r"\w", l)]
+    if len(raw) != len(lyr.lines):
+        raise ValueError(f"{lyrics_path}: {len(raw)} text lines but {len(lyr.lines)} lyric lines; "
+                         "cannot attach end punctuation")
+    out = []
+    for i in range(len(lyr.lines)):
+        ss = lyr.line_syllables(i)
+        words = [s.word for s in ss]
+        end = re.sub(r"[»\"'\s—–-]+$", "", raw[i]) if i < len(raw) else ""
+        out.append(Line(i, lyr.section_of_line(i), [norm(s.text) for s in ss], [s.stressed for s in ss], words,
+                        [not s.poly and not s.stressed for s in ss], end[-1] if end and end[-1] in ".,?!:;" else ""))
+    return out
+
+
+def similar_lines(lines: list[Line]) -> list[tuple[int, int]]:
+    """Pairs of lines whose syllable counts are within one and whose stress patterns mostly agree:
+    candidates to share a melody (ROC's structure rule, Pattison's parallel lines)."""
+    pairs = []
+    for a in lines:
+        for b in lines[a.index + 1:]:
+            n = min(len(a.pattern), len(b.pattern))
+            same = sum(x == y for x, y in zip(a.pattern, b.pattern)) / max(len(a.pattern), len(b.pattern))
+            if abs(len(a.pattern) - len(b.pattern)) <= 1 and same >= 0.75 and n:
+                pairs.append((a.index, b.index))
+    return pairs
+
+
+def midi(name: str) -> int:
+    m = re.fullmatch(r"([A-Ga-g](?:#|b)?)(-?\d)", name.strip())
+    if not m:
+        raise ValueError(f"not a pitch: {name!r} (write like Eb4, F#5, C4)")
+    letter = m.group(1)[0].upper() + m.group(1)[1:]
+    natural = {"C": 0, "D": 2, "E": 4, "F": 5, "G": 7, "A": 9, "B": 11}[letter[0]]
+    alter = {"#": 1, "b": -1}.get(letter[1:], 0)
+    return 12 * (int(m.group(2)) + 1) + natural + alter   # Cb4 = 59, B#3 = 60 (the octave follows the letter)
+
+
+def base(group: str) -> str:
+    return group.rstrip("'")
+
+
+def key_of(plan: dict) -> tuple[int, bool]:
+    k = str(plan["key"])
+    if not re.fullmatch(r"[A-G][#b]?m?", k):
+        raise ValueError(f"key {k!r}: write a key like Eb, F#, Cm or Bbm")
+    return pitch_class(k.rstrip("m")), k.endswith("m")
+
+
+def climax(p: dict) -> int:
+    """climax_line is 1-based, like every line number the stages and their messages use."""
+    return p["climax_line"] - 1
+
+
+def beat_eighths(meter: str) -> int:
+    return 3 if meter in ("6/8", "12/8") else 2
+
+
+def min_eighths(n_syllables: int) -> float:
+    """The shortest line the rhythm rules allow: at most 20 % of notes under an eighth (counted at a sixteenth),
+    the rest at least an eighth, and the last syllable held with its breath for 3 eighths."""
+    n = max(0, n_syllables - 1)
+    return 0.8 * n + 0.2 * n * 0.5 + 3
+
+
+def degree(pc: int, tonic: int, minor: bool):
+    rel = (pc - tonic) % 12
+    table = {0: 1, 2: 2, 3: 3, 4: 3, 5: 4, 7: 5, 8: 6, 9: 6, 10: 7, 11: 7}
+    if minor and rel in (4, 9):
+        return None
+    if not minor and rel in (3, 8, 10):
+        return None
+    return table.get(rel)
+
+
+def bars_of(text: str) -> list[list[str]]:
+    return [b.split() for b in text.split("|")]
+
+
+# ---- stage validators -----------------------------------------------------------------------------
+
+def ending(lines: list[Line], i: int) -> str:
+    """How a line must end, from its punctuation and place: the song's last line closes for good; a full stop or
+    a section end closes; a comma, colon, question or nothing stays open (the period: question, then answer)."""
+    if i == len(lines) - 1:
+        return "ends the song"
+    if lines[i].end_punct in ".!;" or i in ends_of_sections(lines):
+        return "closes"
+    return "stays open"
+
+
+def validate_plan(lines: list[Line], a: dict) -> list[str]:
+    p, v = a["plan"], []
+    if a.get("style", COMMON_PRACTICE.name) not in STYLES:
+        return [f"unknown style {a.get('style')!r}; known: {sorted(STYLES)}"]
+    if p.get("meter") not in METERS:
+        v.append(f"meter must be one of {sorted(METERS)}")
+    try:
+        key_of(p)
+    except Exception:
+        v.append(f"key {p.get('key')!r} is not a key name like Eb or Cm")
+    if not isinstance(p.get("bpm"), (int, float)) or not 50 <= p["bpm"] <= 140:
+        v.append("bpm must be 50-140")
+    L = p.get("lines", [])
+    if len(L) != len(lines):
+        return v + [f"plan has {len(L)} lines, the lyrics have {len(lines)}"]
+    for i, l in enumerate(L):
+        if not isinstance(l.get("bars"), int) or not 1 <= l["bars"] <= 4:
+            v.append(f"line {i + 1}: bars must be a whole number 1-4")
+        if not re.fullmatch(r"[A-Z]'*", str(l.get("group", ""))):
+            v.append(f"line {i + 1}: group must be a capital letter, optionally primed (A, A', B)")
+        elif p.get("meter") in METERS and isinstance(l.get("bars"), int) and \
+                l["bars"] * METERS[p["meter"]] / 4 < min_eighths(len(lines[i].tokens)):
+            v.append(f"line {i + 1}: {len(lines[i].tokens)} syllables do not fit in {l['bars']} bar(s) of "
+                     f"{p['meter']} (at least {min_eighths(len(lines[i].tokens)):g} eighths with a held line end); "
+                     "give it more bars")
+        elif p.get("meter") in METERS and isinstance(l.get("bars"), int) and \
+                not rhythm_feasible(tuple(lines[i].stressed), p["meter"], l["bars"], style_of(a).max_equal_run,
+                                    style_of(a).stress_on_beat, style_of(a).max_short_share):
+            v.append(f"line {i + 1}: no rhythm in {l['bars']} bar(s) of {p['meter']} puts its stresses on beats "
+                     "with varied note lengths; give it more bars")
+    if v:
+        return v
+    for i, l in enumerate(L):
+        for j in range(i):
+            if base(L[j]["group"]) == base(l["group"]):
+                if L[j]["bars"] != l["bars"]:
+                    v.append(f"lines {j + 1} and {i + 1} share melody {base(l['group'])} but have different bar counts")
+                if L[j]["group"] == l["group"] and ending(lines, j) != ending(lines, i):
+                    v.append(f"lines {j + 1} and {i + 1} are the same melody {l['group']} but end differently "
+                             f"(line {j + 1} {ending(lines, j)}, line {i + 1} {ending(lines, i)}): the same melody "
+                             f"must end the same way, so mark line {i + 1} as a variant ({l['group']}')")
+                if abs(len(lines[i].tokens) - len(lines[j].tokens)) > 3:
+                    v.append(f"lines {j + 1} and {i + 1} share melody {base(l['group'])} but have "
+                             f"{len(lines[j].tokens)} and {len(lines[i].tokens)} syllables: too different to share")
+    for i, j in similar_lines(lines):
+        if lines[i].section != lines[j].section:
+            continue  # verse and chorus usually contrast; pairing across sections is the composer's choice
+        if base(L[i]["group"]) != base(L[j]["group"]):
+            v.append(f"lines {i + 1} and {j + 1} have matching syllable patterns ({lines[i].pattern} / "
+                     f"{lines[j].pattern}) but different melodies: parallel lines should share a melody "
+                     "(use the same letter, or a primed variant)")
+    if len({base(l["group"]) for l in L}) == len(L):
+        v.append("no two lines share a melody: a song repeats its melodic phrases")
+    c = p.get("climax_line")
+    if not isinstance(c, int) or not 1 <= c <= len(lines):
+        v.append(f"climax_line must be a line number 1-{len(lines)}")
+    return v
+
+
+def chord_roles(chords: str, tonic: int, style: Style = COMMON_PRACTICE):
+    out = []
+    for bar in bars_of(chords):
+        for sym in bar:
+            c = parse_chord(0.0, sym)
+            out.append((sym, style.role(c, tonic), c))
+    return out
+
+
+def validate_harmony(lines: list[Line], a: dict) -> list[str]:
+    p, h, v = a["plan"], a["harmony"], []
+    tonic, minor = key_of(p)
+    st = style_of(a)
+    H = h.get("lines", [])
+    if len(H) != len(lines):
+        return [f"harmony has {len(H)} lines, the lyrics have {len(lines)}"]
+    for i, (l, pl) in enumerate(zip(H, p["lines"])):
+        bars = bars_of(l.get("chords", ""))
+        if len(bars) != pl["bars"]:
+            v.append(f"line {i + 1}: {len(bars)} bars of chords, the plan says {pl['bars']}")
+            continue
+        if any(not 1 <= len(b) <= 2 for b in bars):
+            v.append(f"line {i + 1}: one or two chords per bar")
+            continue
+        try:
+            roles = chord_roles(l["chords"], tonic, st)
+        except Exception as e:
+            v.append(f"line {i + 1}: cannot read a chord symbol ({e})")
+            continue
+        cad = l.get("cadence")
+        if cad not in st.cadences:
+            v.append(f"line {i + 1}: cadence must be one of {sorted(st.cadences)}")
+            continue
+        last, prev = roles[-1][1], (roles[-2][1] if len(roles) > 1 else None)
+        want = st.cadences[cad]
+        if last != want.last or (want.prev and prev != want.prev):
+            v.append(f"line {i + 1}: a {cad} needs {want.needs}; the line ends "
+                     f"{roles[-2][0] + ' ' if prev else ''}{roles[-1][0]}")
+    if v:
+        return v
+    if H[-1]["cadence"] != st.final:
+        v.append(f"the last line must end with a {st.final}: the song's full stop")
+    if not any(l["cadence"] in st.open_ for l in H[:-1]):
+        v.append(f"no line ends open ({' or '.join(sorted(st.open_))}): without a question there is no answer, "
+                 "every line sounds final")
+    if chord_roles(H[0]["chords"], tonic, st)[0][1] != "T":
+        v.append("line 1 should start on the home chord (I) to set the key")
+    for i, (l, pl) in enumerate(zip(H, p["lines"])):
+        if l["cadence"] in st.closing and lines[i].end_punct in (",",) and i not in ends_of_sections(lines):
+            v.append(f"line {i + 1} ends with a comma but closes with a {l['cadence']}: a comma wants an open or weaker ending")
+        for j in range(i):
+            if base(p["lines"][j]["group"]) == base(pl["group"]):
+                a_, b_ = bars_of(H[j]["chords"]), bars_of(l["chords"])
+                same = a_ == b_ if p["lines"][j]["group"] == pl["group"] else a_[:-1] == b_[:-1]
+                if not same:
+                    v.append(f"lines {j + 1} and {i + 1} share melody {base(pl['group'])}: their chords must match "
+                             "(a primed variant may change only the last bar)")
+                if p["lines"][j]["group"] == pl["group"] and H[j]["cadence"] != l["cadence"]:
+                    v.append(f"lines {j + 1} and {i + 1} are the same melody {pl['group']} but end with different "
+                             f"cadences ({H[j]['cadence']}, {l['cadence']}); give them the same cadence, or mark "
+                             f"line {i + 1} as a variant ({pl['group']}') in a revised plan")
+    return v
+
+
+def ends_of_sections(lines: list[Line]) -> set[int]:
+    return {l.index for l in lines if l.index + 1 == len(lines) or lines[l.index + 1].section != l.section}
+
+
+def validate_skeleton(lines: list[Line], a: dict) -> list[str]:
+    p, h, s, v = a["plan"], a["harmony"], a["skeleton"], []
+    tonic, minor = key_of(p)
+    st = style_of(a)
+    S = s.get("lines", [])
+    if len(S) != len(lines):
+        return [f"skeleton has {len(S)} lines, the lyrics have {len(lines)}"]
+    for i, (sl, hl) in enumerate(zip(S, h["lines"])):
+        chords = chord_roles(hl["chords"], tonic, st)
+        sk_bars, ch_bars = bars_of(sl.get("notes", "")), bars_of(hl["chords"])
+        if [len(b) for b in sk_bars] != [len(b) for b in ch_bars]:
+            v.append(f"line {i + 1}: one skeleton note per chord, bar by bar ({[len(b) for b in ch_bars]} chords per bar)")
+            continue
+        try:
+            notes = [midi(x) for b in sk_bars for x in b]
+        except ValueError as e:
+            v.append(f"line {i + 1}: {e}")
+            continue
+        for k, (n, (sym, _, c)) in enumerate(zip(notes, chords)):
+            if n % 12 not in st.chord_tones(c):
+                v.append(f"line {i + 1}, skeleton note {k + 1}: {sk_bars and [x for b in sk_bars for x in b][k]} "
+                         f"is not in the chord {sym}; structural notes are chord tones")
+        steps = [abs(b - a_) for a_, b in zip(notes, notes[1:])]
+        if steps and sum(x <= 4 for x in steps) / len(steps) < st.skeleton_step_share:
+            v.append(f"line {i + 1}: the skeleton jumps; structural notes move mostly by step or third "
+                     f"(intervals {steps})")
+        if any(x > st.skeleton_max_leap for x in steps):
+            v.append(f"line {i + 1}: a skeleton leap of {max(steps)} semitones (at most {st.skeleton_max_leap})")
+        cad, d = hl["cadence"], degree(notes[-1] % 12, tonic, minor)
+        want = st.cadences[cad].skeleton_degrees
+        if d not in want:
+            v.append(f"line {i + 1}: a {cad} line ends its skeleton on scale degree {sorted(want)}, not {d}")
+        if cad == st.final and steps and steps[-1] > 2:
+            v.append(f"line {i + 1}: the full cadence should reach the home note by step (from 2 or 7), "
+                     f"not by a leap of {steps[-1]} semitones")
+        for j in range(i):
+            if base(p["lines"][j]["group"]) == base(p["lines"][i]["group"]):
+                a_ = [[midi(x) for x in b] for b in bars_of(S[j]["notes"])]
+                b_ = [[midi(x) for x in b] for b in sk_bars]
+                same = a_ == b_ if p["lines"][j]["group"] == p["lines"][i]["group"] else a_[:-1] == b_[:-1]
+                if not same:
+                    v.append(f"lines {j + 1} and {i + 1} share melody {base(p['lines'][i]['group'])}: same skeleton "
+                             "(a primed variant may change only the last bar)")
+    if not v:
+        peaks = [max(midi(x) for b in bars_of(sl["notes"]) for x in b) for sl in S]
+        c = climax(p)
+        same = [k for k in range(len(S)) if base(p["lines"][k]["group"]) == base(p["lines"][c]["group"])]
+        if max(peaks[k] for k in same) < max(peaks):
+            v.append(f"the highest skeleton note is in line {peaks.index(max(peaks)) + 1}; the plan puts the climax "
+                     f"in line {c + 1}")
+    return v
+
+
+def parse_rhythm(text: str):
+    """-> [(kind, eighths)] with kind 'n' (syllable), '_' (melisma slot) or '~' (rest)."""
+    out = []
+    for tok in text.replace("|", " ").split():
+        kind = tok[0] if tok[0] in "_~" else "n"
+        val = float(tok[1:] if kind != "n" else tok)
+        if val <= 0 or (val * 4) != int(val * 4):
+            raise ValueError(f"duration {tok!r}: eighths in steps of a 32nd (0.25)")
+        out.append((kind, val))
+    return out
+
+
+def weight(pos: float, meter: str) -> float:
+    """Metric weight of a position in eighths from the bar start: 1 downbeat, 0.75 mid-bar, 0.5 beat."""
+    bar = METERS[meter] / 4
+    pos %= bar
+    beat = 3.0 if meter.endswith("/8") else 8 / int(meter.split("/")[1])
+    if abs(pos) < 1e-6:
+        return 1.0
+    nb = round(bar / beat)
+    if nb % 2 == 0 and nb >= 2 and abs(pos - bar / 2) < 1e-6:
+        return 0.75
+    if abs(pos / beat - round(pos / beat)) < 1e-6:
+        return 0.5
+    return 0.25
+
+
+def rhythm_slots(lines: list[Line], a: dict):
+    """Per line: [(onset in eighths from the line start, dur, kind, syllable index or None)]."""
+    out = []
+    for i, rl in enumerate(a["rhythm"]["lines"]):
+        t, k, row = 0.0, 0, []
+        for kind, d in parse_rhythm(rl["rhythm"]):
+            row.append((t, d, kind, k if kind == "n" else None))
+            k += kind == "n"
+            t += d
+        out.append(row)
+    return out
+
+
+@functools.lru_cache(maxsize=None)
+def rhythm_feasible(stressed: tuple, meter: str, bars: int, max_run: int, on_beat: float, max_short: float) -> bool:
+    """Whether some rhythm passes validate_rhythm's word-independent rules for a line with this stress pattern:
+    stresses on beats, nothing unstressed on a downbeat, few short notes, a held end, at most max_run equal
+    lengths in a row (a rest ends a run). Half-eighth grid, no melismas: a sufficient search, not exhaustive
+    (from the rhythm review's probe p4, exp_output/song_spec/review/repro-rhythm/)."""
+    total = int(round(2 * bars * METERS[meter] / 4))  # in half-eighths
+    n, S = len(stressed), sum(stressed)
+    max_off = max(k for k in range(S + 1) if (S - k) / S >= on_beat) if S else 0
+    max_sh = max(k for k in range(n + 1) if k / n <= max_short)
+
+    @functools.lru_cache(maxsize=None)
+    def go(k, pos, short, off, last, run):
+        w = weight(pos / 2, meter)
+        if stressed[k]:
+            off += w < 0.5
+            if off > max_off:
+                return False
+        elif w == 1.0:
+            return False
+        for d in range(1, 17):
+            if pos + d > total:
+                break
+            r = run + 1 if d == last else 1
+            sh = short + (d < 2)
+            if r > max_run or sh > max_sh:
+                continue
+            if k == n - 1:
+                if d / 2 + min((total - pos - d) / 2, 2) >= 3:
+                    return True
+                continue
+            for rest in range(0, 9):
+                if pos + d + rest >= total:
+                    break
+                if go(k + 1, pos + d + rest, sh, off, d if rest == 0 else 0, r if rest == 0 else 0):
+                    return True
+        return False
+    return n > 0 and any(go(0, start, 0, 0, 0, 0) for start in range(0, 9) if start < total)
+
+
+def chord_points(meter: str, chords: str, skeleton: str):
+    """-> [(chord onset in eighths from the line start, symbol, skeleton MIDI note)] for one line."""
+    bar = METERS[meter] / 4
+    times = [(b_i * bar + k * bar / len(b), sym) for b_i, b in enumerate(bars_of(chords)) for k, sym in enumerate(b)]
+    return [(t, sym, midi(x)) for (t, sym), x in zip(times, [x for b in bars_of(skeleton) for x in b])]
+
+
+def skeleton_unsingable(row, points, beat: float):
+    """Whether some surface melody over this rhythm can carry the skeleton the way validate_surface asks: each
+    skeleton note sung by its own note (one pitch per note) at its chord onset or within a beat of it, at most a
+    quarter of them missed, and the last note carrying the last skeleton note. -> None if possible, else the
+    indices of chords with no note near them (possibly empty when the chords only compete for the same notes)."""
+    notes = [s for s in row if s[2] != "~"]
+    if not notes or not points:
+        return None
+    cand = [[j for j, s in enumerate(notes) if abs(s[0] - t) <= beat + 1e-6 or s[0] <= t + 1e-6 < s[0] + s[1]]
+            for t, _, _ in points]
+    allowed = int(0.25 * len(points))
+    fixed = {len(notes) - 1: points[-1][2]}
+
+    def search(k, pitch, misses):
+        if misses > allowed:
+            return False
+        if k == len(points):
+            return True
+        sn = points[k][2]
+        last_chord = k == len(points) - 1
+        for j in cand[k]:
+            if pitch.get(j, sn) == sn:
+                had = j in pitch
+                pitch[j] = sn
+                if search(k + 1, pitch, misses):
+                    return True
+                if not had:
+                    del pitch[j]
+        return False if last_chord else search(k + 1, pitch, misses + 1)
+    if search(0, dict(fixed), 0):
+        return None
+    return [k for k, c in enumerate(cand) if not c]
+
+
+def validate_rhythm(lines: list[Line], a: dict) -> list[str]:
+    p, v = a["plan"], []
+    R = a["rhythm"].get("lines", [])
+    if len(R) != len(lines):
+        return [f"rhythm has {len(R)} lines, the lyrics have {len(lines)}"]
+    bar = METERS[p["meter"]] / 4
+    try:
+        slots = rhythm_slots(lines, a)
+    except ValueError as e:
+        return [str(e)]
+    for i, (row, L, pl) in enumerate(zip(slots, lines, p["lines"])):
+        n_syl = sum(s[2] == "n" for s in row)
+        if n_syl != len(L.tokens):
+            v.append(f"line {i + 1}: {n_syl} syllable notes, the line has {len(L.tokens)} syllables "
+                     f"({' '.join(L.tokens)})")
+            continue
+        total = sum(s[1] for s in row)
+        if abs(total - pl["bars"] * bar) > 1e-6:
+            v.append(f"line {i + 1}: lasts {total:g} eighths, the plan gives {pl['bars']} bars = {pl['bars'] * bar:g}")
+            continue
+        if row[0][2] == "_" or any(x[2] == "_" and y[2] == "~" for y, x in zip(row, row[1:])):
+            v.append(f"line {i + 1}: a melisma slot must follow a sung note, not open the line or follow a rest")
+        syl = [s for s in row if s[2] == "n"]
+        on_beat = [weight(s[0], p["meter"]) >= 0.5 for s in syl]
+        st = [on_beat[k] for k in range(len(syl)) if L.stressed[k]]
+        if st and sum(st) / len(st) < style_of(a).stress_on_beat:
+            off = [L.tokens[k] for k in range(len(syl)) if L.stressed[k] and not on_beat[k]]
+            v.append(f"line {i + 1}: stressed syllables between beats ({', '.join(off)}); stresses go on beats")
+        for k, s in enumerate(syl):
+            if weight(s[0], p["meter"]) == 1.0 and not L.stressed[k]:
+                what = "function word" if L.function_word[k] else "unstressed syllable"
+                v.append(f"line {i + 1}: {what} '{L.tokens[k]}' on the downbeat")
+        # no rest or held note inside a word (a broken phrase), long end of line
+        for k in range(len(syl) - 1):
+            j0 = row.index(syl[k])
+            between = [s for s in row[j0 + 1:row.index(syl[k + 1])] if s[2] == "~"]
+            if between and L.word[k] == L.word[k + 1]:
+                v.append(f"line {i + 1}: a rest inside the word '{L.tokens[k]}{L.tokens[k + 1]}' breaks it")
+        # the line's last note itself is held or followed by a breath; a melisma ending in a short note runs
+        # straight into the next line (en_S1 "2 _1 _1", flagged by the phrase checker)
+        last_note = [s_ for s_ in row if s_[2] != "~"][-1]
+        rest_after = sum(s_[1] for s_ in row[row.index(last_note) + 1:])
+        if last_note[1] + min(rest_after, 2) < 3:
+            what = "melisma" if last_note[2] == "_" else f"syllable '{L.tokens[-1]}'"
+            v.append(f"line {i + 1}: the line's last note (the {what}) is short ({last_note[1]:g} eighths) with "
+                     f"{rest_after:g} of rest: a line ends on a held note or a breath")
+        # the scorer's singability gate G5: a syllable with its melisma lasts at least MIN_SYLLABLE_S
+        bpm = p.get("bpm")
+        if isinstance(bpm, (int, float)) and bpm > 0:
+            sec = 30.0 / bpm  # one eighth
+            for k, s_ in enumerate(syl):
+                j = row.index(s_) + 1
+                dur = s_[1]
+                while j < len(row) and row[j][2] == "_":
+                    dur, j = dur + row[j][1], j + 1
+                if dur * sec < MIN_SYLLABLE_S - 1e-9:
+                    v.append(f"line {i + 1}: syllable '{L.tokens[k]}' lasts {dur * sec:.2f} s at {bpm:g} bpm; "
+                             f"a sung syllable needs at least {MIN_SYLLABLE_S} s ({MIN_SYLLABLE_S / sec:.2f} eighths)")
+            start = 0.0
+            for x, y in zip(row, row[1:]):  # G5: no stretch longer than MAX_BREATHLESS_S without a rest
+                if x[2] == "~":
+                    start = y[0]
+                elif (y[0] + y[1] - start) * sec > MAX_BREATHLESS_S and y[2] != "~":
+                    v.append(f"line {i + 1}: more than {MAX_BREATHLESS_S:g} s without a breath; add a rest")
+                    break
+        short = sum(s[1] < 1 for s in row if s[2] != "~") / max(1, sum(s[2] != "~" for s in row))
+        if short > style_of(a).max_short_share:
+            v.append(f"line {i + 1}: {100 * short:.0f} % of notes shorter than an eighth; real songs have few")
+        run = best = 0
+        prev = None
+        for s_ in row:  # a rest is a breath: it ends a run of equal lengths
+            if s_[2] == "~":
+                prev, run = None, 0
+                continue
+            run = run + 1 if prev is not None and abs(prev - s_[1]) < 1e-6 else 1
+            prev, best = s_[1], max(best, run)
+        if best > style_of(a).max_equal_run:
+            v.append(f"line {i + 1}: {best} notes of the same length in a row; vary it (at most "
+                     f"{style_of(a).max_equal_run}): lengthen stressed syllables, shorten the ones before them, "
+                     "use a dotted figure or an anticipation")
+        if "skeleton" in a and "harmony" in a:
+            pts = chord_points(p["meter"], a["harmony"]["lines"][i]["chords"], a["skeleton"]["lines"][i]["notes"])
+            bad = skeleton_unsingable(row, pts, beat_eighths(p["meter"]))
+            if bad is not None:
+                where = ", ".join(f"{sym} at eighth {t:g}" for k, (t, sym, _) in enumerate(pts) if k in bad)
+                v.append(f"line {i + 1}: the skeleton cannot be sung on this rhythm: each chord needs its own note at "
+                         "its onset or within a beat of it, and the last note carries the last skeleton note"
+                         + (f"; no note near {where}" if where else "; chords compete for the same notes"))
+        for j in range(i):
+            # Only identical stress patterns force an identical rhythm: on a repeated melody with different
+            # stresses the rhythm adapts to the words (en_S1 stalled when both were required).
+            if p["lines"][j]["group"] == pl["group"] and lines[j].pattern == L.pattern \
+                    and parse_rhythm(R[j]["rhythm"]) != parse_rhythm(R[i]["rhythm"]):
+                v.append(f"lines {j + 1} and {i + 1} share melody {pl['group']} and the same stress pattern: "
+                         "same rhythm")
+    return v
+
+
+def surface_notes(lines: list[Line], a: dict):
+    """Per line: [(onset eighths in line, dur, pitch or None for a rest, kind, syllable index)]."""
+    out = []
+    for i, (row, sl) in enumerate(zip(rhythm_slots(lines, a), a["surface"]["lines"])):
+        pitches = [midi(x) for x in sl["pitches"].replace("|", " ").split()]
+        k, line = 0, []
+        for t, d, kind, si in row:
+            if kind == "~":
+                line.append((t, d, None, kind, None))
+            else:
+                line.append((t, d, pitches[k] if k < len(pitches) else None, kind, si))
+                k += 1
+        out.append((line, len(pitches)))
+    return out
+
+
+def validate_surface(lines: list[Line], a: dict) -> list[str]:
+    p, h, v = a["plan"], a["harmony"], []
+    tonic, minor = key_of(p)
+    st = style_of(a)
+    bar = METERS[p["meter"]] / 4
+    S = a["surface"].get("lines", [])
+    if len(S) != len(lines):
+        return [f"surface has {len(S)} lines, the lyrics have {len(lines)}"]
+    try:
+        notes = surface_notes(lines, a)
+    except ValueError as e:
+        return [str(e)]
+    for i, ((line, n_given), hl, sk) in enumerate(zip(notes, h["lines"], a["skeleton"]["lines"])):
+        slots = [x for x in line if x[3] != "~"]
+        if n_given != len(slots):
+            v.append(f"line {i + 1}: {n_given} pitches for {len(slots)} note slots (syllables and melismas)")
+            continue
+        # chord and skeleton note at each chord onset
+        chord_times, t = [], 0.0
+        for b in bars_of(hl["chords"]):
+            for k, sym in enumerate(b):
+                chord_times.append((t + k * bar / len(b), parse_chord(0.0, sym)))
+            t += bar
+        skel = [midi(x) for b in bars_of(sk["notes"]) for x in b]
+
+        def sounding(time):
+            hit = [x for x in line if x[0] <= time + 1e-6 < x[0] + x[1]]
+            return hit[0][2] if hit else None
+
+        def chord_at(time):
+            return [c for ct, c in chord_times if ct <= time + 1e-6][-1]
+        missing = [k for k, ((ct, _), sn) in enumerate(zip(chord_times, skel))
+                   if sounding(ct) != sn
+                   and not any(x[2] == sn and abs(x[0] - ct) <= beat_eighths(p["meter"]) + 1e-6 for x in slots)]
+        if missing and missing[-1] == len(skel) - 1:
+            v.append(f"line {i + 1}: the last chord's skeleton note is not sung at or within a beat of it")
+        elif len(missing) > 0.25 * len(skel):
+            v.append(f"line {i + 1}: the melody leaves its skeleton (skeleton notes {[k + 1 for k in missing]} are "
+                     "not sung at or within a beat of their chord)")
+        if slots[-1][2] != skel[-1]:
+            v.append(f"line {i + 1}: the line must end on its skeleton's last note")
+        for k, x in enumerate(slots):
+            c = chord_at(x[0])
+            if x[2] % 12 in st.chord_tones(c):
+                continue
+            prev = slots[k - 1][2] if k else None
+            nxt = slots[k + 1][2] if k + 1 < len(slots) else None
+            if not ((prev is not None and abs(x[2] - prev) <= 2) or (nxt is not None and abs(nxt - x[2]) <= 2)):
+                v.append(f"line {i + 1}, note {k + 1}: a note outside the chord must be reached or left by step")
+            if weight(x[0], p["meter"]) == 1.0 and x[1] >= bar / 2 and (nxt is None or abs(nxt - x[2]) > 2):
+                v.append(f"line {i + 1}, note {k + 1}: a long dissonance on the downbeat that does not resolve by step")
+        for k, x in enumerate(slots[:-1]):  # tendency tones resolve (handbook, *How chords resolve*)
+            nxt, c = slots[k + 1][2], chord_at(x[0])
+            into_tonic = st.role(chord_at(slots[k + 1][0]), tonic) == "T" and st.role(c, tonic) != "T"
+            if st.leading_tone_rises and into_tonic and (x[2] - tonic) % 12 == 11 and nxt != x[2] \
+                    and not (nxt - x[2] == 1 or -2 <= nxt - x[2] < 0):
+                v.append(f"line {i + 1}, note {k + 1}: the leading tone must rise to the tonic "
+                         "(or step down in a falling line), not leap away")
+            if st.seventh_falls and c.dominant and x[2] % 12 == (c.root + 10) % 12 and nxt != x[2] and not -2 <= nxt - x[2] < 0:
+                v.append(f"line {i + 1}, note {k + 1}: the seventh of {c.symbol} in the melody must fall by step")
+        ints = [b[2] - a_[2] for a_, b in zip(slots, slots[1:])]
+        for k in range(len(ints) - 1):
+            if abs(ints[k]) >= st.gap_fill_from and not (ints[k] * ints[k + 1] < 0 and abs(ints[k + 1]) <= 4):
+                v.append(f"line {i + 1}: the leap of {abs(ints[k])} semitones at note {k + 2} is not followed by a "
+                         "step back (gap fill)")
+        if any(abs(x) > st.max_leap for x in ints):
+            v.append(f"line {i + 1}: a leap larger than {st.max_leap} semitones")
+        for j in range(i):
+            if p["lines"][j]["group"] == p["lines"][i]["group"] \
+                    and parse_rhythm(a["rhythm"]["lines"][j]["rhythm"]) == parse_rhythm(a["rhythm"]["lines"][i]["rhythm"]) \
+                    and [midi(x) for x in S[j]["pitches"].replace("|", " ").split()] \
+                    != [midi(x) for x in S[i]["pitches"].replace("|", " ").split()]:
+                v.append(f"lines {j + 1} and {i + 1} share melody {p['lines'][i]['group']}: same pitches")
+    lo_hi = [x[2] for line, _ in notes for x in line if x[2] is not None]
+    if lo_hi and max(lo_hi) - min(lo_hi) > st.max_range:
+        v.append(f"the melody spans {max(lo_hi) - min(lo_hi)} semitones; keep it within {st.max_range}")
+    if not v:
+        peaks = [max(x[2] for x in line if x[2] is not None) for line, _ in notes]
+        c = climax(p)
+        same = [k for k in range(len(peaks)) if base(p["lines"][k]["group"]) == base(p["lines"][c]["group"])]
+        if max(peaks[k] for k in same) < max(peaks):
+            v.append(f"the highest note is in line {peaks.index(max(peaks)) + 1}; the plan puts the climax in "
+                     f"line {c + 1}")
+    return v
+
+
+VALIDATORS = {"plan": validate_plan, "harmony": validate_harmony, "skeleton": validate_skeleton,
+              "rhythm": validate_rhythm, "surface": validate_surface}
+STAGES = list(VALIDATORS)
+
+
+def assemble(lines: list[Line], a: dict, lyrics_rel: str, title: str = "") -> str:
+    """The lead sheet (compose.py format) from the five artifacts."""
+    p = a["plan"]
+    out = [f"# Staged draft {title}: plan -> harmony -> skeleton -> rhythm -> surface (scripts/music_spec/staged.py)",
+           f"meter: {p['meter']}", f"key: {p['key']}", f"bpm: {p['bpm']}", f"lyrics: {lyrics_rel}"]
+    notes = surface_notes(lines, a)
+    section = None
+    for i, L in enumerate(lines):
+        if L.section != section:
+            section = L.section
+            idx = [l.index for l in lines if l.section == section]
+            out.append(f"% {section}")
+            out.append("chords: " + " | ".join(a["harmony"]["lines"][j]["chords"] for j in idx))
+        toks = []
+        for t, d, pitch, kind, si in notes[i][0]:
+            name = None if pitch is None else pitch_name(pitch, p["key"])
+            toks.append(f"~:{d:g}" if kind == "~" else f"_:{name}:{d:g}" if kind == "_" else
+                        f"{L.tokens[si]}:{name}:{d:g}")
+        out.append(" ".join(toks))
+    return "\n".join(out) + "\n"
+
+
+FLAT_KEYS = {"F", "Bb", "Eb", "Ab", "Db", "Gb", "Dm", "Gm", "Cm", "Fm", "Bbm", "Ebm"}
+
+
+def pitch_name(m: int, key: str) -> str:
+    names = (["C", "Db", "D", "Eb", "E", "F", "Gb", "G", "Ab", "A", "Bb", "B"] if key in FLAT_KEYS else
+             ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"])
+    return f"{names[m % 12]}{m // 12 - 1}"

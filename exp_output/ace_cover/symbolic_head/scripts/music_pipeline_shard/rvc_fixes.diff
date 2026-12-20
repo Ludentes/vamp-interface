@@ -1,0 +1,76 @@
+diff --git a/engines/rvc/impl/lib/infer_pack/loaders.py b/engines/rvc/impl/lib/infer_pack/loaders.py
+index b8e8355..d89bc1b 100644
+--- a/engines/rvc/impl/lib/infer_pack/loaders.py
++++ b/engines/rvc/impl/lib/infer_pack/loaders.py
+@@ -130,7 +130,7 @@ class HubertModelWithFinalProj(HubertModel):
+ 
+                             # Get hidden states
+                             outputs = self.hubert(source, output_hidden_states=True)
+-                            features = outputs.hidden_states[output_layer - 1]
++                            features = outputs.hidden_states[output_layer if __import__('os').environ.get('RVC_FIXES') == '1' else output_layer - 1]  # RVC_FIXES F2
+ 
+                             # Convert back to original dtype for RVC compatibility
+                             if features.dtype != original_dtype:
+@@ -202,7 +202,7 @@ class HubertModelWithFinalProj(HubertModel):
+             
+             # https://github.com/facebookresearch/fairseq/blob/main/fairseq/models/hubert/hubert.py#L476
+             try:
+-                output = self(source.to(target_dtype), output_hidden_states=True)["hidden_states"][output_layer-1]
++                output = self(source.to(target_dtype), output_hidden_states=True)["hidden_states"][output_layer if __import__('os').environ.get('RVC_FIXES') == '1' else output_layer-1]  # RVC_FIXES F2
+                 features = self.final_proj(output) if version == "v1" else output
+             except Exception as e:
+                 print(f"❌ RVC HuBERT extract_features error: {e}")
+diff --git a/engines/rvc/impl/pitch_extraction.py b/engines/rvc/impl/pitch_extraction.py
+index fd7dde4..4c890ab 100644
+--- a/engines/rvc/impl/pitch_extraction.py
++++ b/engines/rvc/impl/pitch_extraction.py
+@@ -246,7 +246,7 @@ class FeatureExtractor:
+             
+             self.model_rmvpe = RMVPE(rmvpe_path, is_half=self.is_half, device=self.device, onnx=self.onnx)
+ 
+-        return self.model_rmvpe.infer_from_audio(x, thred=0.03)
++        return self.model_rmvpe.infer_from_audio(x, thred=0.3 if os.environ.get("RVC_FIXES") == "1" else 0.03)  # RVC_FIXES F6
+ 
+     def get_pitch_dependant_rmvpe(self, x, f0_min=0, f0_max=40000, *args, **kwargs):
+         if not hasattr(self,"model_rmvpe"):
+@@ -423,6 +423,8 @@ class FeatureExtractor:
+             f0 = self.get_f0_hybrid_computation(f0_method,merge_type,**params)
+         else:
+             f0 = self.f0_method_dict[f0_method](**params)
++            if os.environ.get("RVC_FIXES") == "1" and f0_method in ('rmvpe', 'rmvpe+', 'fcpe'):  # RVC_FIXES F6
++                f0 = signal.medfilt(f0, 5)
+             if f0_method == 'harvest' and filter_radius > 2:
+                 f0 = signal.medfilt(f0, filter_radius)
+                 f0 = f0[1:]
+diff --git a/engines/rvc/impl/vc_infer_pipeline.py b/engines/rvc/impl/vc_infer_pipeline.py
+index 8cac02c..1cfd796 100644
+--- a/engines/rvc/impl/vc_infer_pipeline.py
++++ b/engines/rvc/impl/vc_infer_pipeline.py
+@@ -101,7 +101,7 @@ class VC(FeatureExtractor):
+                 npy = npy.astype("float32")
+ 
+             try:
+-                score, ix = index.search(npy, k=1)
++                score, ix = index.search(npy, k=8 if os.environ.get("RVC_FIXES") == "1" else 1)  # RVC_FIXES F3
+             except AssertionError as e:
+                 # FAISS dimension mismatch - HuBERT model doesn't match RVC model training
+                 feature_dim = npy.shape[1]
+@@ -198,6 +198,9 @@ class VC(FeatureExtractor):
+         t1 = ttime()
+         audio_pad = np.pad(audio, (self.t_pad, self.t_pad), mode="reflect")
+         inp_f0 = None
++        if os.environ.get("RVC_FIXES") == "1":  # RVC_FIXES F1 + F5
++            f0_max = 1100
++            torch.manual_seed(1234)
+ 
+         if f0_file is not None:
+             try:
+@@ -290,6 +293,8 @@ class VC(FeatureExtractor):
+             audio_opt = librosa.resample(audio_opt, orig_sr=tgt_sr, target_sr=resample_sr)
+ 
+         audio_max = np.abs(audio_opt).max() / 0.99
++        if os.environ.get("RVC_FIXES") == "1":  # RVC_FIXES F4: scale only on overflow (audio_opt is float in [-1,1] here)
++            audio_max = max(audio_max, 1.0)
+         audio_opt = (audio_opt * MAX_INT16 / audio_max).astype(np.int16)
+ 
+         gc_collect()
