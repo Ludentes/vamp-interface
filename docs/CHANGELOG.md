@@ -6,6 +6,11 @@ Major documentation changes, newest first. Research docs are append-only evidenc
 
 
 
+
+## 2026-12-20 — ACE lyric-coverage node
+
+- `docs/research/2026-12-20-ace-lyric-coverage.md`: our ComfyUI node for ACE-Step's lyric-coverage score,
+  validated against Whisper on 64 songs; adopted for best-of-N.
 ## 2026-12-20 — ReLyMe second grader
 
 - `docs/research/2026-12-20-relyme-second-grader.md`: ReLyMe port evaluated and not adopted; its

@@ -1,0 +1,125 @@
+skip full_en_s101
+full_en_s102 success 7.16
+full_en_s103 success 8.01
+full_en_s104 success 8.01
+full_en_s105 success 8.01
+full_en_s106 success 8.01
+full_en_s107 success 8.01
+full_en_s108 success 8.01
+full_en_s109 success 8.01
+full_en_s110 success 7.03
+full_en_s111 success 7.01
+full_en_s112 success 7.01
+full_en_s113 success 7.01
+full_en_s114 success 9.01
+full_en_s115 success 9.02
+full_en_s116 success 10.02
+full_ru_s101 success 9.03
+full_ru_s102 success 8.01
+full_ru_s103 success 8.02
+full_ru_s104 success 8.08
+full_ru_s105 success 9.01
+full_ru_s106 success 8.18
+full_ru_s107 success 8.01
+full_ru_s108 success 9.01
+full_ru_s109 success 9.01
+full_ru_s110 success 9.01
+full_ru_s111 success 9.01
+full_ru_s112 success 9.01
+full_ru_s113 success 8.03
+full_ru_s114 success 10.14
+full_ru_s115 success 10.2
+full_ru_s116 success 9.36
+umka_en_s101 success 8.01
+umka_en_s102 success 7.22
+umka_en_s103 success 8.01
+umka_en_s104 success 7.17
+umka_en_s105 success 7.01
+umka_en_s106 success 7.13
+umka_en_s107 success 8.01
+umka_en_s108 success 8.17
+umka_en_s109 success 8.01
+umka_en_s110 success 8.13
+umka_en_s111 success 8.01
+umka_en_s112 success 7.01
+umka_en_s113 success 7.01
+umka_en_s114 success 7.01
+umka_en_s115 success 7.01
+umka_en_s116 success 7.01
+umka_ru_s101 success 7.01
+umka_ru_s102 success 7.01
+umka_ru_s103 success 7.01
+umka_ru_s104 success 9.01
+umka_ru_s105 success 8.01
+umka_ru_s106 success 8.4
+umka_ru_s107 success 8.02
+umka_ru_s108 success 9.01
+umka_ru_s109 success 8.01
+umka_ru_s110 success 8.38
+umka_ru_s111 success 8.01
+umka_ru_s112 success 8.43
+umka_ru_s113 success 8.01
+umka_ru_s114 success 7.01
+umka_ru_s115 success 7.01
+umka_ru_s116 success 8.02
+full_en_s101 0.1878 [0.1878, 0.1842, 0.1836, 0.1859]
+full_en_s102 0.18 [0.18, 0.1792, 0.1732, 0.164]
+full_ru_s101 0.0916 [0.0916, 0.0884, 0.0958, 0.0911]
+full_ru_s102 0.1786 [0.1786, 0.1728, 0.1785, 0.1772]
+umka_en_s101 0.1058 [0.1058, 0.1181, 0.1158, 0.1186]
+umka_en_s102 0.1167 [0.1167, 0.1293, 0.1265, 0.1318]
+umka_ru_s101 0.0672 [0.0672, 0.0689, 0.0662, 0.0665]
+Traceback (most recent call last):
+  File "/home/newub/miniconda3/lib/python3.12/urllib/request.py", line 1344, in do_open
+    h.request(req.get_method(), req.selector, req.data, headers,
+  File "/home/newub/miniconda3/lib/python3.12/http/client.py", line 1336, in request
+    self._send_request(method, url, body, headers, encode_chunked)
+  File "/home/newub/miniconda3/lib/python3.12/http/client.py", line 1382, in _send_request
+    self.endheaders(body, encode_chunked=encode_chunked)
+  File "/home/newub/miniconda3/lib/python3.12/http/client.py", line 1331, in endheaders
+    self._send_output(message_body, encode_chunked=encode_chunked)
+  File "/home/newub/miniconda3/lib/python3.12/http/client.py", line 1091, in _send_output
+    self.send(msg)
+  File "/home/newub/miniconda3/lib/python3.12/http/client.py", line 1035, in send
+    self.connect()
+  File "/home/newub/miniconda3/lib/python3.12/http/client.py", line 1001, in connect
+    self.sock = self._create_connection(
+                ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/newub/miniconda3/lib/python3.12/socket.py", line 853, in create_connection
+    raise exceptions[0]
+  File "/home/newub/miniconda3/lib/python3.12/socket.py", line 838, in create_connection
+    sock.connect(sa)
+ConnectionRefusedError: [Errno 111] Connection refused
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/newub/w/vamp-interface/exp_output/ace_aas/scripts/probe_noise_seed.py", line 49, in <module>
+    main()
+  File "/home/newub/w/vamp-interface/exp_output/ace_aas/scripts/probe_noise_seed.py", line 37, in main
+    hist, _ = rg.run_one(a.server, wf)
+              ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/newub/w/vamp-interface/exp_output/ace_aas/scripts/run_generation.py", line 87, in run_one
+    h = post(server, f"/history/{pid}")
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/newub/w/vamp-interface/exp_output/ace_aas/scripts/run_generation.py", line 78, in post
+    with urllib.request.urlopen(req, timeout=120) as r:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/newub/miniconda3/lib/python3.12/urllib/request.py", line 215, in urlopen
+    return opener.open(url, data, timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/newub/miniconda3/lib/python3.12/urllib/request.py", line 515, in open
+    response = self._open(req, data)
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/newub/miniconda3/lib/python3.12/urllib/request.py", line 532, in _open
+    result = self._call_chain(self.handle_open, protocol, protocol +
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/newub/miniconda3/lib/python3.12/urllib/request.py", line 492, in _call_chain
+    result = func(*args)
+             ^^^^^^^^^^^
+  File "/home/newub/miniconda3/lib/python3.12/urllib/request.py", line 1373, in http_open
+    return self.do_open(http.client.HTTPConnection, req)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/newub/miniconda3/lib/python3.12/urllib/request.py", line 1347, in do_open
+    raise URLError(err)
+urllib.error.URLError: <urlopen error [Errno 111] Connection refused>

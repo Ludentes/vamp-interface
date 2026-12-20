@@ -280,6 +280,9 @@ Every research thread, its report, what it decided, and where its follow-ups liv
 **Grading plan** (`2026-12-20-melody-grading-prior-art.md`, *Plan*): duration-variety reward → within-phrase
 motif measure; port ReLyMe's English scorer; melody-features, POP909 recalibration, IDyOM; ROC listening order.
 
+**ACE lyric coverage** (`2026-12-20-ace-lyric-coverage.md`): AAS node built and **adopted** for best-of-8
+on the ACE route (Spearman 0.70–0.86 vs Whisper; the pick always beats the group mean).
+
 **Second grader** (`2026-12-20-relyme-second-grader.md`): ReLyMe ported and **not adopted** (no relation to
 Kirill's ratings, conflicts with our stress rules); its rest-inside-a-word rule moved into `phrase_check.py`.
 
