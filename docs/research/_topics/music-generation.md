@@ -2,7 +2,8 @@
 
 **Status:** surveyed 2026-07-16, delta 2026-12-06; first shard runs and a
 pipeline redesign 2026-12-20.
-**Current belief (2026-12-20):** for *making songs* we are moving off the
+**Current belief (2026-12-21):** **ACE-Step 1.5 makes the final audio; our score pipeline steers it** (duration rule from the lyrics, style tags, and cover mode with a melody guide rendered from our score via our `ace_cover_control` node). Takes are judged by the validated harness `scripts/music_eval/`. Lyrics v3/v3b were rewritten from scratch (no people). Read `2026-12-21-ace-steered-pipeline.md` first; the paragraph below is the superseded 2026-12-20 belief.
+**Previous belief (2026-12-20):** for *making songs* we are moving off the
 generate → separate → voice-convert → remix pipeline to a **studio-style
 pipeline driven by a symbolic song spec**. The spec is MusicXML plus a JSON
 sidecar: tempo map, key, chords, melody with one lyric syllable per note,
@@ -266,6 +267,10 @@ Every research thread, its report, what it decided, and where its follow-ups liv
 - **Post-production** (`2026-12-20-music-postprocessing`, `-music-post-nodes`; docs `2026-12-20-music-postprocessing-approach.md`,
   `-music-post-production-node-review.md`, `-music-pipeline-shard-run.md`): upstream repair barely helps; the
   symbolic spine avoids the damage instead. Follow-ups: RVC A/B round 1 listening.
+
+## Open work (2026-12-21)
+
+**ACE-steered finals** (`2026-12-21-ace-steered-pipeline.md`): final songs on lyrics v3 and v3b, EN and RU, archive `exp_output/final_v3/`; then a blind pack for Kirill. Open: Kirill's verdicts on the follow-up takes (dry Russian, drums or not); EN stress control untested; harness gates need more ratings.
 
 ## Open work (2026-12-20 night)
 

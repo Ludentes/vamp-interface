@@ -8,6 +8,11 @@ Major documentation changes, newest first. Research docs are append-only evidenc
 
 
 
+## 2026-12-21 — ACE-steered pipeline
+
+- New `docs/research/2026-12-21-ace-steered-pipeline.md` (supersedes the 2026-12-20 final-songs decisions): ACE is the final generator, steered by our score; pauses, cover mode, synthetic-voice diction, the measurement harness, word stress and lyrics v3.
+- `_topics/music-generation.md`: current belief and open work updated.
+
 ## 2026-12-20 — final songs build
 
 - `docs/research/2026-12-20-final-songs-build-decisions.md`: every decision of the full build and the diction

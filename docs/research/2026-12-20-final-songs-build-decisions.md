@@ -1,5 +1,6 @@
 ---
-status: live
+status: superseded
+superseded_by: 2026-12-21-ace-steered-pipeline
 topic: music-generation
 ---
 
