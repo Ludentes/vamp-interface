@@ -10,7 +10,10 @@ Drafts must be approved as demos first (listening_pack.py); --unapproved renders
 
 Usage:
     python -m scripts.music_spec.yue2_render DRAFT.abc ... --tag POOL [--unapproved] [--seed 7] [--server 127.0.0.1:8190]
-Writes exp_output/song_spec/render/<tag>_<draft>.flac (not in git) and a .meta.json (request, timing, history).
+Writes exp_output/song_spec/render/<tag>_<draft>.flac (not in git) and a .meta.json (request, timing, history)
+for every draft, refused ones included. Exit code 1 if any draft was refused or failed.
+The lyrics sent are the song's lyric file; a draft with `repeat:` must have the repeat written out there too
+(G1 already requires the draft's syllables to match that file).
 """
 from __future__ import annotations
 
@@ -21,7 +24,7 @@ import time
 import uuid
 from pathlib import Path
 
-from .listening_pack import is_approved
+from .listening_pack import draft_id, is_approved
 from .yue2_draft import CKPT, REPO, plain_lyrics, post
 
 STYLE = {
@@ -30,6 +33,10 @@ STYLE = {
     "ru": "Russian, romantic art song in the style of a Chopin nocturne, intimate warm female vocal, "
           "solo grand piano, gentle, wintry, New Year",
 }
+class _Refused(Exception):
+    pass
+
+
 COMFY_OUTPUT = Path.home() / "w/ComfyUI/output"
 OUT = REPO / "exp_output/song_spec/render"
 
@@ -63,19 +70,26 @@ def main(argv=None) -> int:
                     help="render drafts nobody approved as a demo (an experiment, recorded in the meta)")
     a = ap.parse_args(argv)
     OUT.mkdir(parents=True, exist_ok=True)
-    for d in a.drafts:
-        d = Path(d).resolve()
-        lang = d.stem.split("_")[0]
-        approved = is_approved(d)
-        if not approved and not a.unapproved:
-            print(f"{d.name}: not approved as a demo; run listening_pack, or pass --unapproved", flush=True)
-            continue
-        name = f"{a.tag}_{d.stem}"
-        wf = workflow(d.read_text(encoding="utf-8"), lang, a.seed, f"song_spec/{name}", 240.0)
+    drafts = [Path(d).resolve() for d in a.drafts]
+    names = [f"{a.tag}_{d.stem}" for d in drafts]
+    dup = {n for n in names if names.count(n) > 1}
+    if dup:
+        raise SystemExit(f"two drafts would write the same output {sorted(dup)}: render them under different --tag")
+    bad = 0
+    for d, name in zip(drafts, names):
         t0 = time.time()
-        meta = {"draft": str(d.relative_to(REPO)), "tag": a.tag, "seed": a.seed, "demo_approved": approved,
-                "workflow": wf}
+        meta = {"draft": draft_id(d), "tag": a.tag, "seed": a.seed}
         try:
+            lang = d.stem.split("_")[0]
+            if lang not in STYLE:
+                raise ValueError(f"draft name must start with a language ({'/'.join(STYLE)})_: {d.name}")
+            meta["demo_approved"] = approved = is_approved(d)
+            if not approved and not a.unapproved:
+                meta["status"] = "refused: not approved as a demo (run listening_pack, or pass --unapproved)"
+                raise _Refused
+            for stale in OUT.glob(f"{name}.*"):
+                stale.unlink()  # never leave an older take next to a new meta
+            meta["workflow"] = wf = workflow(d.read_text(encoding="utf-8"), lang, a.seed, f"song_spec/{name}", 240.0)
             pid = post(a.server, "/prompt", {"prompt": wf, "client_id": str(uuid.uuid4())})["prompt_id"]
             while True:
                 time.sleep(3)
@@ -85,17 +99,23 @@ def main(argv=None) -> int:
                 if time.time() - t0 > 3600:
                     raise TimeoutError(pid)
             meta["history"] = hist[pid]
+            if not hist[pid]["status"]["completed"]:
+                raise RuntimeError(f"ComfyUI prompt failed: {hist[pid]['status'].get('status_str')}")
             files = [f for o in hist[pid]["outputs"].values() for f in o.get("audio", [])]
             for f in files:
                 src = COMFY_OUTPUT / f.get("subfolder", "") / f["filename"]
                 shutil.copy(src, OUT / f"{name}{src.suffix}")
-            meta["status"] = "success" if files else "no audio output"
+            meta["status"] = "success" if files else "error: no audio output"
+        except _Refused:
+            pass
         except Exception as e:  # recorded, never skipped
             meta["status"] = f"error: {e!r}"
+        bad += meta["status"] != "success"
         meta["seconds"] = round(time.time() - t0, 1)
-        (OUT / f"{name}.meta.json").write_text(json.dumps(meta, ensure_ascii=False, indent=1), encoding="utf-8")
-        print(f"{name}: {meta['status']} {meta['seconds']}s", flush=True)
-    return 0
+        suffix = ".refused.json" if meta["status"].startswith("refused") else ".meta.json"  # keeps an older take's meta
+        (OUT / f"{name}{suffix}").write_text(json.dumps(meta, ensure_ascii=False, indent=1), encoding="utf-8")
+        print(f"{meta['draft']} -> {name}: {meta['status']} {meta['seconds']}s", flush=True)
+    return 1 if bad else 0
 
 
 if __name__ == "__main__":

@@ -321,19 +321,48 @@ repeat: chorus
 def test_listening_pack_is_blind_and_gates_render(tmp_path, monkeypatch):
     import csv
     import json
+    import shutil
+    import wave
     from scripts.music_spec import listening_pack as lp
+    from scripts.music_spec import yue2_render
     monkeypatch.setattr(lp, "PACKS", tmp_path / "packs")
     monkeypatch.setattr(lp, "APPROVALS", tmp_path / "approvals.json")
-    drafts = [str(REPO / "data/song_spec/drafts/claude/en_A.abc"), str(REPO / "data/song_spec/drafts/kimi/en_C.abc")]
+    drafts = []
+    for pool, stem in (("claude", "en_A"), ("kimi", "en_C")):
+        (tmp_path / pool).mkdir()
+        for ext in (".abc", ".lyrics.json"):
+            shutil.copy(REPO / "data/song_spec/drafts" / pool / (stem + ext), tmp_path / pool / (stem + ext))
+        drafts.append(str(tmp_path / pool / (stem + ".abc")))
     out = lp.build(drafts, "t", seed=1)
-    assert sorted(p.name for p in out.glob("*.wav")) == ["L01.wav", "L02.wav"]   # names carry no source
-    key = json.loads((out / "KEY.json").read_text())
+    wavs = sorted(out.glob("*.wav"))
+    assert [p.name for p in wavs] == ["L01.wav", "L02.wav"]                    # names carry no source
+    assert len({wave.open(str(p)).getnframes() for p in wavs}) == 1            # nor does the file length
+    assert not (out / "KEY.json").exists()                                     # the key lives outside the pack
+    key = json.loads(lp.key_path("t").read_text())
     rows = list(csv.reader(open(out / "ratings.csv")))
-    rows[1][1:3] = ["y", "4"]
+    rows[1][1:3] = ["y", "4.5"]
     rows[2][1:3] = ["n", "5"]
     csv.writer(open(out / "ratings.csv", "w", newline="")).writerows(rows)
+    with pytest.raises(SystemExit):                                            # ratings are never overwritten
+        lp.build(drafts, "t", seed=1)
     lp.approve("t", min_score=3)
-    assert lp.is_approved(REPO / key["L01"]) and not lp.is_approved(REPO / key["L02"])
+    yes, no = Path(key["L01"]["draft"]), Path(key["L02"]["draft"])
+    assert lp.is_approved(yes) and not lp.is_approved(no)
+    monkeypatch.setattr(yue2_render, "OUT", tmp_path / "render")
+    assert yue2_render.main([str(no), "--tag", "t", "--server", "127.0.0.1:9"]) == 1  # refused, no server needed
+    meta = json.loads((tmp_path / "render" / f"t_{no.stem}.refused.json").read_text())
+    assert meta["status"].startswith("refused")
+    yes.write_text(yes.read_text() + "\n")                                     # an edited draft needs a new listen
+    assert not lp.is_approved(yes)
+
+
+def test_compose_repeat_refuses_bad_form():
+    from scripts.music_spec.compose import build
+    head = "meter: 4/4\nkey: C\nbpm: 60\nlyrics: x.txt\n"
+    with pytest.raises(ValueError, match="barline"):                          # C1: chorus ends mid-bar
+        build(head + "% chorus\nchords: C\nc:A4:6\n% tail\nchords: G\n~:2 d:G4:8\nrepeat: chorus\n")
+    with pytest.raises(ValueError, match="no earlier section"):               # C2: unknown name
+        build(head + "% verse\nchords: C\na:E4:8\nrepeat: chorus\n")
 
 
 def _sing(spec, path, transpose=0):
@@ -354,10 +383,41 @@ def _sing(spec, path, transpose=0):
 
 def test_adherence_rewards_the_written_melody(ref, tmp_path):
     from scripts.music_spec.adherence import measure, spec_track, sung_track
-    r, line = spec_track(ref)
+    r, line, on = spec_track(ref)
     _sing(ref, tmp_path / "exact.wav", transpose=12)          # an octave up: one global shift, still exact
     _sing(corrupt.perturb_pitches(ref, seed=0), tmp_path / "wrong.wav")
-    exact = measure(ref, r, line, sung_track(tmp_path / "exact.wav"))
-    wrong = measure(ref, r, line, sung_track(tmp_path / "wrong.wav"))
-    assert exact["shift_semitones"] == 12 and exact["pitch"] > 0.8 and exact["coverage"] > 0.8
-    assert wrong["pitch"] < exact["pitch"] - 0.2
+    exact = measure(r, line, on, sung_track(tmp_path / "exact.wav"))
+    wrong = measure(r, line, on, sung_track(tmp_path / "wrong.wav"))
+    assert exact["shift_semitones"] == 0 and exact["sung_right"] > 0.8 and exact["coverage"] > 0.8
+    assert wrong["sung_right"] < exact["sung_right"] - 0.2
+
+
+def _frames(spec, keep=1.0, transpose=0):
+    """An f0 track (no pYIN) that sings the spec, each note voiced for its first `keep` share."""
+    import numpy as np
+    from scripts.music_spec.adherence import FPS, spec_track
+    r, _, _ = spec_track(spec)
+    out = np.full(len(r), np.nan)
+    for n in spec.notes:
+        a, b = int(spec.seconds(n.onset) * FPS), int(spec.seconds(n.onset + n.dur) * FPS)
+        out[a:a + max(1, int((b - a) * keep))] = n.pitch + transpose
+    return out
+
+
+def test_adherence_review_regressions(ref):
+    """Review of 02431e0: other keys, nearly silent vocals, unrelated material, a slow take after an intro."""
+    import numpy as np
+    from scripts.music_spec.adherence import FPS, measure, spec_track
+    r, line, on = spec_track(ref)
+    for k in (2, 3, 5, 7):                                    # A1: a take in another key is still exact
+        m = measure(r, line, on, _frames(ref, transpose=k))
+        assert m["shift_semitones"] == k and m["sung_right"] > 0.9, (k, m["sung_right"])
+    one = np.full(len(r), np.nan)                             # A2: one voiced frame per note covers little
+    one[on] = r[on]
+    assert measure(r, line, on, one)["coverage"] < 0.15
+    assert measure(r, line, on, np.full(len(r), np.nan))["sung_right"] == 0.0
+    chrom = np.repeat(np.tile(np.arange(60, 72), len(r)), 2)[:len(r)].astype(float)
+    assert measure(r, line, on, chrom)["sung_right"] < 0.5   # A3: unrelated material scores low
+    slow = np.concatenate([np.full(int(20 * FPS), np.nan), np.repeat(_frames(ref), 2)])
+    m = measure(r, line, on, slow)                            # A4: a linear take after an intro times well
+    assert abs(m["tempo_ratio"] - 2.0) < 0.05 and m["timing_s"] < 0.1 and abs(m["offset_s"] - 20) < 0.5

@@ -1,0 +1,5 @@
+- 2026-12-20T05:02:48-06:00 started review of 02431e0
+- 2026-12-20T05:04:35-06:00 adherence probes done: key-shift collapse, coverage inflation, chromatic nonsense scoring, timing inflated by intro (repro-studio/adherence_probes.py)
+- 2026-12-20T05:05:31-06:00 compose repeat probes done: e1 mid-bar not guarded -> silent chord/section drift; unknown name -> bare StopIteration
+- 2026-12-20T05:06:21-06:00 listening_pack + yue2_render probes done; real pack winners-2026-12-20: duration separates sources perfectly (claude 59s, kimi 70-73s, yue2 93-100s)
+- 2026-12-20T05:07:36-06:00 report written: exp_output/song_spec/review/subagent-review-studio-02431e0.md (18 findings, 2 high)

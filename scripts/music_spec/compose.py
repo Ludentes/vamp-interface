@@ -14,7 +14,8 @@ ties, accidental spelling, chord placement inside held notes). Source format (*.
     chords: Eb | Cm Ab | Bb7 | Eb          # one entry per bar; "Cm Ab" splits the bar in halves
     втём:G4:3 ных:F4:1 ~:2 за:Eb4:2 ...    # syllable:pitch:eighths ; "_" melisma ; "~:2" rest
     ...                                    # one lyric line per text line
-    repeat: chorus                         # song form: an earlier section again (barline to barline)
+    repeat: chorus                         # song form: an earlier section again (barline to barline);
+                                           # the lyric file must write the repeated lines out again
 
 Usage: python -m scripts.music_spec.compose DRAFT.lead  -> DRAFT.abc + DRAFT.lyrics.json
 """
@@ -68,11 +69,16 @@ def parse_lead(text: str):
             name = line[7:].strip()
             n, d = map(int, head["meter"].split("/"))
             bar_units = 32 * n // d
-            i = next(k for k, mk in enumerate(marks) if mk[0] == name)
+            i = next((k for k, mk in enumerate(marks) if mk[0] == name), None)
+            if i is None:
+                raise ValueError(f"repeat: {name}: no earlier section of that name ({[m[0] for m in marks]})")
             e0, c0 = marks[i][1], marks[i][2]
             e1, c1 = (marks[i + 1][1], marks[i + 1][2]) if i + 1 < len(marks) else (len(events), len(chords))
-            if sum(e[0] for e in events[:e0]) % bar_units or sum(e[0] for e in events) % bar_units:
-                raise ValueError(f"repeat: {name}: sections must start and end on a barline")
+            start, stop = sum(e[0] for e in events[:e0]), sum(e[0] for e in events[:e1])
+            if start % bar_units or stop % bar_units or sum(e[0] for e in events) % bar_units:
+                raise ValueError(f"repeat: {name}: the section and the music before the repeat must end on a barline")
+            if (stop - start) // bar_units != c1 - c0:
+                raise ValueError(f"repeat: {name}: {(stop - start) // bar_units} bars but {c1 - c0} chord bars")
             sections.append((sum(e[0] for e in events), name))
             marks.append((f"{name} (repeat)", len(events), len(chords)))
             lines_used = sorted({e[3] for e in events[e0:e1] if e[3] is not None})

@@ -6,30 +6,46 @@ unless it is run explicitly as an unapproved experiment.
 
 Usage:
     python -m scripts.music_spec.listening_pack build DRAFT.abc ... [--name PACK] [--seed 0]
-        -> exp_output/song_spec/listening/<PACK>/L01.wav ... (shuffled), ratings.csv to fill in,
-           KEY.json (which file is which draft; gitignored until the ratings are in)
+        -> exp_output/song_spec/listening/<PACK>/L01.wav ... (shuffled), ratings.csv to fill in;
+           the key (which file is which draft) goes to listening/_keys/<PACK>.json, outside the pack folder
+           Every preview is moved to the same median vocal pitch and padded with silence to the same file
+           length. The song's own length and form stay audible: that is part of what is judged.
     python -m scripts.music_spec.listening_pack approve [--name PACK] [--min-score 3]
         -> reads ratings.csv (approve = y/n, score 1-5, notes) and KEY.json,
            merges the decisions into data/song_spec/approvals.json
 
-    approvals.json: {"<draft path>": {"approved": bool, "score": int, "notes": str, "pack": str, "date": str}}
+    approvals.json: {"<draft path>": {"approved": bool, "score": float, "notes": str, "pack": str, "date": str,
+                                     "sha256": "<of the draft file>"}}
+    An approval holds only while the draft file is unchanged (sha256); edit it and it needs a new listen.
 """
 from __future__ import annotations
 
 import argparse
 import csv
 import datetime as dt
+import hashlib
 import json
 import random
 import wave
+
+import numpy as np
 from pathlib import Path
 
 from .render_preview import SR, render
-from .score_spec import score
 from .spec import REPO, load_draft
 
 PACKS = REPO / "exp_output/song_spec/listening"
 APPROVALS = REPO / "data/song_spec/approvals.json"
+TARGET_MEDIAN = 70  # MIDI: every preview's vocal median moves here, so register gives no hint
+
+
+def draft_id(draft: Path) -> str:
+    d = Path(draft).resolve()
+    return str(d.relative_to(REPO)) if d.is_relative_to(REPO) else str(d)
+
+
+def sha256(draft: Path) -> str:
+    return hashlib.sha256(Path(draft).read_bytes()).hexdigest()
 
 
 def load_approvals() -> dict:
@@ -37,28 +53,42 @@ def load_approvals() -> dict:
 
 
 def is_approved(draft: Path) -> bool:
-    rec = load_approvals().get(str(draft.resolve().relative_to(REPO)))
-    return bool(rec and rec["approved"])
+    rec = load_approvals().get(draft_id(draft))
+    return bool(rec and rec["approved"] and rec.get("sha256") == sha256(draft))
+
+
+def key_path(name: str) -> Path:
+    return PACKS / "_keys" / f"{name}.json"
 
 
 def build(drafts: list[str], name: str, seed: int) -> Path:
     out = PACKS / name
+    ratings = out / "ratings.csv"
+    if ratings.exists() and any(any(c.strip() for c in row[1:]) for row in list(csv.reader(open(ratings)))[1:]):
+        raise SystemExit(f"{ratings} already has ratings: run approve, or pick another --name")
     out.mkdir(parents=True, exist_ok=True)
+    for old in out.glob("L*.wav"):
+        old.unlink()
     order = [Path(d).resolve() for d in drafts]
     random.Random(seed).shuffle(order)
-    key = {}
+    key, audio = {}, {}
     for i, d in enumerate(order, 1):
         lid = f"L{i:02d}"
         spec = load_draft(d)
-        y = render(spec, score(spec).get("transpose_to_range", 0))  # same register for all: register gives no hint
+        shift = int(round(TARGET_MEDIAN - float(np.median([n.pitch for n in spec.notes]))))
+        audio[lid] = render(spec, shift)
+        key[lid] = {"draft": draft_id(d), "sha256": sha256(d)}
+    length = max(len(y) for y in audio.values())
+    for lid, y in audio.items():
+        y = np.pad(y, (0, length - len(y)))  # same file length for all
         with wave.open(str(out / f"{lid}.wav"), "wb") as w:
             w.setnchannels(1)
             w.setsampwidth(2)
             w.setframerate(SR)
             w.writeframes((y * 32767).astype("<i2").tobytes())
-        key[lid] = str(d.relative_to(REPO))
-    (out / "KEY.json").write_text(json.dumps(key, indent=1), encoding="utf-8")
-    with open(out / "ratings.csv", "w", newline="", encoding="utf-8") as f:
+    key_path(name).parent.mkdir(parents=True, exist_ok=True)
+    key_path(name).write_text(json.dumps(key, indent=1), encoding="utf-8")
+    with open(ratings, "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
         w.writerow(["id", "approve (y/n)", "score (1-5)", "notes"])
         for lid in key:
@@ -68,18 +98,31 @@ def build(drafts: list[str], name: str, seed: int) -> Path:
 
 def approve(name: str, min_score: int) -> dict:
     pack = PACKS / name
-    key = json.loads((pack / "KEY.json").read_text(encoding="utf-8"))
+    key = json.loads(key_path(name).read_text(encoding="utf-8"))
     approvals = load_approvals()
+    problems: list[str] = []
     today = dt.date.today().isoformat()
     with open(pack / "ratings.csv", newline="", encoding="utf-8") as f:
         for row in csv.DictReader(f):
             yes = row["approve (y/n)"].strip().lower()
-            if yes not in ("y", "n"):
+            if not yes:
                 continue  # not rated yet: no decision recorded
-            score = int(row["score (1-5)"] or 0)
-            approvals[key[row["id"]]] = {"approved": yes == "y" and score >= min_score, "score": score,
-                                         "notes": row["notes"].strip(), "pack": name, "date": today}
+            try:
+                if yes not in ("y", "n"):
+                    raise ValueError(f"approve must be y or n, got {yes!r}")
+                score = float(row["score (1-5)"])
+                if not 1 <= score <= 5:
+                    raise ValueError(f"score must be 1-5, got {score}")
+            except ValueError as e:
+                problems.append(f"{row['id']}: {e}")
+                continue
+            k = key[row["id"]]
+            approvals[k["draft"]] = {"approved": yes == "y" and score >= min_score, "score": score,
+                                     "notes": row["notes"].strip(), "pack": name, "date": today,
+                                     "sha256": k["sha256"]}
     APPROVALS.write_text(json.dumps(approvals, ensure_ascii=False, indent=1, sort_keys=True), encoding="utf-8")
+    for p in problems:
+        print("skipped", p)
     return approvals
 
 
