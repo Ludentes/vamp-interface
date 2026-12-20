@@ -49,10 +49,15 @@ def main():
     ap.add_argument("--vocal-offset-db", type=float, default=0.0, help="vocal level relative to the ACE balance")
     ap.add_argument("--target-lufs", type=float, default=-14.0)
     ap.add_argument("--tag", default="v1")
+    ap.add_argument("--rvc", help="override: RVC vocal file (default: latest 33_3_vocals_rvc in run)")
+    ap.add_argument("--out-dir", help="override: where outputs go (default: run dir)")
     a = ap.parse_args()
     run = Path(a.run)
 
-    rvc, orig_voc, inst = latest(run, "33_3_vocals_rvc"), latest(run, "12_2_vocals"), latest(run, "13_2_instruments")
+    rvc = a.rvc or latest(run, "33_3_vocals_rvc")
+    orig_voc, inst = latest(run, "12_2_vocals"), latest(run, "13_2_instruments")
+    dest = Path(a.out_dir) if a.out_dir else run
+    dest.mkdir(parents=True, exist_ok=True)
 
     with tempfile.TemporaryDirectory() as td:
         # 1. Vocal repair (ffmpeg)
@@ -70,10 +75,10 @@ def main():
 
         # 2. Vocal dynamics and level (pedalboard), matched to the original separated vocal's loudness
         v = pb.Pedalboard([pb.Compressor(threshold_db=-22, ratio=2.5, attack_ms=8, release_ms=120)])(v, SR)
-        ov, osr = sf.read(orig_voc, always_2d=True)
+        ov, _ = sf.read(orig_voc, always_2d=True)
         target_v = lufs(ov) + a.vocal_offset_db
         v = v * 10 ** ((target_v - lufs(v)) / 20)
-        sf.write(run / f"5_vocal_repaired_{a.tag}.flac", v, SR)
+        sf.write(dest / f"5_vocal_repaired_{a.tag}.flac", v, SR)
 
         # 3. Stereo: dry vocal centred + stereo reverb send
         dry = np.stack([v, v])
@@ -82,7 +87,7 @@ def main():
         voc = dry + a.reverb_wet * wet
 
         # 4. Mix with instruments, light bus compression, limiter
-        ins, isr = sf.read(inst, always_2d=True)
+        ins, _ = sf.read(inst, always_2d=True)
         ins = ins.T.astype(np.float32)
         n = min(ins.shape[1], voc.shape[1])
         mix = ins[:, :n] + voc[:, :n]
@@ -98,12 +103,12 @@ def main():
         m = json.loads(p1[p1.rindex("{"):p1.rindex("}") + 1])
         ln = (f"loudnorm=I={a.target_lufs}:TP=-1:LRA=11:measured_I={m['input_i']}:measured_TP={m['input_tp']}"
               f":measured_LRA={m['input_lra']}:measured_thresh={m['input_thresh']}:offset={m['target_offset']}:linear=true")
-        out = run / f"6_master_{a.tag}.flac"
+        out = dest / f"6_master_{a.tag}.flac"
         ffmpeg(premaster, str(out), ln)
 
     rec = {"args": vars(a), "inputs": {"rvc": rvc, "orig_vocals": orig_voc, "instruments": inst},
-           "vocal_filter": af, "loudnorm_pass1": m, "outputs": [str(run / f"5_vocal_repaired_{a.tag}.flac"), str(out)]}
-    (run / f"postprocess_{a.tag}.json").write_text(json.dumps(rec, indent=1))
+           "vocal_filter": af, "loudnorm_pass1": m, "outputs": [str(dest / f"5_vocal_repaired_{a.tag}.flac"), str(out)]}
+    (dest / f"postprocess_{a.tag}.json").write_text(json.dumps(rec, indent=1))
     print(json.dumps(rec["outputs"]))
 
 
