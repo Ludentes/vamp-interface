@@ -242,6 +242,38 @@ What it shows:
 
 Results: `exp_output/song_spec/adherence/batch.json`; audio and stems are not in git.
 
+## Blind listening of the winners (Kirill, 2026-12-20)
+
+Pack `exp_output/song_spec/listening/winners-2026-12-20/`: the eight pool winners as plain tones, shuffled,
+moved to one median pitch, padded with silence to one file length. Ratings in `ratings.csv` there; the
+decisions are in `data/song_spec/approvals.json`.
+
+| File | Draft | Score | Approved | Notes (abridged) |
+|---|---|---|---|---|
+| L05 | Claude en_A | 5 | y | first one that sounds like a proper melody, if a simple one |
+| L02 | Claude ru_A | 4.5 | y | some notes end abruptly; last half minute empty |
+| L04 | Kimi en_C | 3 | n | abruptly ending notes; abrupt words rather than full phrases |
+| L06 | Kimi ru_A | 4.5 | n | some "sentences" unfinished, the melody does not know where it is going |
+| L01 | YuE2 N=3 en_s3 | 3 | n | too slow and somber, notes too short, ends abruptly, simple |
+| L03 | YuE2 N=3 ru_s2 | 4 | n | a bit somber |
+| L08 | YuE2 N=16 en_s5 | 5 | y | also good |
+| L07 | YuE2 N=16 ru_s5 | 5 | y | probably the best; unfinished phrases still there |
+
+What it says:
+
+- **Pool means: YuE2 N=16 5.0, Claude 4.75, Kimi 3.75, YuE2 N=3 3.5.** Selecting the scorer's winner from 16
+  drafts beat selecting from 3, so the scorer's selection carries real signal; author drafts did well with
+  three drafts each.
+- **Recurring complaints are about phrase endings:** notes that stop abruptly, phrases that sound unfinished,
+  a melody that "does not know where it is going", endings that stop. Two causes, not yet separated:
+  - the preview renderer: every note decays and has an 80 ms release, so the line sounds detached;
+  - the writing: phrase ends that do not resolve (cadence and goal-directed line), and no written ending (no
+    outro, no final lengthening).
+- **"The last half minute is empty"** is the blinding pad, not the draft: shorter songs were padded to the
+  longest (100 s). Equal length hides the source but advertises itself; a fade or a note in the pack is better.
+- The scorer's `cadence` and `line_ends` features only partly capture this; see
+  `2026-12-20-music-theory-basics.md` for the theory behind phrase goals.
+
 ## What this means for the pipeline
 
 - The scorer is fit for its first job, **rejecting** drafts: G1 catches every syllable-count mismatch, which is the failure that would break a vocal synth downstream.
