@@ -1,7 +1,19 @@
 ## Music generation (ComfyUI onboarding playground)
 
-**Status:** surveyed 2026-07-16, delta 2026-12-06; no experiments run yet.
-**Current belief:** **ACE-Step 1.5 turbo** is the pick — MIT license,
+**Status:** surveyed 2026-07-16, delta 2026-12-06; first shard runs and a
+pipeline redesign 2026-12-20.
+**Current belief (2026-12-20):** for *making songs* we are moving off the
+generate → separate → voice-convert → remix pipeline to a **studio-style
+pipeline driven by a symbolic song spec**. The spec is MusicXML plus a JSON
+sidecar: tempo map, key, chords, melody with one lyric syllable per note,
+voice parameters. From it, the piano is rendered with sfizz + Salamander and
+a dry guide vocal is sung by OpenUtau + DiffSinger CHiAKi (RU+EN). RVC,
+patched, acts as the session singer. Mel stays inside the synthesizer. Cheap
+deterministic checks (validator, RU/EN prosody, onset agreement, lyric
+coverage, intonation, loudness) replace sampling-time losses. ACE-Step stays
+the onboarding exercise and the fallback backing/demo source. Read
+`2026-12-20-music-studio-pipeline-design-v2.md` first.
+**Onboarding belief (unchanged):** **ACE-Step 1.5 turbo** is the pick — MIT license,
 active repo, native in ComfyUI core since v0.12.0 (Feb 2026), and
 generates a full 4-minute song in **<10 s on an RTX 3090** (our shard
 class). Audio runs through the same LATENT + KSampler machinery as our
@@ -48,6 +60,29 @@ requirements.txt omits librosa and others, which install.py adds. The
 pack's RMVPE download was too slow and was replaced by a pinned `hf
 download`. EN and RU lyrics both come through (Whisper check).
 
+**Redesign (2026-12-20).** Six code+paper reviews: ACE-Step 1.5, RVC,
+RoFormer separation, conditioned vocals, symbolic models, music theory.
+Findings:
+- TTS-Audio-Suite's RVC has four silent train/inference bugs: f0 bins
+  1600 vs 1100 Hz, ContentVec layer 11 vs 12, index k=1 vs 8, forced peak
+  normalisation. It also has ten fail-open paths.
+- ACE-Step skips lyrics because the planner must emit exactly
+  `duration×5` codes, and ComfyUI's planner CFG never strengthens the lyrics.
+- ACE's lego, repaint and timbre paths exist but are unreachable from stock
+  nodes. Lego is unreliable even upstream.
+- No open model reliably sings over a given backing.
+- Only an LLM or a person can put EN/RU syllables on notes, so an LLM drafts
+  the spec under a validator gate.
+- Pianist Transformer's tempo-map export lets the piano and the singer share
+  one rubato.
+- A Wyschnegradsky quarter-tone branch is feasible at about a day.
+
+**A/B round 1 (2026-12-20).** Cleaning the vocal before RVC did not help:
+neutral for EN, worse for RU. No RVC setting clearly won. The bug fixes
+raise 2–6 kHz energy by 2.5–3 dB in every arm; whether that is "more
+accurate" or "harsher" awaits Kirill's blind listening test. Our old click
+detector counted onsets after silence as clicks; use `gated_clicks.py`.
+
 Runner-ups: Tencent LeVo 2 sounds best but is non-commercial-licensed
 and its repo/HF access was flaky at survey time; Stable Audio 3 Small
 is the zero-GPU instrumental/SFX fallback (native day-0 in core).
@@ -76,13 +111,29 @@ Dead/superseded: YuE, DiffRhythm, MusicGen, ACE v1 wrapper packs.
   DSP, RVC, Seed-VC), pipeline-building patterns, ranked upgrades. Pins
   and per-pack reviews in `sources/2026-12-20-music-post-nodes/`.
 
-- [`2026-12-20-music-studio-pipeline-design.md`](../2026-12-20-music-studio-pipeline-design.md)
-  — **current direction.** Stop the generate→separate→convert→remix
-  scatter-gather; copy studio practice: one song spec (MIDI), piano
-  rendered from it, guide vocal sung from it (DiffSinger/OpenUtau CHiAKi),
-  RVC (with four bug fixes) as session singer. Built on four code+paper
-  reviews in `sources/2026-12-20-music-pipeline-arch/` and
-  `sources/2026-12-20-conditioned-vocal/`.
+- [`2026-12-20-music-pipeline-shard-run.md`](../2026-12-20-music-pipeline-shard-run.md)
+  — first real run of the post-production chain on the 3090 shard
+  (setup, what broke, timings, Whisper check). Click counts corrected in a
+  header note.
+- [`2026-12-20-music-postprocessing-approach.md`](../2026-12-20-music-postprocessing-approach.md)
+  — artifact sources, DSP post-processing v1 measured (fixed loudness, not
+  crackle), ranked recommendation. Sources in
+  `sources/2026-12-20-music-postprocessing/`.
+- [`2026-12-20-music-studio-pipeline-design-v2.md`](../2026-12-20-music-studio-pipeline-design-v2.md)
+  — **current direction. Start here for song-making.** Decision record
+  (symbolic spec, mel stays in the synthesizer), song spec schema, top and
+  fallback per stage, parameter table per stage, checks against the spec,
+  theory layer, microtonal branch, plan. Supersedes
+  `2026-12-20-music-studio-pipeline-design.md` (v1, kept for the record).
+  Reports and archives:
+  `sources/2026-12-20-music-pipeline-arch/` (ACE-Step, RVC, separation),
+  `sources/2026-12-20-conditioned-vocal/`,
+  `sources/2026-12-20-symbolic-music/`,
+  `sources/2026-12-20-music-theory/`.
+- [`2026-12-20-rvc-ab-round-1.md`](../2026-12-20-rvc-ab-round-1.md)
+  — cleaned vs original vocal × RVC settings × the `RVC_FIXES` patch, on
+  the shard. Results, the click-metric flaw, process lessons, and the
+  blind-listening procedure.
 
 ### Next steps
 
@@ -95,8 +146,16 @@ Dead/superseded: YuE, DiffRhythm, MusicGen, ACE v1 wrapper packs.
   `docs/onboarding/comfyui-basics-music.md`.
 - Time ACE-Step, ACE Music Flash (needs ≥ v0.49) and YuE2 in native
   ComfyUI on the 3090 shard (no ComfyUI numbers exist for that card).
-- Studio-style pipeline (2026-12-20 design): patched-RVC arm in the A/B
-  round, then a one-verse symbolic spike, then a one-hour ACE lego lottery.
+- Studio-style pipeline: plan in the v2 design doc. In order:
+  1. Kirill's blind listening test of A/B round 1.
+  2. A 1-hour CPU spike of lyric import plus the shared tempo map
+     (Claude MusicXML → music21 → Pianist Transformer → OpenUtau).
+  3. A one-verse RU spike through the whole new chain.
+  4. Validator and prosody checker, then the auto-voicer.
+  5. A 1-hour ACE lego lottery.
+  6. The microtonal branch.
+- Open: who owns the song spec (Kirill, Claude under the validator, or
+  YuE2). Asked 2026-12-20, not answered yet.
 - Post-production pipeline: done 2026-12-20 (see the shard-run doc). Left:
   a listening test, an RVC fail-open assertion in the driver, the ACE Music
   Flash variant, and Seed-VC.

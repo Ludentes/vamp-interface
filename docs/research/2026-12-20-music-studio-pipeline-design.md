@@ -1,5 +1,6 @@
 ---
-status: live
+status: superseded
+superseded_by: 2026-12-20-music-studio-pipeline-design-v2
 topic: music-generation
 ---
 

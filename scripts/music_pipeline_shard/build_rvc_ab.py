@@ -4,7 +4,8 @@ Node mapping (TTS-Audio-Suite rvc_engine_node.py:245-247): index_ratio -> index_
 consonant_protection -> protect (LOWER = more protection on unvoiced frames), volume_envelope -> rms_mix_rate.
 
 Usage: python build_rvc_ab.py <lang> <input_name_in_comfy_input_dir> <input_tag> <out_dir>
-Writes <out_dir>/rvc_<lang>_<input_tag>_<setting>.json for every setting in SETTINGS.
+Writes <out_dir>/rvc_<lang>_<input_tag>_<setting>.json for every setting in SETTINGS. Settings whose name ends in
+"fixed" must be queued on a server started with RVC_FIXES=1, the rest on a stock server (run_ab.ps1 does this).
 """
 import json
 import sys
@@ -15,7 +16,9 @@ SETTINGS = {
     "S0old": dict(index_ratio=0.75, consonant_protection=0.25, volume_envelope=0.25, f0="rmvpe", hop=128),
     "S1rmvpe": dict(index_ratio=0.40, consonant_protection=0.33, volume_envelope=0.25, f0="rmvpe", hop=128),
     "S2fcpe": dict(index_ratio=0.40, consonant_protection=0.33, volume_envelope=0.25, f0="fcpe", hop=128),
-    "S3crepe": dict(index_ratio=0.40, consonant_protection=0.33, volume_envelope=0.25, f0="mangio-crepe", hop=128),
+    # S3crepe dropped: mangio-crepe has no unvoiced detection here, so protect is inert (report-rvc.md)
+    # S4fixed: S1 settings, but run on a server started with RVC_FIXES=1 (patch_rvc_fixes.py)
+    "S4fixed": dict(index_ratio=0.40, consonant_protection=0.33, volume_envelope=0.25, f0="rmvpe", hop=128),
 }
 
 

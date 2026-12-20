@@ -1,0 +1,36 @@
+{
+ "args": {
+  "run": "/home/newub/w/vamp-interface/exp_output/music_pipeline_shard/run2_en",
+  "declick_threshold": 4.0,
+  "harsh_hz": 3500.0,
+  "harsh_ratio": 3.0,
+  "reverb_wet": 0.18,
+  "vocal_offset_db": 0.0,
+  "target_lufs": -14.0,
+  "tag": "clean_S4fixed",
+  "rvc": "/home/newub/w/vamp-interface/exp_output/music_pipeline_shard/ab1/en/rvc/clean_S4fixed_00001.flac",
+  "out_dir": "/home/newub/w/vamp-interface/exp_output/music_pipeline_shard/ab1/en/master"
+ },
+ "inputs": {
+  "rvc": "/home/newub/w/vamp-interface/exp_output/music_pipeline_shard/ab1/en/rvc/clean_S4fixed_00001.flac",
+  "orig_vocals": "/home/newub/w/vamp-interface/exp_output/music_pipeline_shard/run2_en/12_2_vocals_00003.flac",
+  "instruments": "/home/newub/w/vamp-interface/exp_output/music_pipeline_shard/run2_en/13_2_instruments_00003.flac"
+ },
+ "vocal_filter": "adeclick=threshold=4.0,highpass=f=90:poles=2,adynamicequalizer=dfrequency=3500.0:dqfactor=1.2:tfrequency=3500.0:tqfactor=1.2:mode=cutabove:auto=adaptive:ratio=3.0:attack=5:release=120,deesser=i=0.4:m=0.5:f=0.5",
+ "loudnorm_pass1": {
+  "input_i": "-8.38",
+  "input_tp": "0.47",
+  "input_lra": "13.10",
+  "input_thresh": "-19.32",
+  "output_i": "-12.55",
+  "output_tp": "-1.00",
+  "output_lra": "5.00",
+  "output_thresh": "-22.87",
+  "normalization_type": "dynamic",
+  "target_offset": "-1.45"
+ },
+ "outputs": [
+  "/home/newub/w/vamp-interface/exp_output/music_pipeline_shard/ab1/en/master/5_vocal_repaired_clean_S4fixed.flac",
+  "/home/newub/w/vamp-interface/exp_output/music_pipeline_shard/ab1/en/master/6_master_clean_S4fixed.flac"
+ ]
+}

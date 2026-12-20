@@ -5,6 +5,13 @@ topic: music-generation
 
 # Post-processing the pipeline's songs: approach and first measurement
 
+> **Correction (2026-12-20, later the same day).** The click counts in this doc come from `analyze_audio.clicks`, which
+> also fires on any onset after near-silence. A gated count (`scripts/music_pipeline_shard/gated_clicks.py`) excludes
+> those: the separated vocals have 2–6 real in-signal events rather than 15–21, and RVC outputs have 9–22 rather than
+> 31–66. RVC still adds real clicks, but "RVC triples the clicks" overstates it. See `2026-12-20-rvc-ab-round-1.md`.
+> The four silent RVC bugs found afterwards (`2026-12-20-music-studio-pipeline-design-v2.md`) also apply to every RVC
+> run described here.
+
 Kirill listened to the 2026-12-20 shard renders (`2026-12-20-music-pipeline-shard-run.md`). The artifacts that bother
 him are **crackles/clicks** and a **metallic/harsh voice**. Research report, with citations and 40 saved source cards:
 `sources/2026-12-20-music-postprocessing/report.md`. One claim checked against our installed RVC code: `protect` blends

@@ -5,6 +5,13 @@ topic: music-generation
 
 # Music post-production pipeline: first real run on the 3090 shard
 
+> **Correction (2026-12-20, later the same day).** The click counts in this doc come from `analyze_audio.clicks`, which
+> also fires on any onset after near-silence. A gated count (`scripts/music_pipeline_shard/gated_clicks.py`) excludes
+> those: the separated vocals have 2–6 real in-signal events rather than 15–21, and RVC outputs have 9–22 rather than
+> 31–66. RVC still adds real clicks, but "RVC triples the clicks" overstates it. See `2026-12-20-rvc-ab-round-1.md`.
+> The four silent RVC bugs found afterwards (`2026-12-20-music-studio-pipeline-design-v2.md`) also apply to every RVC
+> run described here.
+
 Follow-up to `2026-12-20-music-post-production-node-review.md` (static review). This is the first time the proposed
 pipeline ran: ACE-Step 1.5 → kijai Mel-Band RoFormer → MusicTools de-hiss → RVC (TTS-Audio-Suite) → MusicTools
 compressor + reverb → remix with the instrument stem → Music Fix "Classical / Solo Piano". Scripts and setup steps:
