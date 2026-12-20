@@ -316,6 +316,17 @@ push date before installing one (see the comparison note under
 permission to use. His own verdict: the original generated vocal often
 sounded better than the converted one.
 
+We read the code of these packs (static review, nothing run yet; see
+`docs/research/2026-12-20-music-post-production-node-review.md`). Three
+things to know before you try them:
+- **Errors can be silent.** Some of these nodes return your *input* audio
+  when they fail, so a broken run sounds like "the effect did nothing".
+  Keep the terminal running ComfyUI visible and read it after each run.
+- **One song at a time, and expect mono.** Batches above 1 are dropped or
+  mixed, and voice conversion outputs mono at its own sample rate.
+- **Don't let ComfyUI Manager run an installer that touches PyTorch.**
+  Some voice packs ship one. Install their requirements by hand instead.
+
 > Reading ComfyUI GitHub issues for help? Never run a "fix" that pastes
 > an obfuscated PowerShell or shell one-liner (`iex (irm …)`, `curl … |
 > sh` from a stranger). One reply in an ACE Music Flash issue thread does

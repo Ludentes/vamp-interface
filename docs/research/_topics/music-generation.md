@@ -36,6 +36,14 @@ in the guide) and the plan-seed vs render-seed split. Post-production
 (stems, Seed-VC/RVC voice conversion, mixing) is custom nodes only, so the
 guide mentions it but has no exercise for it.
 
+**Post-production packs reviewed (2026-12-20, static only):** NexusTools'
+voice changer is CosyVoice3 (30 s cap), not Seed-VC; MusicTools and
+TTS-Audio-Suite's RVC fail *open* (errors return the input audio);
+everything is batch-1 and drops to mono at conversion; most model
+downloads are unpinned. Proposed first pipeline: kijai Mel-Band RoFormer →
+MusicTools DSP → RVC (TTS-Audio-Suite, installed with a constraints file,
+not Manager) → recombine. Not yet run.
+
 Runner-ups: Tencent LeVo 2 sounds best but is non-commercial-licensed
 and its repo/HF access was flaky at survey time; Stable Audio 3 Small
 is the zero-GPU instrumental/SFX fallback (native day-0 in core).
@@ -59,6 +67,10 @@ Dead/superseded: YuE, DiffRhythm, MusicGen, ACE v1 wrapper packs.
   — ACE Music V1 Flash, Nerdy Rodent's 2026-12-18 pipeline, what the guide
   missed. Transcript in the private hub repo; cards in
   `sources/2026-12-19-ace-music-flash/`.
+- [`2026-12-20-music-post-production-node-review.md`](../2026-12-20-music-post-production-node-review.md)
+  — static review of the five post-production node packs (separation,
+  DSP, RVC, Seed-VC), pipeline-building patterns, ranked upgrades. Pins
+  and per-pack reviews in `sources/2026-12-20-music-post-nodes/`.
 
 ### Next steps
 
@@ -71,6 +83,9 @@ Dead/superseded: YuE, DiffRhythm, MusicGen, ACE v1 wrapper packs.
   `docs/onboarding/comfyui-basics-music.md`.
 - Time ACE-Step, ACE Music Flash (needs ≥ v0.49) and YuE2 in native
   ComfyUI on the 3090 shard (no ComfyUI numbers exist for that card).
+- Run the proposed post-production pipeline once, memory-capped, on one
+  ACE-Step song: time each stage, `pip freeze` diff after installing
+  TTS-Audio-Suite, and confirm fail-open with a deliberately missing model.
 
 ### Cross-thread
 
