@@ -31,6 +31,9 @@ from pathlib import Path
 from .lyrics import load_lyrics, norm
 from .spec import parse_chord, pitch_class
 
+MIN_SYLLABLE_S = 0.15  # = score_spec.MIN_SYLLABLE_S (gate G5); score_spec imports nothing from here
+MAX_BREATHLESS_S = 10.0  # = score_spec.MAX_BREATHLESS_S
+
 REPO = Path(__file__).resolve().parents[2]
 METERS = {"2/4": 16, "3/4": 24, "4/4": 32, "6/8": 24, "12/8": 48}  # bar length in 32nds
 
@@ -539,11 +542,33 @@ def validate_rhythm(lines: list[Line], a: dict) -> list[str]:
             between = [s for s in row[j0 + 1:row.index(syl[k + 1])] if s[2] == "~"]
             if between and L.word[k] == L.word[k + 1]:
                 v.append(f"line {i + 1}: a rest inside the word '{L.tokens[k]}{L.tokens[k + 1]}' breaks it")
-        end_dur = sum(s[1] for s in row[row.index(syl[-1]):] if s[2] != "~")
-        rest_after = sum(s[1] for s in row[row.index(syl[-1]):] if s[2] == "~")
-        if end_dur + min(rest_after, 2) < 3:
-            v.append(f"line {i + 1}: the last syllable '{L.tokens[-1]}' is short ({end_dur:g} eighths) with "
+        # the line's last note itself is held or followed by a breath; a melisma ending in a short note runs
+        # straight into the next line (en_S1 "2 _1 _1", flagged by the phrase checker)
+        last_note = [s_ for s_ in row if s_[2] != "~"][-1]
+        rest_after = sum(s_[1] for s_ in row[row.index(last_note) + 1:])
+        if last_note[1] + min(rest_after, 2) < 3:
+            what = "melisma" if last_note[2] == "_" else f"syllable '{L.tokens[-1]}'"
+            v.append(f"line {i + 1}: the line's last note (the {what}) is short ({last_note[1]:g} eighths) with "
                      f"{rest_after:g} of rest: a line ends on a held note or a breath")
+        # the scorer's singability gate G5: a syllable with its melisma lasts at least MIN_SYLLABLE_S
+        bpm = p.get("bpm")
+        if isinstance(bpm, (int, float)) and bpm > 0:
+            sec = 30.0 / bpm  # one eighth
+            for k, s_ in enumerate(syl):
+                j = row.index(s_) + 1
+                dur = s_[1]
+                while j < len(row) and row[j][2] == "_":
+                    dur, j = dur + row[j][1], j + 1
+                if dur * sec < MIN_SYLLABLE_S - 1e-9:
+                    v.append(f"line {i + 1}: syllable '{L.tokens[k]}' lasts {dur * sec:.2f} s at {bpm:g} bpm; "
+                             f"a sung syllable needs at least {MIN_SYLLABLE_S} s ({MIN_SYLLABLE_S / sec:.2f} eighths)")
+            start = 0.0
+            for x, y in zip(row, row[1:]):  # G5: no stretch longer than MAX_BREATHLESS_S without a rest
+                if x[2] == "~":
+                    start = y[0]
+                elif (y[0] + y[1] - start) * sec > MAX_BREATHLESS_S and y[2] != "~":
+                    v.append(f"line {i + 1}: more than {MAX_BREATHLESS_S:g} s without a breath; add a rest")
+                    break
         short = sum(s[1] < 1 for s in row if s[2] != "~") / max(1, sum(s[2] != "~" for s in row))
         if short > style_of(a).max_short_share:
             v.append(f"line {i + 1}: {100 * short:.0f} % of notes shorter than an eighth; real songs have few")

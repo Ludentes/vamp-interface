@@ -898,3 +898,20 @@ def test_rhythm_review_regressions(tmp_path):
     assert not staged.rhythm_feasible(tuple(en6.stressed), "3/4", 2, 4, 0.8, 0.2)
     assert staged.rhythm_feasible(tuple(en6.stressed), "3/4", 2, 99, 0.8, 0.2)
     assert staged.rhythm_feasible(tuple(en6.stressed), "4/4", 2, 4, 0.8, 0.2)
+
+
+def test_rhythm_stage_matches_scorer_gates(tmp_path):
+    """ru_S2 passed every stage but failed the scorer's G5 (32nd-note syllables at 66 bpm); en_S1 ended lines on
+    a melisma's short last note, which the phrase checker flags as running on (2026-12-20)."""
+    from scripts.music_spec import staged
+    from scripts.music_spec import score_spec
+    assert staged.MIN_SYLLABLE_S == score_spec.MIN_SYLLABLE_S and staged.MAX_BREATHLESS_S == score_spec.MAX_BREATHLESS_S
+    lyr, a = _staged_fixture(tmp_path)
+    L = staged.facts(lyr)
+    a["rhythm"]["lines"][1]["rhythm"] = "~2 2 2 2 | 2 _2 _2 ~2"
+    assert not any("last note" in x for x in staged.validate_rhythm(L, a))
+    a["rhythm"]["lines"][1]["rhythm"] = "~2 2 2 2 | 2 _4 _2"
+    assert any("line's last note (the melisma)" in x for x in staged.validate_rhythm(L, a))
+    a["plan"]["bpm"] = 140
+    a["rhythm"]["lines"][1]["rhythm"] = "~1.5 0.5 2 2 | 6 _2 ~2"
+    assert any("lasts 0.11 s at 140 bpm" in x for x in staged.validate_rhythm(L, a))
