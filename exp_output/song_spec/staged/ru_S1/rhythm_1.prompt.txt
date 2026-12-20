@@ -1,0 +1,150 @@
+You are a composer working stage by stage. Stage now: RHYTHM. Do only this stage.
+
+The song: Verse 1 and chorus of a New Year song about Dasha, a CMS developer, in the style of a Chopin nocturne for intimate female voice and solo piano. Language of the lyrics: ru. 
+
+Everything you need is in this message; do not read files.
+
+LYRIC LINES (numbered from 1, as in every check message):
+line 1 [verse] 13 syllables, pattern /x/xx/xxx/xx/, ends ',': ВТЁМ-ных ЗА-лах му-ЗЕ-я эк-спо-НА-ты го-РЯТ
+line 2 [verse] 13 syllables, pattern /x/x/x/xx/xx/, ends '.': КАЖ-дый МИГ их СЕРД-це БЬЁТ-ся я ЖИВ го-во-РЯТ
+line 3 [verse] 13 syllables, pattern /xxx/xx/x/xx/, ends ',': ДА-ша за ро-Я-лем нок-ТЮРН шо-ПЕ-на зву-ЧИТ
+line 4 [verse] 12 syllables, pattern /x/xx/xx/xx/, ends '.': КОД и МУ-зы-ка ВТАКТ мет-ро-НОМ не спе-ШИТ
+line 5 [chorus] 13 syllables, pattern xx/x/xxx/x/x/, ends ',': за-жи-ГАЙ ло-КА-ци-и как ЁЛ-ку ВНО-вый ГОД
+line 6 [chorus] 12 syllables, pattern /x/xx/xx/xx/, ends '.': ТОЛЬ-ко КНОП-ку на-ЖМИ и объ-ЕКТ о-жи-ВЁТ
+line 7 [chorus] 9 syllables, pattern /xx/x/xx/, ends ',': СПИ-те а-ЛЕР-ты БОТ от-дох-НИ
+line 8 [chorus] 9 syllables, pattern /x/xx/xx/, ends '.': ДА-ша ВОТ-пус-ке ТИ-хи-е ДНИ
+(UPPER CASE = stressed syllable; x = unstressed, / = stressed; hyphens join the syllables of one word; a lower-case monosyllable is an unstressed function word.)
+Lines with matching syllable patterns (share a melody): [(1, 2), (2, 3), (7, 8)]
+
+LIMITS OF THIS STYLE (common_practice; these numbers override any in the theory text):
+- cadences: DC = V then vi (VI in minor), skeleton ends on degree [1, 3, 6]; HC = the line to end on V, skeleton ends on degree [2, 5, 7]; IAC = V then I, skeleton ends on degree [3, 5]; PAC = V (or V7) then I at the end of the line, skeleton ends on degree [1]; PC = IV then I, skeleton ends on degree [1, 3, 5]
+- the song ends with PAC; at least one line ends DC or HC
+- skeleton: at least 75% of moves by step or third, no leap over 9 semitones
+- rhythm: at least 80% of stressed syllables on beats, at most 20% of notes shorter than an eighth
+- surface: leaps of 7+ semitones are followed by a step back, no leap over 12, whole range at most 15 semitones
+- the leading tone rises to the tonic at V-I
+- the seventh of a V7 in the melody falls by step
+
+EARLIER STAGES (fixed, build on them):
+{
+ "plan": {
+  "meter": "4/4",
+  "key": "Fm",
+  "bpm": 66,
+  "climax_line": 5,
+  "lines": [
+   {
+    "bars": 2,
+    "group": "A"
+   },
+   {
+    "bars": 2,
+    "group": "A'"
+   },
+   {
+    "bars": 2,
+    "group": "A''"
+   },
+   {
+    "bars": 2,
+    "group": "B"
+   },
+   {
+    "bars": 2,
+    "group": "C"
+   },
+   {
+    "bars": 2,
+    "group": "D"
+   },
+   {
+    "bars": 2,
+    "group": "E"
+   },
+   {
+    "bars": 2,
+    "group": "E'"
+   }
+  ]
+ },
+ "harmony": {
+  "lines": [
+   {
+    "chords": "Fm Bbm | C7",
+    "cadence": "HC"
+   },
+   {
+    "chords": "Fm Bbm | C7 Fm",
+    "cadence": "IAC"
+   },
+   {
+    "chords": "Fm Bbm | C7",
+    "cadence": "HC"
+   },
+   {
+    "chords": "Db Bbm | C7 Fm",
+    "cadence": "PAC"
+   },
+   {
+    "chords": "Fm Db | Bbm C7",
+    "cadence": "HC"
+   },
+   {
+    "chords": "Bbm Db | C7 Fm",
+    "cadence": "IAC"
+   },
+   {
+    "chords": "Db Bbm | C7",
+    "cadence": "HC"
+   },
+   {
+    "chords": "Db Bbm | C7 Fm",
+    "cadence": "PAC"
+   }
+  ]
+ },
+ "skeleton": {
+  "lines": [
+   {
+    "notes": "Ab4 F4 | G4"
+   },
+   {
+    "notes": "Ab4 F4 | G4 Ab4"
+   },
+   {
+    "notes": "Ab4 F4 | G4"
+   },
+   {
+    "notes": "Ab4 F4 | G4 F4"
+   },
+   {
+    "notes": "C5 Ab4 | Bb4 G4"
+   },
+   {
+    "notes": "Bb4 Ab4 | G4 Ab4"
+   },
+   {
+    "notes": "Ab4 F4 | G4"
+   },
+   {
+    "notes": "Ab4 F4 | G4 F4"
+   }
+  ]
+ }
+}
+
+THEORY AND RULES FOR THIS STAGE (from our composing handbook; the checks listed are enforced by a program, so satisfy them exactly, then make it musical within them):
+## Stage 4: rhythm of the words (prosody)
+
+- **Stressed syllables on beats, longer notes on stresses** (Nichols 2009: 679 lead sheets; Pattison);
+  **function words and unstressed syllables off the downbeat** (ReLyMe's auxiliary-word rule).
+- **No rest or held note inside a word** ("broken phrase", ReLyMe); a rest belongs between words, best at
+  punctuation.
+- **A line ends on a held note or a breath** (the phrase-final lengthening of cadences; Dai 2020: longer notes
+  at phrase ends); few notes shorter than an eighth (our drafts had far more than real songs).
+- Lines of one melody with the same syllable count share the rhythm.
+- *Checks*: syllable count; bar length; stresses on beats (≥ 80 %); nothing unstressed on a downbeat; no rest
+  inside a word; the last syllable held (≥ a dotted quarter with its breath); ≤ 20 % notes under an eighth.
+
+OUTPUT: one ```json block with exactly this shape, nothing after it:
+{"lines": [{"rhythm": "~1 1 2 2 | 3 1 4"}, ...]}  (durations in eighths, multiples of 0.25; one plain number per syllable in order; "~n" a rest; "_n" a melisma slot that continues the previous syllable on a new pitch; | is optional and only for reading; each line lasts exactly its bars)

@@ -224,3 +224,25 @@ Dead/superseded: YuE, DiffRhythm, MusicGen, ACE v1 wrapper packs.
 - [[reference-comfyui-shard-runbook]] — the Windows 3090 host this
   would run on
 - `_topics/photobooth-sweep.md` — the pipeline the onboarding leads to
+
+## Open work (2026-12-20 night)
+
+**Staged drafting (current thread):**
+- Rhythm variety: ru_S1 scores rhythm 0.48 (near-uniform syllable lengths); add it to the rhythm brief, maybe a check.
+- Finish the EN draft, then two drafts per language with different character ideas.
+- Blind sung pack: staged drafts vs YuE2 favourites (TeleMelody as a baseline row), Kirill rates.
+- Handbook *Known gaps*: primed-variant "same start" (M10), chord quality in roles (L1), tendency tones on line
+  ends (L6), two chords per bar in 3/4 (L7), EN lyrics lack punctuation (L8), jazz-profile constants (M8).
+- Docs: a dated results doc for staged runs, runbook (verification guide, test count), CHANGELOG.
+
+**Grading plan** (`2026-12-20-melody-grading-prior-art.md`, *Plan*): duration-variety reward → within-phrase
+motif measure; port ReLyMe's English scorer; melody-features, POP909 recalibration, IDyOM; ROC listening order.
+
+**Production chain** (`2026-12-20-music-studio-pipeline-design-v2.md`, *Todo*): lyric-import spike (OpenUtau,
+Pianist Transformer, sfizz); ACE AAS rerank, planner CFG fix, timbre reference node, lego/repaint node, YuE2
+melody mode, reward LoRA last; studio steps (key for the singer, whole-song lyrics with stress, lyric craft,
+producer notes, vocal editing, mastering, timed syllables at render).
+
+**Waiting on Kirill:** RVC A/B round 1 (`exp_output/music_pipeline_shard/ab1/blind/`); the L06 artifact near
+1:20 and the "truncated notes / stumbles" in the sung preview; whether to add "reviews as subagents" to the
+system CLAUDE.md; whether to remove ~130 third-party pages from the public repo.
