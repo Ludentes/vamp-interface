@@ -346,7 +346,7 @@ def test_listening_pack_is_blind_and_gates_render(tmp_path, monkeypatch):
     rows = list(csv.reader(open(out / "ratings.csv")))
     assert rows[0][3:6] == ["ends finished (y/n)", "hum a line after one listen (y/n)",
                             "most unfinished line (number or -)"]
-    rows[1][1:6] = ["y", "4.5", "y", "n", "3"]
+    rows[1][1:6] = ["y", "4,5", "y", "n", "3"]                                # a decimal comma is a decimal
     rows[2][1:3] = ["n", "5"]
     csv.writer(open(out / "ratings.csv", "w", newline="")).writerows(rows)
     with pytest.raises(SystemExit):                                            # ratings are never overwritten

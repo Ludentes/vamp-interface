@@ -108,12 +108,13 @@ def approve(name: str, min_score: int) -> dict:
     with open(pack / "ratings.csv", newline="", encoding="utf-8") as f:
         for row in csv.DictReader(f):
             yes = row["approve (y/n)"].strip().lower()
-            if not yes:
+            if not yes and not row["score (1-5)"].strip():
                 continue  # not rated yet: no decision recorded
+            yes = yes or "n"  # scored but not marked y: Kirill leaves approve empty for "no"
             try:
                 if yes not in ("y", "n"):
                     raise ValueError(f"approve must be y or n, got {yes!r}")
-                score = float(row["score (1-5)"])
+                score = float(row["score (1-5)"].strip().replace(",", "."))  # "4,5" is a decimal comma
                 if not 1 <= score <= 5:
                     raise ValueError(f"score must be 1-5, got {score}")
             except ValueError as e:
