@@ -522,3 +522,20 @@ def test_phrase_check_review_regressions():
     s.chords = []
     s.notes[1].onset += 1e-7                                       # a start a hair after the previous end
     assert np.isfinite(render(s)).all()
+
+
+def test_musicxml_export_round_trips_ru_draft(tmp_path):
+    """MusicXML export (the import format of OpenUtau and MuseScore): Cyrillic syllables with word-aware
+    syllabic, ties across barlines and chord symbols survive a music21 read-back."""
+    pytest.importorskip("music21")
+    from music21 import converter, harmony
+    from scripts.music_spec.to_musicxml import check_roundtrip, to_score
+    spec = load_draft(REPO / "data/song_spec/drafts/claude/ru_A.abc")
+    path = tmp_path / "ru_A.musicxml"
+    to_score(spec).write("musicxml", fp=str(path))
+    assert check_roundtrip(spec, path) == []
+    xml = path.read_text(encoding="utf-8")
+    assert "<text>втём</text>" in xml and "<syllabic>begin</syllabic>" in xml
+    back = converter.parse(str(path))
+    syms = [c.figure for c in back.recurse().getElementsByClass(harmony.ChordSymbol)]
+    assert len(syms) == len(spec.chords) and syms[0] in ("E-", "Eb")

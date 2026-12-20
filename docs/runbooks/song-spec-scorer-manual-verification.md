@@ -16,7 +16,7 @@ Run from the repo root. Every step says what you should see.
 uv run --no-project --with pytest --with pronouncing --with numpy --with librosa --with music21 python -I -m pytest tests/music_spec -q
 ```
 
-Expect `44 passed` (or more).
+Expect `46 passed` (or more).
 
 ## Happy path: score the reference
 
@@ -112,3 +112,13 @@ uv run --no-project --with numpy --with pronouncing python -m scripts.music_spec
 
 Listen to both: the first should sound like one voice singing each line through, with breaths between lines;
 the second like separate plucked notes. Neither should end in a long silence.
+
+## MusicXML export
+
+```bash
+uv run --no-project --with music21 --with numpy --with pronouncing python -m scripts.music_spec.to_musicxml data/song_spec/drafts/claude/ru_A.abc --out /tmp/mx
+```
+
+Expect `... ok` (the file reads back with the same pitches, durations and syllables). Open
+`/tmp/mx/claude_ru_A.musicxml` in MuseScore: the Russian syllables sit under the notes, hyphenated within
+words, with chord symbols above the staff.
