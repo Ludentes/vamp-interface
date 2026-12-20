@@ -70,16 +70,39 @@ def to_score(spec):
             m.insert(t - start, note.Rest(quarterLength=end - t))
         for c in spec.chords:
             if start - 1e-9 <= c.time < end - 1e-9:
-                try:
-                    cs = harmony.ChordSymbol(c.symbol.replace("b", "-") if len(c.symbol) > 1 and c.symbol[1] == "b"
-                                             else c.symbol)
-                    cs.writeAsChord = False
-                    m.insert(c.time - start, cs)
-                except Exception:
-                    pass  # a symbol music21 cannot spell: left out of the score, still in the spec
+                cs = chord_symbol(c)
+                cs.writeAsChord = False
+                m.insert(c.time - start, cs)
         part.append(m)
     sc.insert(0, part)
     return sc
+
+
+def chord_symbol(c):
+    """music21's own reading when it understands the symbol and agrees with ours on the pitch classes;
+    otherwise a chord symbol built from our parse (spec.parse_chord is the source of truth), labelled with the
+    symbol as written so a notation program shows G13sus4 or C6/9 as the lead sheet says."""
+    from music21 import harmony, pitch
+    fig = c.symbol.replace("b", "-") if len(c.symbol) > 1 and c.symbol[1] == "b" else c.symbol
+    try:
+        cs = harmony.ChordSymbol(fig)
+        if {p.pitchClass for p in cs.pitches} == set(c.pcs):
+            return cs
+    except Exception:
+        pass
+    m3, m7 = 4 in c.intervals, 10 in c.intervals
+    kind = ("dominant" if c.dominant else "major-seventh" if 11 in c.intervals and m3 else
+            "minor-seventh" if m7 and 3 in c.intervals else "major" if m3 else "minor" if 3 in c.intervals else
+            "suspended-fourth")
+    root = c.symbol[:2] if len(c.symbol) > 1 and c.symbol[1] in "#b" else c.symbol[0]
+    import re
+    text = c.symbol[len(root):]
+    slash = re.search(r"/([A-G][#b]?)$", text)  # a bass note, not the /9 of C6/9
+    cs = harmony.ChordSymbol(root=pitch.Pitch(root.replace("b", "-")), kind=kind,
+                             kindStr=text[:slash.start()] if slash else text)
+    if slash:
+        cs.bass(pitch.Pitch(slash.group(1).replace("b", "-")))
+    return cs
 
 
 def check_roundtrip(spec, path: Path) -> list[str]:

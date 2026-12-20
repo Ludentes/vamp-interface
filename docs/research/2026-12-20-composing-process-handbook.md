@@ -160,8 +160,13 @@ findings have regression tests in `tests/music_spec/test_scorer.py`). Still open
 - **Two chords per bar in 3/4** change in the middle of beat 2 (L7).
 - **The English lyric file has no end punctuation**, so the comma rule and the open/closed line endings rely
   on section ends only for English (L8).
-- **A jazz profile is more than a profile** (M8): the chord parser cannot read G9, G13, G7b9, Cadd9, Dm9, C6/9 or
-  Bø7, and several rules are still constants in the code: step sizes, gap-fill return, the held line end, the
+- **Extended chords are read since 2026-12-20**: 9, 11 and 13 chords, add9, 6/9, sus forms, altered dominants
+  (7b9, 7#9, 7#11, 7b13, 7alt, combined like 7(b9,#11) or 13b9), and common spellings (M7, Δ, ø, °, -7).
+  Their extensions count as chord tones. The ABC file keeps the nearest chord the YuE2 dialect accepts
+  (G13sus4 → G7sus4, C6/9 → C6), because that vendored format allows only 15 qualities; the full symbols
+  travel in the sidecar's `chords` list and every tool of ours reads them from there. MusicXML gets the full
+  symbol as written.
+- **A jazz profile is still more than a profile** (M8): several rules are still constants in the code: step sizes, gap-fill return, the held line end, the
   beat window, the share of skeleton notes that may be missed, the bpm and bar limits, "start on I", the
   major/minor degree tables, and the `similar_lines` thresholds. The brief states the profile's numbers in a
   *Limits of this style* block that overrides the handbook's common-practice numbers.

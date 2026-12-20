@@ -27,6 +27,8 @@ import sys
 from fractions import Fraction
 from pathlib import Path
 
+from .spec import native_symbol
+
 ALLOWED = (48, 32, 24, 16, 12, 8, 6, 4, 3, 2, 1)
 LETTER_PC = {"C": 0, "D": 2, "E": 4, "F": 5, "G": 7, "A": 9, "B": 11}
 
@@ -145,7 +147,7 @@ def build(text: str) -> tuple[str, dict]:
             bar = a // bar_units
             units_here = split_units(b - a)
             for j, u in enumerate(units_here):
-                sym = f'"{chord_at[a]}"' if j == 0 and a in chord_at else ""
+                sym = f'"{native_symbol(chord_at[a])}"' if j == 0 and a in chord_at else ""
                 if pitch is None:
                     bars[bar].append(f"{sym}z{u}")
                 else:
@@ -168,6 +170,8 @@ def build(text: str) -> tuple[str, dict]:
         b = group[-1] + 1
     side = {"lyrics": head["lyrics"], "written_by": "Claude (author draft, scripts/music_spec/compose.py format)",
             "lines": [" ".join(tokens[i]) for i in sorted(tokens)]}
+    if any(native_symbol(sym) != sym for sym in chord_at.values()):  # extended chords: keep the full symbols
+        side["chords"] = [[a / 8, chord_at[a]] for a in sorted(chord_at)]
     return "\n".join(out) + "\n", side
 
 

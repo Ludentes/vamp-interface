@@ -20,12 +20,57 @@ from .lyrics import Lyrics, load_lyrics, norm
 REPO = Path(__file__).resolve().parents[2]
 
 NOTE_PC = {"C": 0, "D": 2, "E": 4, "F": 5, "G": 7, "A": 9, "B": 11}
-QUALITY_INTERVALS = {
-    "": (0, 4, 7), "m": (0, 3, 7), "dim": (0, 3, 6), "aug": (0, 4, 8), "7": (0, 4, 7, 10),
-    "maj7": (0, 4, 7, 11), "m7": (0, 3, 7, 10), "dim7": (0, 3, 6, 9), "m7b5": (0, 3, 6, 10),
+QUALITY_INTERVALS = {  # canonical chord qualities -> intervals above the root (extensions included)
+    "": (0, 4, 7), "m": (0, 3, 7), "dim": (0, 3, 6), "aug": (0, 4, 8), "5": (0, 7),
     "sus4": (0, 5, 7), "sus2": (0, 2, 7), "6": (0, 4, 7, 9), "m6": (0, 3, 7, 9),
-    "7sus4": (0, 5, 7, 10), "m(maj7)": (0, 3, 7, 11),
+    "add9": (0, 4, 7, 2), "madd9": (0, 3, 7, 2), "add11": (0, 4, 7, 5), "69": (0, 4, 7, 9, 2), "m69": (0, 3, 7, 9, 2),
+    "7": (0, 4, 7, 10), "maj7": (0, 4, 7, 11), "m7": (0, 3, 7, 10), "dim7": (0, 3, 6, 9), "m7b5": (0, 3, 6, 10),
+    "7sus4": (0, 5, 7, 10), "m(maj7)": (0, 3, 7, 11), "7#5": (0, 4, 8, 10), "7b5": (0, 4, 6, 10),
+    "maj7#5": (0, 4, 8, 11), "maj7#11": (0, 4, 7, 11, 6),
+    "9": (0, 4, 7, 10, 2), "maj9": (0, 4, 7, 11, 2), "m9": (0, 3, 7, 10, 2), "9sus4": (0, 5, 7, 10, 2),
+    "11": (0, 7, 10, 2, 5), "m11": (0, 3, 7, 10, 2, 5),          # dominant 11th: the third is left out
+    "13": (0, 4, 7, 10, 2, 9), "maj13": (0, 4, 7, 11, 2, 9), "m13": (0, 3, 7, 10, 2, 9),  # 11th left out
+    "13sus4": (0, 5, 7, 10, 2, 9), "7alt": (0, 4, 10, 1, 3, 6, 8),
 }
+QUALITY_ALIASES = {  # common lead-sheet spellings -> canonical
+    "maj": "", "M": "", "min": "m", "mi": "m", "-": "m", "+": "aug", "°": "dim", "o": "dim",
+    "M7": "maj7", "ma7": "maj7", "Δ": "maj7", "Δ7": "maj7", "M9": "maj9", "Δ9": "maj9", "M13": "maj13",
+    "min7": "m7", "mi7": "m7", "-7": "m7", "min9": "m9", "-9": "m9", "min11": "m11", "min13": "m13",
+    "ø": "m7b5", "ø7": "m7b5", "°7": "dim7", "o7": "dim7", "aug7": "7#5", "+7": "7#5",
+    "mM7": "m(maj7)", "m(M7)": "m(maj7)", "mmaj7": "m(maj7)", "minmaj7": "m(maj7)",
+    "add2": "add9", "madd2": "madd9", "sus": "sus4", "7sus": "7sus4", "9sus": "9sus4", "13sus": "13sus4",
+    "6/9": "69", "6add9": "69", "m6/9": "m69", "dom7": "7", "alt": "7alt",
+}
+ALTERATIONS = {"b9": 1, "9": 2, "#9": 3, "11": 5, "#11": 6, "b13": 8, "13": 9}
+
+
+def quality_intervals(quality: str) -> tuple[str, tuple[int, ...]]:
+    """-> (canonical quality, intervals). Accepts the table, its aliases, and a base quality followed by
+    alterations, bare or in parentheses: G7b9, G7#9#11, G13b9, C7(b9,#11), Cmaj7(#11), G7b5, G7#5."""
+    q = QUALITY_ALIASES.get(quality, quality)
+    if q in QUALITY_INTERVALS:
+        return q, QUALITY_INTERVALS[q]
+    for k in range(len(quality), -1, -1):  # longest base first: 13b9 = 13 + b9, not 1 + 3b9
+        head, tail = quality[:k], quality[k:]
+        base = QUALITY_ALIASES.get(head, head)
+        alts = re.findall(r"([b#]?)(5|9|11|13)", tail)
+        if base not in QUALITY_INTERVALS or not alts or \
+                not re.fullmatch(r"\(?(?:[,\s]*[b#]?(?:5|9|11|13))+\)?", tail) or (not head and tail[0] not in "b#("):
+            continue
+        ivs = set(QUALITY_INTERVALS[base])
+        for acc, num in alts:
+            if num == "5":
+                ivs.discard(7)
+                ivs.add(6 if acc == "b" else 8 if acc == "#" else 7)
+            else:
+                if acc:  # an altered tension replaces its natural form
+                    ivs.discard(ALTERATIONS[num])
+                ivs.add(ALTERATIONS[acc + num])
+        return base + "(" + ",".join(a + n for a, n in alts) + ")", tuple(sorted(ivs))
+    raise ValueError(f"unknown chord quality {quality!r}; known: {sorted(QUALITY_INTERVALS)} plus aliases "
+                     f"({', '.join(sorted(k for k in QUALITY_ALIASES if k))}) and alterations like 7b9, 7#11, 13b9")
+
+
 MAJOR = (0, 2, 4, 5, 7, 9, 11)
 MINOR = (0, 2, 3, 5, 7, 8, 10, 11)  # natural minor plus the raised leading tone
 
@@ -47,20 +92,53 @@ class Chord:
     bass: int
 
     @property
+    def intervals(self) -> frozenset:
+        return frozenset((pc - self.root) % 12 for pc in self.pcs)
+
+    @property
     def triad(self) -> str:
-        """Root + triad quality, the YuE2 D.1 chord label (extensions and inversions dropped)."""
-        q = self.quality
-        tq = ("m" if q.startswith("m") and not q.startswith("maj") and q not in ("m7b5",) else
-              "dim" if q in ("dim", "dim7", "m7b5") else "aug" if q == "aug" else
-              "sus" if q.startswith("sus") or q == "7sus4" else "")
+        """Root + triad quality, the YuE2 D.1 chord label (extensions and inversions dropped), read from the
+        chord's intervals so every spelling and extension maps the same way."""
+        iv = self.intervals
+        if 4 in iv:  # a major third wins: #9 chords and 7alt are dominant (major) chords
+            tq = "aug" if 8 in iv and 7 not in iv and 10 not in iv else ""
+        elif 3 in iv:
+            tq = "dim" if 6 in iv and 7 not in iv else "m"
+        else:
+            tq = "sus" if 2 in iv or 5 in iv else ""  # C5, a power chord, counts as major
         return f"{self.root}{tq}"
+
+    @property
+    def dominant(self) -> bool:
+        """A dominant-type chord: major third and minor seventh (7, 9, 13, 7b9, 7alt ...) or 7sus4-family."""
+        iv = self.intervals
+        return 10 in iv and 11 not in iv and (4 in iv or (5 in iv and 3 not in iv))
+
+
+def native_symbol(symbol: str) -> str:
+    """The nearest chord the YuE2 ABC dialect accepts (abc_native.QUALITIES, vendored, not to be edited): the
+    native quality with the same triad label that shares the most notes and adds the fewest. G13sus4 -> G7sus4,
+    C6/9 -> C6, Cmaj9 -> Cmaj7, G7b9 -> G7, Cadd9 -> C. The full symbol travels in the sidecar."""
+    c = parse_chord(0.0, symbol)
+    m = re.fullmatch(r"([A-G](?:bb|##|b|#)?)(.*?)(/[A-G](?:bb|##|b|#)?)?", symbol)
+    if c.quality in abc_native.QUALITIES:  # native, perhaps spelled another way (Bø7, CM7, C-7)
+        return m.group(1) + c.quality + (m.group(3) or "")
+    best = None
+    for q in abc_native.QUALITIES:
+        n = parse_chord(0.0, "C" + q)
+        if n.triad[1:] != c.triad.lstrip("0123456789"):
+            continue
+        score = len(n.intervals & c.intervals) - 2 * len(n.intervals - c.intervals)
+        if best is None or score > best[0]:
+            best = (score, q)
+    return m.group(1) + (best[1] if best else "") + (m.group(3) or "")
 
 
 def parse_chord(time: float, symbol: str) -> Chord:
     m = re.fullmatch(r"([A-G](?:bb|##|b|#)?)(.*?)(?:/([A-G](?:bb|##|b|#)?))?", symbol)
     root = pitch_class(m.group(1))
-    quality = m.group(2)
-    pcs = frozenset((root + i) % 12 for i in QUALITY_INTERVALS[quality])
+    quality, ivs = quality_intervals(m.group(2))
+    pcs = frozenset((root + i) % 12 for i in ivs)
     bass = pitch_class(m.group(3)) if m.group(3) else root
     return Chord(time, symbol, root, quality, pcs, bass)
 
@@ -209,6 +287,12 @@ def attach_sidecar(spec: Spec, sidecar: dict, lyrics: Lyrics) -> Spec:
     for n, (tok, li) in zip(spec.notes, tokens):
         n.token = tok
         n.line = li
+    if sidecar.get("chords"):  # full chord symbols; the ABC holds their nearest YuE2-native forms
+        full = [parse_chord(float(t), sym) for t, sym in sidecar["chords"]]
+        if len(full) != len(spec.chords) or any(abs(f.time - c.time) > 1e-6 or native_symbol(f.symbol) != c.symbol
+                                                for f, c in zip(full, spec.chords)):
+            raise SidecarError("sidecar chords do not match the ABC chords")
+        spec.chords = full
     spec.lyrics = lyrics
     return spec
 

@@ -764,3 +764,58 @@ def test_staged_review_regressions(tmp_path):
     for ans in ('```JSON\n{"a": 1}\n```', 'x ```json {"a": 1}``` y', 'Here: {"a": 1} done',
                 '```json\n{"a": 1}\n```\nexample:\n```\nnot json\n```'):
         assert staged_run.parse_json(ans) == {"a": 1}, ans
+
+
+def test_extended_chord_vocabulary():
+    """Jazz and pop extensions parse to the right pitch classes; the triad label and the dominant flag read
+    from the intervals, so the old labels stay as they were."""
+    from scripts.music_spec.spec import parse_chord
+    pcs = {s: sorted(parse_chord(0, s).intervals) for s in
+           ("G9", "G13", "Cadd9", "C6/9", "Dm9", "Cmaj9", "CM7", "Bø7", "G13sus4", "G7b9", "G7(b9,#11)", "G13b9",
+            "Gaug7", "C5", "Cm(maj7)")}
+    assert pcs["G9"] == [0, 2, 4, 7, 10] and pcs["G13"] == [0, 2, 4, 7, 9, 10] and pcs["Cadd9"] == [0, 2, 4, 7]
+    assert pcs["C6/9"] == [0, 2, 4, 7, 9] and pcs["Bø7"] == [0, 3, 6, 10] and pcs["CM7"] == [0, 4, 7, 11]
+    assert pcs["G7(b9,#11)"] == [0, 1, 4, 6, 7, 10] and pcs["G13b9"] == [0, 1, 4, 7, 9, 10]
+    assert pcs["Gaug7"] == [0, 4, 8, 10] and pcs["C5"] == [0, 7]
+    c = parse_chord(0, "C6/9/E")
+    assert c.bass == 4 and c.quality == "69"
+    labels = {s: parse_chord(0, s).triad for s in ("C", "Cm", "Cdim", "Caug", "C7", "Cmaj7", "Cm7", "Cdim7",
+                                                   "Cm7b5", "Csus4", "Csus2", "C6", "Cm6", "C7sus4", "Cm(maj7)",
+                                                   "C9", "Cm9", "C7alt", "C7#9")}
+    assert labels == {"C": "0", "Cm": "0m", "Cdim": "0dim", "Caug": "0aug", "C7": "0", "Cmaj7": "0", "Cm7": "0m",
+                      "Cdim7": "0dim", "Cm7b5": "0dim", "Csus4": "0sus", "Csus2": "0sus", "C6": "0", "Cm6": "0m",
+                      "C7sus4": "0sus", "Cm(maj7)": "0m", "C9": "0", "Cm9": "0m", "C7alt": "0", "C7#9": "0"}
+    assert [parse_chord(0, s).dominant for s in ("G7", "G13", "G7b9", "G9sus4", "Gmaj7", "Gm7", "G6")] == \
+        [True, True, True, True, False, False, False]
+    with pytest.raises(ValueError, match="unknown chord quality"):
+        parse_chord(0, "Cxyz")
+    from scripts.music_spec.spec import native_symbol
+    assert [native_symbol(s) for s in ("G13sus4", "C6/9", "Cmaj9", "G7b9", "Cadd9", "Dm9", "Bø7", "CM7/E", "G7alt",
+                                       "Eb", "Bbmaj9/D")] == \
+        ["G7sus4", "C6", "Cmaj7", "G7", "C", "Dm7", "Bm7b5", "Cmaj7/E", "G7", "Eb", "Bbmaj7/D"]
+
+
+def test_musicxml_keeps_chords_music21_cannot_read(tmp_path):
+    """Symbols music21 cannot spell (C6/9, G13sus4, Cmaj9) are written from our parse with their text, not
+    dropped; the seventh of any dominant-type chord must fall in the staged surface check."""
+    pytest.importorskip("music21")
+    from scripts.music_spec import staged
+    from scripts.music_spec.compose import build
+    from scripts.music_spec.lyrics import load_lyrics
+    from scripts.music_spec.to_musicxml import to_score
+    lyr, a = _staged_fixture(tmp_path)
+    L = staged.facts(lyr)
+    a["harmony"]["lines"] = [{"chords": "C6/9 Fmaj9 | G13sus4", "cadence": "HC"},
+                             {"chords": "C6/9 Fmaj9 | G13 C6/9", "cadence": "PAC"}]
+    abc, side = build(staged.assemble(L, a, str(lyr)))
+    spec = attach_sidecar(from_abc(abc), side, load_lyrics(lyr))
+    path = tmp_path / "ext.musicxml"
+    to_score(spec).write("musicxml", fp=str(path))
+    xml = path.read_text(encoding="utf-8")
+    assert xml.count("<harmony") == len(spec.chords) == 7
+    assert 'text="13sus4"' in xml and 'text="6/9"' in xml
+    assert '"G7sus4"' in abc and '"C6"' in abc and "13sus4" not in abc        # the ABC stays YuE2-native
+    assert side["chords"][2] == [4.0, "G13sus4"]
+    a["rhythm"]["lines"][1]["rhythm"] = "~2 2 2 2 | 3 _3 ~2"     # F (the 7th of G13) then a melisma
+    a["surface"]["lines"][1]["pitches"] = "E4 F4 E4 F4 D4"
+    assert any("seventh of G13" in x for x in staged.validate_surface(L, a))

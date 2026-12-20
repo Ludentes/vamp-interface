@@ -541,7 +541,7 @@ def validate_surface(lines: list[Line], a: dict) -> list[str]:
                     and not (nxt - x[2] == 1 or -2 <= nxt - x[2] < 0):
                 v.append(f"line {i + 1}, note {k + 1}: the leading tone must rise to the tonic "
                          "(or step down in a falling line), not leap away")
-            if st.seventh_falls and c.quality == "7" and x[2] % 12 == (c.root + 10) % 12 and nxt != x[2] and not -2 <= nxt - x[2] < 0:
+            if st.seventh_falls and c.dominant and x[2] % 12 == (c.root + 10) % 12 and nxt != x[2] and not -2 <= nxt - x[2] < 0:
                 v.append(f"line {i + 1}, note {k + 1}: the seventh of {c.symbol} in the melody must fall by step")
         ints = [b[2] - a_[2] for a_, b in zip(slots, slots[1:])]
         for k in range(len(ints) - 1):

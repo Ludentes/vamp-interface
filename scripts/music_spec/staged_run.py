@@ -40,7 +40,8 @@ FORMATS = {
             "4/4 6/8 12/8; key like Eb, F#, Cm or Bbm, chosen for the song's character, not copied from any "
             "example; group a capital letter, primed (A') for the same melody with a different last bar)",
     "harmony": '{"lines": [{"chords": "Eb Cm | Ab Bb7", "cadence": "HC"}, ...]}  (bars separated by |, one or two '
-               "chords per bar; cadence one of {cadences})",
+               "chords per bar; chords may be triads, sevenths or extended (G9, G13, Cadd9, C6/9, Cmaj9, G7b9, G13sus4, "
+               "slash chords like C/E); cadence one of {cadences})",
     "skeleton": '{"lines": [{"notes": "G4 Ab4 | F4 D4"}, ...]}  (one structural note per chord, same bar layout '
                 "as the chords; pitch names like Eb4, F#5)",
     "rhythm": '{"lines": [{"rhythm": "~1 1 2 2 | 3 1 4"}, ...]}  (durations in eighths, multiples of 0.25; one '
