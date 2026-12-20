@@ -126,7 +126,7 @@ comparison fair. Either draft can later be rendered by `YuE2GenerateMusic`.
 |---|---|
 | G0 parse | The native parser accepts the file. It must have `V: Vocal`, a tempo, a metre, a key, and no truncation |
 | G1 lyric coverage | Sidecar syllables, joined per word, equal the lyric text. Each word's syllable count matches the dictionary. Every vocal note carries a syllable or `_` |
-| G2 range | All vocal notes lie within the voice range (default A3–A5, MIDI 57–81, a female lyric voice) |
+| G2 range | All vocal notes fit the voice range (default A3–A5, MIDI 57–81, a female lyric voice) after one global transposition; fails only if the span exceeds 24 semitones. Revised after the first YuE2 drafts, which notate the female vocal above the band (commit d3e7971); the shift is reported as `transpose_to_range` |
 | G3 key | At least 80 % of vocal-note duration is in the declared key's scale. Chromatic notes are allowed below that |
 | G4 chords | Every bar that has vocal notes has an active chord symbol |
 | G5 singability | No syllable is shorter than 150 ms at the score tempo. No leap exceeds 12 semitones. No stretch longer than 10 s goes without a rest or a lyric-line end |

@@ -1,0 +1,149 @@
+{
+ "pools": {
+  "claude": {
+   "summary": {
+    "n": 6,
+    "pass": 6,
+    "seconds_mean": 60.0,
+    "text": {
+     "mean": 0.97,
+     "max": 1.0
+    },
+    "melody": {
+     "mean": 0.907,
+     "max": 0.932
+    },
+    "rhythm": {
+     "mean": 0.777,
+     "max": 0.886
+    },
+    "harmony": {
+     "mean": 0.946,
+     "max": 0.961
+    }
+   },
+   "winners": [
+    "en_A",
+    "ru_A"
+   ],
+   "within_pool_similarity": {
+    "en": {
+     "melody": 0.307,
+     "chords": 0.274,
+     "rhythm_f1": 0.379
+    },
+    "ru": {
+     "melody": 0.405,
+     "chords": 0.314,
+     "rhythm_f1": 0.511
+    }
+   }
+  },
+  "yue2_n3": {
+   "summary": {
+    "n": 6,
+    "pass": 4,
+    "seconds_mean": 93.7,
+    "text": {
+     "mean": 0.917,
+     "max": 0.961
+    },
+    "melody": {
+     "mean": 0.823,
+     "max": 0.886
+    },
+    "rhythm": {
+     "mean": 0.854,
+     "max": 0.873
+    },
+    "harmony": {
+     "mean": 0.742,
+     "max": 0.767
+    }
+   },
+   "winners": [
+    "en_s2",
+    "ru_s2"
+   ],
+   "within_pool_similarity": {
+    "en": {
+     "melody": 0.383,
+     "chords": 0.463,
+     "rhythm_f1": 0.363
+    },
+    "ru": {}
+   }
+  },
+  "yue2_n16": {
+   "summary": {
+    "n": 32,
+    "pass": 22,
+    "seconds_mean": 92.9,
+    "text": {
+     "mean": 0.903,
+     "max": 0.98
+    },
+    "melody": {
+     "mean": 0.826,
+     "max": 0.916
+    },
+    "rhythm": {
+     "mean": 0.842,
+     "max": 0.883
+    },
+    "harmony": {
+     "mean": 0.76,
+     "max": 0.957
+    }
+   },
+   "winners": [
+    "en_s5",
+    "ru_s5"
+   ],
+   "within_pool_similarity": {
+    "en": {
+     "melody": 0.328,
+     "chords": 0.358,
+     "rhythm_f1": 0.354
+    },
+    "ru": {
+     "melody": 0.354,
+     "chords": 0.349,
+     "rhythm_f1": 0.539
+    }
+   }
+  }
+ },
+ "between": {
+  "claude:en_A vs yue2_n3:en_s2": {
+   "melody": 0.269,
+   "chords": 0.484,
+   "rhythm_f1": 0.407
+  },
+  "claude:ru_A vs yue2_n3:ru_s2": {
+   "melody": 0.268,
+   "chords": 0.083,
+   "rhythm_f1": 0.417
+  },
+  "claude:en_A vs yue2_n16:en_s5": {
+   "melody": 0.269,
+   "chords": 0.423,
+   "rhythm_f1": 0.385
+  },
+  "claude:ru_A vs yue2_n16:ru_s5": {
+   "melody": 0.314,
+   "chords": 0.091,
+   "rhythm_f1": 0.579
+  },
+  "yue2_n3:en_s2 vs yue2_n16:en_s5": {
+   "melody": 0.355,
+   "chords": 0.387,
+   "rhythm_f1": 0.447
+  },
+  "yue2_n3:ru_s2 vs yue2_n16:ru_s5": {
+   "melody": 0.343,
+   "chords": 0.375,
+   "rhythm_f1": 0.428
+  }
+ }
+}

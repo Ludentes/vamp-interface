@@ -100,6 +100,15 @@ Calibration uses corruption controls. Ideas taken from the YuE2 report:
 
 The scorer is used to compare my drafts with YuE2's.
 
+**Drafting comparison (2026-12-20):** `2026-12-20-song-spec-drafting-comparison.md`.
+- All 6 author drafts (lead sheets formatted by `scripts/music_spec/compose.py`) pass the gates.
+  YuE2 passes 4 of 6 at N=3 and 22 of 32 at N=16. Russian is YuE2's weak point: 9 of 16 RU
+  drafts have the wrong note count for the syllables (G1).
+- The author drafts score higher on harmony (0.95 vs 0.76) and melody (0.91 vs 0.83).
+  That is not yet evidence of better music: I wrote scorer and drafts, and the held-out
+  `key_drift` does not favour them. A listening check of the previews decides.
+- YuE2 best-of-16 costs ~1 minute locally and is the cheap way to get a passing RU draft.
+
 Runner-ups: Tencent LeVo 2 sounds best but is non-commercial-licensed
 and its repo/HF access was flaky at survey time; Stable Audio 3 Small
 is the zero-GPU instrumental/SFX fallback (native day-0 in core).
@@ -171,8 +180,10 @@ Dead/superseded: YuE, DiffRhythm, MusicGen, ACE v1 wrapper packs.
   4. Validator and prosody checker, then the auto-voicer.
   5. A 1-hour ACE lego lottery.
   6. The microtonal branch.
-- Open: who owns the song spec (Kirill, Claude under the validator, or
-  YuE2). Asked 2026-12-20, not answered yet.
+- Song spec ownership: answered 2026-12-20, both Claude and YuE2 draft and the
+  scorer judges. Done: scorer, both draft pools, comparison. Left: a listening
+  check of `exp_output/song_spec/preview/`, and rendering both winners through
+  `YuE2GenerateMusic` as a fixed ABC prefix.
 - Post-production pipeline: done 2026-12-20 (see the shard-run doc). Left:
   a listening test, an RVC fail-open assertion in the driver, the ACE Music
   Flash variant, and Seed-VC.

@@ -3,6 +3,14 @@
 Major documentation changes, newest first. Research docs are append-only evidence. The topic indexes in
 `docs/research/_topics/` hold current beliefs.
 
+## 2026-12-20 — music: song-spec scorer and drafting comparison
+
+- **New:** `docs/research/2026-12-20-song-spec-scorer-design.md` (gates, scores, selection, calibration)
+  and `docs/research/2026-12-20-song-spec-drafting-comparison.md` (author drafts vs YuE2, N=3 and N=16).
+- **Changed:** the scorer design's G2 row now records the one-transposition revision.
+- **New guide:** `docs/runbooks/song-spec-scorer-manual-verification.md`.
+- Topic index `music-generation.md` updated.
+
 ## 2026-12-20 — music: studio-style pipeline redesign
 
 - **New:** `docs/research/2026-12-20-music-studio-pipeline-design-v2.md`. A symbolic song spec drives a rendered

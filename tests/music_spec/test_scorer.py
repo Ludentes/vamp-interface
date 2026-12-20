@@ -143,3 +143,27 @@ def test_syllable_boundary_inside_a_word_is_free(ref):
     assert score(s)["gates"]["G1_lyrics"] is None
     toks[1].token = "ant"  # a different word must fail
     assert score(s)["gates"]["G1_lyrics"]
+
+
+def test_compose_splits_ties_and_places_chords():
+    from scripts.music_spec.compose import build
+    from scripts.music_spec.spec import from_abc
+    lead = """meter: 4/4
+key: C
+bpm: 60
+lyrics: x.txt
+% verse
+chords: C | F G
+a:E4:6 b:F4:4 ~:6
+"""
+    abc, side = build(lead)
+    s = from_abc(abc)
+    # the 4-eighth note crosses the barline: one note, tied, lasting 2 quarters
+    assert [(float(n.onset), n.pitch, float(n.dur)) for n in s.notes] == [(0.0, 64, 3.0), (3.0, 65, 2.0)]
+    assert [(float(c.time), c.symbol) for c in s.chords] == [(0.0, "C"), (4.0, "F"), (6.0, "G")]
+    assert side["lines"] == ["a b"]
+
+
+def test_compare_self_similarity_is_one(ref):
+    from scripts.music_spec.compare import similarity
+    assert similarity(ref, ref) == {"melody": 1.0, "chords": 1.0, "rhythm_f1": 1.0}
