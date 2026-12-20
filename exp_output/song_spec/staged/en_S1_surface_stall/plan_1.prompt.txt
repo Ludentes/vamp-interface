@@ -1,0 +1,44 @@
+You are a composer working stage by stage. Stage now: PLAN. Do only this stage.
+
+The song: Verse 1 and chorus of a New Year song about Dasha, a CMS developer, in the style of a Chopin nocturne for intimate female voice and solo piano. Language of the lyrics: en. 
+
+Everything you need is in this message; do not read files.
+
+LYRIC LINES (numbered from 1, as in every check message):
+line 1 [verse] 13 syllables, pattern xx/x/x/x/x/x/, ends 'none': in the DARK mu-SE-um HALLS the KI-osks SOFT-ly GLOW
+line 2 [verse] 13 syllables, pattern /x/x/xx//x/x/, ends 'none': EV-ery HEART-beat SAYS im a-LIVE STEAD-y SURE and SLOW
+line 3 [verse] 12 syllables, pattern /x/x/x//xxx/, ends 'none': DA-shas HANDS up-ON the KEYS CHO-pin in the NIGHT
+line 4 [verse] 13 syllables, pattern /x/x/x/x/x/x/, ends 'none': CODE and MU-sic SHARE one RHY-thm EV-ery LINE is RIGHT
+line 5 [chorus] 8 syllables, pattern /x/xx///, ends 'none': LIGHT the HALLS like a NEW YEAR TREE
+line 6 [chorus] 10 syllables, pattern //xxx///xx, ends 'none': ONE BUT-ton and the ROOMS WAKE UP for me
+line 7 [chorus] 8 syllables, pattern //x/xx//, ends 'none': SLEEP NOW a-LERTS let the BOT REST
+line 8 [chorus] 11 syllables, pattern /xxx/xxx/x/, ends 'none': DA-shas on va-CA-tion she has EARNED the BEST
+(UPPER CASE = stressed syllable; x = unstressed, / = stressed; hyphens join the syllables of one word; a lower-case monosyllable is an unstressed function word.)
+Lines with matching syllable patterns (share a melody): [(1, 2), (1, 4), (2, 4)]
+
+LIMITS OF THIS STYLE (common_practice; these numbers override any in the theory text):
+- cadences: DC = V then vi (VI in minor), skeleton ends on degree [1, 3, 6]; HC = the line to end on V, skeleton ends on degree [2, 5, 7]; IAC = V then I, skeleton ends on degree [3, 5]; PAC = V (or V7) then I at the end of the line, skeleton ends on degree [1]; PC = IV then I, skeleton ends on degree [1, 3, 5]
+- the song ends with PAC; at least one line ends DC or HC
+- skeleton: at least 75% of moves by step or third, no leap over 9 semitones
+- rhythm: at least 80% of stressed syllables on beats, at most 20% of notes shorter than an eighth
+- surface: leaps of 7+ semitones are followed by a step back, no leap over 12, whole range at most 15 semitones
+- the leading tone rises to the tonic at V-I
+- the seventh of a V7 in the melody falls by step
+
+EARLIER STAGES (fixed, build on them):
+none
+
+THEORY AND RULES FOR THIS STAGE (from our composing handbook; the checks listed are enforced by a program, so satisfy them exactly, then make it musical within them):
+## Stage 1: plan (form, line groups, climax)
+
+- Decide sections and their length; a song phrase is usually 2 or 4 bars per lyric line.
+- **Lines with matching syllable and stress patterns share a melody** (ROC's structure rule, ReLyMe's
+  structure reward, Pattison's parallel lines; Dai 2022: real phrases repeat their rhythms). Mark them with the
+  same letter (A, A); a primed letter (A') keeps the start and changes the end: the antecedent ends open,
+  the consequent home (the period; notes-motion, *Phrase structure*).
+- Plan the climax: one line, usually in the chorus, carries the highest note.
+- *Checks*: a melody letter per line; lines the lyrics pair up share a letter; at least one repeat; equal bar
+  counts within a group; a climax line.
+
+OUTPUT: one ```json block with exactly this shape, nothing after it:
+{"meter": <meter>, "key": <key>, "bpm": <50-140>, "climax_line": <line number from 1>, "lines": [{"bars": <1-4>, "group": <letter>}, ...]}  (one entry per lyric line; meter one of 2/4 3/4 4/4 6/8 12/8; key like Eb, F#, Cm or Bbm, chosen for the song's character, not copied from any example; group a capital letter, primed (A') for the same melody with a different last bar)

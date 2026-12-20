@@ -65,6 +65,7 @@ class Style:
     max_range: int = 15
     stress_on_beat: float = 0.8
     max_short_share: float = 0.2
+    max_equal_run: int = 4  # equal note lengths in a row within a line; rated drafts rarely exceed 4
     handbook: tuple = field(default=("How chords are built", "How chords resolve"))
 
     def chord_tones(self, c) -> frozenset:
@@ -413,6 +414,46 @@ def rhythm_slots(lines: list[Line], a: dict):
     return out
 
 
+def chord_points(meter: str, chords: str, skeleton: str):
+    """-> [(chord onset in eighths from the line start, symbol, skeleton MIDI note)] for one line."""
+    bar = METERS[meter] / 4
+    times = [(b_i * bar + k * bar / len(b), sym) for b_i, b in enumerate(bars_of(chords)) for k, sym in enumerate(b)]
+    return [(t, sym, midi(x)) for (t, sym), x in zip(times, [x for b in bars_of(skeleton) for x in b])]
+
+
+def skeleton_unsingable(row, points, beat: float):
+    """Whether some surface melody over this rhythm can carry the skeleton the way validate_surface asks: each
+    skeleton note sung by its own note (one pitch per note) at its chord onset or within a beat of it, at most a
+    quarter of them missed, and the last note carrying the last skeleton note. -> None if possible, else the
+    indices of chords with no note near them (possibly empty when the chords only compete for the same notes)."""
+    notes = [s for s in row if s[2] != "~"]
+    if not notes or not points:
+        return None
+    cand = [[j for j, s in enumerate(notes) if abs(s[0] - t) <= beat + 1e-6 or s[0] <= t + 1e-6 < s[0] + s[1]]
+            for t, _, _ in points]
+    allowed = int(0.25 * len(points))
+    fixed = {len(notes) - 1: points[-1][2]}
+
+    def search(k, pitch, misses):
+        if misses > allowed:
+            return False
+        if k == len(points):
+            return True
+        sn = points[k][2]
+        for j in cand[k]:
+            if pitch.get(j, sn) == sn:
+                had = j in pitch
+                pitch[j] = sn
+                if search(k + 1, pitch, misses):
+                    return True
+                if not had:
+                    del pitch[j]
+        return search(k + 1, pitch, misses + 1)
+    if search(0, dict(fixed), 0):
+        return None
+    return [k for k, c in enumerate(cand) if not c]
+
+
 def validate_rhythm(lines: list[Line], a: dict) -> list[str]:
     p, v = a["plan"], []
     R = a["rhythm"].get("lines", [])
@@ -459,6 +500,23 @@ def validate_rhythm(lines: list[Line], a: dict) -> list[str]:
         short = sum(s[1] < 1 for s in row if s[2] != "~") / max(1, sum(s[2] != "~" for s in row))
         if short > style_of(a).max_short_share:
             v.append(f"line {i + 1}: {100 * short:.0f} % of notes shorter than an eighth; real songs have few")
+        sung = [s[1] for s in row if s[2] != "~"]
+        run = best = 1
+        for x, y in zip(sung, sung[1:]):
+            run = run + 1 if abs(x - y) < 1e-6 else 1
+            best = max(best, run)
+        if best > style_of(a).max_equal_run:
+            v.append(f"line {i + 1}: {best} notes of the same length in a row; vary it (at most "
+                     f"{style_of(a).max_equal_run}): lengthen stressed syllables, shorten the ones before them, "
+                     "use a dotted figure or an anticipation")
+        if "skeleton" in a and "harmony" in a:
+            pts = chord_points(p["meter"], a["harmony"]["lines"][i]["chords"], a["skeleton"]["lines"][i]["notes"])
+            bad = skeleton_unsingable(row, pts, beat_eighths(p["meter"]))
+            if bad is not None:
+                where = ", ".join(f"{sym} at eighth {t:g}" for k, (t, sym, _) in enumerate(pts) if k in bad)
+                v.append(f"line {i + 1}: the skeleton cannot be sung on this rhythm: each chord needs its own note at "
+                         "its onset or within a beat of it, and the last note carries the last skeleton note"
+                         + (f"; no note near {where}" if where else "; chords compete for the same notes"))
         for j in range(i):
             # Only identical stress patterns force an identical rhythm: on a repeated melody with different
             # stresses the rhythm adapts to the words (en_S1 stalled when both were required).

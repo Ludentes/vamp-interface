@@ -1,0 +1,222 @@
+You are a composer working stage by stage. Stage now: SURFACE. Do only this stage.
+
+The song: Verse 1 and chorus of a New Year song about Dasha, a CMS developer, in the style of a Chopin nocturne for intimate female voice and solo piano. Language of the lyrics: en. 
+
+Everything you need is in this message; do not read files.
+
+LYRIC LINES (numbered from 1, as in every check message):
+line 1 [verse] 13 syllables, pattern xx/x/x/x/x/x/, ends 'none': in the DARK mu-SE-um HALLS the KI-osks SOFT-ly GLOW
+line 2 [verse] 13 syllables, pattern /x/x/xx//x/x/, ends 'none': EV-ery HEART-beat SAYS im a-LIVE STEAD-y SURE and SLOW
+line 3 [verse] 12 syllables, pattern /x/x/x//xxx/, ends 'none': DA-shas HANDS up-ON the KEYS CHO-pin in the NIGHT
+line 4 [verse] 13 syllables, pattern /x/x/x/x/x/x/, ends 'none': CODE and MU-sic SHARE one RHY-thm EV-ery LINE is RIGHT
+line 5 [chorus] 8 syllables, pattern /x/xx///, ends 'none': LIGHT the HALLS like a NEW YEAR TREE
+line 6 [chorus] 10 syllables, pattern //xxx///xx, ends 'none': ONE BUT-ton and the ROOMS WAKE UP for me
+line 7 [chorus] 8 syllables, pattern //x/xx//, ends 'none': SLEEP NOW a-LERTS let the BOT REST
+line 8 [chorus] 11 syllables, pattern /xxx/xxx/x/, ends 'none': DA-shas on va-CA-tion she has EARNED the BEST
+(UPPER CASE = stressed syllable; x = unstressed, / = stressed; hyphens join the syllables of one word; a lower-case monosyllable is an unstressed function word.)
+Lines with matching syllable patterns (share a melody): [(1, 2), (1, 4), (2, 4)]
+
+LIMITS OF THIS STYLE (common_practice; these numbers override any in the theory text):
+- cadences: DC = V then vi (VI in minor), skeleton ends on degree [1, 3, 6]; HC = the line to end on V, skeleton ends on degree [2, 5, 7]; IAC = V then I, skeleton ends on degree [3, 5]; PAC = V (or V7) then I at the end of the line, skeleton ends on degree [1]; PC = IV then I, skeleton ends on degree [1, 3, 5]
+- the song ends with PAC; at least one line ends DC or HC
+- skeleton: at least 75% of moves by step or third, no leap over 9 semitones
+- rhythm: at least 80% of stressed syllables on beats, at most 20% of notes shorter than an eighth
+- surface: leaps of 7+ semitones are followed by a step back, no leap over 12, whole range at most 15 semitones
+- the leading tone rises to the tonic at V-I
+- the seventh of a V7 in the melody falls by step
+
+EARLIER STAGES (fixed, build on them):
+{
+ "plan": {
+  "meter": "4/4",
+  "key": "Eb",
+  "bpm": 63,
+  "climax_line": 8,
+  "lines": [
+   {
+    "bars": 4,
+    "group": "A"
+   },
+   {
+    "bars": 4,
+    "group": "A"
+   },
+   {
+    "bars": 4,
+    "group": "B"
+   },
+   {
+    "bars": 4,
+    "group": "A"
+   },
+   {
+    "bars": 4,
+    "group": "C"
+   },
+   {
+    "bars": 4,
+    "group": "D"
+   },
+   {
+    "bars": 4,
+    "group": "E"
+   },
+   {
+    "bars": 4,
+    "group": "F"
+   }
+  ]
+ },
+ "harmony": {
+  "lines": [
+   {
+    "chords": "Eb | Cm | Ab Bb7 | Bb",
+    "cadence": "HC"
+   },
+   {
+    "chords": "Eb | Cm | Ab Bb7 | Bb",
+    "cadence": "HC"
+   },
+   {
+    "chords": "Cm | Ab | Fm Bb7 | Bb",
+    "cadence": "HC"
+   },
+   {
+    "chords": "Eb | Cm | Ab Bb7 | Bb",
+    "cadence": "HC"
+   },
+   {
+    "chords": "Eb Cm | Fm Bb7 | Eb Ab | Bb",
+    "cadence": "HC"
+   },
+   {
+    "chords": "Cm | Fm Bb7 | Eb Ab | Bb7 Cm",
+    "cadence": "DC"
+   },
+   {
+    "chords": "Cm | Ab | Fm Bb7 | Eb",
+    "cadence": "IAC"
+   },
+   {
+    "chords": "Eb Cm | Ab Fm | Bb7 | Eb",
+    "cadence": "PAC"
+   }
+  ]
+ },
+ "skeleton": {
+  "lines": [
+   {
+    "notes": "G4 | Eb4 | C4 F4 | F4"
+   },
+   {
+    "notes": "G4 | Eb4 | C4 F4 | F4"
+   },
+   {
+    "notes": "G4 | Eb4 | F4 D4 | D4"
+   },
+   {
+    "notes": "G4 | Eb4 | C4 F4 | F4"
+   },
+   {
+    "notes": "Bb4 G4 | Ab4 F4 | G4 Eb4 | F4"
+   },
+   {
+    "notes": "G4 | Ab4 F4 | G4 Eb4 | D4 Eb4"
+   },
+   {
+    "notes": "G4 | Eb4 | F4 Ab4 | G4"
+   },
+   {
+    "notes": "Bb4 C5 | C5 C5 | D5 | Eb5"
+   }
+  ]
+ },
+ "rhythm": {
+  "lines": [
+   {
+    "rhythm": "~2 1 1 1 1 3 1 2 2 3 1 3 1 6 ~4"
+   },
+   {
+    "rhythm": "~2 1 1 1 1 3 1 2 2 3 1 3 1 6 ~4"
+   },
+   {
+    "rhythm": "1 1 1 1 1 1 8 4 1 1 2 6 ~4"
+   },
+   {
+    "rhythm": "~2 1 1 1 1 3 1 2 2 3 1 3 1 6 ~4"
+   },
+   {
+    "rhythm": "3 1 5 1 2 6 4 6 ~4"
+   },
+   {
+    "rhythm": "2 1 1 1 1 4 4 8 1 5 ~4"
+   },
+   {
+    "rhythm": "2 1 1 5 1 2 8 8 ~4"
+   },
+   {
+    "rhythm": "3 1 1 1 5 1 1 1 8 2 4 ~4"
+   }
+  ]
+ }
+}
+
+THEORY AND RULES FOR THIS STAGE (from our composing handbook; the checks listed are enforced by a program, so satisfy them exactly, then make it musical within them):
+## How chords are built
+
+- **Triads** stack two thirds on a root: major (major third + minor third), minor (minor + major),
+  diminished (minor + minor). Each scale degree carries one; in major: I ii iii IV V vi vii°; in minor:
+  i ii° III iv **V** VI vii°, where V and vii° take the raised 7th (the leading tone), which is why the
+  dominant in minor is normally a major chord (notes-fundamentals, *Triads in a key*).
+- **Seventh chords** add a third above the triad. The one that matters most is the **dominant seventh**
+  (V7: major triad + minor seventh, G–B–D–F in C) (notes-fundamentals, *Seventh chords*; wiki-seventh-chord).
+- **Why major and minor triads**: of all three-note chords, only they contain a fifth (a clear root) and
+  avoid seconds and sevenths, the roughest intervals (Parncutt; notes-tonic).
+- **Inversions** put the third or fifth in the bass; they smooth the bass line but weaken a cadence: a full
+  stop wants root-position V and I.
+
+## How chords resolve
+
+- **Dissonance resolves to consonance**: an unstable sound moves to a stable one, usually by step; delaying
+  or redirecting it (a deceptive cadence) creates suspense (wiki-resolution-music).
+- **V7 to I is the strongest resolution**: its tritone B–F (in C) closes inwards to C–E: the leading tone B
+  rises a half step to C, the seventh F falls a step to E (notes-tonic, *The dominant and the leading tone*;
+  wiki-resolution-music). Listeners expect it to land on I, or, in a deceptive cadence, on vi.
+- **Tendency tones**: the leading tone (7) rises to 1; the chordal seventh (4 over V7) falls to 3; scale
+  degree 6 tends to fall to 5, 4 to 3; 2 goes to 1 or 3 (notes-motion, *Tendency tones and voice leading*;
+  wiki-voice-leading).
+- **Secondary dominants** borrow the pull of V7–I for another chord: V/V (D or D7 in C) leads to V, V/vi
+  (E in C) to Am. Normally followed by the chord they point at (wiki-secondary-chord). In pop and jazz they
+  are a cornerstone; a phrase that tonicizes V before a half cadence sounds intentional.
+- **Voice leading, "the law of the shortest way"**: keep common tones, move other voices to the nearest note
+  of the next chord, prefer steps, follow a leap with a step back in the other direction (Rameau, Dürrnberger,
+  Schenker's "melodic fluency"; wiki-voice-leading). In a sung melody this means mostly steps, leaps filled
+  in by contrary steps, and tendency tones handled.
+- **Common progressions** set and confirm the key: I–IV–V–I, I–vi–IV–V (the "50s progression"),
+  ii–V–I. "An opening phrase I–IV–V–V, which ends on an unresolved dominant, may be answered by a similar
+  phrase that resolves back onto the tonic": the period, in chords (wiki-chord-progression).
+
+## Stage 5: surface (melody between the skeleton notes)
+
+- Sing the skeleton note at or within a beat of its chord; fill between with chord tones and **non-chord tones
+  that move by step**: passing and neighbour tones, suspensions and appoggiaturas that resolve down by step
+  (notes-motion, *Non-chord tones*).
+- **Gap fill**: a leap of a fifth or more is followed by a step back the other way (Meyer, Narmour; voice
+  leading's melodic fluency).
+- **Tendency tones resolve**: a sung leading tone goes to the tonic (or steps down in a falling line); the
+  seventh of V7 in the melody falls by step.
+- Range about an octave and a third; the highest note in the climax line.
+- *Checks*: skeleton notes present; the line ends on its skeleton's last note; non-chord tones approached or
+  left by step; long downbeat dissonances resolve by step; gap fill; no leap over an octave; tendency tones;
+  range; climax; lines of one melody share pitches.
+
+OUTPUT: one ```json block with exactly this shape, nothing after it:
+{"lines": [{"pitches": "Bb4 C5 Eb5 D5 ..."}, ...]}  (one pitch per syllable or melisma slot of the rhythm, in order; rests take no pitch)
+
+YOUR PREVIOUS ANSWER FAILED THESE CHECKS. Fix every one, change as little else as possible:
+- line 6: the melody leaves its skeleton (skeleton notes [2, 3, 4, 7] are not sung at or within a beat of their chord)
+- line 7: the melody leaves its skeleton (skeleton notes [3, 4] are not sung at or within a beat of their chord)
+Previous answer:
+```json
+{"lines":[{"pitches":"Eb4 F4 G4 F4 Eb4 D4 Eb4 C4 Eb4 D4 C4 F4 F4"},{"pitches":"Eb4 F4 G4 F4 Eb4 D4 Eb4 C4 Eb4 D4 C4 F4 F4"},{"pitches":"G4 F4 Eb4 F4 G4 F4 Eb4 C4 C4 F4 F4 D4"},{"pitches":"Eb4 F4 G4 F4 Eb4 D4 Eb4 C4 Eb4 D4 C4 F4 F4"},{"pitches":"Bb4 Bb4 G4 Ab4 F4 G4 Eb4 F4"},{"pitches":"G4 F4 Eb4 G4 Ab4 F4 G4 Eb4 D4 Eb4"},{"pitches":"G4 F4 Eb4 Eb4 F4 F4 Ab4 G4"},{"pitches":"Bb4 C5 C5 Bb4 C5 Ab4 Ab4 C5 D5 D5 Eb5"}]}
+```

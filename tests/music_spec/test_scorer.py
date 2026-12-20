@@ -721,7 +721,7 @@ def test_staged_repeated_melody_adapts_its_rhythm_to_different_stresses(tmp_path
     L = staged.facts(lyr)
     a["plan"]["lines"][1]["group"] = "A"
     assert L[0].pattern != L[1].pattern and len(L[0].tokens) == len(L[1].tokens)
-    a["rhythm"]["lines"][1]["rhythm"] = "2 2 2 6 ~4"
+    a["rhythm"]["lines"][1]["rhythm"] = "2 2 2 4 _2 ~4"  # the final C still gets a note (melisma)
     assert staged.validate_rhythm(L, a) == []
     L[1].stressed = list(L[0].stressed)
     v = staged.validate_rhythm(L, a)
@@ -858,3 +858,21 @@ def test_chord_review_regressions(tmp_path):
     a["rhythm"]["lines"][0]["rhythm"] = "~2 2 2 2 | 3 _3 ~2"
     a["surface"]["lines"][0]["pitches"] = "E4 F4 E4 F4 D4"
     assert any("seventh of G7sus4" in x for x in staged.validate_surface(L, a))
+
+
+def test_rhythm_checks_variety_and_singable_skeleton(tmp_path):
+    """ru_S1 sang 7-11 equal eighths in a row (rhythm score 0.48); en_S1 stalled at the surface because its
+    rhythm put a rest over the last chord, so no melody could carry the skeleton (2026-12-20)."""
+    from scripts.music_spec import staged
+    lyr, a = _staged_fixture(tmp_path)
+    L = staged.facts(lyr)
+    assert staged.validate_rhythm(L, a) == []
+    b = {**a, "rhythm": {"lines": [a["rhythm"]["lines"][0], {"rhythm": "2 2 2 2 | _2 _2 ~4"}]}}
+    assert any("6 notes of the same length in a row" in x for x in staged.validate_rhythm(L, b))
+    c = {**a, "rhythm": {"lines": [{"rhythm": "2 2 2 ~4 | ~4 2"}, a["rhythm"]["lines"][1]]}}
+    assert any("skeleton cannot be sung" in x and "no note near G at eighth 8" in x
+               for x in staged.validate_rhythm(L, c))
+    # chords that each have a note nearby but compete for one note are caught too
+    pts = [(0, "C", 64), (2, "F", 65), (4, "G", 62)]
+    assert staged.skeleton_unsingable([(0, 2, "n", 0), (2, 6, "n", 1)], pts, 2) == []
+    assert staged.skeleton_unsingable([(0, 2, "n", 0), (2, 2, "n", 1), (4, 4, "n", 2)], pts, 2) is None

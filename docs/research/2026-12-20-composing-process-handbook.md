@@ -123,9 +123,18 @@ music. The symbolic route could carry them: DiffSinger reads fractional MIDI pit
   punctuation.
 - **A line ends on a held note or a breath** (the phrase-final lengthening of cadences; Dai 2020: longer notes
   at phrase ends); few notes shorter than an eighth (our drafts had far more than real songs).
-- Lines of one melody with the same syllable count share the rhythm.
+- Lines of one melody with the same stress pattern share the rhythm.
+- **Vary the note lengths.** Speech has long and short syllables, and so does a sung line: lengthen the stressed
+  syllable and shorten the one before it (a dotted figure), and let a stressed syllable arrive just before the
+  beat now and then (an anticipation, the pop syncopation). A run of equal eighths reads as recitation: the
+  first staged draft (ru_S1) sang 7 to 11 in a row and scored 0.48 on rhythm, while the rated drafts rarely
+  exceed 4 (measured over the Claude, Kimi and YuE2 drafts, 2026-12-20).
+- **Leave room for the skeleton.** Each chord needs a note of its own at its onset or within a beat of it, to
+  carry the skeleton note, and the line's last note carries the last skeleton note; a rest over the last chord
+  makes the line unsingable (en_S1 stalled at the surface on exactly that).
 - *Checks*: syllable count; bar length; stresses on beats (≥ 80 %); nothing unstressed on a downbeat; no rest
-  inside a word; the last syllable held (≥ a dotted quarter with its breath); ≤ 20 % notes under an eighth.
+  inside a word; the last syllable held (≥ a dotted quarter with its breath); ≤ 20 % notes under an eighth; at
+  most 4 equal lengths in a row; the skeleton singable (a search over note-to-chord assignments).
 
 ## Stage 5: surface (melody between the skeleton notes)
 
