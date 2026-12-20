@@ -1,0 +1,175 @@
+"""Run staged drafting with an LLM: plan -> harmony -> skeleton -> rhythm -> surface, each stage checked by
+staged.py before the next, with up to N repair rounds per stage.
+
+Each stage's brief is the matching section of docs/research/2026-12-20-composing-process-handbook.md (plus
+its chord sections for harmony, skeleton and surface), so the handbook is the single source of the theory.
+The LLM is Kimi through the kimi-delegate skill (read-only, blind: run in an empty directory, everything it
+needs is in the prompt). Every prompt, answer and list of violations is kept under
+exp_output/song_spec/staged/<name>/.
+
+Usage:
+    python -m scripts.music_spec.staged_run --lang en --name en_S1 [--idea "..."] [--rounds 3] [--style NAME]
+Writes data/song_spec/drafts/staged/<name>.lead (+ .abc, .lyrics.json) when every stage passes.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import re
+import subprocess
+import tempfile
+import time
+from pathlib import Path
+
+from . import staged
+from .compose import build
+
+REPO = staged.REPO
+HANDBOOK = REPO / "docs/research/2026-12-20-composing-process-handbook.md"
+OUT = REPO / "exp_output/song_spec/staged"
+DRAFTS = REPO / "data/song_spec/drafts/staged"
+KD = Path(os.environ.get("KIMI_DELEGATE_DIR", Path.home() / ".claude/plugins/cache/opcheese-skills/kimi-delegation/"
+                                              "1.3.2/skills/delegating-to-kimi"))
+SONG = ("Verse 1 and chorus of a New Year song about Dasha, a CMS developer, in the style of a Chopin nocturne for "
+        "intimate female voice and solo piano.")
+FORMATS = {
+    "plan": '{"meter": "4/4", "key": "Eb", "bpm": 66, "climax_line": 6, "lines": [{"bars": 2, "group": "A"}, ...]}'
+            '  (one entry per lyric line; meter one of 2/4 3/4 4/4 6/8 12/8; key like Eb or Cm; group a capital '
+            "letter, primed (A') for the same melody with a different last bar)",
+    "harmony": '{"lines": [{"chords": "Eb Cm | Ab Bb7", "cadence": "HC"}, ...]}  (bars separated by |, one or two '
+               "chords per bar; cadence one of {cadences})",
+    "skeleton": '{"lines": [{"notes": "G4 Ab4 | F4 D4"}, ...]}  (one structural note per chord, same bar layout '
+                "as the chords; pitch names like Eb4, F#5)",
+    "rhythm": '{"lines": [{"rhythm": "~1 1 2 2 | 3 1 4"}, ...]}  (durations in eighths, multiples of 0.25; one '
+              'plain number per syllable in order; "~n" a rest; "_n" a melisma slot that continues the previous '
+              "syllable on a new pitch; | is optional and only for reading; each line lasts exactly its bars)",
+    "surface": '{"lines": [{"pitches": "Bb4 C5 Eb5 D5 ..."}, ...]}  (one pitch per syllable or melisma slot of the '
+               "rhythm, in order; rests take no pitch)",
+}
+STAGE_SECTION = {"plan": "Stage 1", "harmony": "Stage 2", "skeleton": "Stage 3", "rhythm": "Stage 4",
+                 "surface": "Stage 5"}
+
+
+def handbook_sections(stage: str, style: staged.Style) -> str:
+    text = HANDBOOK.read_text(encoding="utf-8")
+    parts = re.split(r"\n(?=## )", text)
+    want = [STAGE_SECTION[stage]] + (list(style.handbook) if stage in ("harmony", "skeleton", "surface") else [])
+    return "\n\n".join(p.strip() for p in parts if any(p.startswith(f"## {w}") for w in want))
+
+
+def facts_table(lines: list[staged.Line]) -> str:
+    rows = []
+    for l in lines:
+        words, cur = [], []
+        for k, t in enumerate(l.tokens):
+            if cur and l.word[k] != l.word[k - 1]:
+                words.append("-".join(cur))
+                cur = []
+            cur.append(t.upper() if l.stressed[k] else t)
+        words.append("-".join(cur))
+        rows.append(f"line {l.index} [{l.section}] {len(l.tokens)} syllables, pattern {l.pattern}, ends "
+                    f"'{l.end_punct or 'none'}': {' '.join(words)}")
+    pairs = staged.similar_lines(lines)
+    return ("\n".join(rows) + "\n(UPPER CASE = stressed syllable; x = unstressed, / = stressed; hyphens join the "
+            "syllables of one word; a lower-case monosyllable is an unstressed function word.)\n"
+            f"Lines with matching syllable patterns (share a melody): {pairs or 'none'}")
+
+
+def prompt(stage: str, lines, artifacts: dict, lang: str, idea: str, retry: tuple[str, list[str]] | None) -> str:
+    done = {k: artifacts[k] for k in staged.STAGES if k in artifacts}
+    st = staged.style_of(artifacts)
+    p = [f"You are a composer working stage by stage. Stage now: {stage.upper()}. Do only this stage.",
+         f"The song: {SONG} Language of the lyrics: {lang}. {('Character for this draft: ' + idea) if idea else ''}",
+         "Everything you need is in this message; do not read files.",
+         "LYRIC LINES (0-based):\n" + facts_table(lines),
+         "EARLIER STAGES (fixed, build on them):\n" + (json.dumps(done, ensure_ascii=False, indent=1) if done else "none"),
+         "THEORY AND RULES FOR THIS STAGE (from our composing handbook; the checks listed are enforced by a "
+         "program, so satisfy them exactly, then make it musical within them):\n" + handbook_sections(stage, st),
+         "OUTPUT: one ```json block with exactly this shape, nothing after it:\n"
+         + FORMATS[stage].replace("{cadences}", " ".join(sorted(st.cadences)))]
+    if retry:
+        p.append("YOUR PREVIOUS ANSWER FAILED THESE CHECKS. Fix every one, change as little else as possible:\n- "
+                 + "\n- ".join(retry[1]) + "\nPrevious answer:\n" + retry[0])
+    return "\n\n".join(p)
+
+
+def ask_kimi(text: str, log: Path) -> str:
+    with tempfile.TemporaryDirectory() as blind:
+        r = subprocess.run([str(KD / "scripts/kimi-delegate"), "--via", "kimi", "--final-only", "--cwd", blind,
+                            "--", text], capture_output=True, text=True, timeout=1800)
+    log.with_suffix(".stderr.txt").write_text(r.stderr, encoding="utf-8")
+    if r.returncode == 75:
+        raise SystemExit("Kimi quota exhausted (exit 75): stop, move to the next budget")
+    if r.returncode != 0:
+        raise RuntimeError(f"kimi-delegate exited {r.returncode}: {r.stderr[-500:]}")
+    return r.stdout
+
+
+def parse_json(answer: str) -> dict:
+    blocks = re.findall(r"```(?:json)?\s*\n(.*?)```", answer, re.S)
+    return json.loads(blocks[-1] if blocks else answer)
+
+
+def run(lang: str, name: str, idea: str, rounds: int, ask=ask_kimi, style: str = "common_practice") -> dict:
+    lyr_rel = f"data/song_spec/lyrics/umka.{lang}.txt"
+    lines = staged.facts(REPO / lyr_rel)
+    out = OUT / name
+    out.mkdir(parents=True, exist_ok=True)
+    artifacts: dict = {"style": staged.STYLES[style].name}
+    log = {"name": name, "lang": lang, "idea": idea, "style": style, "stages": {}}
+    for stage in staged.STAGES:
+        retry = None
+        for attempt in range(1, rounds + 1):
+            base = out / f"{stage}_{attempt}"
+            text = prompt(stage, lines, artifacts, lang, idea, retry)
+            base.with_suffix(".prompt.txt").write_text(text, encoding="utf-8")
+            t0 = time.time()
+            answer = ask(text, base)
+            base.with_suffix(".answer.txt").write_text(answer, encoding="utf-8")
+            try:
+                artifacts[stage] = parse_json(answer)
+                violations = staged.VALIDATORS[stage](lines, artifacts)
+            except Exception as e:  # unparsable or malformed: a violation like any other
+                violations = [f"could not read the answer: {type(e).__name__}: {e}"]
+            base.with_suffix(".violations.json").write_text(json.dumps(violations, ensure_ascii=False, indent=1),
+                                                            encoding="utf-8")
+            log["stages"].setdefault(stage, []).append({"attempt": attempt, "seconds": round(time.time() - t0),
+                                                        "violations": len(violations)})
+            print(f"{name} {stage} attempt {attempt}: {len(violations)} violations", flush=True)
+            if not violations:
+                break
+            retry = (answer[-6000:], violations)
+        else:
+            log["failed_at"] = stage
+            (out / "log.json").write_text(json.dumps(log, indent=1), encoding="utf-8")
+            (out / "artifacts.json").write_text(json.dumps(artifacts, ensure_ascii=False, indent=1), encoding="utf-8")
+            return log
+    (out / "artifacts.json").write_text(json.dumps(artifacts, ensure_ascii=False, indent=1), encoding="utf-8")
+    DRAFTS.mkdir(parents=True, exist_ok=True)
+    lead = DRAFTS / f"{name}.lead"
+    lead.write_text(staged.assemble(lines, artifacts, lyr_rel, name), encoding="utf-8")
+    abc, side = build(lead.read_text(encoding="utf-8"))
+    side["written_by"] = "Kimi K3.1 Pro, staged drafting (scripts/music_spec/staged_run.py)"
+    lead.with_suffix(".abc").write_text(abc, encoding="utf-8")
+    lead.with_suffix(".lyrics.json").write_text(json.dumps(side, ensure_ascii=False, indent=1), encoding="utf-8")
+    log["lead"] = str(lead.relative_to(REPO))
+    (out / "log.json").write_text(json.dumps(log, indent=1), encoding="utf-8")
+    return log
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--lang", required=True, choices=["en", "ru"])
+    ap.add_argument("--name", required=True)
+    ap.add_argument("--idea", default="")
+    ap.add_argument("--rounds", type=int, default=3)
+    ap.add_argument("--style", default="common_practice", choices=sorted(staged.STYLES))
+    a = ap.parse_args(argv)
+    log = run(a.lang, a.name, a.idea, a.rounds, style=a.style)
+    print(json.dumps(log, indent=1))
+    return 0 if "lead" in log else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

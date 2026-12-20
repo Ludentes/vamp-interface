@@ -539,3 +539,121 @@ def test_musicxml_export_round_trips_ru_draft(tmp_path):
     back = converter.parse(str(path))
     syms = [c.figure for c in back.recurse().getElementsByClass(harmony.ChordSymbol)]
     assert len(syms) == len(spec.chords) and syms[0] in ("E-", "Eb")
+
+
+def _staged_fixture(tmp_path):
+    """A two-line period: same start, the first line ends open on V (HC), the second home on I (PAC)."""
+    lyr = tmp_path / "period.en.txt"
+    lyr.write_text("lang: en\n[verse]\nThe l+ight is l+ow,\nThe n+ight is l+ong.\n", encoding="utf-8")
+    a = {"plan": {"meter": "4/4", "key": "C", "bpm": 80, "climax_line": 1,
+                  "lines": [{"bars": 2, "group": "A"}, {"bars": 2, "group": "A'"}]},
+         "harmony": {"lines": [{"chords": "C F | G", "cadence": "HC"}, {"chords": "C F | G C", "cadence": "PAC"}]},
+         "skeleton": {"lines": [{"notes": "E4 F4 | D4"}, {"notes": "E4 F4 | D4 C4"}]},
+         "rhythm": {"lines": [{"rhythm": "~2 2 2 2 | 6 ~2"}, {"rhythm": "~2 2 2 2 | 4 _2 ~2"}]},
+         "surface": {"lines": [{"pitches": "C4 F4 E4 D4"}, {"pitches": "C4 F4 E4 D4 C4"}]}}
+    return lyr, a
+
+
+def test_staged_period_passes_every_stage_and_assembles(tmp_path):
+    """A two-line period passes all five stage checks and becomes a lead sheet compose.py accepts."""
+    from scripts.music_spec import staged
+    from scripts.music_spec.compose import build
+    lyr, a = _staged_fixture(tmp_path)
+    L = staged.facts(lyr)
+    assert [l.end_punct for l in L] == [",", "."] and staged.similar_lines(L) == [(0, 1)]
+    for stage in staged.STAGES:
+        assert staged.VALIDATORS[stage](L, a) == [], stage
+    abc, side = build(staged.assemble(L, a, str(lyr)))
+    assert side["lines"][0] == "the light is low" and side["lines"][1].split()[:4] == "the night is long".split()
+    s = attach_sidecar(from_abc(abc), side, None)
+    assert [n.pitch for n in s.notes] == [60, 65, 64, 62, 60, 65, 64, 62, 60]   # D over V, C on I
+
+
+def test_staged_checks_catch_the_composer_rules(tmp_path):
+    """Each stage rejects the mistake it exists for."""
+    import copy
+    from scripts.music_spec import staged
+    lyr, good = _staged_fixture(tmp_path)
+    L = staged.facts(lyr)
+
+    def fails(stage, edit, text):
+        a = copy.deepcopy(good)
+        edit(a)
+        v = staged.VALIDATORS[stage](L, a)
+        assert any(text in x for x in v), (stage, v)
+    fails("plan", lambda a: a["plan"]["lines"][1].update(group="B"), "should share a melody")
+    fails("harmony", lambda a: a["harmony"]["lines"][0].update(chords="C F | C"), "a HC needs")
+    fails("harmony", lambda a: a["harmony"]["lines"][0].update(chords="C F | G C", cadence="PAC"), "ends open")
+    fails("skeleton", lambda a: a["skeleton"]["lines"][0].update(notes="E4 G4 | D4"), "not in the chord")
+    fails("skeleton", lambda a: a["skeleton"]["lines"][1].update(notes="E4 F4 | G4 C4"), "by step")
+    fails("rhythm", lambda a: a["rhythm"]["lines"][0].update(rhythm="2 2 2 8 ~2"), "on the downbeat")
+    fails("rhythm", lambda a: a["rhythm"]["lines"][0].update(rhythm="~2 2 2 2 | 0.5 ~7.5"), "is short")
+    fails("surface", lambda a: a["surface"]["lines"][0].update(pitches="C4 F4 E4 B3"), "end on its skeleton")
+    fails("surface", lambda a: a["surface"]["lines"][1].update(pitches="C4 F4 B4 D4 C4"), "by step")
+
+
+def test_staged_tendency_tones_resolve(tmp_path):
+    """A sung leading tone rises to the tonic; the seventh of V7 in the melody falls by step."""
+    from scripts.music_spec import staged
+    lyr, a = _staged_fixture(tmp_path)
+    L = staged.facts(lyr)
+    a["surface"]["lines"][1]["pitches"] = "C4 B3 E4 D4 C4"        # B leaps up a fourth instead of rising to C
+    assert any("leading tone" in x for x in staged.validate_surface(L, a))
+    a["surface"]["lines"][1]["pitches"] = "C4 F4 E4 D4 C4"
+    a["harmony"]["lines"][0]["chords"] = "C F | G7"
+    a["rhythm"]["lines"][0]["rhythm"] = "~2 2 2 2 | 3 _3 ~2"     # "low" on F (the seventh of G7), then a melisma
+    a["surface"]["lines"][0]["pitches"] = "C4 F4 E4 F4 D4"        # F skips down to D: the seventh does not step
+    assert any("seventh of G7" in x for x in staged.validate_surface(L, a))
+    a["surface"]["lines"][0]["pitches"] = "C4 F4 E4 F4 E4"
+    assert not any("seventh" in x for x in staged.validate_surface(L, a))
+
+
+def test_staged_style_profile_changes_the_rules(tmp_path):
+    """Rules come from the style profile: a profile that sings the 9th as a chord tone accepts a skeleton the
+    common-practice profile rejects; an unknown style is refused at the plan."""
+    import dataclasses
+    from scripts.music_spec import staged
+    lyr, a = _staged_fixture(tmp_path)
+    L = staged.facts(lyr)
+    a["skeleton"]["lines"][0]["notes"] = "D4 F4 | D4"                 # D over C: the 9th
+    a["skeleton"]["lines"][1]["notes"] = "D4 F4 | D4 C4"
+    assert any("not in the chord" in x for x in staged.validate_skeleton(L, a))
+    test_style = dataclasses.replace(staged.COMMON_PRACTICE, name="test_ninths", stable_extensions=(2,))
+    staged.STYLES[test_style.name] = test_style
+    try:
+        a["style"] = "test_ninths"
+        assert staged.validate_skeleton(L, a) == []
+        a["style"] = "bebop"
+        assert any("unknown style" in x for x in staged.validate_plan(L, a))
+    finally:
+        del staged.STYLES[test_style.name]
+
+
+def test_staged_runner_repairs_and_assembles_with_a_fake_llm(tmp_path, monkeypatch):
+    """The runner asks stage by stage, feeds violations back, keeps every prompt/answer, and writes a lead."""
+    import json as _json
+    from scripts.music_spec import staged, staged_run
+    lyr, good = _staged_fixture(tmp_path)
+    monkeypatch.setattr(staged_run, "OUT", tmp_path / "out")
+    monkeypatch.setattr(staged_run, "DRAFTS", tmp_path / "drafts")
+    monkeypatch.setattr(staged, "REPO", tmp_path)
+    monkeypatch.setattr(staged_run.staged, "REPO", tmp_path)
+    (tmp_path / "data/song_spec/lyrics").mkdir(parents=True)
+    (tmp_path / "data/song_spec/lyrics/umka.en.txt").write_text(lyr.read_text(encoding="utf-8"), encoding="utf-8")
+    monkeypatch.setattr(staged_run, "REPO", tmp_path)
+    prompts = []
+
+    def fake(text, log):
+        prompts.append(text)
+        stage = text.split("Stage now: ")[1].split(".")[0].lower()
+        ans = _json.loads(_json.dumps(good[stage]))
+        if stage == "harmony" and "FAILED THESE CHECKS" not in text:
+            ans["lines"][0]["chords"] = "C F | C"                     # first try: no open ending
+        return "thinking...\n```json\n" + _json.dumps(ans) + "\n```\n"
+    log = staged_run.run("en", "t1", "", 3, ask=fake)
+    assert log.get("lead"), log
+    assert [len(log["stages"][s]) for s in staged.STAGES] == [1, 2, 1, 1, 1]
+    assert "a HC needs" in prompts[2] and "THEORY AND RULES" in prompts[0]
+    assert "How chords resolve" in prompts[1] and "PAC" in prompts[1]
+    assert (tmp_path / "out/t1/harmony_1.violations.json").exists()
+    assert (tmp_path / "drafts/t1.abc").exists()

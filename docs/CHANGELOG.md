@@ -14,6 +14,10 @@ Major documentation changes, newest first. Research docs are append-only evidenc
 - **New:** `docs/research/2026-12-20-melody-grading-prior-art.md`: two prior-art surveys (sources archived),
   an LBDM boundary spike, and the revised plan (fix the repetition penalty, port ReLyMe rules, POP909, IDyOM).
 - `scripts/music_spec/to_musicxml.py`: MusicXML export with word-aware lyric syllables.
+- **New:** `docs/research/2026-12-20-composing-process-handbook.md`: the composer's order of work (plan, harmony
+  from the cadences, skeleton, word rhythm, surface), how chords are built and resolve, style profiles; the
+  source of the stage briefs and checks in `scripts/music_spec/staged.py` and `staged_run.py`. Five chord and
+  resolution pages added to the theory source archive.
 
 ## 2026-12-20 — music: studio steps and end-to-end renders
 

@@ -202,6 +202,11 @@ Dead/superseded: YuE, DiffRhythm, MusicGen, ACE v1 wrapper packs.
   (melody-features, AMADS, IDyOM, LBDM, POP909 phrase labels, ReLyMe lyric-fit scorer); our scorer penalises
   repetition, which the literature says lines need; LBDM spike: the two favourite drafts are the only ones
   whose strongest melodic breaks fall at line ends. Plan there supersedes the theory doc's next steps.
+- Composing handbook (2026-12-20): `2026-12-20-composing-process-handbook.md` — staged drafting replaces
+  one-pass note-by-note LLM drafting: plan → harmony planned from cadences → skeleton → word rhythm →
+  surface, each stage checked by `scripts/music_spec/staged.py` with repair rounds (`staged_run.py`, Kimi).
+  Rules live in a `Style` profile (only `common_practice` today; jazz = a new profile; microtones out of
+  scope, pitch is 12-tone MIDI end to end).
 - End-to-end (2026-12-20): YuE2 sings a fixed spec plan with sung_right 0.41–0.80 against a
   wrong-spec control of 0.09–0.26; author drafts best-take ~0.80 vs YuE2's own ~0.68; seed choice
   matters (0.41 vs 0.71). Drafting-comparison doc, *End-to-end renders and spec adherence*.

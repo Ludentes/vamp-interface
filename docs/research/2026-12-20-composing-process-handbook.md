@@ -1,0 +1,147 @@
+---
+status: live
+topic: music-generation
+---
+
+# Composing a song melody, stage by stage: the handbook behind staged drafting
+
+The composer's order of work, with the theory each stage rests on and the checks that enforce it. It gathers
+in one place what we read about how music is written, how chords are built and resolve, and how sounds "go
+somewhere", so it is not lost between research notes. It is the source of the stage briefs and validators
+in `scripts/music_spec/staged.py`.
+
+Sources (all saved): our notes `sources/2026-12-20-music-theory-basics/notes-fundamentals.md`,
+`notes-tonic.md`, `notes-motion.md` (with their OMT, Wikipedia and paper citations), five pages added today
+(`wiki-resolution-music`, `wiki-seventh-chord`, `wiki-secondary-chord`, `wiki-voice-leading`,
+`wiki-chord-progression` in the same archive), and the prior-art reports
+`sources/2026-12-20-lyric-melody-prior-art/report.md` (ReLyMe, TeleMelody, ROC, Pattison, Nichols 2009,
+Dai 2020/2022) and `sources/2026-12-20-melody-eval-prior-art/report.md`. Synthesis and plan:
+`2026-12-20-melody-grading-prior-art.md`.
+
+## Why stages
+
+Our first drafts were written in one pass, note by note, against a scorer; Kirill heard "a collection of
+words". YuE2, which learned melody from real songs, beat them in both blind packs. A composer works top-down:
+form, the harmonic route planned back from its cadences, a skeleton of structural notes, the rhythm of the
+words, then the surface. TeleMelody's template (key, chords, beat positions, cadences, then melody) and
+MusicFrameworks' plan (sections and phrases, then contour and rhythm) are machine versions of the same order.
+The theory notes say it directly: analysis "works backwards from the goal: find the cadence, then the strong
+predominant before it", and that is a habit for writing too (notes-motion, *The phrase model*).
+
+## How chords are built
+
+- **Triads** stack two thirds on a root: major (major third + minor third), minor (minor + major),
+  diminished (minor + minor). Each scale degree carries one; in major: I ii iii IV V vi vii°; in minor:
+  i ii° III iv **V** VI vii°, where V and vii° take the raised 7th (the leading tone), which is why the
+  dominant in minor is normally a major chord (notes-fundamentals, *Triads in a key*).
+- **Seventh chords** add a third above the triad. The one that matters most is the **dominant seventh**
+  (V7: major triad + minor seventh, G–B–D–F in C) (notes-fundamentals, *Seventh chords*; wiki-seventh-chord).
+- **Why major and minor triads**: of all three-note chords, only they contain a fifth (a clear root) and
+  avoid seconds and sevenths, the roughest intervals (Parncutt; notes-tonic).
+- **Inversions** put the third or fifth in the bass; they smooth the bass line but weaken a cadence: a full
+  stop wants root-position V and I.
+
+## How chords resolve
+
+- **Dissonance resolves to consonance**: an unstable sound moves to a stable one, usually by step; delaying
+  or redirecting it (a deceptive cadence) creates suspense (wiki-resolution-music).
+- **V7 to I is the strongest resolution**: its tritone B–F (in C) closes inwards to C–E: the leading tone B
+  rises a half step to C, the seventh F falls a step to E (notes-tonic, *The dominant and the leading tone*;
+  wiki-resolution-music). Listeners expect it to land on I, or, in a deceptive cadence, on vi.
+- **Tendency tones**: the leading tone (7) rises to 1; the chordal seventh (4 over V7) falls to 3; scale
+  degree 6 tends to fall to 5, 4 to 3; 2 goes to 1 or 3 (notes-motion, *Tendency tones and voice leading*;
+  wiki-voice-leading).
+- **Secondary dominants** borrow the pull of V7–I for another chord: V/V (D or D7 in C) leads to V, V/vi
+  (E in C) to Am. Normally followed by the chord they point at (wiki-secondary-chord). In pop and jazz they
+  are a cornerstone; a phrase that tonicizes V before a half cadence sounds intentional.
+- **Voice leading, "the law of the shortest way"**: keep common tones, move other voices to the nearest note
+  of the next chord, prefer steps, follow a leap with a step back in the other direction (Rameau, Dürrnberger,
+  Schenker's "melodic fluency"; wiki-voice-leading). In a sung melody this means mostly steps, leaps filled
+  in by contrary steps, and tendency tones handled.
+- **Common progressions** set and confirm the key: I–IV–V–I, I–vi–IV–V (the "50s progression"),
+  ii–V–I. "An opening phrase I–IV–V–V, which ends on an unresolved dominant, may be answered by a similar
+  phrase that resolves back onto the tonic": the period, in chords (wiki-chord-progression).
+
+## Styles
+
+The stage order is the same in every tonal style; the rules inside a stage are not. Everything stylistic the
+checks use lives in one `Style` profile in `staged.py`: the chord roles (tonic, dominant, predominant, tonic
+substitute), the cadence types with the chords they need and the scale degree the skeleton ends on, which
+cadence ends a song and which leave a question, which notes count as chord tones (`stable_extensions`: a jazz
+profile would add the 9th and 13th), whether the leading tone must rise and the seventh of V7 must fall, and the
+numeric limits (step share, leap sizes, range, stress on beats, share of short notes). A run names its profile
+(`staged_run.py --style`), the brief for each stage takes the profile's cadence list and handbook sections, and
+the checks read the same profile.
+
+Only `common_practice` exists (classical and pop harmony, the theory in this handbook). A new style is a new
+profile plus its own handbook sections (how its chords are built and resolve), added when a song needs it.
+Microtonal styles (quarter-tones, maqam) are out of scope: pitch is 12-tone MIDI in the spec, the scorer, the
+phrase checker and its corpora, the preview, and the singing models were trained on 12-tone music.
+
+## Stage 1: plan (form, line groups, climax)
+
+- Decide sections and their length; a song phrase is usually 2 or 4 bars per lyric line.
+- **Lines with matching syllable and stress patterns share a melody** (ROC's structure rule, ReLyMe's
+  structure reward, Pattison's parallel lines; Dai 2022: real phrases repeat their rhythms). Mark them with the
+  same letter (A, A); a primed letter (A') keeps the start and changes the end: the antecedent ends open,
+  the consequent home (the period; notes-motion, *Phrase structure*).
+- Plan the climax: one line, usually in the chorus, carries the highest note.
+- *Checks*: a melody letter per line; lines the lyrics pair up share a letter; at least one repeat; equal bar
+  counts within a group; a climax line.
+
+## Stage 2: harmony and cadences, planned from the end
+
+- Every line ends with a cadence, the punctuation of music (notes-motion, *Cadences*):
+  PAC (V–I, melody on 1) is a full stop; IAC (V–I, melody on 3 or 5) a weaker stop; HC (ends on V) a comma
+  or question; DC (V–vi) a surprise that promises a real ending later; PC (IV–I) an "amen".
+- Match punctuation and position: a comma or a line in the middle of a period wants HC or IAC; the end of a
+  section or song wants PAC; at least one line must end open, or every line sounds final.
+- Inside the line, the phrase model T → PD → D → T: start on the home chord, move away through a
+  predominant (IV, ii), reach the dominant, resolve (notes-motion, *The phrase model*).
+- *Checks*: bars match the plan; the cadence named is the cadence written (V–I, ends on V, V–vi, IV–I); the
+  song ends PAC; at least one HC or DC; line 1 starts on I; a comma does not get a PAC mid-section; lines of
+  one melody share chords (a primed variant may change only its last bar).
+
+## Stage 3: skeleton (structural notes, gravity)
+
+- One structural note per chord, a chord tone, moving mostly by step or third: the melody's backbone
+  (Schenkerian "fundamental line"; the theory notes' *Diagnosis rules*).
+- **Gravity**: the skeleton falls towards a stable note at each cadence: PAC ends on 1 reached by step
+  (from 2 or 7), IAC on 3 or 5, HC on 2, 5 or 7, DC on 1, 3 or 6 (Larson's gravity and magnetism, via
+  Hatten; notes-motion).
+- The climax line holds the highest skeleton note.
+- *Checks*: chord tones; ≥ 75 % steps or thirds, nothing over a sixth; the cadence degree; PAC reached by step;
+  climax placement; lines of one melody share the skeleton.
+
+## Stage 4: rhythm of the words (prosody)
+
+- **Stressed syllables on beats, longer notes on stresses** (Nichols 2009: 679 lead sheets; Pattison);
+  **function words and unstressed syllables off the downbeat** (ReLyMe's auxiliary-word rule).
+- **No rest or held note inside a word** ("broken phrase", ReLyMe); a rest belongs between words, best at
+  punctuation.
+- **A line ends on a held note or a breath** (the phrase-final lengthening of cadences; Dai 2020: longer notes
+  at phrase ends); few notes shorter than an eighth (our drafts had far more than real songs).
+- Lines of one melody with the same syllable count share the rhythm.
+- *Checks*: syllable count; bar length; stresses on beats (≥ 80 %); nothing unstressed on a downbeat; no rest
+  inside a word; the last syllable held (≥ a dotted quarter with its breath); ≤ 20 % notes under an eighth.
+
+## Stage 5: surface (melody between the skeleton notes)
+
+- Sing the skeleton note at or within a beat of its chord; fill between with chord tones and **non-chord tones
+  that move by step**: passing and neighbour tones, suspensions and appoggiaturas that resolve down by step
+  (notes-motion, *Non-chord tones*).
+- **Gap fill**: a leap of a fifth or more is followed by a step back the other way (Meyer, Narmour; voice
+  leading's melodic fluency).
+- **Tendency tones resolve**: a sung leading tone goes to the tonic (or steps down in a falling line); the
+  seventh of V7 in the melody falls by step.
+- Range about an octave and a third; the highest note in the climax line.
+- *Checks*: skeleton notes present; the line ends on its skeleton's last note; non-chord tones approached or
+  left by step; long downbeat dissonances resolve by step; gap fill; no leap over an octave; tendency tones;
+  range; climax; lines of one melody share pitches.
+
+## Stage 6: check the whole and listen
+
+- The existing gates and scores (`score_spec.py`), the phrase checker as a floor, the LBDM boundary test
+  (do the melody's strongest breaks fall at line ends?), then a blind pack with pairs.
+- What no rule captures: a motif worth repeating, a hook, character. That is the drafter's job and the
+  listener's verdict; the stages only make sure it is not lost under broken grammar.
