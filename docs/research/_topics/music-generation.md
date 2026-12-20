@@ -207,6 +207,8 @@ Dead/superseded: YuE, DiffRhythm, MusicGen, ACE v1 wrapper packs.
   surface, each stage checked by `scripts/music_spec/staged.py` with repair rounds (`staged_run.py`, Kimi).
   Rules live in a `Style` profile (only `common_practice` today; jazz = a new profile; microtones out of
   scope, pitch is 12-tone MIDI end to end).
+- TeleMelody spike (2026-12-20): runs on CPU in ~2 s, but scores below every rated draft in EN and RU;
+  kept as a baseline row only (prior-art doc, *TeleMelody spike*).
 - End-to-end (2026-12-20): YuE2 sings a fixed spec plan with sung_right 0.41–0.80 against a
   wrong-spec control of 0.09–0.26; author drafts best-take ~0.80 vs YuE2's own ~0.68; seed choice
   matters (0.41 vs 0.71). Drafting-comparison doc, *End-to-end renders and spec adherence*.

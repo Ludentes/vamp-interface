@@ -1,0 +1,6 @@
+- 2026-12-20T08:22:57-06:00 started spike; hw: RTX 5090, 12 cpu
+- 2026-12-20T08:24:16-06:00 cloned muzic@2b87396 sparse, downloaded 3 ckpts (HF, 200)
+- 2026-12-20T08:27:45-06:00 EN shipped test example runs (after ckpt-format convert + clean() fix), wall 1.8 s CPU
+- 2026-12-20T08:31:08-06:00 EN umka 3 seeds run (~2 s each section), converted to drafts/telemelody/en_T1-3, scored
+- 2026-12-20T08:33:17-06:00 RU template2melody: hand template (ru_template.py), 3 seeds + grid variants, scored; sources saved
+- 2026-12-20T08:34:19-06:00 report written

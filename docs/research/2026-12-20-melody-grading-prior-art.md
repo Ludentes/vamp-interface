@@ -111,3 +111,27 @@ Essen medians: start/inside 4.26, top-K precision 0.50.
 Not chosen: SongComposer, SongGLM, CSL-L2M (no Russian, no weights, or Chinese only). TeleMelody (English,
 MIT, small) and ROC (the only system its authors call language-independent) stay as options if the repair
 loop fails.
+
+## TeleMelody spike (baseline and template engine)
+
+Question: can we use TeleMelody (MIT, Microsoft muzic) directly, as a baseline or as a stage of our pipeline?
+MusicFrameworks has no released code, only the paper, so it stays a design reference.
+
+- **It runs** locally on CPU in about 2 s per section (Python 3.8 venv, fairseq 0.10.2, outside the repo at
+  `~/w/telemelody`). Three fixes were needed and are kept as helpers: converting the lyric-to-rhythm
+  checkpoints for fairseq 0.10.2, regenerating the unshipped template2melody dictionaries, and removing a
+  Chinese-only clean-up from `infer_en.py` that deletes every space and breaks English.
+- **English end to end (3 seeds)** scores below every rated draft: text 0.74–0.88, melody 0.53–0.80, rhythm
+  0.63–0.80, harmony 0.73–0.77, against 1.00 / 0.90 / 0.88 / 0.94 for Claude en_A (approved). Stresses on beats
+  0.47–0.76, chord tones 0.39–0.53, many sixteenths and repeated pitches; half the lines flagged by the phrase
+  checker.
+- **Russian through template2melody alone**, with a rule-built template (stresses on beats, HC at commas,
+  AUT at full stops): melody up to 0.90, harmony up to 0.95 when the model's pitches are put on our rhythm grid,
+  but rhythm stays monotonous (0.25–0.57) and no draft ties a rated one.
+- **Template format**: `MAJ|MIN`, then per note `Chord_<root>:<kind> <NOT|HALF|AUT> BEAT_<0-3>`, in C major
+  or A minor (transpose after); the model chooses exact positions and durations. So it could serve as an
+  alternative surface stage fed by our staged harmony and cadences, but its pitches are weaker than an
+  LLM drafter checked stage by stage is expected to be, and it cannot take our rhythm.
+- **Verdict**: keep it as a cheap baseline row in comparisons; do not build on it. Nothing was rendered or
+  rated by ear. Full report, helpers, outputs and `reproduce.sh`: `exp_output/song_spec/telemelody/`; drafts in
+  `data/song_spec/drafts/telemelody/`; sources in `sources/2026-12-20-telemelody-spike/`.
