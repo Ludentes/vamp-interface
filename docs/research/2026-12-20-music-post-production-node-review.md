@@ -89,7 +89,9 @@ claims ourselves. **Nothing was installed or run.** Sources, pins, full reviews:
 3. **MusicTools** NoiseRemove → Compressor → Reverb → Music_Fix on the vocal stem. Leave `ai_enhance` off, since that is
    the unpinned download.
 4. Voice conversion: **RVC via TTS-Audio-Suite**, installed with `pip install -r requirements.txt -c <constraints
-   pinning our torch/numpy/transformers>`, **not** through Manager's `install.py`. Alternatively Seed-VC (billwuhao) for
+   pinning our torch/numpy/transformers>`, **not** through Manager's `install.py`. *(Correction from the
+   2026-12-20 shard run: requirements.txt alone is incomplete. The RVC stack (librosa etc.) must be added; see
+   `2026-12-20-music-pipeline-shard-run.md`.)* Alternatively Seed-VC (billwuhao) for
    zero-shot, accepting staleness.
 5. MusicTools StemRecombination or Mixer: converted vocals + instruments → master.
 

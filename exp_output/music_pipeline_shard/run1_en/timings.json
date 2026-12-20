@@ -1,0 +1,166 @@
+{
+ "prompt_id": "f3681b77-568c-40b0-8105-ab91e290e08e",
+ "status": "success",
+ "total_seconds": 87.394,
+ "nodes": {
+  "31": {
+   "class": "LoadRVCModelNode",
+   "cached": false,
+   "seconds": 7.925
+  },
+  "1": {
+   "class": "CheckpointLoaderSimple",
+   "cached": false,
+   "seconds": 1.014
+  },
+  "10": {
+   "class": "MelBandRoFormerModelLoader",
+   "cached": false,
+   "seconds": 0.997
+  },
+  "30": {
+   "class": "RVCEngineNode",
+   "cached": false,
+   "seconds": 43.184
+  },
+  "4": {
+   "class": "EmptyAceStep1.5LatentAudio",
+   "cached": false,
+   "seconds": 0.038
+  },
+  "2": {
+   "class": "TextEncodeAceStepAudio1.5",
+   "cached": false,
+   "seconds": 11.114
+  },
+  "3": {
+   "class": "ConditioningZeroOut",
+   "cached": false,
+   "seconds": 0.024
+  },
+  "5": {
+   "class": "ModelSamplingAuraFlow",
+   "cached": false,
+   "seconds": 0.036
+  },
+  "6": {
+   "class": "KSampler",
+   "cached": false,
+   "seconds": 8.251
+  },
+  "7": {
+   "class": "VAEDecodeAudio",
+   "cached": false,
+   "seconds": 1.089
+  },
+  "8": {
+   "class": "SaveAudio",
+   "cached": false,
+   "seconds": 0.26
+  },
+  "11": {
+   "class": "MelBandRoFormerSampler",
+   "cached": false,
+   "seconds": 9.037
+  },
+  "12": {
+   "class": "SaveAudio",
+   "cached": false,
+   "seconds": 0.228
+  },
+  "13": {
+   "class": "SaveAudio",
+   "cached": false,
+   "seconds": 0.189
+  },
+  "20": {
+   "class": "Music_NoiseRemove",
+   "cached": false,
+   "seconds": 1.23
+  },
+  "32": {
+   "class": "UnifiedVoiceChangerNode",
+   "cached": false,
+   "seconds": 0.127
+  },
+  "33": {
+   "class": "SaveAudio",
+   "cached": false,
+   "seconds": 0.062
+  },
+  "40": {
+   "class": "Music_Compressor",
+   "cached": false,
+   "seconds": 0.322
+  },
+  "41": {
+   "class": "Music_Reverb",
+   "cached": false,
+   "seconds": 0.142
+  },
+  "42": {
+   "class": "Music_AudioMixer",
+   "cached": false,
+   "seconds": 0.053
+  },
+  "43": {
+   "class": "Music_Fix",
+   "cached": false,
+   "seconds": 1.366
+  },
+  "44": {
+   "class": "SaveAudio",
+   "cached": false,
+   "seconds": 0.395
+  }
+ },
+ "error": null,
+ "files": [
+  {
+   "node": "8",
+   "server_file": {
+    "filename": "1_song_00001.flac",
+    "subfolder": "music_pipeline\\en",
+    "type": "output"
+   },
+   "local": "exp_output/music_pipeline_shard/run1_en/8_1_song_00001.flac"
+  },
+  {
+   "node": "12",
+   "server_file": {
+    "filename": "2_vocals_00001.flac",
+    "subfolder": "music_pipeline\\en",
+    "type": "output"
+   },
+   "local": "exp_output/music_pipeline_shard/run1_en/12_2_vocals_00001.flac"
+  },
+  {
+   "node": "13",
+   "server_file": {
+    "filename": "2_instruments_00001.flac",
+    "subfolder": "music_pipeline\\en",
+    "type": "output"
+   },
+   "local": "exp_output/music_pipeline_shard/run1_en/13_2_instruments_00001.flac"
+  },
+  {
+   "node": "33",
+   "server_file": {
+    "filename": "3_vocals_rvc_00001.flac",
+    "subfolder": "music_pipeline\\en",
+    "type": "output"
+   },
+   "local": "exp_output/music_pipeline_shard/run1_en/33_3_vocals_rvc_00001.flac"
+  },
+  {
+   "node": "44",
+   "server_file": {
+    "filename": "4_final_00001.flac",
+    "subfolder": "music_pipeline\\en",
+    "type": "output"
+   },
+   "local": "exp_output/music_pipeline_shard/run1_en/44_4_final_00001.flac"
+  }
+ ],
+ "workflow": "scripts/music_pipeline_shard/workflows/2_pipeline_en.json"
+}

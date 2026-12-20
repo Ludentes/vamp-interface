@@ -42,7 +42,11 @@ TTS-Audio-Suite's RVC fail *open* (errors return the input audio);
 everything is batch-1 and drops to mono at conversion; most model
 downloads are unpinned. Proposed first pipeline: kijai Mel-Band RoFormer →
 MusicTools DSP → RVC (TTS-Audio-Suite, installed with a constraints file,
-not Manager) → recombine. Not yet run.
+not Manager) → recombine. **First run (2026-12-20, 3090 shard):** the whole
+chain takes 25–32 s for a 2-minute song. RVC first failed silently: its
+requirements.txt omits librosa and others, which install.py adds. The
+pack's RMVPE download was too slow and was replaced by a pinned `hf
+download`. EN and RU lyrics both come through (Whisper check).
 
 Runner-ups: Tencent LeVo 2 sounds best but is non-commercial-licensed
 and its repo/HF access was flaky at survey time; Stable Audio 3 Small
@@ -83,9 +87,9 @@ Dead/superseded: YuE, DiffRhythm, MusicGen, ACE v1 wrapper packs.
   `docs/onboarding/comfyui-basics-music.md`.
 - Time ACE-Step, ACE Music Flash (needs ≥ v0.49) and YuE2 in native
   ComfyUI on the 3090 shard (no ComfyUI numbers exist for that card).
-- Run the proposed post-production pipeline once, memory-capped, on one
-  ACE-Step song: time each stage, `pip freeze` diff after installing
-  TTS-Audio-Suite, and confirm fail-open with a deliberately missing model.
+- Post-production pipeline: done 2026-12-20 (see the shard-run doc). Left:
+  a listening test, an RVC fail-open assertion in the driver, the ACE Music
+  Flash variant, and Seed-VC.
 
 ### Cross-thread
 

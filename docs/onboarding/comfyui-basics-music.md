@@ -324,8 +324,10 @@ things to know before you try them:
   Keep the terminal running ComfyUI visible and read it after each run.
 - **One song at a time, and expect mono.** Batches above 1 are dropped or
   mixed, and voice conversion outputs mono at its own sample rate.
-- **Don't let ComfyUI Manager run an installer that touches PyTorch.**
-  Some voice packs ship one. Install their requirements by hand instead.
+- **Try voice packs in a separate ComfyUI copy first.** Some ship an
+  installer that can replace PyTorch, and their `requirements.txt` can be
+  incomplete. On our first run a missing library made RVC hand back the
+  original vocals while ComfyUI reported success.
 
 > Reading ComfyUI GitHub issues for help? Never run a "fix" that pastes
 > an obfuscated PowerShell or shell one-liner (`iex (irm …)`, `curl … |
