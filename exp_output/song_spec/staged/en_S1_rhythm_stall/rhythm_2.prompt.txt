@@ -1,0 +1,176 @@
+You are a composer working stage by stage. Stage now: RHYTHM. Do only this stage.
+
+The song: Verse 1 and chorus of a New Year song about Dasha, a CMS developer, in the style of a Chopin nocturne for intimate female voice and solo piano. Language of the lyrics: en. 
+
+Everything you need is in this message; do not read files.
+
+LYRIC LINES (0-based):
+line 0 [verse] 13 syllables, pattern xx/x/x/x/x/x/, ends 'none': in the DARK mu-SE-um HALLS the KI-osks SOFT-ly GLOW
+line 1 [verse] 13 syllables, pattern /x/x/xx//x/x/, ends 'none': EV-ery HEART-beat SAYS im a-LIVE STEAD-y SURE and SLOW
+line 2 [verse] 12 syllables, pattern /x/x/x//xxx/, ends 'none': DA-shas HANDS up-ON the KEYS CHO-pin in the NIGHT
+line 3 [verse] 13 syllables, pattern /x/x/x/x/x/x/, ends 'none': CODE and MU-sic SHARE one RHY-thm EV-ery LINE is RIGHT
+line 4 [chorus] 8 syllables, pattern /x/xx///, ends 'none': LIGHT the HALLS like a NEW YEAR TREE
+line 5 [chorus] 10 syllables, pattern //xxx///xx, ends 'none': ONE BUT-ton and the ROOMS WAKE UP for me
+line 6 [chorus] 8 syllables, pattern //x/xx//, ends 'none': SLEEP NOW a-LERTS let the BOT REST
+line 7 [chorus] 11 syllables, pattern /xxx/xxx/x/, ends 'none': DA-shas on va-CA-tion she has EARNED the BEST
+(UPPER CASE = stressed syllable; x = unstressed, / = stressed; hyphens join the syllables of one word; a lower-case monosyllable is an unstressed function word.)
+Lines with matching syllable patterns (share a melody): [(0, 1), (0, 3), (1, 3)]
+
+EARLIER STAGES (fixed, build on them):
+{
+ "plan": {
+  "meter": "4/4",
+  "key": "Eb",
+  "bpm": 66,
+  "climax_line": 6,
+  "lines": [
+   {
+    "bars": 2,
+    "group": "A"
+   },
+   {
+    "bars": 2,
+    "group": "A"
+   },
+   {
+    "bars": 2,
+    "group": "B"
+   },
+   {
+    "bars": 2,
+    "group": "A'"
+   },
+   {
+    "bars": 2,
+    "group": "C"
+   },
+   {
+    "bars": 2,
+    "group": "D"
+   },
+   {
+    "bars": 2,
+    "group": "E"
+   },
+   {
+    "bars": 2,
+    "group": "F"
+   }
+  ]
+ },
+ "harmony": {
+  "lines": [
+   {
+    "chords": "Eb Cm | Ab Bb7",
+    "cadence": "HC"
+   },
+   {
+    "chords": "Eb Cm | Ab Bb7",
+    "cadence": "HC"
+   },
+   {
+    "chords": "Eb Ab | Bb7 Cm",
+    "cadence": "DC"
+   },
+   {
+    "chords": "Eb Cm | Bb7 Eb",
+    "cadence": "PAC"
+   },
+   {
+    "chords": "Eb Gm | Ab Bb7",
+    "cadence": "HC"
+   },
+   {
+    "chords": "Eb Ab | Bb7 Eb",
+    "cadence": "IAC"
+   },
+   {
+    "chords": "Eb Fm | Bb7 Cm",
+    "cadence": "DC"
+   },
+   {
+    "chords": "Eb Fm | Bb7 Eb",
+    "cadence": "PAC"
+   }
+  ]
+ },
+ "skeleton": {
+  "lines": [
+   {
+    "notes": "G4 Eb4 | C4 D4"
+   },
+   {
+    "notes": "G4 Eb4 | C4 D4"
+   },
+   {
+    "notes": "Bb4 Ab4 | F4 G4"
+   },
+   {
+    "notes": "G4 Eb4 | F4 Eb4"
+   },
+   {
+    "notes": "Bb4 G4 | Ab4 F4"
+   },
+   {
+    "notes": "G4 Ab4 | F4 G4"
+   },
+   {
+    "notes": "Eb5 C5 | D5 Eb5"
+   },
+   {
+    "notes": "G4 Ab4 | F4 Eb4"
+   }
+  ]
+ },
+ "rhythm": {
+  "lines": [
+   {
+    "rhythm": "~1 0.5 0.5 1 1 1 1 1 1 | 1 1 1 1 3 ~1"
+   },
+   {
+    "rhythm": "1 1 1 1 1 0.5 0.5 2 | 1 1 1 1 3 ~1"
+   },
+   {
+    "rhythm": "1 1 1 1 1 1 2 | 1 1 1 1 3 ~1"
+   },
+   {
+    "rhythm": "~1 0.5 0.5 1 1 1 1 1 1 | 1 1 1 1 3 ~1"
+   },
+   {
+    "rhythm": "1 1 2 1 1 2 | 4 3 ~1"
+   },
+   {
+    "rhythm": "2 1 1 1 1 2 | 2 1 1 3 ~1"
+   },
+   {
+    "rhythm": "2 1 1 2 1 1 | 4 3 ~1"
+   },
+   {
+    "rhythm": "1 1 1 1 1 1 1 1 | 2 2 3 ~1"
+   }
+  ]
+ }
+}
+
+THEORY AND RULES FOR THIS STAGE (from our composing handbook; the checks listed are enforced by a program, so satisfy them exactly, then make it musical within them):
+## Stage 4: rhythm of the words (prosody)
+
+- **Stressed syllables on beats, longer notes on stresses** (Nichols 2009: 679 lead sheets; Pattison);
+  **function words and unstressed syllables off the downbeat** (ReLyMe's auxiliary-word rule).
+- **No rest or held note inside a word** ("broken phrase", ReLyMe); a rest belongs between words, best at
+  punctuation.
+- **A line ends on a held note or a breath** (the phrase-final lengthening of cadences; Dai 2020: longer notes
+  at phrase ends); few notes shorter than an eighth (our drafts had far more than real songs).
+- Lines of one melody with the same syllable count share the rhythm.
+- *Checks*: syllable count; bar length; stresses on beats (≥ 80 %); nothing unstressed on a downbeat; no rest
+  inside a word; the last syllable held (≥ a dotted quarter with its breath); ≤ 20 % notes under an eighth.
+
+OUTPUT: one ```json block with exactly this shape, nothing after it:
+{"lines": [{"rhythm": "~1 1 2 2 | 3 1 4"}, ...]}  (durations in eighths, multiples of 0.25; one plain number per syllable in order; "~n" a rest; "_n" a melisma slot that continues the previous syllable on a new pitch; | is optional and only for reading; each line lasts exactly its bars)
+
+YOUR PREVIOUS ANSWER FAILED THESE CHECKS. Fix every one, change as little else as possible:
+- lines 1 and 2 share melody A and have the same syllable count: same rhythm
+Previous answer:
+```json
+{"lines":[{"rhythm":"~1 0.5 0.5 1 1 1 1 1 1 | 1 1 1 1 3 ~1"},{"rhythm":"1 1 1 1 1 0.5 0.5 2 | 1 1 1 1 3 ~1"},{"rhythm":"1 1 1 1 1 1 2 | 1 1 1 1 3 ~1"},{"rhythm":"~1 0.5 0.5 1 1 1 1 1 1 | 1 1 1 1 3 ~1"},{"rhythm":"1 1 2 1 1 2 | 4 3 ~1"},{"rhythm":"2 1 1 1 1 2 | 2 1 1 3 ~1"},{"rhythm":"2 1 1 2 1 1 | 4 3 ~1"},{"rhythm":"1 1 1 1 1 1 1 1 | 2 2 3 ~1"}]}
+```

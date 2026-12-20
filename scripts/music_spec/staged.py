@@ -80,7 +80,7 @@ COMMON_PRACTICE = Style(
     cadences={"PAC": Cadence("T", "D", "V (or V7) then I at the end of the line", frozenset({1})),
               "IAC": Cadence("T", "D", "V then I", frozenset({3, 5})),
               "HC": Cadence("D", None, "the line to end on V", frozenset({2, 5, 7})),
-              "PC": Cadence("T", "PD", "IV then I", frozenset({1})),
+              "PC": Cadence("T", "PD", "IV then I", frozenset({1, 3, 5})),
               "DC": Cadence("TS", "D", "V then vi (VI in minor)", frozenset({1, 3, 6}))},
     final="PAC", closing=frozenset({"PAC"}), open_=frozenset({"HC", "DC"}))
 STYLES = {s.name: s for s in (COMMON_PRACTICE,)}
@@ -107,8 +107,11 @@ class Line:
 
 def facts(lyrics_path: str | Path) -> list[Line]:
     lyr = load_lyrics(lyrics_path)
-    raw = [l.strip() for l in Path(lyrics_path).read_text(encoding="utf-8").splitlines()
-           if l.strip() and not l.startswith("#") and not l.startswith("lang:") and not l.startswith("[")]
+    raw = [l for l in (x.strip() for x in Path(lyrics_path).read_text(encoding="utf-8").splitlines())
+           if l and not l.startswith(("#", "lang:", "[")) and re.search(r"\w", l)]
+    if len(raw) != len(lyr.lines):
+        raise ValueError(f"{lyrics_path}: {len(raw)} text lines but {len(lyr.lines)} lyric lines; "
+                         "cannot attach end punctuation")
     out = []
     for i in range(len(lyr.lines)):
         ss = lyr.line_syllables(i)
@@ -136,7 +139,10 @@ def midi(name: str) -> int:
     m = re.fullmatch(r"([A-Ga-g](?:#|b)?)(-?\d)", name.strip())
     if not m:
         raise ValueError(f"not a pitch: {name!r} (write like Eb4, F#5, C4)")
-    return 12 * (int(m.group(2)) + 1) + pitch_class(m.group(1)[0].upper() + m.group(1)[1:])
+    letter = m.group(1)[0].upper() + m.group(1)[1:]
+    natural = {"C": 0, "D": 2, "E": 4, "F": 5, "G": 7, "A": 9, "B": 11}[letter[0]]
+    alter = {"#": 1, "b": -1}.get(letter[1:], 0)
+    return 12 * (int(m.group(2)) + 1) + natural + alter   # Cb4 = 59, B#3 = 60 (the octave follows the letter)
 
 
 def base(group: str) -> str:
@@ -144,8 +150,26 @@ def base(group: str) -> str:
 
 
 def key_of(plan: dict) -> tuple[int, bool]:
-    k = plan["key"]
+    k = str(plan["key"])
+    if not re.fullmatch(r"[A-G][#b]?m?", k):
+        raise ValueError(f"key {k!r}: write a key like Eb, F#, Cm or Bbm")
     return pitch_class(k.rstrip("m")), k.endswith("m")
+
+
+def climax(p: dict) -> int:
+    """climax_line is 1-based, like every line number the stages and their messages use."""
+    return p["climax_line"] - 1
+
+
+def beat_eighths(meter: str) -> int:
+    return 3 if meter in ("6/8", "12/8") else 2
+
+
+def min_eighths(n_syllables: int) -> float:
+    """The shortest line the rhythm rules allow: at most 20 % of notes under an eighth (counted at a sixteenth),
+    the rest at least an eighth, and the last syllable held with its breath for 3 eighths."""
+    n = max(0, n_syllables - 1)
+    return 0.8 * n + 0.2 * n * 0.5 + 3
 
 
 def degree(pc: int, tonic: int, minor: bool):
@@ -184,7 +208,7 @@ def validate_plan(lines: list[Line], a: dict) -> list[str]:
         key_of(p)
     except Exception:
         v.append(f"key {p.get('key')!r} is not a key name like Eb or Cm")
-    if not 50 <= float(p.get("bpm", 0)) <= 140:
+    if not isinstance(p.get("bpm"), (int, float)) or not 50 <= p["bpm"] <= 140:
         v.append("bpm must be 50-140")
     L = p.get("lines", [])
     if len(L) != len(lines):
@@ -194,6 +218,11 @@ def validate_plan(lines: list[Line], a: dict) -> list[str]:
             v.append(f"line {i + 1}: bars must be a whole number 1-4")
         if not re.fullmatch(r"[A-Z]'*", str(l.get("group", ""))):
             v.append(f"line {i + 1}: group must be a capital letter, optionally primed (A, A', B)")
+        elif p.get("meter") in METERS and isinstance(l.get("bars"), int) and \
+                l["bars"] * METERS[p["meter"]] / 4 < min_eighths(len(lines[i].tokens)):
+            v.append(f"line {i + 1}: {len(lines[i].tokens)} syllables do not fit in {l['bars']} bar(s) of "
+                     f"{p['meter']} (at least {min_eighths(len(lines[i].tokens)):g} eighths with a held line end); "
+                     "give it more bars")
     if v:
         return v
     for i, l in enumerate(L):
@@ -209,6 +238,8 @@ def validate_plan(lines: list[Line], a: dict) -> list[str]:
                     v.append(f"lines {j + 1} and {i + 1} share melody {base(l['group'])} but have "
                              f"{len(lines[j].tokens)} and {len(lines[i].tokens)} syllables: too different to share")
     for i, j in similar_lines(lines):
+        if lines[i].section != lines[j].section:
+            continue  # verse and chorus usually contrast; pairing across sections is the composer's choice
         if base(L[i]["group"]) != base(L[j]["group"]):
             v.append(f"lines {i + 1} and {j + 1} have matching syllable patterns ({lines[i].pattern} / "
                      f"{lines[j].pattern}) but different melodies: parallel lines should share a melody "
@@ -216,8 +247,8 @@ def validate_plan(lines: list[Line], a: dict) -> list[str]:
     if len({base(l["group"]) for l in L}) == len(L):
         v.append("no two lines share a melody: a song repeats its melodic phrases")
     c = p.get("climax_line")
-    if not isinstance(c, int) or not 0 <= c < len(lines):
-        v.append("climax_line must be a line index (0-based)")
+    if not isinstance(c, int) or not 1 <= c <= len(lines):
+        v.append(f"climax_line must be a line number 1-{len(lines)}")
     return v
 
 
@@ -296,7 +327,6 @@ def validate_skeleton(lines: list[Line], a: dict) -> list[str]:
     S = s.get("lines", [])
     if len(S) != len(lines):
         return [f"skeleton has {len(S)} lines, the lyrics have {len(lines)}"]
-    top = (-1, -1)
     for i, (sl, hl) in enumerate(zip(S, h["lines"])):
         chords = chord_roles(hl["chords"], tonic, st)
         sk_bars, ch_bars = bars_of(sl.get("notes", "")), bars_of(hl["chords"])
@@ -317,7 +347,7 @@ def validate_skeleton(lines: list[Line], a: dict) -> list[str]:
             v.append(f"line {i + 1}: the skeleton jumps; structural notes move mostly by step or third "
                      f"(intervals {steps})")
         if any(x > st.skeleton_max_leap for x in steps):
-            v.append(f"line {i + 1}: a skeleton leap larger than a sixth ({max(steps)} semitones)")
+            v.append(f"line {i + 1}: a skeleton leap of {max(steps)} semitones (at most {st.skeleton_max_leap})")
         cad, d = hl["cadence"], degree(notes[-1] % 12, tonic, minor)
         want = st.cadences[cad].skeleton_degrees
         if d not in want:
@@ -325,18 +355,21 @@ def validate_skeleton(lines: list[Line], a: dict) -> list[str]:
         if cad == st.final and steps and steps[-1] > 2:
             v.append(f"line {i + 1}: the full cadence should reach the home note by step (from 2 or 7), "
                      f"not by a leap of {steps[-1]} semitones")
-        if max(notes) > top[0]:
-            top = (max(notes), i)
         for j in range(i):
             if base(p["lines"][j]["group"]) == base(p["lines"][i]["group"]):
-                a_, b_ = bars_of(S[j]["notes"]), sk_bars
+                a_ = [[midi(x) for x in b] for b in bars_of(S[j]["notes"])]
+                b_ = [[midi(x) for x in b] for b in sk_bars]
                 same = a_ == b_ if p["lines"][j]["group"] == p["lines"][i]["group"] else a_[:-1] == b_[:-1]
                 if not same:
                     v.append(f"lines {j + 1} and {i + 1} share melody {base(p['lines'][i]['group'])}: same skeleton "
                              "(a primed variant may change only the last bar)")
-    if not v and top[1] != p["climax_line"] and base(p["lines"][top[1]]["group"]) != base(p["lines"][p["climax_line"]]["group"]):
-        v.append(f"the highest skeleton note is in line {top[1] + 1}; the plan puts the climax in line "
-                 f"{p['climax_line'] + 1}")
+    if not v:
+        peaks = [max(midi(x) for b in bars_of(sl["notes"]) for x in b) for sl in S]
+        c = climax(p)
+        same = [k for k in range(len(S)) if base(p["lines"][k]["group"]) == base(p["lines"][c]["group"])]
+        if max(peaks[k] for k in same) < max(peaks):
+            v.append(f"the highest skeleton note is in line {peaks.index(max(peaks)) + 1}; the plan puts the climax "
+                     f"in line {c + 1}")
     return v
 
 
@@ -400,8 +433,8 @@ def validate_rhythm(lines: list[Line], a: dict) -> list[str]:
         if abs(total - pl["bars"] * bar) > 1e-6:
             v.append(f"line {i + 1}: lasts {total:g} eighths, the plan gives {pl['bars']} bars = {pl['bars'] * bar:g}")
             continue
-        if row[0][2] == "_":
-            v.append(f"line {i + 1}: a melisma slot cannot open the line")
+        if row[0][2] == "_" or any(x[2] == "_" and y[2] == "~" for y, x in zip(row, row[1:])):
+            v.append(f"line {i + 1}: a melisma slot must follow a sung note, not open the line or follow a rest")
         syl = [s for s in row if s[2] == "n"]
         on_beat = [weight(s[0], p["meter"]) >= 0.5 for s in syl]
         st = [on_beat[k] for k in range(len(syl)) if L.stressed[k]]
@@ -427,9 +460,11 @@ def validate_rhythm(lines: list[Line], a: dict) -> list[str]:
         if short > style_of(a).max_short_share:
             v.append(f"line {i + 1}: {100 * short:.0f} % of notes shorter than an eighth; real songs have few")
         for j in range(i):
-            if p["lines"][j]["group"] == pl["group"] and len(lines[j].tokens) == len(L.tokens) \
-                    and R[j]["rhythm"].split() != R[i]["rhythm"].split():
-                v.append(f"lines {j + 1} and {i + 1} share melody {pl['group']} and have the same syllable count: "
+            # Only identical stress patterns force an identical rhythm: on a repeated melody with different
+            # stresses the rhythm adapts to the words (en_S1 stalled when both were required).
+            if p["lines"][j]["group"] == pl["group"] and lines[j].pattern == L.pattern \
+                    and parse_rhythm(R[j]["rhythm"]) != parse_rhythm(R[i]["rhythm"]):
+                v.append(f"lines {j + 1} and {i + 1} share melody {pl['group']} and the same stress pattern: "
                          "same rhythm")
     return v
 
@@ -462,7 +497,6 @@ def validate_surface(lines: list[Line], a: dict) -> list[str]:
         notes = surface_notes(lines, a)
     except ValueError as e:
         return [str(e)]
-    top = (-1, -1)
     for i, ((line, n_given), hl, sk) in enumerate(zip(notes, h["lines"], a["skeleton"]["lines"])):
         slots = [x for x in line if x[3] != "~"]
         if n_given != len(slots):
@@ -483,8 +517,8 @@ def validate_surface(lines: list[Line], a: dict) -> list[str]:
         def chord_at(time):
             return [c for ct, c in chord_times if ct <= time + 1e-6][-1]
         missing = [k for k, ((ct, _), sn) in enumerate(zip(chord_times, skel))
-                   if sounding(ct) is not None and sounding(ct) != sn
-                   and not any(x[2] == sn and abs(x[0] - ct) <= bar / 4 + 1e-6 for x in slots)]
+                   if sounding(ct) != sn
+                   and not any(x[2] == sn and abs(x[0] - ct) <= beat_eighths(p["meter"]) + 1e-6 for x in slots)]
         if len(missing) > 0.25 * len(skel):
             v.append(f"line {i + 1}: the melody leaves its skeleton (skeleton notes {[k + 1 for k in missing]} are "
                      "not sung at or within a beat of their chord)")
@@ -502,7 +536,9 @@ def validate_surface(lines: list[Line], a: dict) -> list[str]:
                 v.append(f"line {i + 1}, note {k + 1}: a long dissonance on the downbeat that does not resolve by step")
         for k, x in enumerate(slots[:-1]):  # tendency tones resolve (handbook, *How chords resolve*)
             nxt, c = slots[k + 1][2], chord_at(x[0])
-            if st.leading_tone_rises and (x[2] - tonic) % 12 == 11 and nxt != x[2] and not (nxt - x[2] == 1 or -2 <= nxt - x[2] < 0):
+            into_tonic = st.role(chord_at(slots[k + 1][0]), tonic) == "T" and st.role(c, tonic) != "T"
+            if st.leading_tone_rises and into_tonic and (x[2] - tonic) % 12 == 11 and nxt != x[2] \
+                    and not (nxt - x[2] == 1 or -2 <= nxt - x[2] < 0):
                 v.append(f"line {i + 1}, note {k + 1}: the leading tone must rise to the tonic "
                          "(or step down in a falling line), not leap away")
             if st.seventh_falls and c.quality == "7" and x[2] % 12 == (c.root + 10) % 12 and nxt != x[2] and not -2 <= nxt - x[2] < 0:
@@ -513,19 +549,23 @@ def validate_surface(lines: list[Line], a: dict) -> list[str]:
                 v.append(f"line {i + 1}: the leap of {abs(ints[k])} semitones at note {k + 2} is not followed by a "
                          "step back (gap fill)")
         if any(abs(x) > st.max_leap for x in ints):
-            v.append(f"line {i + 1}: a leap larger than an octave")
-        hi = max(x[2] for x in slots)
-        if hi > top[0]:
-            top = (hi, i)
+            v.append(f"line {i + 1}: a leap larger than {st.max_leap} semitones")
         for j in range(i):
-            if p["lines"][j]["group"] == p["lines"][i]["group"] and len(lines[j].tokens) == len(lines[i].tokens) \
-                    and S[j]["pitches"].split() != S[i]["pitches"].split():
+            if p["lines"][j]["group"] == p["lines"][i]["group"] \
+                    and parse_rhythm(a["rhythm"]["lines"][j]["rhythm"]) == parse_rhythm(a["rhythm"]["lines"][i]["rhythm"]) \
+                    and [midi(x) for x in S[j]["pitches"].replace("|", " ").split()] \
+                    != [midi(x) for x in S[i]["pitches"].replace("|", " ").split()]:
                 v.append(f"lines {j + 1} and {i + 1} share melody {p['lines'][i]['group']}: same pitches")
     lo_hi = [x[2] for line, _ in notes for x in line if x[2] is not None]
     if lo_hi and max(lo_hi) - min(lo_hi) > st.max_range:
-        v.append(f"the melody spans {max(lo_hi) - min(lo_hi)} semitones; keep it within about an octave and a third")
-    if not v and base(p["lines"][top[1]]["group"]) != base(p["lines"][p["climax_line"]]["group"]):
-        v.append(f"the highest note is in line {top[1] + 1}; the plan puts the climax in line {p['climax_line'] + 1}")
+        v.append(f"the melody spans {max(lo_hi) - min(lo_hi)} semitones; keep it within {st.max_range}")
+    if not v:
+        peaks = [max(x[2] for x in line if x[2] is not None) for line, _ in notes]
+        c = climax(p)
+        same = [k for k in range(len(peaks)) if base(p["lines"][k]["group"]) == base(p["lines"][c]["group"])]
+        if max(peaks[k] for k in same) < max(peaks):
+            v.append(f"the highest note is in line {peaks.index(max(peaks)) + 1}; the plan puts the climax in "
+                     f"line {c + 1}")
     return v
 
 

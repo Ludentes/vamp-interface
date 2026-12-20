@@ -145,3 +145,23 @@ phrase checker and its corpora, the preview, and the singing models were trained
   (do the melody's strongest breaks fall at line ends?), then a blind pack with pairs.
 - What no rule captures: a motif worth repeating, a hook, character. That is the drafter's job and the
   listener's verdict; the stages only make sure it is not lost under broken grammar.
+
+## Known gaps in the checks
+
+From the code review of the stage checks (`exp_output/song_spec/review/subagent-review-staged.md`; the fixed
+findings have regression tests in `tests/music_spec/test_scorer.py`). Still open:
+
+- **A primed variant (A') shares only chords and skeleton.** Its rhythm and pitches may differ from the first
+  note, so the period's "same start" is not checked where it is heard (M10).
+- **Chord roles ignore quality and inversion**: `Gm C` or `G/D C/G` count as V–I, and `Cm` counts as I in
+  C major (L1).
+- **Tendency tones on a line's last note are not checked**; the seventh rule covers only plain dominant
+  sevenths, not 7sus4, 9 or 13 chords (L6).
+- **Two chords per bar in 3/4** change in the middle of beat 2 (L7).
+- **The English lyric file has no end punctuation**, so the comma rule and the open/closed line endings rely
+  on section ends only for English (L8).
+- **A jazz profile is more than a profile** (M8): the chord parser cannot read G9, G13, G7b9, Cadd9, Dm9, C6/9 or
+  Bø7, and several rules are still constants in the code: step sizes, gap-fill return, the held line end, the
+  beat window, the share of skeleton notes that may be missed, the bpm and bar limits, "start on I", the
+  major/minor degree tables, and the `similar_lines` thresholds. The brief states the profile's numbers in a
+  *Limits of this style* block that overrides the handbook's common-practice numbers.

@@ -545,12 +545,12 @@ def _staged_fixture(tmp_path):
     """A two-line period: same start, the first line ends open on V (HC), the second home on I (PAC)."""
     lyr = tmp_path / "period.en.txt"
     lyr.write_text("lang: en\n[verse]\nThe l+ight is l+ow,\nThe n+ight is l+ong.\n", encoding="utf-8")
-    a = {"plan": {"meter": "4/4", "key": "C", "bpm": 80, "climax_line": 1,
+    a = {"plan": {"meter": "4/4", "key": "C", "bpm": 80, "climax_line": 2,
                   "lines": [{"bars": 2, "group": "A"}, {"bars": 2, "group": "A'"}]},
          "harmony": {"lines": [{"chords": "C F | G", "cadence": "HC"}, {"chords": "C F | G C", "cadence": "PAC"}]},
          "skeleton": {"lines": [{"notes": "E4 F4 | D4"}, {"notes": "E4 F4 | D4 C4"}]},
          "rhythm": {"lines": [{"rhythm": "~2 2 2 2 | 6 ~2"}, {"rhythm": "~2 2 2 2 | 4 _2 ~2"}]},
-         "surface": {"lines": [{"pitches": "C4 F4 E4 D4"}, {"pitches": "C4 F4 E4 D4 C4"}]}}
+         "surface": {"lines": [{"pitches": "E4 F4 E4 D4"}, {"pitches": "E4 F4 E4 D4 C4"}]}}
     return lyr, a
 
 
@@ -566,7 +566,7 @@ def test_staged_period_passes_every_stage_and_assembles(tmp_path):
     abc, side = build(staged.assemble(L, a, str(lyr)))
     assert side["lines"][0] == "the light is low" and side["lines"][1].split()[:4] == "the night is long".split()
     s = attach_sidecar(from_abc(abc), side, None)
-    assert [n.pitch for n in s.notes] == [60, 65, 64, 62, 60, 65, 64, 62, 60]   # D over V, C on I
+    assert [n.pitch for n in s.notes] == [64, 65, 64, 62, 64, 65, 64, 62, 60]   # D over V, C on I
 
 
 def test_staged_checks_catch_the_composer_rules(tmp_path):
@@ -594,8 +594,8 @@ def test_staged_checks_catch_the_composer_rules(tmp_path):
     fails("skeleton", lambda a: a["skeleton"]["lines"][1].update(notes="E4 F4 | G4 C4"), "by step")
     fails("rhythm", lambda a: a["rhythm"]["lines"][0].update(rhythm="2 2 2 8 ~2"), "on the downbeat")
     fails("rhythm", lambda a: a["rhythm"]["lines"][0].update(rhythm="~2 2 2 2 | 0.5 ~7.5"), "is short")
-    fails("surface", lambda a: a["surface"]["lines"][0].update(pitches="C4 F4 E4 B3"), "end on its skeleton")
-    fails("surface", lambda a: a["surface"]["lines"][1].update(pitches="C4 F4 B4 D4 C4"), "by step")
+    fails("surface", lambda a: a["surface"]["lines"][0].update(pitches="E4 F4 E4 B3"), "end on its skeleton")
+    fails("surface", lambda a: a["surface"]["lines"][1].update(pitches="E4 F4 B4 D4 C4"), "by step")
 
 
 def test_staged_tendency_tones_resolve(tmp_path):
@@ -603,14 +603,14 @@ def test_staged_tendency_tones_resolve(tmp_path):
     from scripts.music_spec import staged
     lyr, a = _staged_fixture(tmp_path)
     L = staged.facts(lyr)
-    a["surface"]["lines"][1]["pitches"] = "C4 B3 E4 D4 C4"        # B leaps up a fourth instead of rising to C
+    a["surface"]["lines"][1]["pitches"] = "E4 F4 E4 B3 E4"        # B over G leaps to E over C, not up to C
     assert any("leading tone" in x for x in staged.validate_surface(L, a))
-    a["surface"]["lines"][1]["pitches"] = "C4 F4 E4 D4 C4"
+    a["surface"]["lines"][1]["pitches"] = "E4 F4 E4 D4 C4"
     a["harmony"]["lines"][0]["chords"] = "C F | G7"
     a["rhythm"]["lines"][0]["rhythm"] = "~2 2 2 2 | 3 _3 ~2"     # "low" on F (the seventh of G7), then a melisma
-    a["surface"]["lines"][0]["pitches"] = "C4 F4 E4 F4 D4"        # F skips down to D: the seventh does not step
+    a["surface"]["lines"][0]["pitches"] = "E4 F4 E4 F4 D4"        # F skips down to D: the seventh does not step
     assert any("seventh of G7" in x for x in staged.validate_surface(L, a))
-    a["surface"]["lines"][0]["pitches"] = "C4 F4 E4 F4 E4"
+    a["surface"]["lines"][0]["pitches"] = "E4 F4 E4 F4 E4"
     assert not any("seventh" in x for x in staged.validate_surface(L, a))
 
 
@@ -710,3 +710,57 @@ def test_staged_runner_restarts_from_the_plan_when_a_later_stage_stalls(tmp_path
     assert "STALLED" in plan2 and "not in the chord" in plan2
     retry = [p for p in prompts if "Stage now: SKELETON" in p][1]
     assert '"skeleton"' not in retry.split("EARLIER STAGES")[1].split("THEORY AND RULES")[0]
+
+
+def test_staged_repeated_melody_adapts_its_rhythm_to_different_stresses(tmp_path):
+    """en_S1 stall: two lines of one melody with equal syllable counts but different stresses may differ in
+    rhythm; with identical stresses they must not."""
+    from scripts.music_spec import staged
+    lyr, a = _staged_fixture(tmp_path)
+    lyr.write_text("lang: en\n[verse]\nThe l+ight is l+ow,\nBr+ight l+ights are l+ow.\n", encoding="utf-8")
+    L = staged.facts(lyr)
+    a["plan"]["lines"][1]["group"] = "A"
+    assert L[0].pattern != L[1].pattern and len(L[0].tokens) == len(L[1].tokens)
+    a["rhythm"]["lines"][1]["rhythm"] = "2 2 2 6 ~4"
+    assert staged.validate_rhythm(L, a) == []
+    L[1].stressed = list(L[0].stressed)
+    v = staged.validate_rhythm(L, a)
+    assert any("same rhythm" in x for x in v), v
+
+
+def test_staged_review_regressions(tmp_path):
+    """Findings from exp_output/song_spec/review/subagent-review-staged.md (probes in repro-staged/)."""
+    import copy
+    from scripts.music_spec import staged, staged_run
+    lyr, good = _staged_fixture(tmp_path)
+    L = staged.facts(lyr)
+    # M7: the octave follows the letter
+    assert staged.midi("Cb4") == 59 and staged.midi("B#3") == 60
+    # M5: only plain major/minor key names
+    for k in ("A minor", "Ebmin", "C dorian", "Gx"):
+        a = copy.deepcopy(good); a["plan"]["key"] = k
+        assert any("not a key name" in x for x in staged.validate_plan(L, a)), k
+    # H3: bars too short for the syllables are refused at the plan
+    a = copy.deepcopy(good); a["plan"]["meter"] = "2/4"; a["plan"]["lines"][0]["bars"] = 1
+    assert any("do not fit" in x for x in staged.validate_plan(L, a))
+    # M3: a melisma after a rest
+    a = copy.deepcopy(good); a["rhythm"]["lines"][1]["rhythm"] = "~1 _1 2 2 2 | 4 _2 ~2"
+    assert any("melisma slot must follow" in x for x in staged.validate_rhythm(L, a))
+    # M4: the optional bar line and 2 vs 2.0 do not make identical rhythms differ
+    a = copy.deepcopy(good)
+    a["plan"]["lines"][1]["group"] = "A"
+    L2 = staged.facts(lyr); L2[1].stressed = list(L2[0].stressed)
+    a["rhythm"]["lines"][1]["rhythm"] = "~2.0 2 2 2 6 ~2"
+    a["rhythm"]["lines"][0]["rhythm"] = "~2 2 2 2 | 6 ~2"
+    assert not any("same rhythm" in x for x in staged.validate_rhythm(L2, a))
+    # M6: B as a chord tone of V on a half cadence is not a leading tone into I
+    a = copy.deepcopy(good); a["surface"]["lines"][0]["pitches"] = "E4 F4 E4 B3"
+    a["skeleton"]["lines"][0]["notes"] = "E4 F4 | B3"
+    assert not any("leading tone" in x for x in staged.validate_surface(L, a))
+    # M2: a rest on the chord change does not excuse its skeleton note
+    a = copy.deepcopy(good); a["surface"]["lines"][0]["pitches"] = "C4 F4 E4 D4"
+    assert any("leaves its skeleton" in x for x in staged.validate_surface(L, a))
+    # L4: answers the parser must read
+    for ans in ('```JSON\n{"a": 1}\n```', 'x ```json {"a": 1}``` y', 'Here: {"a": 1} done',
+                '```json\n{"a": 1}\n```\nexample:\n```\nnot json\n```'):
+        assert staged_run.parse_json(ans) == {"a": 1}, ans

@@ -1,0 +1,35 @@
+You are a composer working stage by stage. Stage now: PLAN. Do only this stage.
+
+The song: Verse 1 and chorus of a New Year song about Dasha, a CMS developer, in the style of a Chopin nocturne for intimate female voice and solo piano. Language of the lyrics: ru. 
+
+Everything you need is in this message; do not read files.
+
+LYRIC LINES (0-based):
+line 0 [verse] 13 syllables, pattern /x/xx/xxx/xx/, ends ',': ВТЁМ-ных ЗА-лах му-ЗЕ-я эк-спо-НА-ты го-РЯТ
+line 1 [verse] 13 syllables, pattern /x/x/x/xx/xx/, ends '.': КАЖ-дый МИГ их СЕРД-це БЬЁТ-ся я ЖИВ го-во-РЯТ
+line 2 [verse] 13 syllables, pattern /xxx/xx/x/xx/, ends ',': ДА-ша за ро-Я-лем нок-ТЮРН шо-ПЕ-на зву-ЧИТ
+line 3 [verse] 12 syllables, pattern /x/xx/xx/xx/, ends '.': КОД и МУ-зы-ка ВТАКТ мет-ро-НОМ не спе-ШИТ
+line 4 [chorus] 13 syllables, pattern xx/x/xxx/x/x/, ends ',': за-жи-ГАЙ ло-КА-ци-и как ЁЛ-ку ВНО-вый ГОД
+line 5 [chorus] 12 syllables, pattern /x/xx/xx/xx/, ends '.': ТОЛЬ-ко КНОП-ку на-ЖМИ и объ-ЕКТ о-жи-ВЁТ
+line 6 [chorus] 9 syllables, pattern /xx/x/xx/, ends ',': СПИ-те а-ЛЕР-ты БОТ от-дох-НИ
+line 7 [chorus] 9 syllables, pattern /x/xx/xx/, ends '.': ДА-ша ВОТ-пус-ке ТИ-хи-е ДНИ
+(UPPER CASE = stressed syllable; x = unstressed, / = stressed; hyphens join the syllables of one word; a lower-case monosyllable is an unstressed function word.)
+Lines with matching syllable patterns (share a melody): [(0, 1), (1, 2), (3, 5), (6, 7)]
+
+EARLIER STAGES (fixed, build on them):
+none
+
+THEORY AND RULES FOR THIS STAGE (from our composing handbook; the checks listed are enforced by a program, so satisfy them exactly, then make it musical within them):
+## Stage 1: plan (form, line groups, climax)
+
+- Decide sections and their length; a song phrase is usually 2 or 4 bars per lyric line.
+- **Lines with matching syllable and stress patterns share a melody** (ROC's structure rule, ReLyMe's
+  structure reward, Pattison's parallel lines; Dai 2022: real phrases repeat their rhythms). Mark them with the
+  same letter (A, A); a primed letter (A') keeps the start and changes the end: the antecedent ends open,
+  the consequent home (the period; notes-motion, *Phrase structure*).
+- Plan the climax: one line, usually in the chorus, carries the highest note.
+- *Checks*: a melody letter per line; lines the lyrics pair up share a letter; at least one repeat; equal bar
+  counts within a group; a climax line.
+
+OUTPUT: one ```json block with exactly this shape, nothing after it:
+{"meter": "4/4", "key": "Eb", "bpm": 66, "climax_line": 6, "lines": [{"bars": 2, "group": "A"}, ...]}  (one entry per lyric line; meter one of 2/4 3/4 4/4 6/8 12/8; key like Eb or Cm; group a capital letter, primed (A') for the same melody with a different last bar)

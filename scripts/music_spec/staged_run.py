@@ -35,9 +35,10 @@ MODEL = "kimi-for-coding/k3.1-pro"  # the office key first (spend order); overri
 SONG = ("Verse 1 and chorus of a New Year song about Dasha, a CMS developer, in the style of a Chopin nocturne for "
         "intimate female voice and solo piano.")
 FORMATS = {
-    "plan": '{"meter": "4/4", "key": "Eb", "bpm": 66, "climax_line": 6, "lines": [{"bars": 2, "group": "A"}, ...]}'
-            '  (one entry per lyric line; meter one of 2/4 3/4 4/4 6/8 12/8; key like Eb or Cm; group a capital '
-            "letter, primed (A') for the same melody with a different last bar)",
+    "plan": '{"meter": <meter>, "key": <key>, "bpm": <50-140>, "climax_line": <line number from 1>, '
+            '"lines": [{"bars": <1-4>, "group": <letter>}, ...]}  (one entry per lyric line; meter one of 2/4 3/4 '
+            "4/4 6/8 12/8; key like Eb, F#, Cm or Bbm, chosen for the song's character, not copied from any "
+            "example; group a capital letter, primed (A') for the same melody with a different last bar)",
     "harmony": '{"lines": [{"chords": "Eb Cm | Ab Bb7", "cadence": "HC"}, ...]}  (bars separated by |, one or two '
                "chords per bar; cadence one of {cadences})",
     "skeleton": '{"lines": [{"notes": "G4 Ab4 | F4 D4"}, ...]}  (one structural note per chord, same bar layout '
@@ -69,12 +70,27 @@ def facts_table(lines: list[staged.Line]) -> str:
                 cur = []
             cur.append(t.upper() if l.stressed[k] else t)
         words.append("-".join(cur))
-        rows.append(f"line {l.index} [{l.section}] {len(l.tokens)} syllables, pattern {l.pattern}, ends "
+        rows.append(f"line {l.index + 1} [{l.section}] {len(l.tokens)} syllables, pattern {l.pattern}, ends "
                     f"'{l.end_punct or 'none'}': {' '.join(words)}")
-    pairs = staged.similar_lines(lines)
+    pairs = [(i + 1, j + 1) for i, j in staged.similar_lines(lines) if lines[i].section == lines[j].section]
     return ("\n".join(rows) + "\n(UPPER CASE = stressed syllable; x = unstressed, / = stressed; hyphens join the "
             "syllables of one word; a lower-case monosyllable is an unstressed function word.)\n"
             f"Lines with matching syllable patterns (share a melody): {pairs or 'none'}")
+
+
+def limits(st: staged.Style) -> str:
+    return (f"- cadences: " + "; ".join(f"{k} = {c.needs}, skeleton ends on degree {sorted(c.skeleton_degrees)}"
+                                         for k, c in sorted(st.cadences.items()))
+            + f"\n- the song ends with {st.final}; at least one line ends {' or '.join(sorted(st.open_))}"
+            + f"\n- skeleton: at least {st.skeleton_step_share:.0%} of moves by step or third, no leap over "
+            f"{st.skeleton_max_leap} semitones"
+            + f"\n- rhythm: at least {st.stress_on_beat:.0%} of stressed syllables on beats, at most "
+            f"{st.max_short_share:.0%} of notes shorter than an eighth"
+            + f"\n- surface: leaps of {st.gap_fill_from}+ semitones are followed by a step back, no leap over "
+            f"{st.max_leap}, whole range at most {st.max_range} semitones"
+            + (f"\n- also chord tones: intervals {list(st.stable_extensions)} above the root" if st.stable_extensions else "")
+            + ("\n- the leading tone rises to the tonic at V-I" if st.leading_tone_rises else "")
+            + ("\n- the seventh of a V7 in the melody falls by step" if st.seventh_falls else ""))
 
 
 def prompt(stage: str, lines, artifacts: dict, lang: str, idea: str, retry: tuple[str, list[str]] | None,
@@ -85,7 +101,8 @@ def prompt(stage: str, lines, artifacts: dict, lang: str, idea: str, retry: tupl
     p = [f"You are a composer working stage by stage. Stage now: {stage.upper()}. Do only this stage.",
          f"The song: {SONG} Language of the lyrics: {lang}. {('Character for this draft: ' + idea) if idea else ''}",
          "Everything you need is in this message; do not read files.",
-         "LYRIC LINES (0-based):\n" + facts_table(lines),
+         "LYRIC LINES (numbered from 1, as in every check message):\n" + facts_table(lines),
+         "LIMITS OF THIS STYLE (" + st.name + "; these numbers override any in the theory text):\n" + limits(st),
          "EARLIER STAGES (fixed, build on them):\n" + (json.dumps(done, ensure_ascii=False, indent=1) if done else "none"),
          "THEORY AND RULES FOR THIS STAGE (from our composing handbook; the checks listed are enforced by a "
          "program, so satisfy them exactly, then make it musical within them):\n" + handbook_sections(stage, st),
@@ -107,15 +124,27 @@ def ask_kimi(text: str, log: Path) -> str:
                             "--", text], capture_output=True, text=True, timeout=1800, env=env)
     log.with_suffix(".stderr.txt").write_text(r.stderr, encoding="utf-8")
     if r.returncode == 75:
-        raise SystemExit("Kimi quota exhausted (exit 75): stop, move to the next budget")
+        raise QuotaExhausted("Kimi quota exhausted (exit 75): stop, move to the next budget")
     if r.returncode != 0:
         raise RuntimeError(f"kimi-delegate exited {r.returncode}: {r.stderr[-500:]}")
     return r.stdout
 
 
+class QuotaExhausted(Exception):
+    pass
+
+
 def parse_json(answer: str) -> dict:
-    blocks = re.findall(r"```(?:json)?\s*\n(.*?)```", answer, re.S)
-    return json.loads(blocks[-1] if blocks else answer)
+    """The last fenced block that parses as a JSON object; else the outermost {...} in the text."""
+    for block in reversed(re.findall(r"```[A-Za-z]*\s*(.*?)```", answer, re.S)):
+        try:
+            out = json.loads(block)
+        except json.JSONDecodeError:
+            continue
+        if isinstance(out, dict):
+            return out
+    i, j = answer.find("{"), answer.rfind("}")
+    return json.loads(answer[i:j + 1] if 0 <= i < j else answer)
 
 
 def run(lang: str, name: str, idea: str, rounds: int, ask=ask_kimi, style: str = "common_practice",
@@ -139,13 +168,24 @@ def run(lang: str, name: str, idea: str, rounds: int, ask=ask_kimi, style: str =
                 text = prompt(stage, lines, artifacts, lang, idea, retry, stalled if stage == "plan" else "")
                 base.with_suffix(".prompt.txt").write_text(text, encoding="utf-8")
                 t0 = time.time()
-                answer = ask(text, base)
+                try:
+                    answer = ask(text, base)
+                except QuotaExhausted:
+                    log["failed_at"], log["quota"] = stage, True
+                    (out / "log.json").write_text(json.dumps(log, indent=1), encoding="utf-8")
+                    raise
+                except Exception as e:  # kimi-delegate failure or timeout: keep the log, then stop
+                    log["failed_at"], log["error"] = stage, f"{type(e).__name__}: {e}"
+                    (out / "log.json").write_text(json.dumps(log, indent=1), encoding="utf-8")
+                    raise
                 base.with_suffix(".answer.txt").write_text(answer, encoding="utf-8")
                 try:
-                    artifacts[stage] = parse_json(answer)
-                    violations = staged.VALIDATORS[stage](lines, artifacts)
+                    candidate = parse_json(answer)
+                    violations = staged.VALIDATORS[stage](lines, {**artifacts, stage: candidate})
                 except Exception as e:  # unparsable or malformed: a violation like any other
                     violations = [f"could not read the answer: {type(e).__name__}: {e}"]
+                if not violations:
+                    artifacts[stage] = candidate
                 base.with_suffix(".violations.json").write_text(json.dumps(violations, ensure_ascii=False, indent=1),
                                                                 encoding="utf-8")
                 log["stages"].setdefault(tag + stage, []).append(
@@ -188,7 +228,11 @@ def main(argv=None) -> int:
     ap.add_argument("--rounds", type=int, default=3)
     ap.add_argument("--style", default="common_practice", choices=sorted(staged.STYLES))
     a = ap.parse_args(argv)
-    log = run(a.lang, a.name, a.idea, a.rounds, style=a.style)
+    try:
+        log = run(a.lang, a.name, a.idea, a.rounds, style=a.style)
+    except QuotaExhausted as e:
+        print(e)
+        return 75
     print(json.dumps(log, indent=1))
     return 0 if "lead" in log else 1
 

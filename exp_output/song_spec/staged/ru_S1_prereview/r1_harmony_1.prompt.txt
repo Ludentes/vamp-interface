@@ -1,0 +1,112 @@
+You are a composer working stage by stage. Stage now: HARMONY. Do only this stage.
+
+The song: Verse 1 and chorus of a New Year song about Dasha, a CMS developer, in the style of a Chopin nocturne for intimate female voice and solo piano. Language of the lyrics: ru. 
+
+Everything you need is in this message; do not read files.
+
+LYRIC LINES (0-based):
+line 0 [verse] 13 syllables, pattern /x/xx/xxx/xx/, ends ',': ВТЁМ-ных ЗА-лах му-ЗЕ-я эк-спо-НА-ты го-РЯТ
+line 1 [verse] 13 syllables, pattern /x/x/x/xx/xx/, ends '.': КАЖ-дый МИГ их СЕРД-це БЬЁТ-ся я ЖИВ го-во-РЯТ
+line 2 [verse] 13 syllables, pattern /xxx/xx/x/xx/, ends ',': ДА-ша за ро-Я-лем нок-ТЮРН шо-ПЕ-на зву-ЧИТ
+line 3 [verse] 12 syllables, pattern /x/xx/xx/xx/, ends '.': КОД и МУ-зы-ка ВТАКТ мет-ро-НОМ не спе-ШИТ
+line 4 [chorus] 13 syllables, pattern xx/x/xxx/x/x/, ends ',': за-жи-ГАЙ ло-КА-ци-и как ЁЛ-ку ВНО-вый ГОД
+line 5 [chorus] 12 syllables, pattern /x/xx/xx/xx/, ends '.': ТОЛЬ-ко КНОП-ку на-ЖМИ и объ-ЕКТ о-жи-ВЁТ
+line 6 [chorus] 9 syllables, pattern /xx/x/xx/, ends ',': СПИ-те а-ЛЕР-ты БОТ от-дох-НИ
+line 7 [chorus] 9 syllables, pattern /x/xx/xx/, ends '.': ДА-ша ВОТ-пус-ке ТИ-хи-е ДНИ
+(UPPER CASE = stressed syllable; x = unstressed, / = stressed; hyphens join the syllables of one word; a lower-case monosyllable is an unstressed function word.)
+Lines with matching syllable patterns (share a melody): [(0, 1), (1, 2), (3, 5), (6, 7)]
+
+EARLIER STAGES (fixed, build on them):
+{
+ "plan": {
+  "meter": "4/4",
+  "key": "Eb",
+  "bpm": 66,
+  "climax_line": 4,
+  "lines": [
+   {
+    "bars": 2,
+    "group": "A"
+   },
+   {
+    "bars": 2,
+    "group": "A'"
+   },
+   {
+    "bars": 2,
+    "group": "A''"
+   },
+   {
+    "bars": 2,
+    "group": "B"
+   },
+   {
+    "bars": 2,
+    "group": "D"
+   },
+   {
+    "bars": 2,
+    "group": "B"
+   },
+   {
+    "bars": 2,
+    "group": "C"
+   },
+   {
+    "bars": 2,
+    "group": "C'"
+   }
+  ]
+ }
+}
+
+THEORY AND RULES FOR THIS STAGE (from our composing handbook; the checks listed are enforced by a program, so satisfy them exactly, then make it musical within them):
+## How chords are built
+
+- **Triads** stack two thirds on a root: major (major third + minor third), minor (minor + major),
+  diminished (minor + minor). Each scale degree carries one; in major: I ii iii IV V vi vii°; in minor:
+  i ii° III iv **V** VI vii°, where V and vii° take the raised 7th (the leading tone), which is why the
+  dominant in minor is normally a major chord (notes-fundamentals, *Triads in a key*).
+- **Seventh chords** add a third above the triad. The one that matters most is the **dominant seventh**
+  (V7: major triad + minor seventh, G–B–D–F in C) (notes-fundamentals, *Seventh chords*; wiki-seventh-chord).
+- **Why major and minor triads**: of all three-note chords, only they contain a fifth (a clear root) and
+  avoid seconds and sevenths, the roughest intervals (Parncutt; notes-tonic).
+- **Inversions** put the third or fifth in the bass; they smooth the bass line but weaken a cadence: a full
+  stop wants root-position V and I.
+
+## How chords resolve
+
+- **Dissonance resolves to consonance**: an unstable sound moves to a stable one, usually by step; delaying
+  or redirecting it (a deceptive cadence) creates suspense (wiki-resolution-music).
+- **V7 to I is the strongest resolution**: its tritone B–F (in C) closes inwards to C–E: the leading tone B
+  rises a half step to C, the seventh F falls a step to E (notes-tonic, *The dominant and the leading tone*;
+  wiki-resolution-music). Listeners expect it to land on I, or, in a deceptive cadence, on vi.
+- **Tendency tones**: the leading tone (7) rises to 1; the chordal seventh (4 over V7) falls to 3; scale
+  degree 6 tends to fall to 5, 4 to 3; 2 goes to 1 or 3 (notes-motion, *Tendency tones and voice leading*;
+  wiki-voice-leading).
+- **Secondary dominants** borrow the pull of V7–I for another chord: V/V (D or D7 in C) leads to V, V/vi
+  (E in C) to Am. Normally followed by the chord they point at (wiki-secondary-chord). In pop and jazz they
+  are a cornerstone; a phrase that tonicizes V before a half cadence sounds intentional.
+- **Voice leading, "the law of the shortest way"**: keep common tones, move other voices to the nearest note
+  of the next chord, prefer steps, follow a leap with a step back in the other direction (Rameau, Dürrnberger,
+  Schenker's "melodic fluency"; wiki-voice-leading). In a sung melody this means mostly steps, leaps filled
+  in by contrary steps, and tendency tones handled.
+- **Common progressions** set and confirm the key: I–IV–V–I, I–vi–IV–V (the "50s progression"),
+  ii–V–I. "An opening phrase I–IV–V–V, which ends on an unresolved dominant, may be answered by a similar
+  phrase that resolves back onto the tonic": the period, in chords (wiki-chord-progression).
+
+## Stage 2: harmony and cadences, planned from the end
+
+- Every line ends with a cadence, the punctuation of music (notes-motion, *Cadences*):
+  PAC (V–I, melody on 1) is a full stop; IAC (V–I, melody on 3 or 5) a weaker stop; HC (ends on V) a comma
+  or question; DC (V–vi) a surprise that promises a real ending later; PC (IV–I) an "amen".
+- Match punctuation and position: a comma or a line in the middle of a period wants HC or IAC; the end of a
+  section or song wants PAC; at least one line must end open, or every line sounds final.
+- Inside the line, the phrase model T → PD → D → T: start on the home chord, move away through a
+  predominant (IV, ii), reach the dominant, resolve (notes-motion, *The phrase model*).
+- *Checks*: bars match the plan; the cadence named is the cadence written (V–I, ends on V, V–vi, IV–I); the
+  song ends PAC; at least one HC or DC; line 1 starts on I; a comma does not get a PAC mid-section; lines of
+  one melody share chords (a primed variant may change only its last bar).
+
+OUTPUT: one ```json block with exactly this shape, nothing after it:
+{"lines": [{"chords": "Eb Cm | Ab Bb7", "cadence": "HC"}, ...]}  (bars separated by |, one or two chords per bar; cadence one of DC HC IAC PAC PC)
