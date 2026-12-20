@@ -1,0 +1,158 @@
+{
+ "file": "/home/newub/w/vamp-interface/exp_output/song_spec/listening/winners-2026-12-20/L04.wav",
+ "sha256": "16e317bb716b9b9c68595ee7a75f0b16467e1a84580d4fe90af3a62527da894b",
+ "lang": null,
+ "lyrics": null,
+ "score": null,
+ "version": "1.4",
+ "inputs": {
+  "audio": "16e317bb716b9b9c68595ee7a75f0b16467e1a84580d4fe90af3a62527da894b",
+  "lang": null,
+  "lyrics": null,
+  "score": null,
+  "asr": null
+ },
+ "dims": {
+  "structure": {
+   "duration_s": 100.55,
+   "intro_s": 100.55,
+   "outro_s": 100.55,
+   "longest_vocal_gap_s": 100.55,
+   "vocal_gaps_over_3s": 1,
+   "vocal_gap_time_over_1p5s": 100.55,
+   "vocal_time_s": 0.0,
+   "longest_dead_air_s": 0.0,
+   "leading_silence_s": 0.0,
+   "trailing_silence_s": 28.5,
+   "tail_fade_db": 0.0
+  },
+  "start": {
+   "first_vocal_s": 100.55,
+   "start_mix_rel_db_30": -1.49,
+   "start_mix_rel_db_40": -1.34,
+   "arc_db": [
+    -1.3,
+    -1.1,
+    -2.1,
+    -0.9,
+    -1.5,
+    -2.5,
+    -1.5,
+    -12.9,
+    -107.5,
+    -107.5
+   ],
+   "start_vocal_rel_db_40": 25.65,
+   "start_onset_ratio_30": 1.952
+  },
+  "register": {
+   "voiced_s": 0.0
+  },
+  "room": {
+   "decay_ms": null,
+   "tail_db": null,
+   "phrase_ends": 0,
+   "profile": []
+  },
+  "timbre": {
+   "voiced_frames": 0
+  },
+  "artifacts": {
+   "clicks": 0,
+   "clicks_per_min": 0.0,
+   "click_times": [],
+   "clipped_samples": 0
+  },
+  "aesthetics": {
+   "songeval": {
+    "Coherence": 2.3807,
+    "Musicality": 2.2532,
+    "Memorability": 2.4369,
+    "Clarity": 2.2932,
+    "Naturalness": 2.1587,
+    "mean": 2.3045
+   },
+   "audiobox": {
+    "CE": 5.75,
+    "CU": 7.346,
+    "PC": 2.464,
+    "PQ": 7.467
+   }
+  }
+ },
+ "vocal_segments": [],
+ "gates": {
+  "checks": {
+   "vocal_present": {
+    "dimension": "structure",
+    "metric": "vocal_time_s",
+    "value": 0.0,
+    "rule": ">= 5.0",
+    "tier": "gate",
+    "pass": false
+   },
+   "longest_vocal_gap": {
+    "dimension": "structure",
+    "metric": "longest_vocal_gap_s",
+    "value": 100.55,
+    "rule": "<= 8.0",
+    "tier": "gate",
+    "pass": false
+   },
+   "dead_air": {
+    "dimension": "structure",
+    "metric": "longest_dead_air_s",
+    "value": 0.0,
+    "rule": "<= 2.0",
+    "tier": "gate",
+    "pass": true
+   },
+   "trailing_silence": {
+    "dimension": "structure",
+    "metric": "trailing_silence_s",
+    "value": 28.5,
+    "rule": "<= 5.0",
+    "tier": "provisional",
+    "pass": false
+   },
+   "first_vocal": {
+    "dimension": "start",
+    "metric": "first_vocal_s",
+    "value": 100.55,
+    "rule": "<= 15.0",
+    "tier": "gate",
+    "pass": false
+   },
+   "start_level": {
+    "dimension": "start",
+    "metric": "start_mix_rel_db_40",
+    "value": -1.34,
+    "rule": ">= -4.0",
+    "tier": "provisional",
+    "pass": true
+   },
+   "clicks": {
+    "dimension": "artifacts",
+    "metric": "clicks",
+    "value": 0,
+    "rule": "<= 3",
+    "tier": "provisional",
+    "pass": true
+   }
+  },
+  "failed": [
+   "vocal_present",
+   "longest_vocal_gap",
+   "trailing_silence",
+   "first_vocal"
+  ],
+  "failed_quality": [
+   "vocal_present",
+   "longest_vocal_gap",
+   "trailing_silence",
+   "first_vocal"
+  ]
+ },
+ "seconds": 5.1,
+ "label": "winners_L04"
+}
