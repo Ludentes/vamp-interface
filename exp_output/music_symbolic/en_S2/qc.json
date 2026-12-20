@@ -1,0 +1,1279 @@
+{
+ "song": "en_S2",
+ "lang": "en",
+ "thresholds": {
+  "lufs_target": -14.0,
+  "lufs_tol": 0.5,
+  "true_peak_max_dbtp": -1.0,
+  "clipped_max": 0,
+  "dry_vocal_cer_mean_max": 0.6,
+  "line_cer_missing": 0.85,
+  "asr_failed_lines_max": 2,
+  "notes_voiced_min": 0.9,
+  "pitch_error_cents_median_max": 50.0,
+  "master_gated_clicks_max": 2,
+  "piano_latency_ms_range": [
+   5.0,
+   60.0
+  ],
+  "vocal_minus_piano_ms_max": 40.0
+ },
+ "master": {
+  "lufs": -14.0,
+  "true_peak_dbtp": -3.45,
+  "sample_peak_dbfs": -3.45,
+  "clipped_samples": 0,
+  "seconds": 88.03
+ },
+ "mp3": {
+  "true_peak_dbtp": -3.46,
+  "lufs": -14.0
+ },
+ "clicks": {
+  "master": {
+   "all": 0,
+   "in_signal": 0,
+   "times": []
+  },
+  "vocal_dry": {
+   "all": 16,
+   "in_signal": 1,
+   "times": [
+    60.396
+   ]
+  },
+  "piano": {
+   "all": 0,
+   "in_signal": 0,
+   "times": []
+  }
+ },
+ "sync": {
+  "piano_vs_map": {
+   "n": 170,
+   "median_signed_ms": 0.5,
+   "median_abs_ms": 3.3,
+   "p95_abs_ms": 21.3
+  },
+  "vocal_vs_map": {
+   "n": 74,
+   "median_signed_ms": -2.8,
+   "median_abs_ms": 11.4,
+   "p95_abs_ms": 87.9
+  },
+  "vocal_minus_piano_shared": {
+   "n": 55,
+   "median_signed_ms": -5.8,
+   "median_abs_ms": 11.6,
+   "p95_abs_ms": 77.2
+  },
+  "shared_onsets": 76
+ },
+ "pitch": {
+  "notes": 88,
+  "voiced_fraction": 0.977,
+  "median_abs_cents": 0.0,
+  "p95_abs_cents": 0.0,
+  "worst": [
+   {
+    "onset_s": 20.05,
+    "pitch": 70,
+    "voiced": false,
+    "cents": -10.0
+   },
+   {
+    "onset_s": 7.89,
+    "pitch": 70,
+    "voiced": true,
+    "cents": -0.0
+   },
+   {
+    "onset_s": 8.13,
+    "pitch": 72,
+    "voiced": true,
+    "cents": 0.0
+   },
+   {
+    "onset_s": 8.61,
+    "pitch": 70,
+    "voiced": true,
+    "cents": -0.0
+   },
+   {
+    "onset_s": 9.09,
+    "pitch": 68,
+    "voiced": true,
+    "cents": 0.0
+   }
+  ]
+ },
+ "whisper": {
+  "vocal_dry": {
+   "summary": {
+    "wer": 0.449,
+    "cer_mean": 0.309,
+    "worst_line_wer": 0.875,
+    "worst_line_cer": 0.571,
+    "lines": 8,
+    "asr_failed_lines": 0
+   },
+   "lines": [
+    {
+     "line": 0,
+     "ref": "in the dark museum halls the kiosks softly glow",
+     "hyp": "in the nantuck museum halls the kiosks softly glow",
+     "wer": 0.111,
+     "cer": 0.106,
+     "ref_words": 9,
+     "errors": 1,
+     "asr_failed": null,
+     "asr_retries": 0,
+     "clip_s": [
+      7.59,
+      15.62
+     ],
+     "words": [
+      {
+       "word": "In",
+       "start": 0.0,
+       "end": 0.54,
+       "p": 0.767
+      },
+      {
+       "word": "the",
+       "start": 0.54,
+       "end": 0.78,
+       "p": 0.687
+      },
+      {
+       "word": "Nantuck",
+       "start": 0.78,
+       "end": 1.36,
+       "p": 0.475
+      },
+      {
+       "word": "Museum",
+       "start": 1.36,
+       "end": 2.88,
+       "p": 0.694
+      },
+      {
+       "word": "Halls",
+       "start": 2.88,
+       "end": 3.68,
+       "p": 0.567
+      },
+      {
+       "word": "the",
+       "start": 3.68,
+       "end": 3.88,
+       "p": 0.227
+      },
+      {
+       "word": "kiosks",
+       "start": 3.88,
+       "end": 4.82,
+       "p": 0.739
+      },
+      {
+       "word": "softly",
+       "start": 4.82,
+       "end": 5.52,
+       "p": 0.952
+      },
+      {
+       "word": "glow",
+       "start": 5.52,
+       "end": 6.38,
+       "p": 0.859
+      }
+     ]
+    },
+    {
+     "line": 1,
+     "ref": "every heartbeat says im alive steady sure and slow",
+     "hyp": "every heartbeat says im lost in a show and slow",
+     "wer": 0.444,
+     "cer": 0.24,
+     "ref_words": 9,
+     "errors": 4,
+     "asr_failed": null,
+     "asr_retries": 0,
+     "clip_s": [
+      15.2,
+      23.39
+     ],
+     "words": [
+      {
+       "word": "Every",
+       "start": 0.0,
+       "end": 1.02,
+       "p": 0.803
+      },
+      {
+       "word": "heartbeat",
+       "start": 1.02,
+       "end": 2.02,
+       "p": 0.965
+      },
+      {
+       "word": "says",
+       "start": 2.02,
+       "end": 2.66,
+       "p": 0.932
+      },
+      {
+       "word": "I'm",
+       "start": 2.66,
+       "end": 3.24,
+       "p": 0.718
+      },
+      {
+       "word": "lost",
+       "start": 3.24,
+       "end": 3.96,
+       "p": 0.074
+      },
+      {
+       "word": "in",
+       "start": 3.96,
+       "end": 4.84,
+       "p": 0.705
+      },
+      {
+       "word": "a",
+       "start": 4.84,
+       "end": 5.06,
+       "p": 0.315
+      },
+      {
+       "word": "show",
+       "start": 5.06,
+       "end": 5.34,
+       "p": 0.217
+      },
+      {
+       "word": "and",
+       "start": 5.34,
+       "end": 5.96,
+       "p": 0.847
+      },
+      {
+       "word": "slow",
+       "start": 5.96,
+       "end": 6.68,
+       "p": 0.961
+      }
+     ]
+    },
+    {
+     "line": 2,
+     "ref": "dashas hands upon the keys chopin in the night",
+     "hyp": "touches hands upon a geese chaupelle in the night",
+     "wer": 0.444,
+     "cer": 0.37,
+     "ref_words": 9,
+     "errors": 4,
+     "asr_failed": null,
+     "asr_retries": 0,
+     "clip_s": [
+      22.97,
+      31.43
+     ],
+     "words": [
+      {
+       "word": "Touches",
+       "start": 0.0,
+       "end": 1.12,
+       "p": 0.378
+      },
+      {
+       "word": "hands",
+       "start": 1.12,
+       "end": 1.82,
+       "p": 0.882
+      },
+      {
+       "word": "upon",
+       "start": 1.82,
+       "end": 2.58,
+       "p": 0.888
+      },
+      {
+       "word": "a",
+       "start": 2.58,
+       "end": 3.02,
+       "p": 0.44
+      },
+      {
+       "word": "geese",
+       "start": 3.02,
+       "end": 4.04,
+       "p": 0.571
+      },
+      {
+       "word": "chaupelle",
+       "start": 4.04,
+       "end": 5.3,
+       "p": 0.605
+      },
+      {
+       "word": "in",
+       "start": 5.3,
+       "end": 5.72,
+       "p": 0.977
+      },
+      {
+       "word": "the",
+       "start": 5.72,
+       "end": 6.08,
+       "p": 0.975
+      },
+      {
+       "word": "night",
+       "start": 6.08,
+       "end": 7.24,
+       "p": 0.98
+      }
+     ]
+    },
+    {
+     "line": 3,
+     "ref": "code and music share one rhythm every line is right",
+     "hyp": "cold and mused share one with a merry way inside",
+     "wer": 0.7,
+     "cer": 0.431,
+     "ref_words": 10,
+     "errors": 7,
+     "asr_failed": null,
+     "asr_retries": 0,
+     "clip_s": [
+      31.04,
+      39.63
+     ],
+     "words": [
+      {
+       "word": "Cold",
+       "start": 0.0,
+       "end": 0.8,
+       "p": 0.188
+      },
+      {
+       "word": "and",
+       "start": 0.8,
+       "end": 1.14,
+       "p": 0.38
+      },
+      {
+       "word": "mused,",
+       "start": 1.14,
+       "end": 2.18,
+       "p": 0.442
+      },
+      {
+       "word": "share",
+       "start": 2.32,
+       "end": 2.56,
+       "p": 0.293
+      },
+      {
+       "word": "one",
+       "start": 2.56,
+       "end": 3.14,
+       "p": 0.796
+      },
+      {
+       "word": "with",
+       "start": 3.14,
+       "end": 3.78,
+       "p": 0.73
+      },
+      {
+       "word": "a",
+       "start": 3.78,
+       "end": 4.3,
+       "p": 0.75
+      },
+      {
+       "word": "merry",
+       "start": 4.3,
+       "end": 5.1,
+       "p": 0.59
+      },
+      {
+       "word": "way",
+       "start": 5.1,
+       "end": 5.82,
+       "p": 0.078
+      },
+      {
+       "word": "inside",
+       "start": 5.82,
+       "end": 6.52,
+       "p": 0.581
+      }
+     ]
+    },
+    {
+     "line": 4,
+     "ref": "light the halls like a new year tree",
+     "hyp": "light the holes like a new year tree",
+     "wer": 0.125,
+     "cer": 0.056,
+     "ref_words": 8,
+     "errors": 1,
+     "asr_failed": null,
+     "asr_retries": 0,
+     "clip_s": [
+      39.22,
+      48.24
+     ],
+     "words": [
+      {
+       "word": "Light",
+       "start": 0.0,
+       "end": 0.76,
+       "p": 0.351
+      },
+      {
+       "word": "the",
+       "start": 0.76,
+       "end": 1.1,
+       "p": 0.849
+      },
+      {
+       "word": "holes",
+       "start": 1.1,
+       "end": 2.26,
+       "p": 0.458
+      },
+      {
+       "word": "like",
+       "start": 2.26,
+       "end": 2.94,
+       "p": 0.753
+      },
+      {
+       "word": "a",
+       "start": 2.94,
+       "end": 3.46,
+       "p": 0.864
+      },
+      {
+       "word": "new",
+       "start": 3.46,
+       "end": 4.2,
+       "p": 0.799
+      },
+      {
+       "word": "year",
+       "start": 4.2,
+       "end": 5.1,
+       "p": 0.252
+      },
+      {
+       "word": "tree",
+       "start": 5.1,
+       "end": 7.14,
+       "p": 0.535
+      }
+     ]
+    },
+    {
+     "line": 5,
+     "ref": "one button and the rooms wake up for me",
+     "hyp": "one bottle of the rooms wake up for me",
+     "wer": 0.222,
+     "cer": 0.154,
+     "ref_words": 9,
+     "errors": 2,
+     "asr_failed": null,
+     "asr_retries": 0,
+     "clip_s": [
+      47.85,
+      56.84
+     ],
+     "words": [
+      {
+       "word": "One",
+       "start": 0.0,
+       "end": 1.12,
+       "p": 0.66
+      },
+      {
+       "word": "bottle",
+       "start": 1.12,
+       "end": 2.2,
+       "p": 0.231
+      },
+      {
+       "word": "of",
+       "start": 2.2,
+       "end": 2.78,
+       "p": 0.424
+      },
+      {
+       "word": "the",
+       "start": 2.78,
+       "end": 3.16,
+       "p": 0.824
+      },
+      {
+       "word": "rooms,",
+       "start": 3.16,
+       "end": 4.22,
+       "p": 0.593
+      },
+      {
+       "word": "wake",
+       "start": 4.44,
+       "end": 5.54,
+       "p": 0.968
+      },
+      {
+       "word": "up",
+       "start": 5.54,
+       "end": 6.1,
+       "p": 0.997
+      },
+      {
+       "word": "for",
+       "start": 6.1,
+       "end": 6.5,
+       "p": 0.988
+      },
+      {
+       "word": "me",
+       "start": 6.5,
+       "end": 7.36,
+       "p": 0.999
+      }
+     ]
+    },
+    {
+     "line": 6,
+     "ref": "sleep now alerts let the bot rest",
+     "hyp": "sleep now lets take the baths with tears",
+     "wer": 0.714,
+     "cer": 0.545,
+     "ref_words": 7,
+     "errors": 5,
+     "asr_failed": null,
+     "asr_retries": 0,
+     "clip_s": [
+      56.46,
+      65.45
+     ],
+     "words": [
+      {
+       "word": "Sleep",
+       "start": 0.0,
+       "end": 1.2,
+       "p": 0.445
+      },
+      {
+       "word": "now,",
+       "start": 1.2,
+       "end": 2.0,
+       "p": 0.863
+      },
+      {
+       "word": "let's",
+       "start": 2.6,
+       "end": 3.38,
+       "p": 0.937
+      },
+      {
+       "word": "take",
+       "start": 3.38,
+       "end": 3.78,
+       "p": 0.094
+      },
+      {
+       "word": "the",
+       "start": 3.78,
+       "end": 4.46,
+       "p": 0.966
+      },
+      {
+       "word": "baths",
+       "start": 4.46,
+       "end": 5.56,
+       "p": 0.386
+      },
+      {
+       "word": "with",
+       "start": 5.56,
+       "end": 8.02,
+       "p": 0.434
+      },
+      {
+       "word": "tears",
+       "start": 8.02,
+       "end": 8.12,
+       "p": 0.443
+      }
+     ]
+    },
+    {
+     "line": 7,
+     "ref": "dashas on vacation she has earned the best",
+     "hyp": "the shoes are making sure she hasnt the best",
+     "wer": 0.875,
+     "cer": 0.571,
+     "ref_words": 8,
+     "errors": 7,
+     "asr_failed": null,
+     "asr_retries": 0,
+     "clip_s": [
+      65.11,
+      74.58
+     ],
+     "words": [
+      {
+       "word": "The",
+       "start": 0.0,
+       "end": 0.56,
+       "p": 0.485
+      },
+      {
+       "word": "shoes",
+       "start": 0.56,
+       "end": 1.16,
+       "p": 0.792
+      },
+      {
+       "word": "are",
+       "start": 1.16,
+       "end": 1.8,
+       "p": 0.198
+      },
+      {
+       "word": "making",
+       "start": 1.8,
+       "end": 2.54,
+       "p": 0.894
+      },
+      {
+       "word": "sure",
+       "start": 2.54,
+       "end": 3.46,
+       "p": 0.165
+      },
+      {
+       "word": "she",
+       "start": 3.46,
+       "end": 4.08,
+       "p": 0.968
+      },
+      {
+       "word": "hasn't",
+       "start": 4.08,
+       "end": 5.88,
+       "p": 0.837
+      },
+      {
+       "word": "the",
+       "start": 5.88,
+       "end": 6.24,
+       "p": 0.689
+      },
+      {
+       "word": "best",
+       "start": 6.24,
+       "end": 7.72,
+       "p": 0.997
+      }
+     ]
+    }
+   ],
+   "model": "large-v3-turbo",
+   "seconds": 35.3
+  },
+  "master": {
+   "summary": {
+    "wer": 0.609,
+    "cer_mean": 0.352,
+    "worst_line_wer": 0.875,
+    "worst_line_cer": 0.528,
+    "lines": 8,
+    "asr_failed_lines": 0
+   },
+   "lines": [
+    {
+     "line": 0,
+     "ref": "in the dark museum halls the kiosks softly glow",
+     "hyp": "in the dark museum halls the key is softly gone",
+     "wer": 0.333,
+     "cer": 0.149,
+     "ref_words": 9,
+     "errors": 3,
+     "asr_failed": null,
+     "asr_retries": 0,
+     "clip_s": [
+      7.59,
+      15.62
+     ],
+     "words": [
+      {
+       "word": "In",
+       "start": 0.0,
+       "end": 0.52,
+       "p": 0.634
+      },
+      {
+       "word": "the",
+       "start": 0.52,
+       "end": 0.78,
+       "p": 0.861
+      },
+      {
+       "word": "dark",
+       "start": 0.78,
+       "end": 1.3,
+       "p": 0.246
+      },
+      {
+       "word": "museum",
+       "start": 1.3,
+       "end": 2.44,
+       "p": 0.951
+      },
+      {
+       "word": "halls,",
+       "start": 2.44,
+       "end": 3.6,
+       "p": 0.439
+      },
+      {
+       "word": "the",
+       "start": 3.6,
+       "end": 3.84,
+       "p": 0.832
+      },
+      {
+       "word": "key",
+       "start": 3.84,
+       "end": 4.38,
+       "p": 0.164
+      },
+      {
+       "word": "is",
+       "start": 4.38,
+       "end": 4.76,
+       "p": 0.789
+      },
+      {
+       "word": "softly",
+       "start": 4.76,
+       "end": 5.34,
+       "p": 0.649
+      },
+      {
+       "word": "gone",
+       "start": 5.34,
+       "end": 6.44,
+       "p": 0.737
+      }
+     ]
+    },
+    {
+     "line": 1,
+     "ref": "every heartbeat says im alive steady sure and slow",
+     "hyp": "every heartbeat says our love is dearly sure and small",
+     "wer": 0.556,
+     "cer": 0.28,
+     "ref_words": 9,
+     "errors": 5,
+     "asr_failed": null,
+     "asr_retries": 0,
+     "clip_s": [
+      15.2,
+      23.39
+     ],
+     "words": [
+      {
+       "word": "Every",
+       "start": 0.0,
+       "end": 1.0,
+       "p": 0.769
+      },
+      {
+       "word": "heartbeat",
+       "start": 1.0,
+       "end": 1.98,
+       "p": 0.937
+      },
+      {
+       "word": "says",
+       "start": 1.98,
+       "end": 2.66,
+       "p": 0.941
+      },
+      {
+       "word": "our",
+       "start": 2.66,
+       "end": 3.16,
+       "p": 0.235
+      },
+      {
+       "word": "love",
+       "start": 3.16,
+       "end": 3.66,
+       "p": 0.696
+      },
+      {
+       "word": "is",
+       "start": 3.66,
+       "end": 4.1,
+       "p": 0.457
+      },
+      {
+       "word": "dearly",
+       "start": 4.1,
+       "end": 5.0,
+       "p": 0.482
+      },
+      {
+       "word": "sure",
+       "start": 5.0,
+       "end": 5.4,
+       "p": 0.826
+      },
+      {
+       "word": "and",
+       "start": 5.4,
+       "end": 5.94,
+       "p": 0.994
+      },
+      {
+       "word": "small",
+       "start": 5.94,
+       "end": 6.82,
+       "p": 0.851
+      }
+     ]
+    },
+    {
+     "line": 2,
+     "ref": "dashas hands upon the keys chopin in the night",
+     "hyp": "dishes hands upon the keys chappelle in the night",
+     "wer": 0.222,
+     "cer": 0.174,
+     "ref_words": 9,
+     "errors": 2,
+     "asr_failed": null,
+     "asr_retries": 0,
+     "clip_s": [
+      22.97,
+      31.43
+     ],
+     "words": [
+      {
+       "word": "Dishes",
+       "start": 0.0,
+       "end": 0.82,
+       "p": 0.308
+      },
+      {
+       "word": "hands",
+       "start": 0.82,
+       "end": 1.8,
+       "p": 0.744
+      },
+      {
+       "word": "upon",
+       "start": 1.8,
+       "end": 2.56,
+       "p": 0.958
+      },
+      {
+       "word": "the",
+       "start": 2.56,
+       "end": 2.98,
+       "p": 0.51
+      },
+      {
+       "word": "keys,",
+       "start": 2.98,
+       "end": 3.94,
+       "p": 0.772
+      },
+      {
+       "word": "Chappelle",
+       "start": 4.12,
+       "end": 4.88,
+       "p": 0.33
+      },
+      {
+       "word": "in",
+       "start": 4.88,
+       "end": 5.68,
+       "p": 0.973
+      },
+      {
+       "word": "the",
+       "start": 5.68,
+       "end": 6.06,
+       "p": 0.993
+      },
+      {
+       "word": "night",
+       "start": 6.06,
+       "end": 7.74,
+       "p": 0.89
+      }
+     ]
+    },
+    {
+     "line": 3,
+     "ref": "code and music share one rhythm every line is right",
+     "hyp": "couldnt use share one with a memory lane inside",
+     "wer": 0.8,
+     "cer": 0.451,
+     "ref_words": 10,
+     "errors": 8,
+     "asr_failed": null,
+     "asr_retries": 0,
+     "clip_s": [
+      31.04,
+      39.63
+     ],
+     "words": [
+      {
+       "word": "Couldn't",
+       "start": 0.0,
+       "end": 1.18,
+       "p": 0.589
+      },
+      {
+       "word": "use,",
+       "start": 1.18,
+       "end": 2.0,
+       "p": 0.653
+      },
+      {
+       "word": "share",
+       "start": 2.26,
+       "end": 2.6,
+       "p": 0.787
+      },
+      {
+       "word": "one",
+       "start": 2.6,
+       "end": 3.22,
+       "p": 0.929
+      },
+      {
+       "word": "with",
+       "start": 3.22,
+       "end": 3.78,
+       "p": 0.593
+      },
+      {
+       "word": "a",
+       "start": 3.78,
+       "end": 4.28,
+       "p": 0.807
+      },
+      {
+       "word": "memory",
+       "start": 4.28,
+       "end": 5.2,
+       "p": 0.183
+      },
+      {
+       "word": "lane",
+       "start": 5.2,
+       "end": 5.94,
+       "p": 0.615
+      },
+      {
+       "word": "inside",
+       "start": 5.94,
+       "end": 6.88,
+       "p": 0.93
+      }
+     ]
+    },
+    {
+     "line": 4,
+     "ref": "light the halls like a new year tree",
+     "hyp": "fight the whole cycle in three",
+     "wer": 0.875,
+     "cer": 0.528,
+     "ref_words": 8,
+     "errors": 7,
+     "asr_failed": null,
+     "asr_retries": 0,
+     "clip_s": [
+      39.22,
+      48.24
+     ],
+     "words": [
+      {
+       "word": "Fight",
+       "start": 0.0,
+       "end": 0.74,
+       "p": 0.209
+      },
+      {
+       "word": "the",
+       "start": 0.74,
+       "end": 1.14,
+       "p": 0.922
+      },
+      {
+       "word": "whole",
+       "start": 1.14,
+       "end": 2.12,
+       "p": 0.469
+      },
+      {
+       "word": "cycle",
+       "start": 2.12,
+       "end": 3.24,
+       "p": 0.926
+      },
+      {
+       "word": "in",
+       "start": 3.24,
+       "end": 4.96,
+       "p": 0.188
+      },
+      {
+       "word": "three",
+       "start": 4.96,
+       "end": 7.02,
+       "p": 0.671
+      }
+     ]
+    },
+    {
+     "line": 5,
+     "ref": "one button and the rooms wake up for me",
+     "hyp": "one but i love the rules we come for me",
+     "wer": 0.667,
+     "cer": 0.41,
+     "ref_words": 9,
+     "errors": 6,
+     "asr_failed": null,
+     "asr_retries": 0,
+     "clip_s": [
+      47.85,
+      56.84
+     ],
+     "words": [
+      {
+       "word": "One,",
+       "start": 0.0,
+       "end": 1.16,
+       "p": 0.501
+      },
+      {
+       "word": "but",
+       "start": 1.42,
+       "end": 2.08,
+       "p": 0.855
+      },
+      {
+       "word": "I",
+       "start": 2.08,
+       "end": 2.38,
+       "p": 0.925
+      },
+      {
+       "word": "love",
+       "start": 2.38,
+       "end": 2.84,
+       "p": 0.851
+      },
+      {
+       "word": "the",
+       "start": 2.84,
+       "end": 3.2,
+       "p": 0.964
+      },
+      {
+       "word": "rules",
+       "start": 3.2,
+       "end": 4.32,
+       "p": 0.95
+      },
+      {
+       "word": "We",
+       "start": 4.32,
+       "end": 4.88,
+       "p": 0.039
+      },
+      {
+       "word": "come",
+       "start": 4.88,
+       "end": 5.92,
+       "p": 0.318
+      },
+      {
+       "word": "for",
+       "start": 5.92,
+       "end": 6.48,
+       "p": 0.951
+      },
+      {
+       "word": "me",
+       "start": 6.48,
+       "end": 7.44,
+       "p": 0.875
+      }
+     ]
+    },
+    {
+     "line": 6,
+     "ref": "sleep now alerts let the bot rest",
+     "hyp": "sleep now and set the bus list",
+     "wer": 0.571,
+     "cer": 0.303,
+     "ref_words": 7,
+     "errors": 4,
+     "asr_failed": null,
+     "asr_retries": 0,
+     "clip_s": [
+      56.46,
+      65.45
+     ],
+     "words": [
+      {
+       "word": "Sleep",
+       "start": 0.0,
+       "end": 1.32,
+       "p": 0.092
+      },
+      {
+       "word": "now",
+       "start": 1.32,
+       "end": 2.12,
+       "p": 0.862
+      },
+      {
+       "word": "and",
+       "start": 2.12,
+       "end": 3.3,
+       "p": 0.658
+      },
+      {
+       "word": "set",
+       "start": 3.3,
+       "end": 3.82,
+       "p": 0.745
+      },
+      {
+       "word": "the",
+       "start": 3.82,
+       "end": 4.36,
+       "p": 0.688
+      },
+      {
+       "word": "bus",
+       "start": 4.36,
+       "end": 5.46,
+       "p": 0.591
+      },
+      {
+       "word": "list",
+       "start": 5.46,
+       "end": 8.3,
+       "p": 0.307
+      }
+     ]
+    },
+    {
+     "line": 7,
+     "ref": "dashas on vacation she has earned the best",
+     "hyp": "the shoes of making sure she hasnt the best",
+     "wer": 0.875,
+     "cer": 0.524,
+     "ref_words": 8,
+     "errors": 7,
+     "asr_failed": null,
+     "asr_retries": 0,
+     "clip_s": [
+      65.11,
+      75.08
+     ],
+     "words": [
+      {
+       "word": "The",
+       "start": 0.0,
+       "end": 0.54,
+       "p": 0.136
+      },
+      {
+       "word": "shoes",
+       "start": 0.54,
+       "end": 1.12,
+       "p": 0.873
+      },
+      {
+       "word": "of",
+       "start": 1.12,
+       "end": 1.96,
+       "p": 0.646
+      },
+      {
+       "word": "making",
+       "start": 1.96,
+       "end": 2.56,
+       "p": 0.629
+      },
+      {
+       "word": "sure",
+       "start": 2.56,
+       "end": 3.5,
+       "p": 0.656
+      },
+      {
+       "word": "she",
+       "start": 3.5,
+       "end": 4.02,
+       "p": 0.979
+      },
+      {
+       "word": "hasn't",
+       "start": 4.02,
+       "end": 5.88,
+       "p": 0.682
+      },
+      {
+       "word": "the",
+       "start": 5.88,
+       "end": 6.38,
+       "p": 0.548
+      },
+      {
+       "word": "best",
+       "start": 6.38,
+       "end": 7.92,
+       "p": 0.987
+      }
+     ]
+    }
+   ],
+   "model": "large-v3-turbo",
+   "seconds": 35.9
+  }
+ },
+ "checks": {
+  "lufs": true,
+  "true_peak": true,
+  "no_clipping": true,
+  "dry_vocal_cer": true,
+  "no_missing_line": true,
+  "asr_usable": true,
+  "notes_voiced": true,
+  "on_pitch": true,
+  "master_clicks": true,
+  "piano_latency_measured": true,
+  "vocal_piano_sync": true,
+  "syllables_on_notes": true
+ },
+ "pass": true
+}

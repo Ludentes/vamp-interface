@@ -288,7 +288,10 @@ Kirill's ratings, conflicts with our stress rules); its rest-inside-a-word rule 
 
 **Symbolic route** (`2026-12-20-lyric-import-spike.md`): lyric-import spike **go, with changes** — syllables
 exact, OpenUtau follows the tempo map by MIDI, piano and vocal in sync; needs tempo by MIDI, Pianist Transformer
-map rescaled, stress overrides, piano offset. Next: Kirill listens to the preview, then the one-verse spike.
+map rescaled, stress overrides, piano offset. **Production build done** (`2026-12-20-symbolic-production-build.md`,
+report `exp_output/music_symbolic/report.md`): `scripts/music_symbolic/` renders ru_s5/en_s5 finals and ru_S3/en_S2
+alternates, all QC pass (−14 LUFS, 0 clicks, syllables on notes, vocal–piano sync 0–6 ms; RU Whisper CER 0.34–0.47).
+Next: Kirill listens to `exp_output/music_symbolic/finals/`.
 
 **Production chain** (`2026-12-20-music-studio-pipeline-design-v2.md`, *Todo*): lyric-import spike (OpenUtau,
 Pianist Transformer, sfizz); ACE AAS rerank, planner CFG fix, timbre reference node, lego/repaint node, YuE2
