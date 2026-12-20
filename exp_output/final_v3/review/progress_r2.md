@@ -1,0 +1,8 @@
+- 2026-12-20T15:45:20-06:00 r2 start: read render_guides.py, build_guide.sh, score_takes.py, score_loop.sh, tables.py, build.py stage logic, music_eval batch
+- 2026-12-20T15:46:48-06:00 reviewed render_guides.py
+- 2026-12-20T15:46:48-06:00 reviewed build_guide.sh
+- 2026-12-20T15:46:48-06:00 reviewed score_takes.py
+- 2026-12-20T15:46:48-06:00 reviewed score_loop.sh
+- 2026-12-20T15:46:48-06:00 reviewed tables.py
+- 2026-12-20T15:46:48-06:00 probes p1-p6 run (probes_r2/); writing findings_r2.md
+- 2026-12-20T15:47:27-06:00 findings_r2.md written (14 findings: 4 Medium, 10 Low; 0 High)

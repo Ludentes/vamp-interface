@@ -1,0 +1,190 @@
+{
+ "tag": "v3b_ru_cover_capA_dry_l-acute_g-v3b_ru_c1f_cs0.85_t-none_s4",
+ "song": "v3b_ru",
+ "mode": "cover",
+ "caption": "capA_dry",
+ "caption_text": "romantic era art song, Chopin nocturne style, solo grand piano, full rich piano texture from the first bar, strong confident vocal entry right at the start, no long intro, flowing arpeggiated left hand, ornamented melody, dry close-mic female vocal, minimal reverb, intimate, bright, wintry, New Year, 66 bpm",
+ "seed": 4,
+ "lyric_mode": "acute",
+ "lyrics_file": "data/song_spec/lyrics/umka.v3b.ru.txt",
+ "guide": "exp_output/final_v3/guides/v3b_ru_c1f.json",
+ "guide_audio": "/home/newub/w/vamp-interface/exp_output/final_v3/guides/v3b_ru_c1f_guide.flac",
+ "strength": 0.85,
+ "timbre_ref": null,
+ "bpm": 66,
+ "seconds": 169.27,
+ "keyscale": "G major",
+ "score_midi": "/home/newub/w/vamp-interface/exp_output/final_v3/guides/v3b_ru_c1f_score.mid",
+ "lyrics": "[verse]\nЗакры́ли две́ри, свет пога́с,\nмузе́й усну́л, и всё молчи́т,\nно в темноте́ гори́т экра́н\nи, сло́вно се́рдце, он стучи́т:\n\n[chorus]\nУ́мка, я здесь,\nогонёк в темноте́ до утра́.\nУ́мка, я здесь,\nпозови́ - я приду́, как всегда́.\n\n[verse]\nПока́ темно́, пока́ все спят,\nрасска́з мой но́вый прилети́т;\nодно́ каса́нье поутру́ —\nи ка́ждый зал заговори́т.\n\n[chorus]\nУ́мка, я здесь,\nогонёк в темноте́ до утра́.\nУ́мка, я здесь,\nпозови́ - я приду́, как всегда́.\n\n[bridge]\nНочь звоно́к не умолка́л\nла́мпа лишь мигну́ла раз;\nпусть и связь порвёт гроза́ —\nно расска́з живёт у нас.\n\n[chorus]\nУ́мка, я здесь,\nогонёк в темноте́ до утра́.\nУ́мка, я здесь,\nи оста́нусь я с ва́ми всегда́.",
+ "wall_s": 7.01,
+ "status": "success",
+ "audio": "/home/newub/w/vamp-interface/exp_output/final_v3/audio/cover/v3b_ru_cover_capA_dry_l-acute_g-v3b_ru_c1f_cs0.85_t-none_s4_00001.flac",
+ "workflow": {
+  "1": {
+   "class_type": "CheckpointLoaderSimple",
+   "inputs": {
+    "ckpt_name": "ace_step_1.5_turbo_aio.safetensors"
+   }
+  },
+  "3": {
+   "class_type": "ConditioningZeroOut",
+   "inputs": {
+    "conditioning": [
+     "2",
+     0
+    ]
+   }
+  },
+  "5": {
+   "class_type": "ModelSamplingAuraFlow",
+   "inputs": {
+    "model": [
+     "1",
+     0
+    ],
+    "shift": 3.0
+   }
+  },
+  "7": {
+   "class_type": "VAEDecodeAudio",
+   "inputs": {
+    "samples": [
+     "6",
+     0
+    ],
+    "vae": [
+     "1",
+     2
+    ]
+   }
+  },
+  "8": {
+   "class_type": "SaveAudio",
+   "inputs": {
+    "audio": [
+     "7",
+     0
+    ],
+    "filename_prefix": "cover/v3b_ru_cover_capA_dry_l-acute_g-v3b_ru_c1f_cs0.85_t-none_s4"
+   }
+  },
+  "2": {
+   "class_type": "TextEncodeAceStepAudio1.5",
+   "inputs": {
+    "clip": [
+     "1",
+     1
+    ],
+    "tags": "romantic era art song, Chopin nocturne style, solo grand piano, full rich piano texture from the first bar, strong confident vocal entry right at the start, no long intro, flowing arpeggiated left hand, ornamented melody, dry close-mic female vocal, minimal reverb, intimate, bright, wintry, New Year, 66 bpm",
+    "lyrics": "[verse]\nЗакры́ли две́ри, свет пога́с,\nмузе́й усну́л, и всё молчи́т,\nно в темноте́ гори́т экра́н\nи, сло́вно се́рдце, он стучи́т:\n\n[chorus]\nУ́мка, я здесь,\nогонёк в темноте́ до утра́.\nУ́мка, я здесь,\nпозови́ - я приду́, как всегда́.\n\n[verse]\nПока́ темно́, пока́ все спят,\nрасска́з мой но́вый прилети́т;\nодно́ каса́нье поутру́ —\nи ка́ждый зал заговори́т.\n\n[chorus]\nУ́мка, я здесь,\nогонёк в темноте́ до утра́.\nУ́мка, я здесь,\nпозови́ - я приду́, как всегда́.\n\n[bridge]\nНочь звоно́к не умолка́л\nла́мпа лишь мигну́ла раз;\nпусть и связь порвёт гроза́ —\nно расска́з живёт у нас.\n\n[chorus]\nУ́мка, я здесь,\nогонёк в темноте́ до утра́.\nУ́мка, я здесь,\nи оста́нусь я с ва́ми всегда́.",
+    "seed": 4,
+    "bpm": 66,
+    "duration": 169.27,
+    "timesignature": "4",
+    "language": "ru",
+    "keyscale": "G major",
+    "generate_audio_codes": false,
+    "cfg_scale": 2.0,
+    "temperature": 0.85,
+    "top_p": 0.9,
+    "top_k": 0,
+    "min_p": 0.0
+   }
+  },
+  "10": {
+   "class_type": "LoadAudio",
+   "inputs": {
+    "audio": "final_v3/v3b_ru_c1f_guide_f8640168.flac"
+   }
+  },
+  "11": {
+   "class_type": "VAEEncodeAudio",
+   "inputs": {
+    "audio": [
+     "10",
+     0
+    ],
+    "vae": [
+     "1",
+     2
+    ]
+   }
+  },
+  "20": {
+   "class_type": "AceStepCoverControl",
+   "inputs": {
+    "model": [
+     "5",
+     0
+    ],
+    "guide": [
+     "11",
+     0
+    ],
+    "cover_strength": 0.85,
+    "timbre_mode": "none",
+    "timbre_crop": "3x10s"
+   }
+  },
+  "4": {
+   "class_type": "EmptyAceStep1.5LatentAudio",
+   "inputs": {
+    "seconds": 169.27,
+    "batch_size": 1
+   }
+  },
+  "6": {
+   "class_type": "KSampler",
+   "inputs": {
+    "model": [
+     "20",
+     0
+    ],
+    "positive": [
+     "2",
+     0
+    ],
+    "negative": [
+     "3",
+     0
+    ],
+    "latent_image": [
+     "4",
+     0
+    ],
+    "seed": 4,
+    "steps": 8,
+    "cfg": 1.0,
+    "sampler_name": "euler",
+    "scheduler": "simple",
+    "denoise": 1.0
+   }
+  },
+  "9": {
+   "class_type": "AceStepLyricCoverage",
+   "inputs": {
+    "model": [
+     "5",
+     0
+    ],
+    "clip": [
+     "1",
+     1
+    ],
+    "positive": [
+     "2",
+     0
+    ],
+    "latent": [
+     "6",
+     0
+    ],
+    "lyrics": "[verse]\nЗакры́ли две́ри, свет пога́с,\nмузе́й усну́л, и всё молчи́т,\nно в темноте́ гори́т экра́н\nи, сло́вно се́рдце, он стучи́т:\n\n[chorus]\nУ́мка, я здесь,\nогонёк в темноте́ до утра́.\nУ́мка, я здесь,\nпозови́ - я приду́, как всегда́.\n\n[verse]\nПока́ темно́, пока́ все спят,\nрасска́з мой но́вый прилети́т;\nодно́ каса́нье поутру́ —\nи ка́ждый зал заговори́т.\n\n[chorus]\nУ́мка, я здесь,\nогонёк в темноте́ до утра́.\nУ́мка, я здесь,\nпозови́ - я приду́, как всегда́.\n\n[bridge]\nНочь звоно́к не умолка́л\nла́мпа лишь мигну́ла раз;\nпусть и связь порвёт гроза́ —\nно расска́з живёт у нас.\n\n[chorus]\nУ́мка, я здесь,\nогонёк в темноте́ до утра́.\nУ́мка, я здесь,\nи оста́нусь я с ва́ми всегда́.",
+    "language": "ru",
+    "inference_steps": 8,
+    "noise_seed": 42,
+    "save_path": "/home/newub/w/vamp-interface/exp_output/final_v3/aas/v3b_ru_cover_capA_dry_l-acute_g-v3b_ru_c1f_cs0.85_t-none_s4.json"
+   }
+  }
+ }
+}

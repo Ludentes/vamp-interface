@@ -1,0 +1,190 @@
+{
+ "tag": "v3_ru_cover_dry_l-acute_g-v3_ru_s1_cs0.70_t-none_s4",
+ "song": "v3_ru",
+ "mode": "cover",
+ "caption": "dry",
+ "caption_text": "romantic era art song, Chopin nocturne style, solo grand piano, expressive rubato, flowing arpeggiated left hand, ornamented melody, dry close-mic female vocal, minimal reverb, intimate, gentle, wintry, New Year, 66 bpm",
+ "seed": 4,
+ "lyric_mode": "acute",
+ "lyrics_file": "data/song_spec/lyrics/umka.v3.ru.txt",
+ "guide": "exp_output/final_v3/guides/v3_ru_s1.json",
+ "guide_audio": "/home/newub/w/vamp-interface/exp_output/final_v3/guides/v3_ru_s1_guide.flac",
+ "strength": 0.7,
+ "timbre_ref": null,
+ "bpm": 66,
+ "seconds": 194.73,
+ "keyscale": "F major",
+ "score_midi": "/home/newub/w/vamp-interface/exp_output/final_v3/guides/v3_ru_s1_score.mid",
+ "lyrics": "[verse]\nТы вхо́дишь в зал, где тишина́,\nпортре́т неви́дим в темноте́;\nшагни́ - зажжётся мя́гкий свет,\nи улыбнётся он тебе́.\n\n[chorus]\nУ́мка све́тит для тебя́\nв ка́ждом за́ле, ка́ждый день;\nлишь косни́сь - проснётся зал, —\nУ́мка све́тит для тебя́.\n\n[verse]\nВот гид ведёт за за́лом зал,\nи свет за ним, как тень, идёт;\nпусть да́же связь оборвала́сь —\nрасска́з, как пре́жде, не замрёт.\n\n[chorus]\nУ́мка све́тит для тебя́\nв ка́ждом за́ле, ка́ждый день;\nлишь косни́сь - проснётся зал, —\nУ́мка све́тит для тебя́.\n\n[bridge]\nИ ноча́ми, когда́ все уйду́т,\nи экра́ны пою́т: «Я живу́»;\nи нови́нки прихо́дят во сне,\nа нау́тро - уже́ наяву́.\n\n[chorus]\nУ́мка све́тит для тебя́\nв ка́ждом за́ле, ка́ждый день;\nлишь косни́сь - проснётся зал, —\nУ́мка све́тит для тебя́.",
+ "wall_s": 6.01,
+ "status": "success",
+ "audio": "/home/newub/w/vamp-interface/exp_output/final_v3/audio/cover/v3_ru_cover_dry_l-acute_g-v3_ru_s1_cs0.70_t-none_s4_00001.flac",
+ "workflow": {
+  "1": {
+   "class_type": "CheckpointLoaderSimple",
+   "inputs": {
+    "ckpt_name": "ace_step_1.5_turbo_aio.safetensors"
+   }
+  },
+  "3": {
+   "class_type": "ConditioningZeroOut",
+   "inputs": {
+    "conditioning": [
+     "2",
+     0
+    ]
+   }
+  },
+  "5": {
+   "class_type": "ModelSamplingAuraFlow",
+   "inputs": {
+    "model": [
+     "1",
+     0
+    ],
+    "shift": 3.0
+   }
+  },
+  "7": {
+   "class_type": "VAEDecodeAudio",
+   "inputs": {
+    "samples": [
+     "6",
+     0
+    ],
+    "vae": [
+     "1",
+     2
+    ]
+   }
+  },
+  "8": {
+   "class_type": "SaveAudio",
+   "inputs": {
+    "audio": [
+     "7",
+     0
+    ],
+    "filename_prefix": "cover/v3_ru_cover_dry_l-acute_g-v3_ru_s1_cs0.70_t-none_s4"
+   }
+  },
+  "2": {
+   "class_type": "TextEncodeAceStepAudio1.5",
+   "inputs": {
+    "clip": [
+     "1",
+     1
+    ],
+    "tags": "romantic era art song, Chopin nocturne style, solo grand piano, expressive rubato, flowing arpeggiated left hand, ornamented melody, dry close-mic female vocal, minimal reverb, intimate, gentle, wintry, New Year, 66 bpm",
+    "lyrics": "[verse]\nТы вхо́дишь в зал, где тишина́,\nпортре́т неви́дим в темноте́;\nшагни́ - зажжётся мя́гкий свет,\nи улыбнётся он тебе́.\n\n[chorus]\nУ́мка све́тит для тебя́\nв ка́ждом за́ле, ка́ждый день;\nлишь косни́сь - проснётся зал, —\nУ́мка све́тит для тебя́.\n\n[verse]\nВот гид ведёт за за́лом зал,\nи свет за ним, как тень, идёт;\nпусть да́же связь оборвала́сь —\nрасска́з, как пре́жде, не замрёт.\n\n[chorus]\nУ́мка све́тит для тебя́\nв ка́ждом за́ле, ка́ждый день;\nлишь косни́сь - проснётся зал, —\nУ́мка све́тит для тебя́.\n\n[bridge]\nИ ноча́ми, когда́ все уйду́т,\nи экра́ны пою́т: «Я живу́»;\nи нови́нки прихо́дят во сне,\nа нау́тро - уже́ наяву́.\n\n[chorus]\nУ́мка све́тит для тебя́\nв ка́ждом за́ле, ка́ждый день;\nлишь косни́сь - проснётся зал, —\nУ́мка све́тит для тебя́.",
+    "seed": 4,
+    "bpm": 66,
+    "duration": 194.73,
+    "timesignature": "4",
+    "language": "ru",
+    "keyscale": "F major",
+    "generate_audio_codes": false,
+    "cfg_scale": 2.0,
+    "temperature": 0.85,
+    "top_p": 0.9,
+    "top_k": 0,
+    "min_p": 0.0
+   }
+  },
+  "10": {
+   "class_type": "LoadAudio",
+   "inputs": {
+    "audio": "final_v3/v3_ru_s1_guide_18f316c0.flac"
+   }
+  },
+  "11": {
+   "class_type": "VAEEncodeAudio",
+   "inputs": {
+    "audio": [
+     "10",
+     0
+    ],
+    "vae": [
+     "1",
+     2
+    ]
+   }
+  },
+  "20": {
+   "class_type": "AceStepCoverControl",
+   "inputs": {
+    "model": [
+     "5",
+     0
+    ],
+    "guide": [
+     "11",
+     0
+    ],
+    "cover_strength": 0.7,
+    "timbre_mode": "none",
+    "timbre_crop": "3x10s"
+   }
+  },
+  "4": {
+   "class_type": "EmptyAceStep1.5LatentAudio",
+   "inputs": {
+    "seconds": 194.73,
+    "batch_size": 1
+   }
+  },
+  "6": {
+   "class_type": "KSampler",
+   "inputs": {
+    "model": [
+     "20",
+     0
+    ],
+    "positive": [
+     "2",
+     0
+    ],
+    "negative": [
+     "3",
+     0
+    ],
+    "latent_image": [
+     "4",
+     0
+    ],
+    "seed": 4,
+    "steps": 8,
+    "cfg": 1.0,
+    "sampler_name": "euler",
+    "scheduler": "simple",
+    "denoise": 1.0
+   }
+  },
+  "9": {
+   "class_type": "AceStepLyricCoverage",
+   "inputs": {
+    "model": [
+     "5",
+     0
+    ],
+    "clip": [
+     "1",
+     1
+    ],
+    "positive": [
+     "2",
+     0
+    ],
+    "latent": [
+     "6",
+     0
+    ],
+    "lyrics": "[verse]\nТы вхо́дишь в зал, где тишина́,\nпортре́т неви́дим в темноте́;\nшагни́ - зажжётся мя́гкий свет,\nи улыбнётся он тебе́.\n\n[chorus]\nУ́мка све́тит для тебя́\nв ка́ждом за́ле, ка́ждый день;\nлишь косни́сь - проснётся зал, —\nУ́мка све́тит для тебя́.\n\n[verse]\nВот гид ведёт за за́лом зал,\nи свет за ним, как тень, идёт;\nпусть да́же связь оборвала́сь —\nрасска́з, как пре́жде, не замрёт.\n\n[chorus]\nУ́мка све́тит для тебя́\nв ка́ждом за́ле, ка́ждый день;\nлишь косни́сь - проснётся зал, —\nУ́мка све́тит для тебя́.\n\n[bridge]\nИ ноча́ми, когда́ все уйду́т,\nи экра́ны пою́т: «Я живу́»;\nи нови́нки прихо́дят во сне,\nа нау́тро - уже́ наяву́.\n\n[chorus]\nУ́мка све́тит для тебя́\nв ка́ждом за́ле, ка́ждый день;\nлишь косни́сь - проснётся зал, —\nУ́мка све́тит для тебя́.",
+    "language": "ru",
+    "inference_steps": 8,
+    "noise_seed": 42,
+    "save_path": "/home/newub/w/vamp-interface/exp_output/final_v3/aas/v3_ru_cover_dry_l-acute_g-v3_ru_s1_cs0.70_t-none_s4.json"
+   }
+  }
+ }
+}

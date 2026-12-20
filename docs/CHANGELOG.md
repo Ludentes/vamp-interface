@@ -8,6 +8,11 @@ Major documentation changes, newest first. Research docs are append-only evidenc
 
 
 
+## 2026-12-21 — final songs on lyrics v3
+
+- New `docs/research/2026-12-21-final-songs-v3-results.md` and `docs/runbooks/music-final-songs-v3-verification.md`: four Umka songs (v3, v3b; EN, RU), ACE plain and cover, harness scores, blind pack.
+- `_topics/music-generation.md`: open work updated.
+
 ## 2026-12-21 — ACE-steered pipeline
 
 - New `docs/research/2026-12-21-ace-steered-pipeline.md` (supersedes the 2026-12-20 final-songs decisions): ACE is the final generator, steered by our score; pauses, cover mode, synthetic-voice diction, the measurement harness, word stress and lyrics v3.

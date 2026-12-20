@@ -1,0 +1,151 @@
+{
+ "tag": "v3b_en_plain_capA_dry_d167_s106",
+ "song": "v3b_en",
+ "mode": "plain",
+ "caption": "capA_dry",
+ "caption_text": "romantic era art song, Chopin nocturne style, solo grand piano, full rich piano texture from the first bar, strong confident vocal entry right at the start, no long intro, flowing arpeggiated left hand, ornamented melody, dry close-mic female vocal, minimal reverb, intimate, bright, wintry, New Year, 66 bpm",
+ "seed": 106,
+ "lyric_mode": "plain",
+ "lyrics_file": "data/song_spec/lyrics/umka.v3b.en.txt",
+ "bpm": 66,
+ "seconds": 167.0,
+ "keyscale": "Eb major",
+ "score_midi": null,
+ "lyrics": "[verse]\nThe last door locks, the lights go down,\nthe whole museum falls asleep,\nbut one small screen is glowing still\nand sends its heartbeat, slow and deep:\n\n[chorus]\nUmka, I'm here,\njust a light in the dark of the hall.\nUmka, I'm here,\nand I'm ready the moment you call.\n\n[verse]\nBefore the dawn, while no one sees,\nthe morning's pictures find their way;\nthen just one touch, and room by room\nthe lights come up and greet the day.\n\n[chorus]\nUmka, I'm here,\njust a light in the dark of the hall.\nUmka, I'm here,\nand I'm ready the moment you call.\n\n[bridge]\nOnce a bell rang all night long,\nfor one lamp that blinked hello;\nstorms may come and cut the line,\nstill the story carries on.\n\n[chorus]\nUmka, I'm here,\njust a light in the dark of the hall.\nUmka, I'm here,\nand the doors are flung open to all.",
+ "wall_s": 9.01,
+ "status": "success",
+ "audio": "/home/newub/w/vamp-interface/exp_output/final_v3/audio/plain/v3b_en_plain_capA_dry_d167_s106_00001.flac",
+ "workflow": {
+  "1": {
+   "class_type": "CheckpointLoaderSimple",
+   "inputs": {
+    "ckpt_name": "ace_step_1.5_turbo_aio.safetensors"
+   }
+  },
+  "3": {
+   "class_type": "ConditioningZeroOut",
+   "inputs": {
+    "conditioning": [
+     "2",
+     0
+    ]
+   }
+  },
+  "5": {
+   "class_type": "ModelSamplingAuraFlow",
+   "inputs": {
+    "model": [
+     "1",
+     0
+    ],
+    "shift": 3.0
+   }
+  },
+  "7": {
+   "class_type": "VAEDecodeAudio",
+   "inputs": {
+    "samples": [
+     "6",
+     0
+    ],
+    "vae": [
+     "1",
+     2
+    ]
+   }
+  },
+  "8": {
+   "class_type": "SaveAudio",
+   "inputs": {
+    "audio": [
+     "7",
+     0
+    ],
+    "filename_prefix": "plain/v3b_en_plain_capA_dry_d167_s106"
+   }
+  },
+  "2": {
+   "class_type": "TextEncodeAceStepAudio1.5",
+   "inputs": {
+    "clip": [
+     "1",
+     1
+    ],
+    "tags": "romantic era art song, Chopin nocturne style, solo grand piano, full rich piano texture from the first bar, strong confident vocal entry right at the start, no long intro, flowing arpeggiated left hand, ornamented melody, dry close-mic female vocal, minimal reverb, intimate, bright, wintry, New Year, 66 bpm",
+    "lyrics": "[verse]\nThe last door locks, the lights go down,\nthe whole museum falls asleep,\nbut one small screen is glowing still\nand sends its heartbeat, slow and deep:\n\n[chorus]\nUmka, I'm here,\njust a light in the dark of the hall.\nUmka, I'm here,\nand I'm ready the moment you call.\n\n[verse]\nBefore the dawn, while no one sees,\nthe morning's pictures find their way;\nthen just one touch, and room by room\nthe lights come up and greet the day.\n\n[chorus]\nUmka, I'm here,\njust a light in the dark of the hall.\nUmka, I'm here,\nand I'm ready the moment you call.\n\n[bridge]\nOnce a bell rang all night long,\nfor one lamp that blinked hello;\nstorms may come and cut the line,\nstill the story carries on.\n\n[chorus]\nUmka, I'm here,\njust a light in the dark of the hall.\nUmka, I'm here,\nand the doors are flung open to all.",
+    "seed": 106,
+    "bpm": 66,
+    "duration": 167.0,
+    "timesignature": "4",
+    "language": "en",
+    "keyscale": "Eb major",
+    "generate_audio_codes": true,
+    "cfg_scale": 2.0,
+    "temperature": 0.85,
+    "top_p": 0.9,
+    "top_k": 0,
+    "min_p": 0.0
+   }
+  },
+  "4": {
+   "class_type": "EmptyAceStep1.5LatentAudio",
+   "inputs": {
+    "seconds": 167.0,
+    "batch_size": 1
+   }
+  },
+  "6": {
+   "class_type": "KSampler",
+   "inputs": {
+    "model": [
+     "5",
+     0
+    ],
+    "positive": [
+     "2",
+     0
+    ],
+    "negative": [
+     "3",
+     0
+    ],
+    "latent_image": [
+     "4",
+     0
+    ],
+    "seed": 106,
+    "steps": 8,
+    "cfg": 1.0,
+    "sampler_name": "euler",
+    "scheduler": "simple",
+    "denoise": 1.0
+   }
+  },
+  "9": {
+   "class_type": "AceStepLyricCoverage",
+   "inputs": {
+    "model": [
+     "5",
+     0
+    ],
+    "clip": [
+     "1",
+     1
+    ],
+    "positive": [
+     "2",
+     0
+    ],
+    "latent": [
+     "6",
+     0
+    ],
+    "lyrics": "[verse]\nThe last door locks, the lights go down,\nthe whole museum falls asleep,\nbut one small screen is glowing still\nand sends its heartbeat, slow and deep:\n\n[chorus]\nUmka, I'm here,\njust a light in the dark of the hall.\nUmka, I'm here,\nand I'm ready the moment you call.\n\n[verse]\nBefore the dawn, while no one sees,\nthe morning's pictures find their way;\nthen just one touch, and room by room\nthe lights come up and greet the day.\n\n[chorus]\nUmka, I'm here,\njust a light in the dark of the hall.\nUmka, I'm here,\nand I'm ready the moment you call.\n\n[bridge]\nOnce a bell rang all night long,\nfor one lamp that blinked hello;\nstorms may come and cut the line,\nstill the story carries on.\n\n[chorus]\nUmka, I'm here,\njust a light in the dark of the hall.\nUmka, I'm here,\nand the doors are flung open to all.",
+    "language": "en",
+    "inference_steps": 8,
+    "noise_seed": 42,
+    "save_path": "/home/newub/w/vamp-interface/exp_output/final_v3/aas/v3b_en_plain_capA_dry_d167_s106.json"
+   }
+  }
+ }
+}

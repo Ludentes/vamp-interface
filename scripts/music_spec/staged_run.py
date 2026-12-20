@@ -9,7 +9,12 @@ exp_output/song_spec/staged/<name>/.
 
 Usage:
     python -m scripts.music_spec.staged_run --lang en --name en_S1 [--idea "..."] [--rounds 3] [--style NAME]
+        [--lyrics PATH] [--song "..."] [--drafts-dir DIR] [--out-dir DIR] [--reuse ARTIFACTS.json]
 Writes data/song_spec/drafts/staged/<name>.lead (+ .abc, .lyrics.json) when every stage passes.
+--lyrics defaults to data/song_spec/lyrics/umka.<lang>.txt; --song replaces the one-sentence song description.
+--reuse takes another draft's artifacts.json (e.g. the same song in the other language): each stage that passes this
+draft's checks is kept without asking the model; the first one that fails is sent back as a previous answer with its
+violations ("change as little as possible"), so the two languages share as much melody as their stresses allow.
 """
 from __future__ import annotations
 
@@ -76,7 +81,8 @@ def facts_table(lines: list[staged.Line]) -> str:
     pairs = [(i + 1, j + 1) for i, j in staged.similar_lines(lines) if lines[i].section == lines[j].section]
     return ("\n".join(rows) + "\n(UPPER CASE = stressed syllable; x = unstressed, / = stressed; hyphens join the "
             "syllables of one word; a lower-case monosyllable is an unstressed function word.)\n"
-            f"Lines with matching syllable patterns (share a melody): {pairs or 'none'}")
+            f"Lines with matching syllable patterns (each shares a melody with at least one of its partners): "
+            f"{pairs or 'none'}")
 
 
 def limits(st: staged.Style) -> str:
@@ -98,12 +104,12 @@ def limits(st: staged.Style) -> str:
 
 
 def prompt(stage: str, lines, artifacts: dict, lang: str, idea: str, retry: tuple[str, list[str]] | None,
-           stalled: str = "") -> str:
+           stalled: str = "", song: str = SONG) -> str:
     earlier = staged.STAGES[:staged.STAGES.index(stage)]
     done = {k: artifacts[k] for k in earlier if k in artifacts}
     st = staged.style_of(artifacts)
     p = [f"You are a composer working stage by stage. Stage now: {stage.upper()}. Do only this stage.",
-         f"The song: {SONG} Language of the lyrics: {lang}. {('Character for this draft: ' + idea) if idea else ''}",
+         f"The song: {song} Language of the lyrics: {lang}. {('Character for this draft: ' + idea) if idea else ''}",
          "Everything you need is in this message; do not read files.",
          "LYRIC LINES (numbered from 1, as in every check message):\n" + facts_table(lines),
          "LIMITS OF THIS STYLE (" + st.name + "; these numbers override any in the theory text):\n" + limits(st),
@@ -151,15 +157,31 @@ def parse_json(answer: str) -> dict:
     return json.loads(answer[i:j + 1] if 0 <= i < j else answer)
 
 
+def lyrics_ref(lyrics: str | Path | None, lang: str) -> str:
+    """The lyric path as the lead sheet records it: repo-relative when inside the repo (compose and spec resolve it
+    against the repo), else absolute. None = the default umka.<lang>.txt."""
+    if lyrics is None:
+        return f"data/song_spec/lyrics/umka.{lang}.txt"
+    p = Path(lyrics)
+    p = p if p.is_absolute() else (Path.cwd() / p)
+    p = p.resolve()
+    try:
+        return str(p.relative_to(REPO))
+    except ValueError:
+        return str(p)
+
+
 def run(lang: str, name: str, idea: str, rounds: int, ask=ask_kimi, style: str = "common_practice",
-        restarts: int = 1) -> dict:
+        restarts: int = 1, lyrics: str | Path | None = None, song: str = SONG, drafts_dir: Path | None = None,
+        out_dir: Path | None = None, reuse: dict | None = None) -> dict:
     """Stage by stage with repair rounds; if a later stage stalls, start again from the plan (at most
-    `restarts` times) with the stall's violations, since the cause is usually an earlier choice."""
-    lyr_rel = f"data/song_spec/lyrics/umka.{lang}.txt"
+    `restarts` times) with the stall's violations, since the cause is usually an earlier choice.
+    `reuse`: another draft's artifacts; its stages are tried first (first run only, see the module doc)."""
+    lyr_rel = lyrics_ref(lyrics, lang)
     lines = staged.facts(REPO / lyr_rel)
-    out = OUT / name
+    out = (out_dir or OUT) / name
     out.mkdir(parents=True, exist_ok=True)
-    log = {"name": name, "lang": lang, "idea": idea, "style": style, "stages": {}}
+    log = {"name": name, "lang": lang, "idea": idea, "style": style, "lyrics": lyr_rel, "stages": {}}
     stalled = ""
     for run_no in range(restarts + 1):
         artifacts: dict = {"style": staged.STYLES[style].name}
@@ -167,9 +189,20 @@ def run(lang: str, name: str, idea: str, rounds: int, ask=ask_kimi, style: str =
         failed = None
         for stage in staged.STAGES:
             retry = None
+            if reuse and run_no == 0 and stage in reuse:
+                try:
+                    rv = staged.VALIDATORS[stage](lines, {**artifacts, stage: reuse[stage]})
+                except Exception as e:  # the reused stage does not even fit this lyric: a violation like any other
+                    rv = [f"could not check the reused answer: {type(e).__name__}: {e}"]
+                log.setdefault("reuse", {})[stage] = len(rv)
+                print(f"{name} {stage} reuse: {len(rv)} violations", flush=True)
+                if not rv:
+                    artifacts[stage] = reuse[stage]
+                    continue
+                retry = ("```json\n" + json.dumps(reuse[stage], ensure_ascii=False) + "\n```", rv)
             for attempt in range(1, rounds + 1):
                 base = out / f"{tag}{stage}_{attempt}"
-                text = prompt(stage, lines, artifacts, lang, idea, retry, stalled if stage == "plan" else "")
+                text = prompt(stage, lines, artifacts, lang, idea, retry, stalled if stage == "plan" else "", song)
                 base.with_suffix(".prompt.txt").write_text(text, encoding="utf-8")
                 t0 = time.time()
                 try:
@@ -212,14 +245,15 @@ def run(lang: str, name: str, idea: str, rounds: int, ask=ask_kimi, style: str =
         (out / "log.json").write_text(json.dumps(log, indent=1), encoding="utf-8")
         return log
     (out / "artifacts.json").write_text(json.dumps(artifacts, ensure_ascii=False, indent=1), encoding="utf-8")
-    DRAFTS.mkdir(parents=True, exist_ok=True)
-    lead = DRAFTS / f"{name}.lead"
+    drafts = drafts_dir or DRAFTS
+    drafts.mkdir(parents=True, exist_ok=True)
+    lead = drafts / f"{name}.lead"
     lead.write_text(staged.assemble(lines, artifacts, lyr_rel, name), encoding="utf-8")
     abc, side = build(lead.read_text(encoding="utf-8"))
     side["written_by"] = f"{os.environ.get('KIMI_DELEGATE_MODEL', MODEL)}, staged drafting (scripts/music_spec/staged_run.py)"
     lead.with_suffix(".abc").write_text(abc, encoding="utf-8")
     lead.with_suffix(".lyrics.json").write_text(json.dumps(side, ensure_ascii=False, indent=1), encoding="utf-8")
-    log["lead"] = str(lead.relative_to(REPO))
+    log["lead"] = lyrics_ref(lead, lang)
     (out / "log.json").write_text(json.dumps(log, indent=1), encoding="utf-8")
     return log
 
@@ -231,9 +265,18 @@ def main(argv=None) -> int:
     ap.add_argument("--idea", default="")
     ap.add_argument("--rounds", type=int, default=3)
     ap.add_argument("--style", default="common_practice", choices=sorted(staged.STYLES))
+    ap.add_argument("--lyrics", default=None, help="lyric file (default data/song_spec/lyrics/umka.<lang>.txt)")
+    ap.add_argument("--song", default=SONG, help="one-sentence description of the song for the prompt")
+    ap.add_argument("--drafts-dir", type=Path, default=None, help=f"where the lead goes (default {DRAFTS})")
+    ap.add_argument("--out-dir", type=Path, default=None, help=f"prompt/answer log root (default {OUT})")
+    ap.add_argument("--reuse", type=Path, default=None, help="artifacts.json of another draft to start from")
     a = ap.parse_args(argv)
+    if a.lyrics is not None and not (REPO / lyrics_ref(a.lyrics, a.lang)).is_file():
+        ap.error(f"--lyrics {a.lyrics}: no such file")
+    reuse = json.loads(a.reuse.read_text(encoding="utf-8")) if a.reuse else None
     try:
-        log = run(a.lang, a.name, a.idea, a.rounds, style=a.style)
+        log = run(a.lang, a.name, a.idea, a.rounds, style=a.style, lyrics=a.lyrics, song=a.song,
+                  drafts_dir=a.drafts_dir, out_dir=a.out_dir, reuse=reuse)
     except QuotaExhausted as e:
         print(e)
         return 75

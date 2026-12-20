@@ -270,7 +270,7 @@ Every research thread, its report, what it decided, and where its follow-ups liv
 
 ## Open work (2026-12-21)
 
-**ACE-steered finals** (`2026-12-21-ace-steered-pipeline.md`): final songs on lyrics v3 and v3b, EN and RU, archive `exp_output/final_v3/`; then a blind pack for Kirill. Open: Kirill's verdicts on the follow-up takes (dry Russian, drums or not); EN stress control untested; harness gates need more ratings.
+**ACE-steered finals** (`2026-12-21-ace-steered-pipeline.md`, results `2026-12-21-final-songs-v3-results.md`): four songs on lyrics v3 and v3b built, archive `exp_output/final_v3/`; 0/317 takes pass every gate (start level mostly); EN covers keep our tune, RU covers do not (RU uses plain ACE); ACE holds the voice at F#4–G4. Blind pack `final-v3-2026-12-21` waits for Kirill's ratings. Next for RU covers: RU timbre reference, lengthen mode, 2-bar hooks. Open: Kirill's verdicts on the follow-up takes (dry Russian, drums or not); EN stress control untested; harness gates need more ratings.
 
 ## Open work (2026-12-20 night)
 

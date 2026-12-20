@@ -21,3 +21,29 @@ v2 vs v1 (what changed and why): `ru_diction/report.md`.
 
 Stems (vocal with reverb, piano with reverb, dry vocal) are in `../<song>/final/stems/`.
 Credits and licences: `CREDITS.md`.
+
+## New lyrics (v3 / v3b), ACE-Step 1.5 steered by our score (2026-12-21)
+
+Lyrics: main «Умка светит для тебя» / "Umka keeps the light for you" (`data/song_spec/lyrics/umka.v3.{en,ru}.txt`)
+and alternative «Умка, я здесь» / "Umka, I'm here" (`umka.v3b.{en,ru}.txt`). ACE-Step 1.5 turbo at 66 bpm. A
+`cover` take is ACE's cover mode over our sung guide (Awata voice with our melody, `exp_output/final_v3/guides/`).
+A `plain` take is ACE alone, with no guide. Every file was picked by the measurement harness; decisions and all
+numbers are in `exp_output/final_v3/report.md`. Audio is git-ignored. Each take's settings are in
+`exp_output/final_v3/takes/<take>.json`.
+
+| File | Song | How it was made | Harness notes |
+|---|---|---|---|
+| `umka_v3_en_cover.flac` | main EN | cover, G4 guide, strength 0.85 | sings our tune (kappa 0.68); start a bit quiet |
+| `umka_v3_en_plain.flac` | main EN | plain | clear words (0.91); quiet start |
+| `umka_v3_en_runner_up.flac` | main EN | cover, F#4 guide, strength 1.0 | slightly lower voice; some buzz |
+| `umka_v3_ru_cover.flac` | main RU | cover, E4 guide, strength 1.0 | does not keep our tune (0.22) |
+| `umka_v3_ru_plain.flac` | main RU | plain | clear words (0.89); quiet start, some buzz |
+| `umka_v3_ru_drums.flac` | main RU | plain, **with drums** | only the start is quiet |
+| `umka_v3b_en_cover.flac` | alternative EN | cover, E4 guide, strength 0.85 | our tune (0.51), lowest voice (E4); metallic ringing |
+| `umka_v3b_en_plain.flac` | alternative EN | plain | 2 lines skipped |
+| `umka_v3b_en_runner_up.flac` | alternative EN | cover, E4 guide, strength 0.85 | less ringing; clicks |
+| `umka_v3b_ru_cover.flac` | alternative RU | cover, E4 guide, strength 0.7 | weak words and tune |
+| `umka_v3b_ru_plain.flac` | alternative RU | plain | clear words (0.89), nothing skipped; quiet start |
+| `umka_v3b_ru_runner_up.flac` | alternative RU | cover, E4 guide, strength 1.0 | weak words and tune |
+
+Blind listening pack: `exp_output/song_spec/listening/final-v3-2026-12-21/`.

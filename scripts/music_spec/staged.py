@@ -198,7 +198,8 @@ def ending(lines: list[Line], i: int) -> str:
     a section end closes; a comma, colon, question or nothing stays open (the period: question, then answer)."""
     if i == len(lines) - 1:
         return "ends the song"
-    if lines[i].end_punct in ".!;" or i in ends_of_sections(lines):
+    # end_punct is "" for a line without punctuation, and "" in ".!;" is True: test it explicitly (final_v3 review)
+    if (lines[i].end_punct and lines[i].end_punct in ".!;") or i in ends_of_sections(lines):
         return "closes"
     return "stays open"
 
@@ -247,13 +248,21 @@ def validate_plan(lines: list[Line], a: dict) -> list[str]:
                 if abs(len(lines[i].tokens) - len(lines[j].tokens)) > 3:
                     v.append(f"lines {j + 1} and {i + 1} share melody {base(l['group'])} but have "
                              f"{len(lines[j].tokens)} and {len(lines[i].tokens)} syllables: too different to share")
+    # verse and chorus usually contrast, so only same-section partners count. Each parallel line shares its melody
+    # with at least one partner, not with all of them: a 4-line verse may be A B A B' as well as A A' A A'
+    # (a 24-line song with one melody per section was the only legal plan before; final_v3 review).
+    partners: dict[int, list[int]] = {}
     for i, j in similar_lines(lines):
-        if lines[i].section != lines[j].section:
-            continue  # verse and chorus usually contrast; pairing across sections is the composer's choice
-        if base(L[i]["group"]) != base(L[j]["group"]):
-            v.append(f"lines {i + 1} and {j + 1} have matching syllable patterns ({lines[i].pattern} / "
-                     f"{lines[j].pattern}) but different melodies: parallel lines should share a melody "
-                     "(use the same letter, or a primed variant)")
+        if lines[i].section == lines[j].section:
+            partners.setdefault(i, []).append(j)
+            partners.setdefault(j, []).append(i)
+    for i in sorted(partners):
+        if not any(base(L[i]["group"]) == base(L[j]["group"]) for j in partners[i]):
+            others = sorted(partners[i])
+            shown = ", ".join(str(j + 1) for j in others[:6]) + (", ..." if len(others) > 6 else "")
+            v.append(f"line {i + 1} has the syllable pattern {lines[i].pattern}, matched by lines {shown}, but "
+                     "shares a melody with none of them: parallel lines should share a melody (use the letter of "
+                     "one of them, or a primed variant)")
     if len({base(l["group"]) for l in L}) == len(L):
         v.append("no two lines share a melody: a song repeats its melodic phrases")
     c = p.get("climax_line")
@@ -719,7 +728,9 @@ def assemble(lines: list[Line], a: dict, lyrics_rel: str, title: str = "") -> st
     for i, L in enumerate(lines):
         if L.section != section:
             section = L.section
-            idx = [l.index for l in lines if l.section == section]
+            idx = [i]  # this block only: a repeated section (the second chorus) gets its own chords line
+            while idx[-1] + 1 < len(lines) and lines[idx[-1] + 1].section == section:
+                idx.append(idx[-1] + 1)
             out.append(f"% {section}")
             out.append("chords: " + " | ".join(a["harmony"]["lines"][j]["chords"] for j in idx))
         toks = []
