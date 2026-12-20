@@ -167,6 +167,9 @@ pipeline. First check whether they agree with Kirill's ratings before trusting t
 
 ## Next steps
 
+Superseded by the plan in `2026-12-20-melody-grading-prior-art.md` (prior art found for most of this).
+
+
 1. Build the phrase checker (layer 1) and calibrate it on a real-melody corpus; check it against Kirill's eight
    ratings.
 2. Run SongEval and SongBench on the 16 YuE2 renders; compare with the ratings.

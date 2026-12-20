@@ -11,6 +11,9 @@ Major documentation changes, newest first. Research docs are append-only evidenc
 - `scripts/research/save_source.py`: detects PDFs by magic bytes, not only by content type.
 - Phrase checker (`scripts/music_spec/phrase_check.py`, `phrase_corpus.py`), SongEval on the 16 renders,
   a sung preview (default) and a new blind pack; results in the theory doc's *Results* section.
+- **New:** `docs/research/2026-12-20-melody-grading-prior-art.md`: two prior-art surveys (sources archived),
+  an LBDM boundary spike, and the revised plan (fix the repetition penalty, port ReLyMe rules, POP909, IDyOM).
+- `scripts/music_spec/to_musicxml.py`: MusicXML export with word-aware lyric syllables.
 
 ## 2026-12-20 — music: studio steps and end-to-end renders
 

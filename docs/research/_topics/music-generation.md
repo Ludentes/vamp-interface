@@ -198,6 +198,10 @@ Dead/superseded: YuE, DiffRhythm, MusicGen, ACE v1 wrapper packs.
   Results (same doc): a phrase checker calibrated on 8,240 folk songs + 364 chorales separates real songs
   from drafts but does not predict Kirill's ratings (n=8); every draft has far more short notes than real
   songs; SongEval on renders agrees on the top pool only. New default sung preview; re-listen pack pending.
+- Prior art (2026-12-20): `2026-12-20-melody-grading-prior-art.md` — most of the hand-built checker exists
+  (melody-features, AMADS, IDyOM, LBDM, POP909 phrase labels, ReLyMe lyric-fit scorer); our scorer penalises
+  repetition, which the literature says lines need; LBDM spike: the two favourite drafts are the only ones
+  whose strongest melodic breaks fall at line ends. Plan there supersedes the theory doc's next steps.
 - End-to-end (2026-12-20): YuE2 sings a fixed spec plan with sung_right 0.41–0.80 against a
   wrong-spec control of 0.09–0.26; author drafts best-take ~0.80 vs YuE2's own ~0.68; seed choice
   matters (0.41 vs 0.71). Drafting-comparison doc, *End-to-end renders and spec adherence*.
