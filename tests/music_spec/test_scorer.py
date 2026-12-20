@@ -290,3 +290,74 @@ def test_compare_mismatched_control_is_lower(ref):
     other = corrupt.perturb_pitches(ref, seed=0)
     sim = similarity(ref, other)
     assert sim["melody"] < 1.0 and sim["rhythm_f1"] == 1.0
+
+
+def test_compose_song_form_intro_and_repeat():
+    """Song form: an instrumental intro, and a chorus played twice with its own lyric lines."""
+    from scripts.music_spec.compose import build
+    lead = """meter: 4/4
+key: C
+bpm: 60
+lyrics: x.txt
+% intro
+chords: C | G7
+~:16
+% verse
+chords: C | F G
+a:E4:6 b:F4:4 ~:6
+% chorus
+chords: Am | G C
+c:A4:8 d:G4:8
+repeat: chorus
+"""
+    abc, side = build(lead)
+    s = from_abc(abc)
+    assert [float(n.onset) for n in s.notes][:1] == [8.0]          # nothing sung in the intro
+    assert [c.symbol for c in s.chords] == ["C", "G7", "C", "F", "G", "Am", "G", "C", "Am", "G", "C"]
+    assert side["lines"] == ["a b", "c d", "c d"]
+    assert abc.count("% chorus") == 2
+
+
+def test_listening_pack_is_blind_and_gates_render(tmp_path, monkeypatch):
+    import csv
+    import json
+    from scripts.music_spec import listening_pack as lp
+    monkeypatch.setattr(lp, "PACKS", tmp_path / "packs")
+    monkeypatch.setattr(lp, "APPROVALS", tmp_path / "approvals.json")
+    drafts = [str(REPO / "data/song_spec/drafts/claude/en_A.abc"), str(REPO / "data/song_spec/drafts/kimi/en_C.abc")]
+    out = lp.build(drafts, "t", seed=1)
+    assert sorted(p.name for p in out.glob("*.wav")) == ["L01.wav", "L02.wav"]   # names carry no source
+    key = json.loads((out / "KEY.json").read_text())
+    rows = list(csv.reader(open(out / "ratings.csv")))
+    rows[1][1:3] = ["y", "4"]
+    rows[2][1:3] = ["n", "5"]
+    csv.writer(open(out / "ratings.csv", "w", newline="")).writerows(rows)
+    lp.approve("t", min_score=3)
+    assert lp.is_approved(REPO / key["L01"]) and not lp.is_approved(REPO / key["L02"])
+
+
+def _sing(spec, path, transpose=0):
+    """A sine 'vocal' that sings the spec exactly, for calibrating the adherence check."""
+    import wave
+    import numpy as np
+    from scripts.music_spec.render_preview import SR, midi_hz, tone
+    end = max(spec.seconds(n.onset + n.dur) for n in spec.notes)
+    y = np.zeros(int(end * SR) + SR)
+    for n in spec.notes:
+        s = int(spec.seconds(n.onset) * SR)
+        t = tone(midi_hz(n.pitch + transpose), spec.seconds(n.dur) - 0.02, 0.3, partials=(1.0, 0.2))
+        y[s:s + len(t)] += t
+    with wave.open(str(path), "wb") as w:
+        w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR)
+        w.writeframes((y / np.abs(y).max() * 0.8 * 32767).astype("<i2").tobytes())
+
+
+def test_adherence_rewards_the_written_melody(ref, tmp_path):
+    from scripts.music_spec.adherence import measure, spec_track, sung_track
+    r, line = spec_track(ref)
+    _sing(ref, tmp_path / "exact.wav", transpose=12)          # an octave up: one global shift, still exact
+    _sing(corrupt.perturb_pitches(ref, seed=0), tmp_path / "wrong.wav")
+    exact = measure(ref, r, line, sung_track(tmp_path / "exact.wav"))
+    wrong = measure(ref, r, line, sung_track(tmp_path / "wrong.wav"))
+    assert exact["shift_semitones"] == 12 and exact["pitch"] > 0.8 and exact["coverage"] > 0.8
+    assert wrong["pitch"] < exact["pitch"] - 0.2

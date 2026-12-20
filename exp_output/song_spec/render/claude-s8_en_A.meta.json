@@ -1,0 +1,260 @@
+{
+ "draft": "data/song_spec/drafts/claude/en_A.abc",
+ "tag": "claude-s8",
+ "seed": 8,
+ "workflow": {
+  "1": {
+   "class_type": "CheckpointLoaderSimple",
+   "inputs": {
+    "ckpt_name": "yue2_3b_int8_convrot.safetensors"
+   }
+  },
+  "2": {
+   "class_type": "YuE2GenerateMusic",
+   "inputs": {
+    "clip": [
+     "1",
+     1
+    ],
+    "style": "English, romantic art song in the style of a Chopin nocturne, intimate warm female vocal, solo grand piano, gentle, wintry, New Year",
+    "lyrics": "[Verse]\nIn the dark museum halls the kiosks softly glow\nEvery heartbeat says \"I'm alive\", steady, sure and slow\nDasha's hands upon the keys, Chopin in the night\nCode and music share one rhythm, every line is right\n\n[Chorus]\nLight the halls like a New Year tree\nOne button and the rooms wake up for me\nSleep now, alerts, let the bot rest\nDasha's on vacation, she has earned the best",
+    "abc": "X:1\nT:\nM:4/4\nL:1/32\nQ:1/4=66\nV: Vocal clef=treble name=\"Vocal Melody\" snm=\"Vocal\"\nV: Ins clef=treble name=\"Ins Melody\" snm=\"Inst.\"\nK:Eb\n% verse\nV: Vocal\n\"Eb\"z4_B2=c2_e6=d2\"Cm\"=c6_B2=G6_A2|\"Bb7\"_B4=G4=F6=G2\"Eb\"_E16|\"Eb\"=G6_A2_B6=G2\"Ab\"=c4_B2_B2_A8|\"Fm\"=F6=G2_A4=G4\"Bb7\"=F16|\nV: Ins\nZ4|\nV: Vocal\n\"Ab\"=c6_B2_A6_B2\"Cm\"=c6=d2_e8|\"Bb7\"=d6=c2_B4_A4\"Eb\"=G16|\"Cm\"_e4=d4=c6_B2\"Fm\"_A4=G4=F6=G2|\"Bb7\"_A6=G2=F4=D4\"Eb\"_E16|\nV: Ins\nZ4|\n% chorus\nV: Vocal\n\"Eb\"_e6=f2=g8=g4=f4_e8|\"Bb7\"=d8_B24|\"Ab\"=c8_e6=d2\"Fm\"=c4_B4=c8|\"Bb7\"=f8=d8\"Eb\"_e4_B12|\nV: Ins\nZ4|\nV: Vocal\n\"Eb\"=g8_e6=f2\"Bb\"=d12=c2_B2|\"Ab\"_A8=c8-\"Fm\"=c16|\"Bb7\"_B6=c2=d4_e4=f8=d4_e2=c2|\"Eb\"=g12=f4_e16|\nV: Ins\nZ4|\n",
+    "seed": 8,
+    "mode": "full",
+    "max_duration": 240.0,
+    "temperature": 1.0,
+    "top_p": 0.95,
+    "top_k": 100,
+    "repetition_penalty": 1.2
+   }
+  },
+  "3": {
+   "class_type": "ConditioningZeroOut",
+   "inputs": {
+    "conditioning": [
+     "2",
+     0
+    ]
+   }
+  },
+  "4": {
+   "class_type": "EmptyYuE2LatentAudio",
+   "inputs": {
+    "seconds": [
+     "2",
+     1
+    ],
+    "batch_size": 1
+   }
+  },
+  "5": {
+   "class_type": "KSampler",
+   "inputs": {
+    "model": [
+     "1",
+     0
+    ],
+    "positive": [
+     "2",
+     0
+    ],
+    "negative": [
+     "3",
+     0
+    ],
+    "latent_image": [
+     "4",
+     0
+    ],
+    "seed": 8,
+    "steps": 32,
+    "cfg": 1.0,
+    "sampler_name": "dpm_2",
+    "scheduler": "sgm_uniform",
+    "denoise": 1.0
+   }
+  },
+  "6": {
+   "class_type": "VAEDecodeAudio",
+   "inputs": {
+    "samples": [
+     "5",
+     0
+    ],
+    "vae": [
+     "1",
+     2
+    ]
+   }
+  },
+  "7": {
+   "class_type": "SaveAudio",
+   "inputs": {
+    "audio": [
+     "6",
+     0
+    ],
+    "filename_prefix": "song_spec/claude-s8_en_A"
+   }
+  }
+ },
+ "history": {
+  "prompt": [
+   9,
+   "c23cef0c-43dd-434a-b9c6-112df048edb1",
+   {
+    "1": {
+     "class_type": "CheckpointLoaderSimple",
+     "inputs": {
+      "ckpt_name": "yue2_3b_int8_convrot.safetensors"
+     }
+    },
+    "2": {
+     "class_type": "YuE2GenerateMusic",
+     "inputs": {
+      "clip": [
+       "1",
+       1
+      ],
+      "style": "English, romantic art song in the style of a Chopin nocturne, intimate warm female vocal, solo grand piano, gentle, wintry, New Year",
+      "lyrics": "[Verse]\nIn the dark museum halls the kiosks softly glow\nEvery heartbeat says \"I'm alive\", steady, sure and slow\nDasha's hands upon the keys, Chopin in the night\nCode and music share one rhythm, every line is right\n\n[Chorus]\nLight the halls like a New Year tree\nOne button and the rooms wake up for me\nSleep now, alerts, let the bot rest\nDasha's on vacation, she has earned the best",
+      "abc": "X:1\nT:\nM:4/4\nL:1/32\nQ:1/4=66\nV: Vocal clef=treble name=\"Vocal Melody\" snm=\"Vocal\"\nV: Ins clef=treble name=\"Ins Melody\" snm=\"Inst.\"\nK:Eb\n% verse\nV: Vocal\n\"Eb\"z4_B2=c2_e6=d2\"Cm\"=c6_B2=G6_A2|\"Bb7\"_B4=G4=F6=G2\"Eb\"_E16|\"Eb\"=G6_A2_B6=G2\"Ab\"=c4_B2_B2_A8|\"Fm\"=F6=G2_A4=G4\"Bb7\"=F16|\nV: Ins\nZ4|\nV: Vocal\n\"Ab\"=c6_B2_A6_B2\"Cm\"=c6=d2_e8|\"Bb7\"=d6=c2_B4_A4\"Eb\"=G16|\"Cm\"_e4=d4=c6_B2\"Fm\"_A4=G4=F6=G2|\"Bb7\"_A6=G2=F4=D4\"Eb\"_E16|\nV: Ins\nZ4|\n% chorus\nV: Vocal\n\"Eb\"_e6=f2=g8=g4=f4_e8|\"Bb7\"=d8_B24|\"Ab\"=c8_e6=d2\"Fm\"=c4_B4=c8|\"Bb7\"=f8=d8\"Eb\"_e4_B12|\nV: Ins\nZ4|\nV: Vocal\n\"Eb\"=g8_e6=f2\"Bb\"=d12=c2_B2|\"Ab\"_A8=c8-\"Fm\"=c16|\"Bb7\"_B6=c2=d4_e4=f8=d4_e2=c2|\"Eb\"=g12=f4_e16|\nV: Ins\nZ4|\n",
+      "seed": 8,
+      "mode": "full",
+      "max_duration": 240.0,
+      "temperature": 1.0,
+      "top_p": 0.95,
+      "top_k": 100,
+      "repetition_penalty": 1.2
+     }
+    },
+    "3": {
+     "class_type": "ConditioningZeroOut",
+     "inputs": {
+      "conditioning": [
+       "2",
+       0
+      ]
+     }
+    },
+    "4": {
+     "class_type": "EmptyYuE2LatentAudio",
+     "inputs": {
+      "seconds": [
+       "2",
+       1
+      ],
+      "batch_size": 1
+     }
+    },
+    "5": {
+     "class_type": "KSampler",
+     "inputs": {
+      "model": [
+       "1",
+       0
+      ],
+      "positive": [
+       "2",
+       0
+      ],
+      "negative": [
+       "3",
+       0
+      ],
+      "latent_image": [
+       "4",
+       0
+      ],
+      "seed": 8,
+      "steps": 32,
+      "cfg": 1.0,
+      "sampler_name": "dpm_2",
+      "scheduler": "sgm_uniform",
+      "denoise": 1.0
+     }
+    },
+    "6": {
+     "class_type": "VAEDecodeAudio",
+     "inputs": {
+      "samples": [
+       "5",
+       0
+      ],
+      "vae": [
+       "1",
+       2
+      ]
+     }
+    },
+    "7": {
+     "class_type": "SaveAudio",
+     "inputs": {
+      "audio": [
+       "6",
+       0
+      ],
+      "filename_prefix": "song_spec/claude-s8_en_A"
+     }
+    }
+   },
+   {
+    "client_id": "cd4296bc-de24-44c4-9277-525ea08bf007",
+    "create_time": 1797762969446
+   },
+   [
+    "7"
+   ]
+  ],
+  "outputs": {
+   "7": {
+    "audio": [
+     {
+      "filename": "claude-s8_en_A_00001.flac",
+      "subfolder": "song_spec",
+      "type": "output"
+     }
+    ]
+   }
+  },
+  "status": {
+   "status_str": "success",
+   "completed": true,
+   "messages": [
+    [
+     "execution_start",
+     {
+      "prompt_id": "c23cef0c-43dd-434a-b9c6-112df048edb1",
+      "timestamp": 1797762969447
+     }
+    ],
+    [
+     "execution_cached",
+     {
+      "nodes": [],
+      "prompt_id": "c23cef0c-43dd-434a-b9c6-112df048edb1",
+      "timestamp": 1797762969447
+     }
+    ],
+    [
+     "execution_success",
+     {
+      "prompt_id": "c23cef0c-43dd-434a-b9c6-112df048edb1",
+      "timestamp": 1797762977138
+     }
+    ]
+   ]
+  },
+  "meta": {
+   "7": {
+    "node_id": "7",
+    "display_node": "7",
+    "parent_node": null,
+    "real_node_id": "7"
+   }
+  }
+ },
+ "status": "success",
+ "seconds": 9.0,
+ "demo_approved": false
+}

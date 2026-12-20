@@ -289,9 +289,46 @@ redesign:
 5. **ACE lego lottery** (1 hour), only to see whether it beats step 3 on the same metrics.
 6. **Microtonal branch** (about 1 day), after step 3 works.
 
+## Todo: studio steps and model directions not yet built
+
+Added 2026-12-20 after the drafting comparison and the first spec-to-audio renders. Writing our own ComfyUI nodes is
+cheap, so a capability that stock nodes hide is not out of reach.
+
+**Studio steps, cheap ones built 2026-12-20:**
+- Demo approval gate: `scripts/music_spec/listening_pack.py` builds a blind plain-tone pack; approvals go to
+  `data/song_spec/approvals.json`; `yue2_render.py` refuses unapproved drafts unless `--unapproved`.
+- Take selection and comping by adherence: `scripts/music_spec/adherence.py` (pYIN + DTW against the spec, per
+  phrase). Choosing phrases works now; splicing them needs the stem pipeline (one shared tempo map across takes).
+- Song form in the lead sheet: instrumental sections and `repeat: <section>` in `compose.py`.
+
+**Studio steps, todo:**
+- Brief and reference tracks before drafting: mood, form, two or three reference songs.
+- Key chosen for the singer: tessitura and passaggio, open vowels on high or long notes; G2 only checks the range.
+- Whole-song form: full lyrics (verse 2, bridge, final chorus are in `scripts/music_pipeline_shard/build_workflow.py`)
+  need stress marking, then drafts of the whole song.
+- Lyric craft checks: rhyme, vowel on long or high notes, consonant clusters.
+- Producer notes and rewrite: a critique-and-revise loop on whole-song quality, outside the fair comparison.
+- Vocal editing: tune and time to the written melody (the spec makes this automatic), doubles, harmonies, backing vocals.
+- Mastering against a reference track, with a final QC pass (gated clicks).
+- Syllable-to-note channel at render time: YuE2 receives plain lyrics and places syllables itself, so the spec's
+  placement is lost. Options: a custom node that passes timed lyrics, or the symbolic chain (OpenUtau) where the
+  score carries the syllables.
+
+**Model directions from the architecture reviews (agreed 2026-12-20), in this order:**
+1. **ACE-Step lyric-coverage score (AAS):** cross-attention of fixed DiT heads, one partial forward per candidate,
+   no training. Rerank best-of-N and flag skipped lines. A ComfyUI attention patch plus about 200 lines ported from
+   upstream `dit_score.py`/`_dtw.py` (`sources/2026-12-20-music-pipeline-arch/report-ace-step.md`).
+2. **ACE-Step planner CFG fix:** port upstream's `NO USER INPUT` negative and open assistant turn; set duration to
+   what the lyrics need.
+3. **ACE-Step timbre reference, decoupled from cover mode, then an optimised timbre token** (a single 2048-d vector,
+   tuned on minutes of the target voice). A custom node; a possible voice parameter without RVC.
+4. **ACE-Step lego and repaint in our own node:** vocal over a backing we supply, and phrase re-takes for comping.
+5. **YuE2 melody mode** to write an accompaniment around a fixed vocal line.
+6. **Reward LoRA** on the ACE DiT (AAS + Whisper), only if 1 and 2 are not enough.
+
 ## Open questions
 
-- **Who owns the spec.** Kirill by hand, Claude drafting under the validator, or YuE2. Asked; not answered yet.
+- **Who owns the spec.** Answered 2026-12-20: Claude, Kimi and YuE2 all draft, the scorer judges, a listening pack approves demos (`2026-12-20-song-spec-drafting-comparison.md`).
 - **OpenUtau has no headless render.** The vocal render is a GUI export. CHiAKi's terms forbid extracting its weights
   for a scripted DiffSinger run. Does that matter for throughput?
 - **Licences:**

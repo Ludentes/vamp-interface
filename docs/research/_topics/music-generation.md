@@ -190,6 +190,9 @@ Dead/superseded: YuE, DiffRhythm, MusicGen, ACE v1 wrapper packs.
   scorer judges. Done: scorer, both draft pools, comparison. Left: a listening
   check of `exp_output/song_spec/preview/`, and rendering both winners through
   `YuE2GenerateMusic` as a fixed ABC prefix.
+- Todo list for studio steps and model directions (ACE coverage score, planner CFG fix, timbre
+  token, lego/repaint node; own ComfyUI nodes are fine): v2 design doc, section *Todo: studio steps
+  and model directions not yet built*.
 - Post-production pipeline: done 2026-12-20 (see the shard-run doc). Left:
   a listening test, an RVC fail-open assertion in the driver, the ACE Music
   Flash variant, and Seed-VC.

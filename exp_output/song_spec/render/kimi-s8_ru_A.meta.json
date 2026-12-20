@@ -1,0 +1,260 @@
+{
+ "draft": "data/song_spec/drafts/kimi/ru_A.abc",
+ "tag": "kimi-s8",
+ "seed": 8,
+ "workflow": {
+  "1": {
+   "class_type": "CheckpointLoaderSimple",
+   "inputs": {
+    "ckpt_name": "yue2_3b_int8_convrot.safetensors"
+   }
+  },
+  "2": {
+   "class_type": "YuE2GenerateMusic",
+   "inputs": {
+    "clip": [
+     "1",
+     1
+    ],
+    "style": "Russian, romantic art song in the style of a Chopin nocturne, intimate warm female vocal, solo grand piano, gentle, wintry, New Year",
+    "lyrics": "[Verse]\nВ тёмных залах музея экспонаты горят,\nКаждый миг их сердце бьётся: «Я жив», - говорят.\nДаша за роялем, ноктюрн Шопена звучит,\nКод и музыка в такт, метроном не спешит.\n\n[Chorus]\nЗажигай локации, как ёлку в Новый год,\nТолько кнопку нажми - и объект оживёт.\nСпите, алерты, бот, отдохни,\nДаша в отпуске - тихие дни.",
+    "abc": "X:1\nT:\nM:4/4\nL:1/32\nQ:1/4=56\nV: Vocal clef=treble name=\"Vocal Melody\" snm=\"Vocal\"\nV: Ins clef=treble name=\"Ins Melody\" snm=\"Inst.\"\nK:Cm\n% verse\nV: Vocal\n\"Cm\"_E2=D2z4=G4=F2_E2\"Ab\"_A6=G2z8|\"Fm\"z2=F2=G2_A6=G2=F2\"Cm\"_E12z4|\"Fm\"_A2=G2=F4_E2=F4_E2\"G7\"=D6=C2z8|\"Cm\"_E2=G4z4=F2_E2=C12z6|\nV: Ins\nZ4|\nV: Vocal\n\"Fm\"_A2=G2=F2_E2=G6=F8z8z2|\"Eb\"z2_E2=G4z2_A2_B4-\"G7\"_B2_A2=G2=F8z2|\"Cm\"=G2_A2z4=G4=F2_E2\"G7\"=D8-=D2z6|\"Fm\"z2_E2=F2=G6=F2_E2\"Cm\"=C12z4|\nV: Ins\nZ4|\n% chorus\nV: Vocal\n\"Ab\"z2_A2_B2=c6_B2=c6_B2_A2z8|\"Cm\"=G2_A4=G2=G2=F2=c12z8|\"Eb\"_B2_A2z4_B4_A2=G2\"Bb7\"=F8z8|\"Cm\"_E2=F4=G2z2_A2_B2=c2-\"Ab\"=c8-=c2z6|\nV: Ins\nZ4|\nV: Vocal\n\"Cm\"=c4_B2_A2=c6_B2\"Fm\"_A8z8|\"G7\"z2=G2=B2=c8-=c2-\"Cm\"=c6z8z2|\"Fm\"=c2_B2_A8=G2=F6z12|\"G7\"=G2_A2_B2=c8-=c2-\"Cm\"=c6z8z2|\nV: Ins\nZ4|\n",
+    "seed": 8,
+    "mode": "full",
+    "max_duration": 240.0,
+    "temperature": 1.0,
+    "top_p": 0.95,
+    "top_k": 100,
+    "repetition_penalty": 1.2
+   }
+  },
+  "3": {
+   "class_type": "ConditioningZeroOut",
+   "inputs": {
+    "conditioning": [
+     "2",
+     0
+    ]
+   }
+  },
+  "4": {
+   "class_type": "EmptyYuE2LatentAudio",
+   "inputs": {
+    "seconds": [
+     "2",
+     1
+    ],
+    "batch_size": 1
+   }
+  },
+  "5": {
+   "class_type": "KSampler",
+   "inputs": {
+    "model": [
+     "1",
+     0
+    ],
+    "positive": [
+     "2",
+     0
+    ],
+    "negative": [
+     "3",
+     0
+    ],
+    "latent_image": [
+     "4",
+     0
+    ],
+    "seed": 8,
+    "steps": 32,
+    "cfg": 1.0,
+    "sampler_name": "dpm_2",
+    "scheduler": "sgm_uniform",
+    "denoise": 1.0
+   }
+  },
+  "6": {
+   "class_type": "VAEDecodeAudio",
+   "inputs": {
+    "samples": [
+     "5",
+     0
+    ],
+    "vae": [
+     "1",
+     2
+    ]
+   }
+  },
+  "7": {
+   "class_type": "SaveAudio",
+   "inputs": {
+    "audio": [
+     "6",
+     0
+    ],
+    "filename_prefix": "song_spec/kimi-s8_ru_A"
+   }
+  }
+ },
+ "history": {
+  "prompt": [
+   12,
+   "68298d43-bf7d-4455-ba1e-c4fc10bd671c",
+   {
+    "1": {
+     "class_type": "CheckpointLoaderSimple",
+     "inputs": {
+      "ckpt_name": "yue2_3b_int8_convrot.safetensors"
+     }
+    },
+    "2": {
+     "class_type": "YuE2GenerateMusic",
+     "inputs": {
+      "clip": [
+       "1",
+       1
+      ],
+      "style": "Russian, romantic art song in the style of a Chopin nocturne, intimate warm female vocal, solo grand piano, gentle, wintry, New Year",
+      "lyrics": "[Verse]\nВ тёмных залах музея экспонаты горят,\nКаждый миг их сердце бьётся: «Я жив», - говорят.\nДаша за роялем, ноктюрн Шопена звучит,\nКод и музыка в такт, метроном не спешит.\n\n[Chorus]\nЗажигай локации, как ёлку в Новый год,\nТолько кнопку нажми - и объект оживёт.\nСпите, алерты, бот, отдохни,\nДаша в отпуске - тихие дни.",
+      "abc": "X:1\nT:\nM:4/4\nL:1/32\nQ:1/4=56\nV: Vocal clef=treble name=\"Vocal Melody\" snm=\"Vocal\"\nV: Ins clef=treble name=\"Ins Melody\" snm=\"Inst.\"\nK:Cm\n% verse\nV: Vocal\n\"Cm\"_E2=D2z4=G4=F2_E2\"Ab\"_A6=G2z8|\"Fm\"z2=F2=G2_A6=G2=F2\"Cm\"_E12z4|\"Fm\"_A2=G2=F4_E2=F4_E2\"G7\"=D6=C2z8|\"Cm\"_E2=G4z4=F2_E2=C12z6|\nV: Ins\nZ4|\nV: Vocal\n\"Fm\"_A2=G2=F2_E2=G6=F8z8z2|\"Eb\"z2_E2=G4z2_A2_B4-\"G7\"_B2_A2=G2=F8z2|\"Cm\"=G2_A2z4=G4=F2_E2\"G7\"=D8-=D2z6|\"Fm\"z2_E2=F2=G6=F2_E2\"Cm\"=C12z4|\nV: Ins\nZ4|\n% chorus\nV: Vocal\n\"Ab\"z2_A2_B2=c6_B2=c6_B2_A2z8|\"Cm\"=G2_A4=G2=G2=F2=c12z8|\"Eb\"_B2_A2z4_B4_A2=G2\"Bb7\"=F8z8|\"Cm\"_E2=F4=G2z2_A2_B2=c2-\"Ab\"=c8-=c2z6|\nV: Ins\nZ4|\nV: Vocal\n\"Cm\"=c4_B2_A2=c6_B2\"Fm\"_A8z8|\"G7\"z2=G2=B2=c8-=c2-\"Cm\"=c6z8z2|\"Fm\"=c2_B2_A8=G2=F6z12|\"G7\"=G2_A2_B2=c8-=c2-\"Cm\"=c6z8z2|\nV: Ins\nZ4|\n",
+      "seed": 8,
+      "mode": "full",
+      "max_duration": 240.0,
+      "temperature": 1.0,
+      "top_p": 0.95,
+      "top_k": 100,
+      "repetition_penalty": 1.2
+     }
+    },
+    "3": {
+     "class_type": "ConditioningZeroOut",
+     "inputs": {
+      "conditioning": [
+       "2",
+       0
+      ]
+     }
+    },
+    "4": {
+     "class_type": "EmptyYuE2LatentAudio",
+     "inputs": {
+      "seconds": [
+       "2",
+       1
+      ],
+      "batch_size": 1
+     }
+    },
+    "5": {
+     "class_type": "KSampler",
+     "inputs": {
+      "model": [
+       "1",
+       0
+      ],
+      "positive": [
+       "2",
+       0
+      ],
+      "negative": [
+       "3",
+       0
+      ],
+      "latent_image": [
+       "4",
+       0
+      ],
+      "seed": 8,
+      "steps": 32,
+      "cfg": 1.0,
+      "sampler_name": "dpm_2",
+      "scheduler": "sgm_uniform",
+      "denoise": 1.0
+     }
+    },
+    "6": {
+     "class_type": "VAEDecodeAudio",
+     "inputs": {
+      "samples": [
+       "5",
+       0
+      ],
+      "vae": [
+       "1",
+       2
+      ]
+     }
+    },
+    "7": {
+     "class_type": "SaveAudio",
+     "inputs": {
+      "audio": [
+       "6",
+       0
+      ],
+      "filename_prefix": "song_spec/kimi-s8_ru_A"
+     }
+    }
+   },
+   {
+    "client_id": "b17eea19-1b1f-4689-932e-bd3dfb15a5b0",
+    "create_time": 1797762996724
+   },
+   [
+    "7"
+   ]
+  ],
+  "outputs": {
+   "7": {
+    "audio": [
+     {
+      "filename": "kimi-s8_ru_A_00001.flac",
+      "subfolder": "song_spec",
+      "type": "output"
+     }
+    ]
+   }
+  },
+  "status": {
+   "status_str": "success",
+   "completed": true,
+   "messages": [
+    [
+     "execution_start",
+     {
+      "prompt_id": "68298d43-bf7d-4455-ba1e-c4fc10bd671c",
+      "timestamp": 1797762996729
+     }
+    ],
+    [
+     "execution_cached",
+     {
+      "nodes": [],
+      "prompt_id": "68298d43-bf7d-4455-ba1e-c4fc10bd671c",
+      "timestamp": 1797762996729
+     }
+    ],
+    [
+     "execution_success",
+     {
+      "prompt_id": "68298d43-bf7d-4455-ba1e-c4fc10bd671c",
+      "timestamp": 1797763005055
+     }
+    ]
+   ]
+  },
+  "meta": {
+   "7": {
+    "node_id": "7",
+    "display_node": "7",
+    "parent_node": null,
+    "real_node_id": "7"
+   }
+  }
+ },
+ "status": "success",
+ "seconds": 9.0,
+ "demo_approved": false
+}

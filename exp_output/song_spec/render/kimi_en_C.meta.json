@@ -1,0 +1,260 @@
+{
+ "draft": "data/song_spec/drafts/kimi/en_C.abc",
+ "tag": "kimi",
+ "seed": 7,
+ "workflow": {
+  "1": {
+   "class_type": "CheckpointLoaderSimple",
+   "inputs": {
+    "ckpt_name": "yue2_3b_int8_convrot.safetensors"
+   }
+  },
+  "2": {
+   "class_type": "YuE2GenerateMusic",
+   "inputs": {
+    "clip": [
+     "1",
+     1
+    ],
+    "style": "English, romantic art song in the style of a Chopin nocturne, intimate warm female vocal, solo grand piano, gentle, wintry, New Year",
+    "lyrics": "[Verse]\nIn the dark museum halls the kiosks softly glow\nEvery heartbeat says \"I'm alive\", steady, sure and slow\nDasha's hands upon the keys, Chopin in the night\nCode and music share one rhythm, every line is right\n\n[Chorus]\nLight the halls like a New Year tree\nOne button and the rooms wake up for me\nSleep now, alerts, let the bot rest\nDasha's on vacation, she has earned the best",
+    "abc": "X:1\nT:\nM:6/8\nL:1/32\nQ:1/4=60\nV: Vocal clef=treble name=\"Vocal Melody\" snm=\"Vocal\"\nV: Ins clef=treble name=\"Ins Melody\" snm=\"Inst.\"\nK:Am\n% verse\nV: Vocal\n\"Am\"=E2=F2=G4=A2=B6=A2z6|\"C\"=c6=B2z4=c6=B2z4|\"Am\"=A2=G2=E12-=E2z6|\"Am\"=A2=G2=E6=F2=E4z8|\nV: Ins\nZ4|\nV: Vocal\n\"Dm\"=F2=G2=A6=d6=c2z6|\"E7\"=B4=A2=A6-\"Am\"=A8z4|\"C\"=c6=B2=A2=G2\"Am\"=A6z6|\"E7\"=B2=A4z6=E6=D2z4|\nV: Ins\nZ4|\nV: Vocal\n\"Dm\"=D2=E2=A8-\"Am\"=A6z6|\"Am\"=e6=d2=c6=B2z8|\"G\"=G4=F2z6=E6=D2z4|\"Dm\"=F2=G2=A4=G2=A2-\"Am\"=A8-=A2z2|\nV: Ins\nZ4|\n% chorus\nV: Vocal\n\"Am\"=e6=d2=c4-\"C\"=c6z6|\"Dm\"=d4=c2=B4=c8-=c2z4|\"E7\"=e12\"Am\"=a4z8|\"Am\"=a6=g4=f2=e6z6|\nV: Ins\nZ4|\nV: Vocal\n\"Dm\"=d2=c8=d8z6|\"C\"=c2=B2=A8-\"Am\"=A6z6|\"E7\"=B4=c2=B2=A6z8z2|\"C\"=G2=A2=c12z8|\nV: Ins\nZ4|\nV: Vocal\n\"Dm\"=d12\"E7\"=e4z8|\"Am\"=e2=d2=c2=B2=c6=d2z8|\"C\"=c2=B2=A8-\"Am\"=A4z8|\"E7\"=B2=A8-=A2-\"Am\"=A6z6|\nV: Ins\nZ4|\n",
+    "seed": 7,
+    "mode": "full",
+    "max_duration": 240.0,
+    "temperature": 1.0,
+    "top_p": 0.95,
+    "top_k": 100,
+    "repetition_penalty": 1.2
+   }
+  },
+  "3": {
+   "class_type": "ConditioningZeroOut",
+   "inputs": {
+    "conditioning": [
+     "2",
+     0
+    ]
+   }
+  },
+  "4": {
+   "class_type": "EmptyYuE2LatentAudio",
+   "inputs": {
+    "seconds": [
+     "2",
+     1
+    ],
+    "batch_size": 1
+   }
+  },
+  "5": {
+   "class_type": "KSampler",
+   "inputs": {
+    "model": [
+     "1",
+     0
+    ],
+    "positive": [
+     "2",
+     0
+    ],
+    "negative": [
+     "3",
+     0
+    ],
+    "latent_image": [
+     "4",
+     0
+    ],
+    "seed": 7,
+    "steps": 32,
+    "cfg": 1.0,
+    "sampler_name": "dpm_2",
+    "scheduler": "sgm_uniform",
+    "denoise": 1.0
+   }
+  },
+  "6": {
+   "class_type": "VAEDecodeAudio",
+   "inputs": {
+    "samples": [
+     "5",
+     0
+    ],
+    "vae": [
+     "1",
+     2
+    ]
+   }
+  },
+  "7": {
+   "class_type": "SaveAudio",
+   "inputs": {
+    "audio": [
+     "6",
+     0
+    ],
+    "filename_prefix": "song_spec/kimi_en_C"
+   }
+  }
+ },
+ "history": {
+  "prompt": [
+   3,
+   "a2b7745a-f02a-47b4-8e84-27d95ae71480",
+   {
+    "1": {
+     "class_type": "CheckpointLoaderSimple",
+     "inputs": {
+      "ckpt_name": "yue2_3b_int8_convrot.safetensors"
+     }
+    },
+    "2": {
+     "class_type": "YuE2GenerateMusic",
+     "inputs": {
+      "clip": [
+       "1",
+       1
+      ],
+      "style": "English, romantic art song in the style of a Chopin nocturne, intimate warm female vocal, solo grand piano, gentle, wintry, New Year",
+      "lyrics": "[Verse]\nIn the dark museum halls the kiosks softly glow\nEvery heartbeat says \"I'm alive\", steady, sure and slow\nDasha's hands upon the keys, Chopin in the night\nCode and music share one rhythm, every line is right\n\n[Chorus]\nLight the halls like a New Year tree\nOne button and the rooms wake up for me\nSleep now, alerts, let the bot rest\nDasha's on vacation, she has earned the best",
+      "abc": "X:1\nT:\nM:6/8\nL:1/32\nQ:1/4=60\nV: Vocal clef=treble name=\"Vocal Melody\" snm=\"Vocal\"\nV: Ins clef=treble name=\"Ins Melody\" snm=\"Inst.\"\nK:Am\n% verse\nV: Vocal\n\"Am\"=E2=F2=G4=A2=B6=A2z6|\"C\"=c6=B2z4=c6=B2z4|\"Am\"=A2=G2=E12-=E2z6|\"Am\"=A2=G2=E6=F2=E4z8|\nV: Ins\nZ4|\nV: Vocal\n\"Dm\"=F2=G2=A6=d6=c2z6|\"E7\"=B4=A2=A6-\"Am\"=A8z4|\"C\"=c6=B2=A2=G2\"Am\"=A6z6|\"E7\"=B2=A4z6=E6=D2z4|\nV: Ins\nZ4|\nV: Vocal\n\"Dm\"=D2=E2=A8-\"Am\"=A6z6|\"Am\"=e6=d2=c6=B2z8|\"G\"=G4=F2z6=E6=D2z4|\"Dm\"=F2=G2=A4=G2=A2-\"Am\"=A8-=A2z2|\nV: Ins\nZ4|\n% chorus\nV: Vocal\n\"Am\"=e6=d2=c4-\"C\"=c6z6|\"Dm\"=d4=c2=B4=c8-=c2z4|\"E7\"=e12\"Am\"=a4z8|\"Am\"=a6=g4=f2=e6z6|\nV: Ins\nZ4|\nV: Vocal\n\"Dm\"=d2=c8=d8z6|\"C\"=c2=B2=A8-\"Am\"=A6z6|\"E7\"=B4=c2=B2=A6z8z2|\"C\"=G2=A2=c12z8|\nV: Ins\nZ4|\nV: Vocal\n\"Dm\"=d12\"E7\"=e4z8|\"Am\"=e2=d2=c2=B2=c6=d2z8|\"C\"=c2=B2=A8-\"Am\"=A4z8|\"E7\"=B2=A8-=A2-\"Am\"=A6z6|\nV: Ins\nZ4|\n",
+      "seed": 7,
+      "mode": "full",
+      "max_duration": 240.0,
+      "temperature": 1.0,
+      "top_p": 0.95,
+      "top_k": 100,
+      "repetition_penalty": 1.2
+     }
+    },
+    "3": {
+     "class_type": "ConditioningZeroOut",
+     "inputs": {
+      "conditioning": [
+       "2",
+       0
+      ]
+     }
+    },
+    "4": {
+     "class_type": "EmptyYuE2LatentAudio",
+     "inputs": {
+      "seconds": [
+       "2",
+       1
+      ],
+      "batch_size": 1
+     }
+    },
+    "5": {
+     "class_type": "KSampler",
+     "inputs": {
+      "model": [
+       "1",
+       0
+      ],
+      "positive": [
+       "2",
+       0
+      ],
+      "negative": [
+       "3",
+       0
+      ],
+      "latent_image": [
+       "4",
+       0
+      ],
+      "seed": 7,
+      "steps": 32,
+      "cfg": 1.0,
+      "sampler_name": "dpm_2",
+      "scheduler": "sgm_uniform",
+      "denoise": 1.0
+     }
+    },
+    "6": {
+     "class_type": "VAEDecodeAudio",
+     "inputs": {
+      "samples": [
+       "5",
+       0
+      ],
+      "vae": [
+       "1",
+       2
+      ]
+     }
+    },
+    "7": {
+     "class_type": "SaveAudio",
+     "inputs": {
+      "audio": [
+       "6",
+       0
+      ],
+      "filename_prefix": "song_spec/kimi_en_C"
+     }
+    }
+   },
+   {
+    "client_id": "aa48e3d0-ef7d-4dd9-8e3f-65d0e0687dcc",
+    "create_time": 1797762900124
+   },
+   [
+    "7"
+   ]
+  ],
+  "outputs": {
+   "7": {
+    "audio": [
+     {
+      "filename": "kimi_en_C_00001.flac",
+      "subfolder": "song_spec",
+      "type": "output"
+     }
+    ]
+   }
+  },
+  "status": {
+   "status_str": "success",
+   "completed": true,
+   "messages": [
+    [
+     "execution_start",
+     {
+      "prompt_id": "a2b7745a-f02a-47b4-8e84-27d95ae71480",
+      "timestamp": 1797762900125
+     }
+    ],
+    [
+     "execution_cached",
+     {
+      "nodes": [],
+      "prompt_id": "a2b7745a-f02a-47b4-8e84-27d95ae71480",
+      "timestamp": 1797762900125
+     }
+    ],
+    [
+     "execution_success",
+     {
+      "prompt_id": "a2b7745a-f02a-47b4-8e84-27d95ae71480",
+      "timestamp": 1797762909173
+     }
+    ]
+   ]
+  },
+  "meta": {
+   "7": {
+    "node_id": "7",
+    "display_node": "7",
+    "parent_node": null,
+    "real_node_id": "7"
+   }
+  }
+ },
+ "status": "success",
+ "seconds": 12.0,
+ "demo_approved": false
+}

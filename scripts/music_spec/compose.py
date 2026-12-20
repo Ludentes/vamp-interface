@@ -7,10 +7,14 @@ ties, accidental spelling, chord placement inside held notes). Source format (*.
     key: Eb            # ABC key: Eb, Cm, F#m ...
     bpm: 66
     lyrics: data/song_spec/lyrics/umka.ru.txt
+    % intro                                # an instrumental section: chords and rests only
+    chords: Eb | Bb7
+    ~:16
     % verse
     chords: Eb | Cm Ab | Bb7 | Eb          # one entry per bar; "Cm Ab" splits the bar in halves
     втём:G4:3 ных:F4:1 ~:2 за:Eb4:2 ...    # syllable:pitch:eighths ; "_" melisma ; "~:2" rest
     ...                                    # one lyric line per text line
+    repeat: chorus                         # song form: an earlier section again (barline to barline)
 
 Usage: python -m scripts.music_spec.compose DRAFT.lead  -> DRAFT.abc + DRAFT.lyrics.json
 """
@@ -49,6 +53,7 @@ def abc_pitch(name: str) -> str:
 def parse_lead(text: str):
     head, sections, events = {}, [], []  # events: (units, abc pitch or None, token or None, line)
     chords: list[str] = []
+    marks: list[tuple[str, int, int]] = []  # (section name, first event, first chord bar)
     line_i = 0
     for raw in text.splitlines():
         # '#' starts a comment only at line start or after whitespace: F#4 and key: F#m are notes
@@ -57,6 +62,24 @@ def parse_lead(text: str):
             continue
         if line.startswith("% "):
             sections.append((sum(e[0] for e in events), line[2:].strip()))
+            marks.append((line[2:].strip(), len(events), len(chords)))
+            continue
+        if line.startswith("repeat:"):  # song form: play an earlier section again, e.g. "repeat: chorus"
+            name = line[7:].strip()
+            n, d = map(int, head["meter"].split("/"))
+            bar_units = 32 * n // d
+            i = next(k for k, mk in enumerate(marks) if mk[0] == name)
+            e0, c0 = marks[i][1], marks[i][2]
+            e1, c1 = (marks[i + 1][1], marks[i + 1][2]) if i + 1 < len(marks) else (len(events), len(chords))
+            if sum(e[0] for e in events[:e0]) % bar_units or sum(e[0] for e in events) % bar_units:
+                raise ValueError(f"repeat: {name}: sections must start and end on a barline")
+            sections.append((sum(e[0] for e in events), name))
+            marks.append((f"{name} (repeat)", len(events), len(chords)))
+            lines_used = sorted({e[3] for e in events[e0:e1] if e[3] is not None})
+            remap = {old: line_i + k for k, old in enumerate(lines_used)}
+            events += [(u, p, t, remap.get(li) if li is not None else None) for u, p, t, li in events[e0:e1]]
+            chords += chords[c0:c1]
+            line_i += len(lines_used)
             continue
         m = re.fullmatch(r"(meter|key|bpm|lyrics|title):\s*(.+)", line)
         if m:

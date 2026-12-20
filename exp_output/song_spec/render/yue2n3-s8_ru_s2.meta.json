@@ -1,0 +1,260 @@
+{
+ "draft": "data/song_spec/drafts/yue2/ru_s2.abc",
+ "tag": "yue2n3-s8",
+ "seed": 8,
+ "workflow": {
+  "1": {
+   "class_type": "CheckpointLoaderSimple",
+   "inputs": {
+    "ckpt_name": "yue2_3b_int8_convrot.safetensors"
+   }
+  },
+  "2": {
+   "class_type": "YuE2GenerateMusic",
+   "inputs": {
+    "clip": [
+     "1",
+     1
+    ],
+    "style": "Russian, romantic art song in the style of a Chopin nocturne, intimate warm female vocal, solo grand piano, gentle, wintry, New Year",
+    "lyrics": "[Verse]\nВ тёмных залах музея экспонаты горят,\nКаждый миг их сердце бьётся: «Я жив», - говорят.\nДаша за роялем, ноктюрн Шопена звучит,\nКод и музыка в такт, метроном не спешит.\n\n[Chorus]\nЗажигай локации, как ёлку в Новый год,\nТолько кнопку нажми - и объект оживёт.\nСпите, алерты, бот, отдохни,\nДаша в отпуске - тихие дни.",
+    "abc": "X:1\nT:\nM:4/4\nL:1/32\nQ:1/4=67\nV: Vocal clef=treble name=\"Vocal Melody\" snm=\"Vocal\"\nV: Ins clef=treble name=\"Ins Melody\" snm=\"Inst.\"\nK:D#m\n% intro\nV: Vocal\n\"D#m\"z32|\"G#m6\"z32|\"D#m\"z32|\"G#m6\"z24A4A4|\nV: Ins\nz4A4e4A4f4A4a4A4|e8e8e16|z4A4e4A4f4A4a8|e8z8e8z8|\n% verse\nV: Vocal\n\"D#m\"e6d6A4e4d4z2A2A4|\"G#m7\"e6f6B2B6z8A2A2|\"D#m\"e6d2A4A2e6d4z4A2A2|\"G#m7\"e8z4f2g2a4z12|\nV: Ins\nZ4|\nV: Vocal\n\"D#m\"a4g4g4f2f6e4e4d4|\"G#m7\"a6g2g4f4e8z8|\"D#m/F#\"a6g2g2f2f4e8d4d4|\"A#7\"a8b4a2a2a16-|\nV: Ins\nZ4|\nV: Vocal\nM:3/8\n\"A#7\"a8z4|\nV: Ins\nM:3/8\nZ|\nV: Vocal\nM:4/4\n\"A#7\"z16z4a2a2a4g4|\nV: Ins\nM:4/4\nZ|\n% chorus\nV: Vocal\n\"G#m7\"g6f2e8z4a4a4g4|\"D#m\"g2f2f2e8z6a2a2a4g2f2|\"G#m7\"g16z4a2a2a4g2f2|\"D#m\"e16z16|\nV: Ins\nZ4|\nV: Vocal\n\"G#m7\"e4d8f4e8d8|\"D#m\"a8g4f4e8z8|\nV: Ins\nZ2|\nV: Vocal\nM:7/8\n\"G#m7\"e8d8e8d2d2-|\nV: Ins\nM:7/8\nZ|\nV: Vocal\nM:4/4\n\"G#m7\"d4^^c4-\"A#\"c4z16z4|\"A#\"f16e4d12|\nV: Ins\nM:4/4\nZ2|\n% outro\nV: Vocal\n\"D#m\"d32|\"G#m7\"z32|\"D#m\"z32|\"G#m7\"z32|\nV: Ins\nZ|e'8e'8e'8a8|f'4a4e'4a4f'4a4a'4a4|e'8e'8e'8z8|\n",
+    "seed": 8,
+    "mode": "full",
+    "max_duration": 240.0,
+    "temperature": 1.0,
+    "top_p": 0.95,
+    "top_k": 100,
+    "repetition_penalty": 1.2
+   }
+  },
+  "3": {
+   "class_type": "ConditioningZeroOut",
+   "inputs": {
+    "conditioning": [
+     "2",
+     0
+    ]
+   }
+  },
+  "4": {
+   "class_type": "EmptyYuE2LatentAudio",
+   "inputs": {
+    "seconds": [
+     "2",
+     1
+    ],
+    "batch_size": 1
+   }
+  },
+  "5": {
+   "class_type": "KSampler",
+   "inputs": {
+    "model": [
+     "1",
+     0
+    ],
+    "positive": [
+     "2",
+     0
+    ],
+    "negative": [
+     "3",
+     0
+    ],
+    "latent_image": [
+     "4",
+     0
+    ],
+    "seed": 8,
+    "steps": 32,
+    "cfg": 1.0,
+    "sampler_name": "dpm_2",
+    "scheduler": "sgm_uniform",
+    "denoise": 1.0
+   }
+  },
+  "6": {
+   "class_type": "VAEDecodeAudio",
+   "inputs": {
+    "samples": [
+     "5",
+     0
+    ],
+    "vae": [
+     "1",
+     2
+    ]
+   }
+  },
+  "7": {
+   "class_type": "SaveAudio",
+   "inputs": {
+    "audio": [
+     "6",
+     0
+    ],
+    "filename_prefix": "song_spec/yue2n3-s8_ru_s2"
+   }
+  }
+ },
+ "history": {
+  "prompt": [
+   14,
+   "ed2f401f-d098-4393-aba6-f861de657bc9",
+   {
+    "1": {
+     "class_type": "CheckpointLoaderSimple",
+     "inputs": {
+      "ckpt_name": "yue2_3b_int8_convrot.safetensors"
+     }
+    },
+    "2": {
+     "class_type": "YuE2GenerateMusic",
+     "inputs": {
+      "clip": [
+       "1",
+       1
+      ],
+      "style": "Russian, romantic art song in the style of a Chopin nocturne, intimate warm female vocal, solo grand piano, gentle, wintry, New Year",
+      "lyrics": "[Verse]\nВ тёмных залах музея экспонаты горят,\nКаждый миг их сердце бьётся: «Я жив», - говорят.\nДаша за роялем, ноктюрн Шопена звучит,\nКод и музыка в такт, метроном не спешит.\n\n[Chorus]\nЗажигай локации, как ёлку в Новый год,\nТолько кнопку нажми - и объект оживёт.\nСпите, алерты, бот, отдохни,\nДаша в отпуске - тихие дни.",
+      "abc": "X:1\nT:\nM:4/4\nL:1/32\nQ:1/4=67\nV: Vocal clef=treble name=\"Vocal Melody\" snm=\"Vocal\"\nV: Ins clef=treble name=\"Ins Melody\" snm=\"Inst.\"\nK:D#m\n% intro\nV: Vocal\n\"D#m\"z32|\"G#m6\"z32|\"D#m\"z32|\"G#m6\"z24A4A4|\nV: Ins\nz4A4e4A4f4A4a4A4|e8e8e16|z4A4e4A4f4A4a8|e8z8e8z8|\n% verse\nV: Vocal\n\"D#m\"e6d6A4e4d4z2A2A4|\"G#m7\"e6f6B2B6z8A2A2|\"D#m\"e6d2A4A2e6d4z4A2A2|\"G#m7\"e8z4f2g2a4z12|\nV: Ins\nZ4|\nV: Vocal\n\"D#m\"a4g4g4f2f6e4e4d4|\"G#m7\"a6g2g4f4e8z8|\"D#m/F#\"a6g2g2f2f4e8d4d4|\"A#7\"a8b4a2a2a16-|\nV: Ins\nZ4|\nV: Vocal\nM:3/8\n\"A#7\"a8z4|\nV: Ins\nM:3/8\nZ|\nV: Vocal\nM:4/4\n\"A#7\"z16z4a2a2a4g4|\nV: Ins\nM:4/4\nZ|\n% chorus\nV: Vocal\n\"G#m7\"g6f2e8z4a4a4g4|\"D#m\"g2f2f2e8z6a2a2a4g2f2|\"G#m7\"g16z4a2a2a4g2f2|\"D#m\"e16z16|\nV: Ins\nZ4|\nV: Vocal\n\"G#m7\"e4d8f4e8d8|\"D#m\"a8g4f4e8z8|\nV: Ins\nZ2|\nV: Vocal\nM:7/8\n\"G#m7\"e8d8e8d2d2-|\nV: Ins\nM:7/8\nZ|\nV: Vocal\nM:4/4\n\"G#m7\"d4^^c4-\"A#\"c4z16z4|\"A#\"f16e4d12|\nV: Ins\nM:4/4\nZ2|\n% outro\nV: Vocal\n\"D#m\"d32|\"G#m7\"z32|\"D#m\"z32|\"G#m7\"z32|\nV: Ins\nZ|e'8e'8e'8a8|f'4a4e'4a4f'4a4a'4a4|e'8e'8e'8z8|\n",
+      "seed": 8,
+      "mode": "full",
+      "max_duration": 240.0,
+      "temperature": 1.0,
+      "top_p": 0.95,
+      "top_k": 100,
+      "repetition_penalty": 1.2
+     }
+    },
+    "3": {
+     "class_type": "ConditioningZeroOut",
+     "inputs": {
+      "conditioning": [
+       "2",
+       0
+      ]
+     }
+    },
+    "4": {
+     "class_type": "EmptyYuE2LatentAudio",
+     "inputs": {
+      "seconds": [
+       "2",
+       1
+      ],
+      "batch_size": 1
+     }
+    },
+    "5": {
+     "class_type": "KSampler",
+     "inputs": {
+      "model": [
+       "1",
+       0
+      ],
+      "positive": [
+       "2",
+       0
+      ],
+      "negative": [
+       "3",
+       0
+      ],
+      "latent_image": [
+       "4",
+       0
+      ],
+      "seed": 8,
+      "steps": 32,
+      "cfg": 1.0,
+      "sampler_name": "dpm_2",
+      "scheduler": "sgm_uniform",
+      "denoise": 1.0
+     }
+    },
+    "6": {
+     "class_type": "VAEDecodeAudio",
+     "inputs": {
+      "samples": [
+       "5",
+       0
+      ],
+      "vae": [
+       "1",
+       2
+      ]
+     }
+    },
+    "7": {
+     "class_type": "SaveAudio",
+     "inputs": {
+      "audio": [
+       "6",
+       0
+      ],
+      "filename_prefix": "song_spec/yue2n3-s8_ru_s2"
+     }
+    }
+   },
+   {
+    "client_id": "a0d3c29b-fe4b-45f0-9a1f-794f3611d3bc",
+    "create_time": 1797763017822
+   },
+   [
+    "7"
+   ]
+  ],
+  "outputs": {
+   "7": {
+    "audio": [
+     {
+      "filename": "yue2n3-s8_ru_s2_00001.flac",
+      "subfolder": "song_spec",
+      "type": "output"
+     }
+    ]
+   }
+  },
+  "status": {
+   "status_str": "success",
+   "completed": true,
+   "messages": [
+    [
+     "execution_start",
+     {
+      "prompt_id": "ed2f401f-d098-4393-aba6-f861de657bc9",
+      "timestamp": 1797763017823
+     }
+    ],
+    [
+     "execution_cached",
+     {
+      "nodes": [],
+      "prompt_id": "ed2f401f-d098-4393-aba6-f861de657bc9",
+      "timestamp": 1797763017823
+     }
+    ],
+    [
+     "execution_success",
+     {
+      "prompt_id": "ed2f401f-d098-4393-aba6-f861de657bc9",
+      "timestamp": 1797763028241
+     }
+    ]
+   ]
+  },
+  "meta": {
+   "7": {
+    "node_id": "7",
+    "display_node": "7",
+    "parent_node": null,
+    "real_node_id": "7"
+   }
+  }
+ },
+ "status": "success",
+ "seconds": 12.0,
+ "demo_approved": false
+}
