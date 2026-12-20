@@ -166,8 +166,10 @@ findings have regression tests in `tests/music_spec/test_scorer.py`). Still open
   (7b9, 7#9, 7#11, 7b13, 7alt, combined like 7(b9,#11) or 13b9), and common spellings (M7, Δ, ø, °, -7).
   Their extensions count as chord tones. The ABC file keeps the nearest chord the YuE2 dialect accepts
   (G13sus4 → G7sus4, C6/9 → C6), because that vendored format allows only 15 qualities; the full symbols
-  travel in the sidecar's `chords` list and every tool of ours reads them from there. MusicXML gets the full
-  symbol as written.
+  travel in the sidecar's `chords` list and every tool of ours reads them from there; a sidecar that disagrees
+  with the ABC fails the gate. MusicXML gets the full symbol as written, with the closest MusicXML chord kind
+  (no `<degree>` elements yet). A b9 on a plain triad is written `C(b9)`: `Cb9` reads as C-flat 9. Spaced
+  chords in a lead sheet (`G7(b9, #11)`) split into two tokens; write them without spaces.
 - **A jazz profile is still more than a profile** (M8): several rules are still constants in the code: step sizes, gap-fill return, the held line end, the
   beat window, the share of skeleton notes that may be missed, the bpm and bar limits, "start on I", the
   major/minor degree tables, and the `similar_lines` thresholds. The brief states the profile's numbers in a

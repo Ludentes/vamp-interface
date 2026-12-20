@@ -31,6 +31,7 @@ QUALITY_INTERVALS = {  # canonical chord qualities -> intervals above the root (
     "11": (0, 7, 10, 2, 5), "m11": (0, 3, 7, 10, 2, 5),          # dominant 11th: the third is left out
     "13": (0, 4, 7, 10, 2, 9), "maj13": (0, 4, 7, 11, 2, 9), "m13": (0, 3, 7, 10, 2, 9),  # 11th left out
     "13sus4": (0, 5, 7, 10, 2, 9), "7alt": (0, 4, 10, 1, 3, 6, 8),
+    "maj11": (0, 4, 7, 11, 2, 5), "9#5": (0, 2, 4, 8, 10), "7sus4b9": (0, 5, 7, 10, 1),
 }
 QUALITY_ALIASES = {  # common lead-sheet spellings -> canonical
     "maj": "", "M": "", "min": "m", "mi": "m", "-": "m", "+": "aug", "°": "dim", "o": "dim",
@@ -40,6 +41,10 @@ QUALITY_ALIASES = {  # common lead-sheet spellings -> canonical
     "mM7": "m(maj7)", "m(M7)": "m(maj7)", "mmaj7": "m(maj7)", "minmaj7": "m(maj7)",
     "add2": "add9", "madd2": "madd9", "sus": "sus4", "7sus": "7sus4", "9sus": "9sus4", "13sus": "13sus4",
     "6/9": "69", "6add9": "69", "m6/9": "m69", "dom7": "7", "alt": "7alt",
+    "M11": "maj11", "Δ11": "maj11", "maj#11": "maj7#11", "M7#11": "maj7#11", "Δ#11": "maj7#11",
+    "+9": "9#5", "aug9": "9#5", "9+": "9#5", "9+5": "9#5", "7+5": "7#5", "7+": "7#5", "7-5": "7b5", "m7-5": "m7b5",
+    "(add9)": "add9", "m(add9)": "madd9", "mMaj7": "m(maj7)", "mmaj7": "m(maj7)", "minmaj7": "m(maj7)",
+    "add13": "6", "7b9sus4": "7sus4b9", "7sus4(b9)": "7sus4b9", "sus4b9": "7sus4b9",
 }
 ALTERATIONS = {"b9": 1, "9": 2, "#9": 3, "11": 5, "#11": 6, "b13": 8, "13": 9}
 
@@ -50,13 +55,18 @@ def quality_intervals(quality: str) -> tuple[str, tuple[int, ...]]:
     q = QUALITY_ALIASES.get(quality, quality)
     if q in QUALITY_INTERVALS:
         return q, QUALITY_INTERVALS[q]
+    alt = r"[b#]?(?:5|9|11|13)"
     for k in range(len(quality), -1, -1):  # longest base first: 13b9 = 13 + b9, not 1 + 3b9
         head, tail = quality[:k], quality[k:]
         base = QUALITY_ALIASES.get(head, head)
         alts = re.findall(r"([b#]?)(5|9|11|13)", tail)
-        if base not in QUALITY_INTERVALS or not alts or \
-                not re.fullmatch(r"\(?(?:[,\s]*[b#]?(?:5|9|11|13))+\)?", tail) or (not head and tail[0] not in "b#("):
+        well_formed = re.fullmatch(rf"(?:{alt})+|\(\s*{alt}(?:\s*,?\s*{alt})*\s*\)", tail)
+        if base not in QUALITY_INTERVALS or not alts or not well_formed or (not head and tail[0] not in "b#("):
             continue
+        if head in ("maj", "M", "Δ") and any(n in ("9", "11", "13") and not a for a, n in alts):
+            raise ValueError(f"ambiguous chord quality {quality!r}: write maj9, maj11, maj13 or maj7(#11)")
+        if len(set(alts)) != len(alts) or any(("", n) in alts and a for a, n in alts):
+            raise ValueError(f"chord quality {quality!r} names a degree twice, or both plain and altered")
         ivs = set(QUALITY_INTERVALS[base])
         for acc, num in alts:
             if num == "5":
@@ -101,7 +111,7 @@ class Chord:
         chord's intervals so every spelling and extension maps the same way."""
         iv = self.intervals
         if 4 in iv:  # a major third wins: #9 chords and 7alt are dominant (major) chords
-            tq = "aug" if 8 in iv and 7 not in iv and 10 not in iv else ""
+            tq = "aug" if 8 in iv and 7 not in iv and 11 not in iv and not (1 in iv or 3 in iv or 6 in iv) else ""
         elif 3 in iv:
             tq = "dim" if 6 in iv and 7 not in iv else "m"
         else:
@@ -278,6 +288,12 @@ class SidecarError(ValueError):
 
 def attach_sidecar(spec: Spec, sidecar: dict, lyrics: Lyrics) -> Spec:
     """Assign tokens and line indices to notes. Raises SidecarError on count mismatch (gate G1)."""
+    if sidecar.get("chords"):  # full chord symbols; the ABC holds their nearest YuE2-native forms
+        full = [parse_chord(float(t), sym) for t, sym in sidecar["chords"]]
+        if len(full) != len(spec.chords) or any(abs(f.time - c.time) > 1e-6 or native_symbol(f.symbol) != c.symbol
+                                                for f, c in zip(full, spec.chords)):
+            raise ValueError("sidecar chords do not match the ABC chords")  # not SidecarError: must not be swallowed
+        spec.chords = full
     tokens: list[tuple[str, int]] = []
     for li, line in enumerate(sidecar["lines"]):
         for tok in line.split():
@@ -287,12 +303,6 @@ def attach_sidecar(spec: Spec, sidecar: dict, lyrics: Lyrics) -> Spec:
     for n, (tok, li) in zip(spec.notes, tokens):
         n.token = tok
         n.line = li
-    if sidecar.get("chords"):  # full chord symbols; the ABC holds their nearest YuE2-native forms
-        full = [parse_chord(float(t), sym) for t, sym in sidecar["chords"]]
-        if len(full) != len(spec.chords) or any(abs(f.time - c.time) > 1e-6 or native_symbol(f.symbol) != c.symbol
-                                                for f, c in zip(full, spec.chords)):
-            raise SidecarError("sidecar chords do not match the ABC chords")
-        spec.chords = full
     spec.lyrics = lyrics
     return spec
 

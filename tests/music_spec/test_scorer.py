@@ -819,3 +819,42 @@ def test_musicxml_keeps_chords_music21_cannot_read(tmp_path):
     a["rhythm"]["lines"][1]["rhythm"] = "~2 2 2 2 | 3 _3 ~2"     # F (the 7th of G13) then a melisma
     a["surface"]["lines"][1]["pitches"] = "E4 F4 E4 F4 D4"
     assert any("seventh of G13" in x for x in staged.validate_surface(L, a))
+
+
+def test_chord_review_regressions(tmp_path):
+    """Findings from exp_output/song_spec/review/subagent-review-chords.md (probes in repro-chords/)."""
+    import json as _json
+    from scripts.music_spec import staged
+    from scripts.music_spec.compose import build
+    from scripts.music_spec.lyrics import load_lyrics
+    from scripts.music_spec.spec import parse_chord, native_symbol
+    from scripts.music_spec.score_spec import main as score_main
+    iv = lambda s: sorted(parse_chord(0, s).intervals)
+    # M1, M2: major 11ths keep the 7th and 9th; augmented 9ths keep the b7
+    assert iv("Cmaj11") == iv("CM11") == [0, 2, 4, 5, 7, 11] and iv("Cmaj#11") == [0, 4, 6, 7, 11]
+    assert iv("C+9") == iv("Caug9") == iv("C9+") == [0, 2, 4, 8, 10]
+    # L4: common spellings
+    assert iv("C(add9)") == iv("Cadd9") and iv("CmMaj7") == iv("Cm(maj7)") and iv("Cm7-5") == iv("Cm7b5")
+    assert iv("C7b9sus4") == [0, 1, 5, 7, 10] and iv("G7( b9 , #11 )") == iv("G7(b9,#11)")
+    assert iv("C7(b9,#9)") == [0, 1, 3, 4, 7, 10]
+    for bad in ("G7(b9", "G7b9)", "C7(b13,13)"):
+        with pytest.raises(ValueError):
+            parse_chord(0, bad)
+    # L6: an augmented seventh is an augmented chord, and reduces to Caug, not C7 (whose 5th clashes with #5)
+    assert parse_chord(0, "C7#5").triad == "0aug" and native_symbol("C7#5") == "Caug"
+    # H1: a sidecar whose chords disagree with the ABC fails the gate instead of passing on simplified chords
+    lyr, a = _staged_fixture(tmp_path)
+    L = staged.facts(lyr)
+    a["harmony"]["lines"] = [{"chords": "C6/9 F | G13", "cadence": "HC"}, {"chords": "C6/9 F | G13 C", "cadence": "PAC"}]
+    abc, side = build(staged.assemble(L, a, str(lyr)))
+    side["chords"][1][0] += 0.5
+    (tmp_path / "d.abc").write_text(abc, encoding="utf-8")
+    (tmp_path / "d.lyrics.json").write_text(_json.dumps({**side, "lyrics": str(lyr)}), encoding="utf-8")
+    score_main([str(tmp_path / "d.abc"), "--out", str(tmp_path / "s.json")])
+    r = _json.loads((tmp_path / "s.json").read_text(encoding="utf-8"))["results"][0]
+    assert not r["pass"] and "chords do not match" in str(r["gates"])
+    # L7: the seventh of a 7sus4 in the melody falls by step too
+    a["harmony"]["lines"][0]["chords"] = "C F | G7sus4"
+    a["rhythm"]["lines"][0]["rhythm"] = "~2 2 2 2 | 3 _3 ~2"
+    a["surface"]["lines"][0]["pitches"] = "E4 F4 E4 F4 D4"
+    assert any("seventh of G7sus4" in x for x in staged.validate_surface(L, a))

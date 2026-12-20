@@ -78,30 +78,52 @@ def to_score(spec):
     return sc
 
 
+def musicxml_kind(c) -> str:
+    """The MusicXML <kind> closest to our parse; extensions decide 9th/11th/13th, the text keeps the detail."""
+    iv = c.intervals
+    third = "major" if 4 in iv else "minor" if 3 in iv else None
+    if 10 in iv or 11 in iv:
+        if third == "minor" and 6 in iv and 7 not in iv and 10 in iv:
+            return "half-diminished"
+        if third == "minor" and 11 in iv:
+            return "major-minor"
+        if third == "major" and 8 in iv and 7 not in iv and 10 in iv and not iv & {1, 3, 6}:
+            return "augmented-seventh"
+        fam = "dominant" if 10 in iv and third != "minor" else "major" if 11 in iv else "minor"
+        top = "13th" if 9 in iv else "11th" if 5 in iv and third != "major" or (5 in iv and fam == "major") else \
+            "ninth" if 2 in iv else None
+        if top:
+            return f"{fam}-{top}"
+        return {"dominant": "dominant", "major": "major-seventh", "minor": "minor-seventh"}[fam]
+    if 9 in iv and 6 in iv and third == "minor":
+        return "diminished-seventh"
+    if 9 in iv and third:
+        return f"{third}-sixth"
+    if third == "minor":
+        return "diminished" if 6 in iv and 7 not in iv else "minor"
+    if third == "major":
+        return "augmented" if 8 in iv and 7 not in iv else "major"
+    return "suspended-second" if 2 in iv else "suspended-fourth" if 5 in iv else "power"
+
+
 def chord_symbol(c):
     """music21's own reading when it understands the symbol and agrees with ours on the pitch classes;
-    otherwise a chord symbol built from our parse (spec.parse_chord is the source of truth), labelled with the
-    symbol as written so a notation program shows G13sus4 or C6/9 as the lead sheet says."""
+    otherwise a chord symbol built from our parse (spec.parse_chord is the source of truth), with the closest
+    MusicXML kind and labelled with the symbol as written, so a notation program shows G13sus4 or C6/9."""
+    import re
     from music21 import harmony, pitch
-    fig = c.symbol.replace("b", "-") if len(c.symbol) > 1 and c.symbol[1] == "b" else c.symbol
+    m = re.fullmatch(r"([A-G](?:bb|##|b|#)?)(.*?)(?:/([A-G](?:bb|##|b|#)?))?", c.symbol)
+    root, text, bass = m.group(1), m.group(2), m.group(3)
+    flat = lambda name: name[0] + name[1:].replace("b", "-")  # only the note's own flats, not b9 or b13
     try:
-        cs = harmony.ChordSymbol(fig)
+        cs = harmony.ChordSymbol(flat(root) + text + ("/" + flat(bass) if bass else ""))
         if {p.pitchClass for p in cs.pitches} == set(c.pcs):
             return cs
     except Exception:
         pass
-    m3, m7 = 4 in c.intervals, 10 in c.intervals
-    kind = ("dominant" if c.dominant else "major-seventh" if 11 in c.intervals and m3 else
-            "minor-seventh" if m7 and 3 in c.intervals else "major" if m3 else "minor" if 3 in c.intervals else
-            "suspended-fourth")
-    root = c.symbol[:2] if len(c.symbol) > 1 and c.symbol[1] in "#b" else c.symbol[0]
-    import re
-    text = c.symbol[len(root):]
-    slash = re.search(r"/([A-G][#b]?)$", text)  # a bass note, not the /9 of C6/9
-    cs = harmony.ChordSymbol(root=pitch.Pitch(root.replace("b", "-")), kind=kind,
-                             kindStr=text[:slash.start()] if slash else text)
-    if slash:
-        cs.bass(pitch.Pitch(slash.group(1).replace("b", "-")))
+    cs = harmony.ChordSymbol(root=pitch.Pitch(flat(root)), kind=musicxml_kind(c), kindStr=text)
+    if bass:
+        cs.bass(pitch.Pitch(flat(bass)))
     return cs
 
 
