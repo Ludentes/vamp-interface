@@ -225,6 +225,48 @@ Dead/superseded: YuE, DiffRhythm, MusicGen, ACE v1 wrapper packs.
   would run on
 - `_topics/photobooth-sweep.md` — the pipeline the onboarding leads to
 
+## Research map (2026-12-20)
+
+Every research thread, its report, what it decided, and where its follow-ups live. Reports are under
+`docs/research/sources/<archive>/` with their saved sources.
+
+- **Model landscape and community** (`2026-12-06-music-gen`, `-community`; docs `2026-12-06-music-gen-comfyui-update.md`,
+  `-community-reception.md`, `2026-12-19-ace-music-flash-nerdy-rodent-comparison.md`): ACE-Step 1.5 stays the
+  core; YuE2 for symbolic drafting. Follow-ups: the docs' *Open items*.
+- **Architecture, paper vs code: ACE-Step, RVC, separation** (`2026-12-20-music-pipeline-arch/report-ace-step.md`,
+  `report-rvc.md`, `report-separation.md`; docs `2026-12-20-music-studio-pipeline-design.md`, `-v2.md`,
+  `2026-12-20-rvc-ab-round-1.md`):
+  - *Losses*: sampling-time losses (DPS / universal guidance through the VAE) were weighed and rejected:
+    turbo is an 8-step distilled student where gradient guidance is unreliable, the skipped chorus is decided by
+    the codes context that gradients on x do not rewrite, and each guided step costs 4–6×. Replaced by
+    deterministic per-stage checks, AAS reranking, and a reward LoRA (DiffusionNTF/DPO with AAS + Whisper) as
+    the last resort. A differentiable soft-coverage on the AAS heads is the one latent-space loss still open.
+  - *Heads, ranked*: AAS scorer; timbre reference then an optimised 2048-d timbre token; lego/repaint node;
+    DiT LoRA; learned coverage head (only if raw AAS disagrees with Whisper); latent artifact classifier (low value).
+  - *Reverse variant*: guide melody → cover codes → `complete` builds the accompaniment.
+  - Follow-ups: v2 design *Todo*, model directions 1–6. Not yet listed there: the learned coverage head, the
+    soft-coverage guidance term, the reverse variant.
+- **Conditioned vocal, the studio way** (`2026-12-20-conditioned-vocal/report.md`): no open model reliably
+  sings a dry vocal over our backing (ACE lego ~1 take in 10 usable on dense mixes); the symbolic spine works:
+  one song file → sfizz piano + OpenUtau/DiffSinger CHiAKi guide vocal (RU/EN, commercial, RVC allowed) → RVC.
+  SoulX-Singer is the EN zero-shot fallback. Follow-ups: v2 design *Plan* (lyric-import spike).
+- **Symbolic models, score consumers, representation** (`2026-12-20-symbolic-music/report.md`): no open model
+  writes Russian lyrics onto notes; MIDI infilling exists (Anticipatory Music Transformer, MIDI-LLM, Moonbeam);
+  Pianist Transformer gives rubato as an editable tempo map shared with the vocal; neural pianos lose timing;
+  mel stays inside the synthesiser. **Microtones are possible on the symbolic route**: DiffSinger reads
+  fractional MIDI pitch and OpenUtau carries it via `PITD`; it is ACE-Step and YuE2 that are 12-tone.
+  Follow-ups: v2 design *Plan*. Not yet listed: AMT accompaniment infill, deterministic Chopin left-hand voicing
+  from the chord track, VirtuosoNet as a performance fallback, the microtone route.
+- **Scorer ideas from the YuE2 paper** (`2026-12-20-song-spec-scorer`; doc `2026-12-20-song-spec-scorer-design.md`):
+  Appendix D.1 agreement metrics → `compare.py`; grammar-free ABC sampling → our gates.
+- **Theory, grading and prior art** (`2026-12-20-music-theory`, `-music-theory-basics`, `-song-grading`,
+  `-melody-eval-prior-art`, `-lyric-melody-prior-art`, `-telemelody-spike`; docs `2026-12-20-music-theory-basics.md`,
+  `-melody-grading-prior-art.md`, `-composing-process-handbook.md`): the staged drafting and its checks; the
+  grading plan in the prior-art doc's *Plan*; TeleMelody kept as a baseline.
+- **Post-production** (`2026-12-20-music-postprocessing`, `-music-post-nodes`; docs `2026-12-20-music-postprocessing-approach.md`,
+  `-music-post-production-node-review.md`, `-music-pipeline-shard-run.md`): upstream repair barely helps; the
+  symbolic spine avoids the damage instead. Follow-ups: RVC A/B round 1 listening.
+
 ## Open work (2026-12-20 night)
 
 **Staged drafting (current thread):**
@@ -242,6 +284,11 @@ motif measure; port ReLyMe's English scorer; melody-features, POP909 recalibrati
 Pianist Transformer, sfizz); ACE AAS rerank, planner CFG fix, timbre reference node, lego/repaint node, YuE2
 melody mode, reward LoRA last; studio steps (key for the singer, whole-song lyrics with stress, lyric craft,
 producer notes, vocal editing, mastering, timed syllables at render).
+
+**Research follow-ups not yet in any todo** (from the map above): learned coverage head and soft-coverage
+guidance term (ACE); reverse variant (guide → cover codes → complete); AMT accompaniment infill; deterministic
+Chopin left-hand voicing; VirtuosoNet fallback; the microtone route (DiffSinger fractional pitch / OpenUtau
+`PITD`), which is how quarter-tones would be done if a song needs them.
 
 **Waiting on Kirill:** RVC A/B round 1 (`exp_output/music_pipeline_shard/ab1/blind/`); the L06 artifact near
 1:20 and the "truncated notes / stumbles" in the sung preview; whether to add "reviews as subagents" to the

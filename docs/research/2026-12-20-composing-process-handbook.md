@@ -75,8 +75,10 @@ the checks read the same profile.
 
 Only `common_practice` exists (classical and pop harmony, the theory in this handbook). A new style is a new
 profile plus its own handbook sections (how its chords are built and resolve), added when a song needs it.
-Microtonal styles (quarter-tones, maqam) are out of scope: pitch is 12-tone MIDI in the spec, the scorer, the
-phrase checker and its corpora, the preview, and the singing models were trained on 12-tone music.
+Microtonal styles (quarter-tones, maqam) are out of scope for now: pitch is 12-tone MIDI in the spec, the
+scorer, the phrase checker and its corpora and the preview, and ACE-Step and YuE2 were trained on 12-tone
+music. The symbolic route could carry them: DiffSinger reads fractional MIDI pitch and OpenUtau carries it via
+`PITD` (`sources/2026-12-20-symbolic-music/report.md`), so a microtonal song would go spec (cents) → OpenUtau.
 
 ## Stage 1: plan (form, line groups, climax)
 
