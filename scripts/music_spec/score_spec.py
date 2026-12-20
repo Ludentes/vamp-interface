@@ -195,6 +195,25 @@ def edit_sim(a, b) -> float:
     return 1 - prev[-1] / max(len(a), len(b))
 
 
+def parallel_lines(spec: Spec) -> set[frozenset]:
+    """Line pairs whose lyrics invite the same melody: syllable counts within one, stress patterns agreeing on
+    at least 75 % of positions (ROC's structure rule, Pattison's parallel lines; same rule as staged.similar_lines).
+    Repeating the melody on such lines is song form, not a lack of ideas, so it is not penalised."""
+    if spec.lyrics is None:
+        return set()
+    pats = []
+    for i in range(len(spec.lyrics.lines)):
+        pats.append("".join("/" if x.stressed else "x" for x in spec.lyrics.line_syllables(i)))
+    out = set()
+    for i, a in enumerate(pats):
+        for j in range(i + 1, len(pats)):
+            b = pats[j]
+            if a and b and abs(len(a) - len(b)) <= 1 and \
+                    sum(x == y for x, y in zip(a, b)) / max(len(a), len(b)) >= 0.75:
+                out.add(frozenset((i, j)))
+    return out
+
+
 def melody_scores(spec: Spec) -> dict[str, float]:
     phrases = [ph for _, ph in sorted(spec.line_notes().items())] or [spec.notes]
     ivs = [b.pitch - a.pitch for ph in phrases for a, b in zip(ph, ph[1:])]
@@ -203,7 +222,12 @@ def melody_scores(spec: Spec) -> dict[str, float]:
         [b.pitch - a.pitch for a, b in zip(ph, ph[1:])], [b.pitch - a.pitch for a, b in zip(ph[1:], ph[2:])]) if abs(i) > 5]
     recov = sum((i > 0) != (j > 0) and j != 0 for i, j in leaps) / len(leaps) if leaps else 1.0
 
+    parallel = parallel_lines(spec)
+
     def literal(a, b):
+        """A note-for-note repeat the lyrics do not invite (parallel lines may repeat freely)."""
+        if frozenset((a[0].line, b[0].line)) in parallel:
+            return False
         return [n.pitch for n in a] == [n.pitch for n in b] and [n.dur for n in a] == [n.dur for n in b]
 
     dev = []

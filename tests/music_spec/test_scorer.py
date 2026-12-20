@@ -657,3 +657,21 @@ def test_staged_runner_repairs_and_assembles_with_a_fake_llm(tmp_path, monkeypat
     assert "How chords resolve" in prompts[1] and "PAC" in prompts[1]
     assert (tmp_path / "out/t1/harmony_1.violations.json").exists()
     assert (tmp_path / "drafts/t1.abc").exists()
+
+
+def test_repeats_on_parallel_lyric_lines_are_song_form_not_penalised(tmp_path):
+    """A period whose two lines share a stress pattern may repeat its melody without losing literal_repeat or
+    development (unpaired repeats stay penalised: test_literal_repetition_is_penalised)."""
+    from scripts.music_spec import staged
+    from scripts.music_spec.compose import build
+    from scripts.music_spec.score_spec import melody_scores, parallel_lines
+    lyr, a = _staged_fixture(tmp_path)
+    L = staged.facts(lyr)
+    a["rhythm"]["lines"][1]["rhythm"] = a["rhythm"]["lines"][0]["rhythm"]
+    a["surface"]["lines"][1]["pitches"] = a["surface"]["lines"][0]["pitches"]
+    from scripts.music_spec.lyrics import load_lyrics
+    abc, side = build(staged.assemble(L, a, str(lyr)))
+    s = attach_sidecar(from_abc(abc), side, load_lyrics(lyr))
+    assert parallel_lines(s) == {frozenset((0, 1))}
+    m = melody_scores(s)
+    assert m["literal_repeat"] == 1.0 and m["development"] > 0.9

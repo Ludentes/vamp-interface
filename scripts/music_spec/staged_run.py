@@ -31,6 +31,7 @@ OUT = REPO / "exp_output/song_spec/staged"
 DRAFTS = REPO / "data/song_spec/drafts/staged"
 KD = Path(os.environ.get("KIMI_DELEGATE_DIR", Path.home() / ".claude/plugins/cache/opcheese-skills/kimi-delegation/"
                                               "1.3.2/skills/delegating-to-kimi"))
+MODEL = "kimi-for-coding/k3.1-pro"  # the office key first (spend order); override with KIMI_DELEGATE_MODEL
 SONG = ("Verse 1 and chorus of a New Year song about Dasha, a CMS developer, in the style of a Chopin nocturne for "
         "intimate female voice and solo piano.")
 FORMATS = {
@@ -96,8 +97,9 @@ def prompt(stage: str, lines, artifacts: dict, lang: str, idea: str, retry: tupl
 
 def ask_kimi(text: str, log: Path) -> str:
     with tempfile.TemporaryDirectory() as blind:
+        env = {**os.environ, "KIMI_DELEGATE_MODEL": os.environ.get("KIMI_DELEGATE_MODEL", MODEL)}
         r = subprocess.run([str(KD / "scripts/kimi-delegate"), "--via", "kimi", "--final-only", "--cwd", blind,
-                            "--", text], capture_output=True, text=True, timeout=1800)
+                            "--", text], capture_output=True, text=True, timeout=1800, env=env)
     log.with_suffix(".stderr.txt").write_text(r.stderr, encoding="utf-8")
     if r.returncode == 75:
         raise SystemExit("Kimi quota exhausted (exit 75): stop, move to the next budget")
@@ -150,7 +152,7 @@ def run(lang: str, name: str, idea: str, rounds: int, ask=ask_kimi, style: str =
     lead = DRAFTS / f"{name}.lead"
     lead.write_text(staged.assemble(lines, artifacts, lyr_rel, name), encoding="utf-8")
     abc, side = build(lead.read_text(encoding="utf-8"))
-    side["written_by"] = "Kimi K3.1 Pro, staged drafting (scripts/music_spec/staged_run.py)"
+    side["written_by"] = f"{os.environ.get('KIMI_DELEGATE_MODEL', MODEL)}, staged drafting (scripts/music_spec/staged_run.py)"
     lead.with_suffix(".abc").write_text(abc, encoding="utf-8")
     lead.with_suffix(".lyrics.json").write_text(json.dumps(side, ensure_ascii=False, indent=1), encoding="utf-8")
     log["lead"] = str(lead.relative_to(REPO))
