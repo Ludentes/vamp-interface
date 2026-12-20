@@ -16,7 +16,7 @@ Run from the repo root. Every step says what you should see.
 uv run --no-project --with pytest --with pronouncing --with numpy python -I -m pytest tests/music_spec -q
 ```
 
-Expect `29 passed` (or more).
+Expect `41 passed` (or more).
 
 ## Happy path: score the reference
 

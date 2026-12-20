@@ -190,6 +190,9 @@ Dead/superseded: YuE, DiffRhythm, MusicGen, ACE v1 wrapper packs.
   scorer judges. Done: scorer, both draft pools, comparison. Left: a listening
   check of `exp_output/song_spec/preview/`, and rendering both winners through
   `YuE2GenerateMusic` as a fixed ABC prefix.
+- End-to-end (2026-12-20): YuE2 sings a fixed spec plan with sung_right 0.41–0.80 against a
+  wrong-spec control of 0.09–0.26; author drafts best-take ~0.80 vs YuE2's own ~0.68; seed choice
+  matters (0.41 vs 0.71). Drafting-comparison doc, *End-to-end renders and spec adherence*.
 - Todo list for studio steps and model directions (ACE coverage score, planner CFG fix, timbre
   token, lego/repaint node; own ComfyUI nodes are fine): v2 design doc, section *Todo: studio steps
   and model directions not yet built*.

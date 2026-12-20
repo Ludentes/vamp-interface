@@ -205,6 +205,43 @@ exp_output/song_spec/preview/yue2_ru_s2.wav    (-2)   yue2_ru_s5.wav  (-3)
 
 A better listen for the YuE2-native path: either winner's ABC can go to `YuE2GenerateMusic` as a fixed prefix, which renders it as sung audio. That is not done yet.
 
+## End-to-end renders and spec adherence
+
+Added 2026-12-20. Each pool's winning EN and RU draft went through YuE2 as a fixed plan
+(`scripts/music_spec/yue2_render.py`, `YuE2GenerateMusic` with the draft's ABC, official text2music graph,
+seeds 7 and 8). That is 16 takes, rendered before the demo approval gate existed, so all are marked
+unapproved. Vocals were separated with Mel-RoFormer (`vocals_mel_band_roformer.ckpt`, python-audio-separator),
+then `scripts/music_spec/adherence_batch.py` aligned each vocal's pYIN pitch to its spec (key shift first,
+then DTW, one sung frame per spec frame). `sung_right` is the share of the spec's sung time that is both
+voiced and within 50 cents. The control scores the same vocal against the other drafts of its language.
+
+| Take (pool, seed) | EN sung_right | RU sung_right | Timing (median, EN / RU) |
+|---|---|---|---|
+| Claude, 7 | 0.71 | 0.80 | 0.09 / 0.05 s |
+| Claude, 8 | 0.80 | 0.70 | 0.07 / 0.05 s |
+| Kimi, 7 | 0.75 | 0.41 | 0.05 / 0.49 s |
+| Kimi, 8 | 0.80 | 0.71 | 0.05 / 0.04 s |
+| YuE2 N=3, 7 | 0.66 | 0.70 | 0.13 / 0.10 s |
+| YuE2 N=3, 8 | 0.62 | 0.58 | 0.15 / 0.68 s |
+| YuE2 N=16, 7 | 0.66 | 0.68 | 0.07 / 0.08 s |
+| YuE2 N=16, 8 | 0.68 | 0.61 | 0.05 / 0.10 s |
+| Wrong-spec control (mean per take) | 0.16–0.21 | 0.09–0.19 | |
+
+What it shows:
+
+- **YuE2 sings a fixed plan.** Own-spec scores (0.41–0.80) sit far above the wrong-spec control
+  (0.09–0.26 at most), so the melody we write is the melody that comes out, about three quarters of the time.
+- **Takes differ, so take selection pays.** Kimi RU went from 0.41 (seed 7, timing off by half a second) to
+  0.71 (seed 8). The best of two seeds per draft: Claude 0.80 / 0.80, Kimi 0.80 / 0.71, YuE2 N=3 0.66 / 0.70,
+  YuE2 N=16 0.68 / 0.68.
+- **Author drafts are sung more faithfully than YuE2's own drafts** (best-take mean 0.80 and 0.76 against
+  0.68 and 0.68). Two seeds per draft is a small sample; YuE2's drafts are also longer and higher, which may
+  be what costs them.
+- **Unmeasured:** whether the words land on the written syllables (YuE2 gets plain lyrics, not our sidecar),
+  and whether anyone likes the result. Those need the lyric-coverage check and the listening pack.
+
+Results: `exp_output/song_spec/adherence/batch.json`; audio and stems are not in git.
+
 ## What this means for the pipeline
 
 - The scorer is fit for its first job, **rejecting** drafts: G1 catches every syllable-count mismatch, which is the failure that would break a vocal synth downstream.
@@ -213,6 +250,11 @@ A better listen for the YuE2-native path: either winner's ABC can go to `YuE2Gen
 - For Russian, YuE2 alone is unreliable at N=3 (1 of 3 pass). Best-of-16 fixes that at the cost of ~1 minute. The author path does not have the problem because the lead-sheet format makes the syllable count explicit.
 
 ## Reproduce
+
+End-to-end (needs ComfyUI with YuE2 on port 8190):
+`python -m scripts.music_spec.yue2_render <drafts> --tag <pool> --seed 7 --unapproved`, then
+`bash exp_output/song_spec/render/separate_vocals.sh` (audio-separator in `.venv-sep`, a venv layered on
+ComfyUI's torch), then `python -m scripts.music_spec.adherence_batch`.
 
 ```bash
 # YuE2 drafts (local ComfyUI with the YuE2 nodes on port 8190)

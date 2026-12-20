@@ -3,6 +3,14 @@
 Major documentation changes, newest first. Research docs are append-only evidence. The topic indexes in
 `docs/research/_topics/` hold current beliefs.
 
+## 2026-12-20 — music: studio steps and end-to-end renders
+
+- Demo approval gate (`listening_pack.py`), spec adherence and take selection (`adherence.py`,
+  `adherence_batch.py`), song form in lead sheets (`compose.py`), subagent review fixes.
+- `2026-12-20-song-spec-drafting-comparison.md`: new section *End-to-end renders and spec adherence*.
+- `2026-12-20-music-studio-pipeline-design-v2.md`: new section *Todo: studio steps and model directions
+  not yet built*.
+
 ## 2026-12-20 — music: song-spec scorer and drafting comparison
 
 - **New:** `docs/research/2026-12-20-song-spec-scorer-design.md` (gates, scores, selection, calibration)
