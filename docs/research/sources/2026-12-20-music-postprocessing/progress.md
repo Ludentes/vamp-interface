@@ -1,0 +1,8 @@
+- 2026-12-20T01:20:08-06:00 archive dir created
+- 2026-12-20T01:21:00-06:00 first searches + 8 pages saved + gh metadata batch 1
+- 2026-12-20T01:21:33-06:00 MVSEP multisong vocal SDR for public models + audio-separator model list saved
+- 2026-12-20T01:22:24-06:00 RVC settings: AI Hub docs, Applio pipeline/infer code, TTS-Audio-Suite node defaults checked
+- 2026-12-20T01:23:08-06:00 tooling READMEs + loudness + comfy node meta saved
+- 2026-12-20T01:23:41-06:00 ComfyUI issue 12375 (ACE-Step 1.5 artifact) saved
+- 2026-12-20T01:24:26-06:00 iZotope pages + roex saved; drafting report
+- 2026-12-20T01:24:38-06:00 report drafted and handed back to parent (report.md not written by subagent)

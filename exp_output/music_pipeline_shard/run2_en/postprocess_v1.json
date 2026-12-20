@@ -1,0 +1,34 @@
+{
+ "args": {
+  "run": "run2_en",
+  "declick_threshold": 4.0,
+  "harsh_hz": 3500.0,
+  "harsh_ratio": 3.0,
+  "reverb_wet": 0.18,
+  "vocal_offset_db": 0.0,
+  "target_lufs": -14.0,
+  "tag": "v1"
+ },
+ "inputs": {
+  "rvc": "run2_en/33_3_vocals_rvc_00003.flac",
+  "orig_vocals": "run2_en/12_2_vocals_00003.flac",
+  "instruments": "run2_en/13_2_instruments_00003.flac"
+ },
+ "vocal_filter": "adeclick=threshold=4.0,highpass=f=90:poles=2,adynamicequalizer=dfrequency=3500.0:dqfactor=1.2:tfrequency=3500.0:tqfactor=1.2:mode=cutabove:auto=adaptive:ratio=3.0:attack=5:release=120,deesser=i=0.4:m=0.5:f=0.5",
+ "loudnorm_pass1": {
+  "input_i": "-8.14",
+  "input_tp": "0.59",
+  "input_lra": "4.60",
+  "input_thresh": "-18.67",
+  "output_i": "-13.09",
+  "output_tp": "-1.00",
+  "output_lra": "4.10",
+  "output_thresh": "-23.35",
+  "normalization_type": "dynamic",
+  "target_offset": "-0.91"
+ },
+ "outputs": [
+  "run2_en/5_vocal_repaired_v1.flac",
+  "run2_en/6_master_v1.flac"
+ ]
+}

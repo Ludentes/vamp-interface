@@ -14,9 +14,9 @@ from pathlib import Path
 import numpy as np
 import pyloudnorm as pyln
 import soundfile as sf
-from scipy.signal import welch
+from scipy.signal import resample_poly, welch
 
-STAGES = ["8_1_song", "12_2_vocals", "13_2_instruments", "33_3_vocals_rvc", "44_4_final"]
+STAGES = ["8_1_song", "12_2_vocals", "13_2_instruments", "33_3_vocals_rvc", "44_4_final", "5_vocal_repaired", "6_master"]
 BANDS = [(20, 120), (120, 500), (500, 2000), (2000, 6000), (6000, 12000), (12000, 20000)]
 
 
@@ -49,6 +49,7 @@ def analyze(path):
     return {
         "sr": sr, "channels": x.shape[1], "seconds": round(len(x) / sr, 3),
         "peak_dbfs": round(20 * np.log10(peak + 1e-12), 2),
+        "true_peak_dbtp": round(20 * np.log10(np.abs(resample_poly(x, 4, 1, axis=0)).max() + 1e-12), 2),
         "clipped_samples": int((np.abs(x) >= 0.999).sum()),
         "lufs": round(float(pyln.Meter(sr).integrated_loudness(x)), 1),
         "crest_db": round(20 * np.log10(peak / (rms + 1e-12)), 1),
@@ -68,10 +69,10 @@ def main():
                 out[st] = analyze(files[-1])
         Path(run, "diagnostics.json").write_text(json.dumps(out, indent=1))
         print(f"\n### {run}")
-        print(f"{'stage':18} {'sr':>6} ch {'peak':>6} {'clip':>6} {'LUFS':>6} {'crest':>5} {'clicks':>6} {'@30s':>4} {'corr':>6}  bands(dB rel) 20-120/120-500/0.5-2k/2-6k/6-12k/12-20k")
+        print(f"{'stage':18} {'sr':>6} ch {'peak':>6} {'TP':>6} {'clip':>6} {'LUFS':>6} {'crest':>5} {'clicks':>6} {'@30s':>4} {'corr':>6}  bands(dB rel) 20-120/120-500/0.5-2k/2-6k/6-12k/12-20k")
         for st, d in out.items():
             b = "/".join(str(v) for v in d["band_db_rel"].values())
-            print(f"{st:18} {d['sr']:>6} {d['channels']:>2} {d['peak_dbfs']:>6} {d['clipped_samples']:>6} {d['lufs']:>6} "
+            print(f"{st:18} {d['sr']:>6} {d['channels']:>2} {d['peak_dbfs']:>6} {d['true_peak_dbtp']:>6} {d['clipped_samples']:>6} {d['lufs']:>6} "
                   f"{d['crest_db']:>5} {d['clicks']:>6} {len(d['clicks_near_30s_boundaries']):>4} {str(d['stereo_corr']):>6}  {b}")
             if d["clicks"]:
                 print(f"{'':18} click times: {d['click_times'][:15]}")
