@@ -4,4 +4,4 @@
 # venv has CUDA 13).
 L=/home/newub/w/shawl-lab-t8/.venv/lib/python3.12/site-packages/nvidia
 export LD_LIBRARY_PATH=$L/cublas/lib:$L/cudnn/lib:${LD_LIBRARY_PATH:-}
-exec uv run --no-project --with numpy --with librosa --with soundfile --with faster-whisper "$@"
+exec uv run --no-project --with numpy --with librosa --with soundfile --with faster-whisper --with scipy "$@"

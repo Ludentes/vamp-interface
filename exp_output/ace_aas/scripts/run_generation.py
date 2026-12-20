@@ -63,13 +63,13 @@ def lyrics_for(lset: str, lang: str, lyrics_file: str = UMKA_LYRICS) -> str:
 
 
 def workflow(lset: str, lang: str, seed: int, seconds: float = SECONDS, lyrics_file: str = UMKA_LYRICS,
-             out: Path = OUT, suffix: str = "") -> dict:
+             out: Path = OUT, suffix: str = "", style: str | None = None) -> dict:
     lyr = lyrics_for(lset, lang, lyrics_file)
     tag = f"{lset}_{lang}{suffix}_s{seed}"
     return {
         "1": {"class_type": "CheckpointLoaderSimple", "inputs": {"ckpt_name": "ace_step_1.5_turbo_aio.safetensors"}},
         "2": {"class_type": "TextEncodeAceStepAudio1.5", "inputs": {
-            "clip": ["1", 1], "tags": shard.STYLE, "lyrics": lyr, "seed": seed, "bpm": 66,
+            "clip": ["1", 1], "tags": style or shard.STYLE, "lyrics": lyr, "seed": seed, "bpm": 66,
             "duration": seconds, "timesignature": "4", "language": lang, "keyscale": "Eb major",
             "generate_audio_codes": True, "cfg_scale": 2.0, "temperature": 0.85, "top_p": 0.9,
             "top_k": 0, "min_p": 0.0}},
@@ -117,6 +117,8 @@ def main():
     ap.add_argument("--lyrics-file", default=UMKA_LYRICS, help="umka lyric file, '{lang}' is substituted")
     ap.add_argument("--out", default=str(OUT), help="archive dir for aas/, scripts/workflows/, logs/")
     ap.add_argument("--suffix", default="", help="appended to the lang in tags/filenames, e.g. _d72")
+    ap.add_argument("--style", default=None, help="caption (ACE 'tags'); default: the shard STYLE")
+    ap.add_argument("--rule-intro", type=float, default=8.0, help="intro seconds used by --seconds auto")
     a = ap.parse_args()
     OUTD = Path(a.out)
     if not OUTD.is_absolute():
@@ -134,14 +136,14 @@ def main():
                     print("skip", tag)
                     continue
                 lyr = lyrics_for(lset, lang, a.lyrics_file)
-                secs = duration_rule(lyr) if a.seconds == "auto" else float(a.seconds)
-                wf = workflow(lset, lang, seed, secs, a.lyrics_file, OUTD, a.suffix)
+                secs = duration_rule(lyr, intro_s=a.rule_intro) if a.seconds == "auto" else float(a.seconds)
+                wf = workflow(lset, lang, seed, secs, a.lyrics_file, OUTD, a.suffix, a.style)
                 (OUTD / "scripts/workflows" / f"{tag}.api.json").write_text(
                     json.dumps(wf, ensure_ascii=False, indent=1), encoding="utf-8")
                 hist, wall = run_one(a.server, wf)
                 status = hist.get("status", {})
                 msgs = status.get("messages", [])
-                rec = {"tag": tag, "seconds": secs, "lyrics_file": a.lyrics_file, "wall_s": round(wall, 2), "status": status.get("status_str"),
+                rec = {"tag": tag, "seconds": secs, "lyrics_file": a.lyrics_file, "style": a.style or shard.STYLE, "wall_s": round(wall, 2), "status": status.get("status_str"),
                        "messages": [m for m in msgs if m[0] in ("execution_error", "execution_success",
                                                                   "execution_start")]}
                 with open(OUTD / "logs/generation.jsonl", "a", encoding="utf-8") as f:

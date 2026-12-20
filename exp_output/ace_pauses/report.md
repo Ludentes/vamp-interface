@@ -162,3 +162,138 @@ CUDA 13, which ctranslate2 does not support.
 - `logs/`: generation.jsonl, sweep outputs, score and separation logs, manifests.
 - `audio/` (git-ignored): `songs/` (160 renders), `stems/` (Demucs vocal stems, .npz), `picks/`.
 - Driver change: `exp_output/ace_aas/scripts/run_generation.py`.
+
+## Follow-up 2026-12-21: slow start and late reverb
+
+Kirill's verdicts:
+
+- On the EN 72 s pick: "First 40 seconds of very little is still weak." The coordinator measured it: 0-10 s is
+  piano only, 10-40 s is a quiet verse, and the chorus at 40-65 s is about 10 dB louder.
+- On the RU 66 s alternative `umka_ru_v2_d66_s105`: "a bit much on reverb closer to the end but all in all good."
+  That render is the current RU favourite.
+
+**RU duration.** Kirill preferred the 66 s RU render, so the rule's 72 s may be slightly long for RU. The RU
+cells below run at 66 and 72 s.
+
+All picks are still provisional. Nothing was copied to `finals/`. ComfyUI ran as `ace-pauses-comfy2` on port 8199
+and is stopped.
+
+### What was added
+
+- **Driver**: `run_generation.py` gained `--style` (the caption) and `--rule-intro` (the intro seconds used by
+  `--seconds auto`). With neither option set it still reproduces the archived workflows of both earlier runs
+  (checked).
+- **Slow-start metric** (`scripts/slow_start.py`, output `results/slow_start.md`):
+  - time to the first vocal;
+  - power of the mix over 0-30 s and 0-40 s, in dB relative to the song's 75th-percentile 1 s level;
+  - the same for the Demucs vocal stem, relative to the stem's own 75th percentile;
+  - onset density in 0-30 s divided by onset density in the rest of the song.
+- **Reverb over time**, two measures:
+  - `scripts/reverb_time.py` (output `results/reverb_time.md`) works on the Demucs stem: offset decay, level
+    modulation within singing and the noise floor, per 10 s window. **It does not separate the cells**: the cell
+    medians differ by about 1 dB, the windows are noisy, and on s105 it barely moved after de-reverb. It is kept
+    as a negative result.
+  - `scripts/reverb_share.py` (output `results/reverb_share.md`) uses the de-reverb model as the estimator. Per
+    10 s window it computes the energy of (wet vocal − noreverb vocal) over the wet vocal's energy. **This one
+    shows Kirill's complaint**: on s105 the share is −16.6 to −22 dB through the song and rises to −12.8 dB in
+    the last window (60-66 s). Each render costs about 40 s of GPU, so I measured it on the 14 renders listed in
+    the table below, not on whole cells.
+- **Controls**:
+  - (d) `scripts/level.py`: gentle upward levelling (half of the shortfall below the 75th percentile is added
+    back, capped at +6 dB), applied to all 32 renders of the 72 s cell (`_v2_d72lev`).
+  - (f) `scripts/dereverb_remix.py`: the local Kim MelBand vocals model separates the vocal, the anvuew MelBand
+    de-reverb (less aggressive, downloaded to `models/`) removes the reverb, and the result is remixed with the
+    render's own accompaniment at the same p90 vocal level. Two versions are written: fully dry and half wet.
+    Same chain as `scripts/music_pipeline_shard/clean_vocals.py`.
+
+### Cells (v2 lyrics, seeds 101-108; levelling and de-reverb are applied to existing renders)
+
+Captions, verbatim (also in `scripts/sweep4.sh`, `scripts/sweep5.sh` and `logs/generation.jsonl`):
+
+- base: the shard STYLE, `romantic era art song, Chopin nocturne style, solo grand piano, expressive rubato, flowing arpeggiated left hand, ornamented melody, intimate warm female vocal, gentle, wintry, New Year, 66 bpm`
+- capA: `romantic era art song, Chopin nocturne style, solo grand piano, full rich piano texture from the first bar, strong confident vocal entry right at the start, no long intro, flowing arpeggiated left hand, ornamented melody, warm female vocal, bright, wintry, New Year, 66 bpm`
+- capB: `romantic art song, Chopin-inspired, grand piano with steady drums and bass throughout, full arrangement from the first bar, strong vocal entry right at the start, no long intro, flowing arpeggiated piano, warm female vocal, wintry, New Year, 66 bpm`
+- the `dry` versions replace the vocal phrase with `dry close-mic female vocal, minimal reverb, intimate`. In
+  base+dry, that phrase replaces `intimate warm female vocal`.
+
+Column notes:
+
+- **usable**: passes the gap gate and has no line under 0.5 AAS coverage.
+- **dB columns**: the level over 0-30 s relative to the song's 75th percentile. Closer to 0 is a stronger start.
+
+| lang | cell | n | usable | med dit | med recall | med cov min | 1st vocal s | mix 0-30 dB | vocal 0-30 dB | onset ratio 0-30/rest |
+|---|---|---|---|---|---|---|---|---|---|---|
+| en | base 72 | 16 | 4 | 0.13 | 0.68 | 0.51 | 13.6 | -5.7 | -5.0 | 1.09 |
+| en | (a) intro 3 s, 67 s | 8 | 2 | 0.09 | 0.59 | 0.23 | 12.5 | -3.2 | -3.8 | 1.26 |
+| en | (b) capA 72 | 8 | 3 | 0.09 | 0.76 | 0.56 | 5.8 | -3.4 | -2.5 | 1.34 |
+| en | (b) capB (drums) 72 | 8 | 3 | 0.12 | 0.68 | 0.65 | 11.7 | -5.7 | -5.6 | 1.28 |
+| en | (c) chorus first 72 | 8 | 0 | 0.08 | 0.52 | 0.13 | 16.7 | -7.8 | -11.3 | 0.83 |
+| en | (c) [Intro - short] 72 | 8 | 0 | 0.11 | 0.57 | 0.37 | 17.5 | -5.8 | -4.8 | 0.90 |
+| en | (d) base 72 levelled | 16 | 5 | 0.13 | 0.69 | 0.51 | 13.6 | -4.2 | -4.1 | 1.16 |
+| en | (e) base+dry 72 | 8 | 3 | 0.10 | 0.70 | 0.50 | 8.0 | -3.6 | -3.6 | 1.19 |
+| en | (e) capA+dry 72 | 8 | 2 | 0.15 | 0.81 | 0.85 | 11.2 | -5.7 | -5.7 | 1.13 |
+| en | (e) capB+dry 72 | 8 | 4 | 0.13 | 0.70 | 0.82 | 8.0 | -5.7 | -4.0 | 1.31 |
+| ru | base 66 | 8 | 2 | 0.06 | 0.32 | 0.28 | 15.8 | -5.9 | -6.8 | 1.00 |
+| ru | base 72 | 16 | 3 | 0.11 | 0.43 | 0.34 | 15.7 | -4.8 | -5.6 | 1.17 |
+| ru | (a) intro 3 s, 67 s | 8 | 0 | 0.11 | 0.51 | 0.28 | 18.2 | -4.9 | -5.7 | 1.24 |
+| ru | (b) capA 72 | 8 | 2 | 0.12 | 0.49 | 0.21 | 18.4 | -6.6 | -7.1 | 0.94 |
+| ru | (b) capB (drums) 72 | 8 | 2 | 0.14 | 0.71 | 0.85 | 16.6 | -7.2 | -7.4 | 0.98 |
+| ru | (b) capB (drums) 66 | 8 | 3 | 0.14 | 0.55 | 0.83 | 15.9 | -5.8 | -4.9 | 0.97 |
+| ru | (c) chorus first 72 | 8 | 0 | 0.06 | 0.40 | 0.12 | 12.9 | -5.5 | -7.1 | 0.81 |
+| ru | (c) [Intro - short] 72 | 8 | 2 | 0.13 | 0.46 | 0.43 | 19.7 | -5.4 | -5.9 | 1.01 |
+| ru | (d) base 72 levelled | 16 | 3 | 0.11 | 0.44 | 0.34 | 15.6 | -3.8 | -5.4 | 1.19 |
+| ru | (e) base+dry 66 | 8 | 1 | 0.08 | 0.41 | 0.17 | 15.7 | -4.8 | -5.5 | 0.86 |
+| ru | (e) capA+dry 66 | 8 | 2 | 0.13 | 0.50 | 0.42 | 16.0 | -5.7 | -5.7 | 0.91 |
+| ru | (e) capB+dry 66 | 8 | 2 | 0.11 | 0.60 | 0.44 | 9.1 | -5.9 | -4.7 | 1.12 |
+| ru | (e) capB+dry 72 | 8 | 5 | 0.14 | 0.64 | 0.79 | 12.8 | -5.8 | -4.7 | 1.16 |
+
+For reference, the old 120 s EN reference has its first vocal at 39.8 s, the mix over 0-30 s at -15 dB and the
+vocal at -36.5 dB.
+
+Reading:
+
+- **Structure (c) hurts in both languages and is rejected.** Chorus-first loses lines (EN median minimum coverage
+  0.13), and the intro tag delays the vocal.
+- **The intro lever (a) moves the voice earlier in EN only** (a few renders sing from about 3 s), and it costs
+  coverage.
+- **capA (b) gives EN the strongest start of any cell** (vocal at a median 5.8 s, 0-30 s only -2.5 dB below the
+  75th percentile) but lowers dit. In RU it does nothing.
+- **capB, with drums (b), gives RU the most reliable lyrics of any cell** (minimum coverage 0.85, recall 0.71) but
+  changes the style Kirill liked.
+- **Adding the dry-vocal phrase (e) raises coverage in EN** (capA+dry minimum coverage 0.85, recall 0.81) and
+  produced the driest RU render measured. It does not by itself fix the slow start.
+- **Levelling (d)** lifts the first 30 s by 1-1.5 dB and changes nothing else. It does not make a sparse verse
+  fuller.
+- **De-reverb (f)** on s105 removes little: the model treats the vocal as mostly dry (reverb share about -17 dB
+  overall). The remix moves the measures by about 1 dB, so it is a control rather than a fix. The file is in
+  picks/.
+
+Reverb share by 10 s window (`results/reverb_share.md`; dB, higher means more reverb, "-" means no vocal):
+
+| render | whole | windows |
+|---|---|---|
+| ru base 66 s105 (Kirill's favourite) | -16.7 | -16.6 · -22.1 · -18.8 · -17.0 · -18.1 · **-12.8** |
+| ru capA+dry 66 s106 | **-20.3** | -23.7 · -24.7 · -28.5 · -19.0 · -16.0 |
+| ru capB+dry 66 s105 | -17.1 | -16.9 · -16.0 · -17.1 · -17.1 · -19.3 · -16.9 (flat) |
+| ru capB 66 s102 | -15.5 | -21.2 · -18.2 · -16.9 · **-11.3** · -16.0 · -15.8 |
+| ru capB+dry 72 s106 | -17.4 | -17.0 · -21.2 · -17.4 · -17.4 · -20.0 · -14.6 |
+| en base 72 s102 | -16.5 | -19.2 · -20.5 · -17.7 · -13.5 · -15.6 · -16.0 |
+| en base+dry 72 s101 | -17.8 | -17.9 · -19.8 · -20.3 · -16.9 · -19.8 · -14.9 |
+| en capA 72 s106 | -13.9 | -20.2 · -19.2 · -21.1 · -15.2 · -15.7 · **-10.2 · -9.9** (a long held note at the end) |
+| en intro 3 s 67 s104 | -16.7 | flat -15.3 to -17.8 |
+
+### Follow-up picks (provisional, in `audio/picks/`)
+
+| file | from render | dit | cov min | recall | 1st vocal | mix 0-30 | vocal 0-30 | reverb share | notes |
+|---|---|---|---|---|---|---|---|---|---|
+| RU `umka_ru_ace_v2r2_66s_capAdry_s106.flac` | ru capA+dry 66 s106 | 0.162 | 0.83 | 0.68 | 14.0 s | -4.1 | -4.0 | -20.3, no late build-up | Solo piano style kept, driest RU render; louder start than s105 (-6.9/-6.9). Whisper hears line 3 «Тихо за роялем…» only partly, as with s105. |
+| RU `umka_ru_ace_v2r2_66s_capBdry_drums_s105.flac` | ru capB+dry 66 s105 | 0.146 | 0.88 | 0.70 | 11.1 s | -5.3 | -4.5 | -17.1, flat | All 8 lines audible, including «Тихо за роялем…». Has drums and bass, a style change. |
+| EN `umka_en_ace_v2r2_72s_dry_s101.flac` | en base+dry 72 s101 | 0.183 | 0.71 | 0.84 | 14.1 s | -3.8 | -3.8 | -17.8 | Same dit as the first EN pick s102, with a fuller start (s102: -5.9/-5.4) and a drier vocal. The first vocal is still at 14 s. |
+| EN `umka_en_ace_v2r2_67s_intro3_s104.flac` | en intro 3 s, 67 s, s104 | 0.156 | 0.83 | 0.83 | 3.0 s | -3.2 | -1.8 | -16.7, flat | Sings almost at once; original caption. |
+| control `umka_ru_ace_v2_66s_s105_dereverb_control.flac` | s105 + de-reverb remix | - | - | - | - | - | - | - | Is post-process de-reverb audible at all? |
+
+For Kirill, in this order:
+
+1. The two RU picks against s105: capA+dry should keep the sound he liked with less reverb at the end; capB+dry
+   tests whether drums are acceptable.
+2. EN dry s101 and intro-3 s104 against s102 for the first 40 s.
