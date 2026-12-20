@@ -14,7 +14,7 @@ read through `extra_model_paths.yaml`.
    partial file later. Fetch it with `hf download lj1995/VoiceConversionWebUI rmvpe.pt --revision
    e6d0c1a17da07c33557852f9dfa2bd44cc75737d` (sha256 `6d62215f…c4ec193`) into `models\TTS\RVC\`.
 4. `start.ps1`: launch detached (see header). Tunnel: `ssh -f -N -L 8189:127.0.0.1:8189 shard`.
-5. `build_workflow.py en|ru > workflows/2_pipeline_<lang>.json`, then
+5. `build_workflow.py en|ru workflows/2_pipeline_<lang>.json`, then
    `uv run --with websocket-client python run_prompt.py --workflow ... --out exp_output/music_pipeline_shard/<run>`.
 
 Rendered audio is git-ignored (`exp_output/music_pipeline_shard/**/*.flac`): the songs name a real person.

@@ -33,10 +33,11 @@ def main():
 
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
-    wf = json.loads(Path(a.workflow).read_text())
+    wf = json.loads(Path(a.workflow).read_text(encoding="utf-8-sig"))
     client_id = uuid.uuid4().hex
     ws_url = a.url.replace("http", "ws", 1) + f"/ws?clientId={client_id}"
     ws = websocket.create_connection(ws_url, timeout=a.timeout)
+    deadline = time.monotonic() + a.timeout
 
     t_submit = time.time()
     resp = http_json(a.url + "/prompt", {"prompt": wf, "client_id": client_id})
@@ -52,7 +53,18 @@ def main():
             nodes[cur]["seconds"] = round(now - t_cur, 3)
 
     while True:
-        msg = ws.recv()
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            close_current(time.time())
+            status, error = "timeout", {"timeout_seconds": a.timeout}
+            break
+        ws.settimeout(remaining)
+        try:
+            msg = ws.recv()
+        except websocket.WebSocketTimeoutException:
+            close_current(time.time())
+            status, error = "timeout", {"timeout_seconds": a.timeout}
+            break
         if not isinstance(msg, str):
             continue  # binary previews
         m = json.loads(msg)
@@ -77,6 +89,11 @@ def main():
             status, error = "error", {k: d.get(k) for k in ("node_id", "node_type", "exception_message", "traceback")}
             print("ERROR:", d.get("node_type"), d.get("exception_message"))
             break
+        elif typ == "execution_interrupted":
+            close_current(now)
+            status, error = "interrupted", {k: d.get(k) for k in ("node_id", "node_type", "executed")}
+            print("INTERRUPTED at", d.get("node_type"))
+            break
         elif typ == "execution_success":
             close_current(now)
             status = "success"
@@ -85,12 +102,20 @@ def main():
     ws.close()
 
     hist = http_json(f"{a.url}/history/{pid}").get(pid, {})
+    hist_status = hist.get("status", {}).get("status_str")
+    if status == "success" and hist_status not in (None, "success"):
+        status = f"history:{hist_status}"
     files = []
     for node_id, o in hist.get("outputs", {}).items():
         for kind in ("audio", "images", "gifs"):
             for f in o.get(kind, []):
                 q = urllib.parse.urlencode({"filename": f["filename"], "subfolder": f.get("subfolder", ""), "type": f.get("type", "output")})
-                dest = out / f"{node_id}_{f['filename']}"
+                sub = f.get("subfolder", "").replace("/", "_").replace("\\", "_")
+                dest = out / f"{node_id}_{sub + '_' if sub else ''}{f['filename']}"
+                n = 1
+                while dest.exists() and any(x["local"] == str(dest) for x in files):
+                    dest = dest.with_name(f"{dest.stem}.{n}{dest.suffix}")
+                    n += 1
                 with urllib.request.urlopen(f"{a.url}/view?{q}", timeout=300) as r:
                     dest.write_bytes(r.read())
                 files.append({"node": node_id, "server_file": f, "local": str(dest)})

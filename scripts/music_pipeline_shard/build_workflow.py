@@ -4,7 +4,7 @@ ACE-Step 1.5 song -> Mel-Band RoFormer (kijai) -> MusicTools de-hiss -> RVC (TTS
 -> MusicTools compressor + reverb -> remix with instruments -> Music Fix -> save.
 Every intermediate track is saved too, so each stage can be heard on its own.
 
-Usage: python build_workflow.py en|ru > workflows/2_pipeline_<lang>.json
+Usage: python build_workflow.py en|ru workflows/2_pipeline_<lang>.json
 """
 import json
 import sys
@@ -128,4 +128,5 @@ def build(lang: str) -> dict:
 
 
 if __name__ == "__main__":
-    print(json.dumps(build(sys.argv[1]), ensure_ascii=False, indent=1))
+    from pathlib import Path
+    Path(sys.argv[2]).write_text(json.dumps(build(sys.argv[1]), ensure_ascii=False, indent=1) + "\n", encoding="utf-8")

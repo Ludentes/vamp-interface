@@ -23,7 +23,7 @@ def main():
         tmp.unlink(missing_ok=True)
     else:
         ext = "pdf" if "pdf" in ctype else "json" if "json" in ctype else "html" if "html" in ctype else "txt"
-        raw = tmp.with_suffix("." + ext); tmp.rename(raw)
+        raw = tmp.with_suffix("." + ext); tmp.replace(raw)
         data = raw.read_bytes()
         entry.update(raw=str(raw.relative_to(archive)), sha256=hashlib.sha256(data).hexdigest(), bytes=len(data))
         if ext == "html":
@@ -34,6 +34,8 @@ def main():
         elif ext == "pdf":
             p = subprocess.run(["pdftotext", "-layout", str(raw), "-"], capture_output=True, text=True)
             text = p.stdout
+            if p.returncode != 0:
+                entry["text_error"] = f"pdftotext exit {p.returncode}: {p.stderr.strip()[:300]}"
         else:
             text = data.decode("utf-8", "replace")
         (archive / "text" / f"{slug}.txt").write_text(text)
