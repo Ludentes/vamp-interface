@@ -162,22 +162,72 @@ def gated_clicks(path: str) -> tuple[int, int, list]:
     return len(ev), len(keep), keep
 
 
-# Phonemes whose start is a sharp, wanted transient: stop and affricate releases, and breath (AP) onsets.
-ONSET_PHONEMES = {"k", "g", "t", "d", "p", "b", "c", "ch", "ts", "tS", "jh", "AP"}
+# Stop and affricate phonemes: their release is a sharp, wanted transient. Breath (AP) onsets are not excused: a
+# breath starts softly, and a click there is a render fault (review of 33f720f).
+STOP_PHONEMES = {"k", "g", "t", "d", "p", "b", "c", "ch", "ts", "tS", "jh"}
+# Palatalised stops: CHiAKi writes ru/tj, ru/kj ...; Awata Weak writes ru/ty, ru/ky, ru/py, ru/by.
+PALATAL_SUFFIXES = ("j", "y")
+# A click is a release when it lies within this distance of the start of the phoneme after the stop (where the stop
+# releases into the next sound). Measured on the six v2 dry vocals (306 stops): the loudest high-passed transient
+# inside a stop sits a median 14 ms before the next phoneme, interquartile range -37..+13 ms.
+RELEASE_WINDOW_S = 0.025
+# At most this many release clicks per minute of master are excused; the rest count against the gate as clicks.
+# These songs sing 26-37 stops a minute, so 3 a minute is under ~12% of the stops: a few bursts loud enough to
+# trip the detector, not a render that pops on every stop. (The v1 masters had no gated clicks at all.)
+EXCUSED_CLICKS_PER_MIN_MAX = 3.0
+THRESHOLDS["master_release_window_ms"] = RELEASE_WINDOW_S * 1000
+THRESHOLDS["master_excused_clicks_per_min_max"] = EXCUSED_CLICKS_PER_MIN_MAX
+
+
+def stop_base(name: str) -> str | None:
+    """The stop/affricate a phoneme name spells ("ru/tj" -> "t", "ru/ky" -> "k", "en/ch" -> "ch"), else None."""
+    base = name.split("/")[-1]
+    if base in STOP_PHONEMES:
+        return base
+    if len(base) > 1 and base[-1] in PALATAL_SUFFIXES and base[:-1] in STOP_PHONEMES:
+        return base[:-1]
+    return None
 
 
 def onset_phoneme(name: str) -> bool:
-    base = name.split("/")[-1]
-    return base in ONSET_PHONEMES or (base.endswith("j") and base[:-1] in ONSET_PHONEMES)
+    return stop_base(name) is not None
 
 
-def consonant_onsets(phonemes: dict, times: list[float], before_s: float = 0.15, after_s: float = 0.03) -> list:
-    """The click times that fall on a stop/affricate release or a breath onset in the rendered phoneme timing
-    (OpenUtau's vocal.phonemes.json). With a drier, louder vocal (diction study, 2026-12-21) these releases pass
-    the master's click detector; they are consonants, not clicks."""
-    starts = [p["PositionMs"] / 1000 for n in phonemes.get("notes", []) for p in n["phonemes"]
-              if onset_phoneme(p["Phoneme"])]
-    return [t for t in times if any(t - before_s <= s0 <= t + after_s for s0 in starts)]
+def release_times(phonemes: dict) -> list[float]:
+    """Seconds at which each stop/affricate releases: the start of the phoneme after it (in time order over the
+    whole part), or the stop's own end when it is the last phoneme and has a duration."""
+    seq = sorted((p for n in phonemes.get("notes", []) for p in n["phonemes"]), key=lambda p: p["PositionMs"])
+    out = []
+    for i, p in enumerate(seq):
+        if not onset_phoneme(p["Phoneme"]):
+            continue
+        if i + 1 < len(seq):
+            out.append(seq[i + 1]["PositionMs"] / 1000)
+        elif "DurationMs" in p:
+            out.append((p["PositionMs"] + p["DurationMs"]) / 1000)
+    return out
+
+
+def consonant_onsets(phonemes: dict, times: list[float], window_s: float = RELEASE_WINDOW_S) -> list:
+    """The click times that fall within window_s of a stop/affricate release in the rendered phoneme timing
+    (OpenUtau's vocal.phonemes.json). With a drier, louder vocal (diction study, 2026-12-21) some releases pass
+    the master's click detector; they are consonants, not clicks. Not capped here: see excused_split."""
+    rel = release_times(phonemes)
+    return [t for t in times if any(abs(t - r) <= window_s for r in rel)]
+
+
+def excused_split(times: list[float], releases: list[float], seconds: float) -> dict:
+    """Split click times into excused releases (at most EXCUSED_CLICKS_PER_MIN_MAX per minute of `seconds`,
+    earliest first) and the clicks the gate counts (unexplained + releases over the cap)."""
+    cap = int(EXCUSED_CLICKS_PER_MIN_MAX * seconds / 60.0)
+    excused, over, unexplained = [], [], []
+    for t in times:
+        if t in releases:
+            (excused if len(excused) < cap else over).append(t)
+        else:
+            unexplained.append(t)
+    return {"excused": excused, "excused_cap": cap, "releases_over_cap": over, "unexplained": unexplained,
+            "gated": sorted(unexplained + over)}
 
 
 def stats(err_s) -> dict:
@@ -276,7 +326,10 @@ def run_qc(ctx) -> dict:
         ph = json.loads(phf.read_text())
         for v in ck.values():
             v["consonant_onsets"] = consonant_onsets(ph, v["times"])
-            v["unexplained"] = [t for t in v["times"] if t not in v["consonant_onsets"]]
+            v.update(excused_split(v["times"], v["consonant_onsets"], res["master"]["seconds"]))
+    else:  # no phoneme timing: nothing is excused, every in-signal click counts
+        for v in ck.values():
+            v.update({"excused": [], "unexplained": list(v["times"]), "gated": list(v["times"])})
     res["clicks"] = ck
     res["sync"] = sync(ctx, f)
     res["pitch"] = pitch_check(ctx, f)
@@ -306,7 +359,7 @@ def run_qc(ctx) -> dict:
         "asr_usable": tr["vocal_dry"]["summary"]["asr_failed_lines"] <= th["asr_failed_lines_max"],
         "notes_voiced": res["pitch"]["voiced_fraction"] >= th["notes_voiced_min"],
         "on_pitch": res["pitch"]["median_abs_cents"] <= th["pitch_error_cents_median_max"],
-        "master_clicks": len(ck["master"].get("unexplained", ck["master"]["times"])) <= th["master_gated_clicks_max"],
+        "master_clicks": len(ck["master"]["gated"]) <= th["master_gated_clicks_max"],
         "piano_latency_measured": (lambda l: l is not None and th["piano_latency_ms_range"][0] <= l
                                    <= th["piano_latency_ms_range"][1])(ctx.read_log("mix")["piano_latency"]["median_ms"]),
         "vocal_piano_sync": s["vocal_minus_piano_shared"].get("n", 0) > 0 and abs(s["vocal_minus_piano_shared"]["median_signed_ms"]) <= th["vocal_minus_piano_ms_max"],
@@ -321,5 +374,6 @@ def run_qc(ctx) -> dict:
     return {"pass": res["pass"], "failed": [k for k, ok in checks.items() if not ok], "master": res["master"],
             "pitch": {k: res["pitch"][k] for k in ("voiced_fraction", "median_abs_cents")},
             "wer_dry": tr["vocal_dry"]["summary"], "wer_master": tr["master"]["summary"],
-            "clicks_master": ck["master"]["in_signal"], "sync": {k: v.get("median_signed_ms") for k, v in s.items()
+            "clicks_master": ck["master"]["in_signal"], "clicks_master_excused": len(ck["master"]["excused"]),
+            "clicks_master_gated": len(ck["master"]["gated"]), "sync": {k: v.get("median_signed_ms") for k, v in s.items()
                                                                  if isinstance(v, dict)}}

@@ -128,13 +128,33 @@ def voicing(c, bass: int, top_limit: int, prev: list[int] | None, n_voices: int 
     return sorted({lo + ((c.root + x - lo) % 12) for x in [0] + prio[:2]})
 
 
+def voicing_v1(c, bass: int, top_limit: int, prev: list[int] | None, n_voices: int = 4) -> list[int]:
+    """The v1 rule (before 33f720f), kept so `--tessitura none` rebuilds the v1 left hand note for note: one window
+    [max(bass+7, LH_FLOOR), max(min(top_limit, LH_CEIL), lo+9)] (at least a sixth wide, so it may reach above a low
+    melody), and a root-position triad from lo when nothing fits."""
+    lo = max(bass + 7, LH_FLOOR)
+    hi = max(min(top_limit, LH_CEIL), lo + 9)
+    v = _best_voicing(c, lo, hi, prev, (n_voices, 3))
+    if v:
+        return v
+    return sorted({lo + ((c.root + x - lo) % 12) for x in (0, 7, 12 + (3 if 3 in c.intervals else 4))})
+
+
 def wave(v: list[int], n: int) -> list[int]:
     """n arpeggio tones over voicing v: up then down without repeating the turning note."""
     cyc = v + v[-2:0:-1] if len(v) > 2 else v
     return [cyc[i % len(cyc)] for i in range(n)]
 
 
-def left_hand(song) -> list[PNote]:
+def left_hand(song, rule: str | None = None, drop_crossing: bool = True) -> list[PNote]:
+    """rule: "v1" (voicing_v1, no arpeggio tone left out) or "v2" (voicing's ladder, and an arpeggio tone that would
+    sit less than MELODY_GAP under the melody is left out); None = song.form["accomp_rule"], else "v2".
+    drop_crossing=False keeps those tones (check_rules counts them against the part as it would have been)."""
+    rule = rule or getattr(song, "form", {}).get("accomp_rule", "v2")
+    if rule not in ("v1", "v2"):
+        raise ValueError(f"accompaniment rule {rule!r}")
+    voice = voicing_v1 if rule == "v1" else voicing
+    drop_crossing = drop_crossing and rule == "v2"
     melody = [(v.onset, v.pitch, v.dur) for v in song.vocal if v.kind != "breath"] + song.rh_melody
     out, prev_v, prev_b = [], None, None
     spans = chord_spans(song.chords, song.end_q)
@@ -143,7 +163,7 @@ def left_hand(song) -> list[PNote]:
         b = bass_pitch(c, prev_b)
         mel = melody_at(melody, s, e)
         top = min(mel) - LH_MELODY_GAP if mel else LH_CEIL
-        v = voicing(c, b, top, prev_v)
+        v = voice(c, b, top, prev_v)
         prev_v, prev_b = v, b
         n = max(1, round((e - s) / EIGHTH))
         final = s >= last_bar[0] - 1e-9 and e >= song.end_q - 1e-9
@@ -164,7 +184,7 @@ def left_hand(song) -> list[PNote]:
                 break
             d = min(2 * EIGHTH, e - t)  # finger legato over two eighths; the pedal holds the rest
             sounding = melody_at(melody, t, t + d)
-            if sounding and p > min(sounding) - MELODY_GAP:
+            if drop_crossing and sounding and p > min(sounding) - MELODY_GAP:
                 continue                # a low melody note: this arpeggio tone is left out rather than cross it
             out.append(PNote(t, p, d, 50 + (4 if p == v[-1] else 0), "LH", "arp"))
     return out
@@ -240,6 +260,20 @@ def pedal_events(song) -> list[tuple[float, int]]:
     return ev
 
 
+LH_ARP_DROPPED_MAX_FRACTION = 0.05   # of the left hand's arpeggio tones; the v2 drafts drop 0-2 of ~150
+
+
+def rules_broken(rules: dict) -> list[str]:
+    """The rules a score must keep (build.stage_score raises on any)."""
+    bad = [k for k in ("rh_doubles_melody_pc", "rh_clashes", "accomp_not_below_melody", "lh_spans_without_arp")
+           if rules[k]]
+    if rules["spans_with_correct_bass"] != rules["chord_spans"]:
+        bad.append("spans_with_correct_bass")
+    if rules["lh_arp_dropped"] > LH_ARP_DROPPED_MAX_FRACTION * max(rules["lh_arp_tones"], 1):
+        bad.append("lh_arp_dropped")
+    return bad
+
+
 def check_rules(song, notes: list[PNote]) -> dict:
     """The voicing rules as numbers (used by tests and logged per song)."""
     vocal = [(v.onset, v.pitch, v.dur) for v in song.vocal if v.kind != "breath"]
@@ -255,11 +289,23 @@ def check_rules(song, notes: list[PNote]) -> dict:
         if n.role in ("arp", "support") and sounding and n.pitch > min(sounding) - MELODY_GAP:
             above += 1
     spans = chord_spans(song.chords, song.end_q)
+    # Arpeggio tones the v2 rule left out (left_hand drops a tone rather than cross a low melody): counted against
+    # the part as it would have been, so the "under the melody" rule can still fail for the left hand.
+    pre = [n for n in left_hand(song, drop_crossing=False) if n.role == "arp"]
+    kept = {(n.onset, n.pitch) for n in notes if n.hand == "LH" and n.role == "arp"}
+    dropped = [n for n in pre if (n.onset, n.pitch) not in kept]
+    crossing = [n for n in pre if (lambda snd: snd and n.pitch > min(snd) - MELODY_GAP)(
+        melody_at(mel, n.onset, n.onset + n.dur))]
+    emptied = sum(1 for s, e, c in spans
+                  if any(s - 1e-9 <= n.onset < e - 1e-9 for n in pre)
+                  and not any(s - 1e-9 <= o < e - 1e-9 for o, _ in kept))
     bass_ok = sum(1 for s, e, c in spans
                   for n in notes if n.role in ("bass", "final") and n.hand == "LH" and abs(n.onset - s) < 1e-9
                   and n.pitch % 12 == c.bass and BASS_LO <= n.pitch <= BASS_HI)
     return {"notes": len(notes), "lh": sum(n.hand == "LH" for n in notes), "rh": sum(n.hand == "RH" for n in notes),
             "rh_support_chords": len({n.onset for n in notes if n.role == "support"}),
             "rh_doubles_melody_pc": doubling, "rh_clashes": clash, "accomp_not_below_melody": above,
+            "lh_arp_tones": len(pre), "lh_arp_crossing_melody": len(crossing), "lh_arp_dropped": len(dropped),
+            "lh_spans_without_arp": emptied,
             "chord_spans": len(spans), "spans_with_correct_bass": bass_ok,
             "lowest": min(n.pitch for n in notes), "highest_lh": max(n.pitch for n in notes if n.hand == "LH")}

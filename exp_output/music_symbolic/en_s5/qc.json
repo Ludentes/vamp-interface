@@ -16,7 +16,9 @@
    5.0,
    60.0
   ],
-  "vocal_minus_piano_ms_max": 40.0
+  "vocal_minus_piano_ms_max": 40.0,
+  "master_release_window_ms": 25.0,
+  "master_excused_clicks_per_min_max": 3.0
  },
  "master": {
   "lufs": -14.0,
@@ -44,12 +46,24 @@
    "consonant_onsets": [
     14.926,
     23.015,
-    52.381,
+    52.381
+   ],
+   "excused": [
+    14.926,
+    23.015,
+    52.381
+   ],
+   "excused_cap": 4,
+   "releases_over_cap": [],
+   "unexplained": [
+    26.085,
     55.295,
     55.306
    ],
-   "unexplained": [
-    26.085
+   "gated": [
+    26.085,
+    55.295,
+    55.306
    ]
   },
   "vocal_dry": {
@@ -64,18 +78,30 @@
    "consonant_onsets": [
     30.761,
     52.375,
-    67.143
-   ],
-   "unexplained": [
+    67.143,
     73.913
-   ]
+   ],
+   "excused": [
+    30.761,
+    52.375,
+    67.143,
+    73.913
+   ],
+   "excused_cap": 4,
+   "releases_over_cap": [],
+   "unexplained": [],
+   "gated": []
   },
   "piano": {
    "all": 0,
    "in_signal": 0,
    "times": [],
    "consonant_onsets": [],
-   "unexplained": []
+   "excused": [],
+   "excused_cap": 4,
+   "releases_over_cap": [],
+   "unexplained": [],
+   "gated": []
   }
  },
  "sync": {
@@ -712,7 +738,7 @@
     }
    ],
    "model": "large-v3-turbo",
-   "seconds": 118.5
+   "seconds": 44.0
   },
   "master": {
    "summary": {
@@ -1282,7 +1308,7 @@
     }
    ],
    "model": "large-v3-turbo",
-   "seconds": 134.5
+   "seconds": 45.5
   }
  },
  "checks": {
@@ -1294,10 +1320,10 @@
   "asr_usable": true,
   "notes_voiced": true,
   "on_pitch": true,
-  "master_clicks": true,
+  "master_clicks": false,
   "piano_latency_measured": true,
   "vocal_piano_sync": true,
   "syllables_on_notes": true
  },
- "pass": true
+ "pass": false
 }

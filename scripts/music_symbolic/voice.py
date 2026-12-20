@@ -117,17 +117,33 @@ def consonant_offsets(ph_json: dict, vowels: set[str], min_ms: float, lengthen: 
 # Defaults per language, chosen by the diction study (exp_output/music_symbolic/ru_diction/report.md): tension -20
 # lowers CHiAKi's buzzy 4-8 kHz harmonicity (14.7 -> 10.8 dB at a median of E4) with no measurable diction cost;
 # tension -40 cost diction on ru_s5. Unreduced vowels, longer consonants, other curves and dropping the stress
-# hints showed no gain beyond the metric's noise, so they stay off. {} = the pre-study render.
+# hints showed no gain beyond the metric's noise, so they stay off. They apply only when no --voice-config is given.
 DEFAULTS: dict[str, dict] = {"ru": {"curves": {"tenc": -20}}, "en": {"curves": {"tenc": -20}}}
+# Named presets for --voice-config. "v1" = the pre-study render (no curves): VoiceSettings() as it stands.
+PRESETS: dict[str, dict] = {"v1": {}}
 
 
 def load_settings(path, lang: str) -> VoiceSettings:
-    """VoiceSettings from a JSON file ({"ru": {...}, "en": {...}} or a flat dict), else DEFAULTS[lang]."""
+    """VoiceSettings for one language.
+
+    - None: DEFAULTS[lang].
+    - A preset name (PRESETS, e.g. "v1"): that preset.
+    - A JSON file, {"ru": {...}, "en": {...}} or a flat dict: the file is the whole configuration. It starts from
+      VoiceSettings() (no curves), not from DEFAULTS, so `{}` is the pre-study render (review of 33f720f). A
+      per-language file without an entry for `lang` gives DEFAULTS[lang].
+    The result never shares dicts with DEFAULTS or PRESETS."""
+    import copy
     import json
     from pathlib import Path
-    d = dict(DEFAULTS.get(lang, {}))
-    if path:
+    if path is None:
+        d = DEFAULTS.get(lang, {})
+    elif str(path) in PRESETS:
+        d = PRESETS[str(path)]
+    else:
         raw = json.loads(Path(path).read_text())
-        d.update(raw.get(lang, raw) if isinstance(raw.get(lang), dict) else raw)
-        d = {k: v for k, v in d.items() if k not in ("ru", "en")}
-    return VoiceSettings(**d)
+        per_lang = any(k in raw for k in ("ru", "en"))
+        if per_lang:
+            d = raw[lang] if isinstance(raw.get(lang), dict) else DEFAULTS.get(lang, {})
+        else:
+            d = raw
+    return VoiceSettings(**copy.deepcopy(d))

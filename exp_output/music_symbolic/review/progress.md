@@ -1,0 +1,9 @@
+- 2026-12-20T13:25:57-06:00 started review of 33f720f; read score/accomp/qc/stress diffs
+- 2026-12-20T13:26:53-06:00 qc data: v2 masters have 3-8 gated clicks (v1: 0); old gate would fail 5/6 v2 builds; new gate passes
+- 2026-12-20T13:28:25-06:00 findings so far: voice-config {} keeps tenc; accomp differs at v1 keys; qc excusal unbounded ~14-21% coverage; awata ty not matched
+- 2026-12-20T13:29:49-06:00 repro file written; run results recorded
+- 2026-12-20T13:30:45-06:00 review written to review-v2-defaults.md; 9 repro tests fail as findings; suites 146+82 pass
+- 2026-12-20T13:35:05-06:00 fixes started: qc release gate (±25 ms, cap 3/min, no AP, palatal y/j), resume keeps logged key, accomp_rule in build_song; QC re-run launched (before-copies in review/qc_rerun/before)
+- 2026-12-20T13:36:47-06:00 accomp v1 rule (form.accomp_rule, auto v1 with tessitura none) reproduces parent+logged v1 accompaniment on all 4; check_rules counts dropped arps; voice presets/v1 + file replaces defaults + deepcopy; stress UW1; collect lists ACE refs only when present; Program.cs single-part assert, harness rebuilt OK
+- 2026-12-20T13:38:32-06:00 regression tests tests/music_symbolic/test_review_v2_defaults.py written; 175 + 82 pass; old repro file 8/9 pass (coverage 5.2% vs probe's 5%, documented); collect shows excused/gated columns
+- 2026-12-20T13:45:22-06:00 QC re-run done: ru_s5 pass, en_s5 FAIL, ru_S3 FAIL, en_S2 pass, ru_s5_awata FAIL, en_s5_awata pass (all failures master_clicks only); fixes-v2-defaults.md written

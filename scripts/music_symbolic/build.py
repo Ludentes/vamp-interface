@@ -73,12 +73,45 @@ class Ctx:
         if self._song is None:
             from scripts.music_spec.spec import load_draft
             from scripts.music_symbolic.score import build_song
-            from scripts.music_symbolic.score import TESSITURA_MEDIAN
-            tess = getattr(self.args, "tessitura", "default")
-            tess = TESSITURA_MEDIAN if tess == "default" else (None if tess in (None, "none") else int(tess))
+            semis, rule = self.resolve_key()
             self._song = build_song(load_draft(self.draft), breaths=not self.args.no_breaths,
-                                    transpose=self.args.transpose, tessitura=tess)
+                                    transpose=semis, tessitura=self.tessitura(), accomp_rule=rule)
         return self._song
+
+    def tessitura(self):
+        """The --tessitura flag as build_song takes it; "default" (or absent) = TESSITURA_MEDIAN."""
+        from scripts.music_symbolic.score import TESSITURA_MEDIAN
+        tess = getattr(self.args, "tessitura", None)
+        if tess in (None, "default"):
+            return TESSITURA_MEDIAN
+        return None if tess == "none" else int(tess)
+
+    def resolve_key(self) -> tuple[int | None, str | None]:
+        """(transpose, accompaniment rule) for build_song. A fresh build (--from score, or no score log yet) takes
+        them from the flags. A resumed build reuses what the score stage logged, so the vocal, the piano MIDI and QC
+        stay in the key the score was made in; a --transpose or --tessitura flag that resolves to another key, or an
+        --accomp-rule that differs, raises instead of silently re-keying the song (review of 33f720f)."""
+        score_log = self.out / "logs" / "score.json"
+        transpose = getattr(self.args, "transpose", None)
+        rule = getattr(self.args, "accomp_rule", None)
+        rule = None if rule in (None, "auto") else rule
+        if getattr(self.args, "from_stage", None) == "score" or not score_log.exists():
+            return transpose, rule
+        form = json.loads(score_log.read_text())["form"]
+        logged = form["transpose_semitones"]
+        flagged_tess = getattr(self.args, "tessitura", None) not in (None, "default")
+        if transpose is not None or flagged_tess:
+            from scripts.music_spec.spec import load_draft
+            from scripts.music_symbolic.score import choose_transpose
+            want = transpose if transpose is not None else choose_transpose(
+                [n.pitch for n in load_draft(self.draft).notes], target_median=self.tessitura())
+            if want != logged:
+                raise ValueError(f"resume: the flags give a transposition of {want}, the score stage used {logged} "
+                                 f"({score_log}); rerun from score or drop the flag")
+        logged_rule = form.get("accomp_rule")
+        if rule is not None and logged_rule is not None and rule != logged_rule:
+            raise ValueError(f"resume: --accomp-rule {rule}, the score stage used {logged_rule}")
+        return logged, rule or logged_rule
 
     def log(self, stage: str, data: dict) -> None:
         (self.out / "logs" / f"{stage}.json").write_text(json.dumps(data, ensure_ascii=False, indent=1, default=str))
@@ -100,9 +133,8 @@ def stage_score(ctx: Ctx) -> dict:
     pedal = accomp.pedal_events(song)
     midi_io.write_score_midi(notes, pedal, song.spec.bpm, ctx.out / "midi" / "piano_score.mid")
     rules = accomp.check_rules(song, notes)
-    if rules["rh_doubles_melody_pc"] or rules["rh_clashes"] or rules["accomp_not_below_melody"] \
-            or rules["spans_with_correct_bass"] != rules["chord_spans"]:
-        raise RuntimeError(f"accompaniment rules broken: {rules}")
+    if accomp.rules_broken(rules):
+        raise RuntimeError(f"accompaniment rules broken ({accomp.rules_broken(rules)}): {rules}")
     data = {
         "draft": str(ctx.draft), "lang": song.lang, "bpm": song.spec.bpm, "form": song.form,
         "chords": [(c.time, c.symbol) for c in song.chords],
@@ -183,12 +215,17 @@ def main(argv=None) -> int:
     ap.add_argument("--tempo", default="phrase", choices=["flat", "raw_rescaled", "per_beat", "phrase"])
     ap.add_argument("--no-breaths", action="store_true")
     ap.add_argument("--transpose", type=int, default=None, help="override the range rule (semitones)")
-    ap.add_argument("--tessitura", default="default",
-                    help="target median MIDI pitch for the transposition rule; 'none' = smallest shift that fits")
+    ap.add_argument("--tessitura", default=None,
+                    help="target median MIDI pitch for the transposition rule (default: score.TESSITURA_MEDIAN); "
+                         "'none' = smallest shift that fits (the v1 rule). A resumed build keeps its logged key")
+    ap.add_argument("--accomp-rule", default="auto", choices=["auto", "v1", "v2"],
+                    help="left-hand voicing: v1 = the pre-tessitura window, v2 = the narrow-window ladder; "
+                         "auto = v1 with --tessitura none, else v2")
     ap.add_argument("--vocal-over-piano-lu", type=float, default=None)
     ap.add_argument("--whisper-model", default="large-v3-turbo")
     ap.add_argument("--reverb", default="plate", choices=["plate", "freeverb"])
-    ap.add_argument("--voice-config", default=None, help="VoiceSettings JSON (scripts/music_symbolic/voice.py)")
+    ap.add_argument("--voice-config", default=None,
+                    help="VoiceSettings JSON (scripts/music_symbolic/voice.py), or 'v1' for the pre-study render")
     a = ap.parse_args(argv)
     ctx = Ctx(Path(a.draft), Path(a.out), a)
     from scripts.music_symbolic import stages_audio

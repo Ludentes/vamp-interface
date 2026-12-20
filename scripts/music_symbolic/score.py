@@ -201,7 +201,9 @@ def _shift_spec(spec: Spec, semis: int, dt: float, bars_before: int, bars_after:
 
 
 def build_song(spec: Spec, breaths: bool = True, transpose: int | None = None,
-               tessitura: int | None = TESSITURA_MEDIAN) -> Song:
+               tessitura: int | None = TESSITURA_MEDIAN, accomp_rule: str | None = None) -> Song:
+    """accomp_rule: the left-hand voicing rule accomp.left_hand applies ("v1" | "v2"), kept in song.form; None =
+    "v1" with the v1 key rule (tessitura None), else "v2"."""
     if spec.lyrics is None or not all(n.token for n in spec.notes):
         raise ValueError("draft has no aligned lyric sidecar")
     meters = {tuple(b[2]) for b in spec.bars}
@@ -209,6 +211,8 @@ def build_song(spec: Spec, breaths: bool = True, transpose: int | None = None,
         # the MIDI writers, Pianist Transformer input and the RH strong-beat rule assume 4/4 (review finding 7)
         raise ValueError(f"only 4/4 is supported, draft has {sorted(meters)}")
     semis = choose_transpose([n.pitch for n in spec.notes], target_median=tessitura) if transpose is None else transpose
+    if accomp_rule not in (None, "v1", "v2"):
+        raise ValueError(f"accomp_rule {accomp_rule!r}: expected v1 or v2")
     key = transpose_key(spec.key, semis)
     flats = key in FLAT_KEYS
     ins = [(float(t), int(p) + semis, float(d)) for t, p, d in abc_native.parse_abc(spec.abc_text).voices["Ins"].notes]
@@ -217,6 +221,7 @@ def build_song(spec: Spec, breaths: bool = True, transpose: int | None = None,
     last_end = spec.notes[-1].onset + spec.notes[-1].dur
     blen = spec.bars[0][1]
     form = {"draft_bars": len(spec.bars), "draft_quarters": draft_end, "transpose_semitones": semis,
+            "accomp_rule": accomp_rule or ("v1" if tessitura is None else "v2"),
             "key": f"{spec.key} -> {key}", "vocal_range": [min(n.pitch for n in spec.notes) + semis,
                                                          max(n.pitch for n in spec.notes) + semis]}
     need_intro = first_on < 2 * blen - 1e-9      # less than two bars before the voice enters

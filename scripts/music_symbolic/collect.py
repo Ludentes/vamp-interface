@@ -64,6 +64,9 @@ def row(base: Path, d: str) -> dict:
         "lufs": q["master"]["lufs"], "tp": q["master"]["true_peak_dbtp"], "mp3_tp": q.get("mp3", {}).get("true_peak_dbtp"),
         "clipped": q["master"]["clipped_samples"], "clicks_master": q["clicks"]["master"]["in_signal"],
         "clicks_vocal": q["clicks"]["vocal_dry"]["in_signal"],
+        # the gate's split (qc.excused_split); None for a qc.json written before it
+        "clicks_master_excused": len(q["clicks"]["master"]["excused"]) if "excused" in q["clicks"]["master"] else None,
+        "clicks_master_gated": len(q["clicks"]["master"]["gated"]) if "gated" in q["clicks"]["master"] else None,
         "wer_dry": q["whisper"]["vocal_dry"]["summary"]["wer"], "cer_dry": q["whisper"]["vocal_dry"]["summary"]["cer_mean"],
         "wer_master": q["whisper"]["master"]["summary"]["wer"], "cer_master": q["whisper"]["master"]["summary"]["cer_mean"],
         "worst_line_cer_dry": max(r["cer"] for r in q["whisper"]["vocal_dry"]["lines"]),
@@ -101,14 +104,19 @@ def main(base: str) -> int:
         readme.append(f"| `{label}_{role}_{d}.flac` / `.mp3` | {role} | `{draft}` | {rating} | "
                       f"{'pass' if r['pass'] else 'FAIL: ' + ', '.join(r['failed'])} |")
     (fin / "CREDITS.md").write_text(CREDITS)
-    readme += ["| `umka_{ru,en}_ace_reference_best_of_16.flac` | reference | ACE-Step 1.5 turbo, umka verse + chorus, "
-               "seed 115 picked by the lyric-coverage score among 16 (`exp_output/ace_aas/`) | — | — |",
-               "", "v2 vs v1 (what changed and why): `ru_diction/report.md`.",
+    # The ACE references are placed in finals/ by hand (collect does not produce them): listed only when present.
+    for lang in ("ru", "en"):
+        ref = f"umka_{lang}_ace_reference_best_of_16.flac"
+        if (fin / ref).exists():
+            readme.append(f"| `{ref}` | reference | ACE-Step 1.5 turbo, umka verse + chorus, seed 115 picked by the "
+                          "lyric-coverage score among 16 (`exp_output/ace_aas/`) | — | — |")
+    readme += ["", "v2 vs v1 (what changed and why): `ru_diction/report.md`.",
                "", "Stems (vocal with reverb, piano with reverb, dry vocal) are in `../<song>/final/stems/`.",
                "Credits and licences: `CREDITS.md`."]
     (fin / "README.md").write_text("\n".join(readme) + "\n")
     (base / "qc_summary.json").write_text(json.dumps(rows, ensure_ascii=False, indent=1))
     cols = ["song", "role", "pass", "seconds", "key", "lufs", "tp", "mp3_tp", "clipped", "clicks_master",
+            "clicks_master_excused", "clicks_master_gated",
             "wer_dry", "cer_dry", "wer_master", "cer_master", "worst_line_cer_dry", "voiced", "cents",
             "piano_vs_map_ms", "vocal_vs_map_ms", "vocal_minus_piano_ms", "vocal_minus_piano_p95", "stress_overrides",
             "rubato_body_pct", "jitter_p95_pct", "line_end_rit_pct", "pedal", "piano_shift_ms", "deesser"]

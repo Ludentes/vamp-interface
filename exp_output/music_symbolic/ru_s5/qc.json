@@ -16,7 +16,9 @@
    5.0,
    60.0
   ],
-  "vocal_minus_piano_ms_max": 40.0
+  "vocal_minus_piano_ms_max": 40.0,
+  "master_release_window_ms": 25.0,
+  "master_excused_clicks_per_min_max": 3.0
  },
  "master": {
   "lufs": -14.0,
@@ -40,10 +42,20 @@
    ],
    "consonant_onsets": [
     36.913,
-    44.531,
     51.953
    ],
-   "unexplained": []
+   "excused": [
+    36.913,
+    51.953
+   ],
+   "excused_cap": 4,
+   "releases_over_cap": [],
+   "unexplained": [
+    44.531
+   ],
+   "gated": [
+    44.531
+   ]
   },
   "vocal_dry": {
    "all": 35,
@@ -59,13 +71,26 @@
    ],
    "consonant_onsets": [
     34.586,
-    36.902,
-    44.522,
     62.714,
     62.74,
     64.549
    ],
+   "excused": [
+    34.586,
+    62.714,
+    62.74,
+    64.549
+   ],
+   "excused_cap": 4,
+   "releases_over_cap": [],
    "unexplained": [
+    36.902,
+    44.522,
+    75.767
+   ],
+   "gated": [
+    36.902,
+    44.522,
     75.767
    ]
   },
@@ -74,7 +99,11 @@
    "in_signal": 0,
    "times": [],
    "consonant_onsets": [],
-   "unexplained": []
+   "excused": [],
+   "excused_cap": 4,
+   "releases_over_cap": [],
+   "unexplained": [],
+   "gated": []
   }
  },
  "sync": {
@@ -591,7 +620,7 @@
     }
    ],
    "model": "large-v3-turbo",
-   "seconds": 128.4
+   "seconds": 42.5
   },
   "master": {
    "summary": {
@@ -1059,7 +1088,7 @@
     }
    ],
    "model": "large-v3-turbo",
-   "seconds": 157.5
+   "seconds": 45.9
   }
  },
  "checks": {

@@ -133,9 +133,10 @@ def test_plate_ir_decay_and_determinism():
 
 # ---------------------------------------------------------------- EN lexicon
 def test_umka_in_en_lexicon():
-    assert stress.en_candidate("umka", 2, 0) == "AH1 M K AH0"
-    assert stress.en_candidate("umka's", 2, 0) == "AH1 M K AH0 Z"
-    assert stress.arpabet_to_symbols(stress.EN_LEXICON["umka's"]) == ["en/ah", "en/m", "en/k", "en/ah", "en/z"]
+    # Russian «Умка» has /u/: UW1, not AH1 (/ʌ/, "UHM-kuh"); review of 33f720f
+    assert stress.en_candidate("umka", 2, 0) == "UW1 M K AH0"
+    assert stress.en_candidate("umka's", 2, 0) == "UW1 M K AH0 Z"
+    assert stress.arpabet_to_symbols(stress.EN_LEXICON["umka's"]) == ["en/uw", "en/m", "en/k", "en/ah", "en/z"]
 
 
 def test_qc_click_on_consonant_release_is_not_a_click():
@@ -143,6 +144,8 @@ def test_qc_click_on_consonant_release_is_not_a_click():
     ph = {"notes": [{"phonemes": [{"Phoneme": "ru/k", "PositionMs": 36862.0}, {"Phoneme": "ru/a", "PositionMs": 36933.0}]},
                     {"phonemes": [{"Phoneme": "ru/tj", "PositionMs": 44473.0}, {"Phoneme": "ru/i", "PositionMs": 44576.0}]},
                     {"phonemes": [{"Phoneme": "ru/m", "PositionMs": 50000.0}, {"Phoneme": "ru/a", "PositionMs": 50100.0}]}]}
-    # 36.902 and 44.522 are releases of к/ть; 50.05 sits on an м, which has no burst: still a click
-    assert qc.consonant_onsets(ph, [36.902, 44.522, 50.05]) == [36.902, 44.522]
-    assert qc.onset_phoneme("en/k") and qc.onset_phoneme("AP") and not qc.onset_phoneme("ru/s")
+    # A click within ±25 ms of a release (the start of the phoneme after к/ть: 36.933, 44.576) is the consonant;
+    # 44.522 is 54 ms before the ть release and 50.05 sits on an м, which has no burst: both still clicks
+    # (review of 33f720f: the window was [stop start -150 ms, +30 ms]).
+    assert qc.consonant_onsets(ph, [36.920, 44.522, 44.590, 50.05]) == [36.920, 44.590]
+    assert qc.onset_phoneme("en/k") and not qc.onset_phoneme("AP") and not qc.onset_phoneme("ru/s")

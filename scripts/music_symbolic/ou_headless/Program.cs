@@ -110,6 +110,10 @@ static class Program {
             }
         }
         if (root.TryGetProperty("offsets", out var offs)) {
+            // offsets[].note is the "index" of NAME.phonemes.json, which numbers the notes within each voice part;
+            // flattening several parts would put them on the wrong notes, so only one part is allowed.
+            if (parts.Count != 1 && offs.GetArrayLength() > 0)
+                throw new InvalidOperationException($"phoneme offsets need exactly one voice part, the project has {parts.Count}");
             var notes = parts.SelectMany(p => p.notes).ToList();
             int k = 0;
             foreach (var o in offs.EnumerateArray()) {
