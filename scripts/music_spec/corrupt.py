@@ -77,7 +77,8 @@ def drop_syllable(spec: Spec, index: int = 3) -> Spec:
 
 
 def transpose(spec: Spec, semitones: int = 12) -> Spec:
-    """Gate check: an octave up must fail G2 for a voice-range-bounded melody."""
+    """Gate check: an octave up must still pass G2 (one global transposition is allowed since
+    d3e7971), reporting a negative transpose_to_range."""
     s = spec.copy()
     for n in s.notes:
         n.pitch += semitones

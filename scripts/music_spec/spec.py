@@ -103,7 +103,7 @@ class Spec:
 
     def bar_at(self, t: float):
         for b in self.bars:
-            if b[0] <= t < b[0] + b[1] + 1e-9:
+            if b[0] - 1e-9 <= t < b[0] + b[1] - 1e-9:  # half-open: a barline belongs to the next bar
                 return b
         return self.bars[-1]
 
@@ -189,7 +189,9 @@ def from_abc(text: str, name: str = "draft") -> Spec:
     notes = [Note(float(t), int(p), float(d)) for t, p, d in v.notes]
     chords = [parse_chord(float(t), s) for t, s in v.chords]
     bars = [(float(s), float(l), tuple(m)) for s, l, m in v.bars]
-    return Spec(name, score.bpm, v.keys[0][1], bars, notes, chords, section_starts(text), abc_text=text)
+    spec = Spec(name, score.bpm, v.keys[0][1], bars, notes, chords, section_starts(text), abc_text=text)
+    spec.key_changes = len({k for _, k in v.keys}) - 1  # G0 rejects these: scale and tonic are global
+    return spec
 
 
 class SidecarError(ValueError):

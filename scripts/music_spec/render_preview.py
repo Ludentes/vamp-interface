@@ -33,7 +33,7 @@ def midi_hz(p: float) -> float:
 
 
 def render(spec, transpose: int = 0) -> np.ndarray:
-    end = max(n.onset + n.dur for n in spec.notes)
+    end = max((n.onset + n.dur for n in spec.notes), default=0.0)
     if spec.chords:
         end = max(end, spec.chords[-1].time + 1)
     out = np.zeros(int(spec.seconds(end) * SR) + SR)

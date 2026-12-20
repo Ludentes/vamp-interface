@@ -167,3 +167,64 @@ a:E4:6 b:F4:4 ~:6
 def test_compare_self_similarity_is_one(ref):
     from scripts.music_spec.compare import similarity
     assert similarity(ref, ref) == {"melody": 1.0, "chords": 1.0, "rhythm_f1": 1.0}
+
+
+# Regression tests from the 2026-12-20 subagent review (exp_output/song_spec/review/).
+
+def test_every_downbeat_weighs_one(ref):
+    """F1: a barline belongs to the next bar (Silent Night got [1.0, 0.5, 0.5, 0.5])."""
+    assert [ref.metric_weight(b[0]) for b in ref.bars] == [1.0] * len(ref.bars)
+
+
+def test_rhythm_f1_ignores_pickup_and_is_symmetric(ref):
+    """F9: the same rhythm after a pickup is the same rhythm; f1(a,b) == f1(b,a)."""
+    from scripts.music_spec.compare import ioi_f1
+    shifted = ref.copy()
+    for n in shifted.notes:
+        n.onset += 0.5
+    assert ioi_f1(ref, shifted) == 1.0
+    flat = corrupt.flatten_rhythm(ref)
+    assert ioi_f1(ref, flat) == ioi_f1(flat, ref) < 1.0
+
+
+def test_g1_rejects_moved_line_break(ref):
+    """F3: moving a syllable to the next line passes word checks but must fail G1."""
+    s = ref.copy()
+    line0 = [n for n in s.notes if n.line == 0]
+    line0[-1].line = 1
+    assert score(s)["gates"]["G1_lyrics"]
+
+
+def test_g0_rejects_key_change():
+    abc = REF.read_text(encoding="utf-8")
+    # native dialect: K: right after each voice's V: line of a group, same in both voices
+    abc = abc.replace("V: Vocal\n\"F\"", "V: Vocal\nK:G\n\"F\"", 1)
+    i = abc.index("K:G")
+    j = abc.index("V: Ins", i)
+    abc = abc[:j] + "V: Ins\nK:G" + abc[j + len("V: Ins"):]
+    assert "K:G" in abc
+    assert score(from_abc(abc))["gates"]["G0_parse"]
+
+
+def test_harmonic_rhythm_ignores_unsung_intro_chords(ref):
+    """F4: chords over instrumental bars must not count as sung-bar changes."""
+    import copy
+    from scripts.music_spec.score_spec import harmony_scores
+    from scripts.music_spec.spec import parse_chord
+    s = copy.deepcopy(ref)
+    shift = 3 * s.bars[0][1]
+    for n in s.notes:
+        n.onset += shift
+    s.chords = [parse_chord(t, sym) for t, sym in ((0.0, "C"), (1.5, "Am"), (3.0, "F"), (4.5, "G"), (6.0, "Dm"), (7.5, "G7"))] + \
+        [parse_chord(c.time + shift, c.symbol) for c in s.chords]
+    s.bars = [(i * s.bars[0][1], s.bars[0][1], s.bars[0][2]) for i in range(len(s.bars) + 3)]
+    assert harmony_scores(s)["harmonic_rhythm"] == harmony_scores(ref)["harmonic_rhythm"]
+
+
+def test_compose_reads_sharps_and_rejects_triplets():
+    from scripts.music_spec.compose import build
+    lead = "meter: 4/4\nkey: F#m\nbpm: 60\nlyrics: x.txt\nchords: F#m\na:F#4:8  # comment\n"
+    abc, _ = build(lead)
+    assert "K:F#m" in abc and "^F" in abc
+    with pytest.raises(ValueError):
+        build(lead.replace("a:F#4:8", "a:F#4:0.333"))

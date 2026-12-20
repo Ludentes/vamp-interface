@@ -124,25 +124,25 @@ comparison fair. Either draft can later be rendered by `YuE2GenerateMusic`.
 
 | Gate | Rule |
 |---|---|
-| G0 parse | The native parser accepts the file. It must have `V: Vocal`, a tempo, a metre, a key, and no truncation |
-| G1 lyric coverage | Sidecar syllables, joined per word, equal the lyric text. Each word's syllable count matches the dictionary. Every vocal note carries a syllable or `_` |
+| G0 parse | The native parser accepts the file. It must have `V: Vocal`, a tempo, a metre, a key, and no truncation. No key change (added after review: scale and tonic are global) |
+| G1 lyric coverage | Sidecar syllables, joined per word, equal the lyric text. Each word's syllable count matches the dictionary. Every vocal note carries a syllable or `_`. Each syllable sits on its own lyric line (added after review: line breaks drive `line_ends`, phrases and G5) |
 | G2 range | All vocal notes fit the voice range (default A3–A5, MIDI 57–81, a female lyric voice) after one global transposition; fails only if the span exceeds 24 semitones. Revised after the first YuE2 drafts, which notate the female vocal above the band (commit d3e7971); the shift is reported as `transpose_to_range` |
 | G3 key | At least 80 % of vocal-note duration is in the declared key's scale. Chromatic notes are allowed below that |
-| G4 chords | Every bar that has vocal notes has an active chord symbol |
-| G5 singability | No syllable is shorter than 150 ms at the score tempo. No leap exceeds 12 semitones. No stretch longer than 10 s goes without a rest or a lyric-line end |
+| G4 chords | Every sung note has an active chord symbol |
+| G5 singability | No syllable is shorter than 150 ms at the score tempo. No leap exceeds 12 semitones, except across a lyric-line break with a rest of at least a sixteenth. No stretch longer than 10 s goes without a rest or a lyric-line end |
 
 ## Scores (soft; 0–1, grouped by the experts' criteria)
 
 **Text setting:**
 - `stress_fit`: in each polysyllabic word, the stressed syllable has the highest metric weight among its syllables.
-  Ties count half.
+  Equal weights are broken by the syllables' durations (an agogic accent); a full tie counts half. (Recorded after review; this is what the code always did.)
 - `downbeat_function`: the share of downbeats *not* given to unstressed syllables of polysyllabic words.
 - `line_ends`: the share of lyric-line ends that fall before a rest or on a note of at least one beat.
 
 **Melody:**
 - `conjunct`: the share of steps of at most 2 semitones, scored against a vocal band of 0.55–0.85.
-- `leap_recovery`: after a leap above 4 semitones, the share where the next move goes the other way.
-- `development`: the mean, over phrase pairs, of contour similarity times (1 − literal identity).
+- `leap_recovery`: after a leap above 5 semitones (larger than a fourth; raised from 4 during calibration on Silent Night), the share where the next move goes the other way.
+- `development`: for each phrase, its best contour similarity to another phrase times (1 − literal identity), averaged over phrases. (The code always did this; the earlier "mean over pairs" wording was wrong.)
 - `literal_repeat`: one minus the share of phrases that exactly repeat an earlier phrase's pitches and rhythm.
 - `chorus_recall`: the best contour similarity between a chorus and a verse phrase, plus credit for a register lift
   of 2–12 semitones.
@@ -176,8 +176,9 @@ reported, not only the winner.
 - **Same lyrics and format.** Both get the same lyrics: verse 1 and the chorus, in EN and in RU. Both use the same
   style text where applicable, the same parser and the same scorer.
 - **Same number of candidates.** Three per language for each drafter, and every candidate is reported.
-- **YuE2 gets its best possible lyric alignment.** YuE2 writes no syllables, so its melody is aligned to the lyrics by
-  dynamic programming that *maximises* the text-setting score. Constraints: every syllable gets one or more
+- **YuE2 gets an automatic lyric alignment.** YuE2 writes no syllables, so its melody is aligned to the lyrics by
+  dynamic programming over a proxy of the text-setting score (stresses on strong, long notes; line ends at rests).
+  The review found it is not scorer-optimal: one-note moves raised the text mean by up to 0.02. Constraints: every syllable gets one or more
   contiguous notes, every note is used, and line breaks prefer rests. If a melody has fewer notes than the lyrics have
   syllables, G1 fails. That is a real failure: the melody cannot carry the words.
 - **I draft with the validator in the loop.** That is the design's top choice (the Libretto pattern), with at most

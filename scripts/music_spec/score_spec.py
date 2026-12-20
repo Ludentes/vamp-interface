@@ -42,7 +42,8 @@ def gates(spec: Spec) -> dict[str, str | None]:
     notes = spec.notes
     if not notes:
         return {"G0_parse": "no vocal notes"}
-    g["G0_parse"] = None
+    g["G0_parse"] = (f"{spec.key_changes} key change(s): the scorer assumes one key"
+                     if getattr(spec, "key_changes", 0) else None)
 
     # G1 lyric coverage
     lyr = spec.lyrics
@@ -72,6 +73,11 @@ def gates(spec: Spec) -> dict[str, str | None]:
                 if a != b:
                     bad = f"word #{lyr.syllables[idx[0]].word}: sung '{'-'.join(sung[i] for i in idx)}' vs lyrics '{b}'"
                     break
+        if not bad:  # each syllable must sit on its own lyric line (line breaks drive several scores)
+            for i, (_, first, _) in enumerate(syllable_tokens(spec)):
+                if first.line != lyr.syllables[i].line:
+                    bad = f"syllable #{i} '{want[i]}' sung on line {first.line}, lyric line {lyr.syllables[i].line}"
+                    break
         if bad:
             g["G1_lyrics"] = bad
         else:
@@ -92,7 +98,7 @@ def gates(spec: Spec) -> dict[str, str | None]:
 
     # G4 chords on every sung bar
     missing = [i for i, (s, l, _) in enumerate(spec.bars)
-               if any(s <= n.onset < s + l for n in notes) and spec.chord_at(s + l - 1e-6) is None]
+               if any(s <= n.onset < s + l and spec.chord_at(n.onset) is None for n in notes)]
     g["G4_chords"] = None if not missing else f"bars without an active chord: {[m + 1 for m in missing][:8]}"
 
     # G5 singability
@@ -102,7 +108,8 @@ def gates(spec: Spec) -> dict[str, str | None]:
             if spec.seconds(sum(n.dur for n in run)) < MIN_SYLLABLE_S:
                 problems.append(f"syllable '{text}' at q{first.onset:g} shorter than {MIN_SYLLABLE_S}s")
     for a, b in zip(notes, notes[1:]):
-        if a.line == b.line and abs(b.pitch - a.pitch) > MAX_LEAP:
+        breath = b.onset - (a.onset + a.dur) >= 0.25
+        if abs(b.pitch - a.pitch) > MAX_LEAP and (a.line == b.line or not breath):
             problems.append(f"leap {b.pitch - a.pitch} at q{b.onset:g}")
     start = notes[0].onset
     for a, b in zip(notes, notes[1:]):
@@ -245,9 +252,10 @@ def harmony_scores(spec: Spec) -> dict[str, float]:
     changes = 0
     prev = None
     for c in spec.chords:
-        if prev is None or c.symbol != prev.symbol:
+        if prev is not None and c.symbol != prev.symbol and any(b[0] <= c.time < b[0] + b[1] for b in sung_bars):
             changes += 1
         prev = c
+    changes += 1  # the first chord of the song counts once, so a one-chord bar scores 1 change per bar
     hr = band(changes / max(1, len(sung_bars)), 0.5, 2.0, 1.0)
 
     roots = []
@@ -260,16 +268,21 @@ def harmony_scores(spec: Spec) -> dict[str, float]:
     # cadence at each section end and at the end of the draft
     ends = []
     bounds = [t for t, _ in spec.sections[1:]] + [spec.bars[-1][0] + spec.bars[-1][1]]
+    starts = [0.0] + bounds[:-1]
+    line_ends = {id(v[-1]) for v in spec.line_notes().values()}
     for i, end in enumerate(bounds):
-        last = [n for n in spec.notes if n.onset < end]
-        if not last:
+        t0 = starts[i]
+        own = [n for n in spec.notes if t0 <= n.onset < end]
+        # a section counts only if it ends a lyric line (no empty outros, no intro pickups)
+        if not own or (spec.lyrics is not None and not any(id(n) in line_ends for n in own)):
             continue
+        last = own
         final = spec.chord_at(last[-1].onset + last[-1].dur - 1e-6)
         before = [c for c in spec.chords if c.time < (final.time if final else 0)]
         if final is None:
             ends.append(0.0)
             continue
-        tonic = final.root == spec.tonic and (final.quality.startswith("m") and "maj" not in final.quality) == spec.minor
+        tonic = final.root == spec.tonic and final.triad.endswith("m") == spec.minor
         dom = final.root == (spec.tonic + 7) % 12
         approach = bool(before) and before[-1].root in ((spec.tonic + 7) % 12, (spec.tonic + 5) % 12)
         is_last = i == len(bounds) - 1

@@ -4,7 +4,7 @@ Reads the scorer's JSON for each pool plus the drafts themselves, and reports:
   - per-pool score distributions (gate pass rate, mean/max of each group score),
   - within-pool diversity and between-pool similarity with the YuE2 report's agreement
     metrics (appendix D.1): melody edit similarity over interval sequences, chord edit
-    similarity over root+triad labels relative to the tonic, rhythm onset F1 (tolerance min(0.125, 0.25 d) beats).
+    similarity over root+triad labels relative to the tonic, rhythm F1 over inter-onset intervals (tolerance min(0.125, 0.25 d) beats).
 
 Usage: python -m scripts.music_spec.compare --pool NAME=RESULT.json[,RESULT.json] ... --out OUT.json
 Drafts are found next to the results' names: data/song_spec/drafts/<pool dir>/<name>.abc, given
@@ -41,28 +41,30 @@ def chord_labels(spec) -> list[str]:
     return out
 
 
-def onset_f1(a, b) -> float:
-    """Onsets measured from each draft's first sung note, in quarters."""
-    if not a.notes or not b.notes:
+def ioi_f1(a, b) -> float:
+    """Rhythm agreement as in the YuE2 report D.1: consecutive inter-onset intervals (quarters),
+    matched in order one-to-one (LCS), a match when |x - y| <= min(0.125, 0.25 * x).
+    Symmetric by using the smaller of the two tolerances; unaffected by a leading pickup offset."""
+    ia = [y.onset - x.onset for x, y in zip(a.notes, a.notes[1:])]
+    ib = [y.onset - x.onset for x, y in zip(b.notes, b.notes[1:])]
+    if not ia or not ib:
         return 0.0
-    oa = [(n.onset - a.notes[0].onset, n.dur) for n in a.notes]
-    ob = [n.onset - b.notes[0].onset for n in b.notes]
-    used = set()
-    hit = 0
-    for t, d in oa:
-        tol = min(0.125, 0.25 * d)
-        j = min((k for k in range(len(ob)) if k not in used), key=lambda k: abs(ob[k] - t), default=None)
-        if j is not None and abs(ob[j] - t) <= tol:
-            used.add(j)
-            hit += 1
-    p, r = hit / len(ob), hit / len(oa)
+    ok = lambda x, y: abs(x - y) <= min(0.125, 0.25 * x, 0.25 * y) + 1e-9
+    prev = [0] * (len(ib) + 1)
+    for x in ia:
+        cur = [0]
+        for j, y in enumerate(ib, 1):
+            cur.append(prev[j - 1] + 1 if ok(x, y) else max(prev[j], cur[j - 1]))
+        prev = cur
+    hit = prev[-1]
+    p, r = hit / len(ib), hit / len(ia)
     return 2 * p * r / (p + r) if p + r else 0.0
 
 
 def similarity(a, b) -> dict[str, float]:
     return {"melody": round(edit_sim(intervals(a), intervals(b)), 3),
             "chords": round(edit_sim(chord_labels(a), chord_labels(b)), 3),
-            "rhythm_f1": round(onset_f1(a, b), 3)}
+            "rhythm_f1": round(ioi_f1(a, b), 3)}
 
 
 def mean_sim(pairs) -> dict[str, float]:
@@ -75,7 +77,8 @@ def mean_sim(pairs) -> dict[str, float]:
 def summary(results: list[dict]) -> dict:
     passed = [r for r in results if r["pass"]]
     out = {"n": len(results), "pass": len(passed),
-           "seconds_mean": round(statistics.mean(r["seconds"] for r in results), 1)}
+           "seconds_mean": round(statistics.mean(r["seconds"] for r in results if "seconds" in r), 1)
+           if any("seconds" in r for r in results) else None}
     for g in GROUPS:
         vals = [r["means"][g] for r in passed]
         out[g] = {"mean": round(statistics.mean(vals), 3), "max": round(max(vals), 3)} if vals else None
@@ -95,7 +98,8 @@ def main(argv=None) -> int:
         results, winners = [], []
         for f in files.split(","):
             d = json.loads(Path(f).read_text(encoding="utf-8"))
-            results += d["results"]
+            seen = {r["name"] for r in results}
+            results += [r for r in d["results"] if r["name"] not in seen]  # overlapping files: count once
             if d["selection"].get("winner"):
                 winners.append(d["selection"]["winner"])
         specs = {r["name"]: load_draft(Path(dirs[name]) / f"{r['name']}.abc") for r in results if r["pass"]}

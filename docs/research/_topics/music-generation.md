@@ -104,7 +104,8 @@ The scorer is used to compare my drafts with YuE2's.
 - All 6 author drafts (lead sheets formatted by `scripts/music_spec/compose.py`) pass the gates.
   YuE2 passes 4 of 6 at N=3 and 22 of 32 at N=16. Russian is YuE2's weak point: 9 of 16 RU
   drafts have the wrong note count for the syllables (G1).
-- The author drafts score higher on harmony (0.95 vs 0.76) and melody (0.91 vs 0.83).
+- The author drafts score higher on text (0.98 vs 0.88), harmony (0.95 vs 0.78) and melody (0.91 vs 0.83),
+  after the code-review fixes (one high bug: downbeats after bar 1 were mis-weighted; winners unchanged).
   That is not yet evidence of better music: I wrote scorer and drafts, and the held-out
   `key_drift` does not favour them. A listening check of the previews decides.
 - YuE2 best-of-16 costs ~1 minute locally and is the cheap way to get a passing RU draft.

@@ -1,0 +1,11 @@
+- 2026-12-20T03:32:01-06:00 started review; listed files
+- 2026-12-20T03:34:00-06:00 read all modules + design doc; tests pass (23); CONFIRMED F1 bar_at downbeat bug (repro r01)
+- 2026-12-20T03:34:23-06:00 CONFIRMED F2 compose '#' comment strip (r03); measured F1 impact (r02): downbeat_function==1.0 for every draft
+- 2026-12-20T03:34:42-06:00 CONFIRMED F3 G1 blind to line breaks (r04, r04b); existing drafts unaffected (r05)
+- 2026-12-20T03:35:14-06:00 CONFIRMED F4 harmonic_rhythm counts non-sung-bar chords (r06), F5 cadence pickup/empty-section ends (r07)
+- 2026-12-20T03:35:38-06:00 CONFIRMED F6 stress_fit tie-break deviation (r08)
+- 2026-12-20T03:36:03-06:00 CONFIRMED F7 melody deviations (r09), F8 compare summary KeyError + onset_f1 (r10)
+- 2026-12-20T03:36:31-06:00 CONFIRMED F9 aligner not optimal for scorer (r11, r12)
+- 2026-12-20T03:36:50-06:00 CONFIRMED low issues r13 (key change, m(maj7), G4 pre-chord, cross-line leap, punctuation line)
+- 2026-12-20T03:37:21-06:00 r14: calibration corruptions do not drop targeted score on 18 draft/corruption cases (YuE2 drafts); r15 ru_s2 inspected
+- 2026-12-20T03:38:32-06:00 r16 winners unchanged with F1+F4 fixed; report written to subagent-review-scorer.md; done

@@ -51,7 +51,8 @@ def parse_lead(text: str):
     chords: list[str] = []
     line_i = 0
     for raw in text.splitlines():
-        line = raw.split("#", 1)[0].strip() if not raw.strip().startswith("% ") else raw.strip()
+        # '#' starts a comment only at line start or after whitespace: F#4 and key: F#m are notes
+        line = re.split(r"(?:^|\s)#", raw, maxsplit=1)[0].strip() if not raw.strip().startswith("% ") else raw.strip()
         if not line:
             continue
         if line.startswith("% "):
@@ -67,7 +68,10 @@ def parse_lead(text: str):
         sung = False
         for tok in line.split():
             syl, pitch, dur = tok.rsplit(":", 2) if tok.count(":") >= 2 else (tok.split(":")[0], None, tok.split(":")[1])
-            units = int(Fraction(dur) * 4)
+            units = Fraction(dur) * 4
+            if units.denominator != 1 or units <= 0:
+                raise ValueError(f"{tok!r}: durations must be whole 32nds (eighths in steps of 0.25)")
+            units = int(units)
             if syl == "~" or pitch is None:
                 events.append((units, None, None, None))
             else:
@@ -92,6 +96,8 @@ def build(text: str) -> tuple[str, dict]:
     chord_at: dict[int, str] = {}
     for b, entry in enumerate(chords[:nbars]):
         parts = entry.split()
+        if bar_units % len(parts):
+            raise ValueError(f"bar {b + 1}: {len(parts)} chords do not split the bar evenly")
         for k, sym in enumerate(parts):
             if sym != "-":
                 chord_at[b * bar_units + k * bar_units // len(parts)] = sym

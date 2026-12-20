@@ -86,6 +86,8 @@ def parse_lyrics(text: str) -> Lyrics:
             if carry:
                 merged.append(carry)
             words = merged
+        if not words:  # punctuation-only line: nothing to sing
+            continue
         if not lyr.sections:
             lyr.sections.append((section, 0))
         li = len(lyr.lines)
