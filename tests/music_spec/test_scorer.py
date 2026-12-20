@@ -132,3 +132,14 @@ def test_selection_is_lexicographic():
     # a is outside the text band (best 0.97); c is within; c beats b on melody, b beats c on harmony
     # within band? melody band keeps c only (0.7 vs 0.6 > 0.05) -> winner c
     assert sel["winner"] == "c"
+
+
+def test_syllable_boundary_inside_a_word_is_free(ref):
+    import copy
+    s = copy.deepcopy(ref)
+    # "Si-lent" sung as "Sil-ent": same word, same count -> still passes G1
+    toks = [n for n in s.notes if n.token not in ("_",)]
+    toks[0].token, toks[1].token = "sil", "ent"
+    assert score(s)["gates"]["G1_lyrics"] is None
+    toks[1].token = "ant"  # a different word must fail
+    assert score(s)["gates"]["G1_lyrics"]

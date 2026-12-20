@@ -53,12 +53,27 @@ def gates(spec: Spec) -> dict[str, str | None]:
     elif notes[0].token == "_":
         g["G1_lyrics"] = "first note is a melisma continuation"
     else:
+        # Design: syllables joined per word must equal the lyric word, and each word must keep its
+        # syllable count. Where a syllable boundary falls inside a word (сер-дце / серд-це) is free.
         sung = [s for s, _, _ in syllable_tokens(spec)]
         want = [s.text for s in lyr.syllables]
-        if sung != want:
-            i = next((k for k, (a, b) in enumerate(zip(sung, want)) if a != b), min(len(sung), len(want)))
-            g["G1_lyrics"] = (f"syllables differ from the lyrics at #{i}: sung {sung[i:i + 3]} "
-                              f"vs lyrics {want[i:i + 3]} ({len(sung)} sung, {len(want)} expected)")
+        words_want: list[list[int]] = []
+        for i, syl in enumerate(lyr.syllables):
+            if not words_want or lyr.syllables[words_want[-1][0]].word != syl.word:
+                words_want.append([])
+            words_want[-1].append(i)
+        bad = None
+        if len(sung) != len(want):
+            bad = f"{len(sung)} syllables sung, {len(want)} in the lyrics"
+        else:
+            for idx in words_want:
+                a = "".join(sung[i] for i in idx)
+                b = "".join(want[i] for i in idx)
+                if a != b:
+                    bad = f"word #{lyr.syllables[idx[0]].word}: sung '{'-'.join(sung[i] for i in idx)}' vs lyrics '{b}'"
+                    break
+        if bad:
+            g["G1_lyrics"] = bad
         else:
             lines_tok = sorted({n.line for n in notes})
             g["G1_lyrics"] = None if len(lines_tok) == len(lyr.lines) else "line count differs from the lyrics"
