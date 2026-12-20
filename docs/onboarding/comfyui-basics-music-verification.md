@@ -52,20 +52,36 @@ number new devs will actually see.
     output the audio. Generate from the app form. It appears in the Apps
     sidebar.
 
-## Optional YuE2 exercise
+## LLM prompt helper (added 2026-12-19)
 
-13. Open *YuE2 Text to Music*, download the 3.7 GB file its note lists.
-    Generate once; record time and peak VRAM (`nvidia-smi`).
-14. Edit a few notes in the ABC output, re-render with the same seed.
-    The change is audible. If the template's subgraph doesn't expose the
-    ABC text for editing, document where to find it.
+13. Open "Gemma4: Text Generation", download its 8.4 GB file, run it
+    unchanged: it describes the image and transcribes the audio.
+14. In the ACE-Step graph, turn `lyrics` and `tags` into inputs by
+    dragging a wire onto the widget, and connect two `Generate Text`
+    nodes. **(unverified)** If dragging onto the widget doesn't convert it
+    in our frontend, document the right gesture.
+15. Image → lyrics → song runs in one queue. Record how long the LLM step
+    takes compared with the song.
+16. Two seeds: unlink the shared seed primitive, change only the KSampler
+    seed, and confirm you get the same song with a different performance.
+    Then change only the encoder seed and confirm you get a different song.
+    **(unverified)** Correct the *Two seeds* paragraph if it's wrong.
+
+## ACE Music V1 Flash (needs ComfyUI ≥ v0.49)
+
+17. Update ComfyUI, open "ACE Music V1 Flash: Text to Music", download the
+    6.9 GB checkpoint. Generate a 120 s song; record wall time on the 3090
+    shard and the local 5090 and write the numbers into the model table.
+    Watch the console for the ~30 s stall per stage (ComfyUI issue #18591).
+18. Edit the ABC text, re-render with the same seeds: the edit is audible.
+19. Confirm the Ctrl+B bypass gotcha and the `plan_mode` workaround.
 
 ## Edge cases
 
-15. Mismatch `duration` (encoder) and `seconds` (latent) on purpose by
+20. Mismatch `duration` (encoder) and `seconds` (latent) on purpose by
     unlinking the primitive: note what goes wrong, and add a one-line
     warning to the guide if it's non-obvious.
-16. Empty lyrics with instrument-only tags: confirm it gives an
+21. Empty lyrics with instrument-only tags: confirm it gives an
     instrumental (ACE-Step) as the guide says.
-17. A stale ComfyUI (< v0.36): the YuE2 template should report missing
+22. A stale ComfyUI (< v0.49): the ACE Music Flash template should report missing
     nodes; the guide's version table explains why.

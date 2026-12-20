@@ -24,6 +24,18 @@ record and a permissive license. Decision: **no pivot**; the onboarding
 guide was rewritten in place on ACE-Step with a model-choice table and an
 optional YuE2 score-editing exercise.
 
+**ACE Music V1 Flash (2026-12-19):** new open model, native in core
+v0.49.0 (12-15), self-reported top open SongBench, commercial-use licence
+with a $500k notice threshold. Not adopted as the core exercise: in
+ComfyUI it takes tens of seconds to minutes per song, it can't run the
+audio-to-audio denoise exercise, and it is a week old with open bugs. It
+replaces YuE2 as the guide's optional score-editing exercise. Nerdy
+Rodent's pipeline added two lessons: a **core LLM prompt helper**
+(`TextGenerateV2` + Gemma 4 E4B: image → lyrics/caption, now an exercise
+in the guide) and the plan-seed vs render-seed split. Post-production
+(stems, Seed-VC/RVC voice conversion, mixing) is custom nodes only, so the
+guide mentions it but has no exercise for it.
+
 Runner-ups: Tencent LeVo 2 sounds best but is non-commercial-licensed
 and its repo/HF access was flaky at survey time; Stable Audio 3 Small
 is the zero-GPU instrumental/SFX fallback (native day-0 in core).
@@ -43,6 +55,10 @@ Dead/superseded: YuE, DiffRhythm, MusicGen, ACE v1 wrapper packs.
 - [`2026-12-06-music-gen-community-reception.md`](../2026-12-06-music-gen-community-reception.md)
   — community sentiment on YuE2 / MiniMax Music 3 vs ACE-Step, and the
   no-pivot decision. Sources in `sources/2026-12-06-music-gen-community/`.
+- [`2026-12-19-ace-music-flash-nerdy-rodent-comparison.md`](../2026-12-19-ace-music-flash-nerdy-rodent-comparison.md)
+  — ACE Music V1 Flash, Nerdy Rodent's 2026-12-18 pipeline, what the guide
+  missed. Transcript in the private hub repo; cards in
+  `sources/2026-12-19-ace-music-flash/`.
 
 ### Next steps
 
@@ -53,8 +69,8 @@ Dead/superseded: YuE, DiffRhythm, MusicGen, ACE v1 wrapper packs.
 - Fold into the new-dev onboarding guide as the hands-on ComfyUI
   exercise — done 2026-07-16, rewritten 2026-12-06:
   `docs/onboarding/comfyui-basics-music.md`.
-- Time ACE-Step and YuE2 in native ComfyUI on the 3090 shard (no
-  post-September numbers exist for that card).
+- Time ACE-Step, ACE Music Flash (needs ≥ v0.49) and YuE2 in native
+  ComfyUI on the 3090 shard (no ComfyUI numbers exist for that card).
 
 ### Cross-thread
 
