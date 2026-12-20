@@ -1,0 +1,448 @@
+                   10th International Society for Music Information Retrieval Conference (ISMIR 2009)
+
+
+
+                      RELATIONSHIPS BETWEEN LYRICS AND MELODY
+                                  IN POPULAR MUSIC
+
+                     Eric Nichols1, Dan Morris2, Sumit Basu2, and Christopher Raphael1
+                      1                                            2
+                        Indiana University                           Microsoft Research
+                     Bloomington, IN, USA                          Redmond, WA, USA
+       {epnichol,craphael}@indiana.edu                                                 {dan,sumitb}@microsoft.com
+
+                            ABSTRACT                                              cology and music-cognition research, and makes the fol-
+                                                                                  lowing specific contributions to the music information
+Composers of popular music weave lyrics, melody, and
+                                                                                  retrieval community:
+instrumentation together to create a consistent and com-
+pelling emotional scene. The relationships among these                            1) We establish new features in the hybrid space of lyr-
+elements are critical to musical communication, and un-                                ics and melody, which may contribute to musical in-
+derstanding the statistics behind these relationships can                              formation and genre analysis as well as music rec-
+contribute to numerous problems in music information                                   ommendation.
+retrieval and creativity support. In this paper, we present                       2) We demonstrate a quantitative correlation between
+the results of an observational study on a large symbolic                              lyrical and melodic features, motivating their use in
+database of popular music; our results identify several                                composition-support tools which help composers
+patterns in the relationship between lyrics and melody.                                work with music and text.
+                                                                                  3) We strengthen the connection between MIR and
+                      1. INTRODUCTION                                                  speech research; the features presented here are
+Popular music uses several streams of information to                                   closely related to natural patterns in speech rhythm
+create an emotionally engaging experience for the listen-                              and prosody.
+er. Lyrics, melody, chords, dynamics, instrumentation,                            4) We make analysis of lyrics and melody in popular
+and other aspects of a song operate in tandem to produce                               music more accessible to the community, by releas-
+a compelling musical percept. Extensive previous work                                  ing the parsing and preprocessing code developed for
+has explored each of these elements in isolation, and cer-                             this work.
+tain relationships among these components – for exam-
+ple, the relationship between melody and chords – have                                             2. RELATED WORK
+also been addressed in the research community. However,                           Previous work in the linguistics and speech communities
+despite their salience and central role in music cognition,                       has demonstrated that inherent rhythms are present even
+lyrics have not been addressed by computational analysis                          in non-musical speech (e.g. [3,4]). Additional work has
+to the same degree as other aspects of popular music.                             shown that the rhythms inherent to a composer’s native
+    In this study, we examine the relationship between                            language can influence instrumental melodic composi-
+lyrics and melody in popular music. Specifically, we in-                          tion. Patel and Daniele [5] show a significant influence of
+vestigate the assumption that songwriters tend to align                           native language (either English or French) on composers’
+low-level features of a song’s text with musical features.                        choice of rhythmic patterns, and Patel et al. [6] extend
+Composer Stephen Sondheim, for example, has com-                                  this work to show a similar influence of native language
+mented that he selects rhythms in music to match the nat-                         on the selection of pitch intervals. This work does not in-
+ural inflections of speech [1], and popular books on                              volve text per se, only the latent effect of language on in-
+songwriting suggest considering the natural rhythms of                            strumental classical music. Beyond the rhythmic aspects
+speech when writing melodies [2]. With this qualitative                           of speech, additional work has demonstrated that vowels
+evidence in mind, we quantitatively examine relation-                             have different intrinsic pitches [7], and even that pho-
+ships between text and music using a corpus of several                            nemes present in musical lyrics can influence a listener’s
+hundred popular songs. Specifically, we investigate the                           perception of pitch intervals [8]. This work supports our
+general hypothesis that textual salience is correlated with                       claim that there is a strong connection between not only
+musical salience, by extracting features representative of                        rhythmic aspects of speech and music, but also between
+each and exploring correlations among those features.                             linguistic, phonemic, pitch, and timbral aspects of speech
+    This study contributes fundamental statistics to musi-                        and music.
+                                                                                      In addition to these explorations into the fundamental
+Permission to make digital or hard copies of all or part of this work for         properties of speech and lyrics, preliminary applications
+personal or classroom use is granted without fee provided that copies
+                                                                                  of the statistics of lyrics have begun to emerge for both
+are not made or distributed for profit or commercial advantage and that
+                                                                                  creativity support tools and problems in music informa-
+copies bear this notice and the full citation on the first page.
+                                                                                  tion retrieval and analysis. Proposing a creativity support
+© 2009 International Society for Music Information Retrieval                      tool to explore alignments of melodies and lyrics, [9] uses
+
+                                                                            471
+                                                       Poster Session 3
+
+
+a series of hand-coded heuristics to align a known set of             (beginning on beats 2 or 4), eighth beat (beginning on
+lyrics to the rhythm of a known melody. Oliveira et al.               the “and” of any quarter beat), and other.
+[10] develop a preliminary system that addresses the
+problem of generating text to match a known rhythm; this              3.2.2 Melodic Peak
+works also includes a preliminary analysis of a small da-
+                                                                      The “Melodic Peak” feature is set to True for any note
+tabase to qualitatively validate the authors’ assumptions.
+                                                                      with a higher pitch than the preceding and subsequent
+    Wang et al. [11] and Iskandar et al. [12] use higher-
+                                                                      notes. It is set to False otherwise (including notes at the
+level properties of lyrical structure to improve the auto-
+                                                                      beginning and end of a song). We selected this feature
+matic alignment of recordings with corresponding lyrics.
+                                                                      because previous research has connected melodic con-
+Lee and Cremer [13] take a similar approach to match
+                                                                      tours to a number of features in instrumental music [19].
+high-level segments of lyrics to corresponding segments
+in a recording. Recent work in the music information re-
+                                                                      3.2.3 Relative Duration
+trieval community has also applied lyric analysis to prob-
+lems in topic detection [14], music database browsing                 For a note in song s, the “Relative Duration” feature is
+[15], genre classification [16], style identification [17],           computed by calculating the mean duration (in beats) for
+and emotion estimation [18]. This work motivates the                  all notes in s and then dividing each note’s duration by
+present study and suggests the breadth of applications                the mean. Thus “Relative Duration” values greater than 1
+that will benefit from a deeper, quantitative understand-             indicate notes longer than mean duration for the asso-
+ing of the relationship between lyrics and melody.                    ciated song.
+
+                      3. METHODS                                      3.3 Computed Lyrical Features
+
+3.1 Data Sources and Preprocessing                                    This section describes the three features that were com-
+                                                                      puted for each syllable in our lyric data, based on the syl-
+Our database consisted of 679 popular music lead sheets               lable itself and/or the containing word.
+in MusicXML format. 229 of our lead sheets came from a                    We determined the pronunciation of each syllable by
+private collection; the remaining 450 came from Wikifo-               looking up the containing word in the CMU Pronouncing
+nia.org, an online lead sheet repository. Our data spans a            Dictionary [20], a public-domain, machine-readable Eng-
+variety of popular genres, including pop, rock, R&B,                  lish dictionary that provides phoneme and stress level in-
+country, Latin, and jazz, with a small sampling of folk               formation for each syllable in a word. In cases where the
+music.                                                                dictionary provided alternate pronunciations, we selected
+    Each lead sheet in our database contains a melody,                the first one with the correct number of syllables. Un-
+lyrics, and chords for a single song (chords were not used            known words and words whose associated set of notes in
+in the present analysis). Lyrics are bound to individual              our MusicXML data did not correspond in number to the
+notes; i.e., no alignment step was necessary to assign lyr-           number of syllables specified by the dictionary were re-
+ics to their corresponding notes. Word boundaries were                moved from the data. Note that this dictionary provides
+provided in the MusicXML data so it was possible to de-               pronunciation for isolated words. Stress patterns can
+termine which syllables were joined to make whole                     change based on the surrounding context, so this pronun-
+words without consulting a dictionary. Key and time sig-              ciation data is only an approximation of natural speech.
+nature information was also provided for each song (in-
+cluding any changes within a song). For all analyses pre-             3.3.1 Syllable Stress
+sented in this paper, we ignored measures of music with a
+time signature other than 4/4. Lead sheets were processed             The CMU dictionary gives a stress level according to the
+to build a flat table of notes (pitch and duration) and their         following ordinal scale: Unstressed, Secondary Stress,
+corresponding syllables, with repeats flattened (expanded             and Primary Stress; each syllable was assigned one of
+and rewritten without repeats) to allow more straightfor-             these three values for the “Syllable Stress” feature. Sec-
+ward analysis.                                                        ondary stress is typically assigned in words with more
+                                                                      than two syllables, where one syllable receives some
+3.2 Computed Musical Features                                         stress but is not the primary accent. For example, in the
+This section describes the three features that were com-              word “letterhead”, the first syllable is assigned a primary
+puted for each note in our melody data.                               stress, the second is unstressed, and the third is assigned a
+                                                                      secondary stress.
+3.2.1 Metric Position
+                                                                      3.3.2 Stopwords
+For each note, the “Metric Position” feature was assigned
+to one of five possible values based on the timing of the             Stopwords are very common words that carry little se-
+note’s onset: downbeat (for notes beginning on beat 1),               mantic information, such as “a”, “the”, and “of”. Stop-
+half-beat (for notes beginning on beat 3), quarter beat               words are generally ignored as “noise” in text processing
+
+
+
+
+                                                                472
+               10th International Society for Music Information Retrieval Conference (ISMIR 2009)
+
+
+  CMU Vowel        IPA (Pan-English)     Example                                   P(Syllable Stress | Metric Position)
+                                                                       1
+  AH               ə                     hut
+                                                                      0.9                              Unstressed
+  UH               ʊ                     hood
+                                                                      0.8                              Primary Stress
+  IH               ɪ                     it
+                                                                      0.7
+  ER               ɜ                     hurt
+                                                                      0.6
+  EH               ɛ                     Ed
+                                                                      0.5
+  AE               ӕ                     at
+                                                                      0.4
+  AA               ɑː                    odd
+                                                                      0.3
+  IY               iː                    eat
+                                                                      0.2
+  UW               uː                    two
+                                                                      0.1
+  AY               aɪ                    hide
+                                                                       0
+  AO               ɔ:                    ought
+                                                                            Off beat        8th beat     Quarter beat     Half beat      Downbeat
+  OW               oʊ                    oat
+                                                                      Figure 1. P(syllable stress | metric position). The
+  EY               eɪ                    ate                          stronger a note’s metric position, the more likely it is
+  AW               aʊ                    cow                          that the associated syllable has a primary stress.
+  OY               ɔɪ                    toy                          Secondary stresses are rare overall and were omitted
+                                                                      from this graph.
+  Table 1. Vowels used in our analysis (sorted by in-
+  creasing average associated relative note duration –              4.1 Syllable Stress
+  see section 4.4). In order to classify vowels as short,
+  long, or diphthong, vowels from the CMU dictionary                Based on our general hypothesis that musical salience is
+  were translated to Pan-English IPA (International                 frequently associated with lyrical salience, we hypothe-
+  Phonetic Alphabet) symbols according to [23]. Sym-                sized that stressed syllables would tend to be associated
+  bols ending in a colon (:) represent long vowels;                 with musically accented notes. We thus explored correla-
+  symbols containing two characters (e.g. oʊ)                       tions between the “Syllable Stress” feature and each of
+  represent diphthongs. As is further elaborated in                 our melodic features. Each analysis in this subsection was
+  Section 4, we highlight that when sorted by average               performed only using note data associated with polysyl-
+  musical note duration, short vowels are correlated
+                                                                    labic words, so that stress values are meaningful.
+  with shorter durations than long vowels and diph-
+  thongs in all cases, and with the exception of one
+  long vowel (AO, or ɔ:), diphthongs are assigned                   4.1.1 Syllable Stress and Metric Position
+  longer durations than long vowels.                                A stronger syllable stress is associated with a stronger
+systems such as search engines. There is no definitive or           metric position, as we see in Figures 1 and 2. These give
+absolutely correct list of English stopwords; we use the            two different views of the data, based on conditioning
+monosyllabic subset of the online adaption [21] of the              first by either metric position or syllable stress.
+fairly canonical stopword list originally presented by van              Figure 1 demonstrates that the half beat and downbeat
+Rijsbergen [22]. We specifically choose the monosyllabic            positions strongly favor stressed syllables, and are rarely
+subset so that we are conservative in our identification of         associated with unstressed syllables. For comparison,
+stopwords; we consider words such as “never”, while                 stressed and unstressed syllables occur with approximate-
+perhaps too common for certain applications, to be se-              ly equal a priori probabilities (P(primary stress) = 0.46
+mantically rich enough to merit treatment as non-
+                                                                                   P(Metric Position | Syllable Stress)
+stopwords. The “Stopword” feature is set to True or                   0.6
+False for each monosyllabic word, and is undefined for                                                                    Off beat
+multisyllable words.                                                  0.5                                                 8th beat
+                                                                                                                          Quarter beat
+                                                                      0.4                                                 Half beat
+3.3.3 Vowels                                                                                                              Downbeat
+                                                                      0.3
+Each syllable in the dictionary may include multiple con-
+sonants, but only one vowel. We extract the vowel for                 0.2
+each syllable; this categorical feature can take on one of
+                                                                      0.1
+15 possible values, enumerated in Table 1.
+                                                                       0
+                      4. RESULTS                                               Unstressed              Secondary Stress          Primary Stress
+
+Having established a set of features in both the melodic              Figure 2. P(metric position | syllable stress). Un-
+and lyrical spaces, we now turn our attention to exploring            stressed syllables are very unlikely to show up on a
+correlations among those features.                                    downbeat, but very likely at an 8th beat position. Pri-
+                                                                      mary stresses rarely occur on off-beats.
+
+
+
+                                                              473
+                                                           Poster Session 3
+
+
+              P(Melodic Peak | Syllable Stress)                                           P(Stopword | Metric Position)
+  0.2                                                                    0.8
+ 0.18                                                                    0.7
+ 0.16                                                                    0.6
+ 0.14                                                                    0.5
+ 0.12                                                                    0.4
+  0.1                                                                    0.3
+ 0.08                                                                    0.2
+ 0.06                                                                    0.1
+ 0.04                                                                     0
+ 0.02                                                                          Off beat      8th beat   Quarter beat   Half beat   Downbeat
+
+       0                                                                Figure 5. P(stopword | metric position). This graph
+           Unstressed     Secondary Stress    Primary Stress            shows metric positions moving from weak (left) to
+                                                                        strong (right), and the corresponding decrease in the
+  Figure 3. P(melodic peak | syllable stress). The                      probability of stopwords at corresponding syllables.
+  probability of a melodic peak increases with increas-
+  ing syllable stress.                                                 cretized into two values: “Short” (Relative Duration ≤ 1,
+and P(unstressed) = 0.48). Figure 2 similarly shows that               i.e. notes shorter than the mean duration within a song),
+unstressed syllables are very unlikely to show up on a                 and “Long” (Relative Duration > 1). Figure 4 shows that
+downbeat, but very likely at an 8th-beat position, and that            long notes are more likely to associated with stressed syl-
+primary stresses rarely occur on off-beats. Pearson’s Chi-             lables than unstressed syllables, and short notes are more
+Square test confirms a significant relationship between                likely to be associated with unstressed syllables. The in-
+these features (p < 0.0001).                                           verse relationship is true as well; most notes (55%) asso-
+                                                                       ciated with unstressed syllables are short, and most notes
+4.1.2 Syllable Stress and Melodic Peaks                                (55%) associated with primary-stress syllables are long.
+                                                                       Pearson’s Chi-Square test confirms a significant relation-
+Figure 3 shows that stronger syllable stress is also strong-           ship between these features (p < 0.0001).
+ly associated with the occurrence of melodic peaks. This
+relationship holds in both directions: the probability of a            4.2 Stopwords
+primary stress is significantly higher at syllables corres-            Based on our general hypothesis that musical salience is
+ponding to melodic peaks than at non-peaks, and the                    frequently associated with lyrical salience, we hypothe-
+probability of a melodic peak is much higher at stressed               sized that semantically meaningful words would tend to
+syllables than non-stressed syllables. Pearson’s Chi-                  be associated with musically salient notes, and conse-
+Square test confirms a significant relationship between                quently that stopwords – which carry little semantic in-
+these features (p < 0.0001).                                           formation – would be associated with musically non-
+                                                                       salient notes. In this subsection, only notes associated
+4.1.3 Syllable Stress and Note Duration                                with monosyllabic words are used in the analysis, since
+In Figure 4, the “Relative Duration” feature has been dis-             our list of stopwords includes only monosyllabic words.
+           P(Syllable Stress | Relative Duration)
+ 0.6                                                                   4.2.1 Stopwords and Metric Position
+                         Unstressed
+ 0.5
+                         Primary Stress
+                                                                       Figure 5 shows the probability of finding a stopword at
+                                                                       each metric position. The stronger the metric position, the
+ 0.4
+                                                                       less likely the corresponding word is to be a stopword.
+ 0.3                                                                   The overall probability of a stopword (across all metric
+ 0.2
+                                                                       positions) is 0.59. However, the half-beat and downbeat
+                                                                       positions favor non-stopwords. Pearson’s Chi-Square test
+ 0.1                                                                   confirms a significant relationship between these features
+   0                                                                   (p < 0.0001).
+                 Short                       Long
+
+  Figure 4. P(syllable stress | relative duration). The                4.2.2 Stopwords and Melodic Peaks
+  “Relative Duration” feature was discretized into two
+                                                                       Figure 6 shows that melodic peaks are more frequently
+  values: “Short” (Relative Duration ≤ 1, i.e. notes
+  shorter than the mean duration within a song), and
+                                                                       associated with non-stopwords than with stopwords. The
+  “Long” (Relative Duration > 1). Shorter note durations               inverse relationship holds as well: the probability of ob-
+  are more likely to be associated with unstressed syl-                serving a stopword at a melodic peak is lower than at a
+  lables; longer durations are more likely to be asso-                 non-peak. Pearson’s Chi-Square test confirms a signifi-
+  ciated with stressed syllables.                                      cant relationship between these features (p < 0.0001).
+
+
+
+                                                                 474
+               10th International Society for Music Information Retrieval Conference (ISMIR 2009)
+
+
+                P(Melodic Peak | Stopword)                                         Mean Relative Duration by Vowel
+  0.16                                                                 1.2
+
+  0.14                                                                 1.1
+  0.12
+                                                                        1
+   0.1
+                                                                       0.9
+  0.08
+  0.06                                                                 0.8
+  0.04                                                                 0.7
+  0.02                                                                                                        Short
+                                                                       0.6
+    0                                                                                                         Long
+              Non-stopword               Stopword                      0.5                                    Diphthong
+
+  Figure 6. P(melodic peak | stopword). Melodic peaks                  0.4
+
+  are significantly more likely to coincide with non-                        AH UH IH ER EH AE AA IY UW AY AO OW EY AW OY
+  stopwords than with stopwords.                                       Figure 7. Mean relative duration of notes associated
+                                                                       with each vowel, sorted form short notes (left) to long
+4.3 Vowels
+                                                                       (right). The resulting partitioning of similar vowel
+We hypothesized that vowel sounds would vary reliably                  types shows that short vowels are correlated with
+with note durations, reflecting both the aesthetic proper-             shorter durations than long vowels and diphthongs in
+ties of different vowel types and the impact of different              all cases, and with the exception of one long vowel
+                                                                       (AO), diphthongs are correlated with longer durations
+vowel types on a singer’s performance. We thus looked at
+                                                                       than long vowels.
+correlations between the “phonetic length” of vowels
+(short, long, or diphthong) and the average durations of             2) Level of syllabic stress is strongly correlated with the
+corresponding notes. We assign phonetic length to vowel                 probability of melodic peaks.
+length according to the IPA convention for Pan-English               3) Level of syllabic stress is strongly correlated with
+interpretation of phonemes (Table 1).                                   note duration.
+                                                                     4) Stopwords (which carry little semantic weight) are
+4.3.1 Vowels and Relative Duration                                      strongly correlated with weak metric positions.
+                                                                     5) Stopwords are much less likely to coincide with me-
+Figure 7 is a sorted plot of mean relative duration of notes
+                                                                        lodic peaks than non-stopwords.
+for each vowel type. In general agreement with our hypo-
+thesis, the shorter vowels all have mean relative duration           6) Short vowels tend to be associated with shorter notes
+                                                                        than long vowels, which tend to be associated with
+less than 1 (i.e. short vowels have shorter duration than
+                                                                        shorter notes than diphthongs.
+average in a song); long vowels and diphthongs have
+mean relative duration greater than 1 (i.e. long vowels              These findings support our highest-level hypothesis:
+have longer duration than average). We highlight that                songwriters tend to align salient notes with salient lyrics.
+short vowels are correlated with shorter durations than              The strength of these relationships – and our ability to
+long vowels and diphthongs in all cases, and with the ex-            find them using intuitive features in both lyrics and me-
+                                                                     lody – suggests the short-term potential to apply these
+ception of one long vowel (AO, or ɔ:), diphthongs are as-
+                                                                     relationships to both MIR and creativity support tools.
+signed longer durations than long vowels.
+    If we generate a Boolean feature indicating whether a            5.2 Applications and Future Work
+vowel is long (including diphthongs) or short, and we si-            The analysis presented here used features that were easily
+milarly use the Boolean version of the “Relative Dura-               accessible in our database of symbolic popular music. Fu-
+tion” feature (see Figure 5), we can proceed as in pre-              ture work will explore similar relationships among more
+vious sections and correlate vowel length with relative
+                                                                                   P(Vowel Type | Relative Duration)
+duration. Figure 8 shows that longer notes are more likely             0.6
+to be associated with long vowels, and short notes with
+short vowels. Pearson’s Chi-Square test confirms the sig-              0.5
+
+nificance of this relationship (p < 0.0001).                           0.4
+
+                    5. DISCUSSION                                      0.3
+
+5.1 Summary of Findings                                                0.2                            Short Vowel
+                                                                       0.1                            Long Vowel
+We have introduced an approach for analyzing relation-
+ships between lyrics and melody in popular music. Here                   0
+we summarize the relationships presented in Section 4:                               Short Note                 Long Note
+
+1) Level of syllabic stress is strongly correlated with                Figure 8. P(vowel type | relative duration). Short
+   strength of metric position.                                        notes are more frequently associated with short vo-
+                                                                       wels, and long notes with long vowels.
+
+
+
+                                                               475
+                                                      Poster Session 3
+
+
+complex features of both lyrics (e.g. valence, parts of                   Cognition, v87, p35-45, 2002.
+speech) and music (e.g. tone and timbre, dynamics, and               [6] A.D. Patel, J.R. Iversen, and J.C. Rosenberg:
+pronunciation data extracted from vocal performances).                   Comparing the rhythm and melody of speech and
+    Understanding the statistics of lyrics alone will con-               music: The case of British English and French. J.
+tribute to the many of the same applications that will ben-              Acoustic Soc. Am, 119(5), May 2006.
+efit from our understanding of the relationship between
+                                                                     [7] S. Sapir: The intrinsic pitch of vowels: Theoretical,
+lyrics and music. Therefore, future work will also include
+                                                                         physiological and clinical considerations. Journal of
+a large-scale study that more deeply explores the statistics
+                                                                         Voice (3) 44-51, 1998.
+and grammatical patterns inherent to popular lyrics, as
+compared to non-musical text corpora.                                [8] F. Russo, D. Vuvan, and W. Thompson: Setting
+    Most importantly, future work will explore applica-                  words to music: Effects of phoneme on the
+tions of a quantitative understanding of the relationship                experience of interval size. Proc 9th Intl Conf on
+between lyrics and melody. For example, these relation-                  Music Perception and Cognition (ICMPC), 2006.
+ships can provide priors for lyric transcription and lyric           [9] E. Nichols: Lyric-Based Rhythm Suggestion. To
+alignment to audio recordings. Similarly, strengthening                  appear in Proc Intl Comp Music Conf (ICMC) 2009.
+the connection between music and lyrics will allow us to             [10] H. Oliveira, A. Cardoso, F.C. Pereira: Tra-la-Lyrics:
+more easily borrow techniques from the speech commu-                      An approach to generate text based on rhythm. 4th
+nity for problems such as artist identification and score-                Intl Joint Workshop on Comp Creativity, 2007.
+following for popular music.
+                                                                     [11] Y. Wang, M.-Y. Kan, T.L. Nwe, A. Shenoy, and J.
+    Furthermore, a quantitative understanding of the rela-
+                                                                          Yin: LyricAlly: Automatic Synchronization of
+tionship between lyrics and melody has applications in
+                                                                          Acoustic Musical Signals and Textual Lyrics. Proc
+tools that support the creative process. Composers and
+                                                                          ACM Multimedia, Oct 2004.
+novices alike may benefit from systems that can suggest
+lyrics to match a given melody or vice versa, and under-             [12] D. Iskandar, Y. Wang, M.-Y. Kan, H. Li: Syllabic
+standing the relationships presented in this paper is an                  Level Automatic Synchronization of Music Signals
+important first step in this direction. One might similarly               and Text Lyrics. Proc ACM Multimedia, Oct 2006.
+imagine a “grammar checker” for popular composition,                 [13] K. Lee and M. Cremer: Segmentation-Based Lyrics-
+which provides suggestions or identifies anomalies not in                 Audio Alignment Using Dynamic Programming.
+text, but in the relationship between melody and lyrics.                  Proc ISMIR 2008.
+                                                                     [14] F. Kleedorfer, P. Knees, and T. Pohle: Oh Oh Oh
+           6. PREPROCESSING TOOLKIT
+                                                                          Whoah! Towards Automatic Topic Detection in
+In order to stimulate research in this area and allow repli-              Song Lyrics. Proc ISMIR 2008.
+cation of our experiments, we provide the preprocessing              [15] H. Fujihara, M. Goto, and J. Ogata: Hyperlinking
+components of our analysis toolkit to the community at:                   Lyrics: A Method for Creating Hyperlinks Between
+ http://www.music.informatics.indiana.edu/code/musicxml                   Phrases in Song Lyrics. Proc ISMIR 2008.
+The archive posted at this location does not include our             [16] R. Mayer, R. Neumayer, and A. Rauber: Rhyme and
+database (for copyright reasons), but we provide instruc-                 Style Features for Musical Genre Classification by
+tions for downloading the Wikifonia data set.                             Song Lyrics. Proc ISMIR 2008.
+                                                                     [17] T. Li and M. Ogihara: Music artist style
+             7. ACKNOWLEDGEMENTS                                          identification by semi-supervised learning from both
+Data sets were provided by Wikifonia and Scott Switzer.                   lyrics and content. Proc ACM Multimedia, Oct 2004.
+                                                                     [18] D. Wu., J.-S. Chang, C.-Y. Chi, C.-D. Chiu, R. Tsai,
+                   8. REFERENCES                                          and J. Hsu: Music and Lyrics: Can Lyrics Improve
+[1] M. Secrest: Stephen Sondheim, A Life. New York,                       Emotion Estimation for Music? Proc ISMIR 2008.
+    Alfred A. Knopf, 1998.                                           [19] Z. Eitan: Highpoints: A Study of Melodic Peaks.
+[2] J. Peterik, D. Austin, and M. Bickford: Songwriting                   Philadelphia, Univ of Pennsylvania Press, 1997.
+    for Dummies. Hoboken, Wiley, 2002.                               [20] http://speech.cs.cmu.edu/cgi-bin/cmudict
+[3] F. Cummins: Speech Rhythm and Rhythmic                                Downloaded on May 20, 2009.
+    Taxonomy. Proc Speech Prosody, April 2002.                       [21] http://dcs.gla.ac.uk/idom/ir_resources/linguistic_util
+[4] M. Brady, R. Port. Quantifying Vowel Onset                            s/stop_words. Retrieved on May 15, 2009.
+    Periodicity in Japanese. Proc 16th Intl Congress of              [22] C.J. van Rijsbergen: Information Retrieval (2nd
+    Phonetic Sciences, Aug 2007.                                          edition). London, Butterworths, 1979.
+[5] A.D. Patel and J.R. Daniele: An empirical                        [23] http://en.wikipedia.org/wiki/IPA_chart_for_English
+    comparison of rhythm in language and music.                           _dialects. Retrieved on May 15, 2009.
+
+
+
+                                                               476
+

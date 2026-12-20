@@ -1,0 +1,541 @@
+                                        SongMASS: Automatic Song Writing with Pre-training and Alignment Constraint
+                                               Zhonghao Sheng1, * , Kaitao Song2,∗ , Xu Tan†3 , Yi Ren4 , Wei Ye1 , Shikun Zhang1 , Tao Qin3
+                                                          National Engineering Research Center for Software Engineering, Peking University1 ,
+                                                     Nanjing University of Science and Technology2 , Microsoft Research Asia3 , Zhejiang University4
+                                          {zhonghao.sheng,wye,zhangsk}@pku.edu.cn, kt.song@njust.edu.cn, {xuta, taoqin}@microsoft.com, rayeren@zju.edu.cn
+
+
+
+
+arXiv:2012.05168v1 [cs.SD] 9 Dec 2020
+                                                                    Abstract                                lyric can be represented as discrete token sequence. How-
+                                                                                                            ever, L2M and M2L have distinctive characteristics that dif-
+                                          Automatic song writing aims to compose a song (lyric and/or       fer them from other sequence to sequence learning tasks: 1)
+                                          melody) by machine, which is an interesting topic in both
+                                          academia and industry. In automatic song writing, lyric-to-
+                                                                                                            lyric and melody are weakly correlated in L2M and M2L
+                                          melody generation and melody-to-lyric generation are two          while in other tasks (Bahdanau, Cho, and Bengio 2014;
+                                          important tasks, both of which usually suffer from the fol-       Rush, Chopra, and Weston 2015), source and target se-
+                                          lowing challenges: 1) the paired lyric and melody data are        quences are strongly correlated in semantics; 2) one word or
+                                          limited, which affects the generation quality of the two tasks,   syllable in lyric always strictly aligns with one or more notes
+                                          considering a lot of paired training data are needed due to the   in melody, while other tasks do not require strict alignments.
+                                          weak correlation between lyric and melody; 2) Strict align-       An example of aligned lyric and melody piece is shown in
+                                          ments are required between lyric and melody, which relies         Figure 1.
+                                          on specific alignment modeling. In this paper, we propose
+                                          SongMASS to address the above challenges, which lever-               The above distinctive characteristics throw several chal-
+                                          ages masked sequence to sequence (MASS) pre-training and          lenges in modeling L2M and M2L: 1) They require large
+                                          attention based alignment modeling for lyric-to-melody and        amount of paired melody and lyric data to learn the mapping
+                                          melody-to-lyric generation. Specifically, 1) we extend the        relationship between lyric and melody due to weak correla-
+                                          original sentence-level MASS pre-training to song level to        tion. However, it is difficult to collect such large amount of
+                                          better capture long contextual information in music, and use      paired data, and thus both tasks suffer from limited paired
+                                          a separate encoder and decoder for each modality (lyric or        data; 2) They need additionally generate strict alignments
+                                          melody); 2) we leverage sentence-level attention mask and         between word/syllable in lyric and note in melody, and thus
+                                          token-level attention constraint during training to enhance the   how to model the alignments well is critical to ensure the
+                                          alignment between lyric and melody. During inference, we
+                                                                                                            generation quality of lyric and melody. Previous works (Bao
+                                          use a dynamic programming strategy to obtain the alignment
+                                          between each word/syllable in lyric and note in melody. We        et al. 2019; Li et al. 2020; Watanabe et al. 2018; Lee, Fang,
+                                          pre-train SongMASS on unpaired lyric and melody datasets,         and Ma 2019) on L2M and M2L have not considered the
+                                          and both objective and subjective evaluations demonstrate         scenario of limited paired data, and only leverage some
+                                          that SongMASS generates lyric and melody with signifi-            greedy decisions for lyric and melody alignment, which can-
+                                          cantly better quality than the baseline method without pre-       not well address these challenges. In this paper, we propose
+                                          training or alignment constraint.                                 SongMASS, an automatic song writing system for L2M and
+                                                                                                            M2L, which addresses the first challenge with masked se-
+                                                                                                            quence to sequence pre-training and the second challenge
+                                                             1     Introduction                             with attention based alignment constraint.
+                                        Automatic song writing is an interesting and challenging               Specifically, to handle the challenges of limited paired
+                                        task in both research and industry. Two most important              data, we leverage self-supervised pre-training on large
+                                        tasks in automatic song writing are lyric-to-melody gen-            amount of unpaired lyric and melody data. Since L2M and
+                                        eration (L2M) (Bao et al. 2019; Yu and Canales 2019;                M2L are both sequence to sequence learning tasks, we adopt
+                                        Lee, Fang, and Ma 2019) and melody-to-lyric generation              masked sequence to sequence pre-training (MASS) (Song
+                                        (M2L) (Watanabe et al. 2018; Lu et al. 2019; Lee, Fang,             et al. 2019), which is a popular pre-training method by
+                                        and Ma 2019). L2M and M2L can be regarded as sequence               masking a segment in the input sequence and predicting
+                                        to sequence learning tasks and can be modeled by the tech-          this segment in the output using an encoder-decoder frame-
+                                        niques in natural language processing since both melody and         work. However, simply using original MASS in L2M and
+                                           * The first two authors contribute equally to this work.         M2L cannot well handle the long lyric and melody sequence
+                                            †
+                                              Corresponding Author: Xu Tan, xuta@microsoft.com, and         in song level and the diversity between lyric and melody
+                                        Wei Ye, wye@pku.edu.cn.                                             modality. Therefore, we introduce two extensions on MASS:
+                                        Copyright © 2021, Association for the Advancement of Artificial     1) Instead of masking in a single sentence in original MASS,
+                                        Intelligence (www.aaai.org). All rights reserved.                   we design a song-level masked pre-training strategy to cap-
+Melody :         rest    G3 E4 D4 C4   B3 C4             rest       E4 D4 C4         B3 C4
+                                                                                                                       2   Background
+                                                                                                  Automatic Song Writing Automatic song writing usu-
+                                                                                                  ally covers several tasks including lyric generation (Malmi
+Lyric :                  Another day has gone                   I’m still all        alone
+                                                                                                  et al. 2015), melody generation (Zhu et al. 2018), lyric-
+Paired Aligned Data :                                                                             to-melody generation (L2M) (Choi, Fazekas, and Sandler
+   Lyric                Another        day     has gone             I’m        still     alone    2016; Yu and Canales 2019) and melody-to-lyric genera-
+   Pitch    R       G3       E4   D4   C4      B3   C4          R         E4    C4      B3   C4   tion (M2L) (Bao et al. 2019; Li et al. 2020). In this work,
+ Duration
+             7       1       1     1    3       1    5          1         1      3      1     5   we focus on L2M and M2L. Choi, Fazekas, and Sandler
+            16      16       8    16   16      16   16          4         8     16     16    16   (2016); Yu and Canales (2019) generated melody condi-
+                                                                                                  tioned on the lyrics with RNN-based language model. Lee,
+Figure 1: A song fragment “Another day has gone, I’m still                                        Fang, and Ma (2019); Bao et al. (2019) used sequence to
+all alone” with its melody. The table shows the alignment of                                      sequence model for L2M and M2L. However, these works
+the lyric and melody (pitch and duration).                                                        on L2M and M2L usually only used limited paired data,
+                                                                                                  without leveraging large-scale unpaired data. On the other
+                                                                                                  hand, some works only focused on L2M and M2L on the
+ture longer contextual information, since music usually has                                       sentence level, assuming there are strict one-to-one map-
+repeat structure and relies on long context. 2) Unlike original                                   ping in the training data, which cannot compose a complete
+MASS, we use separate encoder-decoder for lyric-to-lyric                                          song. Some other works (Bao et al. 2019; Watanabe et al.
+and melody-to-melody masked pre-training since they are in                                        2018) explicitly predicted the alignment flag (e.g., whether
+different modalities. However, separate training of lyric-to-                                     switches to next word/syllable when predicting notes or not)
+lyric and melody-to-melody cannot ensure to learn a shared                                        in the model, with a greedy decision in the word/syllable or
+latent space between lyric and melody and thus could harm                                         note level, which is not flexible and fail to capture the global
+the transformation between them. Therefore, we add super-                                         alignment in the whole sentence. In this paper, we propose
+vised training with paired lyric and melody data to guide the                                     SongMASS, which uses sequence to sequence pre-training
+pre-training towards learning a shared latent representation                                      method to leverage the unpaired lyric and melody data, and
+between lyric and melody modality.                                                                attention-based alignment constraints for global and precise
+   To address the challenges of lyric-melody alignment, we                                        lyric-melody alignment.
+propose to align the word/syllable in lyric and note in
+melody based on the encoder-decoder attention. Due to long
+melody and lyric sequence in a song, we split the alignment                                       Pre-training Methods Pre-trained language models (e.g.,
+into sentence level and token level. To ensure sentence-level                                     BERT (Devlin et al. 2019), GPT (Radford et al. 2018),
+alignment, we constrain each sentence in target sequence                                          XLNet (Yang et al. 2019), MASS (Song et al. 2019) and
+to only attend to the corresponding sentence in source se-                                        etc) have achieved significant progress in natural language
+quence during training and inference. We add an additional                                        processing. They usually employ specific self-supervised
+[SEP] token as the sentence boundary in each sequence, and                                        tasks and pre-train on large-scale unlabeled data corpus
+during inference, once a [SEP] token is predicted in the tar-                                     to improve the understanding and generation capability.
+get side, we switch the attention to the next source sentence.                                    MASS (Song et al. 2019) is the first and one of most
+For token-level alignment, we add constraints on the atten-                                       successful pre-training methods for sequence to sequence
+tion matrix using the ground-truth alignment in the paired                                        learning tasks, and several pre-training methods such as
+training data during training, and use a dynamic program-                                         BART (Lewis et al. 2019) and T5 (Raffel et al. 2019) are also
+ming algorithm on the generated attention matrix during in-                                       proposed to handle this kind of task. In this paper, we build
+ference to obtain the final alignments.                                                           our pre-training method upon MASS considering its popu-
+   The contributions of our method are as follows:                                                larity for sequence to sequence learning tasks and suitability
+                                                                                                  for different modalities. Given a sequence from the unpaired
+• We are the first to leverage pre-training to address the low-                                   sentence corpus, MASS randomly replaces a segment of to-
+  resource challenge on L2M and M2L, by introducing two                                           kens with mask tokens and takes the masked sequence as
+  extensions on MASS including song-level masked pre-                                             the encoder input and predicts the masked segment in the
+  training and using supervised pre-training to guide the                                         decoder. We leverage the basic idea of MASS and extend it
+  separate encoder-decoder of lyric and melody to the same                                        with several improvements to address the distinctive chal-
+  latent space.                                                                                   lenges in the pre-training of L2M and M2L.
+• To handle the alignment between word/syllable in lyric
+  and note in melody, we design the attention-based                                               Alignment Modeling Alignment modeling builds the cor-
+  sentence-level and token-level alignment constraints and a                                      relation between the tokens in source and target sequences,
+  dynamic programming algorithm to obtain precise align-                                          which plays an important role in sequence to sequence tasks.
+  ments.                                                                                          In L2M and M2L tasks, previous works usually used greedy
+• Experimental results with objective and subjective evalua-                                      alignment mechanisms to handle the correlation between
+  tions demonstrate that SongMASS significantly improves                                          lyric and melody. For example, Watanabe et al. (2018) used
+  the quality of lyric and melody generation with the help                                        the Needleman-Wunsch algorithm (Needleman and Wunsch
+  of pre-training and alignment constraint.                                                       1970) to count the alignment of lyric and melody. Bao et al.
+(2019) predicted how many syllables in the predicting word        contextual information from the whole song, and supervised
+given current note input. However, these greedy alignment         pre-training to learn a shared latent space between lyric and
+strategies cannot provide flexible and global alignments in       melody modality.
+the sentence level. In other sequence to sequence learning
+tasks like neural machine translation, Bahdanau, Cho, and         Song-Level MASS Pre-training As mentioned in Sec-
+Bengio (2014); Luong, Pham, and Manning (2015) intro-             tion 2, the original MASS pre-training is designed to help
+duced attention mechanism to learn the relationship between       the model understand and generate sequence in sentence
+source and target languages. In this paper, we leverage the       level. However, instead of using sentence-level information,
+attention mechanism to build the global and soft alignment        we expect model to capture long contextual information in
+between lyric and melody, and finally design a dynamic pro-       song level (i.e., the whole song). Therefore, we introduce the
+gramming method to obtain the strict alignment between            song-level MASS pre-training to address this issue.
+word/syllable and note.                                              Denote X 0 and Y 0 as the corpus of unpaired lyrics and
+                                                                  melodies in the song level respectively. For any x ∈ X 0
+                        3    Method                               and y ∈ Y 0 , we split the song-level sequence into multi-
+3.1   System Overview                                             ple sentences and insert a special token [SEP] in the bound-
+The overall architecture of SongMASS for L2M and M2L is           ary of adjacent sentences. For every sentence from the song-
+shown in Figure 2, which adopts the Transformer (Vaswani          level sequence, we perform the same mask strategy as in the
+et al. 2017) based encoder-decoder framework. We em-              original MASS (as mentioned in Section 2). The details of
+ploy separated encoders and decoders for lyric and melody         the masking strategy are shown in Figure 3. The encoder
+respectively due to the large diversity between lyric and         takes the masked song-level sequence as input and the de-
+melody. To leverage the knowledge from large-scale unla-          coder predicts masked fragments corresponding to all the
+beled lyrics or melodies, we perform MASS pre-training for        sentences in this song. The formulation of song-level MASS
+lyric-to-lyric and melody-to-melody in our framework. We          is as follows:
+                                                                                              S
+pre-train our model in song level to better capture long con-                                XX                                       S
+
+textual information for lyric or melody sequence, and incor-      L(X ; θenc , θdec ) =                 log P (xui :vi |x\{ui :vi }i=1 ; θenc , θdec )
+                                                                                             x∈X i=1
+porate supervised learning (lyric-to-melody and melody-to-
+                                                                       S              vi
+lyric) into our pre-training to learn a shared latent space be-       XX              Y                                         S
+
+tween different modalities. To learn the alignment between        =             log          P (xut i :vi |xu<ti :vi , x\{ui :vi }i=1 ; θenc , θdec ),
+                                                                      x∈X i=1         t=ui
+word/syllable in lyric and note in melody, we further lever-                                                                                         (1)
+age sentence-level constraint and token-level constraint into     where S represents the number of sentences in sequence
+our model to guide the alignment between lyric and melody.                      S
+
+We use a dynamic programming strategy to obtain the final         x, x\{ui :vi }i=1 represents the masked song-level sequence,
+                                                                        ui :vi
+strict alignment between the lyric and melody. In below, we       and x         represents the masked segment in the i-th sen-
+describe the details of our pre-training methods and align-       tence. We define θxenc , θxdec , θyenc , θydec as the parame-
+ment strategies in SongMASS.                                      ters of lyric encoder, lyric decoder, melody encoder and
+                                                                  melody decoder. The loss for lyric-to-lyric generation is
+                                                                  Lx = L(X ; θxenc , θxdec ) and the loss for melody-to-melody
+       Lyric Output                     Melody Output             is Ly = L(Y; θyenc , θydec ).
+
+       Lyric Decoder                    Melody Decoder            Supervised Pre-training Although MASS pre-training
+                                                                  can help the model understand and generate lyric and
+                                                                  melody respectively, the model cannot learn to generate
+                                                                  melody from lyric and lyric from melody. What is worse is
+       Lyric Encoder                    Melody Encoder            that the encoder-decoder models for lyric and melody can-
+                                                                  not align in the same latent space and may deviate from each
+                                                                  other, which will harm the transformation between lyric
+        Lyric Input                      Melody Input             and melody. To prevent them from deviating and help align
+       Unsupervised pre-training        Supervised pre-training
+                                                                  them together, we leverage the supervised training on lyric-
+                                                                  melody paired data in the pre-training process. Given paired
+Figure 2: The overall architecture of our SongMASS frame-         corpus (X , Y), the loss of the supervised pre-training is
+work. The red line means unsupervised pre-training on lyric-
+                                                                                                       X
+                                                                    L(X , Y; θenc ,θdec ) =                       log P (y|x; θenc , θdec )
+to-lyric or melody-to-melody. The blue dotted line is super-                                      (x,y)∈(X ,Y)
+vised pre-training on lyric-to-melody or melody-to-lyric.                                                        |y|
+                                                                                                X                Y
+                                                                                       =                   log         P (yt |y<t , x; θenc , θdec ).
+                                                                                           (x,y)∈(X ,Y)          t=1
+3.2   Pre-training Methods                                                                                                                           (2)
+In this subsection, we introduce our pre-training methods,        The supervised pre-training is applied on both lyric-to-
+including song-level MASS pre-training to capture long            melody and melody-to-lyric generation. The loss for lyric-
+                                                                                                              𝑥1 𝑥2 𝑥3                                   𝑥8 𝑥9                     𝑥12
+
+                                           Lyric Encoder                                       Attention                                         Lyric Decoder
+
+     _       _   _   𝑥4   𝑥5 [SEP] 𝑥6 𝑥7         _   _     𝑥10 [SEP] 𝑥11 _ 𝑥13 𝑥14 𝑥15                        _   𝑥1 𝑥2    _   _     [SEP]   _     _     _    𝑥8   _   [SEP]   _    _     _   _    _
+
+                                                                                                                               𝑦5                 𝑦8 𝑦9                                  𝑦13 𝑦14
+
+                                       Melody Encoder                                          Attention                                     Melody Decoder
+
+    𝑦1 𝑦2 𝑦3 𝑦4           _   [SEP]   𝑦6    _    _   𝑦9 𝑦10 [SEP] 𝑦11 𝑦12   _   _ 𝑦15                         _   _   _    _   _     [SEP]   _     _     𝑦8   _    _   [SEP]   _    _     _ 𝑦13 _
+
+
+                                                                 Figure 3: The song-level MASS pre-training.
+
+
+to-melody generation is Lxy = L(X , Y; θxenc , θydec ) and the                                             the encoder-decoder attention. We denote yi and xj as the
+loss for melody-to-lyric is Lyx = L(Y, X ; θyenc , θxdec ).                                                i-th token in the target sequence and j-th token in the source
+   Finally, the total pre-training loss is                                                                 sequence respectively. We assume the representations of xj
+                                                                                                           and yi from the previous Transformer layer as henc
+                                                                                                                                                            j   and hdec
+                                                                                                                                                                      i .
+                          Lpt = Lx + Ly + Lxy + Lyx ,                                    (3)               So the attention score between target token yi and source to-
+where Lx and Ly are the unsupervised MASS pre-training                                                     ken xj is computed as:
+loss described in Equation 1, and Lxy and Lyx are the super-
+                                                                                                                                     hdec   Q  enc
+                                                                                                                                      i W (hj W )
+                                                                                                                                                      K T
+vised pre-training loss. During fine-tuning, we only use Lxy                                                          f (i, j) =             √               + M (i, j),                               (4)
+for lyric-to-melody generation and Lyx for melody-to-lyric                                                                                     dz
+generation.                                                                                                                                     exp f (i, j)
+                                                                                                                                    A(i, j) = P                                                        (5)
+                                                                                                                                                 j exp f (i, j)
+3.3          Alignment Strategy
+                                                                                                           where A(i, j) calculates the attention score between the yi
+In this subsection, we describe how to learn the alignment                                                 and xj . W Q ,W K ∈ Rdz ×dz are model parameters, and dz
+between lyric and melody in SongMASS. The basic idea                                                       is the dimension of the hidden representations. M (i, j) rep-
+is to leverage the encoder-decoder attention to infer the                                                  resents the mask element between yi and xj , whose value is
+alignment between each word/syllable in lyric and note in                                                  set as follows:
+melody. In order to extract strict alignment, we explicitly                                                                          (
+add constraints on the attention to learn effective atten-                                                                            0  ID(yi ) = ID(xj )
+                                                                                                                          M (i, j) =                        .                                          (6)
+tion patterns during training and inference. Due to the long                                                                          −∞ ID(yi ) 6= ID(xj )
+song-level sequence, we divide our alignment strategy into
+sentence-level constraint and token-level constraint.                                                      where ID(x) gets the index of the sentence that the token x
+                                                                                                           belongs to. M is used as our sentence-level alignment con-
+                                                                                                           straint, as shown in Figure 4. Besides, we insert a special to-
+Another
+     day
+                                                                                                           ken [SEP] in the sentence boundary of the input and output
+     has
+   gone
+                                                                                                           sequences as shown in Figure 3, to help the model better cap-
+   [SEP]                                                                                                   ture the sentence boundary information and identify which
+      I’m
+     still                                                                                                 sentence of the input sequence should to be attended to at
+       all
+  alone                                                                                                    the current step during the inference stage. Benefiting from
+  [SEP]
+   How
+                                                                                                           such design, we guarantee the number of sentences in the
+  could
+     this
+                                                                                                           generated sequences is consistent with the input sequence.
+       be
+    [SEP]
+
+                                                                                                           Token-Level Constraint Unlike sentence-level align-
+                 Figure 4: Sentence-level attention mask.                                                  ment, the alignment choices between each word/syllable and
+                                                                                                           note are more flexible. Therefore, we propose a regulariza-
+                                                                                                           tion term on the encoder-decoder attention during the train-
+                                                                                                           ing on paired data, and apply a dynamic programming algo-
+Sentence-Level Constraint A song consists of multiple                                                      rithm on the attention matrix to obtain the final strict align-
+lyric sentences and melody phrases. In song writing, the                                                   ment during inference. We expect the attention weight be-
+given lyrics and melodies are naturally grouped into sen-                                                  tween yi and xj to follow:
+tences or phrases. The lyric sentences and the melody                                                                                    (
+phrases are strictly aligned in the training data. So we con-                                                                                1
+                                                                                                                                             T
+                                                                                                                                                       if yi is aligned to xj ,
+strain that each sentence (lyric sentence or melody phrase) in                                                            u(i, j) =                                                                    (7)
+                                                                                                                                             0         Otherwise,
+the target sequence can only attend to the corresponding sen-
+tence (melody phrase or lyric sentence) in source sequence.                                                where T is the number of tokens in the source sentence that
+Specifically, we apply a sentence-level constraint mask on                                                 yi is aligned to. As shown in Figure 5, we add a regulariza-
+                                                                  Algorithm 1 DP for Melody-Lyric Alignment
+                                                                   1: Input: Attention matrix A ∈ RN ×M , score matrix F ∈
+                                                                      R(N +1)×(M +1) , path matrix Path, source sequence x and tar-
+                                                                      get sequence y. N and M are the length of x and y.
+                                                                   2: Output: The aligned pairs list D.
+       Figure 5: Token-level guided attention mask.                3: Initialize: F is initialized as −∞. Path is initialized as an
+                                                                      empty matrix with a shape of (N + 1) × (M + 1).
+                                                                   4: F [0][0] = 0
+tion term to constrain the attention weights:                      5: for i = 1 to T do
+                                                                   6:    for j = 1 to S do
+                         M X N
+                    1   X                                          7:        for k = 0 to j − 1 do
+         Latt =                 kA(i, j) − u(i, j)k2 ,      (8)    8:           score = F [i − 1][k] + jh=k+1 A[i][h]
+                                                                                                         P
+                  N ∗ M i=1 j=1
+                                                                   9:           if score ≥ F [i][j] then
+where k · k represents L2-Norm. N and M are the number of         10:               F [i][j] = score, Path[i][j] = (i − 1, k)
+tokens in the source and target sentence respectively. Finally,   11:           end if
+                                                                  12:        end for
+the loss function is:
+                                                                  13:        for k = 0 to i − 1 do
+                                                                                score = F [k][j − 1] + ih=k+1 A[h][j]
+                                                                                                          P
+                      L = Lpt + α · Latt ,                  (9)   14:                                                 i−k
+                                                                  15:           if score ≥ F [i][j] then
+where α is the hyper-parameter of Latt , and Lpt is the pre-      16:               F [i][j] = score, Path[i][j] = (k, j − 1).
+training loss defined in Equation 3.                              17:           end if
+   When all tokens in a sentence are generated and the at-        18:        end for
+tention matrix A is obtained, we infer the global alignment       19:    end for
+by applying a dynamic programming algorithm as shown in           20: end for
+Algorithm 1. We consider the following cases: a target to-        21: m, n = M, N
+ken is aligned to one or many source tokens, and a source         22: while m 6= 0 and n 6= 0 do
+token is aligned to one or many target tokens. For the first      23:    i, j = Path[m][n]
+case, as shown in Line 7 - 12 in Algorithm 1, we search for       24:    add the aligned pair (x[j+1:n] ,y[i+1:m] ) to D
+                                                                  25:    m, n = i, j
+a k that the alignment between yi and x[K+1:j] reaches the        26: end while
+highest score, which is calculated by summing all the corre-      27: return D
+sponding attention weights. Similarly for the second case, as
+shown in Line 13 - 18 in Algorithm 1, we search for a k that
+the alignment between y[k+1:i] and x[j] reaches the highest       duration of the note based on the absolute time and the BPM
+score. We take the average weights as score in the second         (Beats Per Minute), all the notes are aligned to 1/16 notes
+case, since the weights of the target sequence dimension are      as paired data. We spread the melodies into sequences of
+not normalized like that of the source sequence. We choose        pitch-duration patterns, as melody sequences for our model.
+the higher score of the two cases and save the aligned pair.      For example, the melody in Figure 1 will be represented as
+                                                                  “R, 7/16, G3, 1/16, E4, 1/8 ...”. During pre-training, we sim-
+            4     Experiments and Results                         ply split the unpaired melodies into phrases according to the
+4.1    Experimental Setup                                         average phrase length in paired data, since there is no nat-
+Dataset Unpaired Lyric and Melody. We use “380,000+               ural phrase segmentation symbol in the MIDI files. Paired
+lyrics from MetroLyrics”1 as our unpaired lyrics for pre-         Lyric and Melody. We use the LMD dataset (Yu and Canales
+training, which contains 362,237 songs. The lyrics in each        2019)4 which contains aligned melodies and lyrics from
+song are split into sentences by the line break. For un-          7,998 songs. We apply the same operation, as aforemen-
+paired melodies, we choose “The Lakh MIDI Dataset” (Raf-          tioned, to process melody and lyric data. The lyrics/melodies
+fel 2016)2 . The dataset contains 176,581 MIDI files with         are split into sentences/phrases based on the annotations.
+complete tracks, and we extract the melody tracks by Midi-
+miner3 . Finally, we get 65,954 melodies as our unpaired          Model Configuration and Training We choose Trans-
+data for pre-training. According to the characteristics of vo-    former (Vaswani et al. 2017) as our basic model structure,
+cal melody, we consider the pitch and duration tokens of          which consists of 6 encoder/decoder layers. The hidden size
+each note as the melody sequence. Each melody is trans-           and filter size of each layer are set as 512 and 2048. The
+posed to the scale of C major or A minor. All the notes are       number of attention heads is 8. We use the same mask-
+shifted by octave so that the most pitches of the song fall       ing strategy as in Song et al. (2019). We use Adam op-
+into one-lined octave (MIDI pitch from 60 to 71). For un-         timizer (Kingma and Ba 2015) with a learning rate of 5e-
+paired melody MIDI file, we calculate the starting beat and       4. The model is trained on a NVIDIA Tesla T4 GPU card,
+   1
+                                                                  and each mini-batch contains 4096 tokens. During training,
+     https://www.kaggle.com/gyani95/380000-lyrics-from-           we apply dropout with the rate of 0.1. The hyper-parameter
+metrolyrics
+   2                                                                4
+     https://colinraffel.com/projects/lmd                             https://github.com/yy1lab/Lyrics-Conditioned-Neural-
+   3
+     https://github.com/ruiguo-bio/midi-miner                     Melody-Generation
+                                                                   Lyric-to-Melody                Melody-to-Lyric
+                                                     PD (%) ↑      DD (%) ↑ MD ↓        PPL ↓         PPL ↓
+                 Baseline                              38.20         52.00      2.92     3.27          37.50
+                 SongMASS                              57.00         65.90      2.28     2.41          14.66
+                 − pre-training                        43.50         57.00      2.79     3.72          45.10
+                   − separate encoder-decoder          55.00         64.80      2.32     2.53          15.57
+                   − supervised loss                   47.20         53.60      3.29     2.92          27.50
+                 − alignment                           56.10         65.20      2.36     2.07           8.54
+
+                   Table 1: Results of lyric-to-melody and melody-to-lyric generation in objective evaluation.
+
+
+α is set as 0.5. The dataset is split as training/valid/test set         calculate the ratio of equals among all source tokens and
+with a ratio of 8:1:1. Our baseline is a standard Transformer            all songs in the test set to obtain the alignment accuracy.
+model, using the same model configuration with SongMASS
+but without any pre-training or alignment constraints.
+                                                                      Subjective Evaluation For subjective evaluation, we in-
+4.2   Evaluation Metrics                                              vite 5 participants with professional knowledge in music and
+                                                                      singing as human annotators to evaluate 10 songs (338 pairs
+In this subsection, we introduce the objective and subjective         of generated lyric sentences and melody phrases) randomly
+metrics used in this paper to evaluate the quality of lyric-to-       selected from our test set. We require each annotator to an-
+melody and melody-to-lyric generation.                                swer some questions using a five-point scale, from 1 (Poor)
+                                                                      to 5 (Perfect). The whole evaluation is conducted in a blind-
+Objective Evaluation We mainly measure the similarity                 review mode. Inspired by Watanabe et al. (2018), the metrics
+between the generated melody and ground-truth melody in               to evaluate the generated lyrics are as follows: 1) Listenabil-
+lyric-to-melody generation, in terms of pitch and duration            ity: Is the lyric sounds natural with the melody? 2) Grammat-
+distribution and melody sequence, which are described be-             icality: It the lyric grammatically correct? 3) Meaning: Is the
+low. We use perplexity (PPL) to measure the model fitness             lyric meaningful? 4) Quality: What is the overall quality of
+for both lyric-to-melody and melody-to-lyric generations.             the lyric? The metrics to evaluate the melody are as follows:
+Besides, we also use alignment accuracy to measure align-             1) Emotion (Bao et al. 2019): Does the melody represent the
+ment quality in two generation tasks, which is also described         emotion of the lyrics? 2) Rhythm (Zhu et al. 2018): Are the
+below.                                                                note durations and pauses of the melody sound natural? 3)
+                                                                      Quality (Watanabe et al. 2018): What is the overall quality
+• PD and DD (Pitch and Duration Distribution Similarity):             of the melody?
+  We calculate the distribution (frequency histogram) of
+  pitches and durations in melodies, and measure the sim-
+                                                                             Metric               Baseline      SongMASS
+  ilarity (average overlapped area (Ren et al. 2020)) of the
+                                                                             Lyric
+  distribution between generated melodies and ground-truth
+                 PNs                ˆ i ), where Disi and Dis
+                                                            ˆ i              Listenability       1.67 ± 0.62    2.00 ± 0.65
+  melodies: N1s i=1     OA(Disi , Dis                                        Grammaticality      3.00 ± 0.76    3.27 ± 0.59
+  represent the pitch or duration distribution of the i-th gen-              Meaning             2.20 ± 0.68    3.20 ± 0.68
+  erated and ground-truth song respectively, Ns is the num-                  Quality             2.27 ± 0.46    3.00 ± 0.38
+  ber of songs in the testset, OA represents the average over-               Melody
+  lapped area.                                                               Emotion             2.40 ± 1.06    3.53 ± 0.64
+• MD (Melody Distance): To evaluate the pitch trend of the                   Rhythm              2.33 ± 1.18    2.87 ± 0.74
+  melody, we spread out the notes into a time series of pitch                Quality             2.33 ± 1.05    2.93 ± 0.70
+  according to the duration, with a granularity of 1/16 note.
+  We subtract each pitch with the average pitch of the en-            Table 2: Subjective evaluation results. Average scores and
+  tire sequence for normalization. To measure the similarity          standard deviations are shown for each measure.
+  between the generated and ground-truth time series with
+  different lengths, we use dynamic time warping (Berndt
+  and Clifford 1994) to measure their distance.                       4.3    Results
+• Alignment Accuracy: To evaluate the alignment between               The main results of the objective evaluation of lyric-to-
+  melodies and lyrics, for each token in the source se-               melody and melody-to-lyric generations are shown in Ta-
+  quence, we calculate how many tokens in the target se-              ble 1. The baseline model uses the same model struc-
+  quence (generated or ground-truth) are aligned to it, and           ture with SongMASS, but does not leverage unsupervised
+  check if the number of the tokens in the generated se-              melody and lyric data for pre-training and does not lever-
+  quence equals to that in the ground-truth sequence. We              age attention-based alignment constraints. It can be seen that
+(a) Left: without sentence-level constraints. Right: with sentence- (b) Left: without token-level constraints. Right: with token-level con-
+level constraints.                                                  straints.
+
+Figure 6: Attention visualization. All of the results are displayed on the average attention score of all heads in the last layer
+of the encoder-decoder attention in Transformer. In Figure 6(b), the red blocks are the alignments searched by our dynamic
+programming algorithm while the yellow blocks are by the greedy algorithm described in the second paragraph in Section 4.4.
+
+
+SongMASS greatly outperforms the baseline model in all                    noted as SC and TC respectively) on the alignment accu-
+objective metrics. The subjective evaluations are shown in                racy (denoted in Section 4.2) between melodies and lyrics.
+Table 2, from which we can see that the lyrics and melodies               The results are shown in Table 3. It can be seen that both
+generated by SongMASS obtain better average scores in                     token-level and sentence-level (especially sentence-level)
+all subjective metrics. These results demonstrate the effec-              constraints can improve alignment accuracy. It is interest-
+tiveness of SongMASS in generating high-quality lyric and                 ing that pre-training (PT) also benefits alignment, which is
+melody5 . We further conduct ablation study to verify the ef-             probably because the patterns of lyrics and melodies are bet-
+fectiveness of pre-training and alignment constraint in Song-             ter captured with pre-training. Finally, we investigate the
+MASS. As shown in Table 1, removing each component re-                    alignment accuracy without dynamic programming (DP) al-
+sults in worse performance than SongMASS6 , demonstrat-                   gorithm. In this case, we implement a naive alignment al-
+ing the contribution of pre-training and alignment constraint.            gorithm on attention weight matrix, which greedily decides
+                                                                          to add another token to the current one-to-many or many-to-
+4.4    Method Analysis                                                    one alignment or to start a new alignment pair at each time
+Pre-training Method We further investigate the effective-                 step. When the sequence reaches the last token, we align all
+ness of each design in pre-training method, including us-                 the remaining tokens of the other sequence to that token to
+ing separate encoder-decoder for lyric-to-lyric and melody-               ensure all tokens are aligned. We find that the alignment ac-
+to-melody pre-training and using supervised pre-training                  curacy is drastically decreased without DP in Table 3, show-
+to learn a shared latent space between lyric and melody.                  ing the importance of DP for accurate alignments.
+From Table 1, removing separate encoder-decoder (i.e., us-
+ing shared encoder-decoder) and removing supervised loss
+                                                                          Alignment Visualization To better highlight the advan-
+both result in worse performance than SongMASS, which
+                                                                          tages of our alignment strategy, we further visualize some
+demonstrates the effectiveness of the two designs.
+                                                                          cases from the lyric-to-melody tasks, as shown in Figure 6.
+                                                                          Figure 6(a) shows the attention weights of the whole song
+                              L2M Acc ↑        M2L Acc ↑                  with and without sentence-level alignment constraints. It
+         SongMASS               62.6             45.4                     can be seen that the attention weights without sentence-
+         - TC                   62.1             44.8                     level constrains are dispersed in all positions of the whole
+         - SC                   56.2             44.0                     long sequence, and the target token cannot attend to the
+         - TC - SC              55.3             43.8                     correct source sentences. When using sentence-level con-
+         - TC - SC - PT         48.3             37.1                     straints, there are monotonous alignments between source
+         - DP                   15.7             11.3                     and target sequence, which demonstrates the effectiveness
+                                                                          of sentence-level alignments. Figure 6(b) shows the differ-
+ Table 3: Analyses of the designs in alignment constraints.               ences of whether using token-level constraints or not. We
+                                                                          find that the attention distributions without the token-level
+                                                                          constraints are chaotic. When applying token-level attention
+                                                                          constraints, there are obvious diagonal trend in the attention
+Alignment Strategy We study the effectiveness of the
+                                                                          weights, which further enable the dynamic programming al-
+sentence-level and token-level alignment constraints (de-
+                                                                          gorithm to find a better alignment path as marked in red rect-
+   5
+      Melody and lyric samples are available at: https:                   angles. These results demonstrate the effectiveness of token-
+//musicgeneration.github.io/SongMASS/                                     level alignment constraints.
+    6
+      Removing alignment constraint causes slightly better perfor-
+mance in PPL, which indicates that attention constraint may harm                               5    Conclusion
+the fitting capability of the model, but still result in better genera-
+tion accuracy in terms of PD, DD and MD. We also demonstrate              In this paper, we have proposed SongMASS, an automatic
+in Table 3 that alignment constraint indeed improves the alignment        song writing system for both lyric-to-melody and melody-
+accuracy of the generated results.                                        to-lyric generation, which leverages masked sequence to
+sequence pre-training and attention-based alignment con-         Luong, T.; Pham, H.; and Manning, C. D. 2015. Effective
+straint. We introduce some specific designs based on MASS        Approaches to Attention-based Neural Machine Translation.
+for lyric-to-lyric and melody-to-melody pre-training, includ-    In EMNLP, 1412–1421.
+ing song-level unsupervised pre-training and supervised pre-     Malmi, E.; Takala, P.; Toivonen, H.; Raiko, T.; and Gionis,
+training loss to learn a shared latent space between lyric and   A. 2015. DopeLearning: A Computational Approach to Rap
+melody. Furthermore, we introduce the sentence-level and         Lyrics Generation. CoRR abs/1505.04771.
+token-level alignment constraints, and a dynamic program-
+ming algorithm to obtain accurate alignments between lyric       Needleman, S. B.; and Wunsch, C. D. 1970. A general
+and melody. Experimental results show that our proposed          method applicable to the search for similarities in the amino
+SongMASS greatly improves the quality of lyric-to-melody         acid sequence of two proteins. J. Mol. Biol. 48: 443–453.
+and melody-to-lyric generation compared with the baseline.       Radford, A.; Narasimhan, K.; Salimans, T.; and Sutskever, I.
+For future work, we will investigate other sequence to se-       2018. Improving language understanding with unsupervised
+quence pre-training methods and more advanced alignment          learning. Technical report, OpenAI .
+algorithms for lyric-to-melody and melody-to-lyric genera-
+                                                                 Raffel, C. 2016. Learning-Based Methods for Comparing
+tion.
+                                                                 Sequences, with Applications to Audio-to-MIDI Alignment
+                                                                 and Matching. PhD Thesis .
+                  Acknowledgments
+                                                                 Raffel, C.; Shazeer, N.; Roberts, A.; Lee, K.; Narang, S.;
+This research was supported by the National Key                  Matena, M.; Zhou, Y.; Li, W.; and Liu, P. J. 2019. Explor-
+Research And Development Program of China                        ing the limits of transfer learning with a unified text-to-text
+(No.2019YFB1405802).                                             transformer. arXiv preprint arXiv:1910.10683 .
+                                                                 Ren, Y.; He, J.; Tan, X.; Qin, T.; Zhao, Z.; and Liu, T. 2020.
+                       References                                PopMAG: Pop Music Accompaniment Generation. CoRR
+Bahdanau, D.; Cho, K.; and Bengio, Y. 2014. Neural Ma-           abs/2008.07703. URL https://arxiv.org/abs/2008.07703.
+chine Translation by Jointly Learning to Align and Trans-        Rush, A. M.; Chopra, S.; and Weston, J. 2015. A Neural
+late. arXiv e-prints abs/1409.0473.                              Attention Model for Abstractive Sentence Summarization.
+Bao, H.; Huang, S.; Wei, F.; Cui, L.; Wu, Y.; Tan, C.; Piao,     In EMNLP, 379–389.
+S.; and Zhou, M. 2019. Neural Melody Composition from            Song, K.; Tan, X.; Qin, T.; Lu, J.; and Liu, T. 2019. MASS:
+Lyrics. In NLPCC, volume 11838, 499–511.                         Masked Sequence to Sequence Pre-training for Language
+Berndt, D. J.; and Clifford, J. 1994. Using dynamic time         Generation. In ICML, volume 97, 5926–5936.
+warping to find patterns in time series. In KDD workshop,        Vaswani, A.; Shazeer, N.; Parmar, N.; Uszkoreit, J.; Jones,
+volume 10, 359–370. Seattle, WA, USA:.                           L.; Gomez, A. N.; Kaiser, L.; and Polosukhin, I. 2017. At-
+Choi, K.; Fazekas, G.; and Sandler, M. B. 2016. Text-based       tention is All you Need. In NIPS, 5998–6008.
+LSTM networks for Automatic Music Composition. CoRR              Watanabe, K.; Matsubayashi, Y.; Fukayama, S.; Goto, M.;
+abs/1604.05358.                                                  Inui, K.; and Nakano, T. 2018. A Melody-Conditioned
+Devlin, J.; Chang, M.; Lee, K.; and Toutanova, K. 2019.          Lyrics Language Model. In NAACL, 163–172.
+BERT: Pre-training of Deep Bidirectional Transformers for        Yang, Z.; Dai, Z.; Yang, Y.; Carbonell, J.; Salakhutdinov,
+Language Understanding. In NAACL, 4171–4186.                     R. R.; and Le, Q. V. 2019. XLNet: Generalized Autore-
+Kingma, D. P.; and Ba, J. 2015. Adam: A Method for               gressive Pretraining for Language Understanding. In NIPS,
+Stochastic Optimization. In Bengio, Y.; and LeCun, Y., eds.,     5753–5763.
+ICLR.                                                            Yu, Y.; and Canales, S. 2019. Conditional LSTM-GAN for
+                                                                 Melody Generation from Lyrics. CoRR abs/1908.05551.
+Lee, H.-P.; Fang, J.-S.; and Ma, W.-Y. 2019. iComposer: An
+Automatic Songwriting System for Chinese Popular Music.          Zhu, H.; Liu, Q.; Yuan, N. J.; Qin, C.; Li, J.; Zhang, K.;
+In NAACL, 84–88.                                                 Zhou, G.; Wei, F.; Xu, Y.; and Chen, E. 2018. XiaoIce Band:
+                                                                 A Melody and Arrangement Generation Framework for Pop
+Lewis, M.; Liu, Y.; Goyal, N.; Ghazvininejad, M.; Mo-            Music. In KDD, 2837–2846.
+hamed, A.; Levy, O.; Stoyanov, V.; and Zettlemoyer, L.
+2019. Bart: Denoising sequence-to-sequence pre-training
+for natural language generation, translation, and comprehen-                             Appendix
+sion. arXiv preprint arXiv:1910.13461 .                          Visualization Examples
+Li, P.; Zhang, H.; Liu, X.; and Shi, S. 2020. Rigid Formats      To demonstrate the advantages of our methods in alignment,
+Controlled Text Generation. In ACL, 742–751.                     we further randomly choose some cases for attention visual-
+Lu, X.; Wang, J.; Zhuang, B.; Wang, S.; and Xiao, J.             ization. The results are shown Figure 7. From Figure 7, we
+2019. A Syllable-Structured, Contextually-Based Condi-           observe obvious monotonous alignments in each case, and
+tionally Generation of Chinese Lyrics. In PRICAI, volume         the dynamic programming algorithm achieves more precise
+11672, 257–265.                                                  alignments than greedy alignments.
+                           (a)
+
+
+
+
+                           (b)
+
+
+
+
+                           (c)
+
+Figure 7: Attention visualization. The meaning of red and
+yellow blocks are same as Figure 7.
+

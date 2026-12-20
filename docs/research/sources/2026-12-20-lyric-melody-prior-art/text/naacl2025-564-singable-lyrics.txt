@@ -1,0 +1,1578 @@
+                                    R EFFLY: Melody-Constrained Lyrics Editing Model
+
+                                      Songyan Zhao* , Bingxuan Li* , Yufei Tian, Nanyun Peng
+                                 Department of Computer Science, University of California, Los Angeles
+                                                                  zhaosongyan@cs.ucla.edu
+
+
+
+
+                                            Abstract                                      Write me some lyrics talking about love that goes well
+                                                                                          with the melody given below. It would be great if you can
+                                                                                          include the keyword #eye# because my partner has
+                       Automatic melody-to-lyric (M2L) generation                         attractive eyes!
+
+                       aims to create lyrics that align with a given                      [Specifying the melody … ]
+
+                       melody. While most previous approaches gen-                    mismatched prominent word-note         missing syllables
+
+                       erate lyrics from scratch, revision—editing                              in my arm,in      my       eye<?><?><?>      <?>
+
+                       plain text draft to fit it into the melody—offers
+                       a much more flexible and practical alternative.                                    ▲
+                                                                                                                  ▲                  ▲       ▲
+                                                                                 GPT4
+                       This enables broad applications, such as gen-
+                                                                                        matched prominent word-note              no missing syllables
+                       erating lyrics from flexible inputs (keywords,
+                       themes, or full text that needs refining to be                            with in my em- brace,      with– in your    eyes
+
+                       singable), song translation (preserving mean-                                          ▲
+                                                                                                                                         ▲       ▲
+                       ing across languages while keeping the melody             REFFLY
+                                                                                                                       ▲
+
+                                                                                          Revise the unsignable lyric to align with given melody.
+                       intact), or style transfer (adapting lyrics to dif-
+                       ferent genres). This paper introduces R EFFLY                      prominent word in lyrics ▲ prominent note in melody
+
+                       (REvision Framework For LYrics), the first
+                       revision framework for editing and generating            Figure 1: Human singers naturally emphasize certain
+                       melody-aligned lyrics. We train the lyric re-            words when singing, which align with prominent notes
+                       vision module using our curated synthesized              to ensure musical flow (details in § 3.1). However,
+                       melody-aligned lyrics dataset, enabling it to            LLMs like GPT-4 often misalign these prominent words
+                       transform plain text into lyrics that align with         (e.g."arm" with non-prominent notes) or omit syllables
+                       a given melody. To further enhance the revi-             (e.g. no words for the last four notes), lowering lyric
+                       sion ability, we propose training-free heuristics        quality(§ 2). Our model, R EFFLY, refines less singable
+                       aimed at preserving both semantic meaning and            drafts into melodically-aligned lyrics while preserving
+                       musical consistency throughout the editing pro-          the meaning. Listen to the audios for an intuitive sense.
+                       cess. Experimental results demonstrate the ef-
+                       fectiveness of R EFFLY across various tasks (e.g.
+                       lyrics generation, song translation), showing
+                       that our model outperforms strong baselines,             with desired content (Tian et al., 2023; Qian et al.,
+                       including Lyra (Tian et al., 2023) and GPT-4,            2023), or translate songs into different languages
+                       by 25% in both musicality and text quality.              for a wider audience or adapt existing lyrics to fit a
+                                                                                different melody (Longshen et al., 2023; Nikolov
+               1       Introduction
+                                                                                et al., 2020). However, existing M2L approaches
+               Music acts as an important universal language that               and AI-assisted songwriting frameworks fall short
+               facilitates social connection and strengthens com-               to support these use cases, due to insufficient con-
+               munity involvement (Cross, 2009). Automatic                      trol over sentence-level semantic. Most prior works
+               melody-to-lyric (M2L), creating lyrics that are                  generate lyrics with zero or limited user input such
+               aligned with a given melody, has emerged as a                    as keywords or topics (Sheng et al., 2021; Tian
+               promising task and received interest by the AI com-              et al., 2023; Ding et al., 2024). Some prior works
+               munity, because it makes the process of music cre-               rely on in-filling text templates without providing
+               ation more accessible to a wider audience.(Sheng                 sufficient automacy to the user (Zhang et al., 2020;
+               et al., 2021; Tian et al., 2023; Ding et al., 2024).             Liu et al., 2020). In contrast, our revision frame-
+                  In practice, amateur songwriters may wish to                  work refining plain text into melody-aligned lyrics
+               craft lyrics that goes with their favorite melody                offers greater flexibility and control.
+                   *
+                       Equal contribution                                            In addition, both state-of-the-art LLMs and prior
+                                                                             11295
+Proceedings of the 2025 Conference of the Nations of the Americas Chapter of the Association for Computational Linguistics: Human Language Technologies
+                                                       (Volume 1: Long Papers), pages 11295–11315
+                                         April 29 - May 4, 2025 ©2025 Association for Computational Linguistics
+works on lyrics generation struggle with produc-               ated lyrics, resulting in a 25% and 34% improve-
+ing singable lyrics that align well with a specific            ments over strong baselines in terms of musical-
+melody. For instance, as illustrated in Figure 1,              ity and overall preference, respectively.2
+ChatGPT-4 (OpenAI, 2023) generates coherent
+lyrics but fails to synchronize syllables with the         2       Problem Setup and Background
+last four music notes. Moreover, prominent words
+                                                           2.1      What Makes a Good Lyric?
+like ‘arm’ and ‘eye’ are paired with less prominent
+notes, disrupting the overall musical flow and re-         Great lyrics harmonize with the melody, blending
+sulting in low prosody. Similarly, prior works on          musicality (e.g., singability, prosody) with textual
+lyrics generation generation either don’t consider         quality (e.g., coherence, creativeness) (Perricone,
+melody as a constraint (Zhang et al., 2022b; Ram           2018). Here, we elaborate the two terms related to
+et al., 2021; Zhang et al., 2020; Liu et al., 2020;        musicality below:
+Sun et al., 2022c), or overlooked the important re-        • Singability is what makes a song easier to sing.
+lationship between prominent note in melody and              For example, it is considered not singable when
+prominent lyric words (Sheng et al., 2021; Tian              one single music note maps to a multi-syllable
+et al., 2023; Qian et al., 2023), lowering the gener-        word (e.g., beau-ti-ful) in the lyrics (Tian et al.,
+ated lyric quality.                                          2023).
+    Addressing these challenges, we propose a novel        • Prosody measures whether melody and lyrics
+revision framework, R EFFLY, which transfers a                rise and/or fall together (Perricone, 2018). Lyrics
+draft prose to structured and singable lyrics align          with good prosody highlights prominent words
+with a piece of melody. To enhance melody-lyric               by matching them with prominent notes. For ex-
+alignment, we develop a training-free heuristic               ample, in Figure 1, R EFFLY enhances expression
+for capturing prominent lyrical words and musical             by stressing prominent words like ‘embrace’ and
+notes (§3.1). Since the melody-aligned lyric data            ‘eye’ by aligning them with prominent notes.
+is scarce due to copyright constraints, we design          These concepts guided the development of heuris-
+an instruction-based mechanism to guide LLMs               tics to better align lyrics with the melody.(§ 3.1).
+towards highly singable lyrics by training on a syn-
+thetic dataset (§ 4.1). R EFFLY can generate full-         2.2      Task Formulation
+length songs with lyrical verses that develop the
+                                                           Goal Given a predefined melody and a plain-text
+song’s plot and message, and choruses that repeat
+                                                           draft, our goal is to revise the unsingable draft into
+a memorable musical motif.
+                                                           full-length lyrics that excel in both musicality and
+    Our contributions are summarized as follows:
+                                                           textual quality.
+• We propose the first melody-constrained lyric
+   revision framework that, given a predefined             Formulation We consider full-length songs with
+   melody, transfers an arbitrary text (also referred      the verse-chorus structure For example, the music
+   to as a draft or unsingable lyrics) to a full-length,   in Figure 5 has the structure of <verse 1, chorus
+   melody-aligned lyrics with high singability and         1, verse 2, chorus 2>. Formally, the input melody
+   prosody (also referred to as revised or singable        M can be defined as a sequence of T substruc-
+   lyrics), with sentence-level semantic control.          tures M = {M<tag1 > , ..., M<tagT > }, tagi ∈
+• We introduce a training-free heuristic for cap-          {verse, chorus}. Each M<tagi > consists of Ki mu-
+   turing melody-lyrics alignment, semantically            sic phrases (i.e., M<tagi > = {pi1 , pi2 , ..., piKi }),
+   and musically, to improve both singability and          where each music phrase further contains Nij mu-
+   prosody. Correspondingly, we also contribute a          sic notes (i.e., pij = {nij1 , nij2 , ...nijNij }). Here,
+   expert labeled dataset with fine-grained annota-        each music note has three attributes: pitch (i.e.,
+   tions of music sheets. 1                                how high or low it sounds), duration (i.e., how
+• In comprehensive experiments across two set-             long it lasts), and offset (i.e., when it starts).
+   tings: 1) generation of lyrics from user-specified      The output is lyrics L that aligns with the in-
+   inputs, and 2) translation of lyrics from Chinese       put melody at the all granularities (i.e., mu-
+   to English, R EFFLY significantly enhances lyrics-      sic notes, phrases, and substructures): L =
+   melody alignment and text quality of the gener-         {w111 , w112 , ..., wijl , ..., wT KT N }. Here, wijl is a
+   1                                                           2
+       Dataset source: https://bit.ly/3X6nCqu                      Demo: https://bit.ly/4fGKWT3
+
+                                                      11296
+                                                   Step 1. Extract Feature                      Step 2. Assemble prompt w/ features & instructions
+ Input: Melody & Unsignable Draft
+                                                      music constraint                     1) syllable count    2) procedure      3) consistency    4) song structure
+                                                   [oo▲ooo▲o▲o▲▲]
+                                                   ▲ - prominent notes
+                                                   o - non-prominent notes
+                                                                                      Features: title, conext, lyric draft, music constraint
+                                                                                      Instructions:
+          《 Summer Love 》                                                             (1) The generated lyrics should have 7 syllables.
+                                                            title
+        ( previously generated lines … )                                              (2) The current lyric draft is longer than that, revise the lyric to make it shorter.
+        Every kiss, a flame that ignites                  context                     (3) The generated lyric should consistent with the previous generated lyrics.
+                       …                                                              (4) Generate the lyric with the strucutre of verse.
+                                                         lyric draft
+
+
+           Output: Revised Lyrics                              Step 3.2. Align Unsignable Draft
+                                                                                                                           training
+                                                                                                                                                   Step 3.1. Revise
+                                                                                                                             free
+
+            《 Summer Love 》                                   4. Select                3. Add Ties (—)                    2. Verify                     1. Generate
+                          …                             highest matching rate
+                                                        & similarity w/ draft
+                                                                                      to optimize prosody               the singability
+                                                                                                                                                     multiple candidates
+                                                                                      for each sentence
+                                                                                                                If no candiate
+                                                        (a) Each kiss sparks a        (a) Each kiss sparks a      is singable,    (a) ✖             (a) Each kiss sparks a
+                               ▲               ▲        flame                         flame                                                         flame
+              ▲
+    When we kiss it’s like a fi- re that burns
+                                                                                                                 restart w\       (b) ✔
+                                                        (b) When we kiss it’s (-)    (b) When we kiss it’s
+                          …                             like (-) a fire that burns   (—) like (—) a fire that
+                                                                                                                rephrased draft                     (b) When we kiss it’s
+                                                                                                                                                    like a fire that burns
+                                                        (c) When we kiss (-), it     burns                                        (c) ✔
+                                                                                                                    otherwise                       (c) When we kiss, it
+             all prominent words                        feels like (-) a burning     (c) When we kiss (—), it
+                                                                                     feels like (—) a burning
+                                                                                                                                  …                 feels like a burning
+
+     are aligned w\ prominent notes
+                                                        flame
+                                                                    …                flame     …                                                    flame
+                                                                                                                                                             …
+                                           ▲
+
+
+
+Figure 2: The overview of the inference process of R EFFLY, an iterative approach to revise each sentence from the
+unsingable draft based on corresponding music constraint that is extracted from the music score. R EFFLY begins
+by taking the melody and the unsingable draft as inputs. It then extracts features and constructs a prompt (Steps 1
+and 2). Subsequently, it prompts a trained revision module to revise the unsingable draft (Step 3.1) and aligns the
+revised draft with the melody constraints using an alignment algorithm (Step 3.2). Note that only Step 3.1 requires
+training, and all other processes are training-free.
+
+
+word or a syllable of a word that aligns with the                                            tion outlines the process of identifying these promi-
+music note nijl .                                                                            nent notes and words, for which we constructed
+                                                                                             an expert-annotated dataset to evaluate their effec-
+3      A Revision Framework for Lyric                                                        tiveness (see §5.1 for results). These heuristics
+       Generation                                                                            are then used in lyrics generation (§3.3) and the
+Figure 2 illustrates the inference process of                                                construction of synthetic training data (§4.1).
+R EFFLY. To manage the complexity of lyric re-
+                                                                                             Extracting Prominent Musical Notes We iden-
+vision, the revision process is conducted at the
+                                                                                             tify prominent musical notes that stand out in
+sentence level. We iteratively revise each sen-
+                                                                                             melodies based on three fundamental character-
+tence from the unsingable draft to lyric that fits the
+                                                                                             istics of music: Time signature, Rhythm, and Pitch
+melody, aligning the prominent words with promi-
+                                                                                             (Caroline Palmer, 2006). A musical note is con-
+nent notes while maintaining the overall coherence.
+                                                                                             sidered prominent if it appears on a stressed beat
+   In this section, we detail each component of
+                                                                                             location as defined by its time signature, exhibits
+R EFFLY. We develop a training-free heuristic for
+                                                                                             syncopation, or having a large pitch jump from the
+capturing prominent lyrical words and musical
+                                                                                             proceeding notes (More details in Appendix E.2).
+notes (Section §3.1). Then, §3.2 introduces our
+lyrics revision module that refines unsingable drafts                                        Extracting Prominent words from Lyrics Ac-
+based on musical constraints. Last, §3.3 provides                                            cording to Reikofski (2015), nouns, verbs, adjec-
+an overview of the inference process to achieve                                              tives are crucial for effectively conveying meaning.
+optimal lyric-melody alignment.                                                              Therefore, we identify nouns, verbs, and adjectives
+3.1 Aligning Melody with Lyrics                                                              that are non-stop words as prominent words.
+Building on the way experienced singers empha-
+                                                                                             Assessing the Accuracy To the best of our
+size certain lyrics to enhance their connection with
+                                                                                             knowledge, we are the first to apply computational
+the melody for musical expressiveness (Robinson,
+                                                                                             algorithms to identify prominent notes and words.
+2005), we develop a heuristic to align prominent
+                                                                                             Therefore, to evaluate the accuracy of our heuristic,
+words with prominent musical notes.3 This subsec-
+                                                                                             we collected a validation dataset consisting of
+    3
+      It is not feasible to use a neural network-based method
+for aligning prominent words with prominent musical notes                                    due to the lack of such annotated data.
+
+                                                                                     11297
+                Input Data
+                                                                                               and word-note matching. The pseudo constraint,
+                                                           Original Lyric
+                                                    Sampled from lyrics dataset                derived from generated lyrics, indicates prominent
+         Context                    Title
+     previously lyric lines       《Karma》
+                                                              《 Karma 》
+                                                                  …                            note positions and syllable counts. During train-
+                                                      Cause karma is my boyfriend
+                 Lyric Draft                                      …                            ing, the model follows pseudo constraints, while in
+   Rephrased original lyric w/ GPT-3.5
+     Lyric : cause karma is my boyfriend                                                       inference, it applies melody constraints. This ap-
+    Draft : since karma is my significant other
+                                                            Explanation                        proach addresses both the lack of melody-aligned
+                                                  Crafted based on ground truth
+     Pseudo Melody Constraint
+         Extracted from original lyric            The generated lyrics is good                 data and copyright issues associated with aligned
+                                                  because it has 7 syllables, which
+     Lyric : cause kar-ma is my boy-friend
+        Constriants : [ o ▲ o ▲ o ▲ ▲ ]
+                                                  align with the target syllables counts.
+                                                  The important words are …
+                                                                                               data. We assume that the lyrics in the training data
+     ▲ - prominent o - non-prominent              The prominent notes are …
+                                                  We can see that all important words          exhibit good prosody and are singable. we assign a
+                Instructions                      are mapped with prominent
+    Assembled revision instructions               notes.                                       special token, symbolizing a pseudo note, to each
+       1) Syllable Counts: 7 syllables
+       2) Procedure: make it shorter …
+       3) Keep Consistentency with context                Output Data
+                                                                                               syllable in the sentence (singability assumption). If
+       4) Song Structure: Verse
+                                                                                               the syllable associated with the special token oc-
+Figure 3: An exemplary data point in the fine tune                                             cupies the stress position of a prominent word, the
+dataset. The task is to use a rephrased input, title, music                                    token denotes an prominent note, otherwise it repre-
+constraint, previously generated lyrics, and assambled                                         sents a less prominent note (good-prosody assump-
+instruction to generate the original lyrics, and some                                          tion). This way, we “back-translating" ((Longshen
+explanation. Rephrasing is done by GPT-3.5. During
+                                                                                               et al., 2023)) the pseudo music constraint from pure
+training, the revision model is guided by pseudo melody
+constraints derived from the original lyrics, enabling it                                      lyric-side data (refer to §D.1 for more details).
+to follow real melody constraints during inference.                                               To maintain both local and global coherence,
+                                                                                               we introduce an instruction template (purple box
+                                                                                               of Figure 3). To ensure local, sentence-level, co-
+100 song clips, each containing three to five musi-                                            herency, we provide the model with previously
+cal phrases, annotated by professional musicians                                               generated lyrics and the song’s title as context for
+marking all the important notes in each melody.                                                each training data point. To enable full-length song
+This dataset covers a diverse range of music styles,                                           generation, our framework incorporates structure-
+including Jazz, Country, Blues, Folk, Pop, and                                                 awareness by embedding song structure into the
+Comedy. Figure 6 shows an exemplary data point.                                                fine-tuning phase. During this phase, we use song
+                                                                                               structure information ( introduced in section 2.1)
+3.2 Lyrics Revision Module
+                                                                                               from the data source for each lyric line, allowing
+To achieve high-quality lyrics revision, we fine-                                              the model to recognize features of different song
+tuned a LlaMA2-13b-chat model (Touvron et al.,                                                 structures like verses and choruses. Structure tags
+2023) to effectively transform an unsingable draft                                             are embedded within the instruction component
+into lyrics that fit a given melody while preserving                                           and integrated into the prompt.
+the original meaning. We address three main tasks:
+   (1) Syllable planning: Generating sentences                                                 3.3   Generate Lyrics at Inference Time
+with the necessary syllable count to ensure singa-                                             As illustrated in figure 2, R EFFLY takes each
+bility. (2) Aligning prominent words with notes:                                               sentence-level melody and unsingable draft as in-
+Matching the stressed syllable of prominent words                                              put, to produce singable lyrics as the output, with
+with prominent notes to enhance prosody. (3)                                                   three steps as following.
+Maintaining local and global coherence: Ensuring
+                                                                                               Step 1: Extract Features. Using heuristic in
+smooth transitions between sentences for local co-
+                                                                                               §3.1 we identify prominent musical notes from the
+herence and capturing global structures, such as
+                                                                                               melody, encoding them into a melody constraint.
+verse and chorus, for structure-awareness. Address-
+                                                                                               We then prepare this music constraint, title, previ-
+ing these tasks is challenging for LLMs, which
+                                                                                               ously generated lyrics as context, and lyrics draft
+are known to struggle with numerical planning
+                                                                                               as input features for further assembling prompt.
+(Sun et al., 2023c). Furthermore, we face a lack
+of labeled datasets to train a supervised model                                                Step 2: Assemble Prompt. We assemble instruc-
+that learned to map the prominence in lyrics and                                               tions that specify various features for the desired
+melody.                                                                                        lyrics, such as matching the syllable count given
+   To empower the model with the first two abili-                                              melody, refining lyrics, providing previous context
+ties, we propose a “pseudo music constraint” (blue                                             to ensure coherence, and guidance to maintain de-
+box of Figure 3) to improve the syllable planning                                              sired song structures. An example input prompt
+                                                                                            11298
+Algorithm 1 Candidate Selection                                 one most similar to the original sentence based on
+ 1: input: List of candidates C, orignal draft o, melody con-   BERTScore (Zhang et al., 2019).
+    straint m, max number of ties K
+ 2: output: Revised singable lyric                              4       Experiments setup
+ 3:
+ 4: cqualif ied = empty list
+ 5: for candidate c in C do                                     In this section, we introduce dataset setup, ex-
+ 6:     cnum = calculate_num_ties(c, m)                         periment setting, baseline models, and evaluation
+ 7:     if 0 ≤ cnum ≤ K then
+ 8:          ctie = add_tie(c, m, cnum )                        setup.
+ 9:          cqualif ied + = ctie
+10:     end if                                                  4.1      Synthetic Training Dataset
+11: end for
+12: for candidate c in cqualif ied do                           As shown in Figure 3, the objective of our training
+13:     cbest =argmax(sim(cbest , o), sim(c, o))
+14: end for                                                     dataset is to instruct the model to generate origi-
+15: return cbest                                                nal lyrics by revising draft lyrics, following music
+                                                                constraints. We construct this dataset using 3,500
+                                                                song-lyrics collected from the internet. Notably,
+can be found in Figure 9 in Appendix.
+                                                                our revision model only requires lyrics during train-
+Step 3: Revise and Align. To enhance the                        ing, alleviating the lack of aligned melody-lyrics
+model’s ability to generating singable, prominence-             data and potential copy-right issue.4
+aligned lyrics, we break down the process into two
+sub-steps, iteratively generating the lyrics.                   4.2      Tasks Setup
+   Step 3.1 Revise: We adopt diverse beam search
+                                                                Our model’s versatility is demonstrated through its
+(Vijayakumar et al., 2016) to generate multiple can-
+                                                                performance across three distinct tasks. We prompt
+didate revisions of the unsingable draft, evaluating
+                                                                LLaMA2-13b in a few-shot manner to generate
+each for singability. A lyric is singable if: 1) each
+                                                                lyrics drafts based on user thoughts5 :
+note corresponds to one or zero syllables; 2) each
+syllable in multi-syllable words matches a note no              1. Lyrics generation from arbitrary content
+longer than a half-note; 3) multi-syllable words do             This task generates song lyrics from scratch, start-
+not cross rests. If no candidates meet these criteria,          ing with a draft based on scattered user thoughts.
+we restart the process with a rephrased draft.                  The lyrics’ quality and melody alignment are evalu-
+   Step 3.2 Align Unsingable Draft: Algorithm 1                 ated using automated metrics and human judgment.
+illustrates the alignment algorithm. It refines a list
+of lyric candidates to select the best match based on           2. Full-Length generation with song structures
+melody constraints, calculating ties and similarities           (Structure-Aware Generation) In this task, we
+to ensure a singable output. Note that there is no              generate lyrics with specific structural require-
+need for human to post process the lyrics. For                  ments, starting from scattered user feedback. Do-
+each qualified candidate c and music constraint                 main experts then review these generated lyrics for
+m, we determine the number of ties (a common                    coherence and clarity.
+musical notation that maps more than one notes to
+one syllable) to add using the following:                       3. Song Translation This task focuses on trans-
+      #Ties = #Notes(m) − #Syllables(c)                  (1)    lating lyrics from Chinese to English. The initial
+                                                                draft is a straightforward text translation produced
+Next, we define K, a tune-able hyper parameter,                 by a translation model. We recruit bilingual evalua-
+as maximum number of ties allowed within each                   tors to assess the translated lyrics quality.
+musical phrase. We set K = 2 as a reasonable
+number in all of our experiments. If #ties < 0 or               4.3      Compared Models
+#ties > K, we reject the input. Otherwise, we ex-
+plore all feasible positions to insert ties, aiming to          We compare our framework with two baselines and
+maximize the number of prominent words mapped                   introduce two ablation variations of R EFFLY to
+to prominent notes.                                             validate each component.
+   Finally, we select the candidate whose most                      4
+                                                                     More details about the different components of input and
+important words align with prominent notes. If                  output of training dataset can be found in Appendix D.1.
+multiple candidates align perfectly, we choose the                 5
+                                                                     Details on generating the lyrics draft are in Appendix C.2
+
+                                                           11299
+Baselines. We compared R EFFLY with three                     model-generated lyrics and the lyrics draft. For
+baselines. (1). Lyra is an unsupervised, hierar-              melody alignment, we proposed the prominent
+chical melody-conditioned lyric generator that can            word-note matching rate, as explained in § 2.1,
+generate high-quality lyrics with content control             to measure how well prominent words are aligned
+without training on melody-lyric data (Tian et al.,           with prominent musical notes.
+2023). (2). SongMass is an LLM design that lever-
+aging masked sequence to sequence (MASS) pre-                 4.4.2    Human Evaluation
+training and attention based alignment modeling               Annotation Task We conducted a qualification
+for lyric-to-melody and melody-to-lyric generation            task to select annotators with expertise in song
+(Sheng et al., 2021). (3). GPT-4 is a strong ver-             and lyric annotation on Mechanical Turk. Addi-
+satile LLM (OpenAI, 2023) to compare with. We                 tional details on the qualification process are pro-
+utilize few-shot prompt to provide a template and             vided in Appendix B.1. Our annotation process is
+instruct the model to follow it.                              comparative, with annotators reviewing groups of
+   The comparison between R EFFLY and the base-               songs produced by various systems that share the
+lines is fair. We used ChatGPT-4-turbo as a base-             same melody and title. All baseline models were
+line, prompted in a 2-shot manner with exem-                  assessed. At least three workers annotated each
+plary revisions and provided lyrics with serialized           song, rating the lyrics’ quality on a 1-5 Likert scale
+scores (via music21) to match R EFFLY’s input.                across five categories. For musicality, the workers
+For Lyra (Tian et al., 2023), we re-implemented               assessed prosody (whether prominent words were
+it with LLaMA2-13b (replacing GPT-2), using the               exaggerated by melody), intelligibility (whether
+same lyric drafts as R EFFLY and extracting three             the lyric content was easy to understand when listen
+keywords per sentence with Yake (Campos et al.,               to it), and singability (how clearly the lyrics could
+2020), following the original setup.                          be understood). In terms of text quality, they evalu-
+                                                              ated coherence and creativity. Annotators evalu-
+Variations. We also conducted an ablation study               ated structural clarity (whether the verse-chorus
+to compare R EFFLY with two variations. (1).                  structure is clear) structural-aware generation and
+R EFFLY w/o S. is a variant of our proposed frame-            assessed translation quality in song translation.
+work without the candidate selection algorithm                The average inter-annotator agreement in terms of
+(shown in the green and yellow boxes of Step 3.2              Pearson correlation was 0.69.
+in Figure 2). (2). R EFFLY w/o I. excludes the
+instruction component during training (purple and             5     Results
+red boxes in Figure 3 ).6
+                                                              In this section, we present results for validation of
+4.4 Evaluation Setup                                          proposed heuristic, automatic evaluation, human
+We conduct both automatic and human evaluations               evaluation, and ablation studies.
+to assess our framework. While human evaluation
+is more reliable, it is difficult to scale and repro-         5.1     Effectiveness of the proposed heuristic
+duce. Therefore, we use widely-adopted metrics                Our heuristic for identifying prominent notes
+like diversity, perplexity, and BERTScore to evalu-           and words is validated against baselines using a
+ate creativity, smoothness, and semantic similarity           musician-annotated dataset of 100 song clips (§
+between generated lyrics and initial drafts (Sheng            further details in 3.1). The first baseline (Duration-
+et al., 2021; Tian et al., 2023).                             only) relies solely on note duration to determine
+4.4.1 Automatic Evaluation                                    prominence, similar to the decoding constraints
+                                                              used in Lyra (Tian et al., 2023), and pairs this with
+We evaluate the generated lyrics on text quality
+                                                              our word extraction heuristic. The second base-
+and melody alignment. For text quality, we as-
+                                                              line (Comprehensive w/o adj.) utilizes our note
+sess several aspects: 1) Diversity, measured by
+                                                              extraction heuristic but restricts prominent words
+calculating the number of unique n-grams in the
+                                                              to nouns and verbs.
+text; 2) Perplexity, using GPT-2 to evaluate fluency
+                                                                 As shown in Table 2, our prominent note extrac-
+and predictability; 3) Similarity, evaluated with
+                                                              tion heuristic achieves an accuracy of 96%, sub-
+BERTScore, to measure the similarity between our
+                                                              stantially outperforming both baselines. Further-
+   6
+       We describe details of baselines in Appendix C.1.      more, our comprehensive heuristic for extracting
+                                                           11300
+                               Automatic Evaluation                         Human Evaluation
+                    Diversity Diversity Similar- Perplex- Match                      Intelli- Singab- Creati-
+  Model                                                         Prosody↑ Coherence↑
+                   (Unigram)↑ (Bigram)↑ ity↑       ity↓   Rate↑                     gibility↑ ility↑ vity↑
+  Lyra                0.52          0.86       0.72         3305   0.48     1.97      1.66       2.02     1.83    1.70
+  SongMASS            0.50          0.76        —           3759   0.40     1.35      1.11       1.65     1.46    1.07
+  GPT-4               0.51          0.81       0.83          635   0.35     1.63      1.96       1.59     1.45    1.92
+  R EFFLY w/o S.      0.54          0.88       0.78         1226   0.51     2.12      2.27       2.24     2.29    2.06
+  R EFFLY w/o I.      0.51          0.81       0.74         635    0.59     1.98      2.01       1.87     1.93    1.74
+  R EFFLY             0.59          0.87       0.84          310   0.82     2.27      2.46       2.35     2.32    2.22
+
+Table 1: Evaluation Results for the Arbitrary Generation task. R EFFLY and its variants (R EFFLY w/o S. and R EFFLY
+w/o I.) consistently outperform other models across most metrics, both in automatic and human evaluations.
+
+                             Note Extraction    Alignment          lines, producing lyrics with superior textual quality,
+                              Success Rate     Success Rate        optimal melody alignment, and faithful preserva-
+   Duration-Only                  74%                 43%          tion of the original draft’s meaning.
+Comprehensive w/o adj.            96%                 65%
+   Comprehensive                  96%                 91%
+                                                                   Human Evaluation Results For melody-
+Table 2: Comparison of three extraction and alignment              alignment quality, R EFFLY achieves the highest
+strategies. The highest performance in each category is            scores in prosody, singability, and intelligibility.
+highlighted in bold, illustrating the superior effective-          Lyra performs adequately but falls short compared
+ness of our strategy in both note extraction (96%) and             to R EFFLY, as it does not align prominent words
+alignment (91%).                                                   and notes during generation. SongMASS and
+                                                                   GPT-4 have much lower scores, suggesting that
+prominent words and notes yields a 91% align-                      their lyrics may not fit well with the melody. This
+ment success rate7 , surpassing the best baseline by               indicates that R EFFLY excels in generating lyrics
+26%. These results underscore the effectiveness                    that align well with the melody are easy to sing.
+and non-trivial nature of our approach in captur-                     For text quality, R EFFLY scores the highest in
+ing the alignment between prominent words and                      both creativity and coherence, indicating its ability
+prominent notes (more details in Appendix E.3).                    to generate lyrics that are both creative and contex-
+                                                                   tually consistent. While GPT-4 performs reason-
+5.2 Result of Lyrics Generation from                               ably well in text quality, its musicality remains poor.
+    Arbitrary Content                                              The other models score low in coherence, suggest-
+The results of automatic evaluation (mainly as-                    ing their lyrics may lack logical progression and
+sesses fluency, topic relevance, and melody-lyric                  contextual consistency.
+alignment) and human evaluations (assesses overall                    Note that given the current limitations of open-
+quality across multiple aspects such as musicality,                source AI singing voice generation models, the
+creativity, etc.) are reported in Table 1.                         quality of the singing in the generated songs may
+                                                                   not meet human standards, which can lead to lower
+Automatic Results The similarity scores in Ta-
+                                                                   scores. Despite this, R EFFLY outperforms all base-
+ble 1 indicate that R EFFLY and GPT-4 excel in
+                                                                   lines under the same test settings by a large margin.
+preserving the meaning of unsingable drafts. In
+contrast, SongMASS and Lyra surpass GPT-4 in
+                                                                   5.3    Ablation Study
+terms of musicality, but at the cost of fluency. The
+qualitative example (shown in Section 6) shows                     We conduct an ablation study to validate each com-
+that SongMASS and Lyra tend to generate cropped                    ponent in R EFFLY. A qualitative example in Fig-
+sentences to fit the music, leading to higher per-                 ure 7 (Appendix) compares variations of the model.
+plexity. Although GPT-4 matches R EFFLY in re-                     Candidate selection algorithm select optimal candi-
+taining lyrical meaning, it falls short in diversity               date generated from revision model (see Figure 2).
+and melody alignment, as reflected in its lowest                   Instruction component in training simplifies the
+Match Rate. Overall, R EFFLY surpasses all base-                   task for the revision module and enabling better
+   7
+                                                                   context awareness. As shown in Table 1, remov-
+    Alignment success rate is the accuracy of prominent
+words correctly mapped to prominent notes; note extraction         ing the candidate selection (R EFFLY w/o S.) or
+success rate is the accuracy of extracting prominent notes         instruction mechanisms (R EFFLY w/o I.) results in
+                                                              11301
+                                    Automatic Evaluation                                                            Human Evaluation
+                                                                                                                                                                 Trans-
+                Diversity↑            Diversity↑             Perplex-      Match                        Coher-        Intelli-      Singab-      Creati-
+  Model                                                                                  Prosody↑                                                                 late
+                (Unigram)             (Bigram)                 ity↓        Rate↑                        ence↑        gibility↑       ility↑       vity↑
+                                                                                                                                                                Quality↑
+ GPT-4              0.50                     0.76              522          0.35           1.59           2.24          1.83          1.54         2.26           2.33
+ R EFFLY            0.59                     0.87              310          0.83           3.28           3.08          3.25          3.08         2.69           3.04
+
+                            Table 3: Song translation task result. R EFFLY scores the highest for all metrics.
+
+
+                                             GPT-4           R EFFLY                       5.5       Result of Song Translation
+            Prosody                           1.31             3.10                        Similar to the previous task, only GPT-4 has the
+            Sinability                        1.28             3.11
+            Coherence                         1.84             2.70                        capability of song translation, so it is our only base-
+            Creativity                        1.85             2.62                        line. Table 3 presents the evaluation result. R EFFLY
+            Intelligibility                   1.26             2.99                        demonstrates a remarkable on average 23% in-
+            Structural Clarity                1.15             3.36
+                                                                                           crease in all human evaluation metrics. This results
+Table 4: Structure-aware generation results: R EFFLY                                       suggest R EFFLY significantly enhances the qual-
+outperforms GPT-4 by producing lyrics with a clearer                                       ity, coherence, and melody-alignment of generated
+song structure while maintaining lyric quality and                                         lyrics compared to GPT-4, making it more suitable
+melody alignment.                                                                          for practical applications in song translation.
+                                                                                              Interestingly, although GPT-4 generally has
+a noticeable performance decline in almost every                                           stronger translation abilities compared to LLaMA2-
+metrics compared with R EFFLY.                                                             13b, R EFFLY outperforms GPT-4 in translation
+                                                                                           quality by 14%. This suggests that successful trans-
+5.4 Result of Structure-Aware Generation                                                   lation in the lyrics-writing context requires not only
+                                                                                           high text quality, but also an emphasis on how well
+Among all baselines, only GPT-4 has the capability
+                                                                                           the lyrics sound when singing, as shown in Figure 4
+of generating full-length structured lyrics. Table
+4 shows the results for the structure-aware genera-                                        6        Case Study
+tion task, where R EFFLY achieved a 44% improve-
+ment in structural clarity. Figure 10 in Appendix                                          We conducted a case study to better understand the
+shows the generated lyrics’s clear verse-chorus-                                           advantages of Reffly compared to baselines. An
+verse-chorus structure.                                                                    exemplary generated output is shown in Figure 4.
+
+  Draft
+  Your calm face reﬂecting vibrant colors, Makes one feel so tender, You can follow my steps, Gently and softly tread.
+  Melody
+
+
+  Reﬄy
+ eyes - of - peace a           ca   - nvas     of    hues, makes one feel so        te   - nder,       you - can    fo - llow my foot-steps,smo     - othly - gli- ding
+
+  ChatGPT-4-turbo
+ in gen-tle hu - eus,       - Ren- ders soft-ness through the gloom - Fo - llow then my qui - et steps, - - Treat softly -, gent-ly as we               go,
+
+  Lyra
+ pi-cking out the pre-ttie-st       shades of        pink,    his se -nses are dulled      and, -    then to cling de-sper-a-tely   to the, so so - ftly and ge -ntly
+
+  SongMASS
+   - - - up -           -    with calm a drive       -,        of    a   meal with the us a, on        the -   -   waited around music upon -the,-- -     -   music -
+
+
+
+Figure 4: The output of different models given the same input draft. R EFFLY is the only model that aligns lyrics
+with the melody while preserving the original meaning. Other models produce unsingable or low-prosody lyrics
+(introduced in Section 2.1). The orange box highlights the lyrics that is not singable. For example, in SongMASS
+generated lyrics, ‘a-round’, a two-syllable word, is mapped to one musical note, making it hard to sing. The purple
+box highlights important words that failed to map to a prominent musical note (low prosody), which would disrupt
+the expressiveness of lyrics. Listen to the audios in the demo page for an intuitive sense.
+
+                                                                                   11302
+Musicality: Our model generates melody-                   themes, rhyme, specific text format, or in-filling
+aligned lyrics while preserving the original draft’s      text template (Ma et al., 2020; Li et al., 2020;
+meaning. Unlike the baselines, which overlook             Liu et al., 2020; Zhang et al., 2020; Sun et al.,
+the importance of mapping prominent words to              2022c), none provide full control over the sentence-
+prominent notes, our approach ensures that the            level semantics of generated content and follow
+melody emphasizes these words. In Figure 4,               melody constraint; Fan et al. (2019) employed con-
+the purple boxes highlight important words that           trol mechanisms to generate lyrics based on specific
+are failed to map with prominent notes, and               topics, Tian et al. (2023) used keywords and genre
+only R EFFLY generate melody-aligned lyrics. In           to control the content, and Saeed et al. (2019), used
+addition, SongMASS and ChatGPT-4 generate                 music audio to condition the generation process.
+unsingable lyrics, indicated by yellow box.               Other approaches have incorporated stylistic ele-
+                                                          ments, such as rhyme schemes and meter or text
+Revision capability: R EFFLY rephrases sentence           format to influence the lyrical output (Potash et al.,
+structures or modifies words, adding ties to ensure       2015; Zhang et al., 2020). Despite these efforts,
+prominent word-note alignment. For example, in            they have insufficient sentence-level semantics and
+Figure 4, it rephrased ‘Your calm face reflecting         note-level music alignment. R EFFLY can generate
+vibrant colors’ into ‘eyes of peace, a canvas of          coherent, full-fledged high quality melody-aligned
+hues’, and ‘You can follow my steps’ into ‘You can        lyrics with sentence-level semantics control.
+follow my footsteps’. In both cases, the original
+meaning is retained. Although both R EFFLY and            Melody-Lyrics Alignment LLMs have proven
+Lyra generate lyrics line-by-line, R EFFLY produces       effective in the M2L generation task, with vari-
+coherent lyrics due to our training strategy that         ous attempts to integrate music representation (Lee
+considers the context of previously generated lines.      et al., 2019; Qian et al., 2022). For example, Sheng
+                                                          et al. (2021) applied two transformers for cross-
+7   Related work                                          attention between lyrics and melody; Tian et al.
+                                                          (2023); Qian et al. (2023) considered duration of
+Creative generation Melody-to-lyrics (M2L)                musical note and stressed syllables mapping, beat,
+generation is a form of creative generation, along-       or song structures during lyrics generation. Re-
+side tasks like pun (Tian et al., 2022; Sun et al.,       LyMe (Zhang et al., 2022a), a lyrics-to-melody
+2022a,b), poetry (Tian and Peng, 2022), hyperbole         (L2M) generation model, considers the mapping
+(Tian et al., 2021), and story generation (Yang et al.,   of keywords to stressed beat locations but does not
+2023, 2022; Chen et al., 2022; Han et al., 2022).         discuss how pitch influences the determination of
+M2L poses unique challenges as it requires con-           prominent notes or how keywords are identified.
+sideration of musical characteristics (e.g., pitch,       While revision approaches have been explored in
+rhythm, time signature) and precise lyrics–melody         poetry generation (Andrea et al., 2021), REFFLY is
+alignment. Our framework addresses these chal-            the first framework for melody-constrained lyrics
+lenges by being the first to model the relation-          revision with sentence-level semantic control. Fur-
+ship between prominent words and notes, ensur-            thermore, existing M2L models fail to align promi-
+ing better singability and prosody. Furthermore,          nent words with prominent notes, resulting in poor
+to address the challenge of automatically evaluate        prosody. We propose a novel heuristic for melody-
+creative generation (Ghazarian et al., 2022; Tian         lyrics alignment, achieving a 26% improvement.
+et al., 2024; Sun et al., 2023a), we propose the          R EFFLY enhances lyric generation and emotional
+Prominent notes-words matching rate for assessing         expression.
+melody–lyrics alignment.
+                                                          8   Conclusion
+Controllable Lyrics Generation Recent works
+investigate efficient approaches for controllable         We introduced R EFFLY, the first melody con-
+generation tasks (Sun et al., 2023b; Li et al., 2024),    strained revision framework to generate high-
+yet controllable lyric generation requires a more         quality lyrics from plain text drafts while retaining
+specialized method to ensure both semantic coher-         original meaning. To enhance the lyrics-melody
+ence and musical alignment. While many lyric              alignment, we designed a heuristic to identify and
+generators and AI-assisted lyrics writing systems         align prominent notes and words. Finally, we show
+have been developed to follow control signals like        R EFFLY excel across diverse applicability.
+                                                     11303
+Limitation                                                   seq2seq model for chinese lyrics generation. In PRI-
+                                                             CAI 2019: Trends in Artificial Intelligence: 16th
+The limitation of our work include: 1) In this work,         Pacific Rim International Conference on Artificial
+we use a rule-based method to identify important             Intelligence, Cuvu, Yanuca Island, Fiji, August 26-
+words in lyrics, specifically, nouns, verbs, and ad-         30, 2019, Proceedings, Part III 16, pages 279–288.
+                                                             Springer.
+jectives. Future work could investigate more nu-
+anced definitions of important words. 2) Similarly,       Sarik Ghazarian, Nuan Wen, Aram Galstyan, and
+Our method for extracting prominent notes con-              Nanyun Peng. 2022. Deam: Dialogue coherence
+siders only two levels: prominent notes and other           evaluation using amr-based semantic manipulations.
+                                                            In Proceedings of the Conference of the 60th Annual
+notes. While this simple approach has yielded sat-          Meeting of the Association for Computational Lin-
+isfying results, exploring more fine-grained cate-          guistics (ACL).
+gories could potentially enhance performance. 3)
+                                                          Rujun Han, Hong Chen, Yufei Tian, and Nanyun Peng.
+Although our approach preserves the original mean-          2022. Go back in time: Generating flashbacks in
+ing of the lyrics, the genre of the resulting lyrics        stories with event temporal prompts. In 2022 Annual
+largely depends on the training dataset. Future re-         Conference of the North American Chapter of the
+search could aim to provide more control over the           Association for Computational Linguistics (NAACL).
+genre.                                                    Hsin-Pei Lee, Jhih-Sheng Fang, and Wei-Yun Ma. 2019.
+                                                            icomposer: An automatic songwriting system for
+Acknowledgments                                             chinese popular music. In Proceedings of the 2019
+                                                            Conference of the North American Chapter of the
+The authors would like to thank the members of              Association for Computational Linguistics (Demon-
+PLUSLab and the anonymous reviewers for helpful             strations), pages 84–88.
+comments. This work is supported in part by NSF
+                                                          Bingxuan Li, Yiwei Wang, Tao Meng, Kai-Wei Chang,
+CAREER Award #2339766.                                      and Nanyun Peng. 2024. Control large language
+                                                            models via divide and conquer. In Proceedings of the
+                                                            2024 Conference on Empirical Methods in Natural
+References                                                  Language Processing, pages 15240–15256, Miami,
+Zugarini Andrea, Pasqualini Luca, Melacci Stefano, and      Florida, USA. Association for Computational Lin-
+  Maggini Marco. 2021. Generate and revise: Rein-           guistics.
+  forcement learning in neural poetry. In International   Piji Li, Haisong Zhang, Xiaojiang Liu, and Shuming Shi.
+  Joint Conference on Neural Networks (IJCNN), pages         2020. Ai-lyricist: Generating music and vocabulary
+  1–8.                                                       constrained lyrics. In In Proceedings of the 58th
+Ricardo Campos, Vítor Mangaravite, Arian Pasquali,           annual meeting of the association for computational
+  Alípio Jorge, Célia Nunes, and Adam Jatowt. 2020.          linguistics, pages pp. 742–751. IEEE.
+  Yake! keyword extraction from single documents
+                                                          Nayu Liu, Wenjing Han, Guangcan Liu, Da Peng, Ran
+  using multiple local features. Information Sciences,
+                                                            Zhang, Xiaorui Wang, and Huabin Ruan. 2020. Chip-
+  509:257–289.
+                                                            song: A controllable lyric generation system for chi-
+Sean Hutchins Caroline Palmer. 2006. What is musical        nese popular song. In In Proceedings of the First
+  prosody? Psychology of Learning and Motivation,           Workshop on Intelligent and Interactive Writing As-
+  46:245–278.                                               sistants, pages pp. 742–751. IEEE.
+
+Hong Chen, Rujun Han, Te-Lin Wu, Hideki Nakayama,         Ou Longshen, Ma Xichu, Kan Min-Yen, and Wang Ye.
+  and Nanyun Peng. 2022. Character-centric story vi-        2023. Songs across borders: Singable and control-
+  sualization via visual planning and token alignment.      lable neural lyric translation. In In Proceedings of the
+  In Proceedings of the 2022 Conference on Empirical        61st Annual Meeting of the Association for Compu-
+  Methods in Natural Language Processing (EMNLP).           tational Linguistics (Volume 1: Long Papers), pages
+                                                            pp. 447–467.
+Ian Cross. 2009. The evolutionary nature of musical
+   meaning. Musicae scientiae, 13(2_suppl):179–200.       Xichu Ma, Ye Wang, Min-Yen Kan, and Wee Sun Lee.
+                                                            2020. Rigid formats controlled text generation. In In
+Shuangrui Ding, Zihan Liu, Xiaoyi Dong, Pan Zhang,          Proceedings of the 29th ACM International Confer-
+  Rui Qian, Conghui He, Dahua Lin, and Jiaqi Wang.          ence on Multimedia.
+  2024. Songcomposer: A large language model for
+  lyric and melody composition in song generation.        Nikola I Nikolov, Eric Malmi, Curtis Northcutt, and
+  arXiv preprint arXiv:2402.17645.                          Loreto Parisi. 2020. Rapformer: Conditional rap
+                                                            lyrics generation with denoising autoencoders. In
+Haoshen Fan, Jie Wang, Bojin Zhuang, Shaojun Wang,          Proceedings of the 13th International Conference on
+  and Jing Xiao. 2019. A hierarchical attention based       Natural Language Generation, pages 360–373.
+
+                                                     11304
+OpenAI. 2023.              Gpt-4 technical       report.   Jiao Sun, Yufei Tian, Wangchunshu Zhou, Nan Xu,
+  https://arxiv.org/abs/2303.08774.                           Qian Hu, Rahul Gupta, John Wieting, Nanyun Peng,
+                                                              and Xuezhe Ma. 2023a. Evaluating large language
+Jack Perricone. 2018. Great Songwriting Techniques,           models on controlled generation tasks. In Proceed-
+   new edition edition. Oxford University Press.              ings of the 2023 Conference on Empirical Methods
+Peter Potash, Alexey Romanov, and Anna Rumshisky.             in Natural Language Processing (EMNLP).
+  2015. Ghostwriter: Using an lstm for automatic rap       Jiao Sun, Yufei Tian, Wangchunshu Zhou, Nan Xu,
+  lyric generation. In Proceedings of the 2015 Con-           Qian Hu, Rahul Gupta, John Wieting, Nanyun Peng,
+  ference on Empirical Methods in Natural Language            and Xuezhe Ma. 2023b. Evaluating large language
+  Processing, pages 1919–1924.                                models on controlled generation tasks. In Proceed-
+Tao Qian, Fan Lou, Jiatong Shi, Yuning Wu, Shuai Guo,         ings of the 2023 Conference on Empirical Methods
+  Xiang Yin, and Qin Jin. 2023. Unilg: A unified              in Natural Language Processing, pages 3155–3168,
+  structure-aware framework for lyrics generation. In         Singapore. Association for Computational Linguis-
+  Proceedings of the 61st Annual Meeting of the As-           tics.
+  sociation for Computational Linguistics (Volume 1:
+  Long Papers), pages 983–1001.                            Jiao Sun, Yufei Tian, Wangchunshu Zhou, Nan Xu, Qian
+                                                              Hu, Rahul Gupta, John Frederick Wieting, Nanyun
+Tao Qian, Jiatong Shi, Shuai Guo, Peter Wu, and Qin Jin.      Peng, and Xuezhe Ma. 2023c. Evaluating large lan-
+  2022. Training strategies for automatic song writing:       guage models on controlled generation tasks. arXiv
+  A unified framework perspective. In ICASSP 2022-            preprint arXiv:2310.14542.
+  2022 IEEE International Conference on Acoustics,
+  Speech and Signal Processing (ICASSP), pages 4738–       Yusen Sun, Liangyou Li, Qun Liu, and Dit-Yan Ye-
+  4742. IEEE.                                                ung. 2022c. Songrewriter: A chinese song rewriting
+                                                             system with controllable content and rhyme scheme.
+Naveen Ram, Tanay Gummadi, Rahul Bhethanabotla,              arXiv preprint arXiv:2211.15037.
+  Richard J Savery, and Gil Weinberg. 2021. Say what?
+  collaborative pop lyric generation using multitask       Yufei Tian, Divyanshu Arun Sheth, and Nanyun Peng.
+  transfer learning. In Proceedings of the 9th Interna-      2022. A unified framework for pun generation with
+  tional Conference on Human-Agent Interaction, HAI          humor principles. In Findings of the Association
+  ’21, page 165–173, New York, NY, USA. Association          for Computational Linguistics: EMNLP (EMNLP-
+  for Computing Machinery.                                   findings).
+Helen Dewey Reikofski. 2015. Singing in English in the     Yufei Tian, Anjali Narayan-Chen, Shereen Oraby,
+  21st century: A study comparing and applying the           Alessandra Cervone, Gunnar Sigurdsson, Chenyang
+  tenets of Madeleine Marshall and Kathryn Labouff.          Tao, Wenbo Zhao, Tagyoung Chung, Jing Huang, and
+  University of North Texas.                                 Nanyun Peng. 2023. Unsupervised melody-to-lyric
+                                                             generation. arXiv preprint arXiv:2305.19228.
+Jenefer Robinson. 2005. 10 Emotional Expression in
+  Music, page 295–321. Oxford University PressOx-          Yufei Tian and Nanyun Peng. 2022. Zero-shot sonnet
+  ford.                                                      generation with discourse-level planning and aesthet-
+                                                             ics features. In 2022 Annual Conference of the North
+Asir Saeed, Suzana Ilic, and Eva Zangerle. 2019.
+                                                             American Chapter of the Association for Computa-
+  Creative gans for generating poems, lyrics, and
+                                                             tional Linguistics (NAACL).
+  metaphors. arXiv preprint arXiv:1909.09534.
+Zhonghao Sheng, Kaitao Song, Xu Tan, Yi Ren, Wei Ye,       Yufei Tian, Abhilasha Ravichander, Lianhui Qin, Ro-
+  Shikun Zhang, and Tao Qin. 2021. Songmass: Auto-           nan Le Bras, Raja Marjieh, Nanyun Peng, Yejin Choi,
+  matic song writing with pre-training and alignment         Thomas L. Griffiths, and Faeze Brahman. 2024. Mac-
+  constraint. In Proceedings of the AAAI Conference          gyver: Are large language models creative problem
+  on Artificial Intelligence, volume 35, pages 13798–        solvers? In Proceedings of the 2024 Annual Confer-
+  13805.                                                     ence of the North American Chapter of the Associa-
+                                                             tion for Computational Linguistics (NAACL).
+Jiao Sun, Anjali Narayan-Chen, Shereen Oraby,
+   Alessandra Cervone, Tagyoung Chung, Jing Huang,         Yufei Tian, Arvind Krishna Sridhar, and Nanyun Peng.
+   Yang Liu, and Nanyun Peng. 2022a. Expunations:            2021. Hypogen: Hyperbole generation with com-
+   Augmenting puns with keywords and explanations.           monsense and counterfactual knowledge. In Find-
+   In Proceedings of the 2022 Conference on Empirical        ings of the 2021 Conference on Empirical Methods
+   Methods in Natural Language Processing (EMNLP).           in Natural Language Processing (EMNLP).
+
+Jiao Sun, Anjali Narayan-Chen, Shereen Oraby,              Hugo Touvron, Louis Martin, Kevin Stone, Peter Al-
+   Shuyang Gao, Tagyoung Chung, Jing Huang, Yang             bert, Amjad Almahairi, Yasmine Babaei, Nikolay
+   Liu, and Nanyun Peng. 2022b. Context-situated pun         Bashlykov, Soumya Batra, Prajjwal Bhargava, Shruti
+   generation. In Proceedings of the 2022 Conference         Bhosale, et al. 2023. Llama 2: Open founda-
+   on Empirical Methods in Natural Language Process-         tion and fine-tuned chat models. arXiv preprint
+   ing (EMNLP).                                              arXiv:2307.09288.
+
+                                                      11305
+Ashwin K Vijayakumar, Michael Cogswell, Ram-
+  prasath R Selvaraju, Qing Sun, Stefan Lee, David
+  Crandall, and Dhruv Batra. 2016. Diverse beam
+  search: Decoding diverse solutions from neural se-
+  quence models. arXiv preprint arXiv:1610.02424.
+Kevin Yang, Dan Klein, Nanyun Peng, and Yuandong
+  Tian. 2023. Doc: Improving long story coherence
+  with detailed outline control. In Proceedings of the
+  61th Annual Meeting of the Association for Compu-
+  tational Linguistics (ACL).
+Kevin Yang, Yuandong Tian, Nanyun Peng, and Dan
+  Klein. 2022. Re3: Generating longer stories with
+  recursive reprompting and revision. In Proceedings
+  of the 2022 Conference on Empirical Methods in
+  Natural Language Processing (EMNLP).
+Chen Zhang, Luchin Chang, Songruoyao Wu, Xu Tan,
+  Tao Qin, Tie-Yan Liu, and Kejun Zhang. 2022a. Re-
+  lyme: improving lyric-to-melody generation by incor-
+  porating lyric-melody relationships. In Proceedings
+  of the 30th ACM International Conference on Multi-
+  media, pages 1047–1056.
+
+Le Zhang, Rongsheng Zhang, Xiaoxi Mao, and
+  Yongzhu Chang. 2022b. QiuNiu: A Chinese lyrics
+  generation system with passage-level input. In Pro-
+  ceedings of the 60th Annual Meeting of the Associa-
+  tion for Computational Linguistics: System Demon-
+  strations, pages 76–82, Dublin, Ireland. Association
+  for Computational Linguistics.
+Rongsheng Zhang, Xiaoxi Mao, Le Li, Lin Jiang, Lin
+  Chen, Zhiwei Hu, Yadong Xi, Changjie Fan, and
+  Minlie Huang. 2020. Youling: an ai-assisted lyrics
+  creation system. In Proceedings of the 2020 Con-
+  ference on Empirical Methods in Natural Language
+  Processing: System Demonstrations, pages 85–91.
+Tianyi Zhang, Varsha Kishore, Felix Wu, Kilian Q
+  Weinberger, and Yoav Artzi. 2019. Bertscore: Eval-
+  uating text generation with bert. arXiv preprint
+  arXiv:1904.09675.
+
+
+
+
+                                                    11306
+A     Exemplary Data
+                                                                                 Draft
+A.1 Example of full-length Song
+                                                                                 In my heart, In your eyes
+ [Verse 1]
+ Would you go with me if we rolled down streets of fire
+                                                                                 Reffly     (all are mapped to )
+ Would you hold on to me tighter as the summer sun got higher
+ If we roll from town to town and never shut it down
+ Would you go with me if we were lost in fields of clover
+ Would we walk even closer until the trip was over
+ And would it be okay if I didn't know the way
+
+ [Chorus 1]                                                                      Reffly-S
+ If I gave you my hand
+ Would you take it and make me the happiest man in the world
+ If I told you my heart couldn't beat one more minute without you girl
+ Would you accompany me to the edge of the sea
+ Let me know if you're really a dream
+ I love you so
+ So would you go with me                                                         Reffly-I
+ [Verse 2]
+ Would you go with me if we rode the clouds together
+ Could you not look down forever
+ If you were lighter than a feather
+ Oh, and if I set you free, would you go with me
+
+ [Chorus 2]
+ If I gave you my hand                                                                      Figure 7: Example song
+ Would you take it and make me the happiest man in the world
+ If I told you my heart couldn't beat one more minute without you girl
+ Would you accompany me to the edge of the sea
+ Help me tie up the ends of a dream                                         Pearson correlation among qualified annotators in
+ I gotta know, would you go with me
+ I love you so, so would you go with me                                     qualification task was 0.43.
+
+Figure 5: Example song with verse-chorus-verse-chorus                       B.2      Annotation Task
+structure                                                                   We present the original survey, including evaluation
+                                                                            instructions and the annotation task, in Figure 11
+                                                                            through Figure 14. Figure 11, Figure 12, and Fig-
+A.2 Example of validation dataset
+                                                                            ure 13 outline task instructions, defining each met-
+                                                                            ric—intelligibility, singability, prosody, coherence,
+                                                                            creativity—and accompanied by examples of good
+                                                                            and bad lyrics for each criterion. Figure 14 display
+                                                                            the actual annotation task.
+Figure 6: Exemplary data points in validation datasets,
+where experts annotate the ground truth prominent notes,
+actual data points have at three to five musical phrases.
+                                                                            C       Experiments Details
+                                                                            C.1 Details regarding to baseline construction
+B     Human Evaluation Details                                              ChatGPT We used ChatGPT-4-turbo as the base
+                                                                            model to construct this baseline. In order to make
+Human annotators are paid with $ 20 per hours.                              this baseline to be fair, we tried our best to prompt
+                                                                            ChatGPT-4. Firstly, we use 2-shot manner to
+B.1     Qualification Task                                                  prompt it: we provide two golden exemplary revi-
+To evaluate the Turkers’ expertise in the field, we                         sion example every time. To make sure that Chat-
+designed a task that included the initial verse from                        GPT have the same information that R EFFLY has,
+9 different songs, each with ground-truth labels.                           we provided lyrics and the corresponding serialized
+These songs were chosen with care to avoid un-                              score using music21, a format that zero-shot Chat-
+clear cases, allowing for a clear assessment of qual-                       GPT could understand. This score encompasses
+ity. The selected songs were those whose scores                             every detail about the music, including rhythm,
+showed a strong correlation with the ground-truth                           pitch, and time signature. Note that extracting ad-
+labels. We select 49 qualified annotators out of                            ditional details, such as the position of prominent
+87 annotators, based on Pearson correlation met-                            notes, would require the prominent note extractor
+ric. The average inter-rater agreement interms of                           from Reffly’s framework. Our objective is to use
+                                                                         11307
+ChatGPT-4 as a baseline, not to replace Llama2-         C.3      Computation cost
+13b as a revision module.
+                                                        As illustrated in Figure 2, we “restart” if the all
+Lyra Since the original Lyra paper (Tian et al.,        of the outcome of Step 3.1 is unsigable. Restart
+2023) used GPT-2 as the base model, in order            happens when the length of lyrics draft is too dif-
+to make the comparison fair, we re-implemented          ferent from the length of music constraint. When
+the Lyra using Llama-2-13b. When doing the ex-          rephrasing, we rephrase the original draft so that
+periments, we use the exact same lyrics drafts as       the length of draft is closer to the length of music
+R EFFLY, which is generated from a collected user       constraint. When doing the experiment, all of the
+prompt. Since Lyra requires keywords as inputs          lyrics are generated within 3 iterations.
+to generate each sentence, we use Yake (Campos
+et al., 2020) to extract three keywords from the        C.4      More details regarding to experiment
+lyrics draft, as the same setting as the original pa-            metrics
+per.
+                                                        We utilized the GPT-2 Large model, which has 774
+C.2 Example of the interface used to collect            million parameters, to calculate perplexity. Promi-
+    scattered user input                                nent word-note matching rate, or matching rate in
+The Figure 8 illustrates the interface of our input-    Table 1, is the accuracy of stressed syllables of
+to-draft model. Initially, the user’s requirements      prominent words being correctly mapped to promi-
+are extracted from the prompt using few-shot            nent notes.
+LLaMA2-13b with intent extraction examples. The
+extracted requirements are then presented to the        D      R EFFLY Details
+user for confirmation, after which a draft is gen-
+erated based on the confirmed requirements using
+LLaMA2-13b.                                              Input
+   Note that we use the same revision model in          Lyric that needed to be revised based on the music constraint: 'When you're
+
+all of arbitrary generation, full-length generation,    tuning in during the nighttime'. Previously generated lyrics are: '(Verse1) If
+                                                        you're listening to this song, But they're not, We just wrote it like that.' It is in
+and song translation. Only the input lyrics draft is    Verse section. Title is 'Only a Northern Song'. The music constraint: S_0:
+
+different, which are generated by LLaMA2-13b in         /UNSTRESSED/ S_1: /UNSTRESSED/ S_2: /STRESSED/ S_3: /UNSTRESSED/ S_4:
+                                                        /UNSTRESSED/ S_5: /UNSTRESSED/ S_6: /STRESSED/ S_7: /STRESSED/. The goal is
+few-shot manner.                                        to firstly, match the number of syllables in the music constraint, and secondly,
+                                                        match the important word to the /STRESSED/ syllables.The music constraint
+                                                        indicates that there should be 8 syllables in the generated lyrics. The original
+                                                        sentence has 10 syllables. Therefore, you should rephrasing the original sentence
+                                                        so that generated lyrics have less syllables.The important words in the
+                                                        original lyric is ['tuning', 'nighttime'], and the syllables for each word is
+                                                        When(/STRESSED/) you're(/STRESSED/) tuning(/STRESSED/-/UNSTRESSED/)
+                                                        in(/UNSTRESSED/) during(/STRESSED/-/UNSTRESSED/) the(/UNSTRESSED/)
+                                                        nighttime(/STRESSED/-/UNSTRESSED/).Therefore, we want to rephrase the
+                                                        sentence, so that 1, the number of syllables in the generatedlyric is 8 by
+                                                        rephrasing the original sentence so that generated lyrics have less syllables, 2,
+                                                        the stress of each of the important word in the generated lyric matches with the
+                                                        music constraint,and 3, it is fluent, singable, and coherent with the previously
+                                                        generated lyrics."
+
+
+
+                                                         Output
+                                                         We want to generate a lyric with 8 syllables, and the generated lyric is 'When
+                                                         you're listening late at night'. The corresponding syllables for each word is
+                                                         When(/STRESSED/) you're(/STRESSED/)
+                                                         listening(/STRESSED/-/UNSTRESSED/-/UNSTRESSED/) late(/STRESSED/)
+                                                         at(/STRESSED/) night(/STRESSED/). It has 1+1+3+1+1+1 = 8 syllables and
+                                                         matches with the total number of syllables in the music constraint (8 syllables).
+                                                         The important words in the generated lyric is ['listening', 'night'].The position of
+                                                         the stressed syllables of these important words are [2, 7], and S_2, S_7 are all
+                                                         '/STRESSED/'. The position of stressed syllable of important words in the
+                                                         generated lyric matches the music constraint.
+
+
+
+
+      Figure 8: Interface used for input to draft                        Figure 9: Training data example.
+
+
+                                                    11308
+D.1 Training Data Construction                          i’th musical phrase. Note that |pj ∩ pj+1 | ≤ 1.
+Construct Input Data We use ChatGPT 3.5 to              The intersection equals to 1 when a musical phrase
+rephrase sentences either trivially or non-trivially    end in the middle of a certain measure, so the next
+(50% vs. 50%). Trivial rephrasing changes only a        musical phrase starts from the same measure. Each
+few words without altering the sentence structure.      measure consists of a series of notes and a corre-
+The rephrased lyric is then used as the input for       sponding time signature. mk = (n1 , n2 , ..., nz ),
+revision module training. Additionally, we provide      where z is the total number of notes in measure mk .
+instructions to better guide LLMs revise lyric that     Each note has four component: pitch, duration, off-
+better align with melody. The instructions contain      set, and tie. Pitch represents the highness/lowness
+information about 1) the phoneme of each word           of a note; duration is the length of the note; offset is
+sourced from the CMU pronunciation dictionary,          the beat when this note starts in its measure; and tie
+2) the number of syllables in both the original and     can be start (a tie starts from this note), or continue
+rephrased sentences, and 3) guidelines for modify-      (in between of a tie), or end (a tie ends at this note).
+ing the lyric drafts, such as making the sentence
+                                                        E.2    Prominent note extraction heuristic
+shorter or longer.
+                                                               details
+Assemble Output Data The original lyric, prior          Inspired by prior research in music theory (Car-
+to rephrasing in the first step, is used as the out-    oline Palmer, 2006), we develop a more compre-
+put for revision module training. Additionally, we      hensive heuristics to identify prominent musical
+craft an "explanation" paragraph help LLMs re-          notes based on three fundamental characteristics of
+vise the lyric by breaking down the revision task       music:
+into multiple simpler sub-tasks ( more detail see
+Figure 3).                                                 1. Time Signature: This characteristic provides a
+   After processing, the inputs consist of the                structured framework that dictates how beats
+rephrased sentence, the song title, pseudo music              are grouped and accented within each mea-
+constraints, the original lyrics, the song structure,         sure. We identify notes that fall on strong
+and specific instructions. The output includes the            beats or downbeats as prominent notes.
+original lyrics accompanied by an explanation.
+   We used the default LoRA implementation from            2. Rhythm: For this characteristic, we specifi-
+the official LLaMA2-13b GitHub repository to fine-            cally examine syncopation, a musical tech-
+tune the model. The revision module was trained               nique that shifts emphasis to beats or parts of
+for 3 epochs using a dataset of 3,500 data points.            a beat where it is not usually expected. This
+                                                              technique breaks the conventional rhythmic
+Exemplary training data point Figure 9 shows                  pattern by highlighting off-beats or weaker
+an example training data point constructed using              beats within a measure. Notes that are accen-
+the pipeline introduced in Figure 3. The original             tuated using this technique are identified as
+lyric is "When you’re listening late at night." We            prominent notes.
+generate a "pseudo melody constraint" based on
+this lyric, then use ChatGPT to create a rephrased         3. Pitch: From this characteristic, we particularly
+lyric draft, "When you’re tuning in during the night-         focus on pitch jump. Large pitch jumps con-
+time." The model is trained to generate the correct           tribute to contrast and variety in the melody
+original lyric using the title, lyric draft, pseudo           line, thereby making notes with significant
+melody constraint, and instruction as input.                  pitch jumps more conspicuous. We classify
+                                                              notes that exhibit significant pitch jumps as
+E     Music Theory                                            prominent notes.
+E.1    Representation in Melody                         Melody Melody is a sequence of musical tones,
+The representation for a melody is hierarchical. A      consisting of multiple musical phrases that can be
+melody M consists of a series of musical phrase         further decomposed into timed musical notes. Each
+M = (p0 , p2 , ..px ), where x is the total number      musical note has two independent aspect: pitch and
+of musical phrase; Each musical phrase consists         duration. Pitch refers to the perceived highness or
+of a series of measures pi = (m1 , m2 , ...my ), i ∈    lowness of a sound; duration refers to the length of
+[0, x], where y is the total number of measures in      time that a musical note is held or sustained.
+                                                   11309
+Time signature time signature organizes the                 2. Rhythmic type:
+rhythm and provides a framework for how the beats              We implemented two simple rules:
+are grouped and accented within each measure. A                1) for a given k consecutive notes ni , ...ni+k that
+time signature is represented by two numbers, one           are connected by one tie, we replace ni , ...ni+k as
+stacked on top of the other: the top number in-             a new note n′i , and the duration for n′i is
+                                                                               P
+dicates the number of beats in each measure; the            duration(n′i ) = kj=0 duration(mi+j ),
+bottom number indicates the duration value that             and offset (beginning of n′i ) is:
+represents one beat. For example, 4/4 means a quar-         of f set(n′i ) = of f set(ni )
+ter note as one beat, 4 beats in a measure. Table              2) After combining all notes that connected by
+1 shows the stressed location for some commonly-            tie, we check syncopation. If a note is in a weak
+seen time signature. The elements in the list is the        location but its duration is longer than previous
+number of beat that is stressed. For example, [0,2]         note, it is a syncopation.
+means the first and third beats are stressed.               3. Pitch:
+ Table 5: Time signatures and their stressed locations      A note is more important if there as a dramatic
+                                                            change in pitch compared to previous note. Based
+      Time Signature       Stressed Location                on this assumption, we have
+                                                                              (
+            4/4                    [0, 2]                                       1 if ∆pitch(ni ) > AIJ,
+            3/4                     [0]                         jump(ni ) =                                     (3)
+                                                                                0 otherwise,
+            2/4                     [0]
+            3/8                    [0, 2]                   where
+            6/8                    [0, 2]
+            9/8                  [0, 2, 5]                        ∆pitch(ni ) = |pitch(ni ) − pitch(ni−1 )|,
+                                                                                 Px
+            12/8                [0, 2, 5, 8]                                           ∆pitch(ni )
+                                                                        AIJ = i=1                  ,
+                                                                                        x
+Syncopation Syncopation refers to the displace-                        and x is the number of notes.
+ment or shifting of accents or emphasis to un-
+stressed beats. If a note is in unstressed beat with           Collectively, the importance of note mi is
+a longer duration than its previous note, then this         defined by
+note, although in unstressed beat, is stressed, or                      (
+syncopated.                                                                1 if stressed, jump, or syn.(mi )
+                                                              M(mi ) =
+Pitch jump Pitch jump for two consecutive notes is                         0 , otherwise
+the absolute difference of their pitch value. Larger                                                        (4)
+pitch jumps create contrast and variety within the          , where (0)1 means the note is an (un)important
+melody line.                                                note and syn. stands for syncopated.
+   If a note is in a metrical stressed position
+                                                            E.3     Results for heuristics
+(indicated by time signature), or it is a syncopation,
+or it has a pitch jump (larger than average interval),      We provide more details for § 5.1 at here. Because
+we consider it as a prominent note, otherwise, it is        our validation dataset only contains ground truth
+a non-prominent note.                                       prominent note, we use Yake (Campos et al., 2020)
+                                                            algorithm to extract up to 3 keywords from one
+   We also provide the mathmatical formulations             lyrics sentence, and treat the extracted keywords
+for prominent note extraction:                              that correspond to ground truth prominent notes as
+1. Time signature:                                          ground truth prominent words.
+As shown in table 5, a function can determine if a          Note that in the heuristic, we are consider the
+note is in an important location in terms of time sig-      stressed syllable position by aligning stressed syl-
+nature. Suppose the time signature for this melody          lables of prominent words to prominent notes.
+is T , and the corresponding list for stressed loca-
+                                                            E.4     An illustrative example of how the tie is
+tion is SLT
+                  (                                                 added
+                    1 if if offset(ni ) in SLT              In figure 4, we need to add two ties to the first sen-
+  stressed(ni ) =                                  (2)
+                    0 , otherwise                           tence “eyes of peace a canvas of hues”, because
+                                                         11310
+there are two more notes in the melody than num-
+ber of syllables. Here, we discuss why there is a tie
+added to “Do” instead of “Mi”. This is because at
+here, “Mi” would be identified as a prominent note
+(because it is in a stressed beat in 4/4) and “peace”
+as a prominent word (because it is a noun). Note
+that here “Do” is not a prominent note, because it
+is neither in a stressed location, nor a syncopated
+note, nor a note with big pitch jump from the pre-
+vious note. To maximize the number of prominent
+words mapped to prominent notes, a tie would be
+added at “Do”, and the important word “peace” is
+corresponding to the prominent note “Mi”. This
+process is detailed at Step 3.2 (§3.3) and Algorithm
+1, candidate selection algorithm. This entire pro-
+cess is handled algorithmically, without requiring
+human inspection.
+
+
+
+
+                                                    Waves of Time
+                                                                                                                             Reffly
+
+
+                                                                            
+                                                                                                              
+                    VERSE
+
+
+
+                                                                                                                            
+                    the                waves     keep flo        wing,        so                  si lent so still,          oh
+
+
+
+                                                                                                   
+                     u         nder     mo      onlight ma        gic,       the         stor    ies that we tell,           de
+
+
+                                                
+                                                                                         
+   4
+
+
+
+
+             the          winds of change so         hard to re ar range,                        all        the stars are in a li
+              sti          ny u nfolds the            fu ture will re veal,                     stars        a lign de sti ny u
+
+
+                                                                                   
+                                                    
+                                                                                     
+                                                                                                                            
+   7                        Chorus
+
+
+
+
+         gnment,                  to      ge    ther we i nter      twine,               all      the noise just di sa ppears,
+          nfolds,                 to      ge    ther we i nter      twine,               all      the noise just di sa ppears,
+
+
+
+
+                                                                                                          
+                                                                      
+   11
+
+
+
+                                                                                                                     
+              when        da rkness falls                ou        r love          glows,                     for   e   ver more.
+              when        da rkness falls                ou        r love          glows,                     for   e   ver more.
+
+
+
+                    Figure 10: Exemplary generated song with verse-chorus-verse-chorus structure
+
+                                                                  11311
+    Previewing Answers Submitted by Workers
+    This message is only visible to you and will not be shown to Workers.
+    You can test completing the task below and click "Submit" in order to preview the data and format of the submitted results.
+
+
+
+
+                                                                                                            Lyric Annotation Survey
+
+
+Welcome to our survey! The survey aims to obtain tions of lyrics quality. You will start by reading the task instructions, accompanied by a few examples to clarify the instructions. After that, you'll proceed to complete the tion task.
+
+
+
+                                                                                                                 Task Instructions
+Instructions
+
+
+ Click to expand / collaps instructions.
+
+
+
+
+In the survey, you are given audio clips. Each of them is a verse of a song lyrics. For each verse, your job is to evaluate the lyrics on 5 criteria:
+
+  1. Intelligibilty: Intelligibilty is whether the content of the lyrics is easy to understand, from a listener's perspective, without looking at the lyrics. A higher score means the lyrics is easier to understand, while a lower score indicates the
+     likelihood to mishear the lyrics.
+
+  2. Singability: Singability is what makes a song lyrics easier to sing, from a singer's perspective. A higher score means means the melody's rhythm aligns well with the lyric's rhythm when it is spoken as a natural conversation. A low score
+     indicates the reverse, e.g. one single music note corresponding to many syllables in the lyrics, and/or a long and pronouced music note corresponding to an unstressed syllable.
+
+  3. Prosody: Prosody is whether the melody effectively emphasizes keywords in the lyrics, from both singer and listener's perspective. A high score indicates that the melody effectively emphasizes important words lyrics (e.g., in “the summer
+     kisses”, 'summer', 'kisses' are more important words than 'the') ; A low score indicates the reverse (e.g., 'the' or 'that' paired with prominent musical notes).
+
+       A prominent musical note can be one of the following, marked with differently colored boxes in the example below:
+
+
+
+
+                a musical note with a significant pitch jump from the preceding note [blue boxes]
+                a musical note on an accent (determined by the time signature), which can be recognized by the drum beats of the background music provided in certain audio clips, [purple boxes]
+                a musical note with a long duration. [green boxes]
+
+       For more details, please refer to the examples below.
+
+  4. Coherence: Coherence is whether the quality of the lyrics is logical and consistent as a whole. A higher score means the lyrics is more logical and consistent, while a lower score indicates the lyrics is less logical and consistent.
+
+  5. Creativeness: Creativeness is whether the lyrics content surprises you in a good way. For example, lyrics with figurative languages such as similes and metaphors are more creative.
+
+
+
+Examples
+
+
+ Click to expand / collaps examples.                                  Figure 11: Human evaluation survey: task instruction
+We would like to show you a few examples of good and bad lyrics in each criterion.
+
+Example 1: Lyric with good singability and intelligibility
+
+          0:00                             -0:12
+
+
+
+
+Lyrics: take me back to the window, take me back to the door.
+
+The rhythm of the lyrics is close to our natural conversation, which makes the lyrics easy to sing.
+
+The lyrics is easy to understand when we first hear it, which makes the lyrics with good intelligibility.
+
+Lyrics and melody are matched, which means the lyrics is in Lyrical-Melodic Alignment.
+
+Therefore, the lyrics achieves 5 in singability, intelligibility and Lyrical-Melodic Alignment.
+
+The lyrics makes sense to us, so it achieves 5 in coherence as well.
+
+The content does not surprises us, so it achieves 3 in creativeness.
+
+
+Example 2: Lyrics with good creativeness
+
+          0:00                             -0:20
+
+
+
+
+                                                                                                                               11312
+
+
+
+Lyrics: you should bet on me, like I'm Apple in the '90s, you should bet on me, gonna wanna get behind me, like I'm 23, before Mikey was on Nikes, you should bet, bet, bet, bet on me. sunlight
+               a musical note with a significant pitch jump from the preceding note [blue boxes]
+               a musical note on an accent (determined by the time signature), which can be recognized by the drum beats of the background music provided in certain audio clips, [purple boxes]
+               a musical note with a long duration. [green boxes]
+
+       For more details, please refer to the examples below.
+
+  4. Coherence: Coherence is whether the quality of the lyrics is logical and consistent as a whole. A higher score means the lyrics is more logical and consistent, while a lower score indicates the lyrics is less logical and consistent.
+
+  5. Creativeness: Creativeness is whether the lyrics content surprises you in a good way. For example, lyrics with figurative languages such as similes and metaphors are more creative.
+
+
+
+Examples
+
+
+ Click to expand / collaps examples.
+
+
+
+
+We would like to show you a few examples of good and bad lyrics in each criterion.
+
+Example 1: Lyric with good singability and intelligibility
+
+          0:00                         -0:12
+
+
+
+
+Lyrics: take me back to the window, take me back to the door.
+
+The rhythm of the lyrics is close to our natural conversation, which makes the lyrics easy to sing.
+
+The lyrics is easy to understand when we first hear it, which makes the lyrics with good intelligibility.
+
+Lyrics and melody are matched, which means the lyrics is in Lyrical-Melodic Alignment.
+
+Therefore, the lyrics achieves 5 in singability, intelligibility and Lyrical-Melodic Alignment.
+
+The lyrics makes sense to us, so it achieves 5 in coherence as well.
+
+The content does not surprises us, so it achieves 3 in creativeness.
+
+
+Example 2: Lyrics with good creativeness
+
+          0:00                         -0:20
+
+
+
+
+Lyrics: you should bet on me, like I'm Apple in the '90s, you should bet on me, gonna wanna get behind me, like I'm 23, before Mikey was on Nikes, you should bet, bet, bet, bet on me. sunlight
+
+The lyrics is creative because it uses similes (the comparison of one thing with another thing of a different kind). "I" am compared to Apple and Mikey, which shows my potential, therefore the lyrics achieves 5 in creativeness.
+
+
+Example 3: Lyrics with good coherence
+
+          0:00                         -0:33
+
+
+
+
+Lyrics: I don't want a lot for Christmas, there is just one thing I need. And I don't care about the presents, underneath the Christmas tree. I dont' need to hang my stocking, there upon the fireplace
+
+The lyrics is coherent as the its content focus on a story of Christmas, therefore it achieves 5 in coherence.
+
+
+Example 4: Lyrics with good prosody
+
+          0:00                         -0:19
+
+
+
+
+Lyrics:I see your lips, the summer kisses, the sun-burned hands, I used to hold.
+
+The rhythm of the lyrics is close to our natural conversation, which makes the lyrics easy to sing.
+
+The lyrics is easy to understand when we first hear it, which makes the lyrics with good intelligibility.
+
+The stress syllable of important nouns and verbs like “see”, “lips”, “summer”, and etc. (marked by red lines) are mapped to prominent notes (marked by boxes), which makes the melody effectively emphasizes the keywords.
+
+Therefore, the lyrics achieves 5 in singability and intelligibility.
+
+The lyrics the lyrics achieves 5 in Prosody.
+
+The lyrics makes sense to us, so it achieves 5 in coherence.
+
+The content is novel, so it achieves 5 in creativeness.
+
+
+Example 5: Lyrics with bad singability
+
+          0:00                         -0:18     Figure 12: Human evaluation survey: explanation of different metrics 1
+
+
+Lyrics: Challenges your think you know about, but are not fully ready.
+
+The lyrics is difficult to sing with it as its rhythm strongly violates the rhythm when the sentence is spoken as a natural conversation.
+
+For example, the word 'challenges' is spoken with an accent on the first part ('cha') and an unstress on the last part ('ges'), yet the melody has a long and strong note corresponding to unstressed part ('ges'), making it akward to sing.
+
+In addition, there are cases where two syllables ('cha-llenge' and 'a-bout') that correspond with one music note, so the singer has to sing them in a hurry. Therefore the whole piece achieves 1 in singability.
+
+
+Example 6: Lyric with bad prosody
+                                                                                                                             11313
+          0:00                         -0:14
+ Lyrics:I see your lips, the summer kisses, the sun-burned hands, I used to hold.
+
+ The rhythm of the lyrics is close to our natural conversation, which makes the lyrics easy to sing.
+
+ The lyrics is easy to understand when we first hear it, which makes the lyrics with good intelligibility.
+
+ The stress syllable of important nouns and verbs like “see”, “lips”, “summer”, and etc. (marked by red lines) are mapped to prominent notes (marked by boxes), which makes the melody effectively emphasizes the keywords.
+
+ Therefore, the lyrics achieves 5 in singability and intelligibility.
+
+ The lyrics the lyrics achieves 5 in Prosody.
+
+ The lyrics makes sense to us, so it achieves 5 in coherence.
+
+ The content is novel, so it achieves 5 in creativeness.
+
+
+ Example 5: Lyrics with bad singability
+
+         0:00                      -0:18
+
+
+
+
+ Lyrics: Challenges your think you know about, but are not fully ready.
+
+ The lyrics is difficult to sing with it as its rhythm strongly violates the rhythm when the sentence is spoken as a natural conversation.
+
+ For example, the word 'challenges' is spoken with an accent on the first part ('cha') and an unstress on the last part ('ges'), yet the melody has a long and strong note corresponding to unstressed part ('ges'), making it akward to sing.
+
+ In addition, there are cases where two syllables ('cha-llenge' and 'a-bout') that correspond with one music note, so the singer has to sing them in a hurry. Therefore the whole piece achieves 1 in singability.
+
+
+ Example 6: Lyric with bad prosody
+
+         0:00                      -0:14
+
+
+
+
+ Lyrics: The song of the valley is the blossom and trees in sunlight
+
+ The rhythm of the lyrics is close to our natural conversation, which makes the lyrics easy to sing.
+
+ The lyrics is easy to understand when we first hear it, which makes the lyrics with good intelligibility.
+
+ The unimportant words in lyrics (e.g. “The” in first and third measures; “in” in the last measure) are mapped to the prominent notes, but important nouns and verbs like “song”, “valley”, and “trees” are not being mapped to prominent notes, which makes
+ the melody unable to emphasize the keywords.
+
+ Therefore, the lyrics achieves 5 in singability and intelligibility.
+
+ The lyrics get 1 in prosody.
+
+ The lyrics makes sense to us, so it achieves 5 in coherence.
+
+ The content is novel, so it achieves 5 in creativeness.
+
+
+ Example 7: Lyric with bad intelligibility
+
+         0:00                      -0:04
+
+
+
+
+ Correct lyrics: got a long list of ex-lovers.
+
+ Misheard lyrics: all the lonely Starbucks lovers.
+
+ The misunderstanding of the lyrics content when we hear the song means the lyrics is bad in intelligibility,
+
+ therefore, it achieves 1 in intelligibility.
+
+
+ Example 8: Lyric with bad creativeness
+
+         0:00                      -0:36
+
+
+
+
+ Lyrics: Oh I love you, I love you. Do you know I love you a lot? I said love you, that I will love you, I love you do you know.
+
+ The lyrics keeps repeated, which does not bring us much new information, therefore, it achieves 1 in creativeness.
+
+
+ Example 9: Lyric with bad coherence
+
+         0:00                      -0:33
+
+
+
+
+ Lyrics: that there is the one thing complete, is when you find new places, the names of places that you once knew, trying to find your children, I'm trying to find my eyes, I deny that it brings me. sunlight
+
+ The lyrics is difficult to understand what it means because of grammar errors and the lack of main plot, therefore it achieves 1 in coherence.
+
+
+
+
+                                                                                                                       Important Notes:
+
+                                                  Figure 13: Human evaluation survey: explanation of different metrics 2
+                        1. AI tools or bots are NOT ALLOWED! We take measurements to monitor your submissions and if we detect that you do not ﬁnish your task faithfully we will reject your hits.
+
+                      2. Please listen audio carefully. If you do not listen to each song carefully (or try to cheat in other ways), your results will NOT be accepted and we may revoke your qualiﬁcation.
+
+                                   3. Our singing voices are automatically synthesized, which inevitably make mistakes. Please focus on the quality of the lyrics, not the quality of singing voice.
+
+
+Please listen to the audio and rate the following criteria:
+
+
+  Lyric 1
+
+       Error
+
+
+ Intelligibility:
+    1 - Can not understand lyrics content
+    2 - Hard to understand lyrics content
+                                                                                                                              11314
+    3 - Neutral
+    4 - Easy to understand lyrics content
+    5 - Understand all lyrics content
+
+ Is the lyrics same to what you heard?
+     Music Sheet (Please expand AFTER you have answered previous question)
+
+    1 - Very diﬀerent
+    2 - Mostly diﬀerent
+  Lyrics: Oh I love you, I love you. Do you know I love you a lot? I said love you, that I will love you, I love you do you know.
+
+  The lyrics keeps repeated, which does not bring us much new information, therefore, it achieves 1 in creativeness.
+
+
+  Example 9: Lyric with bad coherence
+
+          0:00                  -0:33
+
+
+
+
+  Lyrics: that there is the one thing complete, is when you find new places, the names of places that you once knew, trying to find your children, I'm trying to find my eyes, I deny that it brings me. sunlight
+
+  The lyrics is difficult to understand what it means because of grammar errors and the lack of main plot, therefore it achieves 1 in coherence.
+
+
+
+
+                                                                                                                       Important Notes:
+                       1. AI tools or bots are NOT ALLOWED! We take measurements to monitor your submissions and if we detect that you do not ﬁnish your task faithfully we will reject your hits.
+
+                     2. Please listen audio carefully. If you do not listen to each song carefully (or try to cheat in other ways), your results will NOT be accepted and we may revoke your qualiﬁcation.
+
+                                 3. Our singing voices are automatically synthesized, which inevitably make mistakes. Please focus on the quality of the lyrics, not the quality of singing voice.
+
+
+Please listen to the audio and rate the following criteria:
+
+
+  Lyric 1
+
+         Error
+
+
+  Intelligibility:
+     1 - Can not understand lyrics content
+     2 - Hard to understand lyrics content
+     3 - Neutral
+     4 - Easy to understand lyrics content
+     5 - Understand all lyrics content
+
+  Is the lyrics same to what you heard?
+      Music Sheet (Please expand AFTER you have answered previous question)
+
+    1 - Very diﬀerent
+    2 - Mostly diﬀerent
+    3 - Neutral
+    4 - Mostly same
+    5 - Very same
+
+  Singability:
+     1 - Diﬃcult to sing with the entire lyricst
+     2 - Diﬃcult to sing with the most lyrics
+     3 - Neutral
+     4 - Easy to sing with the most of the lyrics
+     5 - Easy to sing with the entire lyrics
+
+  Is the melody eﬀectively emphasizes keywords in the lyrics?
+      1 - No keywords are emphasized by melody
+      2 - Hard to ﬁnd keywords are emphasized by melody
+      3 - Neutral
+      4 - The most of keywords are emphasized
+      5 - All keywords are emphasized
+
+  Coherence:
+    1 - Not coherent
+    2 - Most of lyric are NOT coherent
+    3 - Neutral
+    4 - Most of lyric are coherent
+    5 - Highly coherent
+
+  Creativeness:
+    1 - Not creative
+    2 - Hard to ﬁnd creative elements
+    3 - Neutral
+    4 - Easy to ﬁnd creative elements
+    5 - Highly creative
+
+
+
+
+                                                                 Figure 14: Human evaluation survey:
+                                                                                      Thank you !    the annotation task
+
+                                                                                                                                Time Spent
+
+                                                                                                        How much time did you spend to ﬁnish this tion task?
+
+
+
+
+                                                                                                                          Music Sheet Location
+
+                                                                                          Do you think the current location where you click to see the music sheet is ideal?
+
+
+
+
+                                                                                                                           Feedback (Optional)
+
+                                                                                             Do you have any feedback for this task? Let us know how we can improve!
+
+
+
+
+Submit
+                                                                                                                              11315
+

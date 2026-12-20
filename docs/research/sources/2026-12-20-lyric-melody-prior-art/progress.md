@@ -1,0 +1,6 @@
+- 2026-12-20T07:39:38-06:00 start: read prior symbolic-music + music-theory reports (do not repeat SongComposer/NotaGen/MuPT/ChatMusician table rows; ReLyMe already saved in music-theory/web)
+- 2026-12-20T07:41:13-06:00 saved+read SongMASS, TeleMelody, ROC, LSTM-GAN, Museformer, MelodyGLM, WholeSong, Songs-Across-Borders, unsup M2L, MeloForm PDFs; muzic READMEs (songmass/telemelody HF ckpts exist; roc gdrive); ReLyMe score_en.py rules read
+- 2026-12-20T07:43:44-06:00 LLM-era L2M: SongGLM, CSL-L2M, REFFLY, rule-DPO(2604.18489, prior save) read; HF/GH stats saved; Nichols 2009 + Dai 2020/2021/2022 structure stats read
+- 2026-12-20T07:46:46-06:00 craft (Pattison x8 pages), eval-practice (psychometrics 2611.21809, piano-metrics 2511.07268), datasets (DALI, SongCompose 3GB json Apache, Dai POP909 phrase labels MIT) saved; checked our scorer vs rules
+- 2026-12-20T07:48:12-06:00 searches with no hit (recorded): 2026 open EN+RU lyric-to-melody model; Russian lyric-melody corpus; correlation coefficient between lyric-fit rules and human ratings
+- 2026-12-20T07:48:12-06:00 report.md written; 65 fetches ok, 5 failed (logged in fetch-log.jsonl); xiaoice-band-kdd2018-page saved but wrong page content

@@ -1,0 +1,1346 @@
+                                             Songs Across Borders: Singable and Controllable Neural Lyric Translation
+
+                                                              Longshen Ou and Xichu Ma and Min-Yen Kan and Ye Wang
+                                                                           National University of Singapore
+                                                               {longshen, ma_xichu, kanmy, wangye}@comp.nus.edu.sg
+
+
+
+
+                                                                   Abstract                           them unsingable alone with the music. As a result,
+                                                                                                      the language barrier complicates the interaction
+                                                 The development of general-domain neural ma-         between artists and their audience.
+                                                 chine translation (NMT) methods has advanced
+
+
+
+
+arXiv:2305.16816v1 [cs.CL] 26 May 2023
+                                                 significantly in recent years, but the lack of          Obtaining singable lyric translations can facili-
+                                                 naturalness and musical constraints in the out-      tate the globalization of the music publishing in-
+                                                 puts makes them unable to produce singable           dustry to further promote the growth of its $5.9
+                                                 lyric translations. This paper bridges the singa-    billion USD market size (Verified Market Research,
+                                                 bility quality gap by formalizing lyric transla-     2022). However, song translation is unusually diffi-
+                                                 tion into a constrained translation problem, con-    cult for human translators, due to music constraints
+                                                 verting theoretical guidance and practical tech-
+                                                                                                      and style requirements. If we can construct lyric-
+                                                 niques from translatology literature to prompt-
+                                                 driven NMT approaches, exploring better adap-        specific machine translation (MT) systems that can
+                                                 tation methods, and instantiating them to an         produce drafts that satisfy these constraints and
+                                                 English-Chinese lyric translation system. Our        requirements, the difficulty and cost of lyric trans-
+                                                 model achieves 99.85%, 99.00%, and 95.52%            lation will be largely reduced, as lyricists and trans-
+                                                 on length accuracy, rhyme accuracy, and word         lators can start with such automatic drafts and can
+                                                 boundary recall. In our subjective evaluation,       focus on post-processing for quality and creativity.
+                                                 our model shows a 75% relative enhancement
+                                                 on overall quality, compared against naive fine-          However, obtaining singable lyrics from MT sys-
+                                                 tuning1 .                                              tems is challenging. Figure 1 shows two sentences
+                                                                                                        of lyrics from the song Let It Go, together with an
+                                             1 Introduction                                             MT output and a singable translation. We observe
+                                                                                                        a notable quality gap between them. While the MT
+                                             With the globalization of entertainment, it is becom- output correctly translates the source, it ignores all
+                                             ing increasingly common for people to appreciate           the criteria that matter to make the output singable:
+                                             songs in foreign languages. Meanwhile, artists are         (1) The second sentence of the MT outputs is unnat-
+                                             internationalizing their work and building territo- ural because of incoherent vocabulary selection and
+                                             ries worldwide. Nevertheless, an unfriendly barrier        lack of aesthetics. (2) Overcrowded syllables in the
+                                             exists between the artists and the audience: most          first sentence of the MT outputs force performers
+                                             commercial songs are not written in multiple lan- to break music notes in the orange box into multi-
+                                             guages. Worse still, most existing song translations       ple pieces to align them with lyrics. The rhythm
+                                                                                    let it go in intro
+                                             entirely ignore the music constraints, rendering           pattern consequently diverges from the composer’s
+                                                 1
+                                                   Code available at                                    intention. (3) The two-syllable word in the red
+                                                                                                  Subtitle
+                                                                                                                                        Composer / arranger
+                                             https://github.com/Sonata165/ControllableLyricTranslation  box is situated across a musical   pause (blue box),
+
+                                                                                                                                             
+                                                             
+                                                                                                                                         
+                                                                             
+                                                    Source (1)It's time to see            what I can do   (2)To test the li           mit and break through
+                                                MT outputs 是 时 候 看                        看我 能做 到什 么了 (e)    去 试 探 界                  限 和 破            坏 (ai)
+                                             Singable Trans. 该 看 看 我                       能 做 什 么 (e)       去 考 验 极                  限 和 突            破 (o)
+
+                                             Figure 1: Translation comparison of a general-domain NMT system (2nd row), already been adapted with parallel
+                                             lyric data, versus a singable translation (3rd row).
+
+                                                                                                                                            
+                                         5
+
+
+                                             
+causing an unnatural pronunciation. (4) The end-         poetry (Ghazvininejad et al., 2018) translation sepa-
+syllables (purple text) are not of the same rhyme        rately by adopting a similar methodology of adjust-
+pattern, making the output miss a key chance for         ing beam scores during beam search (referred to
+being poetic.                                            as biased decoding) to encourage the generation of
+   In contrast, the singable translation in the third    outputs with desired constraints. However, there is
+row outperforms the MT output in all four aspects,       plenty of room for improvement. As will be shown
+all while maintaining translation fidelity: it per-      in later sections, biased decoding not only fails at
+fectly aligns with each musical note, has the same       effectiveness of control, but also negatively impacts
+end-rhyme pattern for the two sentences (green           text quality and other simultaneously-controlled as-
+text), a natural stop at the musical pause, and higher   pects. Additionally, the inclusion of controlling
+naturalness. These properties make it a signifi-         aspects is insufficiently comprehensive. For exam-
+cantly more performable translation.                     ple, GagaST (Guo et al., 2022) omits controls for
+   To address these quality gaps to obtain singable      rhyme, but rhyming is actually a critical desired
+lyric translations from neural machine translation       property for song translations (Strangways, 1921).
+(NMT) systems, we formalize singable lyric trans-
+lation as an instance of constrained translation,        Lyric Generation. Research on building lyric-
+identify useful constraints, and propose a language-     specific language models shows the effectiveness
+pair independent approach that combines translatol-      of prompt-based control for outputs’ length, rhyme,
+ogy theoretical guidance with prompt-driven NMT.         stress pattern, and theme (Li et al., 2020; Ma et al.,
+Our contributions are:                                   2021; Xue et al., 2021; Ormazabal et al., 2022; Liu
+                                                         et al., 2022). However, several aspects remain to
+    • We design an effective and flexible prompt-        be enhanced.
+      based solution for necessary word boundary            First, the prompts’ forms vary: some works add
+      position control that enhances the outputs’        prompts by additive embedding vectors (Li et al.,
+      singability.                                       2020; Ma et al., 2021; Xue et al., 2021; Liu et al.,
+    • We find that reverse-order decoding signifi-       2022) and others by the prefix of input (Ormazabal
+      cantly contributes to the accuracy of prompt-      et al., 2022; Liu et al., 2022). The lack of compari-
+      based rhyme control. With this decoding strat-     son makes it difficult to conclude the best prompt
+      egy as the basis, we further design a rhyme        form for different control aspects.
+      ranking scheme to facilitate picking the best-        In addition, prior works did not control for some
+      suitable rhyme for translating input stanzas.      aspects in a well-designed manner. For example,
+                                                         (Liu et al., 2022) enhances the music–lyric com-
+    • We conduct comparative studies of different        patibility by controlling the number of syllables
+      prompt forms’ effectiveness for controlling        of each word in the output. However, music con-
+      each aspect—length, rhyme, and necessary           straints are usually not that tight so that such fine-
+      word boundary positions—and show the ad-           level controlling might be unnecessary. Addition-
+      vantage of prompt-based control over control       ally, we found that unfitted rhyme prompts damage
+      by modifying beam search.                          the output quality. However, we have not seen re-
+                                                         search suggesting how to choose the best suitable
+    • We show that adding back-translation of
+                                                         end-rhyme without naively traversing all possible
+      target-side monolingual data for fine-tuning
+                                                         rhyme prompts.
+      is more effective in adapting the model to the
+      lyric domain, compared with the more com-          Translatology: Singable Translation of Songs.
+      mon practice of in-domain denoising pretrain-      We attribute the inability of singable lyric transla-
+      ing.                                               tion from general-domain MT systems to the com-
+                                                         pletely different goal of lyric translation compared
+2    Related Work
+                                                         with normal interlingual translation (Low, 2005):
+Lyric/Poetry Translation. Designing domain-              without considering the rhythm, note values, and
+specific MT systems for poetic text translation, e.g.,   stress patterns from music, song translations that
+poetry and lyrics, is an emerging and underexplored      seem good on paper may become awkward when
+topic in MT. Two previous works conducted pio-           singing. When the auditory perception is domi-
+neering research on lyrics (Guo et al., 2022) and        nated by music (Golomb, 2005), the goal of trans-
+lation is not again predominated by preserving the        Compared to some earlier research that adds lexical
+semantics of source text (Franzon, 2008), but re-         constraints during beam search (Hokamp and Liu,
+quires skilled handling of non-semantic aspects           2017; Post and Vilar, 2018), the prompt based solu-
+(Low, 2013) to attain the music–verbal unity, mak-        tion has a faster decoding speed and higher output
+ing it even an unusually complex task for human           quality (Susanto et al., 2020), hence might be the
+translators (Low, 2003).                                  better option in our problem setting.
+   Theory and techniques from translatology pro-
+vide valuable guidelines for our method design.           3       Method
+Particularly, the “Pentathlon Principle” (§3.1) from      To bridge the gaps of previous research, we iden-
+(Low, 2003) is a widely accepted theoretical guid-        tify comprehensive controlling aspects from the
+ance to obtain singable song translations (Franzon,       translatology literature, propose prompt-based so-
+2008; Cheng, 2013; Stopar, 2016; Si-yang, 2017;           lutions for each aspect, and explore more effective
+Opperman et al., 2018; Sardiña, 2021; Pidhrushna,         foundation models and adaptation methods.
+2021). In addition, some practical translation tricks
+have also been mentioned in (Low, 2003), e.g., de-        3.1     Controlling Aspects
+termining the last word first and from back to front      Are there some universal rules that we can adopt
+when translating sentences in rhyme.                      to obtain singable translations? We first rule out
+                                                          some prospective answers. Strictly keeping the po-
+Denoising Pretraining. The deficiency of in-
+                                                          sitions of stressed syllables (Ghazvininejad et al.,
+domain data requires a powerful foundation model
+                                                          2018) is inappropriate as stressing certain sylla-
+to ensure translation quality. We found large-scale
+                                                          bles is the property of stress-timed language. In
+denoising sequence-to-sequence pretraining (Lewis
+                                                          contrast, syllable-timed languages, e.g., French
+et al., 2019) a great candidate in our problem set-
+                                                          and Mandarin, give syllables approximately equal
+ting because it has been shown to be particularly
+                                                          prominence. Aligning the characters’ tone with
+effective in enhancing model’s performance on text
+                                                          the melody (Guo et al., 2022) is also not a good
+generation tasks such as summarization (Akiyama
+                                                          choice. On the one hand, this rule only applies
+et al., 2021) and translation (Liu et al., 2020; Tang
+                                                          to tonal languages. On the other hand, this rule
+et al., 2020), and also on domain-specific applica-
+                                                          is increasingly being ignored by the majority of
+tions, e.g., (Yang et al., 2020; Soper et al., 2021;
+                                                          songs composed in recent decades (Gao, 2017),
+Obonyo et al., 2022). However, as indicated in
+                                                          indicating the marginalized importance of the intel-
+(Liu et al., 2020), the effectiveness of pretraining is
+                                                          ligibility of songs, especially in pop2 .
+related to the amount of monolingual data. In our
+                                                             To achieve a comprehensive and language-
+case where in-domain data are relatively deficient,
+                                                          independent method, we define “singable transla-
+adopting the same strategy for adaptation might not
+                                                          tion” as following the “Pentathlon Principle” from
+be optimal.
+                                                          (Low, 2003): that quality, singable translations
+Back-Translation. Back-translation (BT) and its           are obtained by balancing five aspects—singability,
+variants can effectively boost the performance of         rhythm, rhyme, naturalness, and sense. Table 1
+NMT models (Sennrich et al., 2015; Artetxe et al.,        lists these aspects and corresponding requirements,
+2017; Lample et al., 2018), and also show superior        and how we actualize them in our model. Particu-
+effectiveness in domain adaptation in low-resource        larly, we identify (1)–(3) as the controlling aspects
+settings (Hoang et al., 2018; Wei et al., 2020; Zhang     of our model and realize them with prompt-based
+et al., 2022). It is potentially a better adaptation      control, while (4) and (5) are achieved from the
+method and may lead to higher output naturalness,         perspectives of adaptation and pretraining.
+which is required by singable translations.
+                                                          3.2     Problem Formulation
+Prompt-based Methods. Adding prompts dur-                 We define the task that is tackled in this paper,
+ing fine-tuning shows strong performance on               singable and controllable lyric translation, as fol-
+lexical-constrained-MT (Susanto et al., 2020;             lows: given one line of lyrics X in a source lan-
+Chousa and Morishita, 2021; Wang et al., 2022), as        guage Lsrc and a set of desired properties of output
+well as broad applicability on various controlling            2
+                                                               For example, according to Apple Music, 61 of the 2022
+aspects such as output length (Lakew et al., 2019)        Top 100 Chinese pop songs are songs by Jay Chou, a Chinese
+and the beginning word of output (Li et al., 2022).       artist famous for unintelligible songs.
+    Aspects                                 Requirements                                                                Our Actualization
+(1) Singability   Outputs are suitable for singing with the given melodies.              Enhance music-lyric compatibility by prompt-based necessary word boundary control.
+(2) Rhythm        Outputs follow rhythm patterns in the music.                           Prompt-based length (number of syllables) control.
+(3) Rhyme         Outputs fulfil certain rhyme patterns.                                 Prompt-based end-rhyme control and paragraph-level rhyme ranking.
+(4) Naturalness   Outputs read like lyrics originally composed in the target language.   Adapting with back-translation of in-domain target-side monolingual data.
+(5) Sense         Outputs are fidelity to the meaning of source sentences.               Large-scale general-domain pretraining.
+
+
+                                Table 1: The “pentathlon principle” and the actualizations in our model.
+
+
+sentence {ltgt , rtgt , btgt }, generating text transla-
+tion Y in target language Ltgt for X by modeling
+P (Y |X, ltgt , rtgt , btgt ), where (1) the total number
+of syllables of sentence Y to be precisely equal to                                                         (a)                                      (b)
+length constraint ltgt ; (2) Y ends with a word that                                       Figure 2: Demonstration of the necessity of word bound-
+is in the same rhyme type of rhyme constraint rtgt ;                                       ary control. Blue box: musical pauses; orange box:
+(3) Y has word boundaries—the positions between                                            notes highlighted by downbeats; red box: words inter-
+                                                                                           rupted by musical pauses or highlighted notes; green
+two consecutive syllables that belong to different
+                                                                                           box: words without interruption.
+words—in all locations indicated in necessary word
+boundary constraint btgt ; (4) Y is of maximal nat-
+                                                                                           tain multi-syllable words that lies across musical
+uralness, and is fidelity to the sense of X.
+                                                                                           pauses, as the blue box in Figure 2, so that the
+3.3      Prompt Methods for Controlling                                                    performer has to make awkward intra-word pauses
+                                                                                           while singing (Guo et al., 2022), causing a drop in
+Two types of special tokens are constructed as                                             pronunciation acceptability. Besides, we observe
+prompts for sentence-level control. For each sen-                                          that positioning highlighted music notes, such as
+tence, the length and rhyme prompts are single to-                                         high notes or downbeats, as the orange box in Fig-
+ken len_i and rhy_j, indicating the desired number                                         ure 2, onto a multi-syllable word’s second or later
+of syllables of the output is i and that the desired                                       syllables can bring similar adverse effects due to
+end-rhyme type of output is j. The prompt for nec-                                         abrupt changes of pitch and tension3 .
+essary word boundaries is a sequence of special                                               We address these issues by carefully designing
+tokens, bdr = {bdr_0, bdr_1}len_i , indicating the                                         the placement of word boundaries in outputs, i.e.,
+desired word boundary positions.                                                           the points between two consecutive syllables that
+   During the training process, these prompts are                                          are from different words. Our aim is to ensure that
+derived from the analysis of target-side sentences,                                        word boundaries align precisely with the bound-
+guiding the model towards generating sentences                                             aries in music, i.e., the melody boundaries, which
+with corresponding properties. Consequently, there                                         occur at musical pauses and before highlighted
+is no need for accompanying music during train-                                            notes (the blue and orange boxes in Figure 2). In
+ing. At the inference stage, prompts can be crafted                                        this way, we achieve higher compatibility between
+from either music or source-side sentences. For an                                         the output sentences and the accompanying music,
+overview of the system workflow, please refer to                                           enhance the fluency and consistency of pronuncia-
+Figures 3b and 3c.                                                                         tion during singing, and hence lead to the gain of
+   We conducted a group of experiments to test                                             singability.
+three different prompt methods to determine the                                               This solution is achieved by prompt-based word
+best one for each control aspect. They are (1) Enc-                                        boundary control. We use the prompt bdr to repre-
+pref: prompts are injected into the encoder’s input                                        sent melody boundary positions, indicating neces-
+as a prefix. (2) Dec-pref: prompts are injected                                            sary word boundary positions. bdr is a sequence
+into the decoder’s input as a prefix. (3) Dec-emb:                                         of special tokens, and each token corresponds to
+prompts are embedded into a vector and added                                               one syllable in the output. There are two types of
+toward the decoder’s input.                                                                special interior tokens: bdr_1 and bdr_0, represent-
+                                                                                           ing after the corresponding syllable “there should
+3.4      Word Boundary Control                                                             be a word boundary” and “we do not care if there
+Intra-word pause is a typical disfluency pattern of                                            3
+                                                                                               Stress-timed languages have another solution to this sec-
+beginning language learners (Franco et al., 1998).                                         ond problem, i.e., put a stressed syllable at the highlighted
+However, improperly translated lyrics usually con-                                         note. Here we discuss another generic solution.
+is a boundary”, respectively. At test time, bdr is        the first step of reverse-order decoding to obtain
+obtained from accompanying music and serves as            the end-word probability distribution,
+additional inputs. A well-trained word-boundary-
+                                                                      P (y−1 |X, ltgt , btgt , rhy_0)
+aware model can hence place word boundaries at
+the desired positions to achieve better music–lyric                    = [p(w1 ), p(w2 ), . . . , p(wv )],                (1)
+compatibility. For locations where bdr_0 is present       where the v is the vocabulary size of the target
+(“don’t care”), the translation model operates un-        language. Note that the p(wj ) not only indicates
+constrained, maximizing translation naturalness.          the end-word probability, but also predicts output
+   During training, length and rhyme prompts can          text quality and the likelihood of satisfaction of
+be obtained directly from the target sentences in         length and word boundary constraints of the rhyme-
+the training samples, but not again for necessary         unconstrained model, from a greedy point of view.
+word boundary prompts because they have to be ob-         Intuitively, starting with tokens with low proba-
+tained from accompanying music which is absent            bilities will pull down the corresponding beams’
+in training. Nevertheless, we offer a solution: we        scores and degrade the output quality. On the con-
+randomly sample from all actual word boundary             trary, sentences with higher quality can be obtained
+positions from the target-side text and use this sam-     by starting decoding with wj with higher p(wj ),
+pled subset as “pseudo ground truth” to construct         and we achieve this by giving the model a rhyme
+bdr for training.                                         prompt that guides it towards starting with such
+                                                          wj . We sum up the probability in Eq. 1 within
+3.5   Reverse Order Decoding
+                                                          each rhyme type to obtain the rhyme distribution
+3.5.1 Sentence-Level Control                              of given inputs,
+We imitate the process of human translators trans-                                X
+                                                                       pi =                 p(wj )
+lating texts in rhyme: translating the last word first,
+                                                                                Rhy(wj )∈rhyme i
+and from back to front, which is an old trick to keep
+rhyming patterns from being forced (Low, 2003).           P (Rhy(Y )|X, ltgt , btgt , rhy_0)
+We implement this by reverse-order decoding. Dur-
+                                                                          = P (Rhy(y−1 )|X, ltgt , btgt , rhy_0)
+ing fine-tuning with parallel data, we reverse the
+word order of target-side text while retaining the                        = [p1 , p2 , . . . , pu ],
+source-side text unchanged. This approach mini-           where Rhy(·) is a map between a word or the end-
+mally changes the structure and workflow of off-          word of a sentence to its rhyme type, u is the num-
+the-shelf translation models.                             ber of rhyme types in the target language. For a
+3.5.2 Paragraph-Level Ranking                             certain rhyme type i, a higher pi value indicates a
+                                                          higher probability of successful rhyming and higher
+Controllability alone is not enough. For a given in-
+                                                          output quality.
+put sentence, the rhyming usually only looks good
+                                                            When translating a paragraph of lyrics, we have
+in certain rhyme types but appears forced in oth-
+                                                          multiple sentences together with their correspond-
+ers (see Appendix C.2 for details). No matter how
+                                                          ing length and boundary prompts as input:
+good the controllability is, the output quality will
+be severely damaged if an ill-fitting rhyme prompt          X = [X1 , X2 , . . . , Xn ], with prompts
+is provided by the user. To avoid such problems,            [(ltgt1 , btgt1 ), (ltgt2 , btgt2 ), . . . , (ltgtn , btgtn )].
+we need to determine the most suitable end-rhyme
+                                                          With the assumption that every sentence is of equal
+for translating one sentence, and further one para-
+                                                          importance, we compute a normalized rhyme dis-
+graph consisting of multiple sentences. Previous
+                                                          tribution for this paragraph by
+research left this problem unsolved.
+   Fortunately, our reverse-order decoder simplifies          P (Rhy(Yk )) = f (Xk , ltgtk , btgtk , rhy_0),
+the rhyme ranking process. During training, we use                                Xn
+an additional special token rhy_0 to nullify rhyme           P (Rhy(Y)) = softmax(   P (Rhy(Yk )))
+constraints for output. We achieve this by randomly                                             k=1
+converting a portion of each type of rhyme prompt         where f refers to the first step of reverse-order
+to rhy_0 during training. At inference time, for a        decoding. We then use P (Rhy(Y)) as the rhyme
+given source sentence Xi and prompts ltgt , rtgt and      ranking score of this paragraph to guide the rhyme
+btgt , we first use rhy_0 as the rhyme prompt to do       selection.
+                                            zh_CN <rhy_10> 张慌措失我的来醒 </s>
+           Transformer                                                     tion sharing platform4 . For target-side monolingual
+             Encoder
+                                                                           data, we adopted lyric data from three publicly-
+                                                      Transformer
+                                                        Decoder            available datasets567 , resulting in about 5.5M sen-
+  <len_5> [bdr_0, bdr_0, bdr_0,                                            tences after deduplication. For details of dataset
+bdr_1, bdr_0, bdr_0, bdr_0, bdr_0]
+ en_XX I woke up in a panic </s>       </s> zh_CN <rhy_10> 张慌措失我的来醒 </s>   statistics and splits, data preprocessing, and back
+                                            (a)                            translation, please refers to Appendix A.
+
+               Model
+                                                               Model       4.1    Model Configuration
+                                              Music
+                                     loss
+                                                                           We adopted Multilingual BART (Liu et al., 2020)
+                                                             Ranking
+                 (b)                                        (c)            as the foundation model. We set the batch size to
+                                                                           the largest possible value to fit into one NVIDIA
+Figure 3: (a): Structure of our English-to-Chinese lyric                   A5000 GPU (24G), did simple searching for best
+translation system. (b): Workflow of the fine-tuning                       learning rate, and kept the majority of other hyper-
+stage. (c) Workflow of the inference stage.
+                                                                           parameters as default. For all experiments, models
+                                                                           were first trained to converge on back-translated
+3.6     Utilizing Monolingual Data                                         data, and fine-tuned with parallel data afterward.
+                                                                           Please refer to Appendix B for implementation de-
+In-domain parallel data suffer from two issues.
+                                                                           tails and hyperparameter setting.
+First, its amount is so limited that it is not com-
+parable with general-domain data. Second, there                            4.2    Evaluation
+are severe quality issues when target-side lyrics are
+translated by online communities, including wrong                          The following metrics are used for objective evalua-
+translation (Li, 2020), creative treason (Zhang,                           tion: Sacre-BLEU (Post, 2018), TER (Snover et al.,
+2022), over-domestication (Xie and Lei, 2022), etc.                        2006), length accuracy (LA), rhyme accuracy (RA),
+                                                                           and word boundary recall (BR). BLEU is a stan-
+   To mitigate the issue of data quantity and
+                                                                           dard metric for various translation models. TER is
+quality, we seek help from target-side monolingual
+                                                                           also adopted because it directly reflects how much
+lyric data. Our approach involves incorporating
+                                                                           effort the lyricists need to spend to convert model
+back-translation (Sennrich et al., 2015) of target-
+                                                                           outputs to perfectly singable lyrics. For length and
+side in-domain monolingual data to augment the
+                                                                           rhyme control, we compare outputs’ lengths and
+parallel data for fine-tuning. To demonstrate its
+                                                                           rhymes with desired constraints and compute the
+effectiveness, we conduct a comparative study with
+                                                                           accuracy. For word boundary control, we first ob-
+the adaptation method in (Guo et al., 2022), which
+                                                                           tain outputs’ word boundary locations using the
+performs sentence-level denoising pretraining
+                                                                           Jieba tokenizer8 , and then compute the recall value
+(Lewis et al., 2019) with in-domain data after
+                                                                           with the necessary word boundary prompts, indicat-
+general-domain pretraining.
+                                                                           ing the ratio of satisfied desired word boundaries.
+                                                                              For models that are constraint-aware for any con-
+   Taken together, these innovations form our fi-                          trolling aspects, we conducted testing over two
+nal control method, which we can apply to any                              groups of experiments, as below:
+foundation model. In the evaluation that follows,
+                                                                              Target as constraints (tgt-const): For a given
+we instantiate our techniques with Multilingual
+                                                                           sentence pair, the length constraint is equal to the
+BART (refer to Figure 3 for structure and work-
+                                                                           number of syllables of the target-side sentence; the
+flow), producing the Singable Translation (Row 3)
+                                                                           rhyme constraint is equal to the rhyme category
+in Figure 1. Additional case studies are featured in
+                                                                           of the end-word of the target-side sentence; the
+Appendix C.
+                                                                           boundary constraints are randomly sampled from
+                                                                           word boundaries inside the target sentences. In this
+4     Experiment                                                           setting, the BLEU and TER scores represent the
+                                                                           text quality directly.
+We tested our methods with English–Chinese lyric
+                                                                              4
+translation. We obtained a small amount of parallel                             https://lyricstranslate.com/
+                                                                              5
+                                                                                https://github.com/liuhuanyong/MusicLyricChatbot
+data (about 102K paired sentences after deduplica-                            6
+                                                                                https://github.com/gaussic/Chinese-Lyric-Corpus
+tion) by crawling data of both English–Chinese and                            7
+                                                                                https://github.com/dengxiuqi/ChineseLyrics
+                                                                              8
+Chinese–English pairs from an online lyric transla-                             https://github.com/fxsjy/jieba
+                                   Tgt-const                                        Src-const
+         Model      BLEU↑       TER↓ LA↑ RA↑                  BR↑      BLEU↑        LA↑ RA↑             BR↑
+        Baseline      21.71      70.04    20.54     37.49    62.28     (21.71)     18.15      8.04      55.88
+        Ours          30.69      49.72    99.85     99.00    95.52      16.04      98.25     96.53      89.77
+
+Table 2: Results of our final model versus the baseline model. Baseline: mBART pretraining + finetuning with
+parallel data. Ours: mBART pretraining + finetuning with BT and parallel data + full constraints. LA, RA, BR refer
+to length accuracy, rhyme accuracy, and boundary recall, respectively. The best result is bolded. BLEU scores of
+baseline in the src-const setting, given in (parentheses), is not considered in the comparison in this and following
+tables.
+
+
+   Source as constraints (src-const): For a given            Model                                 BLEU↑       TER↓
+sentence pair, the length constraint is equal to the
+number of syllables of the source-side sentence;             Transformer                            8.97       84.92
+the rhyme constraint is randomly sampled from the            mBart w/o ft                          16.44       84.64
+real rhyme type distribution of lyrics in the target         mBart pt + ft (baseline)              21.71       70.04
+language, obtained from our monolingual dataset;             + In-domain denoise pt                22.18       68.61
+the boundary constraints are randomly sampled                + BT target side mono data            25.53       64.22
+from word boundaries inside the source sentences.
+                                                            Table 3: Comparison of unconstrained models. Best
+This setting simulates real-world lyric translation         result in bold.
+cases and is more challenging.
+   In src-const, we do not compare constrained
+models with unconstrained ones on BLEU or com-                                 Tgt-const               Src-const
+                                                             Model     BLEU↑    TER↓ Len acc↑       BLEU↑ Len acc↑
+pute TER for outputs, as target-side sentences often
+possess distinct properties (e.g., # syllables) from        Baseline   21.32     69.89     20.78     (21.32)    18.48
+                                                            Dec-emb    22.06     67.11     24.18      21.42     21.52
+prompts generated by source sentences, rendering            Dec-pref   22.16     62.77     82.94      18.61     80.30
+them not the ground truth. Owing to the divergence          Enc-pref   23.29     61.30     86.49      19.12     83.78
+between references and prompts, models with more
+constraints yield lower BLEUs, and TER in src-              Table 4: Comparison of prompt methods for length
+const fails to accurately reflect translation quality.      constraints. Decoding direction: normal. Best result in
+                                                            bolded, second best underlined.
+   We compare our model with two baselines. The
+first is the unconstrained and un-adapted Baseline
+model presented in Table 2. The second is GagaST
+(Guo et al., 2022), which, to the best of our knowl-        boundary while maintaining a high text quality en-
+edge, is the only prior work on lyric translation.          ables our model to generate singable lyric trans-
+Due to data acquisition difficulties, we did not            lations. In addition, the controlling mechanism
+perform a model-level comparison with GagaST.               remains effective in the src-const setting, showing
+Instead, we compared the effectiveness of their             the generalizability of our methods.
+adaptation (in-domain denoising pre-training) and
+control method (biased decoding) with ours (BT
+                                                            5.1   Unconstrained Models
+and prompt-based control), and compare genera-
+tion results through subjective evaluation.                 As in Table 3, both general-domain pretraining
+                                                            and in-domain fine-tuning are necessary to ensure
+5   Results
+                                                            translation quality. There are performance drops
+Table 2 shows the results of our final model. In            if any of the two components are canceled from
+the tgt-const setting, our model surpasses the base-        the unconstrained model. Meanwhile, fine-tuning
+line model on all objective aspects, not only with          with back-translated in-domain monolingual data
+much higher BLEU and lower TER scores, but                  further contributes to the performance gain, show-
+also achieves almost perfect length and rhyme ac-           ing higher adaptation effectiveness than in-domain
+curacies and a competitive boundary recall score.           pretraining. We also show BT’s contribution to
+The success of controlling length, rhyme, and word          improving naturalness in §5.5.
+                              Tgt-const                       Src-const                                                      Tgt-const                  Src-const
+  Model       BLEU↑          TER↓ LA↑            RA↑      BLEU↑ LA↑                RA↑              Model           BLEU↑   TER↓ LA↑        RA↑     BLEU↑ LA↑         RA↑
+                                                                                                     Len only       26.86   56.48   99.43   40.04   (20.91)   97.70   8.44
+W/o ctrl       21.48         62.65     86.87    39.88     (17.38)     84.61        8.19    L-to-R    + Biased dec   24.77   59.68   98.50   83.18    18.58    96.38   80.90
+Dec-emb        21.18         63.27     84.97    39.90      17.05      82.95         7.87             Dec-pref       28.81   52.04   98.25   94.88    18.82    96.21   84.00
+Enc-pref       23.30         58.57     87.06    85.77      14.91      83.97        64.21             Len only       26.04   57.09   98.95   43.36   (20.63)   96.85    8.41
+Dec-pref       22.92         58.84     85.16    96.66      14.26      81.43        88.52   R-to-L    + Biased dec   26.45   57.82   98.83   86.99    16.68    96.90   79.28
+                                                                                                     Dec-pref       29.59   50.95   99.25   99.23    16.89    97.60   96.80
+
+Table 5: Comparison of prompt methods for rhyme
+constraints, when controlling length and rhyme together                                    Table 8: Comparison of rhyme control performance of
+with reverse-order decoding. The best result is marked                                     biased decoding and prompt method. L-to-R: decode in
+in bold, the second best underlined. W/o ctrl: length-                                     normal order; R-to-L: decode in reverse order. In each
+control-only model.                                                                        group, the best result is marked by boldface, the second
+                                                                                           best is marked by underline.
+                          Tgt-const                               Src-const
+ Model      BLEU↑      TER↓ LA↑ RA↑             BR↑     BLEU↑     LA↑ RA↑           BR↑
+W/o ctrl.    29.60     51.02   99.40   99.20    75.20   (16.57)   97.80    96.81   58.49   5.3      Prompt-Based Word Boundary Control
+Dec-emb      30.86     49.93   99.85   99.15    94.19    15.84    97.99    96.58   87.52
+Dec-pref     30.24     50.44   99.78   99.12    81.37    16.48    97.93    96.95   72.36
+Enc-pref     30.73     49.91   99.79   98.93    94.96    15.88    98.09    96.61   89.62
+                                                                                           As in Table 7, prompt-based control is much more
+                                                                                           successful than biased decoding in word boundary
+Table 6: Comparison of prompt methods for word                                             control, not only achieving high boundary recall
+boundary constraints. Decoding direction: reverse. The                                     (95.22% and 89.77%) but also slightly raising the
+best result in bold, the second best, underlined. W/o                                      length accuracy and text quality. On the contrary,
+ctrl: model with only length and rhyme control.
+                                                                                           biased decoding contributes limited power to word
+                                                                                           boundary control with the expense of significant
+                                Tgt-const                      Src-const
+    Model        BLEU↑         TER↓ LA↑           BR↑      BLEU↑ LA↑               BR↑     drops in text quality and length control accuracy.
+Length-only          26.86     56.48    99.43     73.31     (20.91)       97.70    60.62
++ Biased dec         17.19     68.68    87.14     75.60      13.85        84.92    65.51   5.4      Prompt-Based Reverse-Order Decoding
++ Prompt             27.21     56.07    99.77     95.22      16.04        98.25    89.77
+                                                                                           Prompt vs. Biased Decoding. As in Table 8, the
+Table 7: Comparison of prompt and biased decoding                                          prompt-based method again shows higher effective-
+for word boundary control. Best in bold; second best,                                      ness in rhyme control, while the biased decoding
+underlined.                                                                                again negatively impacts text quality. As in Ap-
+                                                                                           pendix C.3, the prompt-based control enables the
+                                                                                           model to adjust the expression of the entire sen-
+5.2         Best Prompt Methods
+                                                                                           tence according to the given desired rhyme, achiev-
+We select the most effective prompt method for dif-                                        ing higher consistency, but the biased decoding
+ferent controlling aspects in our final model. Here                                        sometimes abruptly changes the end-word to ful-
+are the effectiveness comparisons.                                                         fill the constraint without considering whether it
+   Length Control. As shown in Table 4, the                                                is compatible with input sentence and target-side
+encoder-side prefix is the best prompt method for                                          context.
+length control, with the highest length accuracy                                               Normal vs. Reverse. Reverse-order decod-
+and higher translation quality than dec-pref.                                              ing further raise the performance of prompt-based
+   Rhyme Control. As shown in Table 5, the                                                 rhyme control, but conversely, only brings marginal
+decoder-side prefix is the best method for rhyme                                           improvement to biased-decoding-based control. A
+control, with a significantly higher rhyme accuracy                                        possible explanation is the inability of biased de-
+than the second-best method encoder-side prefix.                                           coding to handle polyphones (see Appendix C.3).
+   Word Boundary Control.9 As shown in Ta-                                                 We observed multiple cases where one of the pro-
+ble 6, enc-pref is the best for word boundary con-                                         nunciation of the end-word in its output does satisfy
+trol with much higher effectiveness than dec-pref.                                         the rhyme requirement, but is not the pronunciation
+It has comparable performance with dec-emb in                                              in that context. On the contrary, the prompt-based
+tgt-const, but shows stronger controllability in the                                       control is aware of the whole target-side sentence,
+src-const setting, indicating better generalizability.                                     and hence better controllability is achieved.
+
+   9
+     BT data are not added to length and rhyme control exper-                              5.5      Human Evaluation
+iments to maximize the performance differences of different
+methods, but are added in word boundary control experiments                                We employ five students from a local university
+because boundary awareness is much slower to learn.                                        with music performance or lyric composing back-
+    Model      Sense   Naturalness   Compatibility   STS    ance of translatology theories. Specifically, we
+Baseline       4.02       3.80            2.53       2.04   used back-translation to enhance translation quality
+GagaST         3.84       3.72            4.01       2.97   and naturalness. We compared the effectiveness of
+Ours           3.95       3.78            4.42       3.57   different prompt methods in different controlling
+- bdr          3.91       3.72            4.21       3.46   aspects and showed their advantage over biased
+   - rhy       4.15       4.03            4.21       3.24
+       - len   4.36       3.96            2.64       2.31
+                                                            decoding. We designed an effective word boundary
+                                                            control approach and presented a training strategy
+Table 9: Subjective evaluation results. bdr: word bound-    without the help of music data. We demonstrated
+ary control; rhy: rhyme control; len: length control.       the effectiveness of reverse-order decoding in NMT
+                                                            models for rhyme control and showed how it helps
+                                                            users to choose the best suitable rhymes for a para-
+grounds. We let participants evaluate outputs on
+                                                            graph of source text.
+five-point scales and take the average as the final
+                                                               This work does not explore more detailed prompt
+score. Evaluations are from four dimensions: (1)
+                                                            manipulation, such as using varied prompts for the
+sense, whether the translation output retains the
+                                                            same constraint or examining prompt order’s im-
+meaning of the input sentence; (2) naturalness,
+                                                            pact on performance. We leave these investigations
+whether the translation output sounds like lyrics
+                                                            for future research.
+composed initially in the target language; (3) music–
+lyric compatibility, the degree of outputs and music        Limitations
+match with each other and the consequent singa-
+bility gain; (4) Singable Translation Score (STS),          The current system may require the user to have
+the overall quality as singable translations, a single-     some music knowledge to compose the word
+value metric considering the satisfaction of all five       boundary prompt from music. Hence, more ef-
+perspectives in the Pentathlon Principle (§3.1)10 .         forts need to be made to fulfill this gap before such
+   Table 9 shows the subjective evaluation results          a system can operate fully automatically without
+of baseline, GagaST (Guo et al., 2022), our model,          the human user providing word boundary prompt
+and some ablated variants. On the STS metric,               themselves.
+which is the ultimate goal of singable lyric transla-          We use the back-translation of mono-lingual data
+tion, our model significantly outperforms the base-         to augment the parallel training data, but the qual-
+line and GagaST by 75.0% and 20.2%, showing its             ity, especially the text style of back-translations
+ability to generate singable translations. Besides,         has room to improve. Although we have tried us-
+our model performs especially well on music–lyric           ing iterative BT to gradually refine the backward
+compatibility, by 74.7% and 10.2% higher scores             direction MT model to adapt its outputs to lyric
+than the baseline and GagaST. In contrast, the base-        style, we found some errors gradually accumulated
+line model performs worst on the two metrics.               in the back-translated data, which finally made our
+   In addition, we show the contributions of differ-        model perform unsatisfactorily for negative sen-
+ent components by the ablated studies. The word             tences, together with the decrease of controlling
+boundary control raises music–lyric compatibility           effectiveness. Further exploration is needed in this
+(+0.21) and overall quality (+0.11). The contribu-          aspect.
+tion from rhyme control is majorly on the overall              Similar to chat text, lyrics are usually composed
+quality part (+0.22), but with the expense of sense         in short sentences. Sometimes it would be challeng-
+(-0.24) and naturalness (-0.31). Length control is          ing to guarantee the consistency of style and mean-
+the foundation of music–lyric compatibility (+1.57)         ing for different sentences, if the current sentence-
+and STS (+0.93), but with some expense of sense (-          level translation system are adopted. Hence, for
+0.21). Adaptation with BT increases sense (+0.34)           building future lyric translation systems, it would
+and naturalness (+0.16).                                    be a better option to translate the lyrics directly at
+                                                            the paragraph level or document level.
+6    Conclusion
+                                                            Ethics Statement
+We discussed how to obtain singable translations
+with prompt-driven NMT systems with the guid-               Our system will help facilitate the creation/re-
+   10
+      Translation outputs are available at                  creation of lyrics for song composers. In addition,
+https://www.oulongshen.xyz/lyric_translation                although our system is implemented in the direction
+of English-to-Chinese, the controlling aspects and           Research Workshop, pages 159–165, Online. Associ-
+approaches are universal because we did not take             ation for Computational Linguistics.
+any language-specific aspects into account; hence          Mikel Artetxe, Gorka Labaka, Eneko Agirre, and
+can be easily implemented in other language pairs.           Kyunghyun Cho. 2017. Unsupervised neural ma-
+Besides, the method and system discussed in this             chine translation. arXiv preprint arXiv:1710.11041.
+paper are suitable for creating/re-creating singable       Hui Tung Cheng. 2013. Singable Translating: A Viewer-
+song lyrics in languages beyond the original ver-            oriented Approach to Cantonese Translation of Dis-
+sion. They also have the potential to benefit lan-           ney Animated Musicals. Ph.D. thesis, Chinese Uni-
+guage learning by translating domestic languages             versity of Hong Kong.
+into other languages the learner is studying and           Katsuki Chousa and Makoto Morishita. 2021. Input
+facilitating learning by singing.                            augmentation improves constrained beam search for
+   This methodology has limitations by putting the           neural machine translation: NTT at WAT 2021. In
+singability into priority. Translations from this sys-       Proceedings of the 8th Workshop on Asian Transla-
+                                                             tion (WAT2021), pages 53–61, Online. Association
+tem may sometimes not convey the exact meaning               for Computational Linguistics.
+of the lyrics in the source language, causing misun-
+derstanding in this case. For cases where conveying        Alexandre Défossez. 2021. Hybrid spectrogram and
+                                                             waveform source separation. In Proceedings of the
+the original meaning is crucial, e.g., advertising and
+                                                             ISMIR 2021 Workshop on Music Source Separation.
+serious art songs, the translation outputs need to be
+checked and revised when necessary by the user             Horacio Franco, Leonardo Neumeyer, and Harry Bratt.
+before further usage.                                        1998. Modeling intra-word pauses in pronunciation
+                                                             scoring. In STiLL-Speech Technology in Language
+   For the training and evaluation of our system,            Learning.
+all data is publicly available online. Specifically,
+Chinese Lyric Corpus11 is a public GitHub repos-           Johan Franzon. 2008. Choices in song translation:
+                                                             Singability in print, subtitles and sung performance.
+itory with an MIT license. Lyricstranslate.com is            The Translator, 14(2):373–399.
+a lyric translation sharing platform, where all par-
+allel lyrics we obtained are publicly available in         Fei Gao. 2017. 歌曲写作中旋律与歌词的关系. 当代
+this website. We adhere to the rules specified in            音乐, (24):106–107.
+the website’s robots.txt file when crawling. For all       Marjan Ghazvininejad, Yejin Choi, and Kevin Knight.
+existing scientific artifacts used in this research, in-    2018. Neural poetry translation. In Proceedings of
+cluding datasets, models, and code, we ensure they          the 2018 Conference of the North American Chap-
+                                                            ter of the Association for Computational Linguistics:
+are used in their original intended usage. For hu-          Human Language Technologies, Volume 2 (Short Pa-
+man evaluation, we collect evaluation scores with-          pers), pages 67–71.
+out personal identifiers for subjective evaluation
+to ensure a fair comparison. We ensure that the            Harai Golomb. 2005. Music-linked translation [mlt] and
+                                                             mozart’s operas: Theoretical, textual, and practical
+questionnaire does not contain any offensive con-            perspectives. In Song and Significance, pages 121–
+tent. Please refer to Appendix E for more details            161. Brill.
+of subjective evaluation.
+                                                           Fenfei Guo, Chen Zhang, Zhirui Zhang, Qixin He,
+                                                             Kejun Zhang, Jun Xie, and Jordan Boyd-Graber.
+Acknowledgements                                             2022. Automatic song translation for tonal languages.
+                                                             arXiv preprint arXiv:2203.13420.
+This project was funded by research grant A-
+0008150-00-00 from the Ministry of Education,              Vu Cong Duy Hoang, Philipp Koehn, Gholamreza
+Singapore.                                                   Haffari, and Trevor Cohn. 2018. Iterative back-
+                                                             translation for neural machine translation. In Pro-
+                                                             ceedings of the 2nd workshop on neural machine
+                                                             translation and generation, pages 18–24.
+References
+                                                           Chris Hokamp and Qun Liu. 2017. Lexically con-
+Kazuki Akiyama, Akihiro Tamura, and Takashi Ni-              strained decoding for sequence generation using grid
+  nomiya. 2021. Hie-BART: Document summarization             beam search. arXiv preprint arXiv:1704.07138.
+  with hierarchical BART. In Proceedings of the 2021
+  Conference of the North American Chapter of the          Terry K Koo and Mae Y Li. 2016. A guideline of
+  Association for Computational Linguistics: Student         selecting and reporting intraclass correlation coeffi-
+                                                             cients for reliability research. Journal of chiropractic
+  11
+       https://github.com/gaussic/Chinese-Lyric-Corpus       medicine, 15(2):155–163.
+Surafel Melaku Lakew, Mattia Di Gangi, and Mar-            Ishmael Obonyo, Silvia Casola, and Horacio Saggion.
+  cello Federico. 2019. Controlling the output length         2022. Exploring the limits of a base BART for multi-
+  of neural machine translation. arXiv preprint               document summarization in the medical domain. In
+  arXiv:1910.10408.                                           Proceedings of the Third Workshop on Scholarly Doc-
+                                                              ument Processing, pages 193–198, Gyeongju, Repub-
+Guillaume Lample, Alexis Conneau, Ludovic Denoyer,            lic of Korea. Association for Computational Linguis-
+  and Marc’Aurelio Ranzato. 2018. Unsupervised ma-            tics.
+  chine translation using monolingual corpora only. In
+  6th International Conference on Learning Represen-       Suezette Opperman, Marlie Van Rooyen, and Kobus
+  tations, ICLR 2018, Vancouver, BC, Canada, April           Marais. 2018. An inter-semiotic approach to transla-
+  30 - May 3, 2018, Conference Track Proceedings.            tion: Leonard cohen in afri-kaans. Literator: Journal
+  OpenReview.net.                                            of Literary Criticism, Comparative Linguistics and
+                                                             Literary Studies, 39(1):1–9.
+Mike Lewis, Yinhan Liu, Naman Goyal, Marjan
+  Ghazvininejad, Abdelrahman Mohamed, Omer Levy,           Aitor Ormazabal, Mikel Artetxe, Manex Agirrezabal,
+  Ves Stoyanov, and Luke Zettlemoyer. 2019. Bart: De-        Aitor Soroa, and Eneko Agirre. 2022. Poelm: A
+  noising sequence-to-sequence pre-training for natural      meter-and rhyme-controllable language model for
+  language generation, translation, and comprehension.       unsupervised poetry generation. arXiv preprint
+  arXiv preprint arXiv:1910.13461.                           arXiv:2205.12206.
+                                                           Olena Pidhrushna. 2021. Functional approach to songs
+Piji Li, Haisong Zhang, Xiaojiang Liu, and Shuming
+                                                             in film translation: Challenges and compromises. In
+   Shi. 2020. Rigid formats controlled text generation.
+                                                             SHS Web of Conferences, volume 105. EDP Sciences.
+   In Proceedings of the 58th annual meeting of the
+   association for computational linguistics, pages 742–   Matt Post. 2018. A call for clarity in reporting bleu
+   751.                                                     scores. arXiv preprint arXiv:1804.08771.
+Yafu Li, Yongjing Yin, Jing Li, and Yue Zhang. 2022.       Matt Post and David Vilar. 2018. Fast lexically con-
+  Prompt-driven neural machine translation. In Find-        strained decoding with dynamic beam allocation
+  ings of the Association for Computational Linguistics:    for neural machine translation. arXiv preprint
+  ACL 2022, pages 2579–2590.                                arXiv:1804.06609.
+Yuanze Li. 2020. 英文歌词翻译存在的问题及应遵                            Lucía Camardiel Sardiña. 2021. The Translation of
+  循原则. 山西青年.                                                 Disney Songs into Spanish: Differences Between the
+                                                             Peninsular Spanish and the Latin American Span-
+Nayu Liu, Wenjing Han, Guangcan Liu, Da Peng, Ran            ish Versions. Ph.D. thesis, University of Hawai’i at
+  Zhang, Xiaorui Wang, and Huabin Ruan. 2022. Chip-          Manoa.
+  Song: A controllable lyric generation system for Chi-
+  nese popular song. In Proceedings of the First Work-     Rico Sennrich, Barry Haddow, and Alexandra Birch.
+  shop on Intelligent and Interactive Writing Assistants     2015.     Improving neural machine translation
+  (In2Writing 2022), pages 85–95, Dublin, Ireland. As-       models with monolingual data. arXiv preprint
+  sociation for Computational Linguistics.                   arXiv:1511.06709.
+
+Yinhan Liu, Jiatao Gu, Naman Goyal, Xian Li, Sergey        Chen Si-yang. 2017. Practical strategies for devising
+  Edunov, Marjan Ghazvininejad, Mike Lewis, and              singable song translations: A case study on wuhan
+  Luke Zettlemoyer. 2020. Multilingual denoising pre-        university anthem translation. Overseas English.
+  training for neural machine translation. Transac-        Matthew Snover, Bonnie Dorr, Richard Schwartz, Lin-
+  tions of the Association for Computational Linguis-       nea Micciulla, and John Makhoul. 2006. A study
+  tics, 8:726–742.                                          of translation edit rate with targeted human annota-
+                                                            tion. In Proceedings of the 7th Conference of the
+Peter Low. 2003. Singable translations of songs. Per-
+                                                            Association for Machine Translation in the Americas:
+  spectives: Studies in Translatology, 11(2):87–103.
+                                                            Technical Papers, pages 223–231.
+Peter Low. 2005. The pentathlon approach to translating    Elizabeth Soper, Stanley Fujimoto, and Yen-Yun Yu.
+  songs. In Song and significance, pages 185–212.             2021. BART for post-correction of OCR newspa-
+  Brill.                                                      per text. In Proceedings of the Seventh Workshop
+                                                              on Noisy User-generated Text (W-NUT 2021), pages
+Peter Low. 2013. When songs cross language borders:           284–290, Online. Association for Computational Lin-
+  Translations, adaptations and ‘replacement texts’.          guistics.
+  The Translator, 19(2):229–244.
+                                                           Andrej Stopar. 2016. Mamma mia, a singable transla-
+Xichu Ma, Ye Wang, Min-Yen Kan, and Wee Sun Lee.             tion! ELOPE: English Language Overseas Perspec-
+  2021. Ai-lyricist: Generating music and vocabulary         tives and Enquiries, 13(1):141–159.
+  constrained lyrics. In Proceedings of the 29th ACM
+  International Conference on Multimedia, pages 1002–      A. H. FOX Strangways. 1921. SONG-TRANSLATION.
+  1011.                                                      Music and Letters, II(3):211–224.
+Raymond Hendy Susanto, Shamil Chollampatt, and                                              Train    Validation    Test       Total
+  Liling Tan. 2020. Lexically constrained neural ma-      Back-translated
+                                                                            #songs         142,796         104      104     143,004
+  chine translation with levenshtein transformer. arXiv                     #sentences   2,720,603       2,164    2,175   2,724,942
+                                                                            #songs           5,341         196      201       5,738
+  preprint arXiv:2004.12681.                                 Parallel
+                                                                            #sentences     102,177       4,011    4,006     110,194
+
+Yuqing Tang, Chau Tran, Xian Li, Peng-Jen Chen, Na-
+  man Goyal, Vishrav Chaudhary, Jiatao Gu, and An-                Table 10: Dataset size of different splits.
+  gela Fan. 2020. Multilingual translation with exten-
+  sible multilingual pretraining and finetuning. arXiv
+  preprint arXiv:2008.00401.                              them are in pop genre. Lyrics of one song contains
+                                                          multiple lines. Each line usually corresponds to
+Verified Market Research. 2022. Global Music Publish-
+  ing Market Size By Type (Synchronization, Mechan-       one utterance in singing. The length of each line
+  ical, Performance, Digital), By Application (Com-       is usually short. There are 8.6 Chinese characters
+  mercial, Common Weal), By Geographic Scope And          each line on average. Only a few cases contains
+  Forecast.                                               lines longer than 20 Chinese characters.
+Shuo Wang, Zhixing Tan, and Yang Liu. 2022. Integrat-        The crawled parallel lyrics contains two parts.
+  ing vectorized lexical constraints for neural machine   For the first part, the lyrics are created in English
+  translation. In Proceedings of the 60th Annual Meet-    originally, and translated to Chinese by online com-
+  ing of the Association for Computational Linguistics
+  (Volume 1: Long Papers), pages 7063–7073, Dublin,       munities. The second part is composed in Chi-
+  Ireland. Association for Computational Linguistics.     nese originally and translated to English. Similarly,
+                                                          most of them are in pop genre.
+Hao-Ran Wei, Zhirui Zhang, Boxing Chen, and Wei-
+  hua Luo. 2020. Iterative domain-repaired back-
+  translation. In Proceedings of the 2020 Conference      A.2     Dataset Splitting
+  on Empirical Methods in Natural Language Process-
+  ing, EMNLP 2020, Online, November 16-20, 2020,          Train/validation/test splitting is performed sepa-
+  pages 5884–5893. Association for Computational          rately for BT and parallel data. Table 10 shows the
+  Linguistics.                                            detailed statistics.
+Huixin Xie and Qinglan Lei. 2022. 归化异化视角下
+  线上音乐平台歌词翻译分析. 海外英语.                                     A.3     Data Preprocessing
+Lanqing Xue, Kaitao Song, Duocai Wu, Xu Tan,              We perform text normalization for all Chinese lyric
+  Nevin L Zhang, Tao Qin, Wei-Qiang Zhang, and Tie-       text: all special symbols are removed; traditional
+  Yan Liu. 2021. Deeprapper: Neural rap generation        characters are substituted with simplified charac-
+  with rhyme and rhythm modeling. arXiv preprint
+  arXiv:2107.01875.                                       ters12 ; sentences that are longer than 20 characters
+                                                          are removed; any duplicated sentences are removed.
+Wenmian Yang, Guangtao Zeng, Bowen Tan, Zeqian Ju,        Finally, we split the datasets into train, validation,
+  Subrato Chakravorty, Xuehai He, Shu Chen, Xingyi
+ Yang, Qingyang Wu, Zhou Yu, et al. 2020. On the          and test splits while ensuring no same songs exist
+  generation of medical dialogues for covid-19. arXiv     in different splits.
+  preprint arXiv:2005.05442.                                 For in-domain denoising pretraining experi-
+Hongxiao Zhang, Hui Huang, Jiale Gao, Yufeng Chen,        ments, text corrupting is performed by sentence-
+  Jinan Xu, and Jian Liu. 2022. Iterative constrained     level mask prediction. There is one mask for each
+  back-translation for unsupervised domain adaptation     sentence. For the span of masks, for sentences with
+  of machine translation. In Proceedings of the 29th      length in (1, 3] and larger than 3, the mask span is
+  International Conference on Computational Linguis-
+  tics, pages 5054–5065, Gyeongju, Republic of Korea.     sampled from a Poisson distribution with lambda
+  International Committee on Computational Linguis-       equals 1 and 3, respectively.
+  tics.
+Yiran Zhang. 2022. 英文歌词文言文翻译中的创造
+                                                          A.4     Back Translation
+  性叛逆问题分析. 英语广场.                                          For back translation, we adopt a Transformer
+                                                          trained with generic-domain Chinese-to-English
+A     Data Preprocessing                                  data13 to obtain sentence-level back translation.
+                                                             12
+A.1    Dataset Details                                          Follow the implementation of https://github.com/
+                                                          liuhuanyong/MusicLyricChatbot/blob/master/process_data/
+The monolingual lyric corpus from three sources           langconv.py
+                                                             13
+includes lyrics data in Chinese, and vast majority of           https://huggingface.co/Helsinki-NLP/opus-mt-zh-en
+B        Implementation details                                          bedding of mBART.
+
+Model Configuration At the early stage of our
+experiment, we found that fine-tuning with generic-                      Length Prompt. We construct 20 length tokens
+domain data does not help with the translation qual-                     for length control, len_1 to len_20 for translation
+ity of lyrics. Hence we adopt mBART without                              output. According to the authors’ observation, only
+general-domain fine-tuning as the starting point of                      an extremely tiny amount of lyrics in Mandarin
+training. For the unadapted general-domain model,                        have more than 20 characters in one line.
+we use mbart-large-50-one-to-many14 .
+   Our final model is obtained by fine-tuning mbart-
+large-5015 (#param: 610,879,488) with both back-                         Rhyme Prompt. For rhyme control, we adopt
+translated monolingual data and parallel data. The                       the Chinese 14-rhyme scheme16 for possible rhyme
+tokenizer is modified to be character-level on the                       type, implemented as rhy_1 to rhy_14. There is a
+Chinese side for better controlling effectiveness.                       special token rhy_0 representing “no rhyme con-
+The model is trained on one Nvidia A5000 GPU                             trol”. This is achieved by randomly setting 1/15 of
+(24GB) for 10 epochs and 3 epochs on back-                               each type of rhyme prompt to rhy_0 during train-
+translation and parallel data, respectively, taking                      ing.
+about 16 hours and 3 hours. The learning rate is set
+to 3e-5 and 1e-5, respectively, on BT and parallel                       Word Boundary Prompt We first sample a num-
+data. They are the best value in {1e-5, 3e-5, 1e-4}                      ber n from a categorical distribution with the ratio
+for the baseline model on the two stages of training.                    of 1:4:3:1 for 1, 2, 3, and 4 boundaries, and use
+Warm-up steps are set to 2500 and 300 for training                       n′ = min(number of words, n) as the number of
+with the BT and the parallel data. Dropout and label                     bdr_1 tokens. Then, we uniformly sample n′ times
+smoothing are set to 0. For decoding, beam-search                        from all syllable boundary locations, without re-
+with beam size 5 is adopted. The maximum out-                            placement, as the locations of these bdr_1. After
+put length is set to 30. All other hyperparameters                       that, we initialize the prompt sequence as a se-
+remain as default values.                                                quence of bdr_0 where the length of the sequence
+   For the dec-emb experiments, instead of using                         equals the number of syllables in the reference sen-
+sinusoidal encoding for prompts, we use learnable                                                                   Remove
+
+                                                                         tence. Finally, we substitute bdr_0 with Wondershare
+                                                                                                                   bdr_1 for
+                                                                                                                   PDFelement
+                                                                                                                    Watermark
+
+embedding to keep aligned with the positional em-                        the sampled locations.
+    14
+     https://huggingface.co/facebook/                        Let It Go
+mbart-large-50-one-to-many-mmt                                  verse part16
+  15
+     https://huggingface.co/facebook/mbart-large-50                            https://github.com/korokes/chipsong
+                                                                                                              Composer / arranger
+
+
+
+
+                                                    
+                                                                    
+                                                                                            
+                                                                                                      
+                                                                                                             
+                                                                                                                           
+                                                                                                                            
+
+                                                                                                            
+         Source lyrics: The (snow glows whiteon the) (moun tain to night)      (Not a       foot print)   (to be seen)           A
+
+
+
+                                                                            
+                 Ours: { 把 | 今      夜    ⼭ 上 的 | 雪          染 ⽩ 了 (e) } { 没 有                脚 印        | 被 ⻅ 过 (uo) }          {这
+             Baseline: { 今 * 夜      雪    ⽩ 在         | ⼭            上 (ang) } { 看            不 ⻅        | ⾜       迹 (i) }       {孤
+
+                                                                                    
+         6
+
+
+
+
+            (king dom of) (i   so la   tion)    (And it looks like) (I'm the queen)           (The wind is how   ling like this) (swir
+
+
+                    
+            | 是    ⼀ 个|孤       ⽴王       国 (uo) } { 好 像 我 是 | ⼥ 王 了                     (e) } { ⻛ 在 哀 嚎            像 内 ⼼ |汹
+
+
+
+                                                                                                              
+              ⽴                的 王      国 (uo)} { 看 起 来 就 * 像我 是 ⼥                  王 (ang) } { ⻛ 在 呼 啸           像 这 旋 *转
+         12 *    *
+
+                                                                
+                  ling storm in side)              (Could n't keep it in,)         (hea ven knows I've       tried)
+                   涌 的 漩 涡 (uo) }              {     留 不 住 了 天                 |     知 道 我         试          过 (uo) }
+                   的 暴 ⻛ ⾬ (ü) }               {     我 ⽆ 法 保持 它                |     天 知 道 我已经               试过 (uo) }
+
+
+Figure 4: Translation comparison of the our model and the baseline (mBART + finetuning with parallel data).
+Source lyrics are from the first verse of the song Let It Go. Prompt: length equals to number of syllables of source
+text; 1st-ranked rhyme (type 2 {o, e, uo}); word boundary is extracted from melody, as shown in the source lyrics
+by parentheses. Sentence boundaries are marked by “{” and “}”. Satisfied and unsatisfied rhymes are marked by
+green and orange texts respectively. Satisfied and unsatisfied word boundaries are marked by | and * respectively
+                                         14: ['u'] 0.043
+                                         13: ['-i'] 0.030
+                               12: ['i', 'er', 'v']          0.144
+      11: ['eng', 'ing', 'ong', 'iong', 'ueng'] 0.041
+                    10: ['ang', 'iang', 'uang']          0.087
+              9: ['en', 'in', 'un', 'vn', 'uen'] 0.042                                         (a)                           (b)
+                  8: ['an', 'ian', 'uan', 'van'] 0.037
+                            7: ['ou', 'iu', 'iou'] 0.035
+                                 6: ['ao', 'iao']     0.047
+                             5: ['ei', 'ui', 'uei'] 0.031
+                                  4: ['ai', 'uai']     0.055
+                                   3: ['ie', 've'] 0.033
+                               2: ['o', 'e', 'uo']                         0.342
+                              1: ['a', 'ia', 'ua'] 0.033
+                                                 0 0.000                                       (c)                           (d)
+
+                                               0.0    0.1     0.2    0.3
+                                         (a)
+
+
+                                                                                                              (e)
+
+                                                                                   Figure 6: Comparison of controlling by altering beam
+                                                                                   search and prompt. (a) and (b): length-controlled trans-
+                                                                                   lation, where the desired output length is shorter than
+                                                                                   and longer than reference text length, respectively. (c),
+                     (b)                                     (c)
+                                                                                   (d), and (e): translation with both length and rhyme
+Figure 5: (a): Rhyme ranking scores of different rhymes,                           control, obtained by normal-order and reverse-order de-
+when translating the the paragraph in Figure 4. (b) and                            coding, respectively. Text in red: incomplete words;
+(c): different translation output with different rhymes,                           text in blue: repetition; test in orange: words irrelevant
+using the rhyme with highest ranking score and with                                to source sentence; highlighted text: wrong rhyme.
+second lowest ranking score, respectively. Translation
+errors are marked in the right paragraph: wrong trans-                             C.2    Different Rhyming Difficulties
+lation are marked with red, text marked in green does                              We noticed that an improper rhyme prompt will
+not conforms to target language grammar, orange text
+                                                                                   lead to lower text quality and a lower chance of
+is repeated translation, highlighted word is in wrong
+rhyme.                                                                             constraints being satisfied. For example, Figure 5
+                                                                                   shows the rhyme ranking scores of one paragraph
+                                                                                   and different outputs when using different rhyme
+C      More Case Studies                                                           targets. With the 1st-ranked rhyme as prompt (Fig-
+                                                                                   ure 5b), the output is perfect in length and rhyme
+                                                                                   control and has a satisfactory translation quality.
+C.1       Model Outputs
+                                                                                   However, with a rhyme that has a low score (Fig-
+                                                                                   ure 5c), the rhyme control performance drops (one
+We show the translation comparison of the pro-
+                                                                                   missing rhyme), and both sense and naturalness
+posed model and the baseline model in Figure 4.
+                                                                                   become questionable.
+The outputs are perfect in the number of syllables
+and rhyme constraints. With the guidance of word                                   C.3    Disadvantage of altering beam search
+boundary constraints, the output has much higher
+                                                                                   We show the disadvantages of controlling by alter-
+music-lyric compatibility than the baseline’s output.
+                                                                                   ing beam search by examples.
+For example, there is a downbeat lying on the note
+of the second word in the source lyrics, "snow",                                   Length Forcing Figures 6a and 6b show typical
+creating a melody boundary between the first and                                   errors when the length constraint is different from
+the second note. To get rid of pronunciation in-                                   the length of the reference sentence, which is usu-
+terruption, our system successfully places a word                                  ally the case at inference time. If the desired length
+boundary here, avoiding the scenario where the                                     is shorter than the reference, the beam search might
+second syllable of the word "今夜" is highlighted.                                   end too soon, so the sentence will be incomplete
+Similarly, in the fourth sentence, our system places                               (Figure 6a). If the desired length is longer than the
+a word boundary at the place between the transla-                                  reference (Figure 6b), there tends to be repetition
+tion of "it looks like" and "I’m the queen", where                                 in the outputs. Both cases significantly damage the
+there exists a musical pause.                                                      translation quality, although the outputs may even
+                                                                          Length Control Comparison
+               tgt-BLEU                            tgt-TER                               tgt-LA                           src-BLEU                              src-LA
+                                       70                                                                                                           80
+                                                                             80                                21
+    23                                 68
+                                                                             60                                                                     60
+                                       66                                                                      20
+    22                                 64                                                                                                           40
+                                                                             40
+                                                                                                               19
+                                       62                                                                                                           20
+    21                                                                       20
+         ine   mb     ref    ref            ine   mb       ref     ref            ine   mb    ref   ref             ine   mb    ref    ref               ine    mb    ref      ref
+    sel     c-e   c-p       c-p        sel    c-e      c-p    c-p            sel       c-e   c-p   c-p          sel   c-e    c-p      c-p           sel    c-e       c-p   c-p
+ ba        de     de    en             ba     de     de      en            ba      de        de    en          ba    de     de        en            ba    de         de    en
+
+                                                                          Rhyme Control Comparison
+           tgt-BLEU                tgt-TER                    tgt-LA                     tgt-RA                src-BLEU                    src-LA                    src-RA
+                             64                     90.0                                                                       87.5
+                                                                                                          17                                               80
+    23                                              87.5                                                                       85.0
+                             62                                                   80                                                                       60
+                                                                                                          16                   82.5
+    22                                              85.0                                                                                                   40
+                             60                                                   60                      15                   80.0
+                                                    82.5                                                                                                   20
+    21                                                                                                    14                   77.5
+                             58                     80.0                          40
+  w/ oc
+ de trl.
+   c-e
+ en mb
+    c-p                                               w/ oc
+                                                     de trl.
+                                                       c-e
+                                                     en mb
+                                                        c-p                                              w/ oc
+                                                                                                        de trl.
+                                                                                                          c-e
+                                                                                                        en mb
+                                                                                                           c-p                                             w/ oc
+                                                                                                                                                          de trl.
+ de ref
+  w/c-p
+     oc ref                                          de ref
+                                                      w/c-p
+                                                         oc ref                                         de ref
+                                                                                                         w/c-p
+                                                                                                            oc ref                                          c-e
+                                                                                                                                                          en mb
+                                                                                                                                                             c-p
+ de trl.
+   c-e
+ en mb
+    c-p
+ de ref
+    c-p ref
+                                                     de trl.
+                                                       c-e
+                                                     en mb
+                                                        c-p
+                                                     de ref
+                                                        c-p ref
+                                                                                                        de trl.
+                                                                                                          c-e
+                                                                                                        en mb
+                                                                                                           c-p
+                                                                                                        de ref
+                                                                                                           c-p ref                                        de ref
+                                                                                                                                                             c-p ref
+                                                                         Boundary Control Comparison
+          tgt-BLEU           tgt-TER              tgt-LA            tgt-RA               tgt-BR           src-BLEU          src-LA              src-RA                src-BR
+ 31.0                                                       99.2                   95                                98.2              97.0                     90
+                     51.0                                                                          16.6
+                                       99.8                                        90
+ 30.5                                                       99.1                                   16.4              98.0                                       80
+                     50.5              99.6                                                                                            96.8
+                                                                                   85              16.2
+                                                            99.0                                                                                                70
+ 30.0                                  99.4                                        80              16.0              97.8              96.6
+                     50.0                                   98.9                                                                                                60
+ 29.5                                                                              75              15.8
+  w/co
+ de ctrl
+   c-e .
+ de mb
+ en -pre
+  w/c-p f
+     oc
+ de trl
+   c .
+ de -emb
+    c
+ en -pre
+  w/    ref
+    c-p f
+     oc
+ de trl
+   c .  ref
+ de -emb
+    c
+ en -pre
+  w/c-p f
+     oc
+ de trl
+   c .
+ de -emb
+    c
+ en -pre
+  w/    ref
+    c-p f
+     oc
+ de trl
+   c .
+ de -emb
+    c
+ en -preref
+    c-p f
+  w/ o
+ de ctrl
+   c .
+ de -emb
+    c
+ en -pre
+  w/
+  w/c-p f
+    co
+ de ctrl
+   c .
+ de -emb
+ en -preref
+        ref
+    c-p f
+     o
+ de ctrlref
+   c-e .
+ de mb
+    c
+ en -pre
+  w/c-p f
+     oc
+ de trl
+   c .
+ de -emb
+    c
+ en -preref
+    c-p f
+        ref
+
+Figure 7: Error bar charts of comparative study of different prompt forms for controlling of different aspects. ref-:
+results in the tgt-const setting. src-: results in the src-const setting.
+
+
+have higher BLEU scores.                                                                      is run three times. Here we show more detailed
+                                                                                              results by the error bar charts in Figure 7.
+Biased decoding for rhyme A type of error fre-
+quently happens that the end-words in the outputs
+                                                                                              E      Subjective Evaluation
+are biased toward words that satisfy the rhyme con-
+straints but are irrelevant to the source sentences                                           We select the same five songs as GagaST (Guo
+and are incompatible with other parts of the output                                           et al., 2022) for our subjective testing. When doing
+sentences, as in Figures 6c and 6d. Such problems                                             this experiments, we ensure these songs are not in
+are much rarer in translations obtained by prompt-                                            the training set.
+based methods.                                                                                   As mentioned in §5.5, we evaluate the results
+   Figure 6e illustrates a possible explanation for                                           from four aspects: sense, naturalness, music-lyric
+the minor performance improvement observed                                                    compatibility, and the Singable Translation Score
+when using a reverse-order decoder with biased                                                (STS), an overall singable translation quality. The
+decoding for rhyme control. The highlighted word                                              four metrics are evaluated at different levels. Sense
+in the biased decoding output, “落”, has multiple                                              and naturalness are evaluated for independent text-
+pronunciations. One of these, “lao”, meets the                                                only sentences, melody compatibility is evaluated
+rhyme requirement. However, the correct pronunci-                                             for each sentence given the music context, and
+ation for this specific context is “luo”, which does                                          the last metric is evaluated at the paragraph level.
+not fulfill the rhyme constraint.                                                             When evaluating STS, we show participants not
+                                                                                              only the music sheet containing melody notes and
+D        Error Bar
+                                                                                              lyrics, but also with a singing audio. This audio file
+In order to reduce the randomness in the results                                              contains singing voice synthesized with original
+of our comparative study, each experiment in §5.2                                             melody and generated lyrics, mixed with original
+musical accompaniments. The voice part is synthe-                               lyric compatibility, and 0.7870 for Singable Trans-
+sized by ACE Studio17 . The accompaniments is                                   lation Score. All of these values fall within the
+obtained by using a source separation model De-                                 "good reliability" range suggested by (Koo and Li,
+mucs v3 mdx_extra (Défossez, 2021).                                             2016).
+   To test the reliability of our subjective metrics,
+                                                                                E.1       Instructions For Human Evaluation
+we computed the inter-rater agreement using intra-
+class coefficients (two-way mixed-effect, average
+measure model). The results are as follows: 0.8313
+for sense, 0.7817 for naturalness, 0.8663 for music-
+  17
+       https://ace-studio.huoyaojing.com/
+
+
+
+
+                     Study information
+                     -   Project Title: [hidden for anonymity]
+
+                     -   Obtained IRB exemption from NUS-IRB, reference code: [hidden for anonymity]
+
+                     -   PI: [hidden for anonymity]
+
+                     -   Goal of the survey: This survey is for research purpose. Results from the participants will be used as the
+                     “Subjective Evaluation” section in our future publications.
+
+                     -   Purpose of research: Evaluate the performance of automatic lyric generation systems developed by
+                     [hidden for anonymity]
+
+                     -   If you would like to continue to answer this questionnaire as a participant,
+
+                           You agree that your participation in this research is voluntary.
+                           You can skip any questions if you refuse to answer. But for better data consistency, we recommend
+                           you finish all questions.
+                           You will spend about 3 hours to finish the questionnaire.
+                           Please time yourself while you fill out the questionnaire. You will receive 50 SGD for each hour of
+                           your participation. The maximum amount is 150 SGD.
+
+
+                     Steps of the questionnaire
+                     The current version of lyric generation system generate lyrics in Mandarine according to given English
+                     sentences as input. You are going to evaluate these generated lyrics in a series of aspects. There will be two
+                     sections of evaluation, as in the below two sections.
+
+                     For each evaluation aspects, you are going to evaluate them by assigning an integer score from
+                     [1,2,3,4,5].
+
+
+                     1 Text-based evaluation
+                     1.1 You will be shown
+                           Text of input sentence, and
+                           Generated lyrics, which is expected to retain the meaning of the input sentence.
+
+                     1.2 Evaluation aspects
+                     Note: for both criteria, evaluation will be sentence-level. You give score to one sentence at a time.
+
+                     (1) Sense
+
+
+
+
+                                        Figure 8: Instructions for human evaluation, page 1/4.
+How to evaluate:
+
+More meaning of the original sentence is retained in the output, higher score this output deserves.
+
+     5 marks - The output perfectly retain the meaning of input sentences.
+
+     4 marks - Between 5 and 3.
+     3 marks - The output retained the overall meaning of input, but
+
+          some parts are not accurately translated,
+          or, some important parts in the input are ignored,
+          or, there are too much additional words so that the input's main idea slightly changed
+     2 marks - Although there are some words are successfully translated, but the output majorly change
+     the meaning of input sentence.
+
+     1 mark - I did not see any relationship between the output and the input.
+
+Note: we do not add penalty to outputs when
+
+     Outputs contains extra decorative words that are not in the input sentence in the source language,
+     but did not change the main idea of input, or
+     Words that are not important, in the input sentence, are ignored in the outputs.
+
+If the meaning of input sentence are well maintained in the outputs.
+
+(2) Naturalness
+How to evaluate
+
+We only look at the output this time without considering input. The more natural the output is, higher
+score it deserve.
+
+     5 marks - Output sentence accord with the habit of Mandarin expression, and is in high fluency.
+     Moreover, if I see a lyricist writing lyrics like this in a Chinese song, I think it's normal.
+     4 marks - Between 5 and 3.
+     3 marks - The output has good fluency, but not in the usual style of lyrics of Mandarin.
+     2 marks - The expression is so unnatural so that I don't accept it to be written as song lyrics.
+     1 marks - Output sentence conflict with Mandarin expression habit. I've never seen someone speak
+     Chinese this way.
+
+Note: Punctuation marks are deleted from output sentences. If you think that a sentence is not natural
+because of this reason, you can try to break the sentence according to the punctuation mark position of the
+input sentence and then assign a mark.
+
+Example
+
+Input: like a swirling storm inside
+
+5 marks output: 像内⼼汹涌的漩涡；1 mark output: 像旋转的暴⻛⾬
+
+
+
+
+                          Figure 9: Instructions for human evaluation, page 2/4.
+1.3 Questionnaire
+Please finish the text_based_evaluation.xlsx.
+
+We recommend you to finish it by 2-pass: 1st pass for Sense, and 2nd pass for Naturalness.
+
+
+2 Listenting evaluation
+Before you start:
+
+We also provide the original version of the song. Please listen to it before your evaluation of our system
+outputs.
+
+2.1 You will be shown
+     Original version of song in both audio and sheet format
+     Music sheet together with generated lyrics, and
+     Synthesized singing with original music and generated lyrics.
+
+2.2 Evaluation aspects
+(1) Music-lyric compatibility:
+
+Note: This is a sentence-level evaluation.
+
+How to evaluate
+
+We look at the output sentence and the melody in music sheet, while listening to the synthesized song. The
+higher the compatibility between the lyrics and the music, the higher the score.
+
+We give score according to "lyric-melody alignment" and "word boundary conflict".
+
+"lyric-melody alignment": Do we have to divide original musical note to multiple ones, or extend the
+duration of certain words, to make the lyric and melody aligned together? If lyrics have same number of
+syllables with the melody note numbers, we don't need such adjustments.
+
+"word boundary conflict": We consider two types of conflict: (1) a musical pause lies inside a multi-syllable
+word, so the pronunciation have to pause half way. (2) Or, the second (or later) syllable of a word is
+highlighted by the music instead of the first syllable. Usually we do not stress 2nd or later syllable of a word
+in Mandarin speaking, hence making the pronunciation unnatural.
+
+     5 marks: Lyrics syllable perfectly align with the music notes. No word boundary conflict.
+     4 marks: Lyrics syllable perfectly align with the music notes. There are some word boundary conflicts,
+     but is acceptable
+     3 marks: Lyrics syllable perfectly align with the music notes. However, word boundary conflict is
+     everywhere, so I feel weired to listen to the singing.
+     2 marks: Lyrics syllable mostly align with the melody notes.
+     1 mark: Lyrics basically do not align with the melody so lots of adjustments have been made to the
+     melody.
+
+
+
+
+                         Figure 10: Instructions for human evaluation, page 3/4.
+Example
+
+
+  Mark        Example                                       Comment
+
+
+
+  1                                                         We have to break the last and the 2nd last notes
+  mark                                                      to multiple pieces to align with "国啊" and "的王".
+
+
+
+
+  1                                                         We have to extend the duration of "上" and "⽩"
+  mark                                                      to align with the notes.
+
+
+
+                                                            There two word boundary conflicts in total: The
+  3                                                         word "⻅过" is broken up by a musical pause;
+  marks                                                     The second syllable of word "脚印", that is "印",
+                                                            lies on a downbeat.
+
+
+
+
+(2) Singable Translation Score:
+
+Note: This is a paragraph-level evaluation.
+
+How to evaluate
+
+This is a overall quality score to evaluate the output's singability and translation quality.
+
+      5 marks: It's not strange if you are told the lyrics are composed in Mandarin originally.
+      4 marks: The output is good in singability and rhyming, has overall accurate translation and
+      naturalness, but still has room to improve.
+
+      3 marks: The output is good in singability and rhyming, but
+           not retain the meaning of original lyrics.
+           or, not natural
+      2 marks: The output seems like lyrics, but fails at music-lyric compatibility
+
+           Note: if you think rhyming (押韵) will make the song better but this output is not in rhyme, it
+           deserve no more than 2 score. However, if you think rhyming is not necessary for this song and
+           this output do has greate quality, you can give it higher marks.
+      1 mark: It's just a "歌词⼤意 (main idea of input)", and nothing else.
+
+2.3 Questionnaire
+Please finish the questionnaire at the google form link.
+
+
+
+
+                          Figure 11: Instructions for human evaluation, page 4/4.
+

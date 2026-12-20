@@ -1,0 +1,891 @@
+                                                TeleMelody: Lyric-to-Melody Generation with a Template-Based
+                                                                     Two-Stage Method
+                                                        Zeqian Ju1 , Peiling Lu2 , Xu Tan∗ 2 , Rui Wang2 , Chen Zhang3 ,
+                                                   Songruoyao Wu3 , Kejun Zhang3 , Xiangyang Li1 , Tao Qin2 , Tie-Yan Liu2
+                                                               1
+                                                                 University of Science and Technology of China
+                                                            2
+                                                              Microsoft Research Asia, 3 Zhejiang University, China
+                                                                  https://github.com/microsoft/muzic
+
+
+                                                               Abstract                              melody generation (Wu et al., 2020; Choi et al.,
+                                                                                                     2016; Zhu et al., 2018), lyric-to-melody genera-
+                                             Lyric-to-melody generation is an important              tion (Yu et al., 2021; Sheng et al., 2020; Bao et al.,
+                                             task in automatic songwriting.           Previous
+                                                                                                     2019; Lee et al., 2019), and melody-to-lyric gen-
+
+
+
+
+arXiv:2109.09617v2 [cs.SD] 14 Nov 2022
+                                             lyric-to-melody generation systems usually
+                                             adopt end-to-end models that directly gener-            eration (Sheng et al., 2020; Watanabe et al., 2018;
+                                             ate melodies from lyrics, which suffer from             Li et al., 2020). In this paper, we focus on lyric-
+                                             several issues: 1) lack of paired lyric-melody          to-melody generation, since it is one of the most
+                                             training data; 2) lack of control on gener-             important and common tasks in songwriting and is
+                                             ated melodies. In this paper, we develop                still under-explored. Recent years, deep learning
+                                             TeleMelody, a two-stage lyric-to-melody gen-            techniques have been widely used to develop end-
+                                             eration system with music template (e.g.,
+                                                                                                     to-end lyric-to-melody systems (Yu et al., 2021;
+                                             tonality, chord progression, rhythm pattern,
+                                             and cadence) to bridge the gap between lyrics
+                                                                                                     Sheng et al., 2020; Bao et al., 2019; Lee et al.,
+                                             and melodies (i.e., the system consists of a            2019). However, these systems suffer from the
+                                             lyric-to-template module and a template-to-             following issues: 1) They require large amount of
+                                             melody module). TeleMelody has two ad-                  paired lyric-melody data to learn the correlation
+                                             vantages. First, it is data efficient. The              between syllables in lyrics and notes in melodies
+                                             template-to-melody module is trained in a self-         (Sheng et al., 2020). However, collecting lots of
+                                             supervised way (i.e., the source template is ex-        paired data is quite difficult and costy. Sheng et al.
+                                             tracted from the target melody) that does not
+                                                                                                     have attempted to alleviate the low-resource chal-
+                                             need any lyric-melody paired data. The lyric-
+                                             to-template module is made up of some rules             lenge by unsupervised pre-training on lyric-to-lyric
+                                             and a lyric-to-rhythm model, which is trained           and melody-to-melody models. However, the uti-
+                                             with paired lyric-rhythm data that is easier to         lization of unpaired data helps on the understanding
+                                             obtain than paired lyric-melody data. Second,           and generation of lyrics and melodies while has lit-
+                                             it is controllable. The design of the template          tle effect on the correlation learning between lyrics
+                                             ensures that the generated melodies can be              and melodies. 2) They generate melodies directly
+                                             controlled by adjusting the musical elements
+                                                                                                     from lyrics, which hinders end users to control
+                                             in the template. Both subjective and objec-
+                                             tive experimental evaluations demonstrate that
+                                                                                                     musical elements (e.g. tonality and chord progres-
+                                             TeleMelody generates melodies with higher               sion) over the generation. Without controllability,
+                                             quality, better controllability, and less require-      requirements from users may be ignored and the
+                                             ment on paired lyric-melody data than previ-            application scenarios are limited.
+                                             ous generation systems.                                    In this paper, we propose TeleMelody1 , a two-
+                                                                                                     stage lyric-to-melody generation system with a
+                                         1   Introduction                                            carefully designed template as a bridge to connect
+                                         Music is a universal natural language for communi-          lyrics and melodies. The template contains tonality,
+                                         cation. With the rapid development of artificial in-        chord progression, rhythm pattern, and cadence.
+                                         telligence, automatic songwriting has drawn much            This designed template is effective because: 1) It is
+                                         attention from both academia and industry. Auto-            convenient to be extracted from melodies and pre-
+                                         matic songwriting covers many tasks, such as lyric          dicted from lyrics and can successfully catch their
+                                         generation (Malmi et al., 2016; Xue et al., 2021),          characteristics; 2) It is easy to be manipulated by
+                                             ∗
+                                                                                                     users on demand. Accordingly, we break down the
+                                               This work was conducted at Microsoft. Corresponding
+                                                                                                        1
+                                         author: Xu Tan, xuta@microsoft.com                                 Tele is from TEmpLatE.
+lyric-to-melody task into a lyric-to-template mod-               control basic musical elements and high-level
+ule and a template-to-melody module. This can                    music structures. We introduce alignment
+reduce the task difficulty, improve data efficiency              regularization based on musical knowledge
+and achieve better controllability. The details are              to ensure better controllability for generated
+described as follows:                                            melodies.
+   This two-stage framework can help reduce the
+difficulty of learning the correlation between lyrics       • Experimental results demonstrate that
+and melodies. In the template-to-melody mod-                  TeleMelody significantly outperforms previ-
+ule, we train a template-to-melody model with                 ous end-to-end lyric-to-melody generation
+templates extracted from melodies by rules. Gen-              models in terms of both objective and subjec-
+erating melodies from templates is much easier                tive evaluations on generation quality, and is
+than from lyrics, since the correlation between               capable of better controlling the generated
+templates and melodies is much stronger than                  melodies.
+that between lyrics and melodies, and the paired
+template-melody data can be easily got from a self-     2       Background
+supervised way. In the lyric-to-template module,
+rhythm pattern in template is obtained by a lyric-to-   2.1      Lyric-to-Melody Generation
+rhythm model, which is trained with paired lyric-       Considerable development in lyric-to-melody gen-
+rhythm data. This paired data is obtained by extract-   eration has been seen in recent years, from rule-
+ing the rhythm pattern from crawled lyric-audio         based or statistical methods to deep learning meth-
+data through audio processing tools, which is much      ods. Rule-based or statistical methods usually need
+easier to get than paired lyric-melody data. Ca-        lots of manual designs based on domain knowledge
+dence is inferred based on punctuation mappings.        in music, and hinder end users to control musical
+Chord progression and tonality in the template          elements. Monteith et al. generate rhythm pattern
+can be acquired with predefined musical knowl-          based on rules, and construct an n-gram model to
+edge. In this way, the two modules can rely on          predict note pitch2 . Sze et al. and Rabin learn
+self-supervised learning or data mining on external     the lyric-note correlation by performing statistical
+lyric-audio data, which do not require any paired       method with limited paired data. In these works,
+lyric-melody data and are more data-efficient than      the melody is generated with the control of zero
+end-to-end models.                                      or just one specific musical element. Fukayama
+   Moreover, benefiting from the template based         et al. obtain the optimal pitch sequence by max-
+framework, end users can control the generated          imizing the conditional probability given chords,
+melodies by changing the musical elements in tem-       tonality, accompaniment bass, rhythm and pitch ac-
+plates. Besides, in the sequence-to-sequence based      cent information, but the generated melodies may
+template-to-melody model, we use musical knowl-         suffer from bad musical structure without repeti-
+edge to guide the learning of attention alignments      tion patterns. Meanwhile the algorithm cannot be
+between the template tokens and the corresponding       directly applied to lyrics written in “stress accent”
+melody tokens, which can lead to better controlla-      languages like English.
+bility.                                                    Recently, developing lyric-to-melody systems
+   The main contributions of this work are as fol-      based on machine learning methods attracts lots of
+lows:                                                   attentions. Scirea et al. allocate the same number of
+                                                        notes as the syllables in lyrics using Markov chain.
+   • We propose TeleMelody, a two-stage lyric-          Ackerman and Loker leverage random forest model
+     to-melody system with a carefully designed         to construct a rhythm model and a melody model
+     template as the bridge. It decomposes lyric-       separately on paired lyric-audio data. Bao et al.
+     to-melody generation into a lyric-to-template      and Yu et al. use sequence-to-sequence models to
+     module and a template-to-melody module.            generate melody from lyrics. However, deep learn-
+     This framework can help reduce the task diffi-     ing methods usually require large amount of paired
+     culty and improve data efficiency.                 lyric-melody data for learning the correlation be-
+                                                        tween lyrics and melodies. Sheng et al. attempt to
+   • Chord progression, tonality, rhythm pattern
+                                                            2
+     and cadence designed in templates can help                 https://en.wikipedia.org/wiki/Pitch_(music)
+                                                                                                        
+                                                
+                                                                                                                                 of notes and rests. In Figure 1a, each note
+                                                                             
+               I (C)                       IV (F)    V (G)        IV (F)             V (G)          I (C)
+
+
+                                                                                                                            is aligned with a syllable and notes in green
+          Twin-kle twin-kle lit -tle star,                       how I won-der what you are.
+                                                                                                                                 boxes are in the same rhythm patterns.
+                    (a) The melody, lyric, and chord progression.
+   C
+               C       C    C      C   F       F     G       F   F     F   F    G    G       C                  Chord
+                                                                                                                            • Cadence7 occurs at the end of phrase and
+  major        0       1    2      3   0       1     2       0   1     2   3    0    1       2      Rhythm pattern
+ ( Tonality)
+               No      No   No    No   No     No    Half   No    No   No   No   No   No Authentic           Cadence
+                                                                                                                              gives a sense of ending in melody, and is often
+                                                                                                                              aligned with punctuation marks in lyrics. In
+                                 (b) The corresponding template.
+                                                                                                                              Figure 1a, we assign the half cadence7 and
+Figure 1: The song “Twinkle Twinkle Little Star” in “C                                                                        the authentic cadence7 to the comma and the
+major” tonality.
+                                                                                                                              period respectively.
+
+address low-resource challenge by performing pre-                                                                       3       Methodology
+training for lyric-to-lyric and melody-to-melody
+                                                                                                                        Figure 2a describes the lyric-to-melody generation
+modules, and incorporating supervised learning
+                                                                                                                        system architecture connecting a lyric-to-template
+into the pre-training to learn a shared latent space
+                                                                                                                        module and a template-to-melody module with a
+between lyrics and melodies. But the challenge
+                                                                                                                        template. In this section, we introduce each compo-
+is not well addressed since the unpaired data has
+                                                                                                                        nent (i.e., template, lyric-to-template module, and
+not been sufficiently utilized on correlation learn-
+                                                                                                                        template-to-melody module) in detail.
+ing between lyrics and melodies. Moreover, these
+works do not consider controlling specific musical                                                                      3.1      Template
+elements of generated melodies. In this paper, we
+                                                                                                                        In this subsection, we introduce template in re-
+propose TeleMelody, a two-stage template-based
+                                                                                                                        spects of definition, design principles, contained
+system, which consists of a lyric-to-template mod-
+                                                                                                                        musical elements, and the connection with the gen-
+ule and a template-to-melody module. The two-
+                                                                                                                        erated melodies.
+stage framework can help address the issues of lim-
+                                                                                                                           The template is a well-designed sequence of
+ited paired data, and the designed template together
+                                                                                                                        musical elements that can capture the common at-
+with gularization in this framework is able to ensure
+                                                                                                                        tributes of lyrics and melodies. With the connection
+better controllability over generated melodies.
+                                                                                                                        of this template, we decompose lyric-to-melody
+2.2            Music Background Knowledge                                                                               generation into a lyric-to-template module and a
+In this subsection, we use the song “Twinkle Twin-                                                                      template-to-melody module as shown in Figure 2a.
+kle Little Star” in Figure 1a as an example to intro-                                                                      Concerning task characteristics, we propose fol-
+duce musical elements in the template.                                                                                  lowing high-level principles for template design: 1)
+                                                                                                                        Templates can be extracted directly from melodies
+      • Tonality3 is composed of a scale4 and a root                                                                    so that a template-to-melody model can be trained
+        note. For example, the tonality of the melody                                                                   in a self-supervised way. 2) Templates obtained
+        in Figure 1a is “C major”, since notes are                                                                      from lyrics should be in accordance with those ex-
+        ordered within pitches in major scale with the                                                                  tracted from melodies in order to bridge lyrics and
+        root pitch “C”.                                                                                                 melodies in inference. 3) Compared with hidden
+                                                                                                                        representations in end-to-end models, templates
+      • Chord progression5 is an ordered sequence of                                                                    should be more easily manipulated on demand to
+        chords. As in Figure 1a, the chord progres-                                                                     achieve better controllability.
+        sion is “I-IV-V-IV-V-I” (“C-F-G-F-G-C” in C                                                                        Based on above principles, the designed template
+        major scale). Chord progression, interacting                                                                    consists of tonality, chord progression, rhythm pat-
+        with melody, should create a sense of harmony                                                                   tern, and cadence. The template representation is
+        when composing music.                                                                                           shown in Figure 2c: we use one token at the start of
+      • Rhythm6 refers to the pattern of occurrence                                                                     the sequence to represent the tonality and three con-
+      3
+                                                                                                                        secutive tokens (chord, rhythm pattern, cadence) to
+     https://en.wikipedia.org/wiki/Tonality
+      4                                                                                                                 represent musical elements of each note. Figure 1b
+     https://en.wikipedia.org/wiki/Scale_(music)
+   5
+     https://en.wikipedia.org/wiki/Chord_                                                                               provides the example of template corresponds to
+progression                                                                                                             the melody in Figure 1a.
+   6
+     https://en.wikipedia.org/wiki/Rhythm#
+                                                                                                                            7
+Composite_rhythm                                                                                                                https://en.wikipedia.org/wiki/Cadence
+           Lyric
+                   Lyric-to-Template Module
+                                                    Template
+                                                                     Template-to-Melody Module
+                                                                                                   Melody
+                                                                                                                  Alignment Regularization With the introduc-
+                                                                                                                  tion of the template, we can control melody genera-
+                                 (a) Pipeline of TeleMelody.
+                                                      Template
+                                                                                                                  tion by adjusting musical elements in the template.
+             Tonality             Rhythm Pattern                          Cadence     Chord Progression
+                                                                                                                  To further increase model controllability, we intro-
+                                  Lyric-to-Rhythm
+                                       Model
+                                                                   Punctuation-to-Cadence
+                                                                         Mapping
+                                                                                                                  duce musical knowledge to the template-to-melody
+                                                                                                                  model through well-designed alignment regular-
+                                                           Lyric
+                                                                                                                  ization (Garg et al., 2019) during training. Each
+             (b) Architecture of lyric-to-template module.                                                        designed alignment is imposed on the encoder-
+      Melody ··· i𝑡ℎ                                                        ቀi+1𝑡ℎ
+                           Bar      Position       Pitch       Duration               Bar        Position   ···
+                                                                                                                  decoder attention. This musical knowledge based
+                                                                                                                  design can provide the guidance for the model to
+  Template      Tonality         ··· i𝑡ℎ Chord               Rhythm Pattern            Cadence        ···
+                                                                                                                  learn the interpretable alignments between tem-
+        (c) The template and its connection with melody.                                                          plates and melodies, which can help for better con-
+              Figure 2: Architecture of TeleMelody.                                                               trollability.
+                                                                                                                     We denote mk as the k th note information token
+                                                                                                                  in melody sequence, and tj as the j th musical ele-
+   The influence of musical elements in templates
+                                                                                                                  ment token in template sequence. ŵ denotes a 0-1
+on generated melodies are described as follows
+                                                                                                                  matrix such that ŵk,j = 1 if mk is aligned with tj .
+(shown in Figure 2c): 1) Tonality can control pitch
+                                                                                                                  We simply normalize the rows of matrix ŵ to get
+distribution. 2) Chord can influence the harmony
+                                                                                                                  a matrix w. We expect encoder-decoder attention
+of generated melodies. 3) Rhythm pattern can con-
+                                                                                                                  weight Ak,j between mk and tj to be closer to wk,j
+strain note position and control high-level musical
+                                                                                                                  defined as:
+structure with repetitive patterns. 4) Cadence can
+                                                                                                                                 (
+guarantee the accordance between punctuation in                                                                                     1
+                                                                                                                                         if mk is aligned to tj ,
+lyrics and note onset intervals in melodies.                                                                              wk,j = T                                (1)
+                                                                                                                                    0 otherwise,
+3.2        Template-to-Melody Module
+                                                                                                                  where T is the number of tokens in the template
+The template-to-melody module is to generate                                                                      sequence that mk is aligned to.
+melodies from given templates with an encoder-                                                                       We denote J and K as the number of tokens in
+attention-decoder Transformer model in a self-                                                                    the source and target sentence respectively. The
+supervised way. In this subsection, we first intro-                                                               alignment regularization term is
+duce how to extract musical elements in templates
+from melodies for model training and then intro-                                                                                           K   J
+                                                                                                                                    1 XX
+duce alignment regularization, which can leverage                                                                       Lattn =          wk,j logAk,j              (2)
+                                                                                                                                  K ×J
+musical knowledge to improve model controllabil-                                                                                          k=1 j=1
+
+ity.
+                                                                                                                  The overall loss is
+Template Extraction Method We introduce the
+method for extracting templates (i.e., tonality,                                                                                L = Lnll + λattn Lattn             (3)
+chord progression, rhythm pattern, cadence) from
+                                                                                                                  where Lnll is the negative log likelihood loss and
+melodies: 1) Tonality can be inferred according
+                                                                                                                  λattn is a hyperparameter.
+to the note pitch distribution of a whole melody,
+                                                                                                                     We give an example in Figure 2c to illustrate the
+following Liang et al.. 2) Chord progression can be
+                                                                                                                  alignment between the consecutive ith and i+1th
+inferred based on note pitch distribution through
+                                                                                                                  note in the melody, and the corresponding musical
+the Viterbi algorithm proposed by Magenta8 . 3)
+                                                                                                                  elements in the template. The note information is
+Rhythm pattern can be inferred based on position
+                                                                                                                  consisted of bar index, position in a bar, pitch and
+information of the note. 4) Cadence can be inferred
+                                                                                                                  duration. The alignments mentioned in Equation
+by rules based on note pitch, onset interval and
+                                                                                                                  (1) are designed as follows:
+duration. We classify it in three classes: “no ca-
+dence”, “authentic cadence”, and “half cadence”.                                                                     • We add an alignment between tonality and
+Detailed rules are described in Appendix D.                                                                            every note pitch in the melody, since tonality
+   8
+     https://github.com/magenta/note-seq/blob/                                                                         controls the pitch distribution of the entire
+master/note_seq/chord_inference.py                                                                                     melody.
+    • We add an alignment between the chord of ith        we collect paired lyric-rhythm data (9, 761 sam-
+      note in the template and pitch of ith note in       ples in English and 74, 328 samples in Chinese)
+      the melody, since chord influences the note         following the procedure in Appendix A. As for
+      pitch.                                              template-to-melody module, we obtain and process
+                                                          45, 129 midi data from a widely used dataset in
+    • We add an alignment between the rhythm pat-         music generation, LMD-matched MIDI dataset9
+      tern of ith note in the template and the position   (Raffel, 2016), since the musical elements in de-
+      of ith note in the melody, since rhythm pattern     signed template do not have much correlation to
+      determines the note position.                       languages. The majority of the dataset is Pop/Rock,
+                                                          following with Electronic and Country (Ferraro
+    • We add an alignment between the cadence of
+                                                          and Lemström, 2018). We provide detailed melody
+      ith note in the template with the duration and
+                                                          pre-processing in Appendix B. Statistics of lyric-
+      pitch of ith note in the melody for their close
+                                                          template and template-melody dataset are shown
+      relationship. Besides, we add alignments be-
+                                                          respectively in Table 4 and Table 5 in Appendix C.
+      tween cadence of ith note with the bar index
+                                                          The code and models can be found at our project10 .
+      and position of i+1th note, since onset inter-
+      vals between adjacent notes can help distin-        4.2     System Configurations
+      guish “no cadence” from others.                     Both two Transformer models in lyric-to-template
+                                                          and template-to-melody module use the settings of
+3.3    Lyric-to-Template Module
+                                                          4 encoder layers, 4 decoder layers, 256 hidden size
+In this subsection, we describe the lyric-to-template     and 4 attention heads. The dropout is 0.2 in lyric-to-
+module, which generates musical elements (i.e.,           template model and 0.0005 in template-to-melody
+tonality, chord progression, rhythm pattern, and          model. We use Adam optimizer with the learn-
+cadence) in templates from lyrics. Tonality and           ing rate of 0.0005 in both models. The alignment
+chord progression are weakly correlated with lyrics       regularization weight λattn in template-to-melody
+and can be manipulated on demand. Therefore, we           model is set as 0.05. To ensure the diversity of
+focus on generating rhythm pattern and cadence in         generated melodies, we use stochastic sampling
+the following paragraphs.                                 inference following Huang et al.. The tempera-
+                                                          ture and top-k parameters are set as 0.5 and 2 in
+Lyric-to-Rhythm Model We introduce a trans-
+                                                          lyric-to-rhythm generation, and as 0.5 and as 10 in
+former based lyric-to-rhythm model to predict
+                                                          template-to-melody generation.
+rhythm patterns in the template with given lyrics in
+an auto-regressive way. To collect adequate lyric-        4.3     Evaluation Metrics
+rhythm data for training, we extracted the paired
+                                                          Objective Evaluation Following Sheng et al.,
+data from crawled lyric-audio data with audio pro-
+                                                          we consider two metrics to measure the similar-
+cessing tools. The detailed pipeline is similar to
+                                                          ity of the generated and the ground-truth melodies:
+Xue et al. and is described in Appendix A.
+                                                          Similarity of pitch and duration distribution (PD
+Punctuation-Cadence Mapping Since punctua-                and DD) and Melody distance (MD). Besides, we
+tion marks in lyrics are closely related to cadences      use accuracy of tonality, chord, rhythm pattern,
+in melodies, we design musical knowledge based            and cadence (TA, CA, RA, AA) to measure the
+mapping as follows: 1) We align “authentic ca-            consistency between the generated melody and mu-
+dence” and “half cadence” with period and comma           sical elements in the template. The more consis-
+in lyrics respectively for indicating the end of the      tent the generated melody is with the template, the
+sentence. 2) We align the “no cadence” label with         more controllable the model is. For ground-truth
+each syllable in lyrics since it is a voiced part.        melodies, TA, RA, AA are 100%, while CA is less
+                                                          than 100% since introducing notes outside chord
+4     Experimental Settings                               are encouraged to avoid monotony in songwriting.
+                                                          Therefore, CA scores is better if it is closer to that
+4.1    Dataset                                            of the ground-truth melodies. Accordingly, we con-
+We conduct experiments on both English (EN) and           sider that the closer TA, CA, RA, and AA are to
+Chinese (ZH) lyric-to-melody generation tasks to             9
+                                                                 https://colinraffel.com/projects/lmd
+                                                            10
+evaluate our model. For lyric-to-template module,                https://github.com/microsoft/muzic
+the ground-truth melodies, the more controllable      outperforms Transformer baseline on all the ob-
+the model is. The definitions of these metrics are    jective metrics (Improvement on EN: 19.45% in
+described in Appendix F.                              PD, 5.02% in DD, and 0.29 in MD; Improvement
+                                                      on ZH: 38.36% in PD, 13.45% in DD and 3.95
+Subjective Evaluation We invite 10 participants       in MD). Compared with SongMASS, TeleMelody
+(including 7 amateurs and 3 professionals) as hu-     also performs better on all the objective metrics
+man annotators to evaluate 10 songs in each lan-      (Improvement on EN: 9.54% in PD, 4.18% in DD,
+guage. We require each participant to rate proper-    and 0.21 in MD; Improvement on ZH: 23.40% in
+ties of the melodies in a five-point scale, from 1    PD, 1.39% in DD and 0.49 in MD). Meanwhile,
+(Poor) to 5 (Perfect). The whole evaluation is con-   for all the subjective metrics, TeleMelody is bet-
+ducted in a blind-review mode. Referring to pre-      ter than both the Transformer baseline and Song-
+vious works (Sheng et al., 2020; Zhu et al., 2018;    MASS. Specifically for the quality, TeleMelody
+Watanabe et al., 2018), we use following subjec-      outperforms Transformer baseline by 1.49 in EN
+tive metrics to evaluate the generated melodies: 1)   and 1.7 in ZH, and outperforms SongMASS by
+Harmony: Is the melody itself harmonious? 2)          1.10 in EN and 1.43 in ZH.
+Rhythm : Is the rhythm sounds natural and suitable       The results show that an end-to-end Transformer
+for lyrics? 3) Structure: Does the melody consist     model has poor performance, since available paired
+of repetitive and impressive segments? 4) Quality:    lyric-melody data is limited. In SongMASS, the
+What is the overall quality of the melody?            lyric-to-lyric and melody-to-melody unsupervised
+                                                      pre-training can effectively improve the perfor-
+5        Experimental Results
+                                                      mance of end-to-end models, but it is still insuf-
+In this section, we first compare TeleMelody with     ficient since the unlabeled data is not effectively
+baselines to demonstrate its effectiveness. Then,     utilized to improve the correlation learning between
+we show the analysis of TeleMelody in the aspects     lyrics and melodies. TeleMelody performs the best,
+of controllability and data efficiency. Audio sam-    since it successfully reduces the difficulty and ef-
+ples of the generated melodies are available via      fectively utilizes the unpaired melodies in the two-
+this link11 and also in Supplementary Materials as    stage framework. Besides, the improvements in
+described in Appendix G.                              Table 1 are consistent with the intuition in design-
+                                                      ing the template: 1) tonality and chord progression
+5.1       Main Results                                in the template can control note pitch and thus help
+We compare the performance of TeleMelody with         improve PD and harmony; 2) rhythm pattern and
+two baselines: 1) SongMASS (Sheng et al., 2020),      cadence in the template can control both onset and
+the state-of-the-art system that deals with low-      duration of notes, and thus help improve DD and
+resource scenario by end-to-end unsupervised          rhythm; 3) the repetitive patterns in the template
+lyric-to-lyric and melody-to-melody pre-training;     can help improve structure.
+2) Transformer baseline, a Transformer model
+                                                      5.2   Method Analyses
+directly trained with paired lyric-melody data.
+Our TeleMelody (including lyric-to-rhythm and         In this subsection, we verify the effect of the de-
+template-to-melody models) has similar number         signed template and the alignment regularization
+of model parameters with that of SongMASS and         on controllability and verify data efficiency by test-
+Transformer baseline for fair comparison. For En-     ing TeleMelody with varying paired lyric-rhythm
+glish, the two baselines use 8, 000 paired lyric-     training data.
+melody data (Yu et al., 2021), and SongMASS addi-
+                                                      Controllability Study As shown in Table 2,
+tionally uses 362, 237 unpaired lyrics and 176, 581
+                                                      TeleMelody with template is quite high in RA and
+unpaired melodies for pre-training. For Chinese,
+                                                      AA, and close to the ground truth in CA, which
+the two baselines use 18, 000 paired lyric-melody
+                                                      indicates that the melody generated by TeleMelody
+data (Bao et al., 2019), and SongMASS addition-
+                                                      is highly consistent with the rhythm, chord, and
+ally uses 228, 000 unpaired lyrics and 283, 000 un-
+                                                      cadence in the template. Meanwhile, TeleMelody
+paired melodies crawled from the Web.
+                                                      can also control the tonality with a good TA accu-
+   As shown in Table 1, TeleMelody significantly
+                                                      racy with the template. Moreover, the proposed
+    11
+         https://ai-muzic.github.io/telemelody        alignment regularization (AR) can further improve
+                                                                Objective                                Subjective
+                                              PD(%)↑             DD(%)↑     MD↓       Harmony↑       Rhythm↑     Structure↑      Quality↑
+ (EN) Transformer Baseline                              24.41       47.04     2.69   2.0 (±0.18)   2.1 (±0.19)   1.8 (±0.16)   1.8 (±0.16)
+ (EN) SongMASS                                          34.32       47.88     2.61   2.4 (±0.20)   2.3 (±0.20)   2.3 (±0.20)   2.2 (±0.19)
+ (EN) TeleMelody                                        43.86       52.06     2.40   3.2 (±0.24)   3.4 (±0.19)   3.3 (±0.21)   3.3 (±0.20)
+ (ZH) Transformer Baseline                              11.40       38.03     6.75   1.5 (±0.15)   2.0 (±0.22)   1.5 (±0.14)   1.5 (±0.13)
+ (ZH) SongMASS                                          26.36       50.09     3.29   1.8 (±0.19)   2.2 (±0.20)   1.8 (±0.16)   1.7 (±0.17)
+ (ZH) TeleMelody                                        49.76       51.48     2.80   3.0 (±0.19)   3.5 (±0.19)   3.3 (±0.19)   3.2 (±0.19)
+
+Table 1: Objective and subjective evaluation (with 95% confidence interval) of TeleMelody and the baseline sys-
+tems.
+
+                                    1.0                                     1.0
+  3-Rhythm
+  3-Cadence
+    3-Chord                         0.8
+                                           3-Rhythm
+                                           3-Cadence
+                                                                            0.8
+                                                                                          the melody. To verify the control of tonal-
+                                             3-Chord
+  2-Rhythm
+  2-Cadence
+                                    0.6
+                                           2-Rhythm
+                                           2-Cadence
+                                                                            0.6
+                                                                                          ity, we adjust the tonality with fixed chord
+    2-Chord                                  2-Chord
+  1-Rhythm
+  1-Cadence
+    1-Chord
+                                    0.4
+                                           1-Rhythm
+                                           1-Cadence
+                                             1-Chord
+                                                                            0.4
+                                                                                          progression(VI-IV-V-I) in the template. As
+  0-Rhythm
+  0-Cadence                         0.2
+                                           0-Rhythm
+                                           0-Cadence
+                                             0-Chord
+                                                                            0.2           shown in Figure 4b, when we change the tonal-
+    0-Chord
+    Toanlity
+                    0-Bar
+                0-Position
+                   0-Pitch
+               0-Duration
+                    1-Bar
+                1-Position
+                                    0.0
+                                             Toanlity
+                                                             0-Bar
+                                                         0-Position
+                                                            0-Pitch
+                                                        0-Duration
+                                                             1-Bar
+                                                         1-Position
+                                                            1-Pitch
+                                                        1-Duration
+                                                                            0.0           ity in the template from “C major” to “A mi-
+                   1-Pitch
+               1-Duration                                    2-Bar
+
+                                                                                          nor”, pitch distribution changes and the pitch
+                    2-Bar
+                2-Position                               2-Position
+                                                            2-Pitch
+                   2-Pitch
+               2-Duration                               2-Duration
+                                                             3-Bar
+                    3-Bar
+                3-Position                               3-Position
+                                                            3-Pitch
+                   3-Pitch
+               3-Duration                               3-Duration
+
+
+
+                (a) Template.                       (b) Template+AR.                      of the ending note changes from tonic pitch
+                                                                                          of “C major” to tonic pitch of “A minor”.
+Figure 3: Alignment visualization. We denote x-
+coordinate “i-feature” as the feature of the ith note                                   • For each note, a chord is provided in the
+in the melody sequence, and y-coordinate “i-element”                                      template, which affects the pitch of the note.
+as the musical element of ith note in the template se-                                    As shown in Figure 4c, when we change the
+quence.
+                                                                                          chords of the notes in the first and the second
+                                                                                          bar, the pitches are changed correspondingly.
+the controllability (with closer TA, CA, RA, and
+                                                                                        • Rhythm affects the onset position of the note.
+AA to the ground truth).
+                                                                                          For example, in Figure 4, when we use the
+ Metric                    TA(%)          CA(%)            RA(%)      AA(%)               same rhythm for the first and third bars as
+                                                                                          labeled by green or blue boxes in each melody,
+ Ground Truth              100.00         62.10            100.00     100.00
+                                                                                          the onset positions of the notes in the two bars
+ Template                  75.64          64.11             99.88     99.94               are the same.
+ Template+AR               77.41          62.62             99.99     99.98
+                                                                                        • Cadence affects the note onset intervals and
+Table 2: Results on model controllability. The closer                                     note pitch at the end of phrases in the gen-
+that TA, CA, RA, AA are to Ground Truth, the better                                       erated melody. As shown from pink boxes
+the controllability is.
+                                                                                          in Figure 4, note onset intervals at the end
+                                                                                          of each sentence are larger than other places
+   To show the effect of the alignment regulariza-
+                                                                                          from melody when cadence of note before
+tion intuitively, we further visualize the average
+                                                                                          comma and period are labeled as “half ca-
+encoder-decoder attention weights of all heads in
+                                                                                          dence” or an “authentic cadence”. And the
+the last layer. As shown in Figure 3, after adding
+                                                                                          note pitch from the orange box is the tonic
+alignment regularization (template + AR), the re-
+                                                                                          pitch when “authentic cadence” is assigned to
+lated elements in the template and the generated
+                                                                                          period.
+melody are clearly aligned, according to the align-
+ment rules introduced in Section 3.2.
+                                                                                     Data Efficiency Study TeleMelody is data-
+   In addition, we conduct a case study to illustrate
+                                                                                     efficient: 1) In template-to-melody module, we
+controllability and how the elements in the template
+                                                                                     train a model with extracted templates from
+affect the generated melody. The basic melody
+                                                                                     melodies in a self-supervised way. 2) In lyric-to-
+is shown in Figure 4a. We evaluate the control
+                                                                                     template module, only the lyric-to-rhythm model
+performance from the following aspects:
+                                                                                     requires paired training data, which is easier to ob-
+    • Tonality determines pitch distributions in                                     tain than human-labeled paired lyric-melody data.
+                                                                          
+                                  
+      vi (Am)                       IV (F)     V (G)                        I (C)
+                                                                                                                          PD(%)↑   DD(%)↑    MD↓
+                                                                                           (EN) TeleMelody
+      days like this i want to drive a-way,     days like this i want to drive a-way.
+                                                                                                   • human-labeled data    46.73     52.95   2.36
+(a) Basic melody. Tonality is “C major” and chord progression                                      • 100% crawled data     43.86     52.06   2.40
+is “vi(Am)-IV(F)-V(G)-I(C)”.                                                                       • 50% crawled data      41.42     48.59   2.40
+
+                                                              
+                                                                                                   • w.o. data
+                                                                               
+                                                                                                                           35.60     47.93   2.55
+                            
+      VI (F)                      iv (Dm)        v (Em)                     i (Am)
+                                                                                             (EN) SongMASS                 34.32     47.88   2.61
+                                                                                             (ZH) TeleMelody
+     days like this i want to drive a-way,     days like this i want todrive a-way.
+                                                                                                   • human-labeled data    47.29     54.76   2.24
+                   (b) Adjusting tonality to “A minor”.                                            • 100% crawled data     49.76     51.48   2.80
+
+                                                 
+         
+                                                                                                   • 50% crawled data
+                                                                           
+                                                                                                                           46.25     50.14   3.12
+
+                                                     
+     V (G)                         I (C)        V (G)                        I (C)
+
+
+                                                                                 
+                                                                                                   • w.o. data             30.22     33.84   4.95
+                                                                                             (ZH) SongMASS                 26.36     50.09   3.29
+      days like this i want to drive a -way,    days like this i want to drive a -way.
+
+ (c) Adjusting chord progression to “V(G)-I(C)-V(G)-I(C)”.                               Table 3: Objective evaluations of systems with vary-
+Figure 4: Case study on template adjustment. Similar                                     ing lyric-rhythm training data. The “human-labeled
+bars are labeled by blue boxes while repetitive bars are                                 data” is obtained from the human-labeled paired lyric-
+labeled by green boxes.                                                                  melody data utilized by baselines described in Section
+                                                                                         5.1, while the “crawled data” is obtained from crawled
+                                                                                         singing-lyric data described in Section 4.1. We denote
+   Since lyric-rhythm data is the only paired data                                       “w.o. data” as replacing the model with hand-craft rules
+we use, we test the lyric-to-rhythm model with                                           described in Appendix E.
+different kinds of lyric-rhythm data to demonstrate
+the data-efficiency performance on TeleMelody:                                                • To further demonstrate the efficiency on the
+                                                                                                lyric-to-rhythm model, we replace the lyric-
+  1. human-labeled data: lyric-rhythm data ob-
+                                                                                                to-rhythm model with hand-craft rules for ex-
+     tained from the human-labeled paired lyric-
+                                                                                                tracting rhythm pattern from lyrics, so that
+     melody data utilized by baselines described in
+                                                                                                no paired data is used. The performance
+     Section 5.1.
+                                                                                                of TeleMelody without the proposed lyric-
+  2. 100% crawled data: lyric-rhythm data ob-                                                   rhythm model significantly degrades, which
+     tained from crawled lyric-audio data de-                                                   demonstrates the advantage of the lyric-to-
+     scribed in Section 4.1, which is of comparable                                             rhythm model in TeleMelody.
+     size with human-labeled data in 1.                                                       • Comparing with SongMASS that uses human-
+                                                                                                labeled lyric-melody data, all the above set-
+  3. 50% crawled data: the same as 2 except only
+                                                                                                tings of TeleMelody achieves better perfor-
+     50% of the crawled lyric-audio data is used.
+                                                                                                mance on all the objective metrics in English.
+                                                                                                These promising results further illustrate the
+  4. w.o. data: no paired lyric-rhythm data is used,
+                                                                                                data efficiency of our proposed TeleMelody.
+     since we replace the lyric-to-rhythm model
+     with hand-craft rules. The details of these
+     hand-craft rules are described in Appendix E.                                       6     Conclusion
+
+   It is shown in Table 3 that:                                                          In this paper, we proposed TeleMelody, a two-stage
+                                                                                         lyric-to-melody generation system with music tem-
+   • Comparing TeleMelody that uses crawled data                                         plate (e.g., tonality, chord progression, rhythm pat-
+     with TeleMelody that uses human-labeled                                             tern, and cadence) to bridge the gap between lyrics
+     data, there is no distinct drop in perfor-                                          and melodies. TeleMelody is data efficient and can
+     mance, which shows the data efficiency of                                           be controlled by end users by adjusting the musical
+     TeleMelody in that it can achieve good perfor-                                      elements. Both subjective and objective experimen-
+     mance without any human-labeled data.                                               tal evaluations demonstrate that TeleMelody can
+                                                                                         generate melodies with higher quality than previ-
+   • Comparing TeleMelody that uses 100% of the                                          ous lyric-to-melody generation systems. Experi-
+     crawled data with TeleMelody that uses only                                         mental studies also verify the data efficiency and
+     50% of the crawled data, the performance only                                       controllability of TeleMelody. In future work, we
+     declines slightly, while still outperforms Song-                                    will extend our proposed two-stage framework to
+     MASS on all the metrics.                                                            other music generation tasks (e.g., melody-to-lyric
+generation and melody-to-accompaniment genera-          Sarthak Garg, Stephan Peitz, Udhyakumar Nallasamy,
+tion).                                                    and Matthias Paulik. 2019. Jointly learning to align
+                                                          and translate with transformer models. In Proceed-
+                                                          ings of the 2019 Conference on Empirical Methods
+7   Limitations                                           in Natural Language Processing and the 9th Inter-
+                                                          national Joint Conference on Natural Language Pro-
+With the use of the template to connect lyrics with       cessing (EMNLP-IJCNLP), pages 4453–4462, Hong
+melodies, TeleMelody can outperform the state of          Kong, China. Association for Computational Lin-
+the art, together with less requirement on paired         guistics.
+training data. Nevertheless, we still find that the
+                                                        Cheng-Zhi Anna Huang, Ashish Vaswani, Jakob
+generated melodies are relatively less diverse than       Uszkoreit, Noam Shazeer, Ian Simon, Curtis
+human creations. Future work can further improve          Hawthorne, Andrew M. Dai, Matthew D. Hoffman,
+this in the following aspects: 1) The large-scale         Monica Dinculescu, and Douglas Eck. 2018. Music
+model is demonstrated to be effective for learning        transformer.
+the underlying data distribution, which can help        Hsin-Pei Lee, Jhih-Sheng Fang, and Wei-Yun Ma.
+improve the diversity of generated melodies, but it       2019. iComposer: An automatic songwriting sys-
+requires large amount of paired data. Thus, more          tem for Chinese popular music. In Proceedings of
+works on large-scale data annotation and data col-        the 2019 Conference of the North American Chap-
+                                                          ter of the Association for Computational Linguistics
+lection techniques (e.g. accurate audio-to-MIDI           (Demonstrations), pages 84–88, Minneapolis, Min-
+conversion) are expected to be developed. 2) Ex-          nesota. Association for Computational Linguistics.
+perimental results demonstrate the introduction of
+the template containing well-designed musical el-       Piji Li, Haisong Zhang, Xiaojiang Liu, and Shuming
+                                                           Shi. 2020. Rigid formats controlled text generation.
+ements in TeleMelody helps address the issue of
+                                                           In Proceedings of the 58th Annual Meeting of the As-
+low-resource data. More musical elements in the            sociation for Computational Linguistics, pages 742–
+template are expected to be extended to other sce-         751, Online. Association for Computational Linguis-
+narios (e.g. controlling of music style and emo-           tics.
+tion).
+                                                        Hongru Liang, Wenqiang Lei, Paul Yaozhu Chan,
+                                                          Zhenglu Yang, Maosong Sun, and Tat-Seng Chua.
+                                                          2020. PiRhDy: Learning Pitch-, Rhythm-, and
+References                                                Dynamics-Aware Embeddings for Symbolic Music,
+                                                          page 574–582. Association for Computing Machin-
+Margareta Ackerman and David Loker. 2017. Algo-           ery, New York, NY, USA.
+ rithmic songwriting with alysia. In Computational
+ Intelligence in Music, Sound, Art and Design, pages    Eric Malmi, Pyry Takala, Hannu Toivonen, Tapani
+ 1–16, Cham. Springer International Publishing.            Raiko, and Aristides Gionis. 2016. Dopelearning:
+                                                          A computational approach to rap lyrics generation.
+Hangbo Bao, Shaohan Huang, Furu Wei, Lei Cui,              In Proceedings of the 22nd ACM SIGKDD Inter-
+  Yu Wu, Chuanqi Tan, Songhao Piao, and Ming Zhou.         national Conference on Knowledge Discovery and
+  2019. Neural melody composition from lyrics. In         Data Mining, KDD ’16, page 195–204, New York,
+  NLPCC 2019.                                              NY, USA. Association for Computing Machinery.
+
+Keunwoo Choi, György Fazekas, and Mark B. Sandler.      Kristine Monteith, Tony R Martinez, and Dan Ventura.
+  2016. Text-based LSTM networks for automatic mu-        2012. Automatic generation of melodic accompani-
+  sic composition. CoRR, abs/1604.05358.                  ments for lyrics. In ICCC, pages 87–94.
+
+Andres Ferraro and Kjell Lemström. 2018. On large-      Michael O. Rabin. 1963. Probabilistic automata. Infor-
+  scale genre classification in symbolically encoded      mation and Control, 6(3):230–245.
+  music by automatic identification of repeating pat-
+  terns. In Proceedings of the 5th International Con-   Colin Raffel. 2016. Learning-based methods for com-
+  ference on Digital Libraries for Musicology, DLfM       paring sequences, with applications to audio-to-
+  ’18, page 34–37, New York, NY, USA. Association         midi alignment and matching. Columbia University.
+  for Computing Machinery.
+                                                        Marco Scirea, Gabriella A.B. Barros, Noor Shaker, and
+Satoru Fukayama, Kei Nakatsuma, Shinji Sako,             Julian Togelius. 2015. Smug: Scientific music gen-
+  Takuya Nishimoto, and Shigeki Sagayama. 2010.          erator. In Proceedings of the 6th International Con-
+  Automatic song composition from the lyrics exploit-    ference on Computational Creativity, ICCC 2015,
+  ing prosody of the japanese language. Sound and        Proceedings of the 6th International Conference on
+  Music Computing Conference (SMC), pages 299–           Computational Creativity, ICCC 2015, pages 204–
+  302.                                                   211. Brigham Young University.
+Zhonghao Sheng, Kaitao Song, Xu Tan, Yi Ren, Wei         sequences of phonemes via Phonemizer13 and then
+  Ye, Shikun Zhang, and Tao Qin. 2020. Songmass:         obtain the vocal-lyric alignment in phoneme level
+  Automatic song writing with pre-training and align-
+                                                         with an audio alignment tool, Montreal Forced
+  ment constraint. In AAAI 2021.
+                                                         Aligner14 . Based on these phoneme-level vocal-
+Raymond Ka Wai Sze, Raymond Chi-Wing Wong,               lyric alignments, we can obtain the corresponding
+  and Cheng Long. 2013. T-music: A melody com-           timestamp of each lyric. To extract tempo infor-
+  poser based on frequent pattern mining. In Pro-
+                                                         mation, we perform a direct estimation from the
+  ceedings of the 2013 IEEE International Conference
+  on Data Engineering (ICDE 2013), ICDE ’13, page        accompaniment audio with an audio information
+  1332–1335, USA. IEEE Computer Society.                 retrieval tool, librosa15 . Finally, with tempo infor-
+                                                         mation and timestamp of each lyric, we can infer
+Kento Watanabe, Yuichiroh Matsubayashi, Satoru
+  Fukayama, Masataka Goto, Kentaro Inui, and To-
+                                                         beat-level onset, that is, the corresponding rhythm
+  moyasu Nakano. 2018.       A melody-conditioned        of each lyric.
+  lyrics language model. In Proceedings of the 2018         Considering that syllables in lyrics correspond
+  Conference of the North American Chapter of the        to notes in melodies, we encode each syllable as a
+  Association for Computational Linguistics: Human
+  Language Technologies, Volume 1 (Long Papers),
+                                                         lyric token. For Chinese, each character has only
+  pages 163–172, New Orleans, Louisiana. Associa-        one syllable. And for English, we divide each En-
+  tion for Computational Linguistics.                    glish word into a number of syllables, and represent
+                                                         each syllable as a lyric token.
+Jian Wu, Xiaoguang Liu, Xiaolin Hu, and Jun Zhu.
+   2020. Popmnet: Generating structured pop music
+   melodies using neural networks. Artificial Intelli-   B        Processing Details of Melody and
+   gence, 286:103303.                                             Template
+Lanqing Xue, Kaitao Song, Duocai Wu, Xu Tan,             Melody In this paper, we only consider the
+  Nevin L. Zhang, Tao Qin, Wei-Qiang Zhang, and          melody with a constant tempo and a time signa-
+  Tie-Yan Liu. 2021. Deeprapper: Neural rap gener-
+  ation with rhyme and rhythm modeling. In ACL-          ture of 4/416 . Each note is represented by four
+  IJCNLP 2021.                                           consecutive tokens (bar, position, pitch and dura-
+                                                         tion). We use 256 tokens to represent different bars
+Yi Yu, Abhishek Srivastava, and Simon Canales. 2021.     and 16 tokens to represent different positions in a
+   Conditional lstm-gan for melody generation from
+   lyrics. ACM Trans. Multimedia Comput. Commun.         bar with granularity of 1/16 note. We use 128 to-
+  Appl., 17(1).                                          kens to represent pitch values following the MIDI
+                                                         format. We use 16 tokens to represent duration
+Hongyuan Zhu, Qi Liu, Nicholas Jing Yuan, Chuan          values ranging from a 1/16 note to a whole note.
+  Qin, Jiawei Li, Kun Zhang, Guang Zhou, Furu Wei,
+  Yuanchun Xu, and Enhong Chen. 2018. Xiaoice               We perform pre-processing to get high-quality
+  band: A melody and arrangement generation frame-       melody data as follows: First, we extract the
+  work for pop music. In Proceedings of the 24th         melody from the track17 with at least 50 notes
+  ACM SIGKDD International Conference on Knowl-          that has the highest average pitch among all the
+  edge Discovery & Data Mining, KDD ’18, page
+  2837–2846, New York, NY, USA. Association for          tracks, and then delete polyphonic notes. Second,
+  Computing Machinery.                                   we normalize the tonality to “C major” or “A mi-
+                                                         nor”, and normalize the pitches to fit the range of
+A        Pipeline of Collecting Lyric-Rhythm             vocals. Finally, we filter the empty bars in each
+         Data                                            sample. After these steps, we can obtain the pro-
+                                                         cessed target melody dataset. To construct paired
+We crawl paired lyric-singing audio data from the
+                                                         template-melody dataset, we utilize our proposed
+Web and then utilize spleeter12 , a public music
+                                                         knowledge-based rules to extract the corresponding
+separation tool, to separate the vocal from the ac-
+                                                         template from the target melody.
+companiment part. The timestamps of lyrics and
+the tempo of melodies are two necessary informa-             13
+                                                              https://github.com/bootphon/phonemizer
+                                                             14
+tion during collection of rhythm information. To              https://github.com/MontrealCorpusTools/
+                                                         Montreal-Forced-Aligner
+extract lyric timestamps, we first split the singing       15
+                                                              https://github.com/librosa/librosa
+audio into sentence-level segments with crawled            16
+                                                              4/4 denotes that that each beat is a 1/4 note and each bar
+start and end timestamp. We convert lyrics into          has 4 beats.
+                                                           17
+                                                              https://en.wikipedia.org/wiki/Multitrack_
+    12
+         https://github.com/deezer/spleeter              recording
+Template In this paper, template contains mu-                 (e.g., less than 1.5 beats). 2) “authentic cadence” is
+sical elements including tonality, chord progres-             assigned to the note when the note is the root note19
+sion, rhythm pattern, and cadence. We only                    of tonic20 chord, or the inferred chord of this note
+consider “C major” and “A minor” tonalities for               is tonic chord. There is also a probability of p (e.g.,
+simplicity, since other tonalities can be trans-              0.3) for labeling this note with “authentic cadence”
+posed to these two tonalities based on their                  when the note is other notes in tonic chord rather
+scales. Chord consists of a root note and a                   than root note, and the onset interval is large (e.g.,
+chord quality. We consider 12 chord roots                     more than 2 beats). 3) “half cadence” is assigned to
+(C, C], D, D], E, F, F ], G, G], A, A], B) and 7              notes outside the above two situations. In lyric-to-
+chord qualities (major, minor, diminished, aug-               template module, we directly obtain cadence from
+mented, major7, minor7, half diminished), result-             lyrics in inference stage through punctuation-to-
+ing in 84 possible chords in total. We use 4 tokens           cadence mapping.
+ranging from 0 to 3 to represent rhythm patterns,                Therefore, a question may arise: is there a gap
+that is, beat-level onset position in a bar. For ca-          in cadence between training and inference? To
+dence, we consider “half cadence”, “authentic ca-             answer this question, we explore the statistics of
+dence” and “no cadence”, which is aligned with                cadences in template-melody dataset. The results
+comma, period and other syllables in lyrics respec-           are shown in Table 6:
+tively.                                                            • Notes labeled with “no cadence”, which are
+                                                                     aligned with syllables in lyrics, have short du-
+C         Dataset Statistics
+                                                                     ration and onset interval. Notes labeled with
+Dataset statistics are shown in Table 4 and 5.                       “half cadence”, which are aligned with com-
+                                                                     mas in lyrics, have 4.91× longer duration and
+  # of data samples                                  9, 761          4.22× longer onset interval than those labeled
+  Average # of words per song                        26.02           with “no cadence”. Notes labeled with ”au-
+  Average # of syllables per song                    31.15           thentic cadence”, which are aligned with peri-
+  Average # of punctuation marks per song              3.79          ods in lyrics, have 5.94× loner duration and
+                           (a) English
+                                                                     5.11× longer onset interval than those labeled
+                                                                     with “no cadence”. This is in consistent with
+ # of data samples                                  74, 328
+                                                                     musical knowledge, since punctuation marks
+ Average # of words per song                         78.77
+ Average # of punctuation marks per song               9.30
+                                                                     are usually aligned with pauses.
+
+                           (b) Chinese                             • The average number of “no cadence” is 5.86×
+                                                                     greater than the average number of “half ca-
+           Table 4: Statistics of lyric-rhythm dataset.              dence’ and “authentic cadence” combined.
+                                                                     This ratio is similar to the ratio of syllables to
+                                                                     punctuation marks in lyrics, as shown in Table
+           # of data samples                 157,702                 4.
+           Average # of notes per song         28.76
+           Average # of bars per song           5.93           Cadence        Average # per song   Duration   Onset Interval
+                                                               No                         24.57       1.74             2.29
+                                                               Half                        2.53       8.54             9.66
+         Table 5: Statistics of template-melody dataset.       Authentic                   1.66      10.34            11.70
+
+                                                              Table 6: Statistics of notes labeled with different ca-
+D         Cadence Extraction Rule                             dences in template-to-melody dataset. Both duration
+                                                              and onset interval are quantified to 1/16 note.
+In template-to-melody module, we extract cadence
+from melodies in training stage through cadence
+extraction rule as follows : 1) “no cadence” is as-           E        Lyric-to-Rhythm Hand-Craft Rules
+signed to the note when the note duration is short            We design several lyric-to-rhythm rules to demon-
+(e.g., less than 1 beat18 ) or the onset interval be-         strate that TeleMelody can be applied in the sce-
+tween the current note with the next note is small                19
+                                                                       https://en.wikipedia.org/wiki/Root_(chord)
+    18                                                            20
+         https://en.wikipedia.org/wiki/Beat_(music)                    https://en.wikipedia.org/wiki/Tonic_(music)
+nario without any paired data. Specifically, for
+English lyrics, a note is corresponding to a syllable,
+and we generate the rhythm patterns syllable by
+syllable, where the onset interval between a note
+and its previous note is 2 beats if its corresponding
+syllable is the start of a sentence, is 1 beat if its
+corresponding syllable is the start of a word but
+not the start of a sentence, and is 0.5 beat other-
+wise. For Chinese lyrics, a note is corresponding
+to a character, and we generate the rhythm patterns
+character by character, where the onset interval be-
+tween a note and its previous note is 2 beats if its
+corresponding character is the start of a sentence,
+and is 1 beat otherwise.
+
+F        Definitions of TA, RA, CA, and AA
+We evaluate model controllability with accuracy
+of tonality, rhythm pattern, chord, and cadence
+(TA, RA, CA, AA), that is, the proportion of notes
+in consistent with given template. Specifically, a
+melody is in consistent with tonality if the inferred
+tonality is the same as the template tonality; a note
+is in consistent with rhythm pattern if its position is
+in accord with given rhythm pattern information; a
+note is in consistent with chord if its pitch is within
+the chord; a note is in consistent with cadence if
+both its duration and its onset interval between this
+note and the next note comply with the extraction
+rules described in Section 3.2.
+
+G        Samples of Generated Melodies
+Samples of generated melodies are available via
+this link21 and are available in “sample.zip”. We
+utilize XStudioSinger22 tool to synthesise singing
+and ChordPulse23 for accompaniment for better
+listening experience.
+
+
+
+
+    21
+       https://ai-muzic.github.io/telemelody
+    22
+       https://singer.xiaoice.com
+    23
+       http://www.chordpulse.com
+

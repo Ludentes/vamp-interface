@@ -1,0 +1,700 @@
+                                                                                                                                                                                           1
+
+
+
+
+                                          Conditional LSTM-GAN for Melody Generation from Lyrics
+                                                                                      Yi Yu1 , Abhishek Srivastava2 , Simon Canales3 ,
+                                                     1
+                                                      Digital Content and Media Sciences Research Division, National Institute of Informatics, Tokyo, Japan
+                                                     2
+                                                       Multimodal Digital Media Analysis Lab, Indraprastha Institute of Information Technology Delhi, India
+                                                       3
+                                                         Institut de génie électrique et électronique, École Polytechnique Fédérale de Lausanne, Switzerland
+
+
+
+                                            Abstract—Melody generation from lyrics has been a challenging            we propose a conditional LSTM-GAN model to compose lyrics-
+                                         research issue in the field of artificial intelligence and music, which     conditioned melody where a discriminator can help to ensure that
+                                         enables to learn and discover latent relationship between interesting
+                                                                                                                     generated melodies have the same distribution as real ones. To the
+                                         lyrics and accompanying melody. Unfortunately, the limited availability
+                                         of paired lyrics-melody dataset with alignment information has hindered     best of our knowledge, this is the first study that conditional LSTM-
+
+
+
+
+arXiv:1908.05551v2 [cs.AI] 21 Apr 2021
+                                         the research progress. To address this problem, we create a large dataset   GAN is proposed for melody generation from lyrics, which takes
+                                         consisting of 12,197 MIDI songs each with paired lyrics and melody          lyrics as additional context to instruct deep LSTM-based generator
+                                         alignment through leveraging different music sources where alignment        network and deep LSTM-based discriminator network. Our proposed
+                                         relationship between syllables and music attributes is extracted. Most
+                                         importantly, we propose a novel deep generative model, conditional Long     generation framework has several significant contributions, as fol-
+                                         Short-Term Memory - Generative Adversarial Network (LSTM-GAN) for           lows:
+                                         melody generation from lyrics, which contains a deep LSTM generator            i) A LSTM network is trained to learn a joint embedding in the
+                                         and a deep LSTM discriminator both conditioned on lyrics. In particular,    syllable-level and word-level to capture syntactic structures of lyrics,
+                                         lyrics-conditioned melody and alignment relationship between syllables of
+                                                                                                                     which can represent semantic information of lyrics.
+                                         given lyrics and notes of predicted melody are generated simultaneously.
+                                         Extensive experimental results have proved the effectiveness of our            ii) A conditional LSTM-GAN is optimized to generate discrete-
+                                         proposed lyrics-to-melody generative model, where plausible and tuneful     valued sequences of music data by introducing a quantizer.
+                                         sequences can be inferred from lyrics.                                         iii) A large-scale paired lyrics-melody dataset with 12,197 MIDI
+                                           Index Terms—Lyrics-conditioned melody generation, conditional             songs is built to demonstrate that our proposed conditional LSTM-
+                                         LSTM-GAN                                                                    GAN can generate more pleasant and harmonious melody compared
+                                                                                                                     with baseline methods.
+                                                                   I. I NTRODUCTION
+                                            Music generation is also referred to as music composition with the                               II. R ELATED WORKS
+                                         process of creating or writing an original piece of music, which is one        Automatic music generation has experienced a significant change
+                                         of human creative activities [1]. Without understanding music rules         in computational techniques related to artificial intelligence and
+                                         and concepts well, creating pleasing sounds is impossible. To learn         music [11], spanning from knowledge-based or rule-based methods to
+                                         these kinds of rules and concepts such as mathematical relationships        deep learning methods. The majority of traditional music generation
+                                         between notes, timing, and melody, the earliest study of various            methods are based on music knowledge representation, which is a
+                                         music computational techniques related to Artificial Intelligence (AI)      natural way to solve the issue with some kind of composition rules
+                                         has emerged for music composition in the middle of 1950s [2].               [12]. Knowledge-based music rules are utilized to generate melodies
+                                         Markov models as a representative method of machine learning have           when given the specified emotions by users [13]. Moreover, several
+                                         been applied to algorithmic composition [3]. However, due to the            statistical models [14] such as hidden Markov models, random walk,
+                                         limited availability of paired lyrics-melody dataset with alignment         and stochastic sampling are discussed for music generation. For
+                                         information, research progress of lyrics-conditioned music generation       example, Jazz chord progressions are generated by Markov model
+                                         has been obstructed.                                                        for music generation in [15] and statistical models are applied to
+                                            With the development of available lyrics and melody dataset and          music composition in [16].
+                                         deep neural networks, musical knowledge mining between lyrics                  With rapid advancement of neural networks, deep learning has
+                                         and melody has gradually become possible [4],[5]. Melody [6] is             been extended to the field of music generation. A hierarchical RNN
+                                         a sequence of musical notes over time, in which each note is                for melody generation is proposed in [17], which includes three
+                                         sounded with a particular pitch and duration. Generating a melody           LSTM subnetworks. Beat profile and bar profile are exploited to
+                                         from lyrics is to predict a melodic sequence when given lyrics              represent rhythm features at two different time scales respectively. A
+                                         as a condition. Existing works, e.g., Markov models [7], random             neural network architecture [18] is suggested to compose polyphonic
+                                         forests[8], and recurrent neural network (RNN)[9], can generate             music with a manner of preserving translation invariance of dataset.
+                                         lyrics-conditioned music melody. However, these methods cannot              Motivated by convolution that can obtain transposition-invariance and
+                                         ensure that the distribution of generated data is consistent with that      generate joint probability distributions over a musical sequence, two
+                                         of real samples. Generative adversarial networks (GANs) proposed            extended versions, Tied-parallel LSTM-NADE and bi-axial LSTM,
+                                         in [10] are a generative model which can generate data samples              are proposed to achieve better performance. A continuous RNN with
+                                         following a given distribution, and have achieved a great success           adversarial training (C-RNN-GAN) [19] is proposed to compose
+                                         in the generation of image, video, and text.                                MIDI classical music. RNN is considered to model sequences of
+                                            Inspired by the great success of GANs in various generative models       MIDI data during adversarial learning. The generator is to transform
+                                         in the area of computer vision and national language processing,            random noise to MIDI sequences, while the discriminator is to
+                                                                                                                     distinguish the generated MIDI sequence from real ones.
+                                           Abhishek was involved in this work during his internship from August
+                                         to September, 2020 in National Institute of Informatics (NII), Tokyo.
+                                                                                                                        Earliest work [20] for lyrics-conditioned melody generation is
+                                         Simon was involved in this work during his internship from June to          defined as generating a melody when given Japanese lyrics, patterns
+                                         August, 2019 in National Institute of Informatics (NII), Tokyo.             of music rhythms, and harmony sequences. Some constraints are
+                                                                                                                                                                                 2
+
+
+
+determined to associate syllables with notes. Melody generation is        in MIDI files of music tracks, melodies and lyrics are synchronized
+realized by dynamic programming. In [21] the rhythmic patterns            together to parse the data and extract alignment information.
+occurred in notes can be classified. Pitches that are most suitable for
+accompanying the lyrics are generated using n-gram models. Three          C. Alignment
+stylistic categories such as nursery rhymes, folk songs, and rock
+songs are generated for given lyrics. A recently proposed ALYSIA
+songwriting system [8] is a lyrics-conditioned melody generation                                                                                      Rest
+
+system based on exploiting a random forest model, which can predict
+the pitch and rhythm of notes to determine the accompaniments
+for lyrics. When given Chinese lyrics, melody and exact alignment
+                                                                           Lyrics List   en   to    the   rhy   thm of    the   fall   ing   rain Tel        ing         me
+are predicted in a lyrics-conditional melody composition framework
+                                                                            Note   D5    C5   C5    A4    A4    G4   G4   F4    G4     F4    F4   D5         C5          C5
+[9], which is an end-to-end neural network model including RNN-           Duration 0.5   1    0.5   1     0.5   1    1    0.5   2.5    1     4    1          0.5         1
+based lyrics encoder, RNN-based context melody encoder, and a              Rest    0     0    0     0     0     0    0    0     0      0     0    1          0           0
+hierarchical RNN decoder. The authors create large-scale Chinese
+language lyrics-melody dataset to evaluate the proposed learning             Fig. 1: An example of alignment between lyrics and melody.en                         List           to
+
+                                                                                                                                                                   D5    C5      C5
+model.                                                                                                                                                             0.5       1   0.5
+   Our work focuses on lyrics-conditioned melody generation using            An English syllable [25] is a unit of sound, which may be a0 word  0
+LSTM-based conditional GAN, which is first proposed for tackling          or a part of a word. One syllable may correspond to one or more
+melody generation from lyrics. Distincting from the existing works,       notes in English songs. Accordingly, the alignment between lyrics
+our generative model can ensure that the distribution of generated        and melody could be a paired sequence of one-syllable-to-one-note6 or
+melody mimics that of real sample melodies. A skip-gram model             one-syllable-to-multiple-notes. Following the existing research such
+is trained to transform raw textual lyrics into syllable embedding        as [8] on melody generation from lyrics, currently we only exploit the
+vector which is taken as input together with noise vector for training    pairs of one-syllable-to-one-note to train our conditional LSTM-GAN
+a deep generator model. A deep discriminator model is trained             model for melody generation from lyrics, and investigate the pairs of
+to distinguish generated MIDI note sequences from real ones. A            one-syllable-to-multiple-notes in the future work. An example data
+large English language lyrics-melody dataset is built to validate the     structure of the alignment between lyrics and melodies is shown
+effectiveness of our proposed recurrent conditional GAN for lyrics-       in Fig. 1. Lyrics are divided to syllables. Each column represents
+to-melody generation. Novel ideas are designed to evaluate melody         one syllable with its corresponding triplet of music attributes {note,
+generation, which is also very useful reference for measuring various     duration, rest}. Accordingly, a lyrics sample can be associated with a
+generative models.                                                        sequence of {note, duration, rest} triplets. With these music attributes,
+                                                                          sheet music can be produced.
+                        III. P RELIMINARIES
+   Before we describe our melody generation algorithm, a brief                           IV. M ELODY GENERATION FROM LYRICS
+introduction is given in the following to help understanding musical         Our aim is to learn a deep model that is able to represent the distri-
+knowledge, the sequential alignment relationship between lyrics and       bution of real samples, which further has the capability of generating
+melody, and how to build the lyrics-melody music dataset.                 new samples from this estimated distribution. In particular, using
+                                                                          the capability of deep learning and generative modeling, sequential
+A. Melody                                                                 alignment relationship can be learned between lyrics and melody
+   Melody and lyrics provide complementary information in un-             from real musical samples. As the number of epochs increases, the
+derstanding a song with the richness of human beings’ emotions,           learning goes deeper, and the distribution of generated samples is
+cultures, and activities. Melody, as a temporal sequence containing       more consistent with the distribution of real samples. Our training
+musical notes, plays an important role. A note contains two music         data contains the sequential alignment relationship between syllables
+attributes: pitch and duration. Pitches are perceptual properties of      and notes, which can be learned by conditional LSTM-GAN. During
+sounds that organize music by highness or lowness on a frequency-         the training, GAN actually can resemble the distribution of the
+related scale, which can be played in patterns to create melodies         training samples and LSTM can learn the sequential alignment
+[22]. Piano keys have MIDI numbers ranging from 21 to 108, which          relationship.
+also represent the corresponding pitch numbers. For example, ‘D5’            Our proposed conditional LSTM-GAN for lyrics-to-melody gen-
+and ‘A4’ can be respectively represented as 74 and 69 according to        eration model is shown in Fig. 2, which is an end-to-end generative
+the mapping between notes and MIDI numbers. In music, duration            learning conditioned with lyrics. A sequence of syllable embedding
+[23] represents the length of time that a pitch or tone is sounded.       vectors concatenated with noisy vectors is taken as input of the
+Rests [24] are intervals of silence in pieces of music, marked by         generator network. The generated MIDI sequences together with the
+symbols indicating the length of the pause. If we treat a rest as a       sequence of syllable embedding vectors are taken as input of the
+note with a special pitch value, it is hard to find a syllable paired     discriminator network, which aims to train a model for distinguishing
+with it. Therefore, to ensure one-syllable-to-one-note alignment, in      generated MIDI note sequences from real ones. In addition, a tuning
+this work, we take the “rest” as one of music attributes contained in     scheme is introduced to quantize MIDI numbers so as to generate
+a sequence of triplets.                                                   melody sequence with discrete attributes. Both the generator and
+                                                                          discriminator are unidirectional RNN networks with the configuration
+B. Lyrics                                                                 shown in Table I.
+   Lyrics as natural language represent music theme and story, which
+are a very important element for creating a meaningful impression         A. Problem formulation
+of the music. An English syllable [25] is a unit of sound, which may         Taking lyrics as input, our goal is to predict a melody sequentially
+be a word or a part of a word. According to timestamp information         aligned with the lyrics, where MIDI numbers, note duration, and rest
+                                                                                                                                                          3
+
+
+
+                                                       RNN1 (generator)                           RNN2 (discriminator)
+                               Input        30 (random noise), 20 (syll. embedding)       3 (MIDI attributes), 20 (syll. embedding)
+                              Layer 1             400, Fully-connected, ReLU                         400, LSTM, tanh
+                              Layer 2                  400, LSTM, tanh                               400, LSTM, tanh
+                              Layer 3                  400, LSTM, tanh                           2 (real or fake), sigmoid
+                              Output       3 (MIDI attributes), fully-connected, linear                     N/A
+
+                                                TABLE I: Configuration of the generator and discriminator.
+
+
+                                                                                    train the models to respectively obtain the word-level and syllable-
+                                      Real or fake?                                 level embedding vectors of dimensions V = 10.
+                                                                                       Let Ew (·) and Es (·) denote the word-level and syllable-level
+                                        ……            LSTM
+                                                                                    encoders respectively, and s denote a syllable from word w. Then,
+     LSTM              LSTM
+                                                                                    syllable embedding and word embedding are concatenated as follows:
+                           Discriminator                          Real MIDI
+                                                                  sequences                               y = Ew (w)||Es (s) = w||s                     (2)
+             Generated MIDI
+               sequences                                                                                   10                          10
+                                                                       Training     where s = Es (s) ∈ R and w = Ew (w) ∈ R are the embedding
+                                                                         data       of syllable s and word w, respectively. The dimension of the overall
+    LSTM           LSTM               ……              LSTM                          embedding is V = 20. Accordingly, lyrics sequences each with 20
+                                                                                    syllables, each syllable being encoded in 20-dimension, are used in
+                              Generator                                             our experiment.
+  Sequences of noisy                      Sequences of syllable
+       vectors                             embedding vectors
+                                                                                    C. Condtional LSTM-GAN model
+                                                                                       In our work, an end-to-end deep generative model is proposed
+       “Listen to the rhythm of the                                                 for lyrics-conditioned melody generation. LSTM is trained to learn
+               falling rain.”           Lyrics
+                                      embedding                                     semantic meaning and relationships between lyrics and melody
+                                                                                    sequences. Conditional GAN is trained to predict melody when given
+Fig. 2: Conditional LSTM-GAN for melody generation from lyrics.                     lyrics as input based on considering music alignment relationship
+                                                                                    between lyrics and melody.
+                                                                                       1) LSTM:1 LSTM [26] networks are an extension to RNNs, which
+duration are synthesized with lyrics to generate a song. Our research               not only contain internal memory but also have capability of learning
+problem can be formulated as follows: The syllables of lyrics as input              longer dependencies. An LSTM cell has three gates: input, forget, and
+are represented by a sequence Y = (y 1 , · · · , y |K| ). The melody as             output. These gates decide whether or not allow new input in, forget
+output is a sequence X = (x1 , · · · , x|K| ), where MIDI numbers,                  old information, and affect output at current time-step. In particular,
+note duration, and rest duration are simultaneously predicted as the                at time-step t, the three states of the gates in an LSTM cell are given
+xi = {xiM IDI , xidur , xirest }. Moreover, the time length of the output           by:
+sequence
+                              |K|
+                                                                                                           it = σ(wi [ht−1 , xt ] + bi )                (3)
+                             X
+                                  xidur + xirest                      (1)
+                              i=1
+                                                                                                          ft = σ(wf [ht−1 , xt ] + bf )                 (4)
+determines the length of synthesized song with lyrics.
+                                                                                                          ot = σ(wo [ht−1 , xt ] + bo )                 (5)
+B. Lyrics embedding                                                                 where it , ft and ot denote the input, forget, and output gates states
+   As the vocabulary of our lyrics data is large without any labels,                respectively, ht−1 is the output of the LSTM cell at previous time-
+we need to train an unsupervised model that can learn the context of                step, w’s and b’s are weights and biases, xt is the input of the LSTM
+any word or syllable. Specifically, we utilize our lyrics data to train a           cell, and σ(·) is the sigmoid function.
+skip-gram model, which enables us to obtain the vector representation                  Then, the current output of the cell is computed by:
+that can encode linguistic regularities and patterns in the context of
+given lyrics.                                                                                           ht = ot ◦ tanh(ct )                             (6)
+   Our method encodes lyrics information at two different semantic                                      ct = ft ◦ ct−1 + it ◦ c̃t                       (7)
+levels: syllable-level and word-level, and two skip-gram models are                                     c̃t = tanh(wc [ht−1 , xt ] + bc ).              (8)
+trained respectively, which aim at associating a vector representation
+with an English syllable. Specifically, lyrics of each song are divided             where ◦ denotes the element-wise multiplication between vectors.
+into sentences, each sentence is divided into words, and each word                     2) GAN: A GAN is proposed by Ian Goodfellow, et al. [10], which
+is further divided into syllables. Words W = {w1 , w2 , w3 , ..., wn }              aims to train generative models by mitigating complex computation
+are taken as tokens for training a word-level embedding model and                   of approximating many probabilities. The general idea of GAN is
+syllables S = {s1 , s2 , ..., sm } are taken as tokens for training                 to simultaneously train a generator G(·) and a discriminator D(·)
+a syllable-level embedding model. Then, we train each skip-gram                     with conflicting objectives. This method learns to predict new data
+model as a logistic regression with stochastic gradient decent as the               with the same statistics as the training set. The generator G(·) tries
+optimizer, and the learning rate with an initial value 0.03 is gradually            to capture data distribution of training set. It takes an uniform noise
+decayed every epoch until 0.0007. Context window spans 7 adjacent                   vector z as an input and outputs a vector x̃ = G(z). In an adversarial
+tokens and negative sampling distribution parameter is α = 0.75. We                 way, the discriminator D(·) tries to identify samples produced by the
+                                                                                                                                                                                                     4
+
+
+
+
+                       Fully-connected layer                     Fully-connected layer                                                                       Fully-connected layer
+                                                                                                                Generated
+        Noise                                                                                                    MIDI
+        vector                                                                                                                                                                       Real or fake?
+                                               LSTM     LSTM                                                                         LSTM       LSTM
+                                                                                         Generated               Syllable
+    Syllable                                                                              MIDI                   embedding
+    embedding
+
+
+
+Fig. 3: Generator network for one MIDI note generation, conditioned                                        Fig. 4: Discriminator network for one MIDI note, conditioned with
+with an encoded syllable y ∈ R20 , with an input random noise vector                                       an encoded syllable y ∈ R20 , with the generated MIDI attributes
+n ∈ R30 , and output MIDI attributes x̂ ∈ R3 .                                                             x̂ ∈ R3 , and output the decision of real or fake.
+                                                                                                                            2
+generator from real ones. That is to say, G(·) and D(·) play the                                           generation. Then, the fourth linear layer produces a triplet of music
+following two-player minimax game:                                                                         attributes x̂i = {x̂iM IDI , x̂idur , x̂irest }.
+                                                                                                              The same LSTM cell is used for each syllable in the lyrics. The
+         min max V (D, G) = Ex∼pdata (x) [logD(x)]
+          G       D                                                                                  (9)   output with the triplet music attributes of previous LSTM cell is
+                                               + Ez∼pz (z) [log(1 − D(G(z)))]                              concatenated with current 20-dimensional syllable embedding, which
+                                                                                                           are further fed to current LSTM cell. This procedure is repeated until
+   3) Lyrics-conditional GAN: Conditional GAN is proposed in [27],                                         the generator can succeed to fool the discriminator.
+with the goal of instructing the generation process by conditioning                                           5) Discriminator network in Fig.4: The discriminator is to distin-
+the model with additional information, which motivates us to train a                                       guish real melody samples from generated ones, which is trained by
+generative model for lyrics-conditioned melody generation. In this                                         estimating the probability that a sample is from real training dataset
+work, the generator and discriminator are conditioned on lyrics.                                           rather than the generator. The discriminator loss function penalizes
+The lyrics are encoded to a sequence of 20-dimensional embedding                                           the discriminator for misestimating a real sample as fake or a fake
+vectors.                                                                                                   sample as real. Because the input of the discriminator is a sequence,
+   The melody contains a sequence of music attributes x(i) , repre-                                        LSTM is also used here. Since lyrics as context information are
+senting MIDI note, duration, and rest. Therefore, in the context of                                        used as condition in the discriminator, the generated triplet of music
+lyrics-conditioned melody generation, the input of the generator is                                        attributes concatenated with syllable embedding together as a 23-
+the paired sequences of syllable embedding vectors y(i) and uniform                                        dimensional vector is input to the first LSTM cell in the discriminator.
+random vector n(i) in [0, 1]k , where k = 30. The generated music                                          The hidden size of the LSTM cell in the discriminator is also 400. The
+attributes, syllable embedding vectors y(i) , and real music attributes                                    output 400-dimensional vector from the second LSTM layer is input
+x(i) , are fed to the discriminator. G(z(i) |y(i) ) is a sequence of triplets                              to the third linear layer, followed by a sigmoid activation function
+containing attributes x̂i = {x̂iM IDI , x̂idur , x̂irest }. Both the generator                             which estimates the decision output of real or fake by a value in the
+and the discriminator contain LSTM cells. The loss functions in                                            range [0, 1]. With conditioning lyrics, the discriminator and generator
+the following are implemented to jointly train the generator and                                           are simultaneously learned until the training process converges.
+discriminator, where m is mini batch size.
+                                       m
+                      1 X                                                                                  D. Tuning scheme
+              LG =          log(1 − D(G(z(i) |y(i) )|y(i) )).                                    (10)
+                      m i=1                                                                                   The output from the generator is a continuous-valued sequence,
+                                                                                                           which needs to be constrained to the underlying musical repre-
+              m
+                                                                                                           sentation of discrete-valued MIDI attributes. Quantization of music
+         1 X                                                                                               attributes (MIDI number, note duration, and rest duration) are done
+LD =           [−logD(x(i) |y(i) ) − log(1 − D(G(z(i) |y(i) )|y(i) ))].
+         m i=1                                                                                             during the generation in the experiments of validation and testing.
+                                                                  (11)                                     Music attributes are constrained to their closest discrete values.
+   4) Generator network in Fig.3: The generator is to learn the                                               The concept of standard scales is important for the melody genera-
+distribution of real samples, which is trained to increase the error                                       tion task. If a melody contains notes belonging to one of the standard
+rate of the discriminator. To learn a distribution over the data, the                                      scales, it indicates this melody has a perfect scale consistency. Below
+generator builds a mapping function from a prior noise distribution                                        are three examples of standard scales 1 :
+to the data space. By concatenating the syllable embedding and                                                • Cmajor = {C, D, E, F, G, A, B};
+noise as input, GAN is expected to instruct the melody generation                                             • Dmajor = {D, E, F ], G, A, B, C]};
+process (by lyrics) while generating diverse melodies (by random                                              • Dnatural minor = {D, E, F, G, A, B[, C}, where B[ is equiv-
+noise). In this work, each melody sequence has 20 notes, which                                                   alent to A].
+needs 20 LSTM cells to learn the sequential alignment between
+                                                                                                              The quantized music attributes are estimated to see if each gener-
+lyrics and melody. The first layer in the generator network uses
+                                                                                                           ated sequence has a perfect scale consistency of melody. In particular,
+ReLU (rectified linear unit). When given a 50-dimensional vector
+                                                                                                           the most likely standard scale of music attributes this sequence
+concatenated by an encoded syllable y ∈ R20 and an input random
+                                                                                                           belongs to is generated from syllable embedding in validation and
+noise vector n ∈ R30 , the output of the first layer is scaled to a
+                                                                                                           testing datasets. The remaining out-of-tune notes are mapped to their
+400-dimensional vector to fit the number of internal hidden units of
+                                                                                                           closest in-tune music attributes.
+the LSTM cells. We tried different amounts of LSTM layers and
+found that 2 layers are sufficient in generator network for MIDI note                                        1 https://en.wikipedia.org/wiki/Scale (music)
+                                                                                                                                                                         5
+
+
+
+                                                                                                   0       1          2               4              8     16       32
+                      V. LYRICS - MELODY DATA ACQUIREMENT
+                                                                                                No rest    >    < (half rest) < (whole rest)     2×<      4×<      8×    <
+   There is no aligned lyrics-melody music dataset publicly available
+for music generation. In this work, a large-scale music dataset                                TABLE III: Relationship between rest values and corresponding
+with sequential alignment between lyrics and melody is created                                 symbols.
+to investigate the feasibility of this research with deep conditional
+LSTM-GAN. We acquire lyrics-melody paired data from two sources
+based on considering melodies with enough English lyrics, where                                   5) Distribution of music attributes: The distribution of each at-
+7,998 MIDI files come from the LMD-full MIDI Dataset [28] and                                  tribute in our music dataset is respectively shown in Fig. 5, which
+4,199 MIDI files come from the reddit MIDI dataset [29]. Altogether                            indicates that most MIDI note numbers range from 60 to 80, quarter
+there are 12,197 MIDI files in the dataset, which contain 789.34 hours                         note is most frequently played, and rest = 0 appeared in most cases
+of melodies. The average length of melodies is 3.88 minutes. This                              of melodies.
+dataset is available on Github 2 .
+   1) Data selection: In our experiment, 20,934 unique syllables and                                                      VI. E VALUATION
+20,268 unique words from the LMD-full MIDI and reddit MIDI
+dataset are used for training a skip-gram model to extract embedding                             In this section, experimental setup, validation method, and exper-
+vectors of lyrics. As for training the LSTM-GAN model, only                                    imental results are introduced to investigate the feasibility of our
+paired lyrics-melody sequences in the LMD-full dataset are used.                               proposed conditional LSTM-GAN model.
+In particular, if a MIDI file has more than 20 notes but less than 40
+notes, one 20-note sequence is taken as our data sample; if a MIDI
+file has more than 40 notes, two 20-note sequences are taken as our                            A. Experimental setup
+data samples. Accordingly, 13,251 sequences each with 20 notes and                                The entire dataset is split with a 0.8/0.1/0.1 proportion between
+265,020 syllable-note pairs are acquired, which are used for training,                         training, validation and testing sets. The model is trained using mini-
+validation, and testing.                                                                       batch gradient descent for a total of 400 epochs. The learning rate
+   2) Parsing MIDI file: Triplets of music attributes with {MIDI                               starts at a value of 0.1, and gradually decreases.
+Number, note duration, rest duration} are obtained by parsing each                                During both validation and testing stages, the sequences of triplet
+MIDI file from the LMD-full dataset which contains English lyrics.                             continuous-valued attributes are first constrained to their closest
+The parsing is made as follows:                                                                discrete value. The candidate values for the MIDI Numbers are in the
+  • The beats-per-minute (BPM) value for each MIDI file is ex-                                 range {21, . . . , 108}. In addition, the quantized sequence is checked
+    tracted.                                                                                   to see if it belongs to most likely scale, where the MIDI number of
+  • If a note has a corresponding English syllable, its MIDI Number                            the out-of-tune notes is changed to the closest MIDI number in the
+    is extracted. This value is taken as the first of music attributes                         most likely scale.
+    in our melody representation.
+  • If a note has a corresponding English syllable, its note-on and
+    note-off values are stored.                                                                B. Validation using MMD
+  • From the note-on and note-off values, the note duration and rest
+                                                                                                  The validation is made using a Maximum Mean Discrepancy
+    duration attributes are calculated, using the formula                                      (MMD) [30] unbiased estimator. Giving two sets of samples, MMD2
+                                                         BPM                                   takes a value between 0 and 1, indicating how likely the two sets of
+                                       x = φ(t ×             )                          (12)   samples are coming from the same distribution (a value of 0 indicates
+                                                          60
+                                                                                               that the two sets are sampled from the same distribution). Here, a
+          where x is an attribute of note k (either note duration or rest                      melody sequence of notes is regarded as a set. At the end of each
+          duration), t is a time in seconds (t = note-offk − note-onk to                       training epoch, the MMD between the generated sequences and the
+          calculate note duration and t = note-onk −note-offk-1 to calculate                   validation sequences is calculated. The weights and biases from the
+          rest duration) and φ(·) is an operator which constrains the value                    model corresponding to the lowest MMD value are selected.
+          to the closest value in the set of values used to represent the
+                                                                                                  Let Xm := {x1 , . . . , xm } and Yn := {y1 , . . . , yn } be two sets of
+          corresponding attribute.
+                                                                                               independently and identically distributed (i.i.d) samples from Px and
+   3) Note duration: A note duration means the length of time that                             Py respectively. Then, an unbiased empirical estimate of MMD2 is
+a note is played. Note durations frequently appearing in our dataset                           given by [31]:
+have been shown in Fig.5, and are summarized in Table II. When we
+discretize note lengths of the generated melody, only note durations                                                                   m Xm
+in Table II are considered. In the future, we will try to collect more                                                          1     X
+                                                                                                  MMD2u (F, Xm , Yn ) =                     k(xi , xj )
+lyrics which include other note durations.                                                                                   m(m − 1) i=1
+                                                                                                                                              j6=i
+                                                                                                                     n n                  m n                        (13)
+ 0.25         0.5      0.75      1    1.5     2     3      4     6     8       16       32                      1 XX                   2 XX
+                                                                                                           +             k(yi , yj )−           k(xi , yj ).
+   ˇ “)        ˇ “(     ˇ “( ‰   ˇ“    ˇ “‰   ˘ “ ˘ “‰     ¯     ¯‰   2×   ¯   4×   ¯    ¯
+                                                                                        8×
+                                                                                                             n(n−1) i=1               mn i=1j=1
+                                                                                                                          j6=i
+
+          TABLE II: Relationship between note duration and note.                               where F is a reproducing kernel Hilbert space (RKHS), with the
+                                                                                               kernel function k(x, x0 ) := hφ(x), φ(x0 )i, and continuous feature
+   4) Rest: A rest means how long the silence in a piece of melody                             mapping φ(x) ∈ F for each x. We used k(x, x0 ) = exp(−kx −
+will last. The rest values and corresponding rest symbols are shown                            x0 k2 /(2σ 2 )) as the kernel function, with kernel bandwidth σ set
+in Table III.                                                                                  such that kx − yk/(2σ 2 ) equals 1 when the distance between x and
+                                                                                               y is the mean distance between points from both datasets Xm and
+  2 https://github.com/yy1lab/Lyrics-Conditioned-Neural-Melody-Generation                      Yn [32].
+                                                                                                                                                6
+
+
+
+
+                                            Fig. 5: Distribution of music attributes in our dataset.
+
+
+C. Comparison methods                                                         of 3 adjacent notes) throughout the sequence, which is a metric
+   The Random baseline model for the following experiments is                 similar to the one used in previous work [19].
+                                                                            • 2-MIDI-number repetitions: the sum of the “count of each
+inspired by [33]. Melodies of 20 notes are created by randomly
+sampling the testing set based on the dataset distribution for music          distinct 2-MIDI occurrence minus 1” throughout a sequence.
+                                                                            • Number of unique MIDI numbers: a count of how many different
+attributes (i.e. the distribution shown in Fig. 5). Sequences generated
+by the baseline model are also judged to see if out-of-tune MIDI              MIDI numbers are present in a sequence.
+                                                                            • Number of notes without rest: a count of how many rest duration
+number needs to be changed. The MIDI numbers are restricted in
+the set {60, . . . , 80}, meaning that if a MIDI number lower than 60         have a value of 0 throughout a sequence.
+                                                                            • Average rest value within a song: an average value of the rest
+is sampled from the MIDI numbers distribution, then it takes a value
+of 60, and similarly a MIDI number higher than 80 is set to 80.               duration attribute.
+                                                                            • Song length: the sum of all the note duration attributes and all
+   Besides the Random baseline model, we also use a stronger
+baseline model trained with the Maximum Likelihood Estimation                 the rest duration attributes of a sequence.
+(MLE) objective which exploits a single-layered LSTM network [34]            Figure 8 demonstrates the evolution of each of these values
+as the generator. We refer to it as the MLE baseline model in our         averaged over 1,051 generated sequences (one sequence per testing
+experiments. This MLE baseline is trained by mini-batch gradient          set lyrics).
+descent over the gradient of a log-maximum likelihood estimator as           For pitch-related attributes, the proposed model outperforms the
+follows:                                                                  baseline in every aspect and outperforms MLE in most aspects. The
+                                1    X N
+                                      M   X                               proposed model tends to converge to a value which is relatively close
+                       lˆ = −                log pi,j              (14)
+                              M × N i=1 j=1                               to the ground truth (i.e. the average value from the dataset). However,
+                                                                          the 2-MIDI numbers and 3-MIDI numbers repetitions converge to
+where M is the batch size, N is the sequence length, and pi,j is          values which are significantly lower than the corresponding mea-
+the estimated probability (i.e. output of the softmax function) with      surement over the dataset, but is still much better than that of MLE
+which the i, j-th generated note is the same as the i, j-th note from     baseline.
+the batch taken from the training set. MLE with a single LSTM layer          For metrics which are related to temporal attributes (i.e. note
+is selected as the baseline according to our experimental results. The    duration and rest duration), the baselines are closer to the ground
+configuration for the MLE baseline model is shown in Table IV.            truth value. This is expected, since these metrics are nothing but an
+                                                                          average of attributes which the baseline samples from the ground
+D. Training stage analysis                                                truth distribution. Hence, these values tend to the ground truth value
+   The MIDI note number, spectrum, and relative amplitude of              as the number of generated examples increases. Table V shows the
+generated songs are investigated at 1, 51, and 351 epochs as shown        numerical values of the results.
+in Fig. 6. The corresponding sheet score with alignment between              We also investigated scale-consistency of generated melodies. The
+lyrics and melodies at 1, 51, and 351 epochs are shown in Fig. 7. It      mean accuracy of scale-consistency for the conditional LSTM-GAN
+is obvious that the generated melody gets better when the learning        model is 48.6%. In contrast, for the MLE baseline and Random
+goes deeper by increasing the number of epochs. Additionally, we          baseline models, it is 47.3% and 46.6% respectively. The mean
+ask volunteers to listen to the generated songs at different epochs.      accuracy of scale-consistency is not high due to two main reasons: i)
+Their feedback also confirms the effectiveness of our deep conditional    the mapping between lyrics and melody is not unique, i.e., for a given
+LSTM-GAN.                                                                 lyrics there can be multiple melodies belonging to different standard
+                                                                          scales. ii) some notes overlap between different standard scales, e.g.,
+                                                                          D,E,F,G,A appear in both Cmajor and Dnatural minor .
+E. Music quantitative evaluation
+                                                                             Another important attribute in music is the distribution of the
+   In order to investigate if lyrics-conditioned LSTM-GAN can gener-      transitions between MIDI numbers. Figure 9 shows the distributions
+ate melodies that resemble the distribution of training samples, some     of the transitions for the melodies generated by our model, the
+quantitative measurements are designed to compare the melodies            MLE and Random baseline models and the testing set. The melody
+generated by our proposed model, the Random baseline, and MLE             generated by the proposed model approximates well the distribution
+baseline, which are shown in the following:                               of the human composed music. Although the testing set melody has
+   • MIDI numbers span: the difference between the highest MIDI           a slightly higher transition from a note to a lower-pitched one, the
+      number and the lowest one of a sequence.                            melody generated by our model has more transitions from a note to
+   • 3-MIDI-number repetitions: the sum of the “count of each             a higher-pitched one.
+      distinct 3-MIDI occurrence minus 1” (a melody slice consisting         To compare the qualities of generated melodies, standard BLEU
+                                                                                                                                                7
+
+
+
+                                                                             Generator
+                               Input     20 (embedded syllable); 1 (melody-token representing triplet of music attributes)
+                               Layer 1                32, Embedding Layer (for embedding a melody-token)
+                               Layer 2                                    32, LSTM, tanh
+                               Output       3397, fully-connected, log-softmax; 3 (predicted triplet of music attributes)
+
+                                                     TABLE IV: Configuration of MLE baseline.
+
+
+
+
+                              Fig. 6: Generated songs by generators trained for 1, 51 and 351 epochs respectively.
+
+                                                      Ground truth   Conditional LSTM-GAN         MLE baseline      Random baseline
+                    MIDI numbers span                    10.8                   7.7                  14.2                18.1
+                    3-MIDI numbers repetitions            3.8                   2.9                  2.2                  0.4
+                    2-MIDI numbers repetitions            7.4                   7.7                  5.9                  2.3
+                    Number of Unique MIDI                 5.9                   5.1                  6.5                  9.0
+                    Number of notes without rest         15.6                  16.7                  15.4                15.6
+                    Average rest value within song        0.8                   0.6                  0.8                  0.8
+                    Song length                          43.3                  39.2                  43.4                43.6
+
+                                                TABLE V: In-songs attributes metrics evaluation.
+
+
+scores as evaluation metrics 3 for conditional LSTM-GAN, MLE                    Scores                            BLEU-2      BLEU-3   BLEU-4
+baseline, and Random baseline are respectively calculated, which are            Random baseline                    0.499       0.157    0.036
+shown in Table VI. From this table, we can find that our conditional            MLE baseline                       0.659       0331     0.137
+LSTM-GAN model achieves the highest BLEU scores compared with                   Conditional LSTM-GAN               0.735       0.460    0.230
+the other two baseline methods. This also concludes that our method          TABLE VI: BLEU scores for Random and MLE baseline methods
+can generate melodies of relatively higher qualities.                        and proposed conditional LSTM-GAN.
+
+F. Effect of lyrics conditioning
+  1) Distribution of MIDI numbers: The experiments show that the             in Fig. 11 that the estimated distribution of generated MIDI numbers
+proposed LSTM-GAN model without conditioning on lyrics leads                 conditioned on lyrics is more consistent with the distribution of
+to a model which generates a narrower-band distribution of MIDI              ground truth MIDI numbers.
+number as shown in Fig. 10. Here are the MIDI number distributions,             An example of the influence of lyrics on the generated MIDI
+which are smoothed by using kernel density estimation. It is obvious         numbers is shown in Fig. 12. Given two kinds of lyrics, 1,000 songs
+                                                                             are generated for each lyrics, and the distribution of the generated
+  3 https://en.wikipedia.org/wiki/BLEU                                       MIDI numbers is estimated. In our example, the second lyrics leads
+                                                                                                                                                  8
+
+
+
+                                                                            G. Subjective evaluation
+                                                                               4 different lyrics are randomly selected from the ground truth
+                                                                            dataset. Accordingly, 16 melodies are obtained by using Random
+                                                                            baseline, MLE baseline, our model, and ground truth. These melodies
+                                                                            can be downloaded from the link 4 .
+                                                                               All melodies are sung by a female voice produced by synthesizer V
+                                                                            [35]. 4 male and 3 female subjects without knowing our research and
+                      (a) Model trained for 1 epoch
+                                                                            any musical knowledge were invited to listen to these 16 melodies,
+                                                                            where each melody with around 20 seconds is played 2 times in a
+                                                                            random order. Three questions as metrics are used for evaluation:
+                                                                            how about the entire melody? how about the rhythm? and does the
+                                                                            melody fit the lyrics well? The subjects are asked to give a score
+                     (b) Model trained for 51 epochs                        from 1 to 5 (where 1 corresponds to “very bad”, 2 to “bad”, 3 to
+                                                                            “OK”, 4 to “good” and 5 to “very good”).
+                                                                               The first run is taken to enable subjects to get used to the type of
+                                                                            melodies they were listening to. The scores of evaluation metrics are
+                                                                            respectively averaged based on listening results of Random baseline,
+                                                                            MLE baseline, our model, and ground truth on the second run.
+                                                                               Evaluation results are shown in Figure 15. It is obvious that
+                                                                            the melodies generated by the proposed model are closer to the
+                    (c) Model trained for 351 epochs                        ones composed by humans than the baseline in each metric. This
+                                                                            also verifies the proposed conditional LSTM-GAN can predict the
+Fig. 7: Different sheet music trained for 1, 51 and 351 epochs              plausible sequential alignment relationship between syllables and
+respectively.                                                               notes. The feedback from subjects indicates that relatively low scores
+                                                                            of melody evaluation are generated which might be due to the limited
+                                                                            capability of the synthesizer for high pitches. From these results of
+to songs with lower MIDI numbers than the first one, which helps to         all three metrics, we also can find there still are the gaps between
+deliver some semantic information latent in the lyrics.                     melodies generated by our model and ones from human composition,
+   2) Note duration and rest duration: In this experiment, an evalu-        which tells us there is much space we can investigate to improve
+ation method to seeing if the lyrics conditioning has an effect on the      capability of neural melody generation.
+generated note duration and rest duration is presented. The following
+focuses on note duration attribute, but the same is valid for rest                        VII. C ONCLUSION AND FUTURE WORK
+duration as well.
+                                                                               Melody generation from lyrics in music and AI is still unexplored
+   Let D ∈ RN ×M be a matrix composed of N note duration (or
+                                                                            well. Making use of deep learning techniques for melody generation
+note rest) sequences of M note durations, where each sequence is
+                                                                            is a very interesting research area, with the aim of understanding
+taken from a different song from a N songs dataset used to train a
+                                                                            music creative activities of human. Several contributions are done
+generator G. Therefore, Di,j is the j-th note duration of the i-th song.
+                                                                            in this work: i) the largest paired English lyrics-melody dataset
+Let G ∈ RN ×M be a matrix composed of note duration sequences
+                                                                            is built to facilitate the learning of alignment relationship between
+generated by G by feeding the syllables sequences corresponding to
+                                                                            lyrics and melody. This dataset is very useful for the area of melody
+each row of D. This means that Gi,j is the j-th note duration of the
+                                                                            generation. ii) a skip-gram model is trained to exact lyrics embedding
+sequence generated by G when the syllables corresponding to di are
+                                                                            vectors, which can be taken as a lyrics2vec model for English
+fed to it, where di denotes the i-th row of D.
+                                                                            lyrics feature extraction. iii) Conditional LSTM-GAN is proposed to
+   Let randrow(·) be an operator which randomizes the order of the
+                                                                            model sequential alignment relationship between lyrics and melody,
+row of a matrix. Therefore Drs = randrow(D) can be seen as a
+                                                                            followed by a tuning scheme that has the capability of constraining
+matrix with correct in-sequence note duration order,  Tbut wrong song      a continuous-valued sequence to the closest in-tune discrete-valued
+order when compared to D. Drn = randrow(DT ) can be seen as
+                                                                            sequence. iv) Evaluation method of melody generation is suggested to
+a matrix for which the song order is the same as D’s, but the note
+                                                                            demonstrate the effectiveness of our proposed deep generative model.
+duration sequences are randomized. Finally, Drns = randrow(Drn )
+                                                                               The continuous-valued sequence generated by the generator needs
+can be seen as a matrix in which both the song and note order
+                                                                            to be constrained to the underlying musical representation of discrete-
+are randomized when compared to D. The subscripts rs , rn and rns
+                                                                            valued MIDI attributes. Due to the quantization error, the generated
+denote “random songs”, “random notes”, and “random notes + songs”
+                                                                            note could be associated to an improper duration, which would
+respectively. Since randrow(·) is a random operator, Drs , Drn , Drns
+                                                                            destroy the rhythm. But this probability could be low after apply-
+are matrices of random variables (random matrices).
+                                                                            ing LSTM in the melody generation. In the future, we plan to
+   In this experiment, d = N1M kD − GkF (which is a real value)
+                                                                            apply Gumbel-Softmax relaxation technique [36] to train a lyrics-
+is compared to the distribution of the random variables drs =
+  1                                                                         conditioned LSTM-GAN for the discrete generation of music at-
+NM
+     kDrs −GkF , drn = N1M kDrn −GkF and drns = N1M kDrns −GkF ,
+                                                                            tributes.
+with N = 1, 051 (number of songs in testing set) and M = 20. The
+                                                                               In addition, several interesting future works will be investigated as
+experiment is made on the testing set.
+                                                                            follow: i) How to compose a melody with the sketch of uncomplete
+   Results are shown in Fig. 13 (note duration), and Fig. 14 (rest
+                                                                            lyrics, ii) how to compose a polyphonic melody with lyrics, and iii)
+duration). The three distributions are estimated using 10,000 samples
+                                                                            how to predict lyrics when given a melody as a condition.
+for each random variable. In each case, d is statistically lower than the
+mean value, indicating G learned useful correlation between syllable           4 https://drive.google.com/file/d/1ugOwfBsURax1VQ4jHmI8P3ldE5xdDj0l/
+embeddings and note/rest durations.                                         view?usp=sharing
+                                                                                                                                                          9
+
+
+
+
+                                                      Fig. 8: Music-related measurements.
+
+
+
+
+                                                        Fig. 9: Distribution of transitions.
+
+
+                                                                             [2] L. A. Hiller and L. M. Isaacson, “Musical composition with a high-speed
+                                                                                 digital computer,” Journal of the Audio Engineering Society, vol. 6, no. 3,
+                                                                                 pp. 154–160, 1958.
+                                                                             [3] D. Ponsford, G. Wiggins, and C. Mellish, “Statistical learning of
+                                                                                 harmonic movement,” Journal of New Music Research, vol. 28, no. 2,
+                                                                                 pp. 150–177, 1999.
+                                                                             [4] J. Briot and F. Pachet, “Music generation by deep learning - challenges
+                                                                                 and directions,” CoRR, vol. abs/1712.04371, 2017. [Online]. Available:
+                                                                                 http://arxiv.org/abs/1712.04371
+                                                                             [5] Y. Yu, S. Tang, F. Raposo, and L. Chen, “Deep cross-modal correlation
+                                                                                 learning for audio and lyrics in music retrieval,” ACM Trans. Multimedia
+                                                                                 Comput. Commun. Appl., vol. 15, no. 1.
+                                                                             [6] https://en.wikipedia.org/wiki/Melody.
+                                                                             [7] M. Scirea, G. A. B. Barros, N. Shaker, and J. Togelius, “Smug: Scientific
+Fig. 10: Estimated distribution of generated MIDI numbers (no                    music generator,” in Sixth International Conference on Computational
+conditioning on lyrics).                                                         Creativity, 2015, pp. 204–211.
+                                                                             [8] M. Ackerman and D. Loker, “Algorithmic songwriting with ALYSIA,”
+                                                                                 CoRR, vol. abs/1612.01058, 2016. [Online]. Available: http://arxiv.org/
+                                                                                 abs/1612.01058
+                            R EFERENCES
+                                                                             [9] H. Bao, S. Huang, F. Wei, L. Cui, Y. Wu, C. Tan, S. Piao, and M. Zhou,
+[1] G. A. Wiggins, “A preliminary framework for description, analysis and        “Neural melody composition from lyrics,” CoRR, vol. abs/1809.04318,
+    comparison of creative systems,” Journal of Knowledge Based Systems,         2018. [Online]. Available: http://arxiv.org/abs/1809.04318
+    vol. 19, no. 7, pp. 449–458, 2006.                                      [10] I. J. Goodfellow, J. Pouget-Abadie, M. Mirza, B. Xu, D. Warde-
+                                                                                                                                                          10
+
+
+
+
+Fig. 11: Left: estimated distribution of generated MIDI numbers conditioned on lyrics. Right: estimated distribution of ground truth MIDI
+numbers.
+
+
+
+
+                                                                                Fig. 14: Boxplots of the distributions of drs , drn and drns (for the
+                                                                                rest duration attribute). d = 1.336 is highlighted in red in each
+Fig. 12: Estimated distributions of MIDI numbers generated by two               boxplot. Mean values are µrs = 1.404, µrn = 1.407 and µrns = 1.404
+different lyrics. Lyrics 1 are taken from the song It Must Have Been            respectively.
+Love (Christmas for the Broken Hearted) by Roxette (written by Per
+Gessle). Lyrics 2 are taken from Love’s Divine by Seal (written by
+Mark Batson and Sealhenry Samuel).
+                                                                                     Computational Creativity, 2010, pp. 16–25.
+                                                                                [16] D. Cope, Computer Models of Musical Creativity. The MIT Press,
+                                                                                     2005.
+                                                                                [17] J. Wu, C. Hu, Y. Wang, X. Hu, and J. Zhu, “A hierarchical re-
+                                                                                     current neural network for symbolic melody generation,” CoRR, vol.
+                                                                                     abs/1712.05274, 2017.
+                                                                                [18] D. D. Johnson, “Generating polyphonic music using tied parallel net-
+                                                                                     works,” in International Conference on Evolutionary and Biologically
+                                                                                     Inspired Music and Art, 2017, pp. 128–143.
+                                                                                [19] O. Mogren, “C-RNN-GAN: continuous recurrent neural networks with
+                                                                                     adversarial training,” CoRR, vol. abs/1611.09904, 2016.
+                                                                                [20] S. Fukayama, K. Nakatsuma, S. Sako, T. Nishimoto, and S. Sagayama,
+                                                                                     “Automatic song composition from the lyrics exploiting prosody of the
+                                                                                     japanese language,” in International Conference of Sound and Music
+                                                                                     Computing, 2010, pp. 299–302.
+                                                                                [21] K. Monteith, T. R. Martinez, and D. Ventura, “Automatic generation
+Fig. 13: Boxplots of the distributions of drs , drn and drns (For the                of melodic accompaniments for lyrics,” in Proceedings of the Third
+note duration attribute). d = 0.788 is highlighted in red in each                    International Conference on Computational Creativity, 2012., 2012, pp.
+boxplot. Mean values are µrs = 0.802, µrn = 0.801 and µrns = 0.802                   87–94.
+respectively.                                                                   [22] http://www.musiccrashcourses.com/lessons/pitch.html/.
+                                                                                [23] [Online]. Available: https://en.wikipedia.org/wiki/Duration (music)/
+                                                                                [24] [Online]. Available: https://en.wikipedia.org/wiki/Rest (music)/
+     Farley, S. Ozair, A. Courville, and Y. Bengio, “Generative Adversarial     [25] https://en.wikipedia.org/wiki/Syllable.
+     Networks,” arXiv e-prints, 2014.                                           [26] S. Hochreiter and J. Schmidhuber, “Long short-term memory,” Neural
+[11] J. D. F. Rodriguez and F. J. Vico, “AI methods in algorithmic compo-            Computation, vol. 9, no. 8, pp. 1735–1780, 1997. [Online]. Available:
+     sition: A comprehensive survey,” CoRR, vol. abs/1402.0585, 2014.                https://doi.org/10.1162/neco.1997.9.8.1735
+[12] T. Anders and E. R. Miranda, “Constraint programming systems for           [27] M. Mirza and S. Osindero, “Conditional generative adversarial
+     modeling music theories and composition,” ACM Comput. Surv.                     nets,” CoRR, vol. abs/1411.1784, 2014. [Online]. Available: http:
+[13] M. Delgado, W. Fajardo, and M. Molina-Solana, “Inmamusys: Intelligent           //arxiv.org/abs/1411.1784
+     multiagent music system,” Expert Syst. Appl.                               [28] https://colinraffel.com/projects/lmd/.
+[14] D. Conklin, “Music generation from statistical models,” in SAISB           [29] https://www.reddit.com/r/datasets/.
+     Symposium on Artificial Intelligence and Creativity in the Arts and        [30] A. Smola, A. Gretton, L. Song, and B. Schölkopf, “A hilbert space
+     Sciences, 2003, pp. 30–35.                                                      embedding for distributions,” in Algorithmic Learning Theory, M. Hutter,
+[15] A. Eigenfeldt and P. Pasquier, “Realtime generation of harmonic progres-        R. A. Servedio, and E. Takimoto, Eds. Springer Berlin Heidelberg,
+     sions using controlled markov selection,” in International Conference on        2007.
+                                                                                                 11
+
+
+
+
+                                                       Fig. 15: Subjective evaluation results.
+
+
+[31] W. Bounliphone, E. Belilovsky, M. B. Blaschko, I. Antonoglou, and
+     A. Gretton, “A Test of Relative Similarity For Model Selection in
+     Generative Models,” arXiv e-prints, 2015.
+[32] S. J. Reddi, A. Ramdas, B. Poczos, A. Singh, and L. Wasserman, 2014.
+[33] H.-P. Lee, J.-S. Fang, and W.-Y. Ma, “iComposer: An automatic song-
+     writing system for Chinese popular music,” in Proceedings of the 2019
+     Conference of the North American Chapter of the Association for
+     Computational Linguistics (Demonstrations).
+[34] L. Yu, W. Zhang, J. Wang, and Y. Yu, “Seqgan: Sequence generative
+     adversarial nets with policy gradient,” 2016.
+[35] https://synthesizerv.com/en/.
+[36] E. Jang, S. Gu, and B. Poole, “Categorical reparameterization with
+     gumbel-softmax,” 2016.
+
