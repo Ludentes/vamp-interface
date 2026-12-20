@@ -1,4 +1,4 @@
-"""Demo approval gate: a blind listening pack of plain-tone previews, then a record of what a person approved.
+"""Demo approval gate: a blind listening pack of sung previews, then a record of what a person approved.
 
 A studio does not produce a song nobody has approved as a demo. Here the demo is the spec itself,
 heard as plain tones (render_preview.py); `yue2_render.py` refuses a draft that is not approved,
@@ -8,8 +8,9 @@ Usage:
     python -m scripts.music_spec.listening_pack build DRAFT.abc ... [--name PACK] [--seed 0]
         -> exp_output/song_spec/listening/<PACK>/L01.wav ... (shuffled), ratings.csv to fill in;
            the key (which file is which draft) goes to listening/_keys/<PACK>.json, outside the pack folder
-           Every preview is moved to the same median vocal pitch and padded with silence to the same file
-           length. The song's own length and form stay audible: that is part of what is judged.
+           Every preview is sung (render_preview.py) and moved to the same median vocal pitch. Files keep
+           their own length (no silent padding). ratings.csv also asks, per song: does it end finished,
+           could you hum a line after one listen, and which line felt most unfinished.
     python -m scripts.music_spec.listening_pack approve [--name PACK] [--min-score 3]
         -> reads ratings.csv (approve = y/n, score 1-5, notes) and KEY.json,
            merges the decisions into data/song_spec/approvals.json
@@ -17,6 +18,7 @@ Usage:
     approvals.json: {"<draft path>": {"approved": bool, "score": float, "notes": str, "pack": str, "date": str,
                                      "sha256": "<of the draft file>"}}
     An approval holds only while the draft file is unchanged (sha256); edit it and it needs a new listen.
+    The latest pack's decision is the record; ratings from earlier packs move into its "history" list.
 """
 from __future__ import annotations
 
@@ -78,9 +80,9 @@ def build(drafts: list[str], name: str, seed: int) -> Path:
         shift = int(round(TARGET_MEDIAN - float(np.median([n.pitch for n in spec.notes]))))
         audio[lid] = render(spec, shift)
         key[lid] = {"draft": draft_id(d), "sha256": sha256(d)}
-    length = max(len(y) for y in audio.values())
     for lid, y in audio.items():
-        y = np.pad(y, (0, length - len(y)))  # same file length for all
+        # no padding to a common length: the 2026-12-20 pack padded every file to the longest, and the
+        # listener heard the silent tail as a defect of the song; song length now leaks, which is minor
         with wave.open(str(out / f"{lid}.wav"), "wb") as w:
             w.setnchannels(1)
             w.setsampwidth(2)
@@ -90,9 +92,10 @@ def build(drafts: list[str], name: str, seed: int) -> Path:
     key_path(name).write_text(json.dumps(key, indent=1), encoding="utf-8")
     with open(ratings, "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
-        w.writerow(["id", "approve (y/n)", "score (1-5)", "notes"])
+        w.writerow(["id", "approve (y/n)", "score (1-5)", "ends finished (y/n)",
+                    "hum a line after one listen (y/n)", "most unfinished line (number or -)", "notes"])
         for lid in key:
-            w.writerow([lid, "", "", ""])
+            w.writerow([lid, "", "", "", "", "", ""])
     return out
 
 
@@ -117,9 +120,27 @@ def approve(name: str, min_score: int) -> dict:
                 problems.append(f"{row['id']}: {e}")
                 continue
             k = key[row["id"]]
-            approvals[k["draft"]] = {"approved": yes == "y" and score >= min_score, "score": score,
+            old = approvals.get(k["draft"])
+            history = (old or {}).pop("history", []) if old else []
+            if old and old.get("pack") != name:
+                history.append(old)  # an earlier listen of the same draft is kept, not overwritten
+            approvals[k["draft"]] = {"history": history} if history else {}
+            approvals[k["draft"]] |= {"approved": yes == "y" and score >= min_score, "score": score,
                                      "notes": row["notes"].strip(), "pack": name, "date": today,
                                      "sha256": k["sha256"]}
+            # the per-song questions a non-musician answers reliably (packs since 2026-12-20 evening)
+            extra = {"ends_finished": "ends finished (y/n)", "hummable": "hum a line after one listen (y/n)",
+                     "most_unfinished_line": "most unfinished line (number or -)"}
+            for field_, col in extra.items():
+                v = (row.get(col) or "").strip().lower()
+                if not v or v == "-":
+                    continue
+                if field_ == "most_unfinished_line":
+                    approvals[k["draft"]][field_] = v
+                elif v in ("y", "n"):
+                    approvals[k["draft"]][field_] = v == "y"
+                else:
+                    problems.append(f"{row['id']}: {col} must be y or n, got {v!r} (not stored)")
     APPROVALS.write_text(json.dumps(approvals, ensure_ascii=False, indent=1, sort_keys=True), encoding="utf-8")
     for p in problems:
         print("skipped", p)

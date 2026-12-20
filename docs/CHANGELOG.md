@@ -9,6 +9,8 @@ Major documentation changes, newest first. Research docs are append-only evidenc
   and phrases, how to grade drafts without a musician's ear), with source archives and three reading notes.
 - Drafting comparison: *Blind listening of the winners* (Kirill's ratings, four drafts approved).
 - `scripts/research/save_source.py`: detects PDFs by magic bytes, not only by content type.
+- Phrase checker (`scripts/music_spec/phrase_check.py`, `phrase_corpus.py`), SongEval on the 16 renders,
+  a sung preview (default) and a new blind pack; results in the theory doc's *Results* section.
 
 ## 2026-12-20 — music: studio steps and end-to-end renders
 

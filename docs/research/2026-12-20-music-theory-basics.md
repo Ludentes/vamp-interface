@@ -173,10 +173,66 @@ pipeline. First check whether they agree with Kirill's ratings before trusting t
 3. Redo the preview renderer (legato, voice-like) and the pack format (pairs, line questions, anchors).
 4. Feed the checker's findings back into drafting: a draft must pass it before a listening pack.
 
+## Results: the checker, SongEval and a sung preview
+
+Same day, after the plan above. Eight drafts and one listener: everything here is a hint, not a finding.
+
+**Phrase checker** (`scripts/music_spec/phrase_check.py`, corpus `phrase_corpus.py`). Calibrated on 8,240
+Essen folk songs (47,858 phrases, each notated line a phrase) and 364 Bach chorales (2,219 phrases, a fermata
+ends a phrase). Per line it flags a measure when at most 15 % of real phrases are at or below it: the last
+note plus the breath after it, the last note against the line's median note, the line length in bars. The
+yes/no habits (end on a beat, end on 1/3/5, reach the last note by step, end over I or V) are judged per song,
+because real songs break each of them now and then: a quarter of real phrases end with a leap.
+
+- On real songs it flags 24 % of folk-song phrases and 8 % of chorale phrases; 32 % and 19 % of songs get a
+  habit finding. It is a noisy instrument.
+- On the eight rated drafts it flags 0-8 of 8 lines. Your favourite (YuE2 ru_s5, 5/5, "probably the best")
+  gets the most flags: every line shorter than real phrases, few lines ending over I or V.
+- The one measure where every draft sits apart from real songs: short notes (under half a beat). Real songs:
+  median 5 %; our drafts 29-66 %, the two Kimi drafts 65-66 %.
+- Spearman correlation with the ratings (n = 8, nothing significant): SongEval clarity and naturalness +0.53,
+  share of short notes -0.44, repetition +0.36; the checker's own measures near zero
+  (`exp_output/song_spec/analysis/grading_vs_ratings.winners-2026-12-20.json`).
+- A subagent review (`exp_output/song_spec/review/subagent-review-phrase-check.md`, 13 probes) found the
+  first version's flags almost never fired (strict `<` against a tied 10th percentile), repetition and leap
+  measures crossed line breaks, and the half-cadence credit applied to drafts but not to the chord-less folk
+  corpus. All fixed before the numbers above; "ends on a strong beat" became "ends on a beat", because 15 % of
+  real songs (2/4 and 6/8 tunes) had no line ending on a downbeat or mid-bar beat.
+
+So phrase endings, as textbooks define them, do not explain the ratings. The user then pointed out that all
+of this is well-studied ground (expectation models such as IDyOM, phrase segmentation, lyric-to-melody systems
+and their metrics); a prior-art survey is under way before anything more is built here. Either the corpus is the wrong yardstick
+(folk songs and chorales, not pop ballads), or the ratings followed something else: the preview, the lyrics'
+fit, or the melody's shape. The checker stays useful as a floor (it catches a song stopping on a short note or
+ending over V), not as a judge.
+
+**SongEval** on the 16 YuE2 renders (mean of its five 1-5 scores; `exp_output/song_spec/songeval/result.json`):
+
+| Pool | SongEval mean (range) | Kirill's blind mean |
+|---|---|---|
+| YuE2 N=16 | 4.41 (4.31-4.46) | 5.0 |
+| YuE2 N=3 | 4.27 (4.11-4.38) | 3.5 |
+| Claude | 4.20 (3.98-4.33) | 4.75 |
+| Kimi | 4.06 (3.92-4.21) | 3.75 |
+
+It agrees on the top pool and puts Kimi last; it disagrees on YuE2 N=3. It scored the full YuE2 renders, while
+you heard plain previews of the specs, so the two are not judging the same audio. Licence CC BY-NC-SA: fine
+for research, not for a product.
+
+**Sung preview.** The old preview played each note as a piano-like tone that decays and fades out within its
+own length; at a median note of 0.25 s (Kimi) that is a string of blips. The new default sings each lyric
+line as one continuous "ah" with glides, a slight vibrato on held notes and breaths only at rests and line
+ends; files are no longer padded with silence. A new blind pack of the same eight drafts in a new order
+(`listening/winners-sung-2026-12-20/`, ratings.csv with three extra questions: ends finished, hummable, most
+unfinished line) tests whether "abrupt words" came from the melodies or from the preview.
+
 ## Gaps
 
 - Larson's book and data, Huron's book, Farbood's tension model and the Plomp-Levelt consonance curve are known
   here only second-hand or by citation; fetch them before leaning on details.
+- The corpus is folk songs and chorales; no pop or ballad melodies with phrase marks were found in a free
+  corpus yet. Keys of folk tunes are estimated (Krumhansl-Schmuckler), and modal tunes fool it: only 68 % of
+  Essen songs "end on 1" by that estimate, against 84 % of chorales.
 - "Put the climax about two thirds of the way through" is common advice but in none of the saved sources.
 - The Navarro 2020 tension paper fetch hit a captcha; the saved "Farbood" PDF is actually Wagner's 2014
   seminar survey.

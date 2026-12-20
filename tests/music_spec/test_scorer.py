@@ -323,6 +323,7 @@ def test_listening_pack_is_blind_and_gates_render(tmp_path, monkeypatch):
     import json
     import shutil
     import wave
+    import numpy as np
     from scripts.music_spec import listening_pack as lp
     from scripts.music_spec import yue2_render
     monkeypatch.setattr(lp, "PACKS", tmp_path / "packs")
@@ -336,11 +337,16 @@ def test_listening_pack_is_blind_and_gates_render(tmp_path, monkeypatch):
     out = lp.build(drafts, "t", seed=1)
     wavs = sorted(out.glob("*.wav"))
     assert [p.name for p in wavs] == ["L01.wav", "L02.wav"]                    # names carry no source
-    assert len({wave.open(str(p)).getnframes() for p in wavs}) == 1            # nor does the file length
+    for p in wavs:                                                             # no silent padding at the end
+        w = wave.open(str(p))
+        tail = np.frombuffer(w.readframes(w.getnframes()), "<i2")[-3 * w.getframerate():]
+        assert np.abs(tail).max() > 300
     assert not (out / "KEY.json").exists()                                     # the key lives outside the pack
     key = json.loads(lp.key_path("t").read_text())
     rows = list(csv.reader(open(out / "ratings.csv")))
-    rows[1][1:3] = ["y", "4.5"]
+    assert rows[0][3:6] == ["ends finished (y/n)", "hum a line after one listen (y/n)",
+                            "most unfinished line (number or -)"]
+    rows[1][1:6] = ["y", "4.5", "y", "n", "3"]
     rows[2][1:3] = ["n", "5"]
     csv.writer(open(out / "ratings.csv", "w", newline="")).writerows(rows)
     with pytest.raises(SystemExit):                                            # ratings are never overwritten
@@ -348,6 +354,8 @@ def test_listening_pack_is_blind_and_gates_render(tmp_path, monkeypatch):
     lp.approve("t", min_score=3)
     yes, no = Path(key["L01"]["draft"]), Path(key["L02"]["draft"])
     assert lp.is_approved(yes) and not lp.is_approved(no)
+    rec = json.loads((tmp_path / "approvals.json").read_text())[key["L01"]["draft"]]
+    assert (rec["ends_finished"], rec["hummable"], rec["most_unfinished_line"]) == (True, False, "3")
     monkeypatch.setattr(yue2_render, "OUT", tmp_path / "render")
     assert yue2_render.main([str(no), "--tag", "t", "--server", "127.0.0.1:9"]) == 1  # refused, no server needed
     meta = json.loads((tmp_path / "render" / f"t_{no.stem}.refused.json").read_text())
@@ -421,3 +429,96 @@ def test_adherence_review_regressions(ref):
     slow = np.concatenate([np.full(int(20 * FPS), np.nan), np.repeat(_frames(ref), 2)])
     m = measure(r, line, on, slow)                            # A4: a linear take after an intro times well
     assert abs(m["tempo_ratio"] - 2.0) < 0.05 and m["timing_s"] < 0.1 and abs(m["offset_s"] - 20) < 0.5
+
+
+def _lead_spec(body: str, key: str = "C", meter: str = "4/4"):
+    from scripts.music_spec.compose import build
+    abc, side = build(f"meter: {meter}\nkey: {key}\nbpm: 60\nlyrics: x.txt\n" + body)
+    return attach_sidecar(from_abc(abc), side, None)
+
+
+def test_sung_preview_holds_a_phrase_and_breathes_at_rests():
+    """The sung preview is continuous inside a line (no gaps between notes) and silent at a rest;
+    the old plucked preview fades inside every long note."""
+    import numpy as np
+    from scripts.music_spec.render_preview import SR, render
+    s = _lead_spec("% verse\nchords: C | C\na:C4:2 b:D4:2 c:E4:2 d:F4:2 ~:4 e:G4:4\n")
+    s.chords = []  # melody only
+    y = render(s, sung=True)
+
+    def rms(t0, t1):
+        return float(np.sqrt(np.mean(y[int(t0 * SR):int(t1 * SR)] ** 2)))
+    # durations are eighths at 60 bpm: notes 1 s each from 0 to 4 s; a rest from 4 to 6 s; G from 6 to 8 s
+    for edge in (1.0, 2.0, 3.0):                                 # the joins between notes stay sounding
+        assert rms(edge - 0.02, edge + 0.02) > 0.3 * rms(0.2, 3.8)
+    assert rms(4.3, 5.7) < 0.01 * rms(0.2, 3.8)                  # silence at the rest
+    assert rms(6.2, 7.8) > 0.3 * rms(0.2, 3.8)                   # the next breath sings
+    long = _lead_spec("% verse\nchords: C | C\na:C4:16\n")
+    long.chords = []
+    sung, plucked = render(long, sung=True), render(long, sung=False)
+
+    def ratio(z):
+        return float(np.sqrt(np.mean(z[int(3.0 * SR):int(3.5 * SR)] ** 2)) / np.sqrt(np.mean(z[int(0.2 * SR):int(0.7 * SR)] ** 2)))
+    assert ratio(sung) > 0.8 and ratio(plucked) < 0.2            # a held note is held, not left to decay
+
+
+def test_phrase_check_flags_choppy_lines_against_real_songs():
+    """Checker findings come from the calibration on real songs: a line that ends on a short off-beat note
+    running straight into the next line is flagged; a line that ends long, on the beat, on 1, is not."""
+    from scripts.music_spec.phrase_check import check, from_spec, load_calibration
+    cal = load_calibration()
+    assert cal["counts"]["songs"] > 1000
+    good = _lead_spec("% verse\nchords: C | G | C | C\n"
+                      "a:E4:2 b:D4:2 c:C4:2 d:D4:2 e:E4:2 f:F4:2 g:E4:2 h:D4:2 i:C4:8 ~:8\n")
+    r = check(from_spec(good, "good"), cal)
+    assert r["phrases_flagged"] == "0/1" and not r["findings"]
+    f = r["phrases"][0]
+    assert f["final_degree"] == 1 and f["final_strong"] and f["final_held_beats"] >= 4
+    choppy = _lead_spec("% verse\nchords: C | G\na:E4:2 b:G4:2 c:A4:2 d:F4:1 e:B4:1\n"
+                        "f:C5:1 g:D5:1 h:G4:1 i:A4:1 j:F4:1 k:B4:1 ~:2\n")
+    choppy.notes[4].line = 0  # one line ending on B (leading tone), a short off-beat note,
+    for n in choppy.notes[5:]:  # running straight into the next line
+        n.line = 1
+    r = check(from_spec(choppy, "choppy"), cal)
+    line1 = r["phrases"][0]
+    assert line1["final_degree"] == 7 and not line1["final_strong"]
+    assert any("runs straight on" in x for x in line1["flags"])  # review M1: the short-last-note flag itself fires
+    assert any("not end on the home note" in x for x in r["findings"])
+
+
+def test_phrase_corpus_reads_essen_lines_as_phrases():
+    """The corpus builder splits an Essen tune at its notated lines, with ties joined and rests as breath."""
+    pytest.importorskip("music21")
+    from scripts.music_spec import phrase_corpus as pc
+    from scripts.music_spec.phrase_check import phrase_features
+    from music21 import converter
+    tune = "X:1\nT:t\nM:4/4\nL:1/4\nK:C\nE D C D | E E E2 |\nD D E D | C4 |]\n"
+    s = converter.parse(tune, format="abc")
+    items = pc.merge_ties(s)
+    assert [round(i[0], 2) for i in items][:5] == [0.0, 1.0, 2.0, 3.0, 4.0]   # onsets from the start
+    from music21 import key as m21key
+    song = pc.to_song("t", m21key.Key("C"), [(items[:7], 0.0, None), (items[7:], 4.0, None)])
+    a, b = (phrase_features(song, p) for p in song.phrases)
+    assert a["final_beats"] == 2 and a["final_degree"] == 3 and a["bars"] == 2
+    assert b["final_degree"] == 1 and b["final_held_beats"] == 8
+
+
+def test_phrase_check_review_regressions():
+    """Review 2026-12-20: song shares that sit at 0 % still flag (M2); repetition and leaps stay inside a
+    line (M3); the sung preview never leaves unwritten pitch samples (L2)."""
+    import numpy as np
+    from scripts.music_spec.phrase_check import Phrase, PNote, Song, check, load_calibration, song_features
+    from scripts.music_spec.render_preview import render
+    cal = load_calibration()
+    line = [PNote(1, 60, 1.0), PNote(1, 62, 0.5), PNote(1, 64, 0.5), PNote(0.5, 62, 0.25)]
+    off = Song("off", 0, False, [Phrase(list(line), 0.0, 1.0) for _ in range(4)])
+    r = check(off, cal)
+    assert any("end on a beat" in x for x in r["findings"])        # every line ending between beats is noticed
+    assert song_features(off)["repetition"] > 0.5                  # four identical lines repeat
+    jump = Song("j", 0, False, [Phrase([PNote(1, 60, 1), PNote(1, 67, 1)], 0, 1),
+                                Phrase([PNote(1, 60, 1), PNote(1, 62, 1)], 0, 1)])
+    assert song_features(jump)["leap_recovery"] == 1.0             # no leap pairs across the line break
+    s = _lead_spec("% verse\nchords: C\na:C4:2 b:D4:2 c:E4:2 d:F4:2\n")
+    s.chords = []
+    s.notes[1].onset += 1e-7                                       # a start a hair after the previous end
+    assert np.isfinite(render(s)).all()

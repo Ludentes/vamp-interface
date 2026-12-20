@@ -1,0 +1,5 @@
+- 2026-12-20T07:21:15-06:00 start review
+- 2026-12-20T07:22:46-06:00 read all files; tests run
+- 2026-12-20T07:25:33-06:00 probes p1-p7 done (choppy test flag source, pickup ok, essen skip rate negligible, bach tie-fermata minor, dead share_final_strong check, han zero-strong, leading rest)
+- 2026-12-20T07:26:33-06:00 probes p8-p13 done (grams/leap misalignment, sung NaN gap, dip ok, approve yes->False, p10 ties, half-cadence asymmetry)
+- 2026-12-20T07:27:43-06:00 report written: exp_output/song_spec/review/subagent-review-phrase-check.md (M1-M5, L1-L6, info)

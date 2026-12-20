@@ -13,10 +13,10 @@ Run from the repo root. Every step says what you should see.
 ## Automated tests
 
 ```bash
-uv run --no-project --with pytest --with pronouncing --with numpy python -I -m pytest tests/music_spec -q
+uv run --no-project --with pytest --with pronouncing --with numpy --with librosa --with music21 python -I -m pytest tests/music_spec -q
 ```
 
-Expect `41 passed` (or more).
+Expect `44 passed` (or more).
 
 ## Happy path: score the reference
 
@@ -93,3 +93,22 @@ uv run --no-project --with numpy python -m scripts.music_spec.render_preview $D/
 Expect the pool summary to match the comparison doc. Then listen to both WAVs: the
 melody should be audible over quiet chords, with no wrong-key clash between them
 (a clash means the transposition was not applied to the chords).
+
+## Phrase checker and sung preview
+
+```bash
+uv run --no-project --with numpy --with pronouncing python -m scripts.music_spec.phrase_check data/song_spec/drafts/kimi/en_C.abc
+```
+
+Expect `0/8 lines flagged` and one finding: the song's last note is not over the home chord.
+To rebuild the calibration from the corpus (about 8 minutes):
+`uv run --no-project --with music21 --with numpy python -m scripts.music_spec.phrase_corpus`; expect
+`essen 8240 songs` and `bach 364 songs`, and an unchanged `git diff data/song_spec/phrase_calibration.json`.
+
+```bash
+uv run --no-project --with numpy --with pronouncing python -m scripts.music_spec.render_preview data/song_spec/drafts/claude/en_A.abc --out /tmp/pv
+uv run --no-project --with numpy --with pronouncing python -m scripts.music_spec.render_preview data/song_spec/drafts/claude/en_A.abc --out /tmp/pv_old --plucked
+```
+
+Listen to both: the first should sound like one voice singing each line through, with breaths between lines;
+the second like separate plucked notes. Neither should end in a long silence.

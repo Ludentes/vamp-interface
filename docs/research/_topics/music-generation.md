@@ -195,6 +195,9 @@ Dead/superseded: YuE, DiffRhythm, MusicGen, ACE v1 wrapper packs.
   report-card complaints map to missing cadences, short phrase-final notes and no braking; plan: phrase
   checker calibrated on real melodies, SongEval/SongBench on renders, pairwise listening with anchors.
   Sources `sources/2026-12-20-music-theory-basics/` (+ notes-*.md), `sources/2026-12-20-song-grading/`.
+  Results (same doc): a phrase checker calibrated on 8,240 folk songs + 364 chorales separates real songs
+  from drafts but does not predict Kirill's ratings (n=8); every draft has far more short notes than real
+  songs; SongEval on renders agrees on the top pool only. New default sung preview; re-listen pack pending.
 - End-to-end (2026-12-20): YuE2 sings a fixed spec plan with sung_right 0.41–0.80 against a
   wrong-spec control of 0.09–0.26; author drafts best-take ~0.80 vs YuE2's own ~0.68; seed choice
   matters (0.41 vs 0.71). Drafting-comparison doc, *End-to-end renders and spec adherence*.
