@@ -3,6 +3,12 @@
 Major documentation changes, newest first. Research docs are append-only evidence. The topic indexes in
 `docs/research/_topics/` hold current beliefs.
 
+
+## 2026-12-20 — third-party copies removed from the public repo
+
+- `docs/research/sources/*/{raw,text,gh,web,api}/` and a copied paper (1,073 files) are no longer tracked; a
+  `.gitignore` there keeps them on local disk only. Reports, notes, cards, fetch logs and commit pins stay
+  committed. The files remain in earlier git history.
 ## 2026-12-20 — music: theory basics and grading
 
 - **New:** `docs/research/2026-12-20-music-theory-basics.md` (how music is written, the tonic, cadences
