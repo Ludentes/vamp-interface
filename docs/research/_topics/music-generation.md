@@ -291,5 +291,6 @@ Chopin left-hand voicing; VirtuosoNet fallback; the microtone route (DiffSinger 
 `PITD`), which is how quarter-tones would be done if a song needs them.
 
 **Waiting on Kirill:** RVC A/B round 1 (`exp_output/music_pipeline_shard/ab1/blind/`); the L06 artifact near
-1:20 and the "truncated notes / stumbles" in the sung preview; whether to add "reviews as subagents" to the
-system CLAUDE.md; whether to remove ~130 third-party pages from the public repo.
+1:20 and the "truncated notes / stumbles" in the sung preview. (Decided 2026-12-20: third-party page copies
+are local-only, git-ignored under `docs/research/sources/`; "reviews as subagents" stays out of the global
+CLAUDE.md for now.)
