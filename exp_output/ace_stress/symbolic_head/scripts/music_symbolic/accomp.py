@@ -1,0 +1,242 @@
+"""Stage b (part 1): deterministic Chopin-nocturne accompaniment from the chord track.
+
+Left hand, per chord span: the bass (the chord's bass note: root, or the slash bass for an inversion) on the
+span's first eighth, low (A1..G#2); then a broken-chord wave in eighths over a 3-4 note voicing placed above the
+bass and below the melody. Voicings are chosen by voice leading (least total movement from the previous voicing),
+with the guide tones first (3rd, 7th or 6th), then the 5th and the extensions written in the symbol (9, 11, 13 and
+alterations), and the root only to fill.
+
+Right hand, sparse: a soft two-note guide-tone chord on strong-beat chord changes while the voice sings, placed
+between the left hand and the melody; a note is left out if it would double a melody pitch class or make a
+semitone, major seventh or minor ninth with any melody note it sounds against. Where the draft has an instrumental
+melody (YuE2 "Ins" voice, or the quoted intro) the right hand plays that melody instead.
+
+Final bar of the song: the bass and a rising arpeggio, then the tonic chord held.
+"""
+from __future__ import annotations
+
+import itertools
+from dataclasses import dataclass
+
+BASS_LO, BASS_HI = 33, 44          # A1 .. G#2
+LH_FLOOR = 40                      # lowest arpeggio tone (E2)
+LH_CEIL = 57                       # highest arpeggio tone (A3): the octave under middle C stays free for the RH
+MELODY_GAP = 3                     # accompaniment stays at least this far under the melody it sounds against
+LH_MELODY_GAP = 5                  # the left hand a fourth under it
+CLASH = {1, 11, 13}                # semitone, major seventh, minor ninth (mod-free distances)
+EIGHTH = 0.5
+
+
+@dataclass
+class PNote:
+    onset: float
+    pitch: int
+    dur: float
+    vel: int
+    hand: str     # LH | RH
+    role: str     # bass | arp | support | melody | final
+
+
+def chord_spans(chords, end_q: float):
+    """(start, end, chord) per chord; the first chord also covers any time before it."""
+    out = []
+    for i, c in enumerate(chords):
+        s = 0.0 if i == 0 else c.time
+        e = chords[i + 1].time if i + 1 < len(chords) else end_q
+        if e > s + 1e-9:
+            out.append((s, e, c))
+    return out
+
+
+def tone_priority(c) -> list[int]:
+    """Chord intervals above the root in voicing priority (the root last; it is in the bass already)."""
+    iv = set(c.intervals)
+    order = []
+    # a sus chord's suspended 4th (or 2nd) stands in for the missing 3rd, so it gets the 3rd's slot
+    third = (3, 4) if iv & {3, 4} else (5,) if 5 in iv else (2,)
+    for group in (third, (10, 11, 9), (6, 7, 8), (1, 2, 3), (5, 6), (8, 9)):
+        for x in group:
+            if x in iv and x not in order:
+                order.append(x)
+    order += sorted(x for x in iv if x not in order and x != 0)
+    return order + [0]
+
+
+def melody_at(melody, s: float, e: float) -> list[int]:
+    return [p for (t, p, d) in melody if t < e - 1e-9 and t + d > s + 1e-9]
+
+
+def bass_pitch(c, prev: int | None) -> int:
+    cands = [p for p in range(BASS_LO, BASS_HI + 1) if p % 12 == c.bass]
+    if prev is None:
+        return cands[0] if cands[0] >= 36 or len(cands) == 1 else cands[-1]
+    return min(cands, key=lambda p: (abs(p - prev), p))
+
+
+def voicing(c, bass: int, top_limit: int, prev: list[int] | None, n_voices: int = 4) -> list[int]:
+    """3-4 chord tones in [max(bass+7, LH_FLOOR), top_limit], each pitch class once, spread at most a 10th,
+    no second at the bottom under C3; least movement from `prev`, else centred."""
+    lo = max(bass + 7, LH_FLOOR)
+    hi = max(min(top_limit, LH_CEIL), lo + 9)
+    prio = tone_priority(c)
+    pcs_sets = []
+    for n in (n_voices, 3):
+        chosen = [(c.root + x) % 12 for x in prio[:n]]
+        if len(set(chosen)) == n:
+            pcs_sets.append(chosen)
+    best = None
+    for pcs in pcs_sets:
+        options = [[p for p in range(lo, hi + 1) if p % 12 == pc] for pc in pcs]
+        for combo in itertools.product(*options):
+            v = sorted(combo)
+            if v[-1] - v[0] > 16:
+                continue
+            if v[0] < 48 and v[1] - v[0] < 3:
+                continue
+            if prev:
+                cost = sum(abs(a - b) for a, b in zip(v, sorted(prev))) + 3 * abs(len(v) - len(prev))
+            else:
+                cost = abs((v[0] + v[-1]) / 2 - (lo + hi) / 2)
+            cost += 0.5 * (n_voices - len(v))   # prefer four voices
+            key = (cost, v)
+            if best is None or key < best:
+                best = key
+        if best is not None:
+            break
+    if best is None:  # no room: root position triad from lo
+        return sorted({lo + ((c.root + x - lo) % 12) for x in (0, 7, 12 + (3 if 3 in c.intervals else 4))})
+    return best[1]
+
+
+def wave(v: list[int], n: int) -> list[int]:
+    """n arpeggio tones over voicing v: up then down without repeating the turning note."""
+    cyc = v + v[-2:0:-1] if len(v) > 2 else v
+    return [cyc[i % len(cyc)] for i in range(n)]
+
+
+def left_hand(song) -> list[PNote]:
+    melody = [(v.onset, v.pitch, v.dur) for v in song.vocal if v.kind != "breath"] + song.rh_melody
+    out, prev_v, prev_b = [], None, None
+    spans = chord_spans(song.chords, song.end_q)
+    last_bar = song.spec.bars[-1]
+    for s, e, c in spans:
+        b = bass_pitch(c, prev_b)
+        mel = melody_at(melody, s, e)
+        top = min(mel) - LH_MELODY_GAP if mel else LH_CEIL
+        v = voicing(c, b, top, prev_v)
+        prev_v, prev_b = v, b
+        n = max(1, round((e - s) / EIGHTH))
+        final = s >= last_bar[0] - 1e-9 and e >= song.end_q - 1e-9
+        if final:  # last chord of the song: bass, rising arpeggio over two beats, then everything held
+            rise = v[:4]
+            out.append(PNote(s, b, e - s, 64, "LH", "final"))
+            for k, p in enumerate(rise):
+                t = s + (k + 1) * EIGHTH
+                if t >= e - 1e-9:
+                    break
+                out.append(PNote(t, p, e - t, 52, "LH", "final"))
+            continue
+        out.append(PNote(s, b, e - s, 64, "LH", "bass"))
+        tones = wave(v, n - 1)
+        for k, p in enumerate(tones):
+            t = s + (k + 1) * EIGHTH
+            if t >= e - 1e-9:
+                break
+            d = min(2 * EIGHTH, e - t)  # finger legato over two eighths; the pedal holds the rest
+            out.append(PNote(t, p, d, 50 + (4 if p == v[-1] else 0), "LH", "arp"))
+    return out
+
+
+def right_hand(song, lh: list[PNote]) -> list[PNote]:
+    out = [PNote(t, p, d, 58, "RH", "melody") for t, p, d in song.rh_melody]
+    vocal = [(v.onset, v.pitch, v.dur) for v in song.vocal if v.kind != "breath"]
+    spans = chord_spans(song.chords, song.end_q)
+    last_bar = song.spec.bars[-1]
+    for s, e, c in spans:
+        if s >= last_bar[0] - 1e-9 and e >= song.end_q - 1e-9:
+            # final tonic chord: third and fifth (or root) in the middle register, after the arpeggio has risen
+            lh_top = max(n.pitch for n in lh if n.onset >= s - 1e-9) if lh else 60
+            pcs = [(c.root + x) % 12 for x in tone_priority(c)[:3]]
+            t = s + 2.0 if e - s > 2.0 else s
+            notes = _place(pcs, lh_top + 1, lh_top + 14, melody_at(vocal + song.rh_melody, t, e), 3)
+            out += [PNote(t, p, e - t, 46, "RH", "final") for p in notes]
+            continue
+        sounding_ins = melody_at(song.rh_melody, s, min(e, s + 2.0))
+        if sounding_ins:
+            continue                                  # the right hand is busy with the instrumental melody
+        bar = song.spec.bar_at(s)
+        strong = abs(s - bar[0]) < 1e-9 or abs(s - (bar[0] + bar[1] / 2)) < 1e-9
+        if not strong:
+            continue
+        d = min(e - s, 2.0)
+        mel = melody_at(vocal, s, s + d)
+        if not mel:
+            continue                                  # support only under the voice
+        lh_top = max([n.pitch for n in lh if n.onset < s + d - 1e-9 and n.onset + n.dur > s + 1e-9] or [48])
+        pcs = [(c.root + x) % 12 for x in tone_priority(c)[:2]]
+        notes = _place(pcs, lh_top + 1, min(mel) - MELODY_GAP, mel, 2)
+        if notes:  # two guide tones when they fit, otherwise the one that does
+            out += [PNote(s, p, d, 40, "RH", "support") for p in notes]
+    return out
+
+
+def _place(pcs, lo, hi, melody_pitches, k):
+    """Up to k notes, one per pitch class in order, in [lo, hi], highest first, skipping melody pitch classes and
+    any pitch that clashes (semitone, major 7th, minor 9th) with a melody note."""
+    mel_pcs = {p % 12 for p in melody_pitches}
+    notes = []
+    for pc in pcs:
+        if pc in mel_pcs:
+            continue
+        cands = [p for p in range(hi, lo - 1, -1) if p % 12 == pc and not clashes(p, melody_pitches)
+                 and all(abs(p - q) >= 3 for q in notes)]
+        if cands:
+            notes.append(cands[0])
+        if len(notes) == k:
+            break
+    return sorted(notes)
+
+
+def clashes(p: int, melody_pitches) -> bool:
+    return any(abs(p - m) in CLASH for m in melody_pitches)
+
+
+def accompaniment(song) -> list[PNote]:
+    lh = left_hand(song)
+    return sorted(lh + right_hand(song, lh), key=lambda n: (n.onset, n.pitch))
+
+
+def pedal_events(song) -> list[tuple[float, int]]:
+    """Legato (syncopated) pedal: up just before each chord change, down just after it."""
+    ev = []
+    for s, e, c in chord_spans(song.chords, song.end_q):
+        if s > 0:
+            ev.append((s - 0.02, 0))
+        ev.append((s + 0.06, 127))
+    ev.append((song.end_q, 0))
+    return ev
+
+
+def check_rules(song, notes: list[PNote]) -> dict:
+    """The voicing rules as numbers (used by tests and logged per song)."""
+    vocal = [(v.onset, v.pitch, v.dur) for v in song.vocal if v.kind != "breath"]
+    mel = vocal + song.rh_melody
+    doubling = clash = above = 0
+    for n in notes:
+        if n.role in ("melody",):
+            continue
+        sounding = melody_at(vocal if n.hand == "RH" else mel, n.onset, n.onset + n.dur)
+        if n.hand == "RH":
+            doubling += any(p % 12 == n.pitch % 12 for p in sounding)
+            clash += clashes(n.pitch, sounding)
+        if n.role in ("arp", "support") and sounding and n.pitch > min(sounding) - MELODY_GAP:
+            above += 1
+    spans = chord_spans(song.chords, song.end_q)
+    bass_ok = sum(1 for s, e, c in spans
+                  for n in notes if n.role in ("bass", "final") and n.hand == "LH" and abs(n.onset - s) < 1e-9
+                  and n.pitch % 12 == c.bass and BASS_LO <= n.pitch <= BASS_HI)
+    return {"notes": len(notes), "lh": sum(n.hand == "LH" for n in notes), "rh": sum(n.hand == "RH" for n in notes),
+            "rh_support_chords": len({n.onset for n in notes if n.role == "support"}),
+            "rh_doubles_melody_pc": doubling, "rh_clashes": clash, "accomp_not_below_melody": above,
+            "chord_spans": len(spans), "spans_with_correct_bass": bass_ok,
+            "lowest": min(n.pitch for n in notes), "highest_lh": max(n.pitch for n in notes if n.hand == "LH")}

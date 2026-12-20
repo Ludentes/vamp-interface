@@ -1,0 +1,89 @@
+== tokens the regex does not match (fallback keeps '-') ==
+plain 'Ум-ка…Ум-ка' (ref 'Умка…Умка')                   -> 'Ум-ка…Ум-ка   <-- DIFF'
+acute 'Ум-ка…Ум-ка'                                     -> 'Ум-ка…Ум-ка'
+plain 'до’-ма' (ref 'до’ма')                            -> 'до’-ма   <-- DIFF'
+acute 'до’-ма'                                          -> 'до’-ма'
+plain 'don’t a-l+ive' (ref 'don’t alive')               -> 'don’t alive'
+acute 'don’t a-l+ive'                                   -> 'don’t alíve'
+plain 'сло-во/де-ло' (ref 'слово/дело')                 -> 'сло-во/де-ло   <-- DIFF'
+acute 'сло-во/де-ло'                                    -> 'сло-во/де-ло'
+plain 'т-с' (ref 'тс')                                  -> 'т-с   <-- DIFF'
+acute 'т-с'                                             -> 'т-с'
+plain '1-2' (ref '12')                                  -> '1-2   <-- DIFF'
+acute '1-2'                                             -> '1-2'
+plain '(Ум-ка)' (ref '(Умка)')                          -> '(Умка)'
+acute '(Ум-ка)'                                         -> '(Умка)'
+plain 'Ум-ка!»' (ref 'Умка!»')                          -> 'Умка!»'
+acute 'Ум-ка!»'                                         -> 'Умка!»'
+plain 'Ум-ка,—' (ref 'Умка,—')                          -> 'Умка,—'
+acute 'Ум-ка,—'                                         -> 'Умка,—'
+plain 'сл+о-' (ref 'сло')                               -> 'сло-   <-- DIFF'
+acute 'сл+о-'                                           -> 'сло-'
+plain '«Ум-ка»,' (ref '«Умка»,')                        -> '«Умка»,'
+acute '«Ум-ка»,'                                        -> '«Умка»,'
+plain '-' (ref '')                                      -> '-   <-- DIFF'
+acute '-'                                               -> '-'
+plain 'x - y' (ref 'x  y')                              -> 'x - y   <-- DIFF'
+acute 'x - y'                                           -> 'x - y'
+plain 'Ум-ка  зд+есь' (ref 'Умка  здесь')               -> 'Умка здесь   <-- DIFF'
+acute 'Ум-ка  зд+есь'                                   -> 'Умка здесь'
+plain '  — д+а-же' (ref '- даже')                       -> '— даже   <-- DIFF'
+acute '  — д+а-же'                                      -> '— да́же'
+
+== mark_word ==
+mark_word('з+амок',acute)                               -> 'замок'
+mark_word('за-м+ок',acute)                              -> 'замо́к'
+mark_word('по-+ют',acute)                               -> 'пою́т'
+mark_word('на-+ут-ро',acute)                            -> 'нау́тро'
+mark_word('на-+ут-ро',lengthen)                         -> 'науутро'
+mark_word('+ев-ery',acute)                              -> 'е́вery'
+mark_word('+ev-ery',acute)                              -> 'évery'
+mark_word('Ch+o-pin',acute)                             -> 'Chópin'
+mark_word('rh+y-thm',acute)                             -> 'rhýthm'
+mark_word('sm+all',acute)                               -> 'small'
+mark_word("+Um-ka's",acute)                             -> "Úmka's"
+mark_word('ЗА-М+ОК',acute)                              -> 'ЗАМО́К'
+mark_word('ЗА-М+ОК',lengthen)                           -> 'ЗАМОоК'
+mark_word('за-м+ок',lengthen)                           -> 'замоок'
+
+== '+' on a consonant / end, monosyllable vs polysyllable ==
+mark_word('з+',plain)                                   -> 'з'
+mark_word('з+',acute)                                   -> 'з'
+mark_word('м+г',plain)                                  -> 'мг'
+mark_word('м+г',acute)                                  -> 'мг'
+mark_word('за-мок+',plain)                              -> 'замок'
+mark_word('за-мок+',acute)                              -> "RAISES '+' is not followed by a vowel in 'за-мок+'"
+mark_word('за+-мок',plain)                              -> 'замок'
+mark_word('за+-мок',acute)                              -> "RAISES '+' is not followed by a vowel in 'за+-мок'"
+mark_word('з+а-м+ок',plain)                             -> 'замок'
+mark_word('з+а-м+ок',acute)                             -> "RAISES two stress marks in 'з+а-м+ок'"
+
+== NFD input (ё as е+U+0308) ==
+NFD прос-н+ёт-ся plain                                  -> "проснётся ['0x308']"
+NFD прос-н+ёт-ся acute                                  -> "просне́̈тся ['0x301', '0x308']"
+NFD прос-н+ёт-ся lengthen                               -> "проснеётся ['0x308']"
+NFD мой-к+а acute (is й recomposed? plain isn't)        -> ('мойка́', False)
+
+== only= ==
+only=set() acute (expect nothing marked?)               -> 'замо́к горе́'
+only={'Умка'} on «+Ум-ка»                               -> '«У́мка»'
+only={"umka's"} on +Um-ka's                             -> "Úmka's"
+only={'umka'} on +Um-ka's                               -> "Umka's"
+only={'замо́к'} (acute in selector)                     -> 'замок'
+only='замок' (str, not set)                             -> 'замок мок'
+
+== NFC Latin composition ==
+mu-s+e-um                                               -> 'muséum has_U+0301=False'
++o-pen                                                  -> 'ópen has_U+0301=False'
++Um-ka                                                  -> 'Úmka has_U+0301=False'
+rh+y-thm                                                -> 'rhýthm has_U+0301=False'
+
+== real files: plain parity with run_generation + all modes run ==
+umka.en.txt plain==ref: True errors: none unmatched tokens: []
+umka.ru.txt plain==ref: True errors: none unmatched tokens: []
+umka.v2.en.txt plain==ref: True errors: none unmatched tokens: []
+umka.v2.ru.txt plain==ref: True errors: none unmatched tokens: []
+umka.v3.en.txt plain==ref: True errors: none unmatched tokens: []
+umka.v3.ru.txt plain==ref: True errors: none unmatched tokens: []
+umka.v3b.en.txt plain==ref: True errors: none unmatched tokens: []
+umka.v3b.ru.txt plain==ref: True errors: none unmatched tokens: []

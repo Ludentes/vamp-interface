@@ -1,0 +1,333 @@
+"""A drafted song spec: native YuE2 ABC (melody + chord symbols) plus a lyric sidecar.
+
+Sidecar `<draft>.lyrics.json`:
+    {"lyrics": "data/song_spec/lyrics/umka.ru.txt",
+     "lines": ["В тём ных за лах ...", ...]}
+One string per lyric line; whitespace-separated tokens, one per sounding vocal note
+(ties merged): a syllable, or "_" for a melisma continuation. Lines are consecutive.
+"""
+from __future__ import annotations
+
+import json
+import re
+from dataclasses import dataclass, field, replace
+from fractions import Fraction
+from pathlib import Path
+
+from . import abc_native
+from .lyrics import Lyrics, load_lyrics, norm
+
+REPO = Path(__file__).resolve().parents[2]
+
+NOTE_PC = {"C": 0, "D": 2, "E": 4, "F": 5, "G": 7, "A": 9, "B": 11}
+QUALITY_INTERVALS = {  # canonical chord qualities -> intervals above the root (extensions included)
+    "": (0, 4, 7), "m": (0, 3, 7), "dim": (0, 3, 6), "aug": (0, 4, 8), "5": (0, 7),
+    "sus4": (0, 5, 7), "sus2": (0, 2, 7), "6": (0, 4, 7, 9), "m6": (0, 3, 7, 9),
+    "add9": (0, 4, 7, 2), "madd9": (0, 3, 7, 2), "add11": (0, 4, 7, 5), "69": (0, 4, 7, 9, 2), "m69": (0, 3, 7, 9, 2),
+    "7": (0, 4, 7, 10), "maj7": (0, 4, 7, 11), "m7": (0, 3, 7, 10), "dim7": (0, 3, 6, 9), "m7b5": (0, 3, 6, 10),
+    "7sus4": (0, 5, 7, 10), "m(maj7)": (0, 3, 7, 11), "7#5": (0, 4, 8, 10), "7b5": (0, 4, 6, 10),
+    "maj7#5": (0, 4, 8, 11), "maj7#11": (0, 4, 7, 11, 6),
+    "9": (0, 4, 7, 10, 2), "maj9": (0, 4, 7, 11, 2), "m9": (0, 3, 7, 10, 2), "9sus4": (0, 5, 7, 10, 2),
+    "11": (0, 7, 10, 2, 5), "m11": (0, 3, 7, 10, 2, 5),          # dominant 11th: the third is left out
+    "13": (0, 4, 7, 10, 2, 9), "maj13": (0, 4, 7, 11, 2, 9), "m13": (0, 3, 7, 10, 2, 9),  # 11th left out
+    "13sus4": (0, 5, 7, 10, 2, 9), "7alt": (0, 4, 10, 1, 3, 6, 8),
+    "maj11": (0, 4, 7, 11, 2, 5), "9#5": (0, 2, 4, 8, 10), "7sus4b9": (0, 5, 7, 10, 1),
+}
+QUALITY_ALIASES = {  # common lead-sheet spellings -> canonical
+    "maj": "", "M": "", "min": "m", "mi": "m", "-": "m", "+": "aug", "°": "dim", "o": "dim",
+    "M7": "maj7", "ma7": "maj7", "Δ": "maj7", "Δ7": "maj7", "M9": "maj9", "Δ9": "maj9", "M13": "maj13",
+    "min7": "m7", "mi7": "m7", "-7": "m7", "min9": "m9", "-9": "m9", "min11": "m11", "min13": "m13",
+    "ø": "m7b5", "ø7": "m7b5", "°7": "dim7", "o7": "dim7", "aug7": "7#5", "+7": "7#5",
+    "mM7": "m(maj7)", "m(M7)": "m(maj7)", "mmaj7": "m(maj7)", "minmaj7": "m(maj7)",
+    "add2": "add9", "madd2": "madd9", "sus": "sus4", "7sus": "7sus4", "9sus": "9sus4", "13sus": "13sus4",
+    "6/9": "69", "6add9": "69", "m6/9": "m69", "dom7": "7", "alt": "7alt",
+    "M11": "maj11", "Δ11": "maj11", "maj#11": "maj7#11", "M7#11": "maj7#11", "Δ#11": "maj7#11",
+    "+9": "9#5", "aug9": "9#5", "9+": "9#5", "9+5": "9#5", "7+5": "7#5", "7+": "7#5", "7-5": "7b5", "m7-5": "m7b5",
+    "(add9)": "add9", "m(add9)": "madd9", "mMaj7": "m(maj7)", "mmaj7": "m(maj7)", "minmaj7": "m(maj7)",
+    "add13": "6", "7b9sus4": "7sus4b9", "7sus4(b9)": "7sus4b9", "sus4b9": "7sus4b9",
+}
+ALTERATIONS = {"b9": 1, "9": 2, "#9": 3, "11": 5, "#11": 6, "b13": 8, "13": 9}
+
+
+def quality_intervals(quality: str) -> tuple[str, tuple[int, ...]]:
+    """-> (canonical quality, intervals). Accepts the table, its aliases, and a base quality followed by
+    alterations, bare or in parentheses: G7b9, G7#9#11, G13b9, C7(b9,#11), Cmaj7(#11), G7b5, G7#5."""
+    q = QUALITY_ALIASES.get(quality, quality)
+    if q in QUALITY_INTERVALS:
+        return q, QUALITY_INTERVALS[q]
+    alt = r"[b#]?(?:5|9|11|13)"
+    for k in range(len(quality), -1, -1):  # longest base first: 13b9 = 13 + b9, not 1 + 3b9
+        head, tail = quality[:k], quality[k:]
+        base = QUALITY_ALIASES.get(head, head)
+        alts = re.findall(r"([b#]?)(5|9|11|13)", tail)
+        well_formed = re.fullmatch(rf"(?:{alt})+|\(\s*{alt}(?:\s*,?\s*{alt})*\s*\)", tail)
+        if base not in QUALITY_INTERVALS or not alts or not well_formed or (not head and tail[0] not in "b#("):
+            continue
+        if head in ("maj", "M", "Δ") and any(n in ("9", "11", "13") and not a for a, n in alts):
+            raise ValueError(f"ambiguous chord quality {quality!r}: write maj9, maj11, maj13 or maj7(#11)")
+        if len(set(alts)) != len(alts) or any(("", n) in alts and a for a, n in alts):
+            raise ValueError(f"chord quality {quality!r} names a degree twice, or both plain and altered")
+        ivs = set(QUALITY_INTERVALS[base])
+        for acc, num in alts:
+            if num == "5":
+                ivs.discard(7)
+                ivs.add(6 if acc == "b" else 8 if acc == "#" else 7)
+            else:
+                if acc:  # an altered tension replaces its natural form
+                    ivs.discard(ALTERATIONS[num])
+                ivs.add(ALTERATIONS[acc + num])
+        return base + "(" + ",".join(a + n for a, n in alts) + ")", tuple(sorted(ivs))
+    raise ValueError(f"unknown chord quality {quality!r}; known: {sorted(QUALITY_INTERVALS)} plus aliases "
+                     f"({', '.join(sorted(k for k in QUALITY_ALIASES if k))}) and alterations like 7b9, 7#11, 13b9")
+
+
+MAJOR = (0, 2, 4, 5, 7, 9, 11)
+MINOR = (0, 2, 3, 5, 7, 8, 10, 11)  # natural minor plus the raised leading tone
+
+
+def pitch_class(name: str) -> int:
+    pc = NOTE_PC[name[0]]
+    for ch in name[1:]:
+        pc += 1 if ch == "#" else -1 if ch == "b" else 0
+    return pc % 12
+
+
+@dataclass(frozen=True)
+class Chord:
+    time: float
+    symbol: str
+    root: int
+    quality: str
+    pcs: frozenset
+    bass: int
+
+    @property
+    def intervals(self) -> frozenset:
+        return frozenset((pc - self.root) % 12 for pc in self.pcs)
+
+    @property
+    def triad(self) -> str:
+        """Root + triad quality, the YuE2 D.1 chord label (extensions and inversions dropped), read from the
+        chord's intervals so every spelling and extension maps the same way."""
+        iv = self.intervals
+        if 4 in iv:  # a major third wins: #9 chords and 7alt are dominant (major) chords
+            tq = "aug" if 8 in iv and 7 not in iv and 11 not in iv and not (1 in iv or 3 in iv or 6 in iv) else ""
+        elif 3 in iv:
+            tq = "dim" if 6 in iv and 7 not in iv else "m"
+        else:
+            tq = "sus" if 2 in iv or 5 in iv else ""  # C5, a power chord, counts as major
+        return f"{self.root}{tq}"
+
+    @property
+    def dominant(self) -> bool:
+        """A dominant-type chord: major third and minor seventh (7, 9, 13, 7b9, 7alt ...) or 7sus4-family."""
+        iv = self.intervals
+        return 10 in iv and 11 not in iv and (4 in iv or (5 in iv and 3 not in iv))
+
+
+def native_symbol(symbol: str) -> str:
+    """The nearest chord the YuE2 ABC dialect accepts (abc_native.QUALITIES, vendored, not to be edited): the
+    native quality with the same triad label that shares the most notes and adds the fewest. G13sus4 -> G7sus4,
+    C6/9 -> C6, Cmaj9 -> Cmaj7, G7b9 -> G7, Cadd9 -> C. The full symbol travels in the sidecar."""
+    c = parse_chord(0.0, symbol)
+    m = re.fullmatch(r"([A-G](?:bb|##|b|#)?)(.*?)(/[A-G](?:bb|##|b|#)?)?", symbol)
+    if c.quality in abc_native.QUALITIES:  # native, perhaps spelled another way (Bø7, CM7, C-7)
+        return m.group(1) + c.quality + (m.group(3) or "")
+    best = None
+    for q in abc_native.QUALITIES:
+        n = parse_chord(0.0, "C" + q)
+        if n.triad[1:] != c.triad.lstrip("0123456789"):
+            continue
+        score = len(n.intervals & c.intervals) - 2 * len(n.intervals - c.intervals)
+        if best is None or score > best[0]:
+            best = (score, q)
+    return m.group(1) + (best[1] if best else "") + (m.group(3) or "")
+
+
+def parse_chord(time: float, symbol: str) -> Chord:
+    m = re.fullmatch(r"([A-G](?:bb|##|b|#)?)(.*?)(?:/([A-G](?:bb|##|b|#)?))?", symbol)
+    root = pitch_class(m.group(1))
+    quality, ivs = quality_intervals(m.group(2))
+    pcs = frozenset((root + i) % 12 for i in ivs)
+    bass = pitch_class(m.group(3)) if m.group(3) else root
+    return Chord(time, symbol, root, quality, pcs, bass)
+
+
+@dataclass
+class Note:
+    onset: float      # quarter notes from the start
+    pitch: int        # MIDI
+    dur: float        # quarter notes
+    token: str = ""   # syllable, "_" for melisma, "" if unaligned
+    line: int = -1    # lyric line index
+
+
+@dataclass
+class Spec:
+    name: str
+    bpm: int
+    key: str                        # e.g. "F", "Dm"
+    bars: list[tuple[float, float, tuple[int, int]]]  # (start, length in quarters, meter)
+    notes: list[Note]
+    chords: list[Chord]
+    sections: list[tuple[float, str]] = field(default_factory=list)  # (start, label) from "% label"
+    lyrics: Lyrics | None = None
+    abc_text: str = ""
+
+    @property
+    def tonic(self) -> int:
+        return pitch_class(self.key.rstrip("m"))
+
+    @property
+    def minor(self) -> bool:
+        return self.key.endswith("m")
+
+    @property
+    def scale(self) -> set[int]:
+        return {(self.tonic + i) % 12 for i in (MINOR if self.minor else MAJOR)}
+
+    def seconds(self, quarters: float) -> float:
+        return quarters * 60.0 / self.bpm
+
+    def bar_at(self, t: float):
+        for b in self.bars:
+            if b[0] - 1e-9 <= t < b[0] + b[1] - 1e-9:  # half-open: a barline belongs to the next bar
+                return b
+        return self.bars[-1]
+
+    def chord_at(self, t: float) -> Chord | None:
+        active = None
+        for c in self.chords:
+            if c.time <= t + 1e-9:
+                active = c
+            else:
+                break
+        return active
+
+    def beat_length(self, meter: tuple[int, int]) -> float:
+        n, d = meter
+        if d == 8 and n % 3 == 0 and n > 3:
+            return 1.5
+        if d == 8:  # 3/8: one beat per bar; 2/8, 4/8, 5/8, 7/8: eighth-note beats
+            return 1.5 if n == 3 else 0.5
+        return 4.0 / d
+
+    def metric_weight(self, t: float) -> float:
+        """GTTM-style weight: downbeat 1, mid-bar strong beat 0.75, beat 0.5, half beat 0.25, else 0.125."""
+        start, length, meter = self.bar_at(t)
+        pos = round(t - start, 6)
+        beat = self.beat_length(meter)
+        nbeats = round(length / beat)
+        if abs(pos) < 1e-6:
+            return 1.0
+        if nbeats % 2 == 0 and nbeats >= 4 and abs(pos - length / 2) < 1e-6:
+            return 0.75
+        if abs(pos / beat - round(pos / beat)) < 1e-6:
+            return 0.5
+        sub = beat / (3 if beat == 1.5 else 2)
+        if abs(pos / sub - round(pos / sub)) < 1e-6:
+            return 0.25
+        return 0.125
+
+    def line_notes(self) -> dict[int, list[Note]]:
+        out: dict[int, list[Note]] = {}
+        for n in self.notes:
+            if n.line >= 0:
+                out.setdefault(n.line, []).append(n)
+        return out
+
+    def section_of(self, t: float) -> str:
+        label = self.sections[0][1] if self.sections else ""
+        for start, name in self.sections:
+            if start <= t + 1e-9:
+                label = name
+        return label
+
+    def copy(self, **kw) -> "Spec":
+        notes = [replace(n) for n in self.notes]
+        return replace(self, notes=notes, chords=list(self.chords), bars=list(self.bars),
+                       sections=list(self.sections), **kw)
+
+
+def section_starts(text: str) -> list[tuple[float, str]]:
+    """Start time of each '% label' comment, by parsing the score up to that comment."""
+    lines = text.splitlines()
+    out = []
+    for i, line in enumerate(lines):
+        if i >= 8 and line.startswith("% "):
+            label = line[2:].strip().lower()
+            if i == 8 or all(l.startswith("% ") for l in lines[8:i]):
+                out.append((0.0, label))
+                continue
+            prefix = "\n".join(lines[:i])
+            try:
+                t = float(abc_native.parse_abc(prefix).voices["Vocal"].time)
+            except abc_native.AbcError:
+                t = out[-1][0] if out else 0.0
+            if out and out[-1][0] == t:
+                out[-1] = (t, label)
+            else:
+                out.append((t, label))
+    return out
+
+
+def from_abc(text: str, name: str = "draft") -> Spec:
+    score = abc_native.parse_abc(text)
+    v = score.voices["Vocal"]
+    notes = [Note(float(t), int(p), float(d)) for t, p, d in v.notes]
+    chords = [parse_chord(float(t), s) for t, s in v.chords]
+    bars = [(float(s), float(l), tuple(m)) for s, l, m in v.bars]
+    spec = Spec(name, score.bpm, v.keys[0][1], bars, notes, chords, section_starts(text), abc_text=text)
+    spec.key_changes = len({k for _, k in v.keys}) - 1  # G0 rejects these: scale and tonic are global
+    return spec
+
+
+class SidecarError(ValueError):
+    pass
+
+
+def attach_sidecar(spec: Spec, sidecar: dict, lyrics: Lyrics) -> Spec:
+    """Assign tokens and line indices to notes. Raises SidecarError on count mismatch (gate G1)."""
+    if sidecar.get("chords"):  # full chord symbols; the ABC holds their nearest YuE2-native forms
+        full = [parse_chord(float(t), sym) for t, sym in sidecar["chords"]]
+        if len(full) != len(spec.chords) or any(abs(f.time - c.time) > 1e-6 or native_symbol(f.symbol) != c.symbol
+                                                for f, c in zip(full, spec.chords)):
+            raise ValueError("sidecar chords do not match the ABC chords")  # not SidecarError: must not be swallowed
+        spec.chords = full
+    tokens: list[tuple[str, int]] = []
+    for li, line in enumerate(sidecar["lines"]):
+        for tok in line.split():
+            tokens.append((tok, li))
+    if len(tokens) != len(spec.notes):
+        raise SidecarError(f"sidecar has {len(tokens)} tokens for {len(spec.notes)} vocal notes")
+    for n, (tok, li) in zip(spec.notes, tokens):
+        n.token = tok
+        n.line = li
+    spec.lyrics = lyrics
+    return spec
+
+
+def load_draft(abc_path: str | Path, sidecar_path: str | Path | None = None) -> Spec:
+    abc_path = Path(abc_path)
+    spec = from_abc(abc_path.read_text(encoding="utf-8"), abc_path.stem)
+    sidecar_path = Path(sidecar_path) if sidecar_path else abc_path.with_suffix(".lyrics.json")
+    if sidecar_path.exists():
+        sidecar = json.loads(sidecar_path.read_text(encoding="utf-8"))
+        lyr_path = Path(sidecar["lyrics"])
+        lyrics = load_lyrics(lyr_path if lyr_path.is_absolute() else REPO / lyr_path)
+        try:
+            attach_sidecar(spec, sidecar, lyrics)
+        except SidecarError:
+            spec.lyrics = lyrics  # left unaligned; G1 reports the mismatch
+    return spec
+
+
+def syllable_tokens(spec: Spec) -> list[tuple[str, Note, list[Note]]]:
+    """Group notes into syllables: (syllable text, first note, all notes of its melisma)."""
+    out = []
+    for n in spec.notes:
+        if n.token == "_" and out:
+            out[-1][2].append(n)
+        elif n.token:
+            out.append((norm(n.token), n, [n]))
+    return out

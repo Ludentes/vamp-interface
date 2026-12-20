@@ -1,0 +1,453 @@
+"""Gate, score and select song-spec drafts. Design: docs/research/2026-12-20-song-spec-scorer-design.md
+
+Usage:
+    python -m scripts.music_spec.score_spec DRAFT.abc [DRAFT.abc ...] [--out results.json]
+Each DRAFT.abc needs DRAFT.lyrics.json next to it (see spec.py).
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import sys
+from collections import Counter
+from pathlib import Path
+
+from . import abc_native
+from .lyrics import dictionary_problems, norm
+from .spec import Spec, load_draft, syllable_tokens
+
+VOICE_RANGE = (57, 81)          # A3–A5, female lyric voice
+MIN_SYLLABLE_S = 0.15
+MAX_LEAP = 12
+MAX_BREATHLESS_S = 10.0
+IN_KEY_MIN = 0.80
+GROUPS = ("text", "melody", "rhythm", "harmony")
+HELD_OUT = ("key_drift",)
+BAND = 0.05
+
+
+def band(x: float, lo: float, hi: float, falloff: float) -> float:
+    if lo <= x <= hi:
+        return 1.0
+    d = lo - x if x < lo else x - hi
+    return max(0.0, 1.0 - d / falloff)
+
+
+# ---------------------------------------------------------------- gates
+
+def gates(spec: Spec) -> dict[str, str | None]:
+    """Each gate maps to None (pass) or a failure reason."""
+    g: dict[str, str | None] = {}
+    notes = spec.notes
+    if not notes:
+        return {"G0_parse": "no vocal notes"}
+    g["G0_parse"] = (f"{spec.key_changes} key change(s): the scorer assumes one key"
+                     if getattr(spec, "key_changes", 0) else None)
+
+    # G1 lyric coverage
+    lyr = spec.lyrics
+    if lyr is None:
+        g["G1_lyrics"] = "no lyric sidecar"
+    elif any(not n.token for n in notes):
+        g["G1_lyrics"] = "sidecar token count does not match the vocal notes"
+    elif notes[0].token == "_":
+        g["G1_lyrics"] = "first note is a melisma continuation"
+    else:
+        # Design: syllables joined per word must equal the lyric word, and each word must keep its
+        # syllable count. Where a syllable boundary falls inside a word (сер-дце / серд-це) is free.
+        sung = [s for s, _, _ in syllable_tokens(spec)]
+        want = [s.text for s in lyr.syllables]
+        words_want: list[list[int]] = []
+        for i, syl in enumerate(lyr.syllables):
+            if not words_want or lyr.syllables[words_want[-1][0]].word != syl.word:
+                words_want.append([])
+            words_want[-1].append(i)
+        bad = None
+        if len(sung) != len(want):
+            bad = f"{len(sung)} syllables sung, {len(want)} in the lyrics"
+        else:
+            for idx in words_want:
+                a = "".join(sung[i] for i in idx)
+                b = "".join(want[i] for i in idx)
+                if a != b:
+                    bad = f"word #{lyr.syllables[idx[0]].word}: sung '{'-'.join(sung[i] for i in idx)}' vs lyrics '{b}'"
+                    break
+        if not bad:  # each syllable must sit on its own lyric line (line breaks drive several scores)
+            for i, (_, first, _) in enumerate(syllable_tokens(spec)):
+                if first.line != lyr.syllables[i].line:
+                    bad = f"syllable #{i} '{want[i]}' sung on line {first.line}, lyric line {lyr.syllables[i].line}"
+                    break
+        if not bad:  # the lyric file itself must agree with the dictionaries (and mark every stress)
+            probs = dictionary_problems(lyr)
+            if probs:
+                bad = f"lyric file disagrees with the dictionary: {probs[:3]}"
+        if bad:
+            g["G1_lyrics"] = bad
+        else:
+            lines_tok = sorted({n.line for n in notes})
+            g["G1_lyrics"] = None if len(lines_tok) == len(lyr.lines) else "line count differs from the lyrics"
+
+    # G2 range. Revised 2026-12-20 after the first YuE2 results: register is a free spec parameter
+    # (voice.transposition), so the melody must fit the voice range after ONE global transposition,
+    # as the YuE2 report's companion metrics allow (D.1). The needed shift is reported by score().
+    lo, hi = min(n.pitch for n in notes), max(n.pitch for n in notes)
+    g["G2_range"] = (None if hi - lo <= VOICE_RANGE[1] - VOICE_RANGE[0]
+                     else f"span {lo}-{hi} ({hi - lo} st) wider than the voice range {VOICE_RANGE}")
+
+    # G3 key
+    total = sum(n.dur for n in notes)
+    inkey = sum(n.dur for n in notes if n.pitch % 12 in spec.scale) / total
+    g["G3_key"] = None if inkey >= IN_KEY_MIN else f"only {inkey:.0%} of vocal duration in {spec.key}"
+
+    # G4 chords on every sung bar
+    missing = [i for i, (s, l, _) in enumerate(spec.bars)
+               if any(s <= n.onset < s + l and spec.chord_at(n.onset) is None for n in notes)]
+    g["G4_chords"] = None if not missing else f"bars without an active chord: {[m + 1 for m in missing][:8]}"
+
+    # G5 singability
+    problems = []
+    if lyr is not None and g["G1_lyrics"] is None:
+        for text, first, run in syllable_tokens(spec):
+            if spec.seconds(sum(n.dur for n in run)) < MIN_SYLLABLE_S:
+                problems.append(f"syllable '{text}' at q{first.onset:g} shorter than {MIN_SYLLABLE_S}s")
+    for a, b in zip(notes, notes[1:]):
+        breath = b.onset - (a.onset + a.dur) >= 0.25
+        if abs(b.pitch - a.pitch) > MAX_LEAP and (a.line == b.line or not breath):
+            problems.append(f"leap {b.pitch - a.pitch} at q{b.onset:g}")
+    start = notes[0].onset
+    for a, b in zip(notes, notes[1:]):
+        gap = b.onset - (a.onset + a.dur)
+        if gap >= 0.25 or (a.line != b.line and a.line >= 0):
+            start = b.onset
+        elif spec.seconds(b.onset + b.dur - start) > MAX_BREATHLESS_S:
+            problems.append(f"no breath for >{MAX_BREATHLESS_S}s before q{b.onset:g}")
+            start = b.onset
+    for n in notes:
+        if spec.seconds(n.dur) > MAX_BREATHLESS_S:
+            problems.append(f"single note of {spec.seconds(n.dur):.1f}s at q{n.onset:g}")
+    g["G5_singable"] = "; ".join(problems[:4]) + (f" (+{len(problems) - 4} more)" if len(problems) > 4 else "") if problems else None
+    return g
+
+
+# ---------------------------------------------------------------- scores
+
+def _words(spec: Spec):
+    """Per word: list of (syllable, first note, run) with the lyric Syllable record."""
+    toks = syllable_tokens(spec)
+    out: dict[int, list] = {}
+    for (text, first, run), syl in zip(toks, spec.lyrics.syllables):
+        out.setdefault(syl.word, []).append((syl, first, run))
+    return list(out.values())
+
+
+def text_scores(spec: Spec) -> dict[str, float]:
+    words = _words(spec)
+    fit, n = 0.0, 0
+    for w in words:
+        if len(w) < 2:
+            continue
+        n += 1
+        key = [(spec.metric_weight(f.onset), sum(x.dur for x in run)) for _, f, run in w]
+        si = next((i for i, (syl, _, _) in enumerate(w) if syl.stressed), None)
+        if si is None:  # unmarked word; G1 already fails such a lyric file
+            continue
+        others = [k for i, k in enumerate(key) if i != si]
+        if all(key[si] > o for o in others):
+            fit += 1
+        elif all(key[si] >= o for o in others):
+            fit += 0.5
+    stress_fit = fit / n if n else 1.0
+
+    down, bad = 0, 0
+    for w in words:
+        for syl, f, _ in w:
+            if spec.metric_weight(f.onset) == 1.0:
+                down += 1
+                bad += syl.poly and not syl.stressed
+    downbeat = 1 - bad / down if down else 1.0
+
+    ends, good = 0, 0
+    notes = spec.notes
+    for i, nt in enumerate(notes):
+        if nt.line >= 0 and (i + 1 == len(notes) or notes[i + 1].line != nt.line):
+            ends += 1
+            beat = spec.beat_length(spec.bar_at(nt.onset)[2])
+            gap = (notes[i + 1].onset - nt.onset - nt.dur) if i + 1 < len(notes) else 1.0
+            good += gap >= 0.25 or nt.dur >= beat - 1e-6
+    return {"stress_fit": stress_fit, "downbeat_function": downbeat, "line_ends": good / ends if ends else 0.0}
+
+
+def _contour(ph):
+    return [(b.pitch > a.pitch) - (b.pitch < a.pitch) for a, b in zip(ph, ph[1:])]
+
+
+def edit_sim(a, b) -> float:
+    """1 - normalised edit distance (YuE2 report, eq. 18)."""
+    if not a and not b:
+        return 1.0
+    prev = list(range(len(b) + 1))
+    for i, x in enumerate(a, 1):
+        cur = [i]
+        for j, y in enumerate(b, 1):
+            cur.append(min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (x != y)))
+        prev = cur
+    return 1 - prev[-1] / max(len(a), len(b))
+
+
+def parallel_lines(spec: Spec) -> set[frozenset]:
+    """Line pairs whose lyrics invite the same melody: syllable counts within one, stress patterns agreeing on
+    at least 75 % of positions (ROC's structure rule, Pattison's parallel lines; same rule as staged.similar_lines).
+    Repeating the melody on such lines is song form, not a lack of ideas, so it is not penalised."""
+    if spec.lyrics is None:
+        return set()
+    pats = []
+    for i in range(len(spec.lyrics.lines)):
+        pats.append("".join("/" if x.stressed else "x" for x in spec.lyrics.line_syllables(i)))
+    out = set()
+    for i, a in enumerate(pats):
+        for j in range(i + 1, len(pats)):
+            b = pats[j]
+            if a and b and abs(len(a) - len(b)) <= 1 and \
+                    sum(x == y for x, y in zip(a, b)) / max(len(a), len(b)) >= 0.75:
+                out.add(frozenset((i, j)))
+    return out
+
+
+def melody_scores(spec: Spec) -> dict[str, float]:
+    phrases = [ph for _, ph in sorted(spec.line_notes().items())] or [spec.notes]
+    ivs = [b.pitch - a.pitch for ph in phrases for a, b in zip(ph, ph[1:])]
+    conj = sum(abs(i) <= 2 for i in ivs) / len(ivs) if ivs else 0.0
+    leaps = [(i, j) for ph in phrases for i, j in zip(
+        [b.pitch - a.pitch for a, b in zip(ph, ph[1:])], [b.pitch - a.pitch for a, b in zip(ph[1:], ph[2:])]) if abs(i) > 5]
+    recov = sum((i > 0) != (j > 0) and j != 0 for i, j in leaps) / len(leaps) if leaps else 1.0
+
+    parallel = parallel_lines(spec)
+
+    def literal(a, b):
+        """A note-for-note repeat the lyrics do not invite (parallel lines may repeat freely)."""
+        if frozenset((a[0].line, b[0].line)) in parallel:
+            return False
+        return [n.pitch for n in a] == [n.pitch for n in b] and [n.dur for n in a] == [n.dur for n in b]
+
+    dev = []
+    for i, a in enumerate(phrases):
+        best = 0.0
+        for j, b in enumerate(phrases):
+            if i != j:
+                best = max(best, edit_sim(_contour(a), _contour(b)) * (0.0 if literal(a, b) else 1.0))
+        dev.append(best)
+    repeats = sum(any(literal(a, phrases[j]) for j in range(i)) for i, a in enumerate(phrases))
+
+    recall = 0.5
+    if spec.lyrics is not None and phrases and phrases[0][0].line >= 0:
+        sec = {ph[0].line: spec.lyrics.section_of_line(ph[0].line) for ph in phrases}
+        verse = [ph for ph in phrases if sec[ph[0].line].startswith("verse")]
+        chorus = [ph for ph in phrases if sec[ph[0].line].startswith("chorus")]
+        if verse and chorus:
+            csim = max(edit_sim(_contour(c), _contour(v)) for c in chorus for v in verse)
+            lift = (sum(n.pitch for c in chorus for n in c) / sum(len(c) for c in chorus)
+                    - sum(n.pitch for v in verse for n in v) / sum(len(v) for v in verse))
+            recall = 0.7 * csim + 0.3 * band(lift, 2, 12, 4)
+    return {"conjunct": band(conj, 0.55, 0.85, 0.3), "leap_recovery": recov,
+            "development": sum(dev) / len(dev) if dev else 0.0,
+            "literal_repeat": 1 - repeats / len(phrases), "chorus_recall": recall}
+
+
+def rhythm_scores(spec: Spec) -> dict[str, float]:
+    durs = [round(n.dur, 3) for n in spec.notes]
+    c = Counter(durs)
+    ent = -sum(v / len(durs) * math.log2(v / len(durs)) for v in c.values())
+    phrases = [ph for _, ph in sorted(spec.line_notes().items())] or [spec.notes]
+    runs = []
+    for ph in phrases:
+        best = cur = 1
+        for a, b in zip(ph, ph[1:]):
+            cur = cur + 1 if abs(a.dur - b.dur) < 1e-6 else 1
+            best = max(best, cur)
+        runs.append(best / len(ph))
+    sync = 0
+    for n in spec.notes:
+        bstart, _, meter = spec.bar_at(n.onset)
+        beat = spec.beat_length(meter)
+        nxt = bstart + (math.floor((n.onset - bstart) / beat + 1e-9) + 1) * beat
+        sync += spec.metric_weight(n.onset) <= 0.25 and n.onset + n.dur > nxt + 1e-6
+    sync_share = sync / len(spec.notes)
+    return {"duration_entropy": min(1.0, ent / math.log2(6)), "monotony": 1 - sum(runs) / len(runs),
+            "syncopation": 0.5 if sync_share == 0 else 0.5 + 0.5 * band(sync_share, 0.05, 0.3, 0.2)}
+
+
+def harmony_scores(spec: Spec) -> dict[str, float]:
+    strong = [n for n in spec.notes if spec.metric_weight(n.onset) >= 0.5]
+    tot = sum(n.dur for n in strong)
+    good = 0.0
+    for n in strong:  # a held note is judged against each chord it sounds under
+        cuts = [n.onset] + [c.time for c in spec.chords if n.onset < c.time < n.onset + n.dur] + [n.onset + n.dur]
+        for t0, t1 in zip(cuts, cuts[1:]):
+            c = spec.chord_at(t0)
+            good += (t1 - t0) if c and n.pitch % 12 in c.pcs else 0.0
+    fit = good / tot if tot else 0.0
+
+    sung_bars = [b for b in spec.bars if any(b[0] <= n.onset < b[0] + b[1] for n in spec.notes)]
+    changes = 0
+    prev = None
+    for c in spec.chords:
+        if prev is not None and c.symbol != prev.symbol and any(b[0] <= c.time < b[0] + b[1] for b in sung_bars):
+            changes += 1
+        prev = c
+    changes += 1  # the first chord of the song counts once, so a one-chord bar scores 1 change per bar
+    hr = band(changes / max(1, len(sung_bars)), 0.5, 2.0, 1.0)
+
+    roots = []
+    for c in spec.chords:
+        if not roots or roots[-1] != c.bass:
+            roots.append(c.bass)
+    moves = [(b - a) % 12 for a, b in zip(roots, roots[1:])]
+    bass = sum(m in (1, 2, 10, 11, 5, 7) for m in moves) / len(moves) if moves else 0.0
+
+    # cadence at each section end and at the end of the draft
+    ends = []
+    bounds = [t for t, _ in spec.sections[1:]] + [spec.bars[-1][0] + spec.bars[-1][1]]
+    starts = [0.0] + bounds[:-1]
+    line_ends = {id(v[-1]) for v in spec.line_notes().values()}
+    for i, end in enumerate(bounds):
+        t0 = starts[i]
+        own = [n for n in spec.notes if t0 <= n.onset < end]
+        # a section counts only if it ends a lyric line (no empty outros, no intro pickups)
+        if not own or (spec.lyrics is not None and not any(id(n) in line_ends for n in own)):
+            continue
+        last = own
+        final = spec.chord_at(last[-1].onset + last[-1].dur - 1e-6)
+        before = [c for c in spec.chords if c.time < (final.time if final else 0)]
+        if final is None:
+            ends.append(0.0)
+            continue
+        tonic = final.root == spec.tonic and final.triad.endswith("m") == spec.minor
+        dom = final.root == (spec.tonic + 7) % 12
+        approach = bool(before) and before[-1].root in ((spec.tonic + 7) % 12, (spec.tonic + 5) % 12)
+        is_last = i == len(bounds) - 1
+        ends.append(0.7 * tonic + 0.3 * (approach and tonic) + (0.5 * dom if (dom and not is_last) else 0))
+    cad = sum(min(1.0, e) for e in ends) / len(ends) if ends else 0.0
+    return {"chord_tone_fit": fit, "harmonic_rhythm": hr, "bass_motion": bass, "cadence": cad}
+
+
+KS_MAJOR = (6.35, 2.23, 3.48, 2.33, 4.38, 4.09, 2.52, 5.19, 2.39, 3.66, 2.29, 2.88)
+KS_MINOR = (6.33, 2.68, 3.52, 5.38, 2.60, 3.53, 2.54, 4.75, 3.98, 2.69, 3.34, 3.17)
+
+
+def ks_key(hist: list[float]) -> tuple[int, bool]:
+    def corr(a, b):
+        ma, mb = sum(a) / 12, sum(b) / 12
+        num = sum((x - ma) * (y - mb) for x, y in zip(a, b))
+        den = math.sqrt(sum((x - ma) ** 2 for x in a) * sum((y - mb) ** 2 for y in b)) or 1.0
+        return num / den
+    best = max(((corr(hist, [prof[(i - t) % 12] for i in range(12)]), t, m)
+                for t in range(12) for m, prof in ((False, KS_MAJOR), (True, KS_MINOR))))
+    return best[1], best[2]
+
+
+def key_weight(tonic, minor, ref_tonic, ref_minor) -> float:
+    """MARBLE key-relation weights (YuE2 report, D.1)."""
+    if tonic == ref_tonic and minor == ref_minor:
+        return 1.0
+    if minor == ref_minor and tonic == (ref_tonic + 7) % 12:
+        return 0.5
+    if minor != ref_minor and tonic == ((ref_tonic + 9) % 12 if not ref_minor else (ref_tonic + 3) % 12):
+        return 0.3
+    if minor != ref_minor and tonic == ref_tonic:
+        return 0.2
+    return 0.0
+
+
+def held_out_scores(spec: Spec) -> dict[str, float]:
+    ws = []
+    for i in range(0, len(spec.bars), 4):
+        s = spec.bars[i][0]
+        last = spec.bars[min(i + 3, len(spec.bars) - 1)]
+        e = last[0] + last[1]
+        hist = [0.0] * 12
+        for n in spec.notes:
+            if s <= n.onset < e:
+                hist[n.pitch % 12] += n.dur
+        for c in spec.chords:
+            if s <= c.time < e:
+                for pc in c.pcs:
+                    hist[pc] += 0.5
+        if sum(hist) > 0:
+            t, m = ks_key(hist)
+            ws.append(key_weight(t, m, spec.tonic, spec.minor))
+    return {"key_drift": sum(ws) / len(ws) if ws else 0.0}
+
+
+def score(spec: Spec) -> dict:
+    g = gates(spec)
+    out = {"name": spec.name, "key": spec.key, "bpm": spec.bpm, "bars": len(spec.bars),
+           "notes": len(spec.notes), "seconds": round(spec.seconds(spec.bars[-1][0] + spec.bars[-1][1]), 1) if spec.bars else 0,
+           "gates": g, "pass": all(v is None for v in g.values())}
+    if spec.notes:
+        lo, hi = min(n.pitch for n in spec.notes), max(n.pitch for n in spec.notes)
+        out["range"] = [lo, hi]
+        out["transpose_to_range"] = 0 if VOICE_RANGE[0] <= lo and hi <= VOICE_RANGE[1] else (
+            min(range(VOICE_RANGE[0] - lo, VOICE_RANGE[1] - hi + 1), key=abs) if hi - lo <= VOICE_RANGE[1] - VOICE_RANGE[0] else None)
+    if spec.notes and spec.lyrics is not None and g.get("G1_lyrics") is None:
+        groups = {"text": text_scores(spec)}
+    else:
+        groups = {"text": {"stress_fit": 0.0, "downbeat_function": 0.0, "line_ends": 0.0}}
+    if spec.notes:
+        groups.update(melody=melody_scores(spec), rhythm=rhythm_scores(spec), harmony=harmony_scores(spec))
+        out["held_out"] = held_out_scores(spec)
+    out["scores"] = {k: {m: round(v, 4) for m, v in d.items()} for k, d in groups.items()}
+    out["means"] = {k: round(sum(d.values()) / len(d), 4) for k, d in groups.items()}
+    return out
+
+
+def select(results: list[dict]) -> dict:
+    """Gates, then non-dominated, then lexicographic bands: text, melody, harmony; best rhythm wins."""
+    log = []
+    cand = [r for r in results if r["pass"]]
+    log.append(f"{len(cand)}/{len(results)} pass the gates")
+    if not cand:
+        return {"winner": None, "log": log}
+    keys = ("text", "melody", "harmony", "rhythm")
+    nd = [r for r in cand if not any(all(o["means"][k] >= r["means"][k] for k in keys)
+                                     and any(o["means"][k] > r["means"][k] for k in keys) for o in cand if o is not r)]
+    log.append(f"{len(nd)} non-dominated: {[r['name'] for r in nd]}")
+    for k in ("text", "melody", "harmony"):
+        best = max(r["means"][k] for r in nd)
+        nd = [r for r in nd if r["means"][k] >= best - BAND]
+        log.append(f"within {BAND} of best {k} ({best:.3f}): {[r['name'] for r in nd]}")
+    win = max(nd, key=lambda r: r["means"]["rhythm"])
+    log.append(f"best rhythm: {win['name']}")
+    return {"winner": win["name"], "log": log}
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("drafts", nargs="+")
+    ap.add_argument("--out")
+    a = ap.parse_args(argv)
+    results = []
+    for p in a.drafts:
+        try:
+            results.append(score(load_draft(p)))
+        except abc_native.AbcError as e:
+            results.append({"name": Path(p).stem, "gates": {"G0_parse": str(e)}, "pass": False,
+                            "means": {k: 0.0 for k in GROUPS}})
+        except (ValueError, KeyError, OSError) as e:  # unreadable sidecar or lyric file
+            results.append({"name": Path(p).stem, "gates": {"G0_parse": None, "G1_lyrics": f"sidecar: {e!r}"},
+                            "pass": False, "means": {k: 0.0 for k in GROUPS}})
+    sel = select(results)
+    report = {"results": results, "selection": sel}
+    text = json.dumps(report, ensure_ascii=False, indent=1)
+    if a.out:
+        Path(a.out).write_text(text, encoding="utf-8")
+    for r in results:
+        fails = {k: v for k, v in r["gates"].items() if v}
+        print(f"{r['name']:28s} pass={r['pass']!s:5s} " + " ".join(f"{k}={v:.2f}" for k, v in r["means"].items())
+              + (f"  FAIL {fails}" if fails else ""))
+    print("\n".join(sel["log"]))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

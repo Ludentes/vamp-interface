@@ -1,0 +1,3 @@
+- 2026-12-20T14:12:07-06:00 review started; read module, tests, reference, all umka lyric files; 17/17 tests pass
+- 2026-12-20T14:12:41-06:00 probe written+run (probe_ace_lyrics.py/.out): parity holds on all 8 umka files; found only=set(), fallback '-' leak, NFD, Latin NFC composition
+- 2026-12-20T14:13:07-06:00 report written: review-ace-lyrics.md; repro tests test_review_repro.py (7 fail / 4 pass by design)

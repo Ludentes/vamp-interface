@@ -1,0 +1,98 @@
+"""Best-case lyric alignment for a melody drafted without syllables (YuE2).
+
+Dynamic programming over (syllables used, notes used). Every syllable takes 1..K contiguous notes;
+every vocal note is used. The objective rewards what the scorer rewards (stressed syllables on
+strong positions, line ends before rests or on long notes) so YuE2 gets its best possible text
+setting. If the melody has fewer notes than syllables, or more than K per syllable, no alignment
+exists: that is a real G1 failure.
+
+Usage: python -m scripts.music_spec.align DRAFT.abc LYRICS.txt  -> writes DRAFT.lyrics.json
+"""
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+from .lyrics import Lyrics, load_lyrics
+from .spec import Spec, from_abc
+
+K = 8
+REPO = Path(__file__).resolve().parents[2]
+
+
+def align(spec: Spec, lyr: Lyrics) -> list[str] | None:
+    notes, syl = spec.notes, lyr.syllables
+    N, S = len(notes), len(syl)
+    if N < S or N > S * K:
+        return None
+    w = [spec.metric_weight(n.onset) for n in notes]
+    gap_after = [(notes[i + 1].onset - n.onset - n.dur) if i + 1 < N else 4.0 for i, n in enumerate(notes)]
+    beat = [spec.beat_length(spec.bar_at(n.onset)[2]) for n in notes]
+
+    def gain(si: int, j: int, k: int) -> float:
+        s = syl[si]
+        g = 0.0
+        if s.poly:
+            g += w[j] if s.stressed else -0.5 * w[j]
+        elif s.stressed:
+            g += 0.3 * w[j]
+        g -= 0.15 * (k - 1)
+        last = j + k - 1
+        run_dur = sum(notes[x].dur for x in range(j, j + k))
+        if s.line_end:
+            g += 0.5 if gap_after[last] >= 0.25 or run_dur >= beat[last] - 1e-6 else -0.5
+        elif gap_after[last] >= 0.5:
+            g -= 0.3
+        if si > 0 and syl[si - 1].line_end and j > 0 and gap_after[j - 1] >= 0.25:
+            g += 0.2  # a line starting after a rest
+        return g
+
+    NEG = float("-inf")
+    best = [[NEG] * (N + 1) for _ in range(S + 1)]
+    back = [[0] * (N + 1) for _ in range(S + 1)]
+    best[0][0] = 0.0
+    for si in range(S):
+        rem = S - si - 1
+        for j in range(N):
+            if best[si][j] == NEG:
+                continue
+            for k in range(1, K + 1):
+                e = j + k
+                if e > N or N - e < rem:
+                    break
+                v = best[si][j] + gain(si, j, k)
+                if v > best[si + 1][e]:
+                    best[si + 1][e] = v
+                    back[si + 1][e] = k
+    if best[S][N] == NEG:
+        return None
+    runs = []
+    e = N
+    for si in range(S, 0, -1):
+        k = back[si][e]
+        runs.append(k)
+        e -= k
+    runs.reverse()
+    lines: dict[int, list[str]] = {}
+    for s, k in zip(syl, runs):
+        lines.setdefault(s.line, []).extend([s.text] + ["_"] * (k - 1))
+    return [" ".join(lines[i]) for i in sorted(lines)]
+
+
+def main(argv=None) -> int:
+    argv = argv or sys.argv[1:]
+    abc, lyr_path = Path(argv[0]), Path(argv[1])
+    spec = from_abc(abc.read_text(encoding="utf-8"), abc.stem)
+    lines = align(spec, load_lyrics(lyr_path))
+    rel = lyr_path.resolve().relative_to(REPO)
+    side = {"lyrics": str(rel), "aligned_by": "scripts/music_spec/align.py (best-case DP)", "lines": lines or []}
+    if lines is None:
+        side["error"] = f"no alignment: {len(spec.notes)} notes for {len(load_lyrics(lyr_path).syllables)} syllables (1..{K} notes each)"
+    abc.with_suffix(".lyrics.json").write_text(json.dumps(side, ensure_ascii=False, indent=1), encoding="utf-8")
+    print(abc.name, "aligned" if lines else side["error"])
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

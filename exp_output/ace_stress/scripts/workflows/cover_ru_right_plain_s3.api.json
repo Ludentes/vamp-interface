@@ -1,0 +1,142 @@
+{
+ "1": {
+  "class_type": "CheckpointLoaderSimple",
+  "inputs": {
+   "ckpt_name": "ace_step_1.5_turbo_aio.safetensors"
+  }
+ },
+ "2": {
+  "class_type": "TextEncodeAceStepAudio1.5",
+  "inputs": {
+   "clip": [
+    "1",
+    1
+   ],
+   "tags": "romantic era art song, Chopin nocturne style, solo grand piano, expressive rubato, flowing arpeggiated left hand, ornamented melody, intimate warm female vocal, gentle, wintry, New Year, 65 bpm",
+   "lyrics": "[verse]\nУмка смотрит на экран,\nярко светятся огни,\nтихо телефон звонит,\nна двери висит замок,\nстарый замок на горе,\nутром музей проснётся,",
+   "seed": 3,
+   "bpm": 65,
+   "duration": 51.41,
+   "timesignature": "4",
+   "language": "ru",
+   "keyscale": "A minor",
+   "generate_audio_codes": false,
+   "cfg_scale": 2.0,
+   "temperature": 0.85,
+   "top_p": 0.9,
+   "top_k": 0,
+   "min_p": 0.0
+  }
+ },
+ "3": {
+  "class_type": "ConditioningZeroOut",
+  "inputs": {
+   "conditioning": [
+    "2",
+    0
+   ]
+  }
+ },
+ "4": {
+  "class_type": "EmptyAceStep1.5LatentAudio",
+  "inputs": {
+   "seconds": 51.41,
+   "batch_size": 1
+  }
+ },
+ "5": {
+  "class_type": "ModelSamplingAuraFlow",
+  "inputs": {
+   "model": [
+    "1",
+    0
+   ],
+   "shift": 3.0
+  }
+ },
+ "10": {
+  "class_type": "LoadAudio",
+  "inputs": {
+   "audio": "ace_stress/ru_right_582c9caa.flac"
+  }
+ },
+ "11": {
+  "class_type": "VAEEncodeAudio",
+  "inputs": {
+   "audio": [
+    "10",
+    0
+   ],
+   "vae": [
+    "1",
+    2
+   ]
+  }
+ },
+ "20": {
+  "class_type": "AceStepCoverControl",
+  "inputs": {
+   "model": [
+    "5",
+    0
+   ],
+   "guide": [
+    "11",
+    0
+   ],
+   "cover_strength": 1.0,
+   "timbre_mode": "none",
+   "timbre_crop": "3x10s"
+  }
+ },
+ "6": {
+  "class_type": "KSampler",
+  "inputs": {
+   "model": [
+    "20",
+    0
+   ],
+   "positive": [
+    "2",
+    0
+   ],
+   "negative": [
+    "3",
+    0
+   ],
+   "latent_image": [
+    "4",
+    0
+   ],
+   "seed": 3,
+   "steps": 8,
+   "cfg": 1.0,
+   "sampler_name": "euler",
+   "scheduler": "simple",
+   "denoise": 1.0
+  }
+ },
+ "7": {
+  "class_type": "VAEDecodeAudio",
+  "inputs": {
+   "samples": [
+    "6",
+    0
+   ],
+   "vae": [
+    "1",
+    2
+   ]
+  }
+ },
+ "8": {
+  "class_type": "SaveAudio",
+  "inputs": {
+   "audio": [
+    "7",
+    0
+   ],
+   "filename_prefix": "cover/cover_ru_right_plain_s3"
+  }
+ }
+}
