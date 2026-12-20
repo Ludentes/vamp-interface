@@ -129,12 +129,14 @@ music. The symbolic route could carry them: DiffSinger reads fractional MIDI pit
   beat now and then (an anticipation, the pop syncopation). A run of equal eighths reads as recitation: the
   first staged draft (ru_S1) sang 7 to 11 in a row and scored 0.48 on rhythm, while the rated drafts rarely
   exceed 4 (measured over the Claude, Kimi and YuE2 drafts, 2026-12-20).
-- **Leave room for the skeleton.** Each chord needs a note of its own at its onset or within a beat of it, to
-  carry the skeleton note, and the line's last note carries the last skeleton note; a rest over the last chord
-  makes the line unsingable (en_S1 stalled at the surface on exactly that).
+- **Leave room for the skeleton.** Each chord needs a note at its onset or within a beat of it to carry the
+  skeleton note (a quarter of them may be missed, never the last chord's), and the line's last note carries the
+  last skeleton note; a rest over the last chord makes the line unsingable (en_S1 stalled at the surface on
+  exactly that). The plan stage already sends back a line whose bars leave no possible varied rhythm.
 - *Checks*: syllable count; bar length; stresses on beats (≥ 80 %); nothing unstressed on a downbeat; no rest
   inside a word; the last syllable held (≥ a dotted quarter with its breath); ≤ 20 % notes under an eighth; at
-  most 4 equal lengths in a row; the skeleton singable (a search over note-to-chord assignments).
+  most 4 equal lengths in a row (a rest ends a run); the skeleton singable (a search over note-to-chord
+  assignments, checked against the surface rules on 3,000 random lines with no disagreement).
 
 ## Stage 5: surface (melody between the skeleton notes)
 
@@ -162,6 +164,10 @@ music. The symbolic route could carry them: DiffSinger reads fractional MIDI pit
 From the code review of the stage checks (`exp_output/song_spec/review/subagent-review-staged.md`; the fixed
 findings have regression tests in `tests/music_spec/test_scorer.py`). Still open:
 
+- **The rhythm check covers the skeleton rules only.** A rhythm can leave each chord a note and still admit no
+  surface melody, when other surface rules (tendency tones, gap fill) bite on a line with one note per chord
+  (rhythm review L1: `C | G | C` with skeleton `C5 | B4 | G4` in 2/4, quarter notes). A full surface search at
+  the rhythm stage would close it.
 - **A primed variant (A') shares only chords and skeleton.** Its rhythm and pitches may differ from the first
   note, so the period's "same start" is not checked where it is heard (M10).
 - **Chord roles ignore quality and inversion**: `Gm C` or `G/D C/G` count as V–I, and `Cm` counts as I in

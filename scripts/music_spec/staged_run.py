@@ -87,7 +87,9 @@ def limits(st: staged.Style) -> str:
             f"{st.skeleton_max_leap} semitones"
             + f"\n- rhythm: at least {st.stress_on_beat:.0%} of stressed syllables on beats, at most "
             f"{st.max_short_share:.0%} of notes shorter than an eighth, at most {st.max_equal_run} notes of the same "
-            "length in a row; every chord's skeleton note needs its own note within a beat of the chord"
+            "length in a row (a rest ends a run); each chord's skeleton note is sung at the chord or within a beat of it "
+            "(at most a quarter of them may be missed, never the last chord's), and the line's last note is the last "
+            "skeleton note"
             + f"\n- surface: leaps of {st.gap_fill_from}+ semitones are followed by a step back, no leap over "
             f"{st.max_leap}, whole range at most {st.max_range} semitones"
             + (f"\n- also chord tones: intervals {list(st.stable_extensions)} above the root" if st.stable_extensions else "")

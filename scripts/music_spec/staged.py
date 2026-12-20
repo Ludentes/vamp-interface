@@ -23,6 +23,7 @@ different last bar (a period: same start, the first phrase ends open, the second
 """
 from __future__ import annotations
 
+import functools
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -224,6 +225,11 @@ def validate_plan(lines: list[Line], a: dict) -> list[str]:
             v.append(f"line {i + 1}: {len(lines[i].tokens)} syllables do not fit in {l['bars']} bar(s) of "
                      f"{p['meter']} (at least {min_eighths(len(lines[i].tokens)):g} eighths with a held line end); "
                      "give it more bars")
+        elif p.get("meter") in METERS and isinstance(l.get("bars"), int) and \
+                not rhythm_feasible(tuple(lines[i].stressed), p["meter"], l["bars"], style_of(a).max_equal_run,
+                                    style_of(a).stress_on_beat, style_of(a).max_short_share):
+            v.append(f"line {i + 1}: no rhythm in {l['bars']} bar(s) of {p['meter']} puts its stresses on beats "
+                     "with varied note lengths; give it more bars")
     if v:
         return v
     for i, l in enumerate(L):
@@ -414,6 +420,46 @@ def rhythm_slots(lines: list[Line], a: dict):
     return out
 
 
+@functools.lru_cache(maxsize=None)
+def rhythm_feasible(stressed: tuple, meter: str, bars: int, max_run: int, on_beat: float, max_short: float) -> bool:
+    """Whether some rhythm passes validate_rhythm's word-independent rules for a line with this stress pattern:
+    stresses on beats, nothing unstressed on a downbeat, few short notes, a held end, at most max_run equal
+    lengths in a row (a rest ends a run). Half-eighth grid, no melismas: a sufficient search, not exhaustive
+    (from the rhythm review's probe p4, exp_output/song_spec/review/repro-rhythm/)."""
+    total = int(round(2 * bars * METERS[meter] / 4))  # in half-eighths
+    n, S = len(stressed), sum(stressed)
+    max_off = max(k for k in range(S + 1) if (S - k) / S >= on_beat) if S else 0
+    max_sh = max(k for k in range(n + 1) if k / n <= max_short)
+
+    @functools.lru_cache(maxsize=None)
+    def go(k, pos, short, off, last, run):
+        w = weight(pos / 2, meter)
+        if stressed[k]:
+            off += w < 0.5
+            if off > max_off:
+                return False
+        elif w == 1.0:
+            return False
+        for d in range(1, 17):
+            if pos + d > total:
+                break
+            r = run + 1 if d == last else 1
+            sh = short + (d < 2)
+            if r > max_run or sh > max_sh:
+                continue
+            if k == n - 1:
+                if d / 2 + min((total - pos - d) / 2, 2) >= 3:
+                    return True
+                continue
+            for rest in range(0, 9):
+                if pos + d + rest >= total:
+                    break
+                if go(k + 1, pos + d + rest, sh, off, d if rest == 0 else 0, r if rest == 0 else 0):
+                    return True
+        return False
+    return n > 0 and any(go(0, start, 0, 0, 0, 0) for start in range(0, 9) if start < total)
+
+
 def chord_points(meter: str, chords: str, skeleton: str):
     """-> [(chord onset in eighths from the line start, symbol, skeleton MIDI note)] for one line."""
     bar = METERS[meter] / 4
@@ -440,6 +486,7 @@ def skeleton_unsingable(row, points, beat: float):
         if k == len(points):
             return True
         sn = points[k][2]
+        last_chord = k == len(points) - 1
         for j in cand[k]:
             if pitch.get(j, sn) == sn:
                 had = j in pitch
@@ -448,7 +495,7 @@ def skeleton_unsingable(row, points, beat: float):
                     return True
                 if not had:
                     del pitch[j]
-        return search(k + 1, pitch, misses + 1)
+        return False if last_chord else search(k + 1, pitch, misses + 1)
     if search(0, dict(fixed), 0):
         return None
     return [k for k, c in enumerate(cand) if not c]
@@ -500,11 +547,14 @@ def validate_rhythm(lines: list[Line], a: dict) -> list[str]:
         short = sum(s[1] < 1 for s in row if s[2] != "~") / max(1, sum(s[2] != "~" for s in row))
         if short > style_of(a).max_short_share:
             v.append(f"line {i + 1}: {100 * short:.0f} % of notes shorter than an eighth; real songs have few")
-        sung = [s[1] for s in row if s[2] != "~"]
-        run = best = 1
-        for x, y in zip(sung, sung[1:]):
-            run = run + 1 if abs(x - y) < 1e-6 else 1
-            best = max(best, run)
+        run = best = 0
+        prev = None
+        for s_ in row:  # a rest is a breath: it ends a run of equal lengths
+            if s_[2] == "~":
+                prev, run = None, 0
+                continue
+            run = run + 1 if prev is not None and abs(prev - s_[1]) < 1e-6 else 1
+            prev, best = s_[1], max(best, run)
         if best > style_of(a).max_equal_run:
             v.append(f"line {i + 1}: {best} notes of the same length in a row; vary it (at most "
                      f"{style_of(a).max_equal_run}): lengthen stressed syllables, shorten the ones before them, "
@@ -577,7 +627,9 @@ def validate_surface(lines: list[Line], a: dict) -> list[str]:
         missing = [k for k, ((ct, _), sn) in enumerate(zip(chord_times, skel))
                    if sounding(ct) != sn
                    and not any(x[2] == sn and abs(x[0] - ct) <= beat_eighths(p["meter"]) + 1e-6 for x in slots)]
-        if len(missing) > 0.25 * len(skel):
+        if missing and missing[-1] == len(skel) - 1:
+            v.append(f"line {i + 1}: the last chord's skeleton note is not sung at or within a beat of it")
+        elif len(missing) > 0.25 * len(skel):
             v.append(f"line {i + 1}: the melody leaves its skeleton (skeleton notes {[k + 1 for k in missing]} are "
                      "not sung at or within a beat of their chord)")
         if slots[-1][2] != skel[-1]:

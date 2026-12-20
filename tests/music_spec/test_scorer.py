@@ -876,3 +876,25 @@ def test_rhythm_checks_variety_and_singable_skeleton(tmp_path):
     pts = [(0, "C", 64), (2, "F", 65), (4, "G", 62)]
     assert staged.skeleton_unsingable([(0, 2, "n", 0), (2, 6, "n", 1)], pts, 2) == []
     assert staged.skeleton_unsingable([(0, 2, "n", 0), (2, 2, "n", 1), (4, 4, "n", 2)], pts, 2) is None
+
+
+def test_rhythm_review_regressions(tmp_path):
+    """Findings from exp_output/song_spec/review/subagent-review-rhythm.md (probes in repro-rhythm/)."""
+    from scripts.music_spec import staged
+    lyr, a = _staged_fixture(tmp_path)
+    L = staged.facts(lyr)
+    # M1 (p3): a rest over the last chord used to pass every stage; the last chord may not be missed
+    a["rhythm"]["lines"][1]["rhythm"] = "~2 2 2 2 | 3 ~5"
+    assert any("skeleton cannot be sung" in x for x in staged.validate_rhythm(L, a))
+    a["surface"]["lines"][1]["pitches"] = "E4 F4 D4 C4"
+    assert any("last chord's skeleton note" in x for x in staged.validate_surface(L, a))
+    # L2 (p8): a rest is a breath and ends a run of equal lengths
+    (tmp_path / "b").mkdir()
+    lyr2, b = _staged_fixture(tmp_path / "b")
+    b["rhythm"]["lines"][1]["rhythm"] = "2 2 ~2 2 | 4 _2 ~2"
+    assert not any("same length in a row" in x for x in staged.validate_rhythm(staged.facts(lyr2), b))
+    # M2 (p4/p5): a line with no possible varied rhythm is sent back at the plan, not stalled at the rhythm
+    en6 = staged.facts("data/song_spec/lyrics/umka.en.txt")[5]
+    assert not staged.rhythm_feasible(tuple(en6.stressed), "3/4", 2, 4, 0.8, 0.2)
+    assert staged.rhythm_feasible(tuple(en6.stressed), "3/4", 2, 99, 0.8, 0.2)
+    assert staged.rhythm_feasible(tuple(en6.stressed), "4/4", 2, 4, 0.8, 0.2)
