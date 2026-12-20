@@ -1,0 +1,513 @@
+                                         A DATASET AND BASELINES FOR MEASURING AND PREDICTING THE
+                                                         MUSIC PIECE MEMORABILITY
+
+                                                                       Li-Yang Tseng       Tzu-Ling Lin         Hong-Han Shuai
+                                                                                Jen-Wei Huang        Wen-Whei Chang
+                                                                       National Yang Ming Chiao Tung University, Hsinchu, Taiwan
+                                                      {liyangtseng.ee10, tzulinglin.11 ,hhshuai, admsd.ee10, wwchang}@nycu.edu.tw
+
+
+
+                                                                     ABSTRACT                                         the type of encoding task and variations in timbre, tempo
+                                                                                                                      and structure.
+                                         Nowadays, humans are constantly exposed to music,                                However, music memorability remains a relatively un-
+                                         whether through voluntary streaming services or incidental                   explored area, particularly from a data-driven standpoint.
+                                         encounters during commercial breaks. Despite the abun-                       Research related to music memorability includes the study
+
+
+
+
+arXiv:2405.12847v1 [cs.IR] 21 May 2024
+                                         dance of music, certain pieces remain more memorable                         of involuntary musical imagery (INMI) [7, 8], also known
+                                         and often gain greater popularity. Inspired by this phe-                     as “earworms,” which refers to the phenomenon where
+                                         nomenon, we focus on measuring and predicting music                          fragments of music become mentally lodged on repeat. For
+                                         memorability. To achieve this, we collect a new mu-                          instance, Jakubowski et al. proposed a model that can de-
+                                         sic piece dataset with reliable memorability labels us-                      termine whether a piece of music may induce the INMI ef-
+                                         ing a novel interactive experimental procedure. We then                      fect by using statistical analysis and a random forest model
+                                         train baselines to predict and analyze music memorabil-                      [8]. However, the mechanism of INMI differs from music
+                                         ity, leveraging both interpretable features and audio mel-                   memorability since the former is a passive process while
+                                         spectrograms as inputs. To the best of our knowledge,                        the latter can be active, e.g., everyone remembers how to
+                                         we are the first to explore music memorability using data-                   sing “Happy Birthday,” but the song may not qualify as
+                                         driven deep learning-based methods. Through a series                         an earworm. Another line of prior studies [9–12] inves-
+                                         of experiments and ablation studies, we demonstrate that                     tigating the intrinsic memorability of multimedia content
+                                         while there is room for improvement, predicting music                        have predominantly focused on computer vision, with their
+                                         memorability with limited data is possible. Certain intrin-                  findings suggesting that data-driven approaches can effec-
+                                         sic elements, such as higher valence, arousal, and faster                    tively determine memorability levels. Motivated by these
+                                         tempo, contribute to memorable music. As prediction tech-                    studies, we break new ground in exploring music memora-
+                                         niques continue to evolve, real-life applications like music                 bility from a data-driven perspective by compiling a novel
+                                         recommendation systems and music style transfer will un-                     dataset and employing machine learning techniques.
+                                         doubtedly benefit from this new area of research.                                Specifically, to expand the scope of memorability detec-
+                                                                                                                      tion and recognition in music information retrieval (MIR),
+                                                               1. INTRODUCTION                                        we establish a new research domain called music memora-
+                                                                                                                      bility regression (MMR), which aims to predict a memo-
+                                         Music memorability is essential and has a wide range of
+                                                                                                                      rability score for a given music piece. We create an ex-
+                                         commercial applications. For instance, content creators
+                                                                                                                      perimental procedure as shown in Figure 1 to collect a
+                                         and marketing teams can use unique visual aids or au-
+                                                                                                                      new dataset, the YouTube Music Memorability (YTMM)
+                                         dio components to captivate target audiences and distin-
+                                                                                                                      dataset, where memorability scores are determined by the
+                                         guish themselves from other information sources [1, 2].
+                                                                                                                      percentage of participants who can recall the music piece
+                                         Sound logos, such as Netflix’s iconic “ta-dum,” are de-
+                                                                                                                      after a certain period. This dataset provides reliable and
+                                         signed to engage listeners and promote brand recognition.
+                                                                                                                      consistent music memorability scores across all partici-
+                                         In the realm of cognition literature, numerous studies have
+                                                                                                                      pants, paving the way for further research in the field.
+                                         sought to understand the factors that contribute to music
+                                                                                                                      We also propose several baseline approaches for predict-
+                                         memorability [3–6]. For instance, [5, 6] bridged the gap
+                                                                                                                      ing music memorability, including feature engineering us-
+                                         between cognitive science and MIR by examining whether
+                                                                                                                      ing hand-crafted music-related features and transfer learn-
+                                         implicit or explicit memory for a single tune is impacted by
+                                                                                                                      ing techniques. These baselines not only demonstrate the
+                                                                                                                      potential of machine learning in addressing music memo-
+                                                       © L.-Y. Tseng, T.-L. Lin, H.-H. Shuai, J.-W. Huang, and        rability but also serve as a foundation for future work.
+                                         W.-W. Chang. Licensed under a Creative Commons Attribution 4.0 In-               Despite the promise of machine learning in tackling
+                                         ternational License (CC BY 4.0). Attribution: L.-Y. Tseng, T.-L. Lin,        music memorability by predicting memorability scores, its
+                                         H.-H. Shuai, J.-W. Huang, and W.-W. Chang, “A dataset and Baselines
+                                         for Measuring and Predicting the Music Piece Memorability”, in Proc. of      “black box” characteristics hinder the interpretation of ma-
+                                         the 24th Int. Society for Music Information Retrieval Conf., Milan, Italy,   chine decisions in MIR tasks. A straightforward approach
+                                         2023.                                                                        would be to compute correlations without relying on black-
+Figure 1. The music memory game, which allows data annotators to label music memorability scores reliably. The
+experiment is divided into three stages, each with a 3-minute long break in between. Each 18-minute stage is composed of
+multiple 5-second music pieces and short breaks.
+
+
+box prediction models to glean insights about the relation-    mitigate the influence of individual listening histories on
+ship between memorability and musical features. How-           memorability. Another related concept is hook catchi-
+ever, given the complexity of analyzing music memorabil-       ness [17–20], which refers to the most easily recalled frag-
+ity, using a single feature results in an extremely low cor-   ment of a musical piece. However, our focus lies in pre-
+relation with memorability, leading to inconclusive find-      dicting the memorability of different music pieces rather
+ings. One alternative would be to explore all possible fea-    than assessing the impact of various segments within the
+ture combinations when calculating correlations, but the       same tune on catchiness prediction and recognition. Fur-
+sheer number of combinations, e.g., 220 − 1 for just 20        thermore, we ensure our stimuli consist solely of pure in-
+features, renders this approach impractical. A/B testing       strumental music clips to prevent any textual information
+could be used to determine which type of music is more         from lyrics influencing music memorability.
+memorable, but it suffers from similar drawbacks, such as          Moreover, while deep learning has achieved significant
+being time-consuming and unable to account for all vari-       success in supervised MIR tasks, it often demands large-
+ables that may impact the experiment’s outcome. To make        scale annotated data. However, collecting useful anno-
+machine learning models reveal their “black box” char-         tations for MIR tasks can be costly, as it typically re-
+acteristics, researchers are increasingly adopting explain-    quires expertise and domain knowledge [21]. To tackle this
+able artificial intelligence (XAI) [13] for deeper insights.   challenge, various data augmentation and training strate-
+Building on previous interpretability analyses in audio pro-   gies have been proposed [21–24]. For instance, McFee
+cessing [14, 15], we utilize Shapley Additive Explanations     et al. [21] apply transformations such as pitch shifting,
+(SHAP) [16], a game-theoretic approach that clarifies the      time-stretching, and adding background noise to the orig-
+output of machine learning models, to identify the key         inal waveform. Cubuk et al. [22] mask both time and
+components of memorable music.                                 frequency content to expand the input space in automatic
+    Our main contributions are as follows: first, we present   speech recognition (ASR) and MIR tasks. To enhance
+the new YTMM dataset with objective annotations of             learning robustness with limited data, Wu et al. [23] ex-
+memorability scores, which will be publicly available for      tract general music representations using a multi-task pre-
+future research; second, we propose several deep learn-        trained encoder, inspired by speech processing research
+ing baseline models for MMR; and finally, we explore           [25, 26]. Similarly, Castellon et al. [24] employ trans-
+the potential characteristics of memorable music pieces        fer learning from existing music generation architectures.
+while providing interpretability for these deep learning-      However, not all the aforementioned methods are simul-
+based methods.                                                 taneously open-source, computationally inexpensive, and
+                                                               interpretable. Therefore, in this paper, we focus on apply-
+                                                               ing signal processing approaches like masking, with fur-
+                 2. RELATED WORK                               ther details provided in Section 4.
+In addition to the cognition literature on music memora-
+bility [5, 6], there are several related yet distinct terms,       3. DATASET CONSTRUCTION FOR MUSIC
+such as Involuntary Musical Imagery (INMI) or "ear-                          MEMORABILITY
+worms"—fragments of music that involuntarily come to           In this section, we discuss the details of our dataset collec-
+mind [7]. Studies have examined earworms through inter-        tion process and how music memorability is measured.
+views, environmental and psychological conditions lead-
+ing to INMI, and the impact of melodic features and song
+                                                               3.1 Audio Collection
+popularity on spontaneous musical imagination [8]. Cru-
+cial differences between INMI and music memorability in-       To construct a dataset with objective music memorabil-
+clude: 1) INMI involves uncontrollable mental repetition,      ity scores, we first ensure that the audio samples are un-
+while memorability requires conscious recall; and 2) the       biased. We randomly select music by querying music-
+stimuli in [8] are highly familiar to participants, whereas    related videos using the YouTube API with random query
+our study selects audios unfamiliar to most annotators to      keys, avoiding any specific music genre preference. Addi-
+ Task Type               # of Audios   # of Repetition (min)     # of Repetition (max)   # of Repetition (avg)   # of Repetition (std)
+ Filler                  65            -                         -                       -                       -
+ Vigilance               21            5                         10                      6.5                     1.08
+ Short-Term Target       88            10                        49                      25.23                   10.81
+ Medium-Term Target      41            61                        131                     110.33                  16.32
+ Long-Term Target        20            155                       276                     222.05                  36.64
+
+                            Table 1. Details of different audio tasks in the music memory game.
+
+
+                                                                     3.2 The Music Memory Game
+                                                                     To annotate the memorability of the collected musical data,
+                                                                     we follow the setting of image memory game [9] to de-
+                                                                     sign a novel music listening experiment. During the ex-
+                                                                     periment, the recruited data annotators are asked to listen
+                                                                     to 235 music pieces in total and answer whether the au-
+                                                                     dio is repeated in the experiment or not. From a cognitive
+Figure 2. Distributions of the audio published location and
+                                                                     view, we define music memorability as long-term musical
+the distributions of the audio views in the final dataset.
+                                                                     salience and the extent to which a musical piece continues
+                                                                     to be remembered over time. In the music memory game,
+                                                                     music memorability is measured as the tendency to cor-
+tionally, we manually filter the music to confirm that the           rectly recognize a music piece when encountering it again
+                                                                                                                           (i)
+queried videos contain pure music content, excluding in-             in the experiment among all users. Specifically, let xj de-
+strument tutorials or gadget unboxings. Next, we conduct a           note whether the i-th music piece can be recalled by the
+pilot study to verify that the selected audios are unfamiliar        j-th data annotator, i.e., 1 if the annotator recognized the
+to most of the annotators in our target user group. Consid-          i-th music piece. The memorability score of music i, de-
+ering the annotators’ nationalities might not be as varied as        noted by m(i) , is then calculated by:
+the music collection’s, and language can be a memorable                                         ni
+yet non-music-related element, we only use the intro part                                   1 X     (i) (i)
+                                                                                   m(i) =          x , xj ∈ {0, 1}                 (1)
+of each song. This approach helps eliminate other potential                                 ni j=1 j
+variables affecting music memorability. Also, the volume
+across all audio clips is normalized to minimize any mem-            where ni is the total number of data annotators for the i-th
+orable attributes unrelated to the music itself. Loudness            music.
+normalization ensures the music is remembered based on
+its inherent qualities rather than its loudness.                         To make the ground truth unbeknownst to all partici-
+                                                                     pants, music excerpts are split into three task categories:
+    We use only a segment of each audio for two reasons: i)          “vigilance”, “target”, and “filler”. Targets and vigilance
+to better eliminate confounding factors, such as vocal tim-          targets are both repeated in the experiment, while the for-
+bre, and ii) to shorten the period of annotations and prevent        mer are collected to be the true labels and the latter is used
+fatigue. We achieve this by truncating audios into struc-            to make sure participants are attentive when labeling data.
+turally meaningful segments and applying proper time-                Moreover, fillers are used to stuff the spacing between the
+stretching to alter the duration of an audio signal to a fixed       first and second repetition of a target and therefore is only
+length without distorting the audio. The segmentation pro-           presented once. The overview of the music memory game
+cess is supervised by an expert with a professional music            experimenting procedure is shown in Figure 1. The target-
+education background. Note that time-stretching not only             vigilance-filler split details can be found in Table 1. Rig-
+reduces modeling complexity but also prevents annotators             orous criteria are enforced to monitor the performances of
+from memorizing the audio based on its duration.                     data annotators and preserve the quality of memorability
+                                                                     labels. Specifically, annotations from users who detect vig-
+    Ultimately, we collect 235 structurally meaningful 5-            ilance repetition with an accuracy lower than 60% are au-
+second audios with labeled music memorability scores.                tomatically discarded. Furthermore, to prevent gathering
+Our goal is to determine which types of music pieces are             biased memorability, all annotators only engage in label-
+more likely to be memorized, rather than focusing on en-             ing once. We recruited a total of 218 users from cam-
+tire music clips, which are more complex and involve ad-             pus, with 163 clearing the vigilance accuracy level, 17%
+ditional factors. This research can facilitate various appli-        of passed annotators having professional music education
+cations, such as Netflix’s iconic “ta-dum” sound. The col-           backgrounds, and over 98% being between the ages of 20
+lected data can be found in the supplementary materials.             and 29.
+Figure 2 illustrates the distribution of the collected audios            Differing from previous works on image memorability,
+concerning their published geographical locations and to-            our experiment is composed of three similar stages with
+tal views on YouTube, with view counts ranging from 10K              breaks inserted in between. The reasons for using stages
+to 100M.                                                             and breaks are two-fold. First, audios are sequential, there-
+                                                                Figure 4. Relations between memorability score and target
+                                                                repeat interval in log scale. The hue represents the level of
+                                                                fatigue.
+
+
+Figure 3. Memorability scores at various stages. The color      sic possesses a linear relation between memorability score
+symbolizes the rank of short-term memorability, while the       and log-scaled repeat interval. Please note that the fatigue
+lines represent stage relationships. The plot also shows        level is another factor in the plot that also contributes to
+Spearman’s rank correlations ρ between memorabilities           the memorability score of audio. The fatigue level, de-
+measured at each stage.                                         fined as the amount of audios listened without a 3-minute
+                                                                break, is a direct result caused by staging experiment and
+                                                                participating in taking a break in the middle since listen-
+fore it is more exhausting to label the memorability score      ing to more music at one time without resting reduces par-
+to audios as compared to static images. Second, it usu-         ticipants’ ability to identify repeated music pieces. The
+ally takes some time for the earworm phenomenon to hap-         setting of inserting audio to random positions in the exper-
+pen when listening to music. Hence, we assume memo-             iment procedure adds more context diversity to the process
+rability should be invariant even after encountering breaks     of memorizing music, thus making the labeled memorabil-
+that probably would reset the memory. The results of re-        ity scores more robust.
+lations between repeat interval and memorability score are
+shown in Figure 3, where the lines exhibiting memorabil-
+ity scores across short-term, medium-term, and long-term            4. MUSIC MEMORABILITY PREDICTION
+repeats. The results manifest that the memorability score       4.1 Learning with Handcrafted Features
+is indeed independent of the sequential context. Therefore,
+it is easier to memorize truly memorable pieces of music        Although feature extractions for deep learning models
+even after long breaks. The fact that Spearman’s rank cor-      can be data-driven without being handcrafted, leading to
+relation [27] between short-term, medium-term, and long-        a better result given sufficient training data, handcrafted
+term are all greater than 0.64 also proves that the rank of     features provide interpretable information for more in-
+memorability score is preserved across variant repeat in-       sights. Therefore, we propose handcrafted features that
+tervals.                                                        can more accurately depict the low-level acoustic features
+                                                                or high-level semantic features of musical clips as shown
+3.3 Labels and Consistency Analysis                             in Table 2. For the low-level acoustic features that can
+                                                                be directly derived from the audio signal of music seg-
+To assure that collected labels are universal across all data   ments, we leverage the harmony, rhythm and timbre since
+annotators, we evaluate the human consistency according         they are most easily recognizable fragments of a piece of
+to previous work [9] by randomly splitting all participants     music [17] and describe the fundamental elements of a
+into 2 groups and examining how well the memorability           tune. Moreover, zero crossings and zero crossing rate are
+scores measured in the first groups matched the ones mea-       also extracted since they give the impressions into the fre-
+sured in the second group by averaging Spearman’s rank          quency content of a signal. On the other hand, high-level
+correlation [27] between randomly separated two halves          semantic features are more abstract descriptions. Since the
+of the participants 25 times. The average Spearman’s rank       previous works in Psychology [28,29] mention the link be-
+correlation coefficient ρ is 0.83, indicating the consistency   tween music emotion and memory, we introduce valence
+of the collected data.                                          and arousal, which represent the mood of music pieces as
+   Figure 4 shows the scattering plot of music memorabil-       features.
+ity and repeat interval. The graph demonstrates that mu-           Another high-level feature is genre, which describes
+                                                                   Method                            Corr.     MSE      MSE STD
+ Level         Category          Feature Implementation            chroma + MLP                      0.1740    0.0326   -
+               Harmony           mean, std of 12 pitch class       MFCCs + MLP                       0.1179    0.0353   -
+               Rhythm            beat per minute (bpm)             convnet features [38] + MLP       0.1889    0.0314   -
+ Low-level
+               Timbre            mean, std of 4-tracks (Vocals,    EHC features + SVR                0.2988    0.0339   0.0128
+                                 Bass, Drums, Others)              EHC features + SVR + PS           0.2084    0.0391   0.0129
+               Zero Crossing     # of zero crossings & avg, me-    EHC features + MLP                0.2656    0.0263   0.0058
+                                 dian of zero crossings rate       EHC features + MLP + PS           0.2388    0.0275   0.0059
+               Mood              valence, arousal                  mel-spectrograms + SSAST          0.0124    0.0298   0.0061
+ High-level
+               Genre             Music, Musical Instrument         mel-spectrograms + SSAST + PS     0.2658    0.0265   0.0074
+
+         Table 2. Explainable handcraft features.                 Table 3. Spearman’s rank correlation and MSE loss
+                                                                  between predicted and ground truth music memorability
+                                                                  score using different models. Note that EHC features stand
+how likely a clip is belong to a certain type of music.           for explainable handcrafted features, PS stands for pitch
+Specifically, due to the unstable performance of exist-           shift data augmentation, and Corr. represents Spearman’s
+ing algorithms for detecting sequences of chord labels,           rank correlation.
+we employ chromagram (chroma) [30] as a representa-
+tion of harmony patterns. To extract timbre informa-
+                                                                               5. EXPERIMENT RESULTS
+tion, the Mel-Frequency Cepstral Coefficient (MFCCs) is
+widely utilized. Although MFCCs is representative for             Evaluation Metrics. Spearman’s rank correlation and
+timbre, its components are difficult to grasp intuitively.        mean squared error (MSE) loss are used as the metrics to
+As a result, we treat MFCCs as a raw feature and find             evaluate the performance of music memorability predic-
+an alternative solution by first separating source audios         tion. The former indicates the ability to rank the relative
+into four components using source separation software             memorability of different audios, while the latter indicates
+Spleeter [31], and calculating their respective amplitudes        the absolute error of the predicted results.
+to represent the characteristics of different instruments and     Different Baselines. Here, we leverage Chroma and
+frequency ranges. For the rhythmic pattern, although Tem-         MFCCs along with their respective derivatives as two
+pogram [32] captures the underlying rhythmic pattern of           hand-crafted feature representations and fit the ground
+raw audios, it is unable to provide precise insights to con-      truth by Multilayer Perceptron (MLP) as two simple base-
+cretely measure the audio’s groove. Therefore, we instead         lines. Moreover, we also use the convnet model as a base-
+utilize beat per minute (bpm) to represent general rhythm         line since it is the most referenced and available work in
+characteristics. We also use static valence and arousal val-      general music representation. The convnet model [38] uti-
+ues to describe perceived music moods, which are pre-             lizes CNNs for music tagging in the pre-training stage, and
+dicted by using Support Vector Regression (SVR) with a            the extracted features serve as the representation for down-
+linear kernel trained on the PMEmo dataset [33]. For genre        stream tasks. Finally, Self-Supervised Audio Spectrogram
+features, we use the predicted music tagging and instru-          Transformer (SSAST) [37] is also used as the baseline,
+ments from the downstream task of PANN [34]. Finally,             which is a Transformer-based model with more parame-
+SVR and Multilayer Perceptron (MLP) are employed as               ters as compared to CNNs. SSAST pretrains the model
+predictors to link audio features to memorability scores.         with joint discriminative and generative masked spectro-
+                                                                  gram patch modeling.
+                                                                  Implementation Details. All the feature classifiers are
+                                                                  pretrained without finetuning on the self-collected dataset.
+4.2 End-to-End Deep Learning
+                                                                  To handle the instability stemming from the limited la-
+                                                                  beled data, we normalize labels by subtracting the mean
+Deep learning [35] is featured by its ability to directly learn
+                                                                  value, i.e., predicting a relative value instead of an abso-
+meaningful information from raw data, as opposed to us-
+                                                                  lute value. For MLP and SSAST models, the learning rates
+ing hand-crafted features. As a result, we also test end-
+                                                                  are respectively set to 5e-5 and 5e-6 with the Adam opti-
+to-end models to find if their feature-learning process im-
+                                                                  mizer [39]. We also conduct additional feature selection on
+proves performance. Our model uses spectrograms in Mel-
+                                                                  the handcrafted features to improve the convergence of the
+scale as inputs, similar to previous end-to-end MIR tasks.
+                                                                  MLP/SVR model (only select 25 features) due the small
+Moreover, transfer learning [36], which applies previously
+                                                                  number of data samples. In addition, techniques includ-
+learned knowledge to new data, has been found to signif-
+                                                                  ing frequency masking, band stop filtering, and reverbera-
+icantly increase learning performance by skipping costly
+                                                                  tion [26] are used to augment data, together with the pitch
+data-labeling procedures. Here, we use the self-supervised
+                                                                  shifting augmentation. The results are reported by the av-
+pre-trained Audio Spectrogram Transformer (SSAST) [37]
+                                                                  erage of the 10-fold outputs.
+since SSAST has been proved to achieve state-of-the-art
+results on numerous audio tasks, including audio event
+                                                                  5.1 Prediction Results.
+classification, keyword spotting, mood recognition, and
+speaker identification, after being trained on a vast amount      Table 3 compares the results of different prediction mod-
+of unlabeled data.                                                els, where SVR and MLP take explainable handcrafted
+  Model     Top-k feature selection         Corr.    MSE
+  MLP       k = 40 (no feature selection)   0.2160   0.0272
+  MLP       k = 35                          0.2324   0.0270
+  MLP       k = 25                          0.2656   0.0263
+  MLP       k = 20                          0.2018   0.0271
+  SVR       k = 40 (no feature selection)   0.2168   0.0324
+  SVR       k = 35                          0.2291   0.0340
+  SVR       k = 25                          0.2988   0.0339
+  SVR       k = 20                          0.2630   0.0354
+
+Table 4. Spearman’s rank correlation and MSE loss for
+MLP/SVR models with different top-k feature selection.          Figure 5. SHAP summary of the SVR model with RBF
+                                                                kernel [41]. The most important features are listed in de-
+                                                                creasing order and the fact that feature value rises after the
+features as inputs, and SSAST takes mel-spectrograms as         SHAP value shows a positive relationship between the two.
+inputs. The results indicate that chroma and MFCCs pro-
+duce the worst results due to the ineffective feature extrac-
+tion. For convnet features, the performance is better than      model’s output. As such, SHAP allows us to explore the
+chroma and MFCCs due to the pretraining. However, the           factors that the model considers when determining memo-
+amount of training data is too small to finetune the model      rability. Figure 5 visualizes the directionality impact of the
+on the music memorability regression task. SSAST outper-        top-5 features in SHAP, where the x-axis stands for SHAP
+forms other baselines since it incorporates the prior knowl-    value and each point is a SHAP value of a sample for a fea-
+edge of spectrograms pre-trained by using advanced meth-        ture. Red color and blue colors respectively indicate higher
+ods. Finally, Explainable Handcrafted Features (EHC)            and lower values of a feature. As such, we can observe the
+method produces the best correlation results by combin-         feature directionality impact based on the distribution. For
+ing both low- and high-level features that help improve         example, the first row shows that a higher arousal value
+music memorability. These quantitative findings manifest        leads to high memorability scores, while a lower arousal
+that data-driven MIR tasks are notably reliant on huge data     value can lead to both high and low memorability scores.
+quantities to be resilient and general.                         The important factors for the predictor among the EHC
+                                                                features include arousal, bpm, harmony (the feature "D
+                                                                mean") and the timbre features extracted from the source
+5.2 Ablation Study
+                                                                other than vocals, drums, and bass (the feature "other db
+Table 4 shows an ablation study on feature selection for        mean"). According to Psychology research [28], normal
+handcrafted features, indicating that selecting top-25 fea-     individuals without brain damage find it easier to recog-
+tures leads to the best overall correlation results. More-      nize musical excerpts with high arousal. The melodies are
+over, Table 3 also shows an ablation study on extra pitch       the main constituent elements of the source ”others” after
+shifting for data augmentations. Small pitch shifts (less       applying 4-stem Spleeter separation. This finding supports
+than 5 semitones) make the altered audio seem natural to        our understanding that we often focus on the main melody
+the human ear according to [40]. Therefore, we add semi-        in music, and thus the chorus or hook of the song with out-
+tone shifts of -5 to 5 to our data. The results manifest that   standing melody usually represents the entire song.
+pitch shifting is effective for the models that take sequence
+information into account because applying mean pooling                6. CONCLUSION AND FUTURE WORK
+across time on harmony features in non-sequential models
+like SVR and MLP just forces the model to forecast the          In this work, we explore the novel task of music memo-
+same value using multiple static chroma information. This       rability regression (MMR) using a data-driven approach.
+may confuse the model on harmony characteristics. On the        The consistency of our newly proposed YouTube Music
+other hand, models with sequential information, such as         Memorability (YTMM) dataset supports our hypothesis
+SSAST, learn pitch-invariance after pitch shifting. The per-    that music memorability indeed exists and can be pre-
+formance of SSAST notably decreases without pitch shift         dicted. Furthermore, we investigate the use of feature engi-
+data augmentation, possibly due to its data-hungry nature       neering and self-supervised learning for predicting music
+as a Transformer-based model, i.e. requiring more data for      memorability, highlighting the importance of prior knowl-
+optimal parameter tuning.                                       edge and other training approaches, such as label normal-
+                                                                ization, for improving results with limited data. We make
+                                                                the dataset available online to encourage further research
+5.3 Interpretability
+                                                                and development in the field of MMR. In the future, we
+We attempt to gain insight into the intrinsic memory uti-       plan to: 1) scale the dataset to better represent the mem-
+lizing XAI methodologies. One post-hoc strategy for ex-         orability of full music structures, 2) investigate the poten-
+pressing black box models in a human-interpretable man-         tial of transfer learning trained on music-oriented datasets
+ner is SHAP [16]. Specifically, SHAP explanations are ob-       to enhance our current baselines, and 3) study the person-
+tained by perturbing a specific instance in the data and ob-    alization issue since music memorability can be strongly
+serving the impact of these perturbations on the black-box      related to the past musical experience of individuals.
+               7. ACKNOWLEDGEMENT                               [13] A. Adadi and M. Berrada, “Peeking inside the black-
+                                                                     box: a survey on explainable artificial intelligence
+ This work was supported in part by the National Science
+                                                                     (xai),” IEEE access, vol. 6, pp. 52 138–52 160, 2018.
+ and Technology Council of Taiwan under Grant NSTC-
+ 109-2221-E-009-114-MY3.                                        [14] C.-Y. Li, P.-C. Yuan, and H.-Y. Lee, “What does a net-
+                                                                     work layer hear? analyzing hidden representations of
+                    8. REFERENCES                                    end-to-end asr through speech synthesis,” in ICASSP
+                                                                     2020-2020 IEEE International Conference on Acous-
+ [1] M. Alexomanolaki, C. Loveday, and C. Kennett, “Mu-              tics, Speech and Signal Processing (ICASSP). IEEE,
+     sic and memory in advertising: Music as a device of             2020, pp. 6434–6438.
+     implicit learning and recall,” Music, Sound, and the
+     Moving Image, vol. 1, no. 1, pp. 51–71, 2007.              [15] J. V. Jeyakumar, J. Noor, Y.-H. Cheng, L. Garcia, and
+                                                                     M. Srivastava, “How can i explain this to you? an em-
+ [2] S. Hecker, “Music for advertising effect,” Psychology
+                                                                     pirical study of deep neural network explanation meth-
+     & Marketing, vol. 1, no. 3-4, pp. 3–8, 1984.
+                                                                     ods,” Advances in Neural Information Processing Sys-
+ [3] B. Snyder and R. Snyder, Music and memory: An in-               tems, vol. 33, pp. 4211–4222, 2020.
+     troduction. MIT press, 2000.
+                                                                [16] S. M. Lundberg and S.-I. Lee, “A unified approach
+ [4] D. B. Ramsay, I. Ananthabhotla, and J. A. Paradiso,             to interpreting model predictions,” in Advances
+     “The intrinsic memorability of everyday sounds,” AES            in Neural Information Processing Systems 30,
+     International Conference on Immersive and Interactive           I. Guyon, U. V. Luxburg, S. Bengio, H. Wallach,
+     Audio, 2019.                                                    R. Fergus, S. Vishwanathan, and R. Garnett,
+                                                                     Eds. Curran Associates, Inc., 2017, pp. 4765–
+ [5] A. R. Halpern and D. Müllensiefen, “Effects of timbre
+                                                                     4774. [Online]. Available: http://papers.nips.cc/paper/
+     and tempo change on memory for music,” Quarterly
+                                                                     7062-a-unified-approach-to-interpreting-model-predictions.
+     Journal of Experimental Psychology, vol. 61, no. 9, pp.
+                                                                     pdf
+     1371–1384, 2008.
+                                                                [17] J. A. Burgoyne, D. Bountouridis, J. van Balen, H. Hon-
+ [6] D. Müllensiefen and A. R. Halpern, “The role of fea-
+                                                                     ing et al., “Hooked: a game for discovering what
+     tures and context in recognition of novel melodies,”
+                                                                     makes music catchy,” in Proceedings of the 14th So-
+     Music Perception: An Interdisciplinary Journal,
+                                                                     ciety of Music Information Retrieval Conference (IS-
+     vol. 31, no. 5, pp. 418–435, 2012.
+                                                                     MIR), 2013.
+ [7] S. McCullough Campbell and E. H. Margulis, “Catch-
+     ing an earworm through movement,” Journal of New           [18] J. V. Balen, J. A. Burgoyne, D. Bountouridis, D. Mül-
+     Music Research, vol. 44, no. 4, pp. 347–358, 2015.              lensiefen, and R. C. Veltkamp, “Corpus analysis tools
+                                                                     for computational hook discovery,” in ISMIR, 2015, pp.
+ [8] K. Jakubowski, S. Finkel, L. Stewart, and D. Mül-               227–233.
+     lensiefen, “Dissecting an earworm: Melodic features
+     and song popularity predict involuntary musical im-        [19] J. Van Balen et al., “Audio description and corpus anal-
+     agery.” Psychology of Aesthetics, Creativity, and the           ysis of popular music,” Ph.D. dissertation, Utrecht Uni-
+     Arts, vol. 11, no. 2, p. 122, 2017.                             versity, 2016.
+
+ [9] P. Isola, J. Xiao, D. Parikh, A. Torralba, and A. Oliva,   [20] I. R. Korsmit, J. A. Burgoyne, and H. Honing, “If you
+     “What makes a photograph memorable?” IEEE trans-                wanna be my lover... a hook discovery game to uncover
+     actions on pattern analysis and machine intelligence,           individual differences in long-term musical memory,”
+     vol. 36, no. 7, pp. 1469–1482, 2013.                            in Proceedings of the 25th Anniversary Conference of
+                                                                     the European Society for the Cognitive Sciences of Mu-
+[10] A. Khosla, A. S. Raju, A. Torralba, and A. Oliva, “Un-          sic, 2017.
+     derstanding and predicting image memorability at a
+     large scale,” in Proceedings of the IEEE International     [21] B. McFee, E. J. Humphrey, and J. P. Bello, “A software
+     Conference on Computer Vision (ICCV), December                  framework for musical data augmentation.” in ISMIR,
+     2015.                                                           vol. 2015, 2015, pp. 248–254.
+
+[11] R. Dubey, J. Peterson, A. Khosla, M.-H. Yang, and          [22] E. D. Cubuk, B. Zoph, J. Shlens, and Q. V. Le,
+     B. Ghanem, “What makes an object memorable?” in                 “Randaugment: Practical automated data augmenta-
+     Proceedings of the ieee international conference on             tion with a reduced search space,” in Proceedings of the
+     computer vision, 2015, pp. 1089–1097.                           IEEE/CVF Conference on Computer Vision and Pat-
+                                                                     tern Recognition Workshops, 2020, pp. 702–703.
+[12] S. Shekhar, D. Singal, H. Singh, M. Kedia, and
+     A. Shetty, “Show and recall: Learning what makes           [23] H.-H. Wu, C.-C. Kao, Q. Tang, M. Sun, B. McFee,
+     videos memorable,” in Proceedings of the IEEE Inter-            J. P. Bello, and C. Wang, “Multi-task self-supervised
+     national Conference on Computer Vision Workshops,               pre-training for music classification,” in ICASSP 2021-
+     2017, pp. 2730–2739.                                            2021 IEEE International Conference on Acoustics,
+     Speech and Signal Processing (ICASSP). IEEE, 2021,        [35] Y. LeCun, Y. Bengio, and G. Hinton, “Deep learning,”
+     pp. 556–560.                                                   nature, vol. 521, no. 7553, pp. 436–444, 2015.
+
+[24] R. Castellon, C. Donahue, and P. Liang, “Codified au-     [36] S. J. Pan and Q. Yang, “A survey on transfer learning,”
+     dio language modeling learns useful representations            IEEE Transactions on knowledge and data engineer-
+     for music information retrieval,” in ISMIR, 2021.              ing, vol. 22, no. 10, pp. 1345–1359, 2009.
+
+[25] S. Pascual, M. Ravanelli, J. Serrà, A. Bona-              [37] Y. Gong, C.-I. J. Lai, Y.-A. Chung, and J. Glass, “Ssast:
+     fonte, and Y. Bengio, “Learning Problem-                       Self-supervised audio spectrogram transformer,” in
+     Agnostic Speech Representations from Multiple                  AAAI Conference on Artificial Intelligence, 2022.
+     Self-Supervised Tasks,” in Proc. of the Conf. of
+                                                               [38] K. Choi, G. Fazekas, M. Sandler, and K. Cho, “Trans-
+     the Int. Speech Communication Association (INTER-
+                                                                    fer learning for music classification and regression
+     SPEECH), 2019, pp. 161–165. [Online]. Available:
+                                                                    tasks,” in The 18th International Society of Music In-
+     http://dx.doi.org/10.21437/Interspeech.2019-2605
+                                                                    formation Retrieval (ISMIR) Conference 2017, Suzhou,
+[26] M. Ravanelli, J. Zhong, S. Pascual, P. Swietojanski,           China. International Society of Music Information
+     J. Monteiro, J. Trmal, and Y. Bengio, “Multi-task self-        Retrieval, 2017.
+     supervised learning for robust speech recognition,” in
+                                                               [39] D. P. Kingma and J. Ba, “Adam: A method for stochas-
+     ICASSP 2020-2020 IEEE International Conference on
+                                                                    tic optimization,” in ICLR (Poster), 2015.
+     Acoustics, Speech and Signal Processing (ICASSP).
+     IEEE, 2020, pp. 6989–6993.                                [40] J. Thickstun, Z. Harchaoui, D. P. Foster, and S. M.
+                                                                    Kakade, “Invariances and data augmentation for super-
+[27] C. Spearman, “The proof and measurement of associ-             vised music transcription,” in 2018 IEEE International
+     ation between two things,” The American journal of             Conference on Acoustics, Speech and Signal Process-
+     psychology, vol. 100, no. 3/4, pp. 441–471, 1987.              ing (ICASSP). IEEE, 2018, pp. 2241–2245.
+[28] S. Samson, D. Dellacherie, and H. Platel, “Emotional      [41] I. Steinwart, D. Hush, and C. Scovel, “An explicit de-
+     power of music in patients with memory disorders:              scription of the reproducing kernel hilbert spaces of
+     Clinical implications of cognitive neuroscience,” An-          gaussian rbf kernels,” IEEE Transactions on Informa-
+     nals of the New York Academy of Sciences, vol. 1169,           tion Theory, vol. 52, no. 10, pp. 4635–4643, 2006.
+     no. 1, pp. 245–255, 2009.
+
+[29] P. Vuilleumier and W. Trost, “Music and emotions:
+     from enchantment to entrainment,” Annals of the New
+     York Academy of Sciences, vol. 1337, no. 1, pp. 212–
+     222, 2015.
+
+[30] C. Harte and M. Sandler, “Automatic chord identifca-
+     tion using a quantised chromagram,” in Audio Engi-
+     neering Society Convention 118. Audio Engineering
+     Society, 2005.
+
+[31] R. Hennequin, A. Khlif, F. Voituret, and M. Moussal-
+     lam, “Spleeter: a fast and efficient music source sepa-
+     ration tool with pre-trained models,” Journal of Open
+     Source Software, vol. 5, no. 50, p. 2154, 2020.
+
+[32] A. T. Cemgil, B. Kappen, P. Desain, and H. Hon-
+     ing, “On tempo tracking: Tempogram representation
+     and kalman filtering,” Journal of New Music Research,
+     vol. 29, no. 4, pp. 259–273, 2000.
+
+[33] K. Zhang, H. Zhang, S. Li, C. Yang, and L. Sun, “The
+     pmemo dataset for music emotion recognition,” in Pro-
+     ceedings of the 2018 acm on international conference
+     on multimedia retrieval, 2018, pp. 135–142.
+
+[34] Q. Kong, Y. Cao, T. Iqbal, Y. Wang, W. Wang, and
+     M. D. Plumbley, “Panns: Large-scale pretrained au-
+     dio neural networks for audio pattern recognition,”
+     IEEE/ACM Transactions on Audio, Speech, and Lan-
+     guage Processing, vol. 28, pp. 2880–2894, 2020.
+

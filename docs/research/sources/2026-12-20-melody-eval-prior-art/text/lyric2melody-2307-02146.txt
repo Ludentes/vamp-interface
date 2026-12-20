@@ -1,0 +1,1428 @@
+                                         RESEARCH ARTICLE
+
+                                         Joint Learning of Wording and Formatting for Singable
+                                         Melody-to-Lyric Generation
+
+                                         Longshen Ou, Xichu Ma, and Ye Wanga
+                                         School of Computing, National University of Singapore, 21 Lower Kent Ridge Road,
+                                         Singapore
+
+
+
+
+arXiv:2307.02146v3 [cs.CL] 12 Dec 2025
+                                           ARTICLE HISTORY
+                                           Compiled December 15, 2025
+
+                                           ABSTRACT
+
+                                              Despite progress in melody-to-lyric generation, a substantial singability gap re-
+                                           mains between machine-generated lyrics and those written by human lyricists. In
+                                           this work, we aim to narrow this gap by jointly learning both wording and format-
+                                           ting for melody-to-lyric generation. After general-domain pretraining, our model
+                                           acquires length awareness through an self-supervised stage trained on a large text-
+                                           only lyric corpus. During supervised melody-to-lyric training, we introduce multiple
+                                           auxiliary supervision objective informed by musicological findings on melody–lyric
+                                           relationships, encouraging the model to capture fine-grained prosodic and struc-
+                                           tural patterns. Compared with naı̈ve fine-tuning, our approach improves adherence
+                                           to line-count and syllable-count requirements by 3.8% and 21.4% absolute, respec-
+                                           tively, without degrading text quality. In human evaluation, it achieves 42.2% and
+                                           74.2% relative gains in overall quality over two task-specific baselines, underscoring
+                                           the importance of formatting-aware training for generating singable lyrics.1
+
+                                           KEYWORDS
+                                           melody-to-lyric generation; lyric generation; lyric singability; melody–lyric
+                                           compatibility; conditional text generation; prompt-based control;
+                                           sequence-to-sequence modeling
+
+
+
+                                         1. Introduction
+
+                                         Natural language processing has become increasingly intertwined with music-related
+                                         applications (Sergio Oramas & Serra, 2018). Among them, automatic lyric generation
+                                         has drawn growing attention from both research and industry. A particularly impor-
+                                         tant task is melody-to-lyric generation (M2L), which aims to produce lyrics that can
+                                         be naturally sung with a given melody. A reliable M2L system would substantially
+                                         reduce the cost and effort involved in songwriting and music production (N. Liu et al.,
+                                         2022).
+                                            Lyrics are crafted to be sung. Their singability—the degree to which they can be
+                                         comfortably sung with the intended melody—is therefore central. Although definitions
+                                         vary, we follow the perspective of Low (2003), viewing singability as shaped by both
+                                         linguistic and musical factors. Linguistically, lyrics should use pronounceable language
+
+                                          CONTACT Ye Wang Email: wangye@comp.nus.edu.sg
+                                         1 Code and data will be released upon acceptance.
+                                                                                                          
+                                                                        
+                                                                         
+  Original: Where did we lose the touch     That seem to mean so   much     It    al ways made me feel        so
+SongMASS: Lone ly peo ple                     It took me to   your         And my
+AI-Lyricist: I'm rea lly so rry      oh      I'm rea lly  so rry    oh      He ralds you should keep it       go
+ ChatGPT: Whis persdance in twi lights/glow Stars a bove the world below   Moon light paints our dreams to   show
+  Singable: It's gon na be al      right    We're gon na be   al   right    Ba    by   we    can dance all   night
+
+
+
+Figure 1. Caption: A comparative illustration of original human-written lyrics and the outputs produced by
+SongMASS, AI-Lyricist, ChatGPT, and our proposed system, all conditioned on the same melody. Highlighted
+regions indicate syllable–note mismatches or incorrect prosodic alignment in baseline models, contrasted with
+the improved alignment in our system.
+Figure 1. Alt Text: The figure displays a musical staff with a short melody, followed by five rows of lyrics:
+the original human-written lyrics, and the outputs of SongMASS, AI-Lyricist, ChatGPT, and our proposed
+model. Colored boxes highlight issues such as incorrect syllable–note alignment, unnatural stress placement,
+and mismatched vowel durations in the baseline systems. In contrast, the lyrics generated by our model show
+correct syllable counts and more natural alignment with melodic peaks and note durations.
+
+
+
+and avoid overly complex consonant clusters or extremely short vowels. Musically, the
+wording should align with melodic phrasing and note durations so that the pronuncia-
+tion of lyrics do not conflict with melody expression. With modern pretrained language
+models, adjusting the linguistic style can be handled with modest fine-tuning. In con-
+trast, modeling music–lyric compatibility is considerably more challenging. This work
+focuses specifically on improving this compatibility in M2L generation, without adding
+constraints such as keywords or emotional control.
+   If the melody–lyric relationship is not properly handled, lyrics that appear fluent
+on paper may sound awkward when sung. Figure 1 illustrates this issue using several
+phrases from Free as a Bird, comparing the original lyric with outputs from Song-
+MASS (Sheng et al., 2021), AI-Lyricist (Ma, Wang, Kan, & Lee, 2021), and ChatGPT
+(OpenAI, 2023). SongMASS produces grammatically inconsistent text. AI-Lyricist and
+GPT-4 produce more fluent sentences, yet they fail to map the words appropriately
+to the musical structure: certain words must be stretched unnaturally (red boxes),
+multiple notes must be splitted to fit overcrowded syllables (purple boxes), and unim-
+portant words are mistakenly emphasized due to misalignment with long notes (orange
+boxes). All these issues distort the intended rhythmic and expressive qualities of the
+melody and reduce singability.
+   In contrast, the final example in Fig. 1 exhibits both linguistic fluency and appro-
+priate melodic alignment. Its syllable count matches the number of notes, and stressed
+syllables fall on rhythmically prominent notes—for instance, the second syllable of al-
+right aligns with the longest note in the corresponding measure in the melody. Such
+alignment allows the lyric to be sung naturally and preserves the composer’s intended
+rhythm.
+   To address the challenges above, this paper presents a method for generating
+singable lyrics from melodic input. Our contributions are threefold:
+
+    • We introduce a self-supervised training method that enables a paragraph-level
+      text generation model to acquire robust length awareness, controlling both the
+      number of lines and the number of syllables per line—two fundamental require-
+      ments for lyric singability. This capability supports reliable melody–lyric align-
+      ment during inference and does not require paired melody–lyric data.
+    • We design several auxiliary supervised training objectives that encourages the
+      model to learn melody-related textual patterns essential for singability. This
+      strategy made better use of the limited paired data available for supervised M2L
+      training, and improves fine-grained compatibility.
+
+
+                                                         2
+   • By combining both self-supervised and supervised components, we develop a
+     lyric generation system that achieves competitive overall generation quality and
+     outperforms prior approaches in both quantitative and qualitative evaluations.
+  The rest of this paper is organized as follows. Section 2 reviews prior work on
+melody–lyric relationships and existing approaches to M2L. Section 3 describes the
+proposed method. Section 4 outlines datasets, baselines, training configurations, and
+evaluation metrics. Section 5 presents experimental results, including comparisons with
+external baselines and an ablation study. Section 6 concludes the paper with a sum-
+mary of our explorations.
+
+
+2. Related Work
+
+This section reviews prior studies on melody–lyric relationships in human-composed
+songs, computational models that attempt to capture these relationships, and recent
+NLP approaches relevant to the M2L task.
+
+
+2.1. Relationship between melody and lyrics
+Unlike text-only lyric generation, melody-to-lyric (M2L) systems operate under ex-
+plicit and implicit structural constraints imposed by the melody. These constraints
+influence the linguistic form, prosody, and syntactic shape of the generated text.
+While lyricists may flexibly interpret these constraints, most human-written lyrics
+still conform to them. Below, we summarize key factors identified in musicological and
+computational studies.
+
+Length and Syllable Alignment. A fundamental constraint arises from the number
+of notes in each melodic line, which determines the required number of syllables in
+the corresponding lyric. Exceeding this limit forces note subdivision, while falling
+short leads to syllable extension—both detrimental to rhythmic naturalness (Noske &
+Benton, 1988). Consequently, many M2L systems explicitly condition the generation
+process on the number of syllables per line (Guo et al., 2022a; H.-P. Lee, Fang, & Ma,
+2019; P. Li, Zhang, Liu, & Shi, 2020; N. Liu et al., 2022; Ma et al., 2021).
+
+Stress and Rhythmic Compatibility. For stress-timed languages such as English,
+the placement of stressed syllables plays a crucial role in singability (Low, 2003).
+Lyricists often align stressed syllables with metrically strong or salient notes. Several
+studies therefore attempt to control the position of stressed syllables in generated
+lyrics (Ghazvininejad, Choi, & Knight, 2018; Xue et al., 2021).
+
+Fine-Grained Melody–Lyric Correlations. Beyond global length and stress,
+more nuanced dependencies exist. Nichols, Morris, Basu, and Raphael (2009) report
+that: (1) stressed syllables correlate with metrical position, melodic peaks, and note
+duration; (2) stopwords are associated with metric position and melodic peaks; (3)
+vowel duration is related to note length. These observations reveal a multi-dimensional
+relationship between melodic and linguistic structure.
+   Additional melody–text interactions have been documented, including tone–pitch
+alignment in tonal languages (Guo et al., 2022b; X. Zhang & Cross, 2021) and genre-
+
+                                           3
+dependent vowel distribution patterns in pop music (Ammirante & Rovetti, 2021). In
+this work we focus on English lyrics and do not explore genre- or tone-specific effects.
+
+Data Sparsity and Loose Coupling. An important characteristic of melody–lyric
+pairs is that their relationship is loosely coupled : many melodies can fit the same
+lyrics, and a single melody may admit numerous plausible lyric realizations. This
+weak dependency leads to significant data sparsity, making it difficult for sequence-to-
+sequence models to learn such relationships from limited paired data. This motivates
+the use of stronger auxiliary supervision signal to guide learning.
+
+
+2.2. Melody-to-Lyric Generation
+Rule-Based Approaches. Early M2L systems included rule-based approaches that
+constrained vocabulary choices based on prosodic compatibility with the melody
+(H. G. Oliveira, 2015; H. R. G. Oliveira, Cardoso, & Pereira, 2007). These systems
+could accurately satisfy length and stress constraints but often produced rigid lyrics
+that lacks fluency or naturalness.
+
+Supervised Sequence Modeling. Many recent works adopt a supervised, melody-
+conditioned text generation approach. Examples include melody-conditioned language
+models (Watanabe et al., 2018), joint M2L and L2M modeling with LSTMs (H.-P. Lee
+et al., 2019), SeqGAN-based frameworks with additional constraints (Chen & Lerch,
+2020; Ma et al., 2021), unified dual-direction models with masked pretraining (Sheng
+et al., 2021), reconstruction-enhanced models (Qian, Shi, Guo, Wu, & Jin, 2022), and
+approaches incorporating rhythm and tempo features (J. Li et al., 2022). Z. Zhang,
+Yu, and Takasu (2024) further propose syllable-level decoding and an explicit n-gram
+loss to enhance generation diversity.
+
+Unsupervised M2L. Due to the scarcity of paired data, recent work explores
+unsupervised/self-supervised M2L training using lyric-only corpora (Qian et al., 2023;
+Tian et al., 2023). These methods typically project the melody into a rhythm pat-
+tern—a reduced representation capturing syllable counts—and use it as a structural
+condition. This line of work underscores the centrality of length control and demon-
+strates that length awareness can be learned without paired data.
+
+Remaining Challenges. Despite progress, several gaps remain. Many models still
+struggle to achieve singability, often misaligning notes and syllables (Ma et al.,
+2021; Sheng et al., 2021). Supervised models theoretically could learn fine-grained
+melody–lyric correspondences, but limited paired data hampers this. Self-supervised
+approaches capture length but can overlook nuanced compatibility features such as
+stress dynamics, word importance, or vowel duration.
+
+
+2.3. Generate Lyrics with Other Inputs
+Beyond M2L, lyric generation has been studied under a variety of input conditions:
+length (P. Li et al., 2020; N. Liu et al., 2022; Wu, Du, Guo, & Fujita, 2019), stress
+patterns (Barbieri, Pachet, Roy, & Degli Esposti, 2012; Xue et al., 2021), rhymes
+(Barbieri et al., 2012; Lingan, 2021; R. Zhang et al., 2022), keywords (Nikolov, Malmi,
+
+                                           4
+Northcutt, & Parisi, 2020), emotional cues (Huang & You, 2021), style (Chang, Hung,
+& Lin, 2021; Lingan, 2021), structural templates (Lu, Wang, Zhuang, Wang, & Xiao,
+2019), external text (L. Zhang, Zhang, Mao, & Chang, 2022), or musical accompani-
+ment (Melistas, Giannakopoulos, & Paraskevopoulos, 2021; Watanabe & Goto, 2021).
+Other works target specialized outputs such as structurally tagged songs (Potash, Ro-
+manov, & Rumshisky, 2015) or lyrics containing hidden messages (Tong, Liu, Wang,
+& Xin, 2019).
+   However, these techniques typically address only a subset of the fine-grained com-
+patibility properties required for singable lyrics. In particular, factors such as word
+importance and vowel duration are rarely modeled. Moreover, existing stress control
+mechanisms require users to manually plan stress syllable position beforehand, which
+may not match realistic English stress distributions or the melody’s implicit require-
+ments. Such planning is in fact particularly non-trivial. Even within human-written
+songs, not all long notes correspond to stressed syllables (only 82.45% in our corpus;
+see §5.1), illustrating the need for flexible, data-driven modeling.
+
+
+2.4. Sequence-to-Sequence Denoising Pretraining
+Given the limited availability of melody–lyric parallel data, a strong pretrained model
+is crucial for maintaining fluency and semantic coherence. We therefore adopt denoising
+sequence-to-sequence pretraining (Lewis et al., 2020), which has proven effective in
+tasks such as summarization (Akiyama, Tamura, & Ninomiya, 2021) and translation
+(Y. Liu et al., 2020; Ou, Ma, Kan, & Wang, 2023; Tang et al., 2020). Transfer learning
+from general-domain pretrained models has also consistently shown benefits in data-
+scarce settings (Gu, Ou, Ong, & Wang, 2022; Ou, Gu, & Wang, 2022), making this
+approach well suited for M2L.
+
+
+2.5. Prompt-Based Fine-Tuning
+Prompt-based methods has become an influential paradigm in NLP (P. Liu et al.,
+2023), where desired attributes of the target output are encoded as additional input to
+a pre-trained language model without modifications to the original objective function.
+Prompt-based fine-tuning has been shown to guide output properties such as lexicon
+selection (Chousa & Morishita, 2021; Susanto, Chollampatt, & Tan, 2020; Wang, Tan,
+& Liu, 2022), content structure (Y. Liu, Dou, & Liu, 2021), output length (Lakew,
+Di Gangi, & Federico, 2019), or initial tokens (Y. Li, Yin, Li, & Zhang, 2022). In lyric
+generation, prompts have been employed to control syllable counts, stress patterns,
+and rhymes (P. Li et al., 2020; N. Liu et al., 2022; Ma et al., 2021; Ormazabal, Artetxe,
+Agirrezabal, Soroa, & Agirre, 2022; Xue et al., 2021).
+
+
+3. Methodology
+
+We aim to improve melody–lyric compatibility and thereby narrow the singability
+gap observed in existing systems. Our approach begins with paragraph-level length
+control using prompt-based methods, followed by additional training objectives that
+encourage aligning syllable stress, word importance, and vowel duration with their
+corresponding melody attributes.
+
+
+
+                                           5
+        (0.96,1.43,45) (1.43,1.91,49) (1.91,2.87,52) ...                    soft night drifts across my mind\n
+        (5.26,5.74,45) (5.74,6.69,57) (6.69,7.17,57) ...                    I still hear your voice calling\n
+        (9.08,9.56,54) (9.56,11.0,52) (11.0,11.31,52) ...                   shadows fall but I keep holding on\n
+        (16.25,16.73,45) (16.73,17.21,49) (17.21,18.64,52) ...              when the stars are far away\n
+
+
+
+Figure 2. Caption: An illustration of the paragraph-level melody-to-lyric generation task. The input melody
+M consists of multiple phrases, each represented as a sequence of note events encoded by onset, offset, and
+pitch. Given this structured melodic input, the system produces a lyric paragraph Y with the same number of
+lines, ensuring fluency, one-to-one alignment between notes and syllables, and more singability requirements.
+Figure 2. Alt Text: A diagram illustrating the melody-to-lyric generation task. On the left, a rounded box
+labeled M contains a four sequences of note events. Each sequence correspond to one melody phrase, and each
+note event is represented as a triplet of onset time, offset time, and pitch (e.g., “(0.96, 1.43, 45)”). On the right,
+a rounded box labeled Y contains the generated four-line lyric paragraph: “soft night drifts across my mind”,
+“I still hear your voice calling”, “shadows fall but I keep holding on”, and “when the stars are far away”. An
+arrow between the two boxes indicates generating lyrics from the input melody.
+
+
+3.1. Problem Definition
+We formally define the melody-to-lyric (M2L) generation task at the paragraph level,
+where a paragraph denotes a structural section of a song, such as a verse, chorus,
+or bridge. Figure 2 illustrates an example of the input melody and its corresponding
+lyric output. Given the melody of a perticular music section, the model generates
+a multi-line lyric paragraph that is aligned with the melody both structurally and
+prosodically.
+
+Melody Representation. A melody paragraph is represented as a sequence of L
+phrases, and each melody phrase are aligned with one lyric utterance/line.
+
+                                        M = [m(1) , m(2) , . . . , m(L) ].
+
+where each m is an ordered sequence of N note events:
+
+                                          m = {(ton   off      N
+                                                 i , ti , pi )}i=1 ,
+
+where ton      off
+       i and ti are onset and offset times in seconds, and pi is the pitch rounded to
+the nearest semitone.
+
+Lyric Output. The model outputs a lyric paragraph
+
+                                          Y = [y (1) , y (2) , . . . , y (L) ],
+
+where each y (ℓ) is a lyric line consisting of a sequence of words. In performance, each
+word is realized as one or more syllables, depending on the word’s pronunciation. We
+assume strict one-to-one alignment between notes and syllables. Let Tℓ denotes the
+number of syllables in the ℓ-th line. The alignment constraint is
+
+                                              Tℓ = |m(ℓ) |            ∀ℓ,
+
+meaning the number of lyric syllables in each line must exactly equal the number of
+melody notes in the corresponding phrase.
+
+                                                           6
+Constraints. The M2L task imposes several constraints:
+
+   • Textual fluency and grammaticality. Each lyric line must form a coherent,
+     well-formed English utterance.
+   • Length constraints. The number of lyric lines must match the number of
+     melody phrases, and the syllable count in each line must match the number of
+     melody notes in the corresponding phrase.
+   • Fine-grained melody–lyric compatibility. Beyond length, the lyrics should
+     align prosodically with the melody, reflecting natural stress patterns, vowel place-
+     ment, and other aspects of human-created, singable lyrics.
+
+Objective. Given a melody paragraph M , the goal is to generate a lyric paragraph
+Y that (1) satisfies length constraints, (2) maintains textual fluency, and (3) achieves
+high melody–lyric compatibility.
+
+
+3.2. Gaining Length Awareness in Self-Supervised Learning
+Achieving compatibility between lyrics and melody begins with synchronizing their
+lengths. Our approach aims to ensure every generated line meets its target syllable
+count exactly. This follows established practices in format-controlled text generation
+(N. Liu et al., 2022; Ma et al., 2021; Ou et al., 2023; Z. Zhang et al., 2024). Such
+strict length control provides a reliable alignment between lyric syllables and musical
+notes, forming the foundation upon which finer-grained compatibility mechanisms can
+be effectively applied.
+
+3.2.1. Prompt-Based Control
+To enforce length constraints during lyric generation, we adopt a prompt-based fine-
+tuning strategy. For each paragraph, we construct a sequence of length-control tokens,
+where each token <len n> specifies the required number of syllables for a particular
+line to n. The number of length tokens thus matches the number of lyric lines to be gen-
+erated. Using the CMU Pronunciation Dictionary (Carnegie Mellon University, 2022),
+we obtain word–syllable mappings.2 An additional token, <b>, is used to mark sen-
+tence boundaries. During training, the length tokens are integrated as supplementary
+input to enhance the model’s awareness of length constraints.
+   We adopt a foundation model that is already pre-trained with general domain text
+corpus, and then continue training with lyric data with these prompts to strengthen its
+length awareness. Given BART’s (Lewis et al., 2020) strong performance in sequence-
+to-sequence generation, we adopt it as our foundation model. We extend BART’s
+tokenizer and embedding matrix to accommodate the newly introduced length tokens,
+ensuring each prompt token is represented as a learnable vector in the model’s hidden
+space.
+
+3.2.2. Length-Aware Self-Supervised Training
+Learning reliable length control requires substantial data. As shown in our ablation
+study (§5.3), the limited amount of paired melody–lyric data is insufficient for a
+model to acquire robust length awareness on its own. To address this, we leverage
+
+2 For out-of-vocabulary words, a rule-based syllable estimator is applied; see the code for details.
+
+
+
+
+                                                      7
+                                                  Lyric Text
+
+                              I wonder how, I wonder why.
+                              Yesterday you told me about the blue-blue sky.
+
+                                                          Reconstruction
+
+                    Length Analysis             Transformer                      Masking
+                                             Encoder-Decoder
+
+
+                                       I <mask> how, I wonder <mask>.
+                 <len_7>, <len_12>
+                                       Yesterday you <mask> about the <mask> sky.
+                    Length Prompt                         Masked Lyrics
+
+
+Figure 3. Caption: Illustration of the self-supervised length-aware training process. Sentence-level length
+prompts (derived from syllable counts) are concatenated with masked lyric text and fed into a Transformer
+encoder–decoder model, which is trained to reconstruct the original lyrics using both the corrupted input and
+the provided length constraints. The symbol ⊗ denotes sequence concatenation.
+Figure 3. Alt Text: A diagram showing the self-supervised training pipeline for length-aware learning. The
+original two-line lyric paragraph (“I wonder how, I wonder why.” and “Yesterday you told me about the
+blue-blue sky.”) is processed in two steps: (1) a length analysis module determines the syllable count of each
+line, producing length tokens such as <len 7> and <len 12>; (2) parts of the lyric text are randomly replaced
+with <mask> tokens. The length tokens and masked lyrics are concatenated into one sequence and passed to
+a Transformer encoder–decoder, which attempts to reconstruct the original unmasked lyrics. Arrows illustrate
+the flow from original text to masking, length extraction, concatenation, and reconstruction.
+
+
+
+
+large-scale text-only lyric corpora, which are far more abundant than paired datasets.
+We introduce an additional training stage—conducted before supervised M2L fine-
+tuning—dedicated to teaching the model how to follow the length requirements.
+   This self-supervised training stage, as illustrated in Figure 3, serves two purposes
+simultaneously. First, we continue BART’s original mask-infilling objective (Lewis et
+al., 2020): randomly selected spans of the input text are masked, and the model is
+trained to reconstruct the missing content. This allows the model to further adapt its
+generation behavior toward the stylistic characteristics of lyrics.
+   Second, we prepend the length-control tokens described in the previous subsection
+to the masked input. These tokens specify, for each line, the target number of syllables
+the model should reproduce. By conditioning the reconstruction task on these prompts,
+the model learns to associate the length tokens with concrete syllable counts, thereby
+developing strong length awareness before paired melody–lyric training begins.
+   This design allows the subsequent supervised M2L fine-tuning stage to focus on
+more fine-grained melody–lyric compatibility rather than struggling with basic length
+alignment.
+
+
+3.3. Enhancing Finer-Grained Compatibility
+Beyond length alignment, melody–lyric compatibility depends on subtler prosodic re-
+lationships. As discussed in Section 2.1, prior analyses—notably Nichols et al. (2009)—
+show that properties such as word importance, syllable stress, and vowel duration cor-
+relate with musical attributes like note duration, metric position, and melodic peaks.
+These relationships are flexible rather than deterministic, yet they collectively shape
+perceived singability. Our goal is therefore to introduce training mechanisms that
+encourage the model to internalize these correlations and to reflect them during gen-
+
+                                                      8
+            Table 1. Labels for classification tasks.
+             Classification Task          Label   Meaning
+                                          0       Unstressed syllables
+             Syllable stress              1       Syllables with primary stress
+                                          2       Syllables with secondary stress
+                                          0       Stop words
+             Word importance level        1       Non-stop words with lower 50% TF-IDF scores
+                                          2       Non-stop words with higher 50% TF-IDF scores
+                                          0       Short vowels
+             Vowel duration               1       Long vowels
+                                          2       Diphthongs
+
+
+Table 2. Example of label extraction for the syllable attribute classification tasks. Original sentence: ”The
+snow glows white on the mountain tonight”.
+                                     Word Attribute                             Syllable Attributes
+  Syllable ID   Word           ARPABET Phonemes     TF-IDF            Stress   Importance Vowel duration
+      1         The            [DH, AH0]                (stop word)     0           0              0
+      2         snow           [S, N, OW1]                     6.21     1           2              2
+      3         glows          [G, L, OW1, Z]                  7.60     1           2              2
+      4         white          [W, AY1, T]                     3.91     1           1              2
+      5         on             [AA1, N]                 (stop word)     1           0              1
+      6         the            [DH, AH0]                (stop word)     0           0              0
+      7         mountain       [M, AW1, N,                     5.30     1           2              2
+      8                        T, AH0, N]                         -     0           2              0
+      9         tonight        [T, AH0,                        4.61     0           1              0
+      10                       N, AY1, T]                         -     1           1              2
+
+
+
+
+eration.
+
+3.3.1. Joint Learning of Output Formatting
+Although self-supervised training establishes length awareness, supervised melody-to-
+lyric fine-tuning is still helpful for learning finer compatibility patterns. Because the
+rules linking melody and lyrical prosody are complex, variable, and difficult to express
+explicitly, we rely on the model to learn them implicitly. However, as demonstrated in
+Section 5.3, the limited paired data available for M2L restrict the model’s ability to
+infer such patterns solely from standard sequence-to-sequence training.
+   To strengthen the encoder’s ability to capture prosodically meaningful cues, we
+introduce auxiliary supervision that explicitly links melody positions to prosodic at-
+tributes of their aligned syllables. For each auxiliary task, we attach a position-wise
+linear classifier on top of the melody encoder to predict whether a particular lyric
+attribute will happen at the syllable correspond to each note position. The intuition
+is that the auxiliary tasks encourage hj to encode structural and prosodic informa-
+tion that is essential for singability, thus providing the decoder with richer and more
+reliable conditioning.
+   For each melody note position j, we define three auxiliary prediction tasks corre-
+sponding to the prosodic attributes of the lyric syllable aligned to that note:
+     • Syllable stress prediction: predict the stress category (primary, secondary, or
+       unstressed) of the syllable aligned to note j.
+     • Word-importance prediction: determine whether the aligned syllable belongs
+       to a low-importance word (e.g., stopwords), a medium-importance word, or a
+       high-importance word.
+     • Vowel-duration prediction: predict the vowel length category (short,
+       medium, long) of the syllable aligned to note j.
+
+                                                        9
+These tasks are performed at the encoder side, with one classifier output per melody
+note, enabling the encoder to learn representations that capture prosodic cues relevant
+for singable lyric generation.
+
+Label Construction. Each classification problem is formulated as a three-class pre-
+diction. Table 1 summarizes the definitions of the label categories. Although the orig-
+inal paired dataset contains no such labels, they can be derived automatically from
+the ground-truth lyrics. Syllable stress and vowel categories are obtained from CMU-
+Dict, combined with a simplified vowel–duration mapping (Appendix A) to get vowel
+duration. Word importance is determined using stopword identification and TF–IDF
+scores (Sparck Jones, 1972). An example of this label derivation process is shown in
+Table 2.
+
+Training Objective. The three classifiers are trained jointly with the sequence-to-
+sequence M2L fine-tuning, using cross-entropy objectives. The total loss is:
+
+                               |y|
+                            1 Xh                                                i
+           L = CE(y, ŷ) +         CE(sj , ŝj ) + CE(ij , îj ) + CE(vj , v̂j ) ,    (1)
+                           |y|
+                                   j=1
+
+
+where y is the target lyric sequence; sj , ij , and vj denote the stress, importance,
+and vowel-duration labels at position j; and hats denote predictions. Length prompts
+remain part of the input during this stage, preserving the length-awareness acquired
+from self-supervised training to encourage the model to focus on more fine-grained
+compatibility cues.
+
+3.3.2. Handling Music Input
+As defined in our problem formulation, each input note is described by three attributes:
+onset, offset, and pitch, where onset and offset are expressed in seconds. However,
+directly using absolute timing in seconds often yields a sparse distribution of temporal
+values—that is, note onsets and durations occur at irregular, widely separated numeric
+scales, resulting in large gaps and very few repeated values. Such sparsity can hinder
+the model from learning temporal patterns in melodies.
+   Hence we normalize and quantize time-related note attributes to alleviate such spar-
+sity issue and remove tempo-induced variation across songs. The melody is ultimately
+converted into a sequence of note-level embeddings that the encoder can process. Pitch
+values are quantized to their nearest semi-tone, represented by integer 1–128. For the
+temporal attributes, we apply the following procedure.
+   Within each paragraph, we take the duration of the shortest note as the reference
+duration unit, denoted duru . All onset and duration values are then divided by duru ,
+multiplied by 10, and floored to achieve a resolution of 0.1 times reference duration
+unit. In addition, each onset is adjusted by subtracting the first onset in the paragraph.
+Beyond note duration, we introduce an additional variable, restj , representing the
+length of the silence preceding the j-th note.
+
+
+
+
+                                             10
+                                                           Calculate     Onset: 0.6s,                Onset: 30,
+                                        Onset: 0.6s,
+                                                           Duration       Dur.: 0.4s, Quantization    Dur.: 20,
+                               1st note Offset: 1.0s,
+                                                                           Pitch: 48                  Pitch: 48
+                                         Pitch: 48
+                                                                           Rest: Inf                  Rest: Inf
+
+                                                           Calculate     Onset: 1.2s,                Onset: 60,
+                                     Onset: 1.2s,
+                                                           Duration       Dur.: 1.4s, Quantization    Dur.: 70,
+                            2nd note Offset: 2.6s,
+                                                                           Pitch: 50                  Pitch: 50
+                                      Pitch: 50
+                                                                          Rest: 0.2s                   Rest: 2
+
+                                  ...         ...                               ...                      ...
+
+
+
+
+Figure 4. Caption: Illustration of the melody preprocessing procedure. Each note is first represented by
+its onset, offset, and pitch. Durations and inter-note rests are then computed, followed by quantization into
+discretized onset, duration, pitch, and rest tokens used as model inputs.
+Figure 4. Alt Text: The figure illustrates the preprocessing steps applied to melody notes before model input.
+For the first note, the raw onset, offset, and pitch (0.6s, 1.0s, 48) are used to compute a duration of 0.4s and an
+infinite rest value. These values are then quantized into discrete tokens (onset 30, duration 20, pitch 48, rest
+Inf). For the second note, (1.2s, 2.6s, 50) becomes a duration of 1.4s and a rest of 0.2s, which are quantized
+into (onset 60, duration 70, pitch 50, rest 2). The diagram shows this process repeating for subsequent notes.
+
+
+
+
+   The full quantization process is shown in Equations (2)–(5):
+                                                    n             o
+                                                        (s)   (s)
+                    dur(s)
+                       u = min                       offj − onj     ,                                                       (2)
+                                        1≤j≤|y|
+                                              $                 (s)              (s) %                !
+                        (q)                                onj − on1
+                      onj = min                     10 ·                  (s)
+                                                                                          , vocabon       ,        ∀j,      (3)
+                                                                 duru
+                                              $                 (s)              (s) %                 !
+                       (q)                                 offj − onj
+                    durj = min                      10 ·                  (s)
+                                                                                          , vocabdur           ,    ∀j,     (4)
+                                                                  duru
+                                        
+                                        inf,                                                                    j = 1,
+                         (q)                                                                         
+                    restj =                                    on
+                                                                  (s)
+                                                                        −off
+                                                                                (s)
+                                                                                                                            (5)
+                                        min          10 ·        j
+                                                                       dur(s)
+                                                                                j−1
+                                                                                          , vocabrest ,            j ≥ 2,
+                                                                          u
+
+
+
+
+where variables with superscript (s) denote values in seconds, and those with (q)
+denote the quantized model inputs. An illustration of this processing pipeline is shown
+in Figure 4.
+   To represent each quantized melody paragraph in the model, we allocate three
+discrete token vocabularies corresponding to onsets, durations, and rest intervals. Their
+sizes are bounded by vocabon , vocabdur , and vocabrest , set to 640, 640, and 240 in our
+experiments (covering 64, 64, and 24 times of reference duration unit, respectively).
+Each token type is embedded using a separate embedding layer, and the resulting
+vectors are summed to form a compound embedding for each note. All embedding
+dimensions match the hidden size of the BART encoder to ensure compatibility.
+   The overall architecture of our model is shown in Fig. 5. The system follows a
+Transformer-based encoder–decoder framework, with inputs drawn from two sources:
+(1) length prompts, which specify the required syllable count for each lyric line, and (2)
+melody note attributes, including quantized onset, duration, pitch, and rest intervals.
+Each note attribute is mapped through its own embedding layer, and the resulting
+embeddings are summed to obtain a single note representation. The sequence of length
+prompts is then concatenated with the sequence of note embeddings to form the final
+
+
+                                                                         11
+     Length Prompt         Emblen                                 Transformer    I don't wanna be Generated lyrics
+                                                                    Decoder      your hero ...
+   Onset (quantized)       Embon
+                                             Transformer
+  Durations (quantized)    Embdur                                    Linearstr   1, 2, 0, ...      Syllable stress
+                                               Encoder                                             classification
+   Pitches (quantized)     Embpitch                                  Linearimp   2, 1, 0, ...      Word importance
+                                                                                                   classification
+ Rests before (quantized   Embrest                                  Linearvow    2, 1, 1, ...      Vowel length
+                                                                                                   classification
+
+
+
+
+Figure 5. Caption: Overview of the supervised melody–to–lyric (M2L) training stage. Quantized note at-
+tributes (onset, duration, pitch, and rest) are embedded and summed to form note representations, which are
+concatenated with length-prompt embeddings before entering the Transformer encoder. The encoder output
+h is fed into the Transformer decoder for lyric generation, while three auxiliary linear heads predict syllable
+stress, word importance, and vowel length for each note position.
+Figure 5. Alt Text: A block diagram illustrating the supervised melody-to-lyric training architecture. On the
+left, four types of quantized note attributes—onsets, durations, pitches, and rest intervals—each pass through
+their own embedding layer. These embeddings are summed to form a composite note embedding sequence. A
+separate embedding stream encodes the length prompts. The length-prompt embeddings and note embeddings
+are concatenated and fed into a Transformer encoder. The encoder outputs a hidden sequence h, which is passed
+to a Transformer decoder to generate the lyric text. In parallel, three linear classification heads attached to
+the encoder predict, for each note position, the syllable stress class, word importance class, and vowel length
+class. The diagram visually emphasizes the joint learning of lyric generation and formatting predictions.
+
+
+
+
+encoder input.
+   The decoder generates the lyric paragraph conditioned on these enriched encoder
+representations. Combined with the learning strategies introduced in the previous
+subsections, this architecture enables the model to produce well-formed, singable lyrics
+aligned with the melody. An example output is shown in the fourth line of Fig. 1, and
+additional case studies are presented in §5.4.
+
+
+4. Experiments
+
+This section describes the experimental setup used to evaluate the proposed melody-
+to-lyric generation framework.
+
+
+4.1. Model Details
+We adopt BART-base3 (Lewis et al., 2020) as the backbone of our system. This model,
+pretrained on large-scale general-domain text corpora, provides a compact yet capable
+foundation for evaluating our training strategy. Since the focus of this work is to exam-
+ine the effectiveness of length-aware training and formatting supervision—rather than
+to maximize absolute generation quality via scaling—a lightweight architecture such as
+BART-base allows clearer attribution of performance gains and reduces computational
+cost during experimentation.
+   Our training proceeds in two stages: (1) self-supervised length-aware learning on
+text-only lyric data, and (2) supervised fine-tuning on paired melody–lyric data. For
+both stages, the batch size is set to the maximum compatible with a single NVIDIA
+A5000 GPU (24 GB), which is 48 for both text-only and paired-data settings. A simple
+learning rate search yields 2 × 10−4 for the self-supervised stage and 1 × 10−4 for the
+
+ 3 https://huggingface.co/facebook/bart-base
+
+
+
+
+                                                      12
+             Table 3. Dataset size of different splits.
+
+                                               Train      Validation    Test       Total
+                            #paragraphs       519,616          1,993    1,996     523,605
+             Text-only
+                            #lines          7,046,894         26,684   27,109   7,100,687
+                            #paragraphs        47,222          1,989    1,989      51,200
+                Paired
+                            #lines            279,682         11,667   11,430     302,779
+
+
+
+
+supervised stage. We employ the AdamW optimizer (Loshchilov & Hutter, 2019), with
+a linear learning-rate decay schedule for the self-supervised phase. Warm-up steps are
+set to 2,500 for self-supervised training and 200 for supervised training. The model is
+trained for 15 epochs on the text-only corpus and 10 epochs on the paired corpus. For
+evaluation, we select the checkpoint with the lowest validation loss.
+
+
+4.2. Baseline Systems
+We compare our model’s performance with several external baselines, include two task-
+specific baseline: SongMASS (Sheng et al., 2021) and AI-Lyricist (Ma et al., 2021).
+Additionally, ChatGPT 5.1 (OpenAI, 2024) is included as an LLM-based baseline in
+objective evaluation.
+   For ablation studies, we compare the full model against several variants in which one
+or more proposed components are removed, while keeping other training conditions
+identical. This design isolates the contribution of each component and allows a fair
+assessment of how the individual elements of our training strategy and formatting
+supervision influence overall performance. We will explain model configurations in
+Section 5.3.
+
+
+4.3. Dataset
+We use DALI v2 (Meseguer-Brocal, Cohen-Hadria, & Peeters, 2020) as the paired
+melody–lyric dataset due to its relatively high annotation quality and alignment accu-
+racy. The dataset provides not only melody annotations but also line and paragraph
+boundaries, which are essential for paragraph-level M2L generation. For the text-only
+lyric corpus, we adopt a large multilingual lyric collection from Kaggle,4 which is
+substantially larger than the paired set and thus well-suited for length-aware self-
+supervised training.
+   We note that many previous works rely on the dataset from Yu, Srivastava, and
+Canales (2021), originally designed for the lyric-to-melody (L2M) task. However,
+our inspection revealed numerous alignment issues—misaligned lyrics, missing words,
+and inconsistent boundaries—making it suboptimal for generating high-quality lyrics
+aligned to melody. For this reason, we did not adopt it as the training corpus.
+   Before training, we apply text normalization to both datasets: removing non-English
+items, converting to lowercase, stripping special symbols, and removing blank lines.
+We also perform paragraph-level deduplication, removing repeated sections such as
+duplicated choruses. This is motivated by findings showing that deduplication improves
+training efficiency, generation diversity, and evaluation reliability of language models
+(K. Lee et al., 2022). We then create train/validation/test by random spliting and
+ensure no paragraph overlap across splits. Dataset statistics for all splits are listed in
+
+4 https://www.kaggle.com/datasets/mateibejan/multilingual-lyrics-for-genre-classification
+
+
+
+
+                                                  13
+Table 3.5
+   The CMU Pronunciation Dictionary6 and NLTK (Loper & Bird, 2002) are used
+to derive the classification labels described in Section 3.3.1, including syllable stress,
+vowel type, and stopword identification.
+   Finally, we use a separate out-of-domain test set for a fair comparison with external
+baseline systems, since these baselines are adopted as-is without retraining. We select
+11 paragraphs from six randomly chosen songs in the Yu et al. (2021) dataset. This
+provides an out-of-domain evaluation setting for both objective metrics and human
+evaluation, while the in-domain test set is reserved for ablation studies.
+
+
+4.4. Objective Metrics
+We compare our model against several external baselines using both objective metrics
+and human evaluation, with the original human-created lyrics serving as the upper-
+performance reference in all assessments.
+   For objective evaluation, we examine text quality together with both coarse- and
+fine-grained measures of melody–lyric compatibility.
+
+4.4.1. Text Quality
+Because our system does not impose content constraints, the generated lyrics for a
+given melody that satisfy the implicit format requirement may differ substantially
+in contents and wording from the ground truth. Therefore, similarity-based metrics
+such as BLEU (Papineni, Roukos, Ward, & Zhu, 2002) or ROUGE (Lin, 2004)—which
+assume that outputs closer to the reference indicate higher quality—are not suitable
+for this task.
+   Instead, we assess textual quality using perplexity, computed by evaluating each
+model on the test set. Lower perplexity indicates that the generated text is more con-
+sistent with human-written language and thus reflects higher linguistic quality (and,
+indirectly, better compatibility). To ensure a fair comparison, perplexity is only ap-
+plied in the ablation study, where all systems share the same architecture and training
+data.
+
+4.4.2. Syllable Alignment
+We evaluate whether the generated lyrics satisfy the basic structural constraints of
+melody–lyric alignment. Two metrics are used:
+
+ (1) #Line: The paragraph-level accuracy of line count, i.e., the proportion of gener-
+     ated paragraphs whose number of lines matches the required number of melody
+     phrases.
+ (2) Line len: The average accuracy of syllable count per line, evaluating how reliably
+     the model produces the correct number of syllables for each melodic phrase.
+
+  These two metrics measure whether the generated paragraphs meet the fundamental
+one-to-one note–syllable alignment constraints defined in the task.
+
+5 We will release the processed dataset upon acceptance to support reproducibility.
+6 http://www.speech.cs.cmu.edu/cgi-bin/cmudict
+
+
+
+
+                                                    14
+4.4.3. Fine-Grained Compatibility
+To assess music–lyric compatibility beyond length, we employ sentence-level metrics
+that quantify how often specific melodic properties co-occur with relevant syllabic
+properties. These metrics are based on the coexistence probability.
+   Let α denote a property of a musical note and β a property of the corresponding
+lyric syllable. The coexistence probability between α and β is defined as:
+
+
+                                                1          X
+                                 Pr(α-β) =                             Pr(α-β; x, y),                        (6)
+                                               |X|
+                                                     {(x,y)||x|=|y|}
+                                               JointCount(α, β; x, y)
+                          Pr(α-β; x, y) =                             ,                                      (7)
+                                                    Count(α; x)
+
+   where:
+    • (x, y) is a melody–lyric pair of equal length,
+    • Count(α; x) is the number of notes in x exhibiting property α,
+    • JointCount(α, β; x, y) counts aligned note–syllable pairs (xi , yi ) where xi has α
+      and yi has β,
+    • |X| denotes the number of evaluated examples.
+   A high value of Pr(α-β) (close to 1) indicates that the note property α and syl-
+lable property β consistently appear at corresponding positions—i.e., they co-occur
+wherever α appears. Human-written lyrics exhibit characteristic coexistence patterns
+across several α-β pairs. We compute these values on the ground truth and treat them
+as desirable targets. A model that produces coexistence probabilities closer to human
+data is assumed to exhibit higher music–lyric compatibility and better singability. In
+contrast, randomly generated text rarely exhibits strong co-occurrence.
+   We apply Eq. 6 to the following five note–syllable property pairs:
+  (1) Dur-str: long notes (top 50% duration) vs. stressed syllables (primary or sec-
+      ondary stress)7
+  (2) Peak-str: melodic peaks (notes with pitches higher than both neighbors) vs.
+      stressed syllables
+  (3) Dur-imp: long notes vs. syllables belonging to important words (non-stopwords)
+  (4) Peak-imp: melodic peaks vs. important words
+  (5) Dur-vow: long notes vs. syllables with long vowels (long vowels or diphthongs)
+   As highlighted by Nichols et al. (2009), these properties reflect common correlations
+in human-composed songs.
+
+
+4.5. Human Evaluation
+While objective metrics provide useful diagnostic signals, they cannot fully capture the
+qualitative dimensions of lyric generation. Improvements in fine-grained compatibility,
+for example, may occasionally come at the cost of reduced textual fluidity. Since no
+single automatic metric—or combination of metrics—can reliably assess this trade-off,
+human evaluation is indispensable.
+
+ 7 Although the duration threshold is a simplification, it is applied consistently across all systems and evalua-
+
+tions.
+
+
+                                                      15
+   We recruited ten university students with experience in amateur-level music per-
+formance or lyric writing. Each participant evaluated multiple lyric versions for each
+paragraph, assigning a score on a 5-point Likert scale (5 = very good, 1 = very bad).
+The final score for each lyric paragraph was computed as the average across partici-
+pants. Evaluations were conducted along three dimensions:
+ (1) Fluency: Grammaticality and semantic coherence of the lyric text.
+ (2) Music–Lyric Compatibility: The degree to which the lyrics align with the
+     melody and the ease with which they can be sung.
+ (3) Overall Quality: A holistic judgment reflecting both linguistic quality and
+     musical compatibility, representing the central goal of singable lyric generation.
+   All evaluations were carried out at the paragraph level. For each paragraph, six
+versions (one original and five generated) were shown simultaneously to facilitate direct
+comparison. Evaluators were blinded to the identities and origins of all systems.
+   To provide sufficient musical context, participants were given the corresponding
+music score alongside synthesized singing audio. The audio consisted of a vocal track
+synthesized to match the original melody and each lyrical variant, mixed with the
+original accompaniment. The singing voice was synthesized using ACE Studio,8 while
+accompaniment tracks were extracted using the Demucs v3 mdx extra source separa-
+tion model (Défossez, 2021).
+
+
+5. Results
+
+This section presents the empirical results of our study. We first compare model aginst
+other baselins on both objective metrics and human evaluation. Then we show results
+of ablation study to show contribution of individual model components. Finally, we
+provide a qualitative case study to illustrate the strengths and remaining limitations
+of our system through representative examples.
+
+
+5.1. Objective Evaluation
+Table 4 summarizes the objective comparison between our system and the external
+baselines. The key observations are as follows.
+   Baseline systems struggle to satisfy basic length constraints. Both Song-
+MASS and AI-Lyricist show clear limitations in controlling the number of lyric lines
+and the syllable count per line. Their generated outputs frequently violate these ba-
+sic structural requirements, indicating inconsistent enforcement of length constraints.
+ChatGPT performs no better; in fact, it shows particularly poor control over syllable
+counts (only 6.67% accuracy), suggesting that it lacks the ability to reliably inte-
+grate phonological and formatting constraints. In contrast, our model achieves perfect
+accuracy on the number of lines (100%) and near-perfect control of syllable counts
+(98.33%). This strong length adherence provides a stable foundation for modeling
+more advanced aspects of formatting and compatibility.
+   Our model consistently outperforms baselines in fine-grained compati-
+bility metrics. Across all evaluated melody–lyric compatibility metrics, our system
+exhibits patterns that closely resemble those found in human-written lyrics. For exam-
+ple, in the reference lyrics, long-duration notes co-occur with stressed syllables 73.44%
+8 https://ace-studio.huoyaojing.com/
+
+
+
+
+                                           16
+ Table 4. The main result of objective evaluation. The best results are bolded. We report mean and
+ standard deviation of mean (SEM).
+    Model           #Line     Line Len Dur-str      Peak-str    Dur-imp     Peak-imp     Dur-vow
+    Original lyrics        -          -     73.44       50.27        25.46       19.81       23.38
+    Ours            100.00       98.33     70.46       68.40        19.32       16.34       28.01
+    SongMASS           81.82      15.00     14.14       18.18         3.48        7.58        4.49
+    AI-Lyricist        72.73      28.33     19.08       11.09         4.85        4.11        4.83
+    ChatGPT            72.73       6.67      5.41        9.63         4.15        8.12        1.30
+
+
+                   Table 5. Subjective evaluation results. The best results are
+                   bolded.
+                                      Fluency        Compatibility   Overall Quality
+                    Original          4.00 ± 0.13    4.24 ± 0.12     4.15 ± 0.12
+                    AI-Lyricist       2.20 ± 0.09    2.40 ± 0.10     2.21 ± 0.09
+                    SongMASS          1.70 ± 0.09    1.95 ± 0.09     1.82 ± 0.10
+                    BART ft.          2.97 ± 0.12    2.24 ± 0.11     2.39 ± 0.09
+                    Self-supervised   3.42 ± 0.12    3.06 ± 0.10     3.07 ± 0.10
+                    Ours              3.42 ± 0.12    3.15 ± 0.09     3.15 ± 0.09
+
+
+
+
+of the time. Our model achieves a comparable 70.46%, whereas SongMASS and AI-
+Lyricist remain below 20%. Similar trends hold for all other property pairs. ChatGPT
+again does not outperform the other baselines, reflecting its limited capability of han-
+dling prosodic alignment. These results show that our system not only satisfies length
+constraints but also captures more subtle prosodic correspondences that the baselines
+fail to learn.
+   Melody and lyric properties are not deterministically coupled. The the
+absolute values of compatibility metrics calcluated over human-created lyrics differ
+across evaluation datasets (e.g., between the out-of-domain evaluation here and the
+in-domain ablation study in Table 7). This variation reflects the fact that melody–
+lyric relationships are flexible and song-dependent rather than rigid rules. Despite
+this variation, our model consistently exhibits the highest similarity to human co-
+occurrence patterns across all experimental settings.
+
+
+5.2. Human Evaluation
+Table 5 summarizes the results of the subjective evaluation. Compared with the two
+external task-specific baselines, our final model achieves the highest scores across all
+three criteria—fluency, melody–lyric compatibility, and overall quality—and does so
+by a substantial margin. SongMASS (Sheng et al., 2021), despite being trained on the
+same corpus from which the test set is drawn, receives the lowest ratings among all
+systems. AI-Lyricist (Ma et al., 2021) performs noticeably better than SongMASS but
+remains clearly inferior to both our baseline and full models.
+   Ablation results further highlight the benefit of the proposed two-stage training
+strategy. Using only supervised sequence-to-sequence fine-tuning (BART ft.) does not
+yield a clear advantage over the AI-Lyricist baseline in either compatibility or over-
+all quality. In contrast, applying only the self-supervised pretraining stage provides
+improvements across all metrics, likely due to the expanded effective training set.
+Performing supervised fine-tuning after the self-supervised stage produces additional
+gains, particularly for melody–lyric compatibility and overall quality, showing the ef-
+fectiveness of the proposed 2-stage training.
+
+
+
+                                                    17
+Table 6. Model configurations in the ablation study.
+
+ Model Name                                    BART ft.      Adapted       Self-supervised    Single-task    Ours
+ In-domain pretraining                                            ✓               ✓                ✓           ✓
+ Length prompt in self-supervised training                                        ✓                ✓           ✓
+ M2L fine-tuning                                   ✓              ✓                                ✓           ✓
+ Length prompt in M2L fine-tuning                                                                  ✓           ✓
+ Auxiliary classification supervision                                                                          ✓
+
+
+Table 7. Results of the ablation study with objective evaluation. The best results are in bold.
+ No.       Model          PPL     #Line      Line len   Dur-str       Peak-str   Dur-imp     Peak-imp   Dur-vow
+  -     Original lyrics     -     100.00      100.00      82.45        66.45      72.29        52.73        59.99
+  1     BART ft.          10.84   95.40       75.67      64.61         47.96      45.94       30.30         50.10
+  2     Adapted           10.98   14.28       13.15      10.44          8.88       8.26        5.08          7.20
+  3     Self-supervised   7.99    99.35       97.15      75.25         58.99      54.78       41.18         54.06
+  4     Single-task       7.96    99.65       97.42      75.15         59.91      54.44       41.49         53.75
+  5     Ours              7.93    99.15       97.11      77.78         61.36      54.33       40.04         55.96
+
+
+
+
+5.3. Ablation Study
+Table 6 summarizes the configurations of our ablation variants, and Table 7 reports
+their objective performance. Here are some observations.
+   Our approach on format control does not harm text quality. Across all
+variants, our full model (No. 4) achieves the lowest perplexity, indicating the highest
+text quality. This enhancement is likely attributed to these constraints acting as sup-
+plementary guidance during training, enabling the model to learn the melody-specific
+lyric style more effectively.
+   Additional supervised training offers limited gains unless the auxiliary
+supervision is included. Under the two-stage setting, adding supervised M2L fine-
+tuning without the auxiliary classifiers (No. 4) yields performance that is compa-
+rable to the self-supervised-only model (No. 3). When the auxiliary supervision is
+added (No. 5), the model shows modest but consistent improvements on several fine-
+grained compatibility metrics (dur–str +2.63%, peak–str +1.45%, dur–vow +2.21%),
+one metric remains essentially unchanged (dur–imp –0.11%), and one decreases slightly
+(peak–imp –1.45%). These results indicate that the auxiliary objectives do not dra-
+matically alter performance, but they provide incremental benefits that help the model
+capture certain prosodic tendencies more reliably.
+   Early incorporation of length prompts is crucial for learning length
+awareness. If length prompts are not introduced during the self-supervised stage
+(No. 2), the subsequent supervised M2L training fails to achieve length control. In
+contrast, when length prompts are included from the beginning (No. 3), the model
+acquires strong length awareness even without supervised training. This confirms that
+length prompts must be embedded early in training to ensure reliable control of both
+line count and syllable count.
+
+
+5.4. Case Study
+Figure 6 presents a qualitative comparison of lyrics generated by different systems for
+one melody from the subjective evaluation set.
+   SongMASS produces lyrics that are largely incoherent and often nonsensical. AI-
+Lyricist generates grammatically complete sentences, but the lines lack semantic con-
+tinuity because each sentence is produced independently. In contrast, our model gen-
+
+
+                                                        18
+        = 142                                                
+                                                                     
+                                                                 
+                   Original:    Your mind tricked you to feel           the pain                  Of some one close to you
+                 SongMASS:       Si lly      si   lly freak lay         ing level                 Ea    sy but time stop with
+                 AI-Lyricist:   Got ta      tell  you pa    ra          dise yeah                 And you the world of my
+
+                                                                                    
+                 LOAF-M2L:        I don't wan     na be your             he ro                    But you're ma king me feel
+                                                                                                     
+     6
+
+
+                                                                
+              
+                 lea ving the game         of    life                      So here it  is,       a no ther chance,
+                  in a     bout                                           Girl I know my       head a bout
+                 up co ming     le          o    tard                     Then be the man       nite of this
+                like I'm the    on         ly    one                      The on ly one        that's on your side
+
+                                                
+                                                                                
+     13
+
+
+                                                                                                                   
+           Wide a wake you face           the day.      Your dream is       o   ver     Or has it just be      gun?
+           Keep on      jun gle and       glad bus       got   ta plays                 Dan cing in no cence
+            Han son that I       make                                                    It is a love of     mine/girl
+          'Cause you're kee ping me       from see      ing   the   o     ther side     The o ther side of     you
+
+
+
+Figure 6. Caption: A case of melody with original lyrics, and generated lyrics from different models.
+Figure 6. Alt Text: The top row displays the original lyrics, while rows 2 and 3 contain versions by SongMASS
+and AI-Lyricist, exhibiting issues with length adherence and nuanced compatibility that compromise singability.
+In contrast, the final row highlights our system’s output, which successfully alleviate these issues, offering lyrics
+with enhanced singability.
+
+
+
+
+erates sentences that are both grammatically sound and semantically coherent across
+the paragraph.
+   From a structural perspective, our model achieves perfect one-to-one alignment
+between notes and syllables, but both SongMASS and AI-Lyricist exhibit multiple
+mismatches between notes and syllables, as indicated by the red boxes in Figure 6.
+   Our model also shows improvements in fine-grained compatibility. For example
+(green boxes), the stressed syllable of the word “hero” aligns with a melodic peak—an
+intuitive placement for emphasis. Similarly, the stopword “the” in the third sentence
+is aligned with a short note, matching its low prosodic prominence. In comparison (or-
+ange boxes), SongMASS assigns a longer note to the second syllable of “gotta” than
+to the first syllable, resulting in unnatural pronunciation when sung, while AI-Lyricist
+places the unstressed (C) word    “of”
+                           1994 Tune 1000 on    a ;EMI
+                                         Corporationquarter   note, Int'l Rights
+                                                       Music Publishing. producing
+                                                                                 Secured. an awkward prosodic
+
+realization.
+   We host all lyric outputs and some synthesized singing samples used in the hu-
+man evaluation on an anonymous web page.9 Readers may refer to this site for other
+examples and cross-model comparisons.
+
+
+6. Conclusion
+
+This work presents a method for improving the compatibility between generated lyrics
+and their corresponding melodies. We combine prompt-based length control with a
+two-stage training framework that integrates self-supervised length-aware learning and
+supervised melody–lyric fine-tuning. To encourage finer prosodic alignment, we further
+introduce auxiliary objectives derived from quantifiable music–lyric relationships.
+   Both objective metrics and human evaluation show that the proposed system pro-
+duces lyrics with stronger structural reliability and more consistent melody–lyric com-
+patibility than existing baselines. While the improvements in fine-grained prosody
+
+ 9 https://5t3dj1lt.github.io/TC0WFOxq
+
+
+
+
+                                                                    19
+modeling remain modest, the overall gains in singability and alignment are clear.
+   The proposed framework can support a variety of music-oriented applications, such
+as assisting songwriters, enhancing music education tools, and enabling personalized
+or interactive lyric generation. Future work may explore larger models, multilingual
+extensions, and direct incorporation of expressive singing features.
+
+
+Acknowledgements
+
+This project was funded by research grant A-0008150-00-00 from the Ministry of Ed-
+ucation, Singapore.
+   We used ChatGPT (OpenAI) exclusively for language polishing and improving
+grammatical clarity during manuscript preparation. The tool was employed to en-
+hance readability and ensure consistent academic style. It was not involved in forming
+ideas, designing methods, conducting experiments, or interpreting results. All scientific
+contributions and substantive writing were carried out by the authors.
+
+
+References
+
+Akiyama, K., Tamura, A., & Ninomiya, T. (2021, June). Hie-BART: Document summa-
+   rization with hierarchical BART. In Proceedings of the 2021 conference of the north
+   american chapter of the association for computational linguistics: Student research work-
+   shop (pp. 159–165). Online: Association for Computational Linguistics. Retrieved from
+   https://aclanthology.org/2021.naacl-srw.20
+Ammirante, P., & Rovetti, J. (2021). Bright vowels are favoured on weak beats in pop-
+   ular music lyrics. Journal of New Music Research, 50 (3), 259-265. Retrieved from
+   https://doi.org/10.1080/09298215.2021.1936076
+Barbieri, G., Pachet, F., Roy, P., & Degli Esposti, M. (2012). Markov constraints for generating
+   lyrics with style. In Ecai (Vol. 242, pp. 115–120).
+Carnegie Mellon University. (2022). The CMU pronouncing dictionary. Available online at
+   http://www.speech.cs.cmu.edu/cgi-bin/cmudict.
+Chang, J.-W., Hung, J. C., & Lin, K.-C. (2021). Singability-enhanced lyric generator with
+   music style transfer. Computer Communications, 168 , 33–53.
+Chen, Y., & Lerch, A. (2020). Melody-conditioned lyrics generation with seqGANs. In 2020
+   ieee international symposium on multimedia (ism) (pp. 189–196).
+Chousa, K., & Morishita, M. (2021, August). Input augmentation improves constrained beam
+   search for neural machine translation: NTT at WAT 2021. In Proceedings of the 8th work-
+   shop on asian translation (wat2021) (pp. 53–61). Online: Association for Computational
+   Linguistics. Retrieved from https://aclanthology.org/2021.wat-1.3
+Défossez, A. (2021). Hybrid spectrogram and waveform source separation. In Proceedings of
+   the ismir 2021 workshop on music source separation.
+Ghazvininejad, M., Choi, Y., & Knight, K. (2018). Neural poetry translation. In Proceedings
+   of the 2018 conference of the north american chapter of the association for computational
+   linguistics: Human language technologies, volume 2 (short papers) (pp. 67–71).
+Gu, X., Ou, L., Ong, D., & Wang, Y. (2022). Mm-alt: A multimodal automatic lyric tran-
+   scription system. In Proceedings of the 30th acm international conference on multimedia
+   (pp. 3328–3337).
+Guo, F., Zhang, C., Zhang, Z., He, Q., Zhang, K., Xie, J., & Boyd-Graber, J. (2022a). Auto-
+   matic song translation for tonal languages. In Findings of the association for computational
+   linguistics: Acl 2022 (pp. 729–743).
+Guo, F., Zhang, C., Zhang, Z., He, Q., Zhang, K., Xie, J., & Boyd-Graber, J. (2022b, May).
+   Automatic song translation for tonal languages. In Findings of the association for computa-
+
+
+                                              20
+   tional linguistics: Acl 2022 (pp. 729–743). Dublin, Ireland: Association for Computational
+   Linguistics. Retrieved from https://aclanthology.org/2022.findings-acl.60
+Huang, Y.-F., & You, K.-C. (2021). Automated generation of Chinese lyrics based on melody
+   emotions. IEEE Access, 9 , 98060–98071.
+Lakew, S. M., Di Gangi, M., & Federico, M. (2019). Controlling the output length of neural
+   machine translation. arXiv preprint arXiv:1910.10408 .
+Lee, H.-P., Fang, J.-S., & Ma, W.-Y. (2019). iComposer: An automatic songwriting system
+   for Chinese popular music. In Proceedings of the 2019 conference of the north american
+   chapter of the association for computational linguistics (demonstrations) (pp. 84–88).
+Lee, K., Ippolito, D., Nystrom, A., Zhang, C., Eck, D., Callison-Burch, C., & Carlini, N.
+   (2022). Deduplicating training data makes language models better. In Proceedings of the
+   60th annual meeting of the association for computational linguistics (volume 1: Long papers)
+   (pp. 8424–8445).
+Lewis, M., Liu, Y., Goyal, N., Ghazvininejad, M., Mohamed, A., Levy, O., . . . Zettlemoyer,
+   L. (2020). BART: Denoising sequence-to-sequence pre-training for natural language gen-
+   eration, translation, and comprehension. In Proceedings of the 58th annual meeting of the
+   association for computational linguistics (pp. 7871–7880).
+Li, J., Wang, P., Li, Z., Liu, X., Utiyama, M., Sumita, E., . . . Ai, H. (2022). A fuzzy
+   training framework for controllable sequence-to-sequence generation. IEEE Access, 10 ,
+   92467–92480.
+Li, P., Zhang, H., Liu, X., & Shi, S. (2020). Rigid formats controlled text generation. In
+   Proceedings of the 58th annual meeting of the association for computational linguistics (pp.
+   742–751).
+Li, Y., Yin, Y., Li, J., & Zhang, Y. (2022). Prompt-driven neural machine translation. In
+   Findings of the association for computational linguistics: Acl 2022 (pp. 2579–2590).
+Lin, C.-Y. (2004). Rouge: A package for automatic evaluation of summaries. In Text summa-
+   rization branches out (pp. 74–81).
+Lingan, G. (2021). A model designed for automatic generated rap lyrics in given gender and
+   style. In Ismir 2021-proceedings of the 23th international society for music information
+   retrieval conference, late breaking demo.
+Liu, N., Han, W., Liu, G., Peng, D., Zhang, R., Wang, X., & Ruan, H. (2022). ChipSong: A
+   controllable lyric generation system for Chinese popular song. In Proceedings of the first
+   workshop on intelligent and interactive writing assistants (in2writing 2022) (pp. 85–95).
+Liu, P., Yuan, W., Fu, J., Jiang, Z., Hayashi, H., & Neubig, G. (2023). Pre-train, prompt, and
+   predict: A systematic survey of prompting methods in natural language processing. ACM
+   Computing Surveys, 55 (9), 1–35.
+Liu, Y., Dou, Z.-Y., & Liu, P. (2021). Refsum: Refactoring neural summarization. In Proceed-
+   ings of the 2021 conference of the north american chapter of the association for computa-
+   tional linguistics: Human language technologies (pp. 1437–1448).
+Liu, Y., Gu, J., Goyal, N., Li, X., Edunov, S., Ghazvininejad, M., . . . Zettlemoyer, L. (2020).
+   Multilingual denoising pre-training for neural machine translation. Transactions of the
+   Association for Computational Linguistics, 8 , 726–742.
+Loper, E., & Bird, S. (2002). Nltk: The natural language toolkit. arXiv preprint cs/0205028 .
+Loshchilov, I., & Hutter, F. (2019). Decoupled weight decay regularization. In 7th international
+   conference on learning representations, ICLR 2019, new orleans, la, usa, may 6-9, 2019.
+   OpenReview.net. Retrieved from https://openreview.net/forum?id=Bkg6RiCqY7
+Low, P. (2003). Singable translations of songs. Perspectives: Studies in Translatology, 11 (2),
+   87–103.
+Lu, X., Wang, J., Zhuang, B., Wang, S., & Xiao, J. (2019). A syllable-structured, contextually-
+   based conditionally generation of Chinese lyrics. In Pricai 2019: Trends in artificial intel-
+   ligence: 16th pacific rim international conference on artificial intelligence, cuvu, yanuca
+   island, fiji, august 26-30, 2019, proceedings, part iii 16 (pp. 257–265).
+Ma, X., Wang, Y., Kan, M.-Y., & Lee, W. S. (2021). AI-Lyricist: Generating music and
+   vocabulary constrained lyrics. In Proceedings of the 29th acm international conference on
+
+
+                                              21
+   multimedia (pp. 1002–1011).
+Melistas, T., Giannakopoulos, T., & Paraskevopoulos, G. (2021). Lyrics and vocal melody
+   generation conditioned on accompaniment. In Proceedings of the 2nd workshop on nlp for
+   music and spoken audio (nlp4musa) (pp. 11–16).
+Meseguer-Brocal, G., Cohen-Hadria, A., & Peeters, G. (2020). Creating DALI, a large dataset
+   of synchronized audio, lyrics, and notes. Transactions of the International Society for Music
+   Information Retrieval , 3 (1).
+Nichols, E., Morris, D., Basu, S., & Raphael, C. (2009). Relationships between lyrics and
+   melody in popular music. In Ismir 2009-proceedings of the 11th international society for
+   music information retrieval conference (pp. 471–476).
+Nikolov, N. I., Malmi, E., Northcutt, C., & Parisi, L. (2020). Rapformer: Conditional rap lyrics
+   generation with denoising autoencoders. In Proceedings of the 13th international conference
+   on natural language generation (pp. 360–373).
+Noske, F., & Benton, R. (1988). French song from berlioz to duparc: The origin and develop-
+   ment of the m lodie. Courier Corporation.
+Oliveira, H. G. (2015). Tra-la-lyrics 2.0: Automatic generation of song lyrics on a semantic
+   domain. Journal of Artificial General Intelligence, 6 (1), 87.
+Oliveira, H. R. G., Cardoso, F. A., & Pereira, F. C. (2007). Tra-la-lyrics: An approach to
+   generate text based on rhythm. In Proceedings of the 4th. international joint workshop on
+   computational creativity.
+OpenAI. (2023). Gpt-4 technical report.
+OpenAI. (2024). Chatgpt 5.1. https://chat.openai.com. (Large language model)
+Ormazabal, A., Artetxe, M., Agirrezabal, M., Soroa, A., & Agirre, E. (2022). Poelm: A meter-
+   and rhyme-controllable language model for unsupervised poetry generation. arXiv preprint
+   arXiv:2205.12206 .
+Ou, L., Gu, X., & Wang, Y. (2022). Transfer learning of wav2vec 2.0 for automatic lyric
+   transcription. In P. Rao et al. (Eds.), Proceedings of the 23rd international society for music
+   information retrieval conference, ISMIR 2022, bengaluru, india, december 4-8, 2022 (pp.
+   891–899). Retrieved from https://archives.ismir.net/ismir2022/paper/000107.pdf
+Ou, L., Ma, X., Kan, M.-Y., & Wang, Y. (2023, July). Songs across borders: Singable
+   and controllable neural lyric translation. In Proceedings of the 61st annual meet-
+   ing of the association for computational linguistics (volume 1: Long papers) (pp. 447–
+   467). Toronto, Canada: Association for Computational Linguistics. Retrieved from
+   https://aclanthology.org/2023.acl-long.27
+Papineni, K., Roukos, S., Ward, T., & Zhu, W.-J. (2002). Bleu: a method for automatic eval-
+   uation of machine translation. In Proceedings of the 40th annual meeting of the association
+   for computational linguistics (pp. 311–318).
+Potash, P., Romanov, A., & Rumshisky, A. (2015). GhostWriter: Using an LSTM for automatic
+   rap lyric generation. In Proceedings of the 2015 conference on empirical methods in natural
+   language processing (pp. 1919–1924).
+Qian, T., Lou, F., Shi, J., Wu, Y., Guo, S., Yin, X., & Jin, Q. (2023, July). UniLG: A
+   unified structure-aware framework for lyrics generation. In Proceedings of the 61st an-
+   nual meeting of the association for computational linguistics (volume 1: Long papers) (pp.
+   983–1001). Toronto, Canada: Association for Computational Linguistics. Retrieved from
+   https://aclanthology.org/2023.acl-long.56
+Qian, T., Shi, J., Guo, S., Wu, P., & Jin, Q. (2022). Training strategies for automatic song
+   writing: A unified framework perspective. In Icassp 2022-2022 ieee international conference
+   on acoustics, speech and signal processing (icassp) (pp. 4738–4742).
+Sergio Oramas, F. G., Luis Espinosa-Anke, & Serra, X. (2018). Natural language processing
+   for music knowledge discovery. Journal of New Music Research, 47 (4), 365-382. Retrieved
+   from https://doi.org/10.1080/09298215.2018.1488878
+Sheng, Z., Song, K., Tan, X., Ren, Y., Ye, W., Zhang, S., & Qin, T. (2021). SongMASS:
+   Automatic song writing with pre-training and alignment constraint. In Proceedings of the
+   aaai conference on artificial intelligence (Vol. 35, pp. 13798–13805).
+
+
+                                               22
+Sparck Jones, K. (1972). A statistical interpretation of term specificity and its application in
+  retrieval. Journal of documentation, 28 (1), 11–21.
+Susanto, R. H., Chollampatt, S., & Tan, L. (2020). Lexically constrained neural machine
+  translation with levenshtein transformer. arXiv preprint arXiv:2004.12681 .
+Tang, Y., Tran, C., Li, X., Chen, P.-J., Goyal, N., Chaudhary, V., . . . Fan, A. (2020). Multi-
+  lingual translation with extensible multilingual pretraining and finetuning. arXiv preprint
+  arXiv:2008.00401 .
+Tian, Y., Narayan-Chen, A., Oraby, S., Cervone, A., Sigurdsson, G., Tao, C., . . . Peng, N.
+  (2023, July). Unsupervised melody-to-lyrics generation. In Proceedings of the 61st an-
+  nual meeting of the association for computational linguistics (volume 1: Long papers) (pp.
+  9235–9254). Toronto, Canada: Association for Computational Linguistics. Retrieved from
+  https://aclanthology.org/2023.acl-long.513
+Tong, Y., Liu, Y., Wang, J., & Xin, G. (2019). Text steganography on RNN-generated lyrics.
+  Mathematical Biosciences and Engineering, 16 (5), 5451–5463.
+Wang, S., Tan, Z., & Liu, Y.           (2022, May).       Integrating vectorized lexical con-
+  straints for neural machine translation. In Proceedings of the 60th annual meeting
+  of the association for computational linguistics (volume 1: Long papers) (pp. 7063–
+  7073). Dublin, Ireland: Association for Computational Linguistics. Retrieved from
+  https://aclanthology.org/2022.acl-long.487
+Watanabe, K., & Goto, M. (2021). Atypical lyrics completion considering musical audio
+  signals. In Multimedia modeling: 27th international conference, mmm 2021, prague, czech
+  republic, june 22–24, 2021, proceedings, part i 27 (pp. 174–186).
+Watanabe, K., Matsubayashi, Y., Fukayama, S., Goto, M., Inui, K., & Nakano, T. (2018).
+  A melody-conditioned lyrics language model. In Proceedings of the 2018 conference of the
+  north american chapter of the association for computational linguistics: Human language
+  technologies, volume 1 (long papers) (pp. 163–172).
+Wu, X., Du, Z., Guo, Y., & Fujita, H. (2019). Hierarchical attention based long short-term
+  memory for Chinese lyric generation. Applied Intelligence, 49 , 44–52.
+Xue, L., Song, K., Wu, D., Tan, X., Zhang, N. L., Qin, T., . . . Liu, T.-Y. (2021). DeepRapper:
+  Neural rap generation with rhyme and rhythm modeling. In Proceedings of the 59th annual
+  meeting of the association for computational linguistics and the 11th international joint
+  conference on natural language processing (volume 1: Long papers) (pp. 69–81).
+Yu, Y., Srivastava, A., & Canales, S. (2021). Conditional LSTM-GAN for melody generation
+  from lyrics. ACM Transactions on Multimedia Computing, Communications, and Applica-
+  tions (TOMM), 17 (1), 1–20.
+Zhang, L., Zhang, R., Mao, X., & Chang, Y. (2022). QiuNiu: A Chinese lyrics generation
+  system with passage-level input. In Proceedings of the 60th annual meeting of the association
+  for computational linguistics: System demonstrations (pp. 76–82).
+Zhang, R., Mao, X., Li, L., Jiang, L., Chen, L., Hu, Z., . . . Huang, M. (2022). Youling: an
+  AI-assisted lyrics creation system. arXiv preprint arXiv:2201.06724 .
+Zhang, X., & Cross, I. (2021). Analysing the relationship between tone and melody
+  in chaozhou songs. Journal of New Music Research, 50 (4), 299-311. Retrieved from
+  https://doi.org/10.1080/09298215.2021.1974490
+Zhang, Z., Yu, Y., & Takasu, A. (2024). Controllable syllable-level lyrics generation from
+  melody with prior attention. IEEE Transactions on Multimedia.
+
+
+
+Appendix A. Vowel Length Definition
+
+To approximate the relative duration tendencies of English vowels, we categorize CMU
+phonemes into three coarse groups based on their typical behavior in singing: short
+vowels (assigned value 0), long vowels (value 1), and diphthongs (value 2). Specifically,
+we define the mapping as AH, UH, IH, ER, EH, and AE → 0; AA, IY, UW, and AO →
+
+                                              23
+1; and AY, OW, EY, AW, and OY → 2. While this categorization does not aim to cap-
+ture the full phonetic complexity of English vowels, it serves as a lightweight heuristic
+that reflects broad differences in vowel sustain. In singing practice, diphthongs gener-
+ally require longer or more flexible melodic spans, tense vowels can be sustained more
+comfortably, and lax vowels tend to occupy shorter durations. Our goal is therefore
+not precise phonological modeling, but to provide the system with a simple prosodic
+prior that improves melody–syllable alignment.
+
+
+Appendix B. Prompt for ChatGPT
+
+When adopting ChatGPT as baseline, here is the instruction prompt.
+You are a melody-conditioned lyric generator. I will provide a melody
+paragraph composed of several lines. Each line contains a sequence of
+notes written as "onset,offset,pitch". Your task is:
+
+1. Treat each melody paragraph independently. Do NOT maintain coherence
+   across paragraphs.
+2. For each paragraph, generate exactly one lyric line per melody line.
+3. Assume one note = one syllable. Your lyrics must match this by
+   producing a natural English lyric with the same number of syllables as
+   the number of notes in that line.
+4. Style is free: poetic, emotional, narrative, atmospheric|anything
+   that fits musically.
+5. Do NOT include explanations or analysis.
+6. Output must be in a single code block.
+7. Concatenate lyric lines using the literal string "\n".
+8. Text only inside the code block: no hyphens, no extra formatting,
+   no syllable markers.
+
+Example input:
+
+"0": [
+  "0.95,1.43,45 1.43,1.91,49 ...",
+  "5.25,5.73,45 5.73,6.69,57 ...",
+  ...
+]
+
+You must reply with a code block containing one lyric line per melody
+line, joined using "\n".
+
+
+Appendix C. Ethics Statement
+
+In our human evaluation, we gathered evaluation scores without personal identifiers
+to ensure objective and fair comparison. Participants only provided ratings, with no
+other information being collected. Participation was entirely voluntary, with formal
+consent obtained from each participant. After participation, evaluators were compen-
+sated based on the time they spent completing the questionnaire. We have ensured
+the questionnaire is free from any offensive content. The process of collecting human
+
+                                           24
+annotations has received a review exemption from the Institutional Review Board
+of the National University of Singapore (NUS-IRB), under Reference Code Number:
+2022-813.
+
+
+Appendix D. Limitations
+
+Although our system makes measurable progress toward melody-to-lyric generation,
+the task remains intrinsically challenging, and the model does not produce flawless
+outputs. As illustrated in the last row of Figure 1, the melody may occasionally place
+emphasis on a syllable that conflicts with natural pronunciation (e.g., stressing the
+second syllable of the word “baby”), resulting in unnatural delivery. Moreover, this
+work does not fully address several important challenges. One such limitation is the
+rigidity of length control. While lyrics are influenced by melodic structure, human
+lyricists do not always adhere strictly to the note-by-note syllable count, and slight
+deviations are often necessary to preserve semantic clarity or fluency. Introducing con-
+trolled flexibility through prompt-based mechanisms is feasible, but achieving stable
+melody–lyric alignment under flexible length settings remains non-trivial and is left
+for future exploration.
+   A second limitation lies in our handling of melody input. The current normalization
+approach—scaling all timing information by the shortest note duration within each
+paragraph—may be unstable, as different paragraphs can have different minimum
+note durations. It may also fail to fully account for variations caused by different
+time signatures or expressive timing. Future work may benefit from assuming access
+to musically meaningful metric information such as quantized MIDI with bpm and
+measure-level structure. Such representations could lead to more robust modeling and
+improved interpretability of melody-related cues.
+
+
+
+
+                                          25
+

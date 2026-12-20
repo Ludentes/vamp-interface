@@ -1,0 +1,352 @@
+                                                ALIGNING LANGUAGE MODELS FOR LYRIC-TO-MELODY GENERATION WITH
+                                                               RULE-BASED MUSICAL CONSTRAINTS
+
+                                                 Hao Meng1               Siyuan Zheng1               Shuran Zhou1             Qiangqiang Wang1                   Yang Song1
+                                                                              1
+                                                                    Zuoyebang Education Technology, Beijing, China
+                                                   {menghao05, zhengsiyuan02, zhoushuran, wangqiangqiang, songyang}@zuoyebang.com
+
+
+                                                                     ABSTRACT                                      been directly applied to this problem. Models like SongComposer
+
+
+
+
+arXiv:2604.18489v1 [cs.SD] 20 Apr 2026
+                                                                                                                   [3] and SongGLM [4] have demonstrated that by fine-tuning a pre-
+                                         Large Language Models (LLMs) show promise in lyric-to-melody
+                                                                                                                   trained LLM on lyric-melody pairs, it can learn to generate coherent
+                                         generation, but models trained with Supervised Fine-Tuning (SFT)
+                                                                                                                   melodies in an end-to-end, autoregressive manner.
+                                         often produce musically implausible melodies with issues like poor
+                                                                                                                        Despite these advances, the standard Supervised Fine-Tuning
+                                         rhythm and unsuitable vocal ranges, a phenomenon we term ”con-
+                                                                                                                   (SFT) paradigm has a critical limitation: it learns to imitate the sta-
+                                         straint violation”. To address this, we propose a novel alignment
+                                                                                                                   tistical patterns in the training data but lacks robust adherence to
+                                         framework that instills musical knowledge without human anno-
+                                                                                                                   musical principles. Consequently, SFT-based models often gener-
+                                         tation. We define rule-based musical constraints to automatically
+                                                                                                                   ate melodies with musically implausible artifacts, or constraint vi-
+                                         generate a preference dataset from an SFT model’s outputs. The
+                                                                                                                   olations [8, 3]. These include monotonous pitch sequences, rhyth-
+                                         model is then aligned through a sequential process, first using Di-
+                                                                                                                   mically awkward note durations, melodies that fall outside a com-
+                                         rect Preference Optimization (DPO) on paired preference data,
+                                                                                                                   fortable human vocal range, or failures to correctly align lyrics with
+                                         followed by Kahneman-Tversky Optimization (KTO) on unpaired
+                                                                                                                   notes. Such flaws render the generated music unsuitable for real-
+                                         negative samples. Experimental results demonstrate that our aligned
+                                                                                                                   world deployment, such as providing inspiration for musicians or
+                                         model substantially reduces rule violations and outperforms strong
+                                                                                                                   powering interactive voice agents.
+                                         baselines in both objective and subjective evaluations, generating
+                                                                                                                        Therefore, to move beyond simple imitation and correct these
+                                         melodies with substantially improved musicality and coherence. An
+                                                                                                                   flaws, it is essential to introduce a subsequent alignment stage that
+                                         interactive demo with audio comparisons is available at https:
+                                                                                                                   refines the model’s output based on human or expert-defined musi-
+                                         //arain233.github.io/AligningMelody-demo.
+                                                                                                                   cal preferences [12]. To steer model behavior towards human pref-
+                                             Index Terms— Lyric-to-melody generation, large language               erences, Reinforcement Learning from Human Feedback (RLHF)
+                                         models, preference alignment, musical constraints, direct preference      [13] has become a standard alignment technique. However, RLHF
+                                         optimization                                                              is notoriously complex and computationally expensive, and its re-
+                                                                                                                   liance on large-scale human annotation creates a significant bottle-
+                                                                1. INTRODUCTION                                    neck [14]. This work posits that for domains where basic symbolic-
+                                                                                                                   level principles–such as constraints on pitch range, note duration,
+                                         The advent of Large Language Models (LLMs) has catalyzed a                and vocal register–are well-defined, expert knowledge can be codi-
+                                         paradigm shift across numerous domains of artificial intelligence,        fied into deterministic rules, providing a scalable and cost-effective
+                                         from natural language understanding to complex reasoning [1]. In          alternative to human feedback.
+                                         the realm of creative arts, LLMs are increasingly being leveraged for          We introduce a novel framework for aligning LLMs for lyric-to-
+                                         generative tasks, spanning from large-scale raw audio generation [2]      melody generation using rule-based musical constraints. Our main
+                                         to the composition of symbolic music [3, 4]. Lyric-to-melody gen-         contributions are:
+                                         eration, a core challenge in automatic songwriting, has emerged as              • A comprehensive set of five rule-based musical constraints
+                                         a particularly promising application area, offering significant value             that formalize fundamental principles of melody writing, tar-
+                                         from providing creative inspiration to both amateur enthusiasts and               geting common failure modes of generative models.
+                                         professional musicians.
+                                                                                                                         • A fully automated pipeline for generating a large-scale prefer-
+                                              Moreover, with the rise of voice-based interaction, singing is be-
+                                                                                                                           ence dataset. By using our rules to evaluate the SFT model’s
+                                         coming a crucial component for more expressive voice agents. Con-
+                                                                                                                           outputs, we create both paired (winner, loser) and unpaired
+                                         sequently, leading conversational AIs like Step-Audio [5], GLM-4-
+                                                                                                                           (loser-only) data without any human intervention.
+                                         Voice [6], and Doubao [7], have incorporated this capability. How-
+                                         ever, while these models can vocalize simple phrases, they often pro-           • A sequential alignment strategy that first applies Direct Pref-
+                                         duce musically implausible or aesthetically unappealing melodies                  erence Optimization (DPO) and then Kahneman-Tversky Op-
+                                         when faced with creative or complex lyrics. This highlights that                  timization (KTO) to effectively learn from the entire spectrum
+                                         high-fidelity generation requires a nuanced understanding of both                 of preference signals.
+                                         linguistic semantics and musical structure [8].                                Extensive experiments demonstrating that our method sub-
+                                              Early approaches to this task often relied on encoder-decoder        stantially reduces musical errors and achieves state-of-the-art per-
+                                         architectures, such as SongMASS [9], or template-based systems            formance on both objective and subjective metrics, validating the
+                                         like TeleMelody [10, 11], which aimed to bridge the gap between           efficacy of rule-based alignment as a scalable and cost-effective
+                                         lyrics and melody through intermediate representations. More re-          paradigm for instilling domain-specific knowledge into generative
+                                         cently, the powerful sequence modeling capabilities of LLMs have          models.
+                                                            Preference Data Generation
+
+                                                           Rule-based                                   Direct Preference
+                                                            Musical                                       Optimization
+                                                           Contraints                                        (DPO)
+                               带你去看天荒地老                                                                                             Aligned
+                                                     •   Format Constraint        Paired data                                     Lyric2Melody
+                              Supervised             •   Lyric Constraint                              Kahneman-Tversky              Model
+                           Fine-Tuning(SFT)          •   Note Constraint                                 OptimizAtion
+    Pretrained LLM                                   •   Duration Constraint                                (KTO)
+                                                     •   Register Constraint
+                                                                                  Unpaired data
+
+
+
+Fig. 1. The overall framework of our proposed method. An LLM is first fine-tuned via SFT. Then, a preference dataset is automatically
+generated by evaluating the SFT model’s outputs against a set of rule-based musical constraints. Finally, the model is aligned using a
+sequential DPO and KTO process.
+
+
+                            2. METHOD                                          erated melodies.
+                                                                                    1. Format Constraint: This is a fundamental syntactic check
+2.1. Framework Overview                                                        to ensure the model’s output adheres to the defined symbolic repre-
+                                                                               sentation. The output must be correctly parsable into a sequence of
+Our proposed framework aligns a pretrained LLM for high-quality
+                                                                               ‘(lyric, pitch, duration)‘ tuples.
+lyric-to-melody generation through a three-stage process, as illus-
+                                                                                    2. Lyric Constraint: The generated melody must accurately
+trated in Figure 1.
+                                                                               correspond to the input lyrics. Let Lin = (w1 , w2 , . . . , wm ) be the
+     1. Supervised Fine-Tuning (SFT): We begin with a pretrained               sequence of words in the input lyric. Let Lout be the sequence of
+LLM and fine-tune it on a large corpus of paired lyric-melody data.            non-melisma lyric tokens extracted from the generated output. This
+This initial stage equips the model with the fundamental ability to            constraint requires that Lout is a valid segmentation of Lin .
+map lyrical input to a melodic output in the specified symbolic for-                3. Note Constraint (Monotony Avoidance): To prevent
+mat.                                                                           musically uninteresting melodies dominated by a single pitch,
+     2. Preference Data Generation: The SFT model is then used                 we constrain the amount of consecutive note repetition. Let
+to generate multiple melody candidates for a large, diverse set of             P = (p1 , p2 , . . . , pn ) be the sequence of pitches in the gener-
+unseen lyrics. Each generated melody is evaluated against our set              ated melody. The constraint is satisfied if the ratio of consecutive
+of rule-based musical constraints. Based on this evaluation, we                identical pitches does not exceed a threshold τnote :
+automatically construct a preference dataset containing both paired
+                                                                                                    Pn−1
+data (a rule-compliant ”winner” and a rule-violating ”loser”) and un-                                  i=1 I(pi = pi+1 )
+paired data (collections of rule-violating outputs for prompts where                                                      ≤ τnote ,                 (1)
+                                                                                                            n−1
+no compliant melody was generated).
+     3. Sequential Alignment: Finally, we perform a post-training              where I(·) is the indicator function.
+alignment phase on the SFT model. We employ a sequential opti-                      4. Duration Constraint (Rhythmic Plausibility): This rule en-
+mization strategy that first refines the model with DPO [15] on the            sures that note durations are rhythmically sensible and performable.
+paired data and then further tunes it with KTO [16] on the unpaired            It comprises two conditions:
+negative samples. This process fine-tunes the model to prefer musi-                • Note Length: Each note duration di must fall within a per-
+cally plausible outputs, resulting in our final aligned Lyric2Melody                 ceptually valid range: dmin ≤ di ≤ dmax . This prevents
+model.                                                                               notes from being too short to be heard or unnaturally long.
+                                                                                   • Final Note Length: The final note of a musical phrase typ-
+2.2. Symbolic Melody Representation                                                  ically has a longer, more conclusive duration. We enforce a
+                                                                                     separate, longer range for the final note’s duration, dn .
+We adopt a human-readable and machine-parsable symbolic format
+to represent melodies, drawing inspiration from previous works [3].                5. Register Constraint (Vocal Range): To ensure the generated
+A melody is tokenized into a sequence of note events delimited by |.           melody is singable by an average person, all pitches must lie within
+Each note event N is formally defined as a tuple N = (l, p, d), where          a typical human vocal range. Let P be the pitch sequence. The
+l represents the lyric syllable (or - for a melisma), p is the MIDI pitch      constraint requires:
+number, and d is the note duration in milliseconds. This structured
+                                                                                                  pmin ≤ pi ≤ pmax ,      ∀pi ∈ P,                 (2)
+representation ensures a precise alignment between the lyrical con-
+tent and the melodic contour, providing a clear and effective format           where [pmin , pmax ] is a predefined MIDI note range (e.g., C4 to
+for the language model to process and generate.                                C6).
+
+2.3. Rule-based Musical Constraints                                            2.4. Sequential Alignment with DPO and KTO
+To formalize musical common sense, we define five categories of                Our alignment strategy is designed to maximize the learning sig-
+constraints that target frequent and perceptually jarring errors in gen-       nal extracted from the automatically generated preference data. For
+              Table 1. Objective evaluation of different Lyric-to-Melody generation methods on English and Chinese test sets.
+Method                                                  English                                                   Chinese
+                                  PD(%) ↑                DD(%) ↑             MD ↓              PD(%) ↑             DD(%) ↑               MD ↓
+SongMASS                            30.11                  19.61              1.87                 -                    -                   -
+TeleMelody                          30.08                  31.51              3.41               25.08                35.09               3.25
+TeleMelody(RelyMe)                  31.27                  30.99              3.32               27.59                34.70               3.29
+SongComposer                        31.58                  31.44              3.31               30.79                33.68               3.11
+Proposed                            32.37                  37.11              2.63               33.94                43.44               2.58
+
+
+a given input lyric x, we generate k candidate melodies. If this
+set contains at least one rule-compliant melody yw (winner) and             Table 2. Mean Opinion Score (MOS) evaluation for overall musical
+at least one rule-violating melody yl (loser), we form a preference         quality. GT refers to ground truth recordings.
+pair (x, yw , yl ) for DPO training. However, for some prompts, the                          Method                    MOS ↑
+SFT model may fail to generate any rule-compliant melodies. A                                GT                          3.50
+DPO-only approach would discard these instances, wasting valuable
+data about the model’s failure modes. To address this, we collect                            SongMASS                    3.18
+these rule-violating outputs as an unpaired dataset of ”undesirable”                         TeleMelody                  3.09
+responses {yu } and use KTO to learn from them in a subsequent                               TeleMelody(RelyMe)          3.26
+training stage. This sequential approach ensures data efficiency and                         SongComposer                2.92
+robustly targets the model’s weaknesses.                                                     Step-Audio-TTS              3.19
+     Direct Preference Optimization (DPO): DPO directly opti-                                Proposed                    3.42
+mizes the policy model πθ to satisfy preferences by maximizing the
+likelihood of preferred responses over dispreferred ones, without an
+explicit reward model [15]. The loss function is defined as:
+                                                                                                    3. EXPERIMENT
+
+                                                                          3.1. Experimental Setup
+                                                             πθ (yw |x)
+  LDPO (πθ ; πref ) = −E(x,yw ,yl )∼Dpaired log σ β log                     Datasets: Our training data for the SFT stage consists of approxi-
+                                                            πref (yw |x)
+                                                                          mately 800k Chinese and 500k English sentence-level lyric-melody
+                                                   πθ (yl |x)
+                                           − β log                  , (3)   pairs, aggregated from the SongComposer dataset and proprietary
+                                                   πref (yl |x)             sources. For evaluation, we curated a test set of 1000 sentences (500
+                                                                            Chinese, 500 English) from the GTSinger dataset, ensuring no over-
+where πref is a frozen copy of the initial SFT model, β is a hyperpa-       lap with the training set. The preference dataset for alignment was
+rameter controlling the deviation from the reference policy, and σ is       generated by prompting the SFT model with 20k unseen lyrics in
+the logistic function.                                                      both languages. The resulting dataset consisted of approximately
+                                                                            90% paired data for DPO and 10% unpaired data for KTO.
+    Kahneman-Tversky Optimization (KTO): KTO is an align-                   Evaluation Metrics: We evaluate the models using both objective
+ment method that learns from binary labels of ”desirable” or ”unde-         and subjective metrics.
+sirable” generations, rather than explicit pairs [16]. Since our un-
+paired dataset Dunpaired consists solely of undesirable samples, we             • Objective Metrics: Following previous work [10], we use
+use the corresponding part of the KTO loss function to discourage                 three symbolic metrics that compare generated melodies to
+the model from producing such outputs:                                            ground-truth references: Pitch Distribution Similarity (PD,
+                                                                                  %↑), Duration Distribution Similarity (DD, %↑), and Melody
+                                                                                  Distance (MD, ↓). PD and DD measure the cosine similar-
+                                                                                ity of pitch and duration histograms, respectively, while MD
+  LKTO (πθ ; πref ) = E(x,yu )∼Dunpaired log 1                                    uses Dynamic Time Warping (DTW) to compute the distance
+                                                                                 between pitch contours. We process the melodic metrics with
+                                             πθ (yu |x)                        relative normalization to enhance the fairness of the evalua-
+                                    − σ β log                ,       (4)
+                                              πref (yu |x)                        tion.
+                                                                                • Subjective Metrics: We conducted a Mean Opinion Score
+where yu is an undesirable (rule-violating) response.                             (MOS) test. Melodies were synthesized into singing voice
+                                                                                  audio using a custom-trained vocoder. Ten volunteers with
+    Our alignment process is iterative. We first fine-tune the SFT
+                                                                                  musical backgrounds rated the sampled 20 audio clips on a
+model using the DPO loss on the paired dataset Dpaired . Subse-
+                                                                                  scale of 1 to 5 based on overall musical quality, including
+quently, the resulting model is further trained using the KTO loss
+                                                                                  melodiousness and rhythmic appeal.
+on the unpaired dataset Dunpaired . This sequential approach first re-
+fines the model’s preferences with high-quality paired data and then        Baselines: We compare our method against several state-of-the-art
+robustly discourages common failure modes using the broader set of          lyric-to-melody generation systems: SongMASS [9], TeleMelody
+unpaired negative examples.                                                 [10], TeleMelody optimized based on RelyMe [11], and SongCom-
+                           Table 3. Ablation study of the alignment components on English and Chinese test sets.
+Method                                        English                                                                                 Chinese
+                       PD(%) ↑                DD(%) ↑                    MD ↓                               PD(%) ↑                    DD(%) ↑                      MD ↓
+Proposed                 32.37                   37.11                   2.63                                  33.94                      43.44                      2.58
+DPO                      31.22                   37.25                   2.77                                  30.83                      40.98                      2.87
+KTO                      31.62                   37.96                   2.77                                  28.64                      40.53                      3.10
+SFT                      30.42                   36.46                   2.95                                  27.00                      40.02                      3.12
+
+
+poser [3]. For the MOS evaluation, we also include the end-to-                                   2000   Method
+end singing voice generation model Step-Audio-TTS [5] as a strong                                        SFT
+                                                                                                 1750    DPO
+audio-domain baseline.                                                                                   KTO
+Implementation Details: Our model is based on the Qwen2.5-0.5B                                   1500    PROPOSED
+
+
+
+
+                                                                           Violation Frequency
+pretrained LLM [17]. The SFT stage was run for 500,000 steps.
+                                                                                                 1250
+For the alignment stage, we set the DPO/KTO scaling factor β to
+0.1 and used the Adam optimizer with a learning rate of 1 × 10−6 .                               1000
+All models were trained on 8 NVIDIA A800 GPUs. The vocoder                                        750
+for audio synthesis was trained on an internal high-quality singing
+dataset based on the TechSinger[18] architecture.                                                 500
+                                                                                                  250
+3.2. Main Results
+                                                                                                    0
+                                                                                                        1 (Format)     2 (Lyric)    3 (Note)   4 (Duration)   5 (Register)
+Table 1 presents the objective evaluation results. Our proposed                                                                    Rule Type
+method consistently outperforms all baselines on PD and DD for
+both English and Chinese, indicating that the generated melodies
+more closely match the pitch and rhythm characteristics of human-            Fig. 2. Frequency of rule violations on a held-out test set. Our pro-
+composed music. It is worth noting that while SongMASS achieves              posed method substantially reduces violations across all rule types
+the lowest MD on the English set, its significantly lower DD score           compared to the SFT baseline and ablated models.
+suggests this may be an artifact of the DTW alignment algorithm
+rather than a reflection of superior rhythmic quality. Our model,
+in contrast, demonstrates a more balanced and robust performance                  To directly verify that our alignment process successfully
+across all metrics, highlighting its ability to generate melodies that       teaches the model to follow the specified musical rules, we ana-
+are holistically closer to human compositions. This underscores the          lyzed the frequency of rule violations on a held-out set of lyrics.
+importance of the subjective MOS evaluation, which captures the              Figure 2 shows the violation counts for each rule category across
+integrated perceptual quality of the music.                                  different models. The SFT baseline commits a large number of
+     The results of the subjective MOS evaluation are shown in Table         errors, particularly for Duration and Register constraints. This is
+2. This evaluation, which directly assesses perceptual quality, pro-         expected, as these rules define wide valid ranges (e.g., typical vocal
+vides the most compelling evidence of our method’s effectiveness.            range or acceptable note lengths), making it statistically probable
+Our proposed model achieves a MOS of 3.42, significantly surpass-            for unconstrained generations to fall outside these boundaries. Both
+ing all baseline methods. Notably, this score is very close to the           DPO and KTO individually reduce these violations, but our full
+ground truth (GT) audio, which received a score of 3.50, indicating          proposed method achieves the most dramatic reduction across all
+that the melodies generated by our aligned model are perceived by            five categories. This provides direct evidence that the improvements
+human experts as being of nearly human-level quality.                        in objective and subjective scores are driven by the model’s learned
+                                                                             adherence to fundamental musical principles.
+3.3. Ablation Studies and Analysis
+                                                                                                                       4. CONCLUSION
+To dissect the contributions of our sequential alignment strategy,
+we conducted an ablation study, the results of which are presented           In this paper, we addressed the critical challenge of musical plau-
+in Table 3. The full proposed method (SFT+DPO+KTO) achieves                  sibility in LLM-based lyric-to-melody generation. We introduced
+the best overall performance, confirming the synergistic benefit of          a novel alignment framework that uses codified musical constraints
+our sequential alignment strategy. Both DPO-only and KTO-only                to auto-generate preference data for a sequential DPO-KTO process.
+alignment provide substantial improvements over the SFT baseline,            Our approach instills musical domain knowledge into the LLM, sub-
+demonstrating that both components are effective at enhancing mu-            stantially reducing compositional errors and achieving state-of-the-
+sical quality. Interestingly, KTO alone yields the highest DD score,         art results. Evaluations show the generated melodies are superior in
+suggesting it is particularly effective at penalizing the rhythmically       symbolic metrics and human expert perception. This work validates
+implausible durations that constitute a large portion of the unpaired        the potential of rule-based alignment as a scalable and effective al-
+negative data. However, the combination in our proposed model                ternative to human feedback for developing specialized, high-quality
+yields the best results, particularly in PD and MD, confirming the           models. Future work could explore expanding the rule set to encom-
+value of first refining preferences with DPO before robustly pruning         pass more complex harmonic and structural principles or enabling
+failure modes with KTO.                                                      interactive rule definition for user-controllable melody generation.
+                       5. REFERENCES                                  [13] Paul F Christiano, Jan Leike, Tom Brown, Miljan Martic,
+                                                                           Shane Legg, and Dario Amodei, “Deep reinforcement learn-
+ [1] Tom Brown, Benjamin Mann, Nick Ryder, Melanie Sub-                    ing from human preferences,” Advances in neural information
+     biah, Jared D Kaplan, Prafulla Dhariwal, Arvind Neelakantan,          processing systems, vol. 30, 2017.
+     Pranav Shyam, Girish Sastry, Amanda Askell, et al., “Lan-        [14] Long Ouyang, Jeffrey Wu, Xu Jiang, Diogo Almeida, Carroll
+     guage models are few-shot learners,” Advances in neural in-           Wainwright, Pamela Mishkin, Chong Zhang, Sandhini Agar-
+     formation processing systems, vol. 33, pp. 1877–1901, 2020.           wal, Katarina Slama, Alex Ray, et al., “Training language
+ [2] Prafulla Dhariwal, Heewoo Jun, Christine Payne, Jong Wook             models to follow instructions with human feedback,” Advances
+     Kim, Alec Radford, and Ilya Sutskever, “Jukebox: A genera-            in neural information processing systems, vol. 35, pp. 27730–
+     tive model for music,” arXiv preprint arXiv:2005.00341, 2020.         27744, 2022.
+ [3] Shuangrui Ding, Zihan Liu, Xiaowen Dong, Pan Zhang, Rui          [15] Rafael Rafailov, Archit Sharma, Eric Mitchell, Stefano Ermon,
+     Qian, Conghui He, Dahua Lin, and Jiaqi Wang, “Songcom-                Christopher D Manning, and Chelsea Finn, “Direct prefer-
+     poser: A large language model for lyric and melody compo-             ence optimization: Your language model is secretly a reward
+     sition in song generation,” arXiv preprint arXiv:2402.17645,          model,” Advances in Neural Information Processing Systems,
+     2024.                                                                 vol. 36, 2023.
+ [4] Jiaxing Yu, Xinda Wu, Yunfei Xu, Tieyao Zhang, Songruoyao        [16] Kawin Ethayarajh, Winnie Xu, Niklas Muennighoff, Dan Ju-
+     Wu, Le Ma, and Kejun Zhang, “Songglm: Lyric-to-melody                 rafsky, and Douwe Kiela, “Kto: Model alignment as prospect
+     generation with 2d alignment encoding and multi-task pre-             theoretic optimization,” arXiv preprint arXiv:2402.01306,
+     training,” arXiv preprint arXiv:2402.18107, 2024.                     2024.
+
+ [5] Ailin Huang, Bingxin Li, Bruce Wang, Boyong Wu, Chao             [17] An Yang, Baosong Yang, Beichen Zhang, Binyuan Hui,
+     Yan, Chengli Feng, Heng Wang, Hongyu Zhou, Hongyuan                   Bo Zheng, Bowen Yu, Chengyuan Li, Dayiheng Liu, Fei
+     Wang, Jingbei Li, et al., “Step-audio-aqaa: a fully end-to-           Huang, Haoran Wei, et al., “Qwen2. 5 technical report,” arXiv
+     end expressive large audio language model,” arXiv preprint            preprint arXiv:2412.15115, 2024.
+     arXiv:2506.08967, 2025.                                          [18] Wenxiang Guo, Yu Zhang, Changhao Pan, Rongjie Huang,
+                                                                           Li Tang, Ruiqi Li, Zhiqing Hong, Yongqi Wang, and Zhou
+ [6] Aohan Zeng, Zhengxiao Du, Mingdao Liu, Kedong Wang,
+                                                                           Zhao,    “Techsinger: Technique controllable multilingual
+     Shengmin Jiang, Lei Zhao, Yuxiao Dong, and Jie Tang, “Glm-
+                                                                           singing voice synthesis via flow matching,” in Proceedings of
+     4-voice: Towards intelligent and human-like end-to-end spo-
+                                                                           the AAAI Conference on Artificial Intelligence, 2025, vol. 39,
+     ken chatbot,” arXiv preprint arXiv:2412.02612, 2024.
+                                                                           pp. 23978–23986.
+ [7] Ye Bai, Haonan Chen, Jitong Chen, Zhuo Chen, Yi Deng,
+     Xiaohong Dong, Lamtharn Hantrakul, Weituo Hao, Qingqing
+     Huang, Zhongyi Huang, et al., “Seed-music: A unified frame-
+     work for high quality and controlled music generation,” arXiv
+     preprint arXiv:2409.09214, 2024.
+ [8] Ziwei Ji, Nayeon Lee, Rita Frieske, Tiezheng Yu, Dan Su, Yan
+     Xu, Etsuko Ishii, Ye Jin Bang, Andrea Madotto, and Pascale
+     Fung, “Survey of hallucination in natural language genera-
+     tion,” ACM computing surveys, vol. 55, no. 12, pp. 1–38, 2023.
+ [9] Zhonghao Sheng, Kaitao Song, Xu Tan, Yi Ren, Wei Ye,
+     Shikun Zhang, and Tao Qin, “Songmass: Automatic song writ-
+     ing with pre-training and alignment constraint,” in Proceed-
+     ings of the AAAI Conference on Artificial Intelligence, 2021,
+     vol. 35, pp. 13798–13805.
+[10] Zeqian Ju, Peiling Lu, Xu Tan, Rui Wang, Chen Zhang,
+     Songruoyao Wu, Kejun Zhang, Xiang-Yang Li, Tao Qin, and
+     Tie-Yan Liu, “Telemelody: Lyric-to-melody generation with a
+     template-based two-stage method,” in Proceedings of the 2022
+     Conference on Empirical Methods in Natural Language Pro-
+     cessing, 2022, pp. 5426–5437.
+[11] Chen Zhang, Luchin Chang, Songruoyao Wu, Xu Tan, Tao
+     Qin, Tie-Yan Liu, and Kejun Zhang, “Relyme: Improving
+     lyric-to-melody generation by incorporating lyric-melody re-
+     lationships,” in Proceedings of the 30th ACM International
+     Conference on Multimedia, 2022, pp. 1047–1056.
+[12] Daniel M Ziegler, Nisan Stiennon, Jeffrey Wu, Tom B Brown,
+     Alec Radford, Dario Amodei, Paul Christiano, and Geoffrey
+     Irving, “Fine-tuning language models from human prefer-
+     ences,” arXiv preprint arXiv:1909.08593, 2019.
+

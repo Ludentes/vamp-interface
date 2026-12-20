@@ -1,0 +1,760 @@
+                                                                                                                                               ORIGINAL RESEARCH
+                                                                                                                                                published: 25 April 2017
+                                                                                                                                        doi: 10.3389/fpsyg.2017.00621
+
+
+
+
+                                                Predicting Variation of Folk Songs: A
+                                                Corpus Analysis Study on the
+                                                Memorability of Melodies
+                                                Berit Janssen 1, 2*, John A. Burgoyne 2 and Henkjan Honing 2
+                                                1
+                                                  Meertens Institute, Royal Netherlands Academy of Arts and Sciences, Amsterdam, Netherlands, 2 Music Cognition Group,
+                                                Institute for Logic, Language and Computation, University of Amsterdam, Amsterdam, Netherlands
+
+
+
+                                                We present a hypothesis-driven study on the variation of melody phrases in a collection
+                                                of Dutch folk songs. We investigate the variation of phrases within the folk songs through
+                                                a pattern matching method which detects occurrences of these phrases within folk song
+                                                variants, and ask the question: do the phrases which show less variation have different
+                                                properties than those which do? We hypothesize that theories on melody recall may
+                                                predict variation, and as such, investigate phrase length, the position and number of
+                                                repetitions of a given phrase in the melody in which it occurs, as well as expectancy and
+                                                motif repetivity. We show that all of these predictors account for the observed variation to
+                                                a moderate degree, and that, as hypothesized, those phrases vary less which are rather
+                                                short, contain highly expected melodic material, occur relatively early in the melody, and
+                                                contain small pitch intervals. A large portion of the variance is left unexplained by the
+                          Edited by:            current model, however, which leads us to a discussion of future approaches to study
+                Geraint A. Wiggins,             memorability of melodies.
+Queen Mary University of London, UK
+                                                Keywords: music information retrieval, music cognition, recall, memorability, stability, folk songs, corpus analysis
+                        Reviewed by:
+                     Esther Adi-Japha,
+              Bar-Ilan University, Israel
+             Andrei Radu Teodorescu,            1. INTRODUCTION
+              Tel Aviv University, Israel
+                   *Correspondence:
+                                                Songs and instrumental pieces in a musical tradition are subject to change: as they are adopted by a
+                         Berit Janssen          new generation of listeners and musicians, they evolve into something new while retaining some of
+             berit.janssen@gmail.com            their original characteristics. The current article investigates to what extent this change of melodies
+                                                may be explained by hypotheses on the memorability of melodies.
+                   Specialty section:              To address this question, we investigate a corpus of folk songs collected in the second half of the
+         This article was submitted to          twentieth century, in which we can identify groups of variants. The variants are results of real-life
+                             Cognition,         melody transmission, something which would be difficult to study in an experimental setting, but
+               a section of the journal         for which the present folk song collection possesses high ecological validity. In folk song research,
+               Frontiers in Psychology
+                                                there is a long-standing interest in those melodic segments which resist change during melody
+         Received: 24 October 2017              transmission. This resistance to change is also referred to as stability (Bronson, 1951).
+           Accepted: 04 April 2017                 According to models of cultural evolution, the relative frequency of cultural artifacts can be
+           Published: 25 April 2017
+                                                explained based on drift alone: certain phrases might have been copied more frequently than others
+                            Citation:           purely based on chance, and the relative stability of a given phrase in a collection of folk songs would
+        Janssen B, Burgoyne JA and
+                                                be random (Henrich and Boyd, 2002). We hypothesize, instead, that stability can be predicted
+  Honing H (2017) Predicting Variation
+    of Folk Songs: A Corpus Analysis
+                                                through the memorability of melodies.
+         Study on the Memorability of              To quantify stability, or the amount of variation a folk song segment undergoes through oral
+     Melodies. Front. Psychol. 8:621.           transmission, we follow Bronson’s notion that “there is probably no more objective test of stability
+      doi: 10.3389/fpsyg.2017.00621             than frequency of occurrence.” (Bronson, 1951, p. 51). We formalize the relative stability of a
+
+
+Frontiers in Psychology | www.frontiersin.org                                        1                                                April 2017 | Volume 8 | Article 621
+Janssen et al.                                                                                                     Predicting Variation of Folk Songs
+
+
+
+melodic segment as its frequency of occurrence across variants             end, 16 participants were instructed to rate how well artificial
+of the same folk song. We focus on melodic phrases from the folk           variants of 14 folk songs confirmed their expectancy. The variants
+songs and employ a novel pattern matching method to determine              of the folk songs were generated by scrambling the notes at
+whether or not a match for a given phrase may be found in a given          the end of each song, maintaining the rhythmical structure
+folk song variant, based on similarity measures tested in Music            and the end note. Afterwards, participants had to identify the
+Information Retrieval, and evaluated on a subset of folk songs             melodies they had encountered in the first part of the experiment,
+in previous work (Janssen et al., in press). We then test whether          presented along with previously unheard melodies. The hit rates
+there is a statistical relationship between a given phrase’s matches       were positively correlated with the expectancy rating, indicating
+in variants, and the same phrase’s memorability, i.e., properties          that those melodies which conform best to melodic expectations
+which might facilitate its recall.                                         of listeners are also most reliably recalled.
+    Part of our predictions for the memorability of melodies                   An alternative prediction would be that it is actually
+are drawn from serial recall experiments, which typically test             more unexpected items which are easier remembered. This
+how well participants in studies remember word lists—presented             is corroborated by evidence from free recall, where items
+visually or auditorily—or purely visual or spatial cues. Based             which are unusual are usually better remembered (von Restorff,
+on this research, we can expect that the length of a phrase                1933). For music, Müllensiefen and Halpern (2014) found that
+might influence its memorability: a phrase with many notes                 memorability of melodies was increased if they contained a
+contains more items that need to be correctly reproduced, and              large amount of unique motifs, i.e., melodic material which is
+will therefore be harder to remember than a phrase with few                unusual and therefore unexpected. This means that expectancy
+notes. This does not take into account effects of chunking,                may influence variation of melodies in opposing ways, which we
+which might reduce the memory load of phrases with many                    both adopt as hypotheses (see hypotheses 4a and 4b in the list of
+notes (Miller, 1956). Recall experiments with lists of different           hypotheses below).
+lengths have shown that increasing the length of a memorized list              Different formalizations of melodic expectancy exist, among
+decreases the proportion of correctly recalled items (Ward, 2002).         which the influential implication-realization theory by Narmour
+Moreover, rehearsal in the form of phrase repetitions might play a         (1990) predicts that the direction and distance, or pitch interval,
+role: a phrase that is repeated several times within a melody might        between two ensuing musical tones implies the direction and
+be memorized more faithfully than a phrase that only occurs once           size of the next pitch interval. Schellenberg (1996) quantified
+in each verse. The repetition can be considered rehearsal, which           the principles that Narmour defined, such that for a given
+has been shown to increase retention of items (Murdock and                 implicative pitch interval, there is a measurable expectancy of
+Metcalfe, 1978).                                                           which note is likely to ensue. He performed three listening
+    Besides, the position of a melodic phrase within a piece might         experiments in which listeners rated how well the last note
+influence its memorability: in serial recall experiments, these            fulfilled their expectations after listening to excerpts from British
+effects are known as serial position effects (Deese and Kaufman,           and Chinese folk songs, and from atonal music, and reanalyzed
+1957). When the start of lists is remembered better, this is               data from Unyk and Carlsen (1987). His experiments showed
+considered a primacy effect (Murdock, 1962). When words were               that the quantified implication-realization principles were highly
+presented auditorily, Crowder and Morton (1969) found that the             correlated with listeners’ expectancies.
+end of lists were remembered better, which might lead one to                   Schellenberg found that Narmour’s model can be reduced
+expect that melodies, also auditory in nature, exhibit a recency           to two factors, pitch proximity and pitch reversal, without
+effect. However, in Rubin’s (1977) experiments on long-term                significant loss in explanatory power (Schellenberg, 1997).
+retention of well-known spoken word passages (the Preamble                 Hence, Schellenberg’s simplified model can be considered a
+to the constitution of the United States, Psalm 23, and Hamlet’s           quantification of expectancy, which may predict how well a given
+monolog from the eponymous Shakespeare play), words at the                 melody is retained in a musical tradition.
+start of such a passage are recalled better than items in the middle           Inspired by an article by Meyer (1957), Conklin and Witten
+or at the end. As this situation is maybe closest to singing a             (1995) approach expectancy with information-theoretical
+folk song from memory, we assume that phrases at the start                 measures: according to Meyer’s theory, expectancies are
+of melodies may also be more stable. Of course, serial position            generated by learned probabilities of given events. A listener
+effects may be caused by an individual’s more frequent exposure            expects musical events she has heard frequently before, and
+to items early or late in a melody (Ward, 2002), in which case             will be surprised by musical events she hears for the first time.
+we would expect that rehearsal is more important than serial               Conklin and Witten assume that this learning, and hence
+position to explain the stability of melodic segments.                     expectancy, can be based on different musical aspects, such as
+    Next to these general hypotheses on recall, we test hypotheses         pitches, pitch intervals or durations, among others. For this, they
+based on melody recall research. Firstly, a significant body of            developed a predictive model based on various musical aspects,
+research links melody recall to expectancy. According to Kleeman           which they refer to as viewpoints.
+(1985), only music which can be processed by listeners based on                Conklin and Witten’s model applies Prediction by Partial
+their musical expectations, will be selected for transmission in           Matching (Cleary and Witten, 1984) to a given note event,
+a musical tradition (p. 17). Supporting this, Schmuckler (1997)            expressed by one or several viewpoints. Prediction by Partial
+found a relationship between expectancy ratings and melody                 Matching (PPM) is a statistical model that is trained on the
+recall in an experimental study on folk song melodies. To this             frequencies of n-grams, or sequences of n symbols, in a collection
+
+
+Frontiers in Psychology | www.frontiersin.org                          2                                           April 2017 | Volume 8 | Article 621
+Janssen et al.                                                                                                    Predicting Variation of Folk Songs
+
+
+
+of documents, and which can then be used to predict a symbol               to facilitate learning in various domains (Gobet et al.,
+in an unseen document given its context. In music prediction,              2001).
+the symbols are musical notes, described by various viewpoints,               Based on the above observations, in the current paper we
+e.g., pitch, duration, pitch interval, or accentuation. If the model       investigate the following five hypotheses of how variation of folk
+encounters a note sequence it has not seen in the learning phase,          songs may be predicted through theories on melody recall:
+it will backtrack to the next shorter note sequence which it did
+                                                                           1. Shorter phrases show less variation.
+encounter, and use the frequency of the shorter sequence to
+                                                                           2. Phrases which repeat within their source melody show less
+predict the following note.
+                                                                              variation.
+   Pearce and Wiggins (2004) extended Conklin and Witten’s
+                                                                           3. Phrases which occur early in their source melody show less
+model such that the length of the musical sequence, or the
+                                                                              variation.
+order of the n-gram, is variable. Pearce and Wiggins confirmed
+                                                                           4. A phrases’ expectancy is related to its variation.
+that statistical information as modeled by their system, dubbed
+IDyOM (Information Dynamics of Music)1 , predicts listener’s                 (a) Phrases which contain highly expected melodic material
+expectancy ratings from various listening experiments on folk                    show less variation.
+songs, hymns and single intervals to a great extent (Pearce and              (b) Phrases which contain highly surprising melodic material
+Wiggins, 2012).                                                                  show less variation.
+   Some recent corpus studies of popular music have indicated
+                                                                           5. Phrases composed of repeating motifs show less variation.
+that the presence of repeating motifs in a melody or phrase
+may enhance its memorability. As such, Müllensiefen and
+Halpern (2014) investigated a large number of musical features             2. MATERIALS AND METHODS
+derived from music notation of 80 Western pop songs, to
+see which of them would best predict the memorability of                   Our research was carried out using the folk song corpus (FS)
+80 pop song excerpts. The memorability was determined                      from the Meertens Tune Collections2 . This corpus comprises
+in a recall experiment with 34 participants, who listened                  4,125 digitized transcriptions of monophonic songs, of which
+to 40 excerpts and later were presented with all of the                    the largest part has been recorded in field work between 1950
+excerpts, having to indicate whether they had heard the                    and 1980 (Grijp, 2008). 1,245 transcriptions originate from song
+song before, and how pleasant they considered the excerpt                  books of the nineteenth and twentieth century known to contain
+in question. The researchers considered responses on the                   variants to the recorded songs.
+pleasantness to represent implicit memory for the music,                      The corpus has been categorized into tune families, or groups
+through the mere exposure effect (Zajonc, 1980). Müllensiefen              of variants, by domain experts (c.f. Volk and van Kranenburg,
+and Halpern’s results indicate that a melody is more easily                2012), and we use these pre-defined groups to investigate stability
+remembered explicitly if it consists of motifs which are repeated          between song variants. We compare variants from the same
+within the melody. For the implicit memory of melodies,                    tune family. Each variant is considered to represent the variation
+however, it was found that motifs should not repeat too                    imposed by a particular singer or song book editor to a given
+much.                                                                      melody. Consequently, we analyze which phrases of the songs
+   Van Balen et al. (2015) measure the memorability of pop songs           belonging to a tune family vary more, or vary less between
+that participants are likely to have heard through radio and other         different variants: if a phrase occurs in many variants, this means
+media. They register this memorability through reaction times              that this phrase is less subject to change, or more stable.
+in a game. The goal of the game is to indicate whether or not                 To this end, we separate the FS corpus into three sub-
+the player recognizes a given song segment (cf. Burgoyne et al.,           corpora: (1) a training corpus of 360 melodies for which
+2013). If the player’s response is fast, Van Balen and colleagues          annotations of phrase occurrences were available; (2) a test
+surmise that the song segment in question is very memorable, or            corpus of 1,695 melodies with tune families comprising at least
+catchy. They use a range of features to predict the memorability           five variants, but excluding tune families from the training
+of the melodies, among which the features used by Müllensiefen             corpus; (3) a background corpus of 1,000 melodies with tune
+and Halpern (2014).                                                        families comprising very few variants. All melodies which could
+   One of Balen and colleagues’ strongest predictors of                    potentially be related to melodies from the test corpus—because
+memorability turned out to be motif repetivity, which is                   they might be hitherto unrecognized variants of a tune family in
+in line with Müllensiefen and Halpern’s findings on explicit               the test corpus (tune family membership undefined), or because
+melody recall. As our study focusses on melodies which                     they were subtypes of a tune family in the test corpus—were
+were explicitly remembered by their singers, rather than                   excluded from the background corpus.
+pleasantness ratings of these melodies, we therefore adopt                    The training corpus was used to train the computational
+the prediction that motif repetivity will increase a phrase’s              method to find phrase occurrences; the background corpus was
+stability. Motif repetivity can also be seen as related to                 used to train information theoretical models; the test corpus was
+chunking, as repeating motifs would provide meaningful                     used to test the relationship between variation of the folk song
+subdivisions within a phrase. Chunking has been shown                      phrases and their hypothesized memorability.
+
+1 https://code.soundsoftware.ac.uk/projects/idyom-project.                 2 www.liederenbank.nl/mtc.
+
+
+
+
+Frontiers in Psychology | www.frontiersin.org                          3                                          April 2017 | Volume 8 | Article 621
+Janssen et al.                                                                                                               Predicting Variation of Folk Songs
+
+
+
+2.1. Detecting Phrase Occurrences                                                 In the example melody, the shortest phrases (phrase 2 and 4) have
+To quantify the amount of variation, or stability of a given                      a length of seven notes, the longest phrase (phrase 9) has 16 notes.
+melodic phrase (the query phrase), we detect its occurrences in                   According to the prediction of the list length effect, we would
+melodies belonging to the tune family from which it was taken (its                expect the second and fourth phrases to be more stable than the
+source tune family): the more variants of the source tune family                  ninth phrase. Over the whole dataset, phrase length takes values
+the query phrase occurs in, the higher the stability of the phrase.               in the range [3, 26] in the dataset, with a mean of Len = 9.11 and
+    We detect occurrences through pattern matching, or the                        a standard deviation of SD(Len) = 2.23.
+computational comparison of the query phrase to all melodies
+in its source tune family. The extent to which any segment in a                   2.2.2. Influence of Rehearsal
+given melody resembles the query phrase can be detected through                   Rehearsal is modeled based on phrase repetitions: if a phrase is
+various similarity measures. Earlier research on the above-                       repeated multiple times within a melody, it is subject to more
+mentioned training corpus with phrase occurrence annotations                      rehearsal, hence it may be expected to be more stable. The
+has shown that a combined measure of the similarity measures                      resulting predictor, phrase repetition, is measured by counting
+city-block distance (Steinbeck, 1982), local alignment (Smith                     the occurrences of a phrase in its source melody. All phrases
+and Waterman, 1981) and structure induction (Meredith, 2006)                      in a melody s are defined as sets of notes Pid . id refers to the
+reproduces human annotations of phrase occurrences best. The                      sequential index of the phrase P in the melody. Each phrase’s
+similarity measures, as well as the way in which they were                        notes are represented by their onset from the start of the phrase
+combined, are described in the Supplementary Material.                            and their pitch. The query phrase is a set of notes Q with the same
+    Research on the training corpus also showed which similarity                  representation. For every phrase Pid we determine its equality
+score should be used as a threshold to separate between relevant                  score to Q as follows:
+occurrences (i.e., detected matches which were also annotated as                                                  (
+instances of the query phrase) and irrelevant occurrences (i.e.,                                                      1 if Pid = Q
+                                                                                                  Eq(Pid , Q) =                                            (2)
+detected matches which were not annotated as instances of the                                                         0 otherwise
+query phrase) for each of the three measures (Janssen et al.,
+in press). This optimal similarity threshold results in the best                  Then we measure the number of phrase repetitions Rep of the
+trade-off between missing as few relevant occurrences as possible,                query phrase q by summing the equality scores of all f phrases
+while producing as few as possible irrelevant occurrences.                        Pid in the melody.
+    Our previous research indicated that the combined measure
+produces errors in comparison to human annotators, i.e., it                                                       f
+                                                                                                                  X
+misses about 30% of the relevant occurrences, and detects about                                        Rep(q) =          Eq(Pid , Q)                       (3)
+8% irrelevant occurrences. The percentage of produced errors                                                      id=1
+differs depending on the analyzed tune family. Using the pattern
+matching procedure, for the 9,639 phrases from 147 tune families                  In the example melody, the first and second phrase repeat exactly
+in the test corpus, we receive 170,803 computational judgements                   as the third and fourth phrase, respectively. The other phrases
+on the occurrences of these phrases in their respective source tune               do not repeat anywhere in the melody. This means that phrase
+families.                                                                         repetition is Rep = 2 for the first four phrases, Rep = 1 for
+                                                                                  the other six phrases. This would lead to the prediction that the
+2.2. Formalizing Hypotheses                                                       first four phrases are more stable than the last six phrases. Phrase
+This section describes the formalization of hypotheses on                         repetition takes values in the range of [1, 4] in the dataset, with a
+memorability of melodies3 . For illustration purposes, we present                 mean of Rep = 1.17 and a standard deviation of SD(Rep) = 0.39.
+a running example in Figure 1, a folk song melody from the tune
+family Van Peer en Lijn (1), part of the test corpus. This melody                 2.2.3. Influence of the Primacy Effect
+has ten phrases and shows how under the current formalizations,                   We test the primacy effect based on the position of a phrase in
+different hypotheses arrive at different predictions of stability for             its source melody. We formalize the phrase position as a given
+each phrase. Throughout this section, we refer to a query phrase                  phrase’s sequential index, qid , from qid = 1 to qid = g for
+as q, which is taken from its source melody, s. The source melody’s               all g phrases in the source melody. For the example melody of
+notes are referred to as sj . The query phrase starts at index j = a              Figure 1, g = 10.
+and has a length of n notes.
+                                                                                                             Pos(q) = qid                                  (4)
+2.2.1. Influence of Phrase Length
+We test whether the length of the phrases has influence on their                  In the example melody, the first phrase has a value of Pos = 1, and
+stability by defining the phrase length as the number of notes n of               the last phrase a value of Pos = 10. Phrase position takes values
+which a given phrase is composed.                                                 in the range of [1, 22] in the dataset, with a mean of Pos = 3.44
+                                                                                  and a standard deviation of SD(Pos) = 2.06.
+                                  Len(q) = n                           (1)
+                                                                                  2.2.4. Influence of Expectancy
+3 The implementations of the hypotheses can be found at https://github.com/       To quantify expectancy, we make use of two formalizations: one
+BeritJanssen/Stability.                                                           by Schellenberg (1997), which is based on observations from
+
+
+Frontiers in Psychology | www.frontiersin.org                                 4                                             April 2017 | Volume 8 | Article 621
+Janssen et al.                                                                                                                     Predicting Variation of Folk Songs
+
+
+
+
+ FIGURE 1 | An example melody from the test corpus, belonging to the tune family Van Peer en Lijn (1), which comprises six variants. This melody is
+ used to illustrate the formalizations of the hypotheses. The number on top of the sheet music shows the record number in the Dutch folk song database, the numbers
+ left of the staves show the sequential phrase indices. A recording can be found at http://www.liederenbank.nl/sound.php?recordid=74521&lan=en.
+
+
+
+
+music theory, and one by Pearce and Wiggins (2004), which is                         human hearing range, is represented by its MIDI note number.
+based on statistical analysis of a background corpus.                                This entails that pitches are integers, in which a semitone
+   We base both models on pitch intervals between consecutive                        difference between two pitches is indicated by a difference of one.
+notes. The pitch of a given note pitch(sj ), or its height in the                    The pitch interval between a note sj and its predecessor sj−1 is
+
+
+
+Frontiers in Psychology | www.frontiersin.org                                    5                                                 April 2017 | Volume 8 | Article 621
+Janssen et al.                                                                                                        Predicting Variation of Folk Songs
+
+
+
+defined by pInt(sj ) = pitch(sj ) − pitch(sj−1 ), where a positive sign       defined for the first two notes of a melody. Notes for which
+indicates that the preceding note is lower, and a negative sign that          pitch reversal is not defined are discarded from the averaging
+the preceding note is higher. Both models make predictions for                procedure.
+single notes, rather than whole phrases. We derive predictions for
+whole phrases through averaging the note values over the length                                               a+n
+of the phrase.                                                                                               1X
+                                                                                                 Rev(q) =       PitchRev(sj )                       (7)
+                                                                                                             n
+                                                                                                               j=a
+2.2.4.1. Expectancy: music theory
+The first component of Schellenberg’s model, pitch proximity,                 We show the pitch reversal values for the seventh and eighth
+states that listeners expect small steps between melody tones.                phrase of the example melody in Figure 2B. The average reversal
+The further a given note is away from its predecessor, the more               of the two example phrases amounts to Rev = 3/9 = 0.33
+unexpected it is. The model does not make any predictions for                 and Rev = 1/7 = 0.14, respectively, which means that we
+pitch intervals equal to or larger than an octave.                            would expect the seventh phrase to be more stable than the eighth
+                                                                              phrase. Pitch reversal takes values in the range of [−0.5, 1.5] in
+                            (                                                 the whole data set, with a mean of Rev = 0.30 and a standard
+                                 pInt(sj ) if  pInt(sj ) < 12                 deviation of SD(Rev) = 0.24.
+       PitchProx(sj ) =                                            (5)
+                                undefined otherwise
+                                                                              2.2.4.2. Expectancy: information theory
+                                                                              The IDyOM (Information Dynamics of Music) model by Pearce
+In Figure 2A we show the first phrase of the example melody,
+                                                                              analyzes the frequencies of n-grams in a music collection, and
+with the pitch proximity values printed underneath each note,
+                                                                              based on these observed frequencies, assigns probabilities to
+referring to the pitch interval to its preceding note. Note that the
+                                                                              notes in unseen melodies, given the notes preceding it. The
+pitch interval, and therefore pitch proximity, is not defined for
+                                                                              preceding notes are also referred to as context. The length of the
+the first note of a melody, as there is no previous pitch from which
+                                                                              context can be set by the user. If the model cannot find a relevant
+a pitch interval could be measured.
+                                                                              n-gram of the context length specified by the user, it backtracks
+   To calculate the pitch proximity of a phrase, the pitch
+                                                                              to shorter melodic contexts, and uses those frequencies to return
+proximity values of the notes sj belonging to a given phrase are
+                                                                              the probability of a given note.
+averaged over the whole phrase, and the negative value of this
+                                                                                 We let the model analyze our background corpus, with the
+average is used for easier interpretation, such that if a phrase has
+                                                                              melodies represented as pitch intervals. As we are interested
+a high value of pitch proximity, its pitches are close to each other,
+                                                                              in contexts of phrase length, we limit the n-gram length to
+while lower values indicate larger pitch intervals. Notes for which
+                                                                              the average phrase length of nine. We use IDyOM’s long-term
+pitch proximity is not defined are discarded from the averaging
+                                                                              model, i.e., the model does not update itself while observing the
+procedure.
+                                                                              query phrases, and we apply the interpolation weighting scheme
+                                                                              C, which balances longer and shorter melodic contexts evenly.
+                                        a+n                                   This was proven to be the best performing weighting scheme in
+                                     1X
+                    Prox(q) = −         PitchProx(sj )             (6)        experiments by Pearce (2005).
+                                     n
+                                        j=a                                      We express the expectancy of a given melodic segment
+                                                                              through its average information content. Information content
+We show the pitch proximity values for the seventh and
+                                                                              is the natural logarithm of the inverse probability P(sj ) of a
+eighth phrase of the example melody in Figure 2A. The
+                                                                              note to occur given the previous melodic context, based on the
+average proximity of the two phrases amounts to Prox =
+                                                                              probabilities of the background corpus. We choose information
+−13/9 = −1.44 and Prox = −20/7 = −2.85, respectively,
+                                                                              content rather than probability, as the logarithmic representation
+which means that we would expect the seventh phrase to
+                                                                              makes it possible to compare the typically small probability values
+be more stable than the eighth phrase. Pitch proximity takes
+                                                                              in a more meaningful way. Information content is often also
+values in the range of [−6.0, 0.0] in the whole data set, with
+                                                                              referred to as Surprisal, as its values increases as events get less
+a mean of Prox = −2.01 and a standard deviation of
+                                                                              expected.
+SD(Prox) = 0.69.
+                                                                                 We average the information content of all notes in a query
+   The other factor in Schellenberg’s model is pitch reversal,
+                                                                              phrase by their arithmetic mean, which is equivalent to a
+which summarizes the long-standing observation from music
+                                                                              geometric mean of the probabilities. We call this average
+theory that if leaps between melody notes do occur, they tend to
+                                                                              information content surprisal in the following, to indicate that
+be followed by stepwise motion in the opposite direction (Meyer,
+                                                                              higher values denote less expected phrases.
+1956). See the Supplementary Material for the quantification
+of this principle, which for a given melody note results in                                                    a+n
+values ranging from PitchRev(sj ) = −1, or least expected, to                                                1X       1
+                                                                                                  Sur(q) =      log(        )                       (8)
+PitchRev(sj ) = 2.5, or most expected. As with pitch proximity,                                              n       P(sj )
+                                                                                                               j=a
+we calculate the average reversal of a phrase through calculating
+the arithmetic mean of its constituent notes. As pitch reversal               We show the information content for the seventh and eighth
+makes predictions based on two pitch intervals, it is not                     phrase of the example melody in Figure 2C. The context used
+
+
+Frontiers in Psychology | www.frontiersin.org                             6                                          April 2017 | Volume 8 | Article 621
+Janssen et al.                                                                                                                         Predicting Variation of Folk Songs
+
+
+
+
+ FIGURE 2 | Phrase 7 and 8 of the example melody, showing the values for each note resulting from different theories. (A) Values according to
+ Schellenberg’s pitch-proximity principle. (B) Values according to Schellenberg’s pitch-reversal principle. (C) Information Content, calculated with IDyOM, based on a
+ background corpus. The numbers in brackets indicate how much context is considered to calculate information content, which in this case ranges from 2 (two
+ previous notes considered) to 8 in the second phrase (eight previous notes considered).
+
+
+
+to generate the information content is shown in brackets.                                  We follow Müllensiefen (2009) in their formalization to
+The surprisal of the two example phrases amounts to Sur =                              measure repeating motifs through entropy. The motifs are
+21.74/9 = 2.42 and Sur = 25.88/7 = 3.7, respectively, which                            n-grams of character sequences representing the pitch and
+means that we would expect the seventh phrase to be more stable                        duration relationships between notes. The lengths of motifs to be
+than the eighth phrase. Surprisal takes values in the range of                         investigated can be determined by the user. For each investigated
+[1.15, 6.86] in the whole data set, with a mean of Sur = 2.68 and                      motif length l, the frequency of unique motifs vz,l is counted,
+a standard deviation of SD(Sur) = 0.53.                                                and compared to the total number of motifs of that length Nt,l
+                                                                                       covering the phrase. The entropy Hl is then calculated from each
+2.2.5. The Influence of Repeating Motifs                                               unique motif ’s relative frequency fz,l , i.e., how often a given motif
+As Müllensiefen and Halpern (2014) and Van Balen et al.                                vz,l occurs in a phrase with relation to all motifs of that length in
+(2015) found a relationship between repetitiveness of short                            the phrase.
+motifs and the recall of a melody, we follow their procedure                               The relative frequencies of all unique motifs are multiplied
+and use the FANTASTIC toolbox (Müllensiefen, 2009) to                                  with their binary logarithm, summed, and divided by the
+compute a frequency table of such short motifs t for each                              binary logarithm of the number of all motifs of that
+phrase. FANTASTIC uses a music representation which                                    length in the phrase (Nu,l ) for normalization. A value of
+codes the relative pitches and durations of consecutive                                H = 1.0 then indicates maximal entropy, and minimal
+notes, see the Supplementary Material for a detailed                                   repetitiveness: there are no repeating motifs of length l at
+description.                                                                           all in the phrase; a lower value indicates that there are some
+
+
+
+Frontiers in Psychology | www.frontiersin.org                                      7                                                   April 2017 | Volume 8 | Article 621
+Janssen et al.                                                                                                            Predicting Variation of Folk Songs
+
+
+
+repeating motifs.                                                            would lead to a curve separating the occurrences clearly from the
+                                                                             non-occurrences.
+                                   PN
+                                      z=1 t,l fz,l · log2 fz,l                  However, the tune family dependent error of the
+                      H(l) = −                                    (9)        computational method detecting occurrences needs to be
+                                          log2 Nu,l
+                                                                             taken into account. This could be done by separate logistic
+The mean entropy of the motifs is then the average over all                  regression models for each tune family; yet this would mean that
+possible motif lengths. We analyze, in accordance with earlier               we could not globally estimate how well a specific hypothesis
+work, motifs from two notes to six notes in length. We take the              accounts for probability of occurrence. We therefore choose
+negative value of this average to define motif repetivity: the higher        another solution to model the relationship between phrase
+the average entropy, or the more distinct motifs in the phrase, the          properties and occurrence: a generalized linear mixed model
+lower the repetivity.                                                        (GLMM) which can model the variation of all data at the same
+                                                                             time.
+                                          P6
+                                                                                Generalized linear models are a framework in which
+                                                l=2 H(l)
+                          MR(q) = −                              (10)        relationships between independent variables and dependent
+                                                  5
+                                                                             variables of binomial, multinomial, ordinal and continuous
+To illustrate the concept, refer again to Figure 1, in which the             distributions can be investigated. A special case of this framework
+second and fourth phrase, consist of repeated steps up by a third.           are mixed models, in which not only a general random effect (ǫ),
+This sequence can be subdivided into three identical sequences of            but also random effects for subgroups of the data can be taken
+two notes each (as the representation of the FANTASTIC toolbox               into account. This way, we can model the tune family dependent
+does not distinguish between minor and major intervals): this                error of the computational method. We assume that every tune
+would mean that this phrase has higher motif repetivity than, for            family has a different intercept term in the model, i.e., the height
+instance, the sixth phrase. See the Supplementary Material for an            at which the logistic regression curve crosses the y axis. Hence,
+example calculation of the motif repetivity of the second/fourth             the decision function between occurrence vs. non-occurrence of
+and the sixth phrase. The motif repetivity of the second/fourth              the model is shifted, depending on the tune family.
+phrase amounts to MR = −0.90, and of the sixth phrase to                        We again assume F as the vector representing the independent
+MR = −0.98, so we would expect the second and fourth phrase to               variables of the query phrases, β as the slope of the prediction
+be more stable than the sixth phrase. Motif repetivity takes values          function, ǫ as the random error, but now also take into account
+in the range of [−1.0, 0.0] in the whole data set, with a mean of            the random effect µ, based on the individual error of each tune
+MR = −0.92 and a standard deviation of SD(MR) = 0.09.                        family, summarized in the vector tf. Then the model can be
+                                                                             formalized as follows:
+2.3. Measuring Statistical Relationships
+Since our outcome variables are binary, i.e., a given query                                         logit(P) = β F + µ tf + ǫ                          (13)
+phrase occurs or does not occur in a given melody, we
+model the statistical relationship between the likelihood that a             One could also think of the fixed effects, expressed by µ tf as the
+given query phrase occurs and its properties through logistic                between-tune-family variance, and the random effects, expressed
+regression. In logistic regression, the odds that an event happens           by ǫ, as the within-tune-family variance. Using this model, we test
+are predicted as a function of one or multiple independent                   our hypotheses on possible correlates of long-term melody recall.
+variables. The logarithm of the odds is also known as the                       To be able to compare the independent variables derived from
+logit function, where P stands for the probability that an event             our hypotheses, we standardize all variables x of the predictor
+happens:                                                                     vector by subtracting the arithmetic mean x, and dividing by the
+                                                 P                           standard deviation SD(x) of a given variable.
+                           logit(P) = log(          )            (11)
+                                                1−P
+                                                                                                                   x−x
+The goal of logistic regression is to find a curve that best separates                                     Fx =                                        (14)
+                                                                                                                   SD(x)
+the true events from the false events. In our case, this means that
+we want to predict the probability P that a given query phrase               This leads to the overall model for all phrase occurrences, in
+q has a match in a given melody s, based on the vector F of the              which units can be compared against each other. We apply a
+independent variables hypothesized to contribute to long-term                Generalized Linear Mixed Model with fixed slopes and random
+memorability of melodies.                                                    intercepts for each tune family through the R package LME44 to
+                                                                             the test corpus of the dataset containing 9,639 phrases from 147
+                             logit(P) = β F + ǫ                  (12)        tune families.
+
+In this equation, β represents the slope of the prediction                   2.4. Model Selection
+function, ǫ represents the random effects of the model, i.e., the            We select the independent variables contributing to the strongest
+random error for each melodic segment, assumed to be normally                model predicting long-term memorability of folk song phrases,
+distributed. If the prediction of the probability of occurrence (i.e.,
+the inverse logit of the prediction function) were perfect, this             4 https://CRAN.R-project.org/package=lme4.
+
+
+
+
+Frontiers in Psychology | www.frontiersin.org                            8                                                April 2017 | Volume 8 | Article 621
+Janssen et al.                                                                                                                                    Predicting Variation of Folk Songs
+
+
+
+TABLE 1 | The best models for different degrees of freedom, from 3 df with one parameter, to 9 df with seven parameters.
+
+Parameter estimate                    3 df                   4 df                   5 df                   6 df                  7 df                   8 df                   9 df
+
+Surprisal                            −0.27                  −0.29                  −0.30                  −0.30                 −0.29                  −0.24                  −0.24
+Phrase length                                               −0.32                  −0.32                  −0.33                 −0.30                  −0.31                  −0.30
+Phrase position                                                                    −0.10                  −0.12                 −0.12                  −0.10                  −0.10
+Phrase repetition                                                                                           0.08                  0.09                   0.09                   0.09
+Motif repetivity                                                                                                                  0.08                   0.08                   0.08
+Average proximity                                                                                                                                        0.09                   0.10
+Average reversal                                                                                                                                                                0.05
+
+AICc                               209159.8               206889.7               206584.4               206355.5              206157.6               206012.1               205941.5
+
+For each model, the second order Akaike information criterion (AICc ) is shown, with lower values indicating better model fit. Surprisal is the parameter which leads to the best model
+with only one predictor; the other parameters are listed in the order by which they are added, leading to the best model fit when all parameters are used.
+
+
+
+using the R library MuMIn5 . This model selection compares                                     in a phrase, leads to a higher chance of an occurrence. More
+all possible combinations of independent variables and ranks                                   repetitions of a query phrase also result in the increased odds
+them based on their second-order Akaike information criterion                                  of occurrence. Pitch reversal and motif repetivity contribute
+(AICc ) (Hurvich and Tsai, 1989). The second-order Akaike                                      least strongly to the model, but the signs of the parameters are
+information criterion penalizes the addition of extra parameters                               as expected: if a phrase confirms expectations of pitch reversal,
+to a model, such that it strikes a balance between model fit and                               its odds of occurrence are increased, and likewise, if a phrase
+parsimony (Burnham and Anderson, 2004). Furthermore, we                                        contains many repeating motifs, its odds of occurrence are
+estimate the effect size of the best model with a technique to                                 increased.
+determine R2 of mixed models by Nakagawa and Schielzeth                                            We also tested the model for multicollinearity, confirming
+(2013).                                                                                        that the approximate correlations of parameter estimates do not
+                                                                                               exceed 0.6, which justifies our treatment of the model parameters
+                                                                                               as independent predictors.
+3. RESULTS                                                                                         To illustrate the predictions of the model, we show the
+                                                                                               predicted as well as the observed frequency of occurrence for
+We show the best models selected from three degrees of freedom
+                                                                                               the ten phrases of the example melody in Figure 3. According
+(3 df), with one model parameter, to nine degrees of freedom
+                                                                                               to the model, the first four phrases have the highest probability
+(9 df), with seven model parameters, in Table 1. The models’
+                                                                                               of occurrence, and indeed these phrases also have the highest
+second-order Akaike information criteria decrease as more
+                                                                                               observed frequency of occurrence (i.e., stability). The predictions
+parameters get added, indicating better model fit. Our results
+                                                                                               do differ from many of the observed values, as for instance the
+show that the strongest model for the stability of melodic
+                                                                                               higher stability of phrase 1 and 3 as compared to phrase 2 and 4
+phrases is the full model with all independent variables: phrase
+                                                                                               is not captured by the model.
+length, phrase repetition, phrase position, pitch proximity, pitch
+reversal, surprisal and motif repetivity. This model yields an AICc
+lower by 70.65 than the second best model. Table 2 shows the
+estimated prediction coefficients, the variances of the tune family
+                                                                                               4. DISCUSSION
+dependent error and the residual error for the full model, as                                  The current research shows that folk song collections are a
+well as the model fit in R2 . The fixed effects alone, marginalized,                           valuable resource for studying the relationship between melody
+explain R2marginal = 0.05, or about 5% of the variance, which is                               variation and memorability. All proposed hypotheses relating
+a mid-sized effect for mixed models (Cohen, 1992; Kirk, 1996).                                 to recall in general and music recall in particular contribute to
+When the tune family dependent random effects are considered                                   prediction of folk song variation, as model selection among all
+along with the fixed effects (R2conditional ), 22% of the variation in                         combinations of parameters leads to a model with all hypotheses
+the data is explained.                                                                         as predictors.
+   The prediction coefficients show that phrase length and                                        Of course, the variation that is explained with the current
+surprisal possess most predictive power: with increase of a given                              model is still rather low at R2 = 0.05. This might mean that
+query phrase’s length, its stability decreases. Higher expectancy                              there are potentially more, and stronger predictors for melody
+leads to increased stability. Furthermore, the coefficients also                               variation that have not been tested in this study. It is also good
+indicate that earlier phrases tend to be more stable, as with an                               to keep in mind that the phrase occurrences in folk songs do
+increase in the phrase index, the odds that a query phrase occurs                              not represent “clean” experimental data in which all aspects but
+in a given melody are decreased. Moreover, an increase in pitch                                melody recall are controlled. The ecological validity comes at the
+proximity, or a decrease in the average size of the pitch intervals                            cost of potential noise. Some aspects that might deteriorate the
+                                                                                               observed variation are (a) the computational method to detect
+5 https://CRAN.R-project.org/package=MuMIn.                                                    occurrences; (b) the inherent ambiguity of phrase occurrences,
+
+Frontiers in Psychology | www.frontiersin.org                                              9                                                      April 2017 | Volume 8 | Article 621
+Janssen et al.                                                                                                                   Predicting Variation of Folk Songs
+
+
+
+i.e., humans do not agree on occurrences perfectly (Janssen et al.,          TABLE 2 | The parameters of the best model of the model selection:
+in press); (c) a bias in the corpus toward specific regions and              estimated regression coefficient β̂ and 95% confidence interval for phrase
+                                                                             length, phrase repetitions within the source melody, phrase position in
+demographic groups (Grijp, 2008).
+                                                                             the source melody, pitch proximity and pitch reversal as defined by
+    Alternatively, one could assume that a large proportion                  Schellenberg (1997), expectancy, as defined by IDyOM (Pearce and
+of melody variation is a result of drift, and therefore                      Wiggins, 2004), and motif repetivity, as defined by Müllensiefen (2009).
+random (Henrich and Boyd, 2002). Therefore, it is enlightening
+                                                                             Parameter                                   β̂                             95% CI
+that the hypotheses do contribute to explaining variation in the
+dataset, in spite of potential noise in the data. Memorability               Intercept                                 −0.22                         [−0.35, −0.08]
+predicts the amount of melodic variation, or stability, as follows:          Surprisal                                 −0.24                         [−0.25, −0.22]
+phrases which resist change should be short (list length effect,
+                                                                             Phrase length                             −0.30                         [−0.32, −0.29]
+hypothesis 1) and contain little surprising melodic material (i.e.,
+                                                                             Phrase position                           −0.10                         [−0.11, −0.09]
+low surprisal, a formalization of expectancy, hypothesis 4a).
+                                                                             Phrase repetition                           0.09                         [0.08, 0.10]
+Moreover, it is beneficial if a phrase occurs relatively early in
+                                                                             Motif repetivity                            0.08                         [0.07, 0.09]
+a melody (primacy effect, hypothesis 3), and has mostly small
+                                                                             Average proximity                           0.10                         [0.08, 0.11]
+pitch intervals (i.e., high average proximity, a formalization of
+                                                                             Average reversal                            0.05                         [0.04, 0.06]
+expectancy, hypothesis 4a). The repetition of a phrase in its
+source melody also contributes to its memorability (rehearsal                σtf                                         0.84                         [0.74, 0.95]
+effect, hypothesis 2), even though this effect is somewhat weaker
+in our analysis than other predictors. Average reversal, or the              R2marginal                                                                   0.05
+tendency for a melody to adhere to the gap fill principle,                   R2conditional                                                                0.22
+i.e., following a leap by stepwise motion in the opposite
+                                                                             At the bottom of the table we report the standard deviation of the random effect (tune
+direction (expectancy, hypothesis 4a) and motif repetivity within            family), as well as the marginalized and conditional R2 calculated according to Nakagawa
+the phrase (hypothesis 5) seem to account for long-term                      and Schielzeth (2013).
+memorability to a more limited extent. All predictors related
+to expectancy indicate that more expected melodic material
+increases stability, leading us to reject hypothesis 4b.                     sufficient to limit the maximal n-gram length to four notes for
+    As for possible drawbacks of the presented study, the three              future research on motif repetivity in phrases. To hold our use of
+predictors related to expectancy (average proximity, average                 the method comparable to earlier research, we decided to analyze
+reversal and surprisal) share the disadvantage that for the first            motifs of the same lengths as previous authors. Moreover, there is
+few notes of a melody, no or little information on expectancy is             no disadvantage to considering longer n-grams other than longer
+available. This means that there is a potential imbalance between            computation time, as the FANTASTIC toolbox automatically
+the initial and later phrases of a melody, as the predictor values           disregards n-grams which are longer than the length of a phrase.
+of initial phrases are based on less information. The alternative,               With the current approach, we cannot address the influence
+treating every phrase as isolated, so that no context from previous          of other memory effects on melody variation, such as fill-in
+phrases is used for creating expectancy values, seemed unrealistic,          effects, spacing effects or confusion errors. Fill-in effects (Conrad
+however, as the recall of phrases is cued by previous melodic                and Hull, 1964), which lead to the later inclusion of an item
+material (cf. Rubin, 1995, p. 190). For the current folk song                that was skipped earlier in serial recall, may also play a role in
+collection, in which the same melody is sung multiple times with             melody recall. This might be observed, for instance, if melodic
+different verses, it may be interesting to investigate in how far            material within a phrase or melody is rearranged, such that
+considering the end of a given melody as the melodic context for             a motif which usually starts a melody appears later instead.
+the start of this melody influences expectancy predictions.                  With the current method, these effects would be missed, as only
+    The expectancy predictors defined by Schellenberg (1997),                the amount of melodic variation, but not the kind of melodic
+average proximity and average reversal, may be comparatively                 variation, is investigated. In the same vein, the spacing effect from
+unsuccessful model parameters as they were not necessarily                   free recall (c.f. Hintzman, 1969; Madigan, 1969), which relates to
+designed to be averaged for a longer melodic context: they were              the space between rehearsals of items, cannot be studied on the
+defined to quantify the fulfillment of listener expectations at a            basis of phrases, which do not necessarily repeat within a melody,
+given note. However, these predictors still contribute to a better           and if they do, usually are not spaced far apart. Instead, shorter
+model, which shows that they capture some information on                     melodic contexts might be interesting to study to this effect.
+memorability which may predict variation of melodies in this                     Furthermore, confusion errors (Page and Norris, 1998), which
+corpus.                                                                      in serial recall of words lead to the erroneous recall of acoustically
+    The relatively low contribution of motif repetivity as a                 similar words, might also be interesting to study for melody
+predictor for melodic variation may be partly ascribed to the                variation. This might occur if instead of a melodic phrase in
+fact that the phrases are very short melodic material, and as                a given folk song, a similar phrase from another folk song is
+such rarely contain repeated motifs. It would be interesting to              recalled. As our study analyzes variation per tune family and
+investigate if motif repetivity increases stability of longer melodic        not across different tune families, melodic material that might
+contexts, e.g., full folk song melodies. For the current analysis of         correspond between different folk songs is not identified as such.
+phrases with an average length of nine notes, which are unlikely                 As our analysis of an existing folk song corpus highlighted
+to contain repeated motifs longer than four notes, it may be                 some mechanisms behind melodic variation which may be tied
+
+Frontiers in Psychology | www.frontiersin.org                           10                                                      April 2017 | Volume 8 | Article 621
+Janssen et al.                                                                                                                             Predicting Variation of Folk Songs
+
+
+
+
+ FIGURE 3 | The predicted (yellow diamonds) and observed (blue stars) frequency of occurrence, in percent, for the ten phrases of the example melody.
+ The predictions are generated by the generalized linear mixed model, for the model parameters see Table 2. The observed frequency of occurrence is based on how
+ many of the five variants, other than the example melody, contain a given phrase from the example melody. The dashed line shows the model’s intercept for frequency
+ of occurrence for this tune family, which is at 58%, meaning that is slightly more likely for the phrases of this tune family to occur in the respective variants than not.
+
+
+
+
+to memorability of melodies, this shows that it would certainly be                        edited the manuscript. HH advised on the analysis of musical
+fruitful to perform more studies based on computational music                             data and edited the manuscript.
+analysis: such research could be performed on the present folk
+song corpus to investigate other potential effects of recall (cf.                         FUNDING
+Olthof et al., 2015), or our methods could be applied to other
+music collections, to see whether our findings can be replicated                          BJ is supported by the Computational Humanities Programme of
+with respect to melodic variation in other musical traditions.                            the Royal Netherlands Academy of Arts and Sciences, under the
+   Next to further computational studies, it would certainly also                         auspices of the Tunes & Tales project. For further information,
+be an important future contribution to test the predictions on                            see http://ehumanities.nl. JB is supported by the Amsterdam
+melodic variation in an experiment with human participants.                               Brain and Cognition Talent grant. HH is supported by a Horizon
+Could the amount of variation when melodies are learned in                                grant (317-70-10) of the Netherlands Organization for Scientific
+an experimental setting also be predicted through important                               Research (NWO).
+parameters of our corpus analysis, e.g., through surprisal, phrase
+length and phrase position?                                                               ACKNOWLEDGMENTS
+   As the melodies in the Meertens Tune Collections were                                  We thank our colleagues from the Music Cognition Group for
+recorded or notated long after the singers or editors had learned                         feedback at various stages of the research, Andrei Teodorescu
+the melodies, it would also be interesting to investigate whether                         and Esther Adi-Japha for their invaluable comments on the
+immediate recall of melodies in a laboratory setting leads to                             manuscript, the folk song experts at the Meertens Institute for
+different kinds of variation than if melodies are recalled weeks                          their annotations and data curation, and Peter van Kranenburg
+or months later. As such, the present collection, and other folk                          for advice and feedback on the current research, as well as the
+song collections, might be an overlooked resource to study recall                         publication of the Meertens Tune Collections.
+and long term memory for melodies.
+                                                                                          SUPPLEMENTARY MATERIAL
+AUTHOR CONTRIBUTIONS
+                                                                                          The Supplementary Material for this article can be found
+BJ performed the analyses of musical and statistical data and                             online at: http://journal.frontiersin.org/article/10.3389/fpsyg.
+wrote the manuscript. JB advised on the statistical analysis and                          2017.00621/full#supplementary-material
+
+Frontiers in Psychology | www.frontiersin.org                                        11                                                   April 2017 | Volume 8 | Article 621
+Janssen et al.                                                                                                                                   Predicting Variation of Folk Songs
+
+
+
+
+REFERENCES                                                                                     Murdock, B. J. (1962). The serial position effect of free recall. J. Exp. Psychol. 64,
+                                                                                                  482–488. doi: 10.1037/h0045106
+Bronson, B. H. (1951). Melodic Stability in Oral Transmission. J. Int. Folk Music              Nakagawa, S., and Schielzeth, H. (2013). A general and simple method for
+   Council 3, 50–55. doi: 10.2307/835773                                                          obtaining R2 from generalized linear mixed-effects models. Methods Ecol. Evol.
+Burgoyne, J. A., Bountouridis, D., Van Balen, J., and Honing, H. (2013). “Hooked:                 4, 133–142. doi: 10.1111/j.2041-210x.2012.00261.x
+   a game for discovering what makes music catchy,” in Proceedings of the                      Narmour, E. (1990). The Analysis and Cognition of Basic Melodic Structures. The
+   14th International Society for Music Information Retrieval Conference (Porto),                 Implication-Realization Model. Chicago, IL: University of Chicago Press.
+   245–250.                                                                                    Olthof, M., Janssen, B., and Honing, H. (2015). The role of absolute pitch memory
+Burnham, K. P., and Anderson, R. (2004). Multimodel inference: understanding                      in the oral transmission of folksongs. Empir. Musicology Rev. 10, 161–174.
+   AIC and BIC in model selection. Sociol. Methods Res. 33, 261–304.                              doi: 10.18061/emr.v10i3.4435
+   doi: 10.1177/0049124104268644                                                               Page, M. P. A., and Norris, D. (1998). The primacy model: a new
+Cleary, J. G., and Witten, I. H. (1984). Data compression using adaptive coding                   model of immediate serial recall. Psychol. Rev. 105, 761–781.
+   and partial string matching. IEEE Trans. Commun. COM-32, 396–402. doi: 10.                     doi: 10.1037/0033-295X.105.4.761-781
+   1109/TCOM.1984.1096090                                                                      Pearce, M., and Wiggins, G. A. (2004). Improved methods for statistical
+Cohen, J. (1992). A power primer. Psychol.                          Bull. 112:155.                modelling of monophonic music. J. New Music Res. 33, 367–385.
+   doi: 10.1037/0033-2909.112.1.155                                                               doi: 10.1080/0929821052000343840
+Conklin, D., and Witten, I. H. (1995). Multiple viewpoint systems for music                    Pearce, M. T. (2005). The Construction and Evaluation of Statistical Models of
+   prediction. J. New Music Res. 24, 51–73. doi: 10.1080/09298219508570672                        Melodic Structure in Music Perception and Composition. Ph.D. thesis, City
+Conrad, R. and Hull, A. (1964). Information, acoustic confusion and memory span.                  University, London.
+   Br. J. Psychol. 55, 429–432. doi: 10.1111/j.2044-8295.1964.tb00928.x                        Pearce, M. T., and Wiggins, G. A. (2012). Auditory expectation: the information
+Crowder, R. G., and Morton, J. (1969). Precategorical acoustic storage (PAS).                     dynamics of music perception and cognition. Top. Cogn. Sci. 4, 625–652.
+   Percept. Psychophys. 5, 365–373. doi: 10.3758/BF03210660                                       doi: 10.1111/j.1756-8765.2012.01214.x
+Deese, J., and Kaufman, R. A. (1957). Serial effects in recall of unorganized                  Rubin, D. C. (1977). Very long-term memory for prose and verse. J. Verb. Learn.
+   and sequentially organized verbal material. J. Exp. Psychol. 54, 180–187.                      Verb. Behav. 16, 611–621. doi: 10.1016/S0022-5371(77)80023-6
+   doi: 10.1037/h0040536                                                                       Rubin, D. C. (1995). Memory in Oral Traditions. The Cognitive Psychology of Epic,
+Gobet, F., Lane, P., Croker, S., Cheng, P., Jones, G., Oliver, I., et al. (2001).                 Ballads, and Counting-out Rhymes. New York, NY: Oxford University Press.
+   Chunking mechanisms in human learning. Trends Cogn. Sci. 5, 236–243.                        Schellenberg, E. G. (1996). Expectancy in melody: tests of the implication-
+   doi: 10.1016/S1364-6613(00)01662-4                                                             realization model. Cognition 58, 75–125. doi: 10.1016/0010-0277(95)00665-6
+Grijp, L. P. (2008). “Introduction,” in Under the Green Linden. 163 Dutch Ballads              Schellenberg, E. G. (1997). Simplifying the implication-realization melodic
+   from the Oral Tradition, eds L. P. Grijp and I. van Beersum (Hilversum: Music                  expectancy. Music Percept. Interdiscip. J. 14, 295–318. doi: 10.2307/
+   & Words), 18–27.                                                                               40285723
+Henrich, J., and Boyd, R. (2002). On modeling cognition and culture                            Schmuckler, M. A. (1997). Expectancy effects in memory for melodies. Can. J. Exp.
+   representations. J. Cogn. Cult. 2, 87–112. doi: 10.1163/156853702320281836                     Psychol. 51, 292–306. doi: 10.1037/1196-1961.51.4.292
+Hintzman, D. L. (1969). Apparent frequency as a function of frequency and the                  Smith, T., and Waterman, M. (1981). Identification of common molecular
+   spacing of repetitions. J. Exp. Psychol. 80, 139–145. doi: 10.1037/h0027133                    subsequences. J. Mol. Biol. 147, 195–197. doi: 10.1016/0022-2836(81)
+Hurvich, C. M., and Tsai, C.-L. (1989). Regression and time series model selection                90087-5
+   in small samples. Biometrika 76, 297–307. doi: 10.1093/biomet/76.2.297                      Steinbeck, W. (1982). Struktur und Ähnlichkeit. Methoden Automatisierter
+Janssen, B., van Kranenburg, P., and Volk, A. (in press). Finding occurrences of                  Melodienanalyse. Bärenreiter, Kassel.
+   melodic segments in folk songs: a comparison of symbolic similarity measures.               Unyk, A. M., and Carlsen, J. C. (1987). The influence of expectancy on melodic
+   J. New Music Res. 46. doi: 10.1080/09298215.2017.1316292                                       perception. Psychomusicology 7, 3–23. doi: 10.1037/h0094189
+Kirk, R. E. (1996). Practical significance: a concept whose time has come. Educ.               Van Balen, J., Burgoyne, J. A., Bountouridis, D., Müllensiefen, D., and Veltkamp,
+   Psychol. Meas. 56, 746–759. doi: 10.1177/0013164496056005002                                   R. (2015). “Corpus analysis tools for computational hook discovery,” in
+Kleeman, J. E. (1985). The parameters of musical transmission. J. Musicol. 4, 1–22.               Proceedings of the 16th International Society for Music Information Retrieval
+   doi: 10.2307/763720                                                                            Conference (Malaga), 227–233.
+Madigan, S. A. (1969). Intraserial repetition and coding processes in free recall. J.          Volk, A., and van Kranenburg, P. (2012). Melodic similarity among folk songs: an
+   Verb. Learn. Verb. Behav. 8, 828–835. doi: 10.1016/S0022-5371(69)80050-2                       annotation study on similarity-based categorization in music. Music. Sci. 16,
+Meredith, D. (2006). “Point-set algorithms for pattern discovery and pattern                      317–339. doi: 10.1177/1029864912448329
+   matching in music,” in Content-Based Retrieval. Dagstuhl Seminar Proceedings                von Restorff, H. (1933). Über die Wirkung von Bereichsbildungen im Spurenfeld.
+   06171, eds T. Crawford and R. C. Veltkamp (Dagstuhl).                                          Psychol. Forsch. 18, 299–342. doi: 10.1007/BF02409636
+Meyer, L. B. (1956). Emotion and Meaning in Music. Chicago, IL: The University                 Ward, G. (2002). A recency-based account of the list length effect in free recall.
+   of Chicago Press.                                                                              Mem. Cogn. 30, 885–892. doi: 10.3758/BF03195774
+Meyer, L. B. (1957). Meaning in music and information theory. J Aesthet. Art Crit.             Zajonc, R. B. (1980). Feeling and thinking: preferences need no inferences. Am.
+   15, 412–424. doi: 10.2307/427154                                                               Psychol. 35, 151–175. doi: 10.1037/0003-066X.35.2.151
+Miller, G. E. (1956). The magical number seven, plus or minus two: some
+   limits on our capacity for processing information. Psychol. Rev. 63, 81–97.                 Conflict of Interest Statement: The authors declare that the research was
+   doi: 10.1037/h0043158                                                                       conducted in the absence of any commercial or financial relationships that could
+Müllensiefen, D. (2009). FANTASTIC: Feature ANalysis Technology Accessing                      be construed as a potential conflict of interest.
+   STatistics (In a Corpus): Technical Report. Technical Report, Goldsmiths
+   University of London.                                                                       Copyright © 2017 Janssen, Burgoyne and Honing. This is an open-access article
+Müllensiefen, D., and Halpern, A. R. (2014). The role of features and                          distributed under the terms of the Creative Commons Attribution License (CC BY).
+   context in recognition of novel melodies. Music Percept. 31, 418–435.                       The use, distribution or reproduction in other forums is permitted, provided the
+   doi: 10.1525/mp.2014.31.5.418                                                               original author(s) or licensor are credited and that the original publication in this
+Murdock, B., and Metcalfe, J. (1978). Controlled rehearsal in single-trial free recall.        journal is cited, in accordance with accepted academic practice. No use, distribution
+   J. Verb. Learn. Verb. Behav. 17, 309–324. doi: 10.1016/S0022-5371(78)90201-3                or reproduction is permitted which does not comply with these terms.
+
+
+
+
+Frontiers in Psychology | www.frontiersin.org                                             12                                                     April 2017 | Volume 8 | Article 621
+

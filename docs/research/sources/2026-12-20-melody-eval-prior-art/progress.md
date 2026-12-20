@@ -1,0 +1,8 @@
+- 2026-12-20T07:39:27-06:00 started; candidate list drafted
+- 2026-12-20T07:40:41-06:00 saved toolkit READMEs + segmentation/expectation/earworm papers
+- 2026-12-20T07:41:43-06:00 saved eval meta-studies, lyric-melody, cadence GNN papers
+- 2026-12-20T07:43:25-06:00 saved cadence-expectation, closure, FMD, Temperley, toolkit READMEs
+- 2026-12-20T07:44:03-06:00 saved melody-features paper, memorability/hook papers, LLM-judge papers
+- 2026-12-20T07:45:08-06:00 found POP909 human phrase labels (Dai 2020) = pop phrase corpus
+- 2026-12-20T07:46:44-06:00 research done; writing report.md
+- 2026-12-20T07:47:55-06:00 report.md written

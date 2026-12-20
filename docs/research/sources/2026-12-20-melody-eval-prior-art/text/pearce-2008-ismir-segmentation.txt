@@ -1,0 +1,414 @@
+                                               ISMIR 2008 – Session 1b – Melody
+
+
+                  A COMPARISON OF STATISTICAL AND RULE-BASED
+                      MODELS OF MELODIC SEGMENTATION
+
+                            M. T. Pearce, D. Müllensiefen and G. A. Wiggins
+                             Centre for Computation, Cognition and Culture
+                                    Goldsmiths, University of London
+                      {m.pearce,d.mullensiefen,g.wiggins}@gold.ac.uk
+
+
+                       ABSTRACT                                       Positives, TP (i.e. the number of times a model predicts
+                                                                      a speciﬁc outcome correctly), False Positives, FP (i.e. the
+We introduce a new model for melodic segmentation based               number of times a model predicts a speciﬁc outcome incor-
+on information-dynamic analysis of melodic structure. The             rectly), and False Negatives, FN (i.e. the number of times a
+performance of the model is compared to several existing              model incorrectly does not predict a speciﬁc outcome):
+algorithms in predicting the annotated phrase boundaries in
+a large corpus of folk music.
+                                                                                             TP
+                                                                            precision =                  recall = T PT+F
+                                                                                                                       P
+                                                                                                                         N
+                   1 INTRODUCTION                                                          TP + FP
+
+The segmentation of melodies into phrases is a fundamen-                                     2 · precision · recall
+tal (pre-)processing step for many MIR applications includ-                           F1 =
+                                                                                              precision + recall
+ing melodic feature computation, melody indexing, and re-
+trieval of melodic excerpts. In fact, the melodic phrase is
+often considered one of the most important basic units of             2.2 Models of Melodic Segmentation
+musical content [16] and many large electronic corpora of             GTTM: Melodic grouping has traditionally been modelled
+music are structured or organised by phrases, for example,            through the identiﬁcation of local discontinuities or changes
+the Dictionary of Musical Themes by Barlow and Morgen-                between events in terms of temporal proximity, pitch, du-
+stern [2], the Essen Folksong Collection (EFSC) [33] or the           ration and dynamics [6, 16, 36]. Perhaps the best known
+RISM collection [28].                                                 examples are the Grouping Preference Rules (GPRs) of the
+    At the same time, melodic grouping is thought to be an            Generative Theory of Tonal Music (GTTM) [16]. The most
+important part of the perceptual processing of music [11,             widely studied of these GPRs predict that phrase boundaries
+14, 27]. It is also fundamental to the phrasing of a melody           will be perceived between two melodic events whose tem-
+when sung or played. Melodic segmentation is a task that              poral proximity is less than that of the immediately neigh-
+musicians and musical listeners perform regularly in their            bouring events due to a slur, a rest (GPR 2a) or a relatively
+everyday musical practice.                                            long inter-onset interval or IOI (GPR 2b) or when the transi-
+    Several algorithms have been proposed for the auto-               tion between two events involves a greater change in regis-
+mated segmentation of melodies. These algorithms differ               ter (GPR 3a), dynamics (GPR 3b), articulation (GPR 3c) or
+in their modelling approach (supervised learning, unsuper-            duration (GPR 3d) than the immediately neighbouring tran-
+vised learning, music-theoretic rules), and in the type of in-        sitions. Some of these GPRs have been quantiﬁed [14] and
+formation they use (global or local).                                 studied in psychological experiments [11, 14].
+    In this paper, we introduce a new statistical model of            LBDM: Cambouropoulos [6] proposes a related model in
+melodic segmentation and compare its performance to sev-              which boundaries are associated with any local change in
+eral existing algorithms on a melody segmentation task. The           interval magnitudes. The Local Boundary Detection Model
+motivation for this model comparison is two-fold: ﬁrst, we            (LBDM) consists of a change rule, which assigns bound-
+are interested in the performance differences between dif-            ary strengths in proportion to the degree of change between
+ferent types of model; and second, we aim to build a hy-              consecutive intervals, and a proximity rule, which scales the
+brid model that achieves superior performance by combin-              boundary strength according to the size of the intervals in-
+ing boundary predictions from different models.                       volved. The LBDM operates over several independent para-
+                                                                      metric melodic proﬁles Pk = [x1 , x2 , . . . , xn ] where k ∈
+                    2 BACKGROUND                                      {pitch, ioi, rest}, xi > 0, i ∈ {1, 2, . . . , n} and the bound-
+                                                                      ary strength at interval xi is given by:
+2.1 Evaluation Measures
+                                                                                       si = xi × (ri−1,i + ri,i+1 )
+In modern information retrieval, Precision, Recall, and F1
+have become standard measures for assessing model perfor-             where the degree of change between two successive inter-
+mance. These measures are usually deﬁned in terms of True             vals:
+
+
+
+
+                                                                 89
+                                                   ISMIR 2008 – Session 1b – Melody
+
+
+                                                                         2.3 The IDyOM Model
+             
+                 |xi −xi+1 |                                             We present a new model of melodic grouping (the Infor-
+                  xi +xi+1     if xi + xi+1 = 0 ∧ xi , xi+1 ≥ 0
+  ri,i+1 =                                                               mation Dynamics Of Music model) that is inspired by pre-
+                 0             if xi = xi+1 = 0.                         vious research in musicology, music perception, computa-
+                                                                         tional linguistics and machine learning.
+For each parameter k, the boundary strength proﬁle Sk =                     From a musicological perspective, it has been proposed
+[s1 , s2 , . . . , sn ] is calculated and normalised in the range        that perceptual groups are associated with points of closure
+[0, 1]. A weighted sum of the boundary strength proﬁles                  where the ongoing cognitive process of expectation is dis-
+is computed using weights derived by trial and error (0.25               rupted either because the context fails to stimulate strong
+for pitch and rest, and 0.5 for ioi), and boundaries are                 expectations for any particular continuation or because the
+predicted where the combined proﬁle exceeds a predeﬁned                  actual continuation is unexpected [21, 22]. These proposals
+threshold.                                                               may be given precise deﬁnitions in an information-theoretic
+Grouper:              Temperley [36] introduces a model called           framework which we deﬁne by reference to a model of un-
+Grouper which accepts a melody, in which each note is rep-               supervised inductive learning of melodic structure. Brieﬂy,
+resented by its onset time, off time, chromatic pitch and                the models we propose output conditional probabilities of
+level in a metrical hierarchy, and returns a single, exhaus-             an event e, given a preceding sequential context c. Given
+tive partitioning of the melody into non-overlapping groups.             such a model, the degree to which an event appearing in a
+The model operates through the application of three Phrase               given context in a melody is unexpected can be deﬁned as
+Structure Preference Rules (PSPRs):                                      the information content, h(e|c), of the event given the con-
+                                                                         text:
+PSPR 1 (Gap Rule): prefer to locate phrase boundaries at
+    (a) large IOIs and (b) large offset-to-onset intervals                                                      1
+    (OOI); PSPR 1 is calculated as the sum of the IOI and                                    h(e|c) = log2           .
+                                                                                                              p(e|c)
+    OOI divided by the mean IOI of all previous notes;
+PSPR 2 (Phrase Length Rule): prefer phrases with about                   The information content can be interpreted as the contextual
+    10 notes, achieved by penalising predicted phrases by                unexpectedness or surprisal associated with an event. Given
+    |(log2 N ) − 3| where N is the number of notes in the                an alphabet E of events which have appeared in the prior
+    predicted phrase;                                                    experience of the model, the uncertainty of the model’s ex-
+                                                                         pectations in a given melodic context can be deﬁned as the
+PSPR 3 (Metrical Parallelism Rule): prefer to begin suc-                 entropy or average information content of the events in E:
+    cessive groups at parallel points in the metrical hier-                                       
+    archy.                                                                                H(c) =      p(e|c)h(e|c).
+                                                                                                     e∈E
+The ﬁrst rule is another example of the Gestalt principle of
+temporal proximity (cf. GPR 2 above); the second was de-                 We propose that boundaries will occur before events for
+termined through an empirical investigation of the typical               which unexpectedness (h) and uncertainty (H) are high.
+phrase lengths in a collection of folk songs. The best anal-                 In addition to the musicological basis, there is a prece-
+ysis of a given piece is computed ofﬂine using a dynamic                 dent for these ideas in experimental psychology. Empirical
+programming approach where candidate phrases are evalu-                  research has demonstrated that infants and adults use the im-
+ated according to a weighted combination of the three rules.             plicitly learnt statistical properties of pitch [32], pitch inter-
+The weights were determined through trial and error. By                  val [30] and scale degree [29] sequences to identify segment
+way of evaluation, Temperley used Grouper to predict the                 boundaries on the basis of higher digram (n = 2) transition
+phrase boundaries marked in 65 melodies from the EFSC                    probabilities within than between groups.
+achieving a recall of 0.76 and a precision 0.74.                             There is also evidence that related information-theoretic
+Other Models: Tenney and Polansky [37] were perhaps                      quantities are important in cognitive processing of language.
+the ﬁrst to propose models of melodic segmentation based                 For example, it has recently been demonstrated that the difﬁ-
+on Gestalt-like rules. Other authors have combined Gestalt-              culty of processing words is related both to their information
+like rules with higher-level principles based on parallelism             content [17] and the induced changes in entropy of gram-
+and music structure [1, 7]. Ferrand et al. [13] introduce an             matical continuations [15]. More speciﬁcally, experimental
+approach based on the idea of ’melodic density’ (i.e., seg-              work has demonstrated that infants and adults reliably iden-
+ment at points of low cohesion between notes) and compare                tify grouping boundaries in sequences of synthetic syllables
+the methods performance to the LBDM. In contrast, Bod                    [31] on the basis of higher transition probabilities within
+[3] argues for a supervised learning approach to modelling               than between groups.
+melodic grouping structure. A model based on data-oriented                   Furthermore, research in machine learning and compu-
+parsing (DOP) yielded F 1 = 0.81 in predicting unseen                    tational linguistics has demonstrated that algorithms that
+phrase boundaries in the EFSC. A qualitative examination                 segment before unexpected events can successfully iden-
+of the data revealed that 15% of the phrase boundaries pre-              tify word boundaries in infant-directed speech [4]. Simi-
+dicted by the Markov-DOP parser cannot be accounted for                  lar strategies for identifying word boundaries have been im-
+by Gestalt principles. These models are mentioned for com-               plemented using recurrent neural networks [12]. Recently,
+pleteness, but are not included in our comparison.                       Cohen et al. [8] proposed a general method for segmenting
+
+
+
+
+                                                                    90
+                                               ISMIR 2008 – Session 1b – Melody
+
+
+sequences based on two principles: ﬁrst, so as to maximise            pitch class, scale degree, contour and many other derived
+n-gram frequencies to the left and right of the boundary; and         features are important in the perception and analysis of pitch
+second, so as to maximise the entropy of the conditional dis-         structure. In order to accommodate these properties, the
+tribution across the boundary. The algorithm was able to              modelling process begins by choosing a set of basic fea-
+successfully identify word boundaries in text from four lan-          tures that we are interested in predicting. As these basic
+guages and episode boundaries in the activities of a mobile           features are treated as independent attributes, their proba-
+robot.                                                                bilities are computed separately and in turn, and the prob-
+    IDyOM itself is based on n-gram models commonly used              ability of a note is simply the product of the probabilities
+in statistical language modelling [18]. An n-gram is a se-            of its attributes. Each basic feature (e.g., pitch) may then be
+quence of n symbols and an n-gram model is simply a                   predicted by any number of models for different derived fea-
+collection of such sequences each of which is associated              tures (e.g., pitch interval, scale degree) whose distributions
+with a frequency count. During the training of the statis-            are combined using the same entropy-weighted scheme.
+tical model, these counts are acquired through an analysis                The use of long- and short-term models, incorporating
+of some corpus of sequences (the training set) in the target          models of derived features, the entropy-based weighting
+domain. When the trained model is exposed to a sequence               method and the use of a multiplicative as opposed to a
+drawn from the target domain, it uses the frequency counts            additive combination scheme all improve the performance
+associated with n-grams to estimate a probability distribu-           of IDyOM in predicting the pitches of unseen melodies
+tion governing the identity of the next symbol in the se-             [24, 26]. Full details of the model and its evaluation can
+quence given the n − 1 preceding symbols. The quantity                be found elsewhere [9, 23, 24, 26].
+n − 1 is known as the order of the model and represents the               The conditional probabilities output by IDyOM in a
+number of symbols making up the context within which a                given melodic context may be interpreted as contextual ex-
+prediction is made.                                                   pectations about the nature of the forthcoming note. Pearce
+    However, n-gram models suffer from several problems,              and Wiggins [25] compare the melodic pitch expectations
+both in general and speciﬁcally when applied to music. The            of the model with those of listeners in the context of sin-
+ﬁrst difﬁculties arise from the use of a ﬁxed-order. Low-             gle intervals [10], at particular points in British folk songs
+order models fail to provide an adequate account of the               [34] and throughout two chorale melodies [19]. The results
+structural inﬂuence of the context. However, increasing the           demonstrate that the statistical system predicts the expec-
+order can prevent the model from capturing much of the                tations of listeners as least as well as the two-factor model
+statistical regularity present in the training set (an extreme        of Schellenberg [35] and signiﬁcantly better in the case of
+case occurring when the model encounters an n-gram that               more complex melodic contexts.
+does not appear in the training set and returns an estimated              In this work, we use the model to predict the pitch, IOI
+probability of zero). In order to address these problems,             and OOI associated with melodic events, multiplying the
+the IDyOM model maintains frequency counts during train-              probabilities of these attributes together to yield the over-
+ing for n-grams of all possible values of n in any given              all probability of the event. For simplicity, we don’t use
+context. During prediction, distributions are estimated us-           any derived features. We then focus on the unexpectedness
+ing a weighted sum of all models below a variable order               of events (information content, h) using this as a bound-
+bound. This bound is determined in each predictive con-               ary strength proﬁle from which we compute boundary loca-
+text using simple heuristics designed to minimise uncer-              tions (as described below). The role of entropy (H) will be
+tainty. The combination is designed such that higher-order            considered in future work. The IDyOM model differs from
+predictions (which are more speciﬁc to the context) receive           the GPRs, the LBDM and Grouper in that it is based on
+greater weighting than lower-order predictions (which are             statistical learning rather than symbolic rules and it differs
+more general).                                                        from DOP in that it uses unsupervised rather than supervised
+    Another problem with n-gram models is that a trained              learning.
+model will fail to make use of local statistical structure of
+the music it is currently analysing. To address this prob-
+lem, IDyOM includes two kinds of model: ﬁrst, the long-               2.4 Comparative evaluation of melody segmentation al-
+term model that was trained over the entire training set in           gorithms
+the previous step; and second, a short-term model that is
+trained incrementally for each individual melody being pre-           Most of the models described above were evaluated to some
+dicted. The distributions returned by these models are com-           extent by their authors and, in some cases, compared quan-
+bined using an entropy weighted multiplicative combination            titatively to other models. In addition, however, there exist
+scheme [26] in which greater weights are assigned to mod-             a small number of studies that empirically compare the per-
+els whose predictions are associated with lower entropy (or           formance of different models of melodic grouping. These
+uncertainty) at that point in the melody.                             studies differ in the algorithms compared, the type of ground
+    A ﬁnal issue regards the fact that music is an inherently         truth data used, and the evaluation metrics applied. Melucci
+multi-dimensional phenomenon. Musical events have many                and Orio [20], for example, collected the boundary indi-
+attributes including pitch, onset time, duration, timbre and          cations of 17 music scholars on melodic excerpts from 20
+so on. In addition, sequences of these attributes may have            works by Bach, Mozart, Beethoven and Chopin. Having
+multiple relevant dimensions. For example, pitch interval,            combined the boundary indications into a ground truth, they
+                                                                      evaluated the performance of the LBDM against three base-
+
+
+
+
+                                                                 91
+                                               ISMIR 2008 – Session 1b – Melody
+
+
+line models that created groups containing ﬁxed (8 and 15)            boundary, 0 = no boundary), the other models output a pos-
+or random (between 10 and 20) numbers of notes. Melucci               itive real number for each note which can be interpreted as
+and Orio report false positives, false negatives, and a mea-          a boundary strength. In contrast to Bruderer [5] we chose
+sure of disagreement which show that the LBDM outper-                 to make all segmentation algorithms comparable by pick-
+forms the other models.                                               ing binary boundary indications from the boundary strength
+    Bruderer [5] presents a more comprehensive study of the           proﬁles.
+grouping structure of melodic excerpts from six Western                   To do so, we devised a method called Simple Picker that
+pop songs. The ground truth segmentation was obtained                 uses three principles. First, the note following a boundary
+from 21 adults with different degrees of musical training;            should have a greater or equal boundary strength than the
+the boundary indications were summed within consecutive               note following it: Sn ≥ Sn+1 . Second, the note following
+time windows to yield a quasi-continuous boundary strength            a boundary should have a greater boundary strength than
+proﬁle for each melody. Bruderer examines the performance             the note preceding it: Sn > Sn−1 . Whilst these principles,
+of three algorithms: Grouper, LBDM and the summed GPRs                simply ensure that a point is a local peak in the proﬁle, the
+quantiﬁed in [14] (GPR 2a, 2b, 3a and 3d). The output of              third speciﬁes how high the point must be, relative to ear-
+each algorithm is convolved with a Gaussian window to pro-            lier points in the proﬁle, to be considered a peak. Thus the
+duce a boundary strength proﬁle that is then correlated with          note following a boundary should have a boundary strength
+the ground truth. Bruderer reports that the LBDM achieved             greater than a threshold based on the linearly weighted mean
+the best and the GPRs the worst performance.                          and standard deviation of all notes preceding it:
+    Another study [38] compared the predictions of the
+LBDM and Grouper to segmentations at the phrase and sub-                             n−1                                    n−1
+                                                                                        i=1 (wi Si − S w,1...n−1 )
+                                                                                                                  2               wi Si
+phrase level provided by 19 musical experts for 10 melodies
+in a range of styles. The performance of each model on
+                                                                        Sn > k                n−1                  +        i=1
+                                                                                                                               n−1
+                                                                                                 1   wi                        1   wi
+each melody was estimated by averaging the F1 scores over
+the 19 experts. Each model was examined with parame-                  The third principle makes use of the parameter k which
+ters optimised for each individual melody. The results indi-          determines how many standard deviations higher than the
+cated that Grouper tended to outperform the LBDM. Large               mean of the preceding values a peak must be to be picked.
+IOIs were an important factor in the success of both models.          In practice, the optimal value of k varies between algorithms
+In another experiment, the predictions of each model were             depending on the nature of the boundary strength proﬁles
+compared with the transcribed boundaries in several datasets          they produce.
+from the EFSC. The model parameters were optimised over                  In addition, we modiﬁed the output of all models to pre-
+each dataset and the results indicated that Grouper (with             dict an implicit phrase boundary on the last note of a melody.
+mean F1 between 0.6 and 0.7) outperformed the LBDM
+(mean F1 between 0.49 and 0.56).                                      3.3 The Models
+    All these comparative studies used ground truth segmen-
+tations derived from manual annotations by human judges.              The models included in the comparison are as follows:
+However, only a limited number of melodies can be tested
+                                                                      Grouper: as implemented by [36]; 1
+in this way (ranging from 6 in the case of [5] to 20 by [20]).
+Apart from Thom et al. [38], Experiment D, there has been             LBDM: as speciﬁed by [6] with k = 0.5;
+no thorough comparative evaluation over a large corpus of             IDyOM: with k = 2;
+melodies annotated with phrase boundaries.
+                                                                      GPR2a: as quantiﬁed by [14] with k = 0.5;
+                                                                      GPR2b: as quantiﬁed by [14] with k = 0.5;
+                       3 METHOD                                       GPR3a: as quantiﬁed by [14] with k = 0.5;
+3.1 The Ground Truth Data                                             GPR3d: as quantiﬁed by [14] with k = 2.5;
+                                                                      Always: every note falls on a boundary;
+We concentrate here on the results obtained for a subset of
+the EFSC, database Erk, containing 1705 Germanic folk                 Never: no note falls on a boundary.
+melodies encoded in symbolic form with annotated phrase               Grouper outputs binary boundary predictions but the out-
+boundaries which were inserted during the encoding process            put of every other model was processed by Simple
+by folk song experts. The dataset contains 78,995 sounding            Picker using a value of k was chosen from the set
+events at an average of about 46 events per melody and over-          {0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4} so as to maximise F1 (and sec-
+all about 12% of notes fall before boundaries. There is only          ondarily Recall).
+one hierarchical level of phrasing and the phrase structure
+exhaustively subsumes all the events in a melody.
+                                                                                                 4 RESULTS
+
+3.2 Making Model Outputs Comparable                                   The results of the model comparison are shown in Table 1.
+                                                                      The four models achieving mean F1 values of over 0.5
+The outputs of the algorithms tested vary considerably.
+While Grouper marks each note with a binary indicator (1 =              1 Adapted for use with Melconv 2 by Klaus Frieler.
+
+
+
+
+                                                                 92
+                                               ISMIR 2008 – Session 1b – Melody
+
+
+           Model       Precision    Recall   F1                       boundary indications of the predictor variables (models). It
+           Hybrid      0.87         0.56     0.66                     therefore uses information about positive boundary indica-
+           Grouper     0.71         0.62     0.66                     tions (P) and negative boundary indications (N) to an equal
+           LBDM        0.70         0.60     0.63                     degree, in contrast to F1. This suggests options, in future
+           GPR2a       0.99         0.45     0.58                     research, for assigning different weights to P and N in-
+           IDyOM       0.76         0.50     0.58                     stances or including the raw boundary proﬁles of LBDM
+           GPR2b       0.47         0.42     0.39                     and IDyOM in the logistic regression procedure. Another
+           GPR3a       0.29         0.46     0.35                     possibility is to use boosting to combine the different mod-
+           GPR3d       0.66         0.22     0.31                     els which may lead to better performance enhancements
+           Always      0.13         1.00     0.22                     than logistic regression.
+           Never       0.00         0.00     0.00                         Finally, it is interesting to note that an unsupervised
+                                                                      learning model (IDyOM) that makes no use of music-
+Table 1. The model comparison results in order of mean F1             theoretic rules about melodic phrases performed as well as
+scores.                                                               it does, in comparison to sophisticated rule-based models.
+                                                                      In comparison to supervised learning methods such as DOP,
+                                                                      IDyOM does not require pre-segmented data as a training
+(Grouper, LBDM, GPR2a, IDyOM) were chosen for further                 corpus. This may not be an issue for folk-song data where
+analysis. Sign tests between the F1 scores on each melody             we have large corpora with annotated phrase boundaries but
+indicate that all differences between these models are sig-           is a signiﬁcant factor for other musical styles such as pop.
+niﬁcant at an alpha level of 0.01, with the exception of that         IDyOM learns regularities in the melodic data it is trained on
+between GPR2a and LBDM. In order to see whether further               and outputs probabilities of note events which are ultimately
+performance improvements could be achieved by a com-                  used to derive an information content (unexpectedness) for
+bined model, we constructed a logistic regression model in-           each note event in a melody. In turn, this information-
+cluding Grouper, LBDM, IDyOM and GPR2a as predictors.                 theoretic quantity (in comparison to that of previous notes)
+Backwards stepwise elimination using the Bayes Informa-               is used to decide whether or not the note falls on a boundary.
+tion Criterion (BIC) failed to remove any of the predictors               We argue that the present results provide preliminary ev-
+from the overall model. The performance of the resulting              idence that the notion of expectedness is strongly related to
+model is shown in the top row of Table 1. Sign tests demon-           boundary detection in melodies. In future research, we hope
+strated that the Hybrid model achieved better F1 scores on            to achieve better segmentation performance by providing
+signiﬁcantly more melodies than each of the other models.             the statistical model with more sophisticated melodic rep-
+                                                                      resentations and examining the role of entropy (uncertainty)
+                                                                      in melodic boundary detection.
+                     5 DISCUSSION
+
+We would like to highlight four results of this evaluation                                6 REFERENCES
+study. First, we were surprised by the strong performance
+of one of the GTTM preference rule, GPR2a. This points to              [1] S. Ahlbäck. Melody beyond notes: A study of melody
+the conclusion that rests, perhaps above all other melodic                 cognition. PhD thesis, Göteborg University, Göteborg,
+parameters, have a large inﬂuence on boundaries in this                    Sweden, 2004.
+melodic style. Consequently, all of the high-performing                [2] H. Barlow and S. Morgenstern. A dictionary of musical
+rule-based models (Grouper, LBDM, GPR2a) make use of a                     themes. Ernest Benn, 1949.
+rest or temporal gap rule while IDyOM includes rests in its
+                                                                       [3] R. Bod. Memory-based models of melodic analysis:
+probability estimation. Future research should undertake a
+                                                                           Challenging the Gestalt principles. Journal of New
+more detailed qualitative comparison of the kinds of musi-
+                                                                           Music Research, 30(3):27–37, 2001.
+cal context in which each model succeeds or fails to predict
+boundaries.                                                            [4] Michael R. Brent. An efﬁcient, probabilistically sound
+   Second, it is interesting to compare the results to those               algorithm for segmentation and word discovery. Ma-
+reported in other studies. In general, the performance of                  chine Learning, 34(1-3):71–105, 1999.
+Grouper and LBDM are comparable to their performance                   [5] M. J. Bruderer. Perception and Modeling of Seg-
+on a different subset of the EFSC reported by Thom et al.                  ment Boundaries in Popular Music. PhD thesis,
+[38]. The performance of Grouper is somewhat lower than                    J.F. Schouten School for User-System Interaction Re-
+that reported by Temperley [36] on 65 melodies from the                    search, Technische Universiteit Eindhoven, Neder-
+EFSC. The performance of all models is lower than that of                  lands, 2008.
+the supervised learning model reported by Bod [3].
+   Third, the hybrid model which combines Grouper,                     [6] E. Cambouropoulos. The local boundary detection
+LBDM, GPR2a and IDyOM generated better performance                         model (LBDM) and its application in the study of ex-
+values than any of its components. The fact that the F1                    pressive timing. In Proceedings of the International
+value seems to be only slightly better than Grouper is due to              Computer Music Conference, pages 17–22, San Fran-
+the fact that logistic regression optimises the log-likelihood             cisco, 2001. ICMA.
+function for whether or not a note is a boundary given the             [7] E. Cambouropoulos. Musical parallelism and melodic
+
+
+
+
+                                                                 93
+                                            ISMIR 2008 – Session 1b – Melody
+
+
+     segmentation: A computational approach. Music Per-                 Computing, City University, London, UK, 2005.
+     ception, 23(3):249–269, 2006.                                 [24] M. T. Pearce and G. A. Wiggins. Improved methods
+ [8] P. R. Cohen, N. Adams, and B. Heeringa. Voting ex-                 for statistical modelling of monophonic music. Jour-
+     perts: An unsupervised algorithm for segmenting se-                nal of New Music Research, 33(4):367–385, 2004.
+     quences. Intelligent Data Analysis, 11(6):607–625,            [25] M. T. Pearce and G. A. Wiggins. Expectation in
+     2007.                                                              melody: The inﬂuence of context and learning. Mu-
+ [9] D. Conklin and I. H. Witten. Multiple viewpoint sys-               sic Perception, 23(5):377–405, 2006.
+     tems for music prediction. Journal of New Music Re-           [26] M. T. Pearce, D. Conklin, and G. A. Wiggins. Meth-
+     search, 24(1):51–73, 1995.                                         ods for combining statistical models of music. In
+[10] L. L. Cuddy and C. A. Lunny. Expectancies generated                U. K. Wiil, editor, Computer Music Modelling and Re-
+     by melodic intervals: Perceptual judgements of conti-              trieval, pages 295–312. Springer Verlag, Heidelberg,
+     nuity. Perception and Psychophysics, 57(4):451–462,                Germany, 2005.
+     1995.                                                         [27] I. Peretz. Clustering in music: An appraisal of task
+[11] I. Deliège. Grouping conditions in listening to mu-               factors. International Journal of Psychology, 24(2):
+     sic: An approach to Lerdahl and Jackendoff’s group-                157–178, 1989.
+     ing preference rules. Music Perception, 4(4):325–360,         [28] RISM-ZENTRALREDAKTION.                  Répertoire in-
+     1987.                                                              ternational des scources musicales (rism).         URL
+[12] J. L. Elman. Finding structure in time. Cognitive Sci-             http://rism.stub.uni-frankfurt.de/
+     ence, 14:179–211, 1990.                                            index\_e.htm.
+[13] M. Ferrand, P. Nelson, and G. Wiggins. Memory and             [29] J. R. Saffran. Absolute pitch in infancy and adulthood:
+     melodic density: a model for melody segmentation. In               The role of tonal structure. Developmental Science, 6
+     N. Giomi F. Bernardini and N. Giosmin, editors, Pro-               (1):37–49, 2003.
+     ceedings of the XIV Colloquium on Musical Informat-           [30] J. R. Saffran and G. J. Griepentrog. Absolute pitch in
+     ics, pages 95–98, Firenze, Italy, 2003.                            infant auditory learning: Evidence for developmental
+[14] B. W. Frankland and A. J. Cohen. Parsing of melody:                reorganization. Developmental Psychology, 37(1):74–
+     Quantiﬁcation and testing of the local grouping rules              85, 2001.
+     of Lerdahl and Jackendoff’s A Generative Theory of            [31] J. R. Saffran, R. N. Aslin, and E. L. Newport. Statis-
+     Tonal Music. Music Perception, 21(4):499–543, 2004.                tical learning by 8-month old infants. Science, 274:
+[15] J. Hale. Uncertainty about the rest of the sentence.               1926–1928, 1996.
+     Cognitive Science, 30(4):643–672, 2006.                       [32] J. R. Saffran, E. K. Johnson, R. N. Aslin, and E. L.
+[16] F. Lerdahl and R. Jackendoff. A Generative Theory of               Newport. Statistical learning of tone sequences by hu-
+     Tonal Music. MIT Press, Cambridge, MA, 1983.                       man infants and adults. Cognition, 70(1):27–52, 1999.
+[17] R. Levy. Expectation-based syntactic comprehension.           [33] H. Schaffrath. The Essen folksong collection. In
+     Cognition, 16(3):1126–1177, 2008.                                  D. Huron, editor, Database containing 6,255 folksong
+[18] C. D. Manning and H. Schütze. Foundations of Statis-              transcriptions in the Kern format and a 34-page re-
+     tical Natural Language Processing. MIT Press, Cam-                 search guide [computer database]. CCARH, Menlo
+     bridge, MA, 1999.                                                  Park, CA, 1995.
+[19] L. C. Manzara, I. H. Witten, and M. James. On the             [34] E. G. Schellenberg. Expectancy in melody: Tests of
+     entropy of music: An experiment with Bach chorale                  the implication-realisation model. Cognition, 58(1):
+     melodies. Leonardo, 2(1):81–88, 1992.                              75–125, 1996.
+[20] M. Melucci and N. Orio. A comparison of manual                [35] E. G. Schellenberg. Simplifying the implication-
+     and automatic melody segmentation. In Proceedings                  realisation model of melodic expectancy. Music Per-
+     of the International Conference on Music Information               ception, 14(3):295–318, 1997.
+     Retrieval, pages 7–14, 2002.                                  [36] D. Temperley. The Cognition of Basic Musical Struc-
+[21] L. B. Meyer. Meaning in music and information the-                 tures. MIT Press, Cambridge, MA, 2001.
+     ory. Journal of Aesthetics and Art Criticism, 15(4):          [37] J. Tenney and L. Polansky. Temporal Gestalt percep-
+     412–424, 1957.                                                     tion in music. Contemporary Music Review, 24(2):
+[22] E. Narmour. The Analysis and Cognition of Ba-                      205–241, 1980.
+     sic Melodic Structures: The Implication-realisation           [38] B. Thom, C. Spevak, and K. Höthker. Melodic seg-
+     Model. University of Chicago Press, Chicago, 1990.                 mentation: Evaluating the performance of algorithms
+[23] M. T. Pearce. The Construction and Evaluation of                   and musical experts. In Proceedings of the 2002 Inter-
+     Statistical Models of Melodic Structure in Music Per-              national Computer Music Conference, San Francisco,
+     ception and Composition. PhD thesis, Department of                 2002. ICMA.
+
+
+
+
+                                                              94
+

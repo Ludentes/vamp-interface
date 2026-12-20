@@ -1,0 +1,527 @@
+                                               Armor: A Benchmark for Meta-evaluation of Artificial Music
+                                                             Songhe Wang∗                                                      Zheng Bao∗                                                  Jingtong E
+                                                     songhe17@live.unc.edu                                          zhengbao@live.unc.edu                                         jingtong@live.unc.edu
+                                                  University of North Carolina at                                University of North Carolina at                              University of North Carolina at
+                                                            Chapel Hill                                                    Chapel Hill                                                  Chapel Hill
+                                                 Chapel Hill, North Carolina, USA                               Chapel Hill, North Carolina, USA                             Chapel Hill, North Carolina, USA
+
+                                         ABSTRACT
+                                         Objective evaluation (OE) is essential to artificial music, but it’s
+                                         often very hard to determine the quality of OEs. Hitherto, sub-                                                                                                           an 0.3
+                                                                                                                                                                                                                hum
+
+
+
+
+arXiv:2108.12973v1 [cs.SD] 30 Aug 2021
+                                         jective evaluation (SE) remains reliable and prevailing but suffers
+                                                                                                                                                                                                                 OE   0.6
+                                         inevitable disadvantages that OEs may overcome. Therefore, a meta-                                                                            artificial        real
+
+                                         evaluation system is necessary for designers to test the effective-                                                                                                       an
+                                                                                                                                                                                                                hum 0.4
+                                                                                                                                                                                                                              corr
+                                         ness of OEs. In this paper, we present Armor, a complex and cross-                                                                                                                          0.28
+                                                                                                                                                                                       artificial        real    OE   0.4
+                                         domain benchmark dataset that serves for this purpose. Since OEs                                                                                                       hum
+                                                                                                                                                                                                                   an 0.7
+
+                                         should correlate with human judgment, we provide music as test
+                                                                                                                                                                                       artificial        real    OE   0.6
+                                         cases for OEs and human judgment scores as touchstones. We also
+                                         provide two meta-evaluation scenarios and their corresponding                                                        continuation                            comparison
+                                         testing methods to assess the effectiveness of OEs. To the best of our
+                                         knowledge, Armor is the first comprehensive and rigorous frame-
+                                         work that future works could follow, take example by, and improve
+                                         upon for the task of evaluating computer-generated music and the                                                 (a) Continuation collection and comparison task
+
+                                         field of computational music as a whole. By analyzing different OE
+                                         methods on our dataset, we observe that there is still a huge gap
+                                         between SE and OE, meaning that hard-coded algorithms are far
+                                         from catching human’s judgment to the music.
+                                                                                                                                                                artificial
+
+                                         CCS CONCEPTS                                                                                                                           real
+                                                                                                                                                                                                OE
+                                         • Applied computing → Sound and music computing.                                                                                                     cluster
+                                                                                                                                                                artificial
+                                                                                                                                                                                real
+                                                                                                                                                                                                                        acc
+                                         KEYWORDS                                                                                                               artificial
+                                                                                                                                                                                real
+                                         datasets, neural model, music evaluation, music information re-                                                                                                              66.6%
+                                         trieval
+                                         ACM Reference Format:                                                                                 generate from scratch                                distinguishing
+                                         Songhe Wang, Zheng Bao, and Jingtong E. 2021. Armor: A Benchmark
+                                         for Meta-evaluation of Artificial Music. In Proceedings of the 29th ACM
+                                                                                                                                                     (b) Music generated from scratch and distinguishing task
+                                         International Conference on Multimedia (MM ’21), October 20–24, 2021, Virtual
+                                         Event, China. ACM, New York, NY, USA, 8 pages. https://doi.org/10.1145/
+                                         3474085.3475700                                                                                                    Figure 1: An overview of Armor
+
+                                         1     INTRODUCTION                                                                              define musical quality in compositional complexity, while some
+                                         Normally, there are two ways of evaluating the generated music:                                 favor refreshing forms of arrangements with originality. Essentially,
+                                         subjective evaluation (SE) and objective evaluation (OE). Tradition-                            this demonstrates an SE, which requires respondents to listen to
+                                         ally, music was composed solely by well-trained musicians and                                   the generated music and evaluate the quality of the music based on
+                                         evaluated by people with distinct understandings of music. Some                                 their perception and music taste. Certainly, proposing an evaluation
+                                         ∗ Both authors contributed equally to this research.                                            algorithm to convey human’s tastes to music was never conceived
+                                                                                                                                         contemporarily.
+                                         Permission to make digital or hard copies of all or part of this work for personal or
+                                         classroom use is granted without fee provided that copies are not made or distributed              However, with the recent development of music generation
+                                         for profit or commercial advantage and that copies bear this notice and the full citation       boosted by deep learning [9–13, 17, 20, 29], the emergence of artifi-
+                                         on the first page. Copyrights for components of this work owned by others than the              cial music grants necessity for OE algorithm to evaluate artificial
+                                         author(s) must be honored. Abstracting with credit is permitted. To copy otherwise, or
+                                         republish, to post on servers or to redistribute to lists, requires prior specific permission   music works because when it comes to SE, it has several major
+                                         and/or a fee. Request permissions from permissions@acm.org.                                     issues: 1. it is extensively labor-intensive. 2. it is difficult to design
+                                         MM ’21, October 20–24, 2021, Virtual Event, China                                               labeling procedures that could avoid bias from different music tastes
+                                         © 2021 Copyright held by the owner/author(s). Publication rights licensed to ACM.
+                                         ACM ISBN 978-1-4503-8651-7/21/10. . . $15.00                                                    and perceptions of different people. 3. it is unlikely to obtain accu-
+                                         https://doi.org/10.1145/3474085.3475700                                                         rate feedback when a model is training or tuning. Deep learning
+                             Model                                       Objective evaluation              Subjective evaluation
+                             REMI [16]                                    Newly proposed                            Yes
+                             SING [8]                       Solubility, Synthetizability, Druglikeliness            Yes
+                             MIDI-Sandwich2 [20]                           Not presented                            Yes
+                             LakhNES [9]                                    Perplexity                              Yes
+                             DeepBach [13]                                 Not presented                            Yes
+                                Table 1: Ununiform usage of evaluation metrics for music generation models.
+
+
+
+models often require tuning or even modifying the model struc-                       the above generation tasks. We will discuss the specific reasons we
+tures; therefore, it is crucial to acquire feedback on the quality of                choose these models in Section 3.1.
+the music during the process of tuning and modifying. However, it                       A good evaluation metric should be universal and continuous.
+is unlikely for the researchers to conduct SEs simultaneously while                  The universal evaluation suggests that the evaluation metric should
+training a model. Therefore, OE methods are often used in music                      give a fair evaluation score at different domains, and here we can
+generation research papers to reflect the quality of generated music                 refer to different music genres. Continuous evaluation suggests
+since it does not require human labor and could provide a relatively                 that the evaluation metric should not only assess complex music,
+consistent standard to all the music. However, a well-accepted and                   but also judge music with simple structures and vice versa. There-
+universal OE metric has yet to emerge, and different models utilize                  fore, we design Armor according to these two principles. First, we
+different OE metrics (see Table 1), which produces great difficulties                incorporate music with 21 different genres into our corpus to diver-
+for model comparison and, consequently, the guidance for future                      sify our dataset. Second, we deliberately choose models that could
+model construction. A meta-evaluation benchmark to test these                        generate music with simple to complex structures. To show the
+metrics’ effectiveness is in urgent demand to pave the way for better                new challenges our collected dataset brought to current OE metrics,
+OE metrics.                                                                          we applied several commonly used OE metrics to our dataset. We
+   A metric that gives more value to human judgments is the agree-                   found that none of the scores these metrics provide correlates well
+ment among evaluators. [3] In psychology, Cronbach’s alpha [7],                      with the human-labeled scores.
+for instance, is the most common measure of internal consistency                        Our contributions are: 1) We introduce a novel cross-domain
+or reliability. Similarly, when it comes to evaluating artificial music,             dataset to test the effectiveness of OE metrics at two different sce-
+we consider SE the yardstick: OE should aim to yield results as sim-                 narios. To our knowledge, Armor is the first systematically collected
+ilar as SE does since subjective method could accurately manifest                    benchmark dataset that could test the effectiveness of music eval-
+human’s judgments to music. According to this principle, we build                    uation metrics 2) We perform detailed dataset analysis and shed
+Armor 1 , a benchmark dataset that consists of two evaluation tasks:                 light on how different models, genres and number of tracks would
+comparison and distinguishing. For both tasks, we provide music                      affect human evaluators’ performance. 3) We applied current OE
+test cases and corresponding human-labeled scores to push OEs                        metrics to our dataset and found out that they are unable to match
+to minimize the gap between their results and human judgment.                        human’s judgment to music and thus propose our conjecture on
+For the comparison task, an evaluation method should compare                         how to build a good music OE metric based on our insight gained
+the generated music to the original one, tell how similar the two                    from the experiments.
+music pieces are, and give each pair a score. To obtain the generated
+music, we feed the generative model with an excerpt of original                       2     RELATED WORK
+music, the prompt, and request it to write the continuation of the                    Machine generated music has been constantly evolving in the past
+prompt or to complete the music. Through the above processes, the                     decades, along with numerous evaluation metrics to judge the qual-
+generated music would share some similarities with the original                       ity of the generated music. There are numerous metrics based on
+one. Another task is distinguishing, which requires the evaluation                    different approaches, including but not limited to prediction and
+metric to determine whether music is human-composed or artificial                     accuracy using statistics models, feature extraction, as well as lis-
+and give a score on a corpus level. We first feed the generative                      tening tests. In general, evaluation metrics could be divided into
+model with random noise to generate a piece of music from scratch.                    two main categories: SE metrics and OE metrics.
+We then manually classify the generated music and add the same
+number of human-composed music excerpts into the corpus ac-                           2.1    SE metrics
+cording to the genre distribution of generated music. As a whole,
+                                                                                     SE metrics include a series of listening tests that involves human
+Figure 1 provides an overview of Armor. We choose the five most
+                                                                                     judgments. Turing Test [26], which asks respondents to decide
+representative music generation models of recent years to perform
+                                                                                     whether the music they listen to is machine-generated or human-
+                                                                                     composed, is successfully implemented as an evaluation metric
+                                                                                     in audio synthesis [1, 6, 13, 19, 21]. The Mean Opinion Score is
+1 In terms of nomenclature, we would like the name of our dataset to symbolize our
+                                                                                     another method of creating a collective evaluation based on human
+research’s topic of Auto MIR (Automatic Music Information Retrieval) while taking
+the pronunciation of A-MIR as Armor. We hope that this dataset and the work as a     judgments. It requires participants to rate a piece of music on a
+whole would defend academic rigor, just like armor.                                  scale from 1 to 5; the higher the score indicates, the better the music
+[8, 14]. In addition, side-by-side evaluation, which asks participants            Models                Complexity scores     Multi-track
+to rate the generated piece over the ground truth on a scale from
+                                                                                  MuseGAN                             61.99            Yes
+-1 to 1, depending on whether the generated piece is better than
+                                                                                  REMI                                84.41            No
+the original piece, is also commonly used in evaluating generated
+                                                                                  AIVA                                94.45            Yes
+music [14]. However, these listening tests often have the risk of
+                                                                                  Music Transformer                   68.91            No
+overestimating the understanding or accuracy of human judgments
+                                                                                  MuseNet                             74.13            Yes
+[4].
+                                                                                  Standard deviation                  11.47              -
+2.2    Non-feature based OE metrics                                         Table 2: Pilot study on complexity levels and generation
+OE metrics on the other hand, require no human-judgments. BLEU              tracks of different generative models.
+(Bilingual Evaluation Understudy Score) [22] computes the simi-
+larity of consecutive segments between sequences and was first
+applied on the evaluation of machine translation. Later it was ap-
+plied to music generation with graph neural network [18]. Another           reflected in our evaluation process. Professionals are people with
+significant aspect to focus on is the area between two monotone             advanced music theory knowledge while hobbyists do not neces-
+chains. The minimized area between two chains could determine               sarily possess enough music theory knowledge but have a certain
+their similarity as well [2]. In [5, 18], the Kullback-Leibler(KL) diver-   musical connoisseurship. We design two tasks, distinguishing and
+gence of the Inter-Onset interval length was calculated to measure          comparison, for Armor since we believe that tasks represents two
+the similarity of the rhythm expressed in the source audio and the          most common generative tasks.
+generated piece.
+                                                                            3.1    Models
+2.3    Feature based OE metrics
+                                                                            We select five most representative and advanced models from recent
+There are other types of OE metrics that are based on extracting            years to generate music for Armor: REMI [16], MuseNet [23], AIVA,
+features of a piece of music as well. Variable-Markov Oracle [27]           Music Transformer [15] and MuseGAN [11]. Except AIVA, the
+detects repeated patterns in a given subset of generated music,             access to whose specific model structures is yet unavailable, the
+therefore determines the similarity between the two pieces. In              models above are representatives of the most common approaches
+addition, by extracting feature vectors that could identify a piece         in music generation: Transformer and GAN. Also, we choose these
+of music such as centroid, zero crossing rate, and key clarity, the         models to balance single track and multi-track music in Armor.
+similarity between two pieces of music could be determined using            Since we want to incorporate music with a wide range of structure
+a supervised model [28]. Based on useful information from the               complexities, we could only choose models so that each model
+texture of music, mel spectrogram is another way of evaluating              represents a distinct musical complexity level. To assure that, we
+generated music [5]. There are plenty of music generation models            calculate the rhythmic complexity for the excerpts generated from
+emerging as the evaluation metrics are becoming more effective.             generative models using note onsets cross-correlation [31] and
+                                                                            perform a pilot study to test the musical complexity level for the
+3     DATASET COLLECTION                                                    generative models. The results are shown in Table 2. We could
+In Armor, all our human-composed music pieces are from Lakh                 tell from the table that the complexity levels of music are evenly
+[24], a large-scale dataset that consists 176,581 unique MIDI files         distributed in the interval of 60 to 100, which meet our requirements
+with 21 genres, which provides a strong support to our dataset              to the distribution of their complexity levels.
+collection. In order to encourage universal and continuous OE
+metrics, a benchmark dataset like Armor should have music with
+diverse genres, single track pianoroll and multi-track polyphonic
+music and music with simple structures and complex structures.
+We carefully design Armor to fulfill these requirements: Armor
+consists of MIDI files from each of the 21 genres presented in Lakh
+but follows a different distribution. Since over 70% of the MIDI
+files in Lakh belongs to pop, the proportion of pop is decreased to
+around 40% in Armor, which still remains the greatest, to balance the
+proportion among genres. Moreover, we increase the proportion of
+classical to the second greatest to ensure the presentation of single
+track music, which makes up a significant amount of classicals
+from Lakh. For the other 19 genres, we adjust their proportions to
+balance the ratio between single track and multi-track and between
+simple and complex music.
+    During the labeling process, we ask both professionals and hob-                     Figure 2: Music generated from AIVA
+byists to score the comparison and distinguishing tasks so that the
+general aesthetic criteria of music and expert opinions can both be
+                                                                                                                                                           GENRE DISTRIBUTION
+3.2      Music generation from scratch
+                                                                                                                                                              Others
+We use all the five models to generate excepts of music from scratch                                                                                New        5%
+(Example shows in Figure 2.). Then we ask our experts, who received                                                                                  6%
+
+at least five years of musical training, to manually classify the                                                                      Easy Listening
+                                                                                                                                            6%
+generated excerpts into 21 genres. Afterwards, we incorporate same                                                                                                                                    Pop
+                                                                                                                                       Jazz
+number of pieces of music chosen from Lakh [24] into the corpus                                                                                                                                       39%
+                                                                                                                                        8%
+according to the genre and instruments distributions of generated
+music. Finally, we give each person 20 pieces of music and ask 30                                                                   Country
+                                                                                                                                      9%
+professionals and 30 hobbyists to perform Turing-like test2 on these
+music. They will provide a binary label indicating whether they                                                                                 Theatre
+believe the music is composed by a human.                                                                                                        10%                     Classical
+                                                                                                                                                                           17%
+
+
+
+
+                                                                                                                                 Figure 4: Distribution of genres
+
+                                                                                                                                                      Distribution of Instrument Type
+                                                                                                40.0%
+
+
+                                                                                                        35.8%
+                                                                                                35.0%
+
+
+
+                                                                                                30.0%
+
+
+
+                                                                                                25.0%
+
+
+
+                                                                                                20.0%
+
+                                                                                                                16.9%
+                                                                                                                         15.5%
+                                                                                                15.0%
+
+
+                                                                                                                                  10.6%
+                                                                                                10.0%
+
+
+
+                                                                                                 5.0%                                       3.6%    3.1%    2.7%      2.4%    2.2%     2.2%
+                                                                                                                                                                                                  1.6%      1.3%       1.0%        0.9%
+                                                                                                                                                                                                                                              0.2%      0.1%
+                                                                                                 0.0%
+                                                                                                        Piano   Guitar   Bass    Ensemble   Brass   Pipe    Strings   Organ   Reed   Synth Pad Synth Lead Chromatic    Synth     Percussive   Sound     Ethnic
+                                                                                                                                                                                                          Percussion   Effects                Effects
+
+
+
+
+                                                                                                                         Figure 5: Distribution of instruments
+
+
+                                                                                            Figure 3. Since the model gains some information such as chord pro-
+                                                                                            gressions and melodies from the prompt, the continuation piece will
+                                                                                            inherit characteristics of the original piece to some extent and thus
+                                                                                            share some similarities with the original piece. After we generate
+                                                                                            enough continuation pairs, we ask both hobbyists and professionals
+Figure 3: Generated continuation pieced (the upper figure)                                  to label the corpus a score between 0 to 1, where 0 suggests the
+from REMI compared to its original piece (the lower figure).                                generated piece share no similarities with the original piece and
+The notes in green, the prompt, are identical but the red                                   1 suggests that the generated piece is identical to the original one.
+notes diverge.                                                                              Each continuation pair gets 3 scores, two labeled by hobbyists and
+                                                                                            one labeled by a professional. We abandon AIVA and MuseGAN
+                                                                                            for this task because: 1) AIVA is not capable of generating continu-
+                                                                                            ations 2) MuseGAN has a poor performance on interpolation tasks.
+3.3      Continuation                                                                       The average complexity score for the continuation piece is below
+For data collection of the comparison task, we use MuseNet, REMI                            50, which nearly creates no difficulties for human and OE metrics
+and Music Transformer to generate continuations of prompts. We                              to recognize.
+excerpted the 30% of the original piece from the beginning into a
+prompt because the first 30% of a composition usually includes its                          4           DATASET ANALYSIS
+introduction and the beginning stage of establishing musical ideas,                         In this section, we present the statistics of Armor and show how
+which provides the model with adequate information of the music                             the diversity of our dataset in genres, instruments and number of
+piece without definitive musical patterns. Then we feed the prompt                          tracks would affect the performance of human evaluators.
+into the model to generate a continuation piece and concatenate
+the continuation part with the prompt to make a complete musi-                              4.1           Armor
+cal piece. An example of REMI’s continuation is demonstrated by
+                                                                                            We collect 574 pieces of music for the distinguishing task and 248
+2 This experiment is not really a Turing test, since interaction does not come into play.   pairs (496 pieces of music) for the comparison task. Among these
+Hence, we refer to the experiment as a Turing-like test.                                    music pieces, there are 21 genres distributed according to the pie
+   Model/Genre/Track       Hobbyists     Professionals     Total               Model/Genre           Hobbyists    Professionals    Total
+   MuseNet                   59.65%         86.92%        73.29%               MuseNet                 0.501          0.488        0.497
+   AIVA                      52.94%         82.81%        67.88%               REMI                    0.375          0.369        0.373
+   Music Transformer         56.82%         86.36%        71.59%               Music Transformer       0.464          0.455        0.461
+   REMI                      58.02%         85.19%        71.61%
+                                                                               Pop                     0.442          0.426        0.437
+   MuseGAN                   90.24%         97.56%        93.90%
+                                                                               Classical               0.494          0.481        0.489
+   All                       62.26%         87.02%        74.64%
+                                                                               Theatre                 0.462          0.473        0.465
+   Pop                       64.71%         86.67%        75.69%               Country                 0.683          0.667        0.678
+   Classical                 51.72%         80.00%        65.86%               Others                  0.452          0.443        0.449
+   Theatre                   55.76%         82.93%        69.85%
+                                                                               Single-track            0.411          0.404        0.409
+   Country                   61.10%         85.00%        73.06%
+                                                                               Multi-track             0.499          0.485        0.494
+   Others                    64.06%         88.11%        76.09%
+   Single-track              56.00%         80.86%        68.43%               Average score           0.459          0.449        0.455
+   Multi-track               68.18%         90.40%        79.29%               St.dev                  0.164          0.180        0.164
+
+Table 3: Summary of hobbyists and professionals accuracy                 Table 4: Summary of hobbyists and professionals’ similarity
+on different models, genres and number of tracks for Turing-             scores on different models, genres and number of tracks for
+like test. AIVA outperforms MuseGAN considerably.                        continuation test.
+
+
+
+
+chart in Figure 4. Pop and classic are the top two genres that com-
+bined consist of over half of the dataset, and the 14 genres with the
+least proportions only consist 5% of the whole datasets. Neverthe-       we analyze subject’s performance on different genres. Pop, classi-
+less, in the original Lakh [24] dataset, pop counts over 70% of the      cal, theatre and country are largest categories, and ‘others’ include
+dataset. In terms of instruments, we classify the original 128 types     genres with smaller proportion, such as Jazz, R&B and ballet. For
+of instruments in midi files into 16 types and plot the distribution     both hobbyists and professionals, they have a better accuracy on
+as in Figure 5. We could tell from the figure that piano, guitar, bass   pop and other genres than their average performance of 62.26% and
+and ensemble count for 78.8% of the overall instruments and these        87.02%, respectively. Thus, we consider that subjects do not per-
+four families of instruments are commonly used when composing            form as well on genres including classical, theatre, country, because
+multi-track music. And multi-track music counts for 53.23% while         of a higher percentage of single-track excerpts in those genres,
+single-track music counts for 46.77% of the dataset.                     especially classical.
+
+4.2    Distinguishing
+We performed two sets of Turing-like tests on two types of subjects:     4.3    Comparison
+music hobbyists and professionals with advanced music theory             Similar to our Turing-like test, we recruit amateur music hobbyists
+knowledge. Table 3 shows the accuracy of hobbyists and profession-       and professionals in the music field to subjectively judge the per-
+als concerning genres, models and track properties. Unsurprisingly,      formance of the models’ capability of composing music based on
+the professionals outperformed the hobbyists by accurately labeling      a short excerpt as an input (referred to as continuation) by grad-
+87.02% of the 574 excerpts on whether the excerpt was composed           ing on the degree of similarity between original and continuation
+by human or AI, while hobbyists scored an accuracy of 62.26% on a        excerpts. Based on the overall statistics of the evaluation process
+set of 514 excerpts. The generated music could easily deceive music      displayed in Table 4, the professionals and hobbyists provide 248
+hobbyists. However, professionals are significantly more sensitive       pairs of compositions with an average score of 45.54%. Unlike the
+to over-repetition and deliberate complexity, thus less likely to be     considerable difference in performance from the Turing-like test,
+tricked by model-generated music. Therefore, the models still have       both types of scorers do not seem to yield a significant difference
+considerable space for improvements before they could generate           when evaluating the similarity between two excerpts.
+satisfying music.                                                           On average, scorers provide better feedback on multi-track con-
+   We also find that all subjects have better accuracy when labeling     tinuations, which suggests that the judges tend to feel that multi-
+multi-track compositions than single-track ones, which suggests          track continuations are more similar to original compositions. In-
+that models produce more human-like music when using less in-            stead of claiming that models write better continuations for multi-
+struments. We believe that compositions with more instruments            track music, we attribute the lower scores of single-track composi-
+are more difficult to realize. Therefore, while a model has limita-      tions to the fact that human are more eligible to detect gaps between
+tions in composing human-like music, just like a human beginner          the continuation and original excerpt when listening to only one
+composer lacks composing skills on writing a symphony, compos-           instrument rather than multiple. In other words, if only one instru-
+ing single-track music using instruments, such as piano, a wind or       ment is present, the variations of the continuation are enhanced
+brass solo, or drums, is more likely to be human-like. Moreover,         since no other instruments would compensate for those deviations.
+5     OE METHODS ANALYSIS                                                                                                Mir_eval    Mg_eval     Area    BLEU
+To explore how OE algorithms correspond with SE when comparing                                   Hobbyists                0.084       0.100      0.246   0.222
+original and continuation compositions, we compute the correlation                               Professionals            0.121       0.094      0.238   0.188
+between the similarity scores provided by humans and algorithms.                                 Total                    0.100       0.101      0.251   0.217
+We observe significant distance between objective metrics and                                    MuseNet                  0.050       0.087      0.206   0.171
+human judgment, which proves the value of our work.                                              REMI                     0.091       0.032      0.212   0.188
+   In addition to calculating the correlation between the scores                                 Music Transformer        0.147       0.291      0.341   0.389
+given by objective metrics and by all types of evaluators, we also
+                                                                                                 Pop                      0.137       0.115      0.273   0.315
+analyze the correlation between OE on different models and genres.
+                                                                                                 Classical                0.123       0.047      0.357   0.191
+With our observations, we propose insights for establishing more
+                                                                                                 Theatre                  0.086       0.103      0.149   0.197
+reliable, OE metrics.
+                                                                                                 Country                  0.118       0.067      0.292   0.276
+                                                                                                 Others                   0.160       0.143      0.276   0.193
+5.1      OE Methods
+                                                                                              Table 5: Correlation between similarity scores given by hu-
+To analyze the correlation between the similarity scores provided
+                                                                                              man evaluators versus evaluation metrics on different eval-
+by human and algorithms, we select four OE metrics. Mir_eval
+                                                                                              uators, models and genres.
+[25] and Mgeval [30] are both feature-based metrics that calcu-
+late similarity based on extracted deep-level musical features. As a
+method that has been widely adopted, mir_eval provides similarity
+measurement on each extracted feature, with which we obtain a
+processed similarity score followed by applying a weighted average
+based on the importance of each feature. With features extracted                              be the least complicated algorithm among all featured metrics,
+by Mgeval, a more recent and growing evaluation system, we ob-                                however, has the strongest correlation with human intuition.
+tain high-dimensional feature vectors3 and calculated the similarity                             Comprehensively, the correlation coefficients of human evalua-
+score with the cosine similarity between the vectors of features.                             tion and algorithms on Music Transformer, which generates only
+Correspondingly, non-feature-based algorithms analyze more ac-                                single-track continuations, are the highest. Classical music, which
+cessible musical information such as pitch patterns and rhythm.                               has the highest proportion of single-track compositions, also wit-
+We implement BLEU score, the traditional method for evaluation of                             nesses the peak performance of the objective metrics across all
+information in discrete sequences, along with calculating the area                            genres, which implies the outperformance of objective metrics in
+between the melody curves of the original and continuation com-                               single-track over multi-track continuation compositions. We be-
+positions. The melody curves are shifted horizontally and vertically                          lieve that features and melodies can be more accurately extracted
+to minimize the enclosed area between them, which represents a                                from single-track excerpts. Thus, such observation suggests that
+concise and practical geometric measurement of musical similarity                             implementing OE metrics could be more reasonable and reliable
+from the perspective of regarding music sequences as curves. With                             for comparison of single-track compositions.
+the discussed procedures, we establish a pipeline for evaluating the                             Similar to the inadequate correlation between OEs and human
+effectiveness of objective metrics on measuring musical similarity.                           performance on comparing task, the result of clustering also illus-
+   In order to examine the performance of OEs on distinguishing                               trates significant disparity between distinguishing music based on
+task, we cluster the same set of MIDI files used for Turing-like test                         extracted features versus human perception: the clustering method
+based on the features extracted by Mgeval. We choose Mgeval or                                yields an accuracy of only 50.4%, nearly as low as the theoretical
+Mir_eval because the features extracted by mir_eval are suitable for                          accuracy of 50% by random guess. Such result demonstrates the
+calculation of similarity and need further processing for clustering,                         inability for OEs to extract ideal features for acceptable clustering
+whereas Mgeval yields features directly usable for clustering. We                             results, thus perform well on distinguishing task.
+implement k-means clustering algorithm based on Euclidean dis-                                   It is noticeable that the practicality and validity of non-feature-
+tance and produce binary clustering groups, representing the OE’s                             based metrics are thoroughly undermined by feature-based ones
+judgment on whether the piece is composed by models or human.                                 throughout all dimensions of analysis on models, genres and track
+                                                                                              properties, which demonstrates the disadvantages of feature ex-
+5.2      Analysis                                                                             traction when matching human measurement of musical similarity.
+According to results displayed in Table 5, we observe that all four                           We deem the features extracted with OEs insufficient to compre-
+objective metrics have correlation coefficient less than 0.3 over                             hensively represent the content of symbolic music in MIDI format,
+all types of evaluators, which implies relatively weak correlation                            which leads to the OE’s the poor correlation on comparison task
+with human judgment. In addition, after analyzing the correlation                             and the unsatisfactory accuracy on the distinguishing task.
+between subjective and objective similarity scores across various
+models, genres, track properties, our findings consistently suggest                           5.3    Prospects
+that the enclosed area between melody curves, which seems to                                  We think that feature extractions inspect deep-level musical infor-
+3 Out of the nine features that Mgeval can extract, we select the five features represented
+                                                                                              mation but might ignore information that is exclusively obtainable
+by a single number. The four removed features are multidimensional, and adding them           from a more macroscopic perspective of human evaluation. Since
+nearly halve the correlation.                                                                 human evaluators perceive musical information as they hear new
+notes, instead of summarizing the entire excerpt afterwards, evalu-
+ation metrics that analyze music as a whole, such as melody analy-
+sis implemented by enclosed area and BLEU, might resemble the
+process of human evaluation to a greater extent. Whereas unlike
+enclosed area, BLEU approaches the melody by inspecting smaller
+sequences within the excerpt. BLEU’s slightly lower correlation
+further implies the potential of analyzing melody integrally. There-
+fore, we propose that in order to devise more effective objective
+metrics, one could consider methods that are non-feature-based,
+more intuitive, and are more similar to human process of perceiv-
+ing musical information. In addition, we encourage other musical
+elements, such as rhythm, to be taken into consideration.
+
+6   CONCLUSION AND DISCUSSION
+In this paper, we propose a complex and cross-domain benchmark
+dataset, Armor, as a meta-evaluation system to test the effective-
+ness of music OE metrics. We analyze how genres, models, and
+single-track/multi-track would affect human evaluators’ judgments
+and the performance of OE metrics. We found that current OE algo-
+rithms do not work very well on our dataset. The scores we gained
+from four evaluation metrics all show weak positive correlations
+with the human-labeled scores. We discover that evaluation met-
+rics work better on single-track music than on multi-track music,
+probably because of more accurate extraction of different musical
+patterns on single-track music. We also found that non-feature-
+based OE metrics may work better than feature-based methods
+since non-feature-based methods are closer to human’s habit of
+music appreciation.
+   In future works, we hope that 1) we could implement more
+generative models to incorporate more musical patterns of artificial
+music 2) we want to test more OE metrics to further prove that
+our benchmark dataset poses a great challenge for these metrics
+and gain more insight of how to design a more useful OE metric.
+3) Due to limited monetary and human resources, our dataset is
+relatively small; therefore, we want to enlarge our dataset so that
+the algorithms tested on our dataset could encounter more test
+cases. Nevertheless, we hope that our work could pave the way
+for better OE metrics and provide a guideline for future corpus
+construction.
+
+ACKNOWLEDGMENTS
+We want to thank CFY, CJL, FWY, YJY, WKD, XRB, CHL, VZ, PYQ,
+ZYS, DW, ZYM, YXJ, YWF, NZY, FJY, LGX, XYC, MPY, HW, CX,
+DZY, CR, ZMZ, ZMQ, ZYH, WPY, YYC, BG, XHY, EQH, JTF, QP for
+their participation in our evaluation process.
+REFERENCES                                                                            [17] Yu-Siang Huang and Yi-Hsuan Yang. 2020. Pop Music Transformer: Beat-Based
+ [1] N. Agarwala, Y. Inoue, and Axel Sly. 2017. Music Composition using Recurrent          Modeling and Generation of Expressive Pop Piano Compositions. In Proceedings
+     Neural Networks.                                                                      of the 28th ACM International Conference on Multimedia (Seattle, WA, USA)
+ [2] Greg Aloupis, Thomas Fevens, Stefan Langerman, Tomomi Matsui, Antonio Mesa,           (MM ’20). Association for Computing Machinery, New York, NY, USA, 1180–1188.
+     and Godfried Toussaint. 2003. Computing a Geometric Measure of the Similarity         https://doi.org/10.1145/3394171.3413671
+     Between two Melodies. (09 2003).                                                 [18] Dasaem Jeong, Taegyun Kwon, Yoojin Kim, and Juhan Nam. 2019. Graph
+ [3] T. M. Amabile. 1982. Social psychology of creativity: A consensual assessment         Neural Network for Music Score Data and Modeling Expressive Piano Per-
+     technique. Journal of Personality and Social Psychology 43 (1982), 997–1013.          formance. In Proceedings of the 36th International Conference on Machine
+     https://doi.org/10.1037/0022-3514.43.5.997                                            Learning (Proceedings of Machine Learning Research, Vol. 97), Kamalika Chaud-
+ [4] Christopher Ariza. 2009. The Interrogator as Critic: The Turing Test and the          huri and Ruslan Salakhutdinov (Eds.). PMLR, 3060–3070. http://proceedings.mlr.
+     Evaluation of Generative Music Systems. Comput. Music J. 33, 2 (June 2009),           press/v97/jeong19a.html
+     48–70. https://doi.org/10.1162/comj.2009.33.2.48                                 [19] Feynman T. Liang, Mark Gotham, Matthew Johnson, and Jamie Shotton. 2017. Au-
+ [5] Shaun Barry and Youngmoo Kim. 2018. “Style” Transfer for Musical Audio Using          tomatic Stylistic Composition of Bach Chorales with Deep LSTM. In Proceedings
+     Multiple Time-Frequency Representations. https://openreview.net/forum?id=             of the 18th International Society for Music Information Retrieval Conference,
+     BybQ7zWCb                                                                             ISMIR 2017, Suzhou, China, October 23-27, 2017, Sally Jo Cunningham, Zhiyao
+ [6] Ondrej Cífka, Umut Simsekli, and Gaël Richard. 2019. Supervised Symbolic              Duan, Xiao Hu, and Douglas Turnbull (Eds.). 449–456. https://ismir2017.smcnus.
+     Music Style Translation Using Synthetic Data. CoRR abs/1907.02265 (2019).             org/wp-content/uploads/2017/10/156_Paper.pdf
+     arXiv:1907.02265 http://arxiv.org/abs/1907.02265                                 [20] Xia Liang, Junmin Wu, and Jing Cao. 2019. MIDI-Sandwich2: RNN-based
+ [7] Lee J. Cronbach. 1951. Coefficient alpha and the internal structure of tests.         Hierarchical Multi-modal Fusion Generation VAE networks for multi-track
+     Psychometrika 16, 3 (01 Sep 1951), 297–334. https://doi.org/10.1007/BF02310555        symbolic music generation. CoRR abs/1909.03522 (2019). arXiv:1909.03522
+ [8] Alexandre Défossez, Neil Zeghidour, Nicolas Usunier, Léon Bottou, and                 http://arxiv.org/abs/1909.03522
+     Francis Bach. 2018.      SING: Symbol-to-Instrument Neural Generator. In         [21] E.R. Miranda. 2000. Readings In Music and Artificial Intelligence (1st ed.). ,
+     Conference on Neural Information Processing Systems (NIPS).          Montréal,        308 pages. https://doi.org/10.4324/9780203059746
+     Canada. https://hal.archives-ouvertes.fr/hal-01899949                            [22] Kishore Papineni, Salim Roukos, Todd Ward, and Wei-Jing Zhu. 2002. BLEU: A
+ [9] Chris Donahue, Huanru Henry Mao, Yiting Ethan Li, Garrison W. Cottrell, and           Method for Automatic Evaluation of Machine Translation. In Proceedings of the
+     Julian McAuley. 2019. LakhNES: Improving multi-instrumental music generation          40th Annual Meeting on Association for Computational Linguistics (Philadel-
+     with cross-domain pre-training. In ISMIR.                                             phia, Pennsylvania) (ACL ’02). Association for Computational Linguistics, USA,
+[10] Hao-Wen Dong and Yi-Hsuan Yang. 2018. Convolutional Generative Adversarial            311–318. https://doi.org/10.3115/1073083.1073135
+     Networks with Binary Neurons for Polyphonic Music Generation. In Proceedings     [23] Christine Payne. 2019. Musenet. https://openai.com/blog/musenet
+     of the 19th International Society for Music Information Retrieval Conference,    [24] Colin Raffel. 2016. Learning-Based Methods for Comparing Sequences, with
+     ISMIR 2018, Paris, France, September 23-27, 2018, Emilia Gómez, Xiao Hu, Eric         Applications to Audio-to-MIDI Alignment and Matching. Ph.D. Dissertation.
+     Humphrey, and Emmanouil Benetos (Eds.). 190–196. http://ismir2018.ircam.fr/           Columbia University. https://doi.org/10.7916/D8N58MHV
+     doc/pdfs/218_Paper.pdf                                                           [25] Colin Raffel, Brian Mcfee, Eric Humphrey, Justin Salamon, Oriol Nieto, Dawen
+[11] Hao-Wen Dong, Wen-Yi Hsiao, Li-Chia Yang, and Yi-Hsuan Yang. 2018.                    Liang, and Daniel Ellis. 2014. mir_eval: A Transparent Implementation of
+     MuseGAN: Multi-track Sequential Generative Adversarial Networks for Symbolic          Common MIR Metrics. Proceedings - 15th International Society for Music
+     Music Generation and Accompaniment. https://aaai.org/ocs/index.php/AAAI/              Information Retrieval Conference (ISMIR 2014).
+     AAAI18/paper/view/17286                                                          [26] A. M. TURING. 1950. I.—COMPUTING MACHINERY AND INTELLIGENCE.
+[12] Gabriel Lima Guimaraes, Benjamin Sanchez-Lengeling, Pedro Luis Cunha Farias,          Mind LIX, 236 (10 1950), 433–460. https://doi.org/10.1093/mind/LIX.236.433
+     and Alán Aspuru-Guzik. 2017. Objective-Reinforced Generative Adversarial         [27] Cheng-i Wang and Shlomo Dubnov. 2021. Guided Music Synthesis with Variable
+     Networks (ORGAN) for Sequence Generation Models. CoRR abs/1705.10843                  Markov Oracle. Proceedings of the AAAI Conference on Artificial Intelligence
+     (2017). arXiv:1705.10843 http://arxiv.org/abs/1705.10843                              and Interactive Digital Entertainment 10, 5 (Jun. 2021), 55–62. https://ojs.aaai.
+[13] Gaëtan Hadjeres, François Pachet, and Frank Nielsen. 2017. DeepBach: A                org/index.php/AIIDE/article/view/12767
+     Steerable Model for Bach Chorales Generation. In Proceedings of the 34th         [28] Ju-Chiang Wang, Hung-Shin Lee, Hsin-Min Wang, and Shyh-Kang Jeng. 2011.
+     International Conference on Machine Learning - Volume 70 (Sydney, NSW, Aus-           Learning the Similarity of Audio Music in Bag-of-frames Representation from
+     tralia) (ICML’17). JMLR.org, 1362–1371.                                               Tagged Music Data. In Proceedings of the 12th International Society for Music
+[14] Albert Haque, Michelle Guo, and Prateek Verma. 2018. Conditional End-                 Information Retrieval Conference, ISMIR 2011, Miami, Florida, USA, October
+     to-End Audio Transforms. In Interspeech 2018, 19th Annual Conference of               24-28, 2011, Anssi Klapuri and Colby Leider (Eds.). University of Miami, 85–90.
+     the International Speech Communication Association, Hyderabad, India, 2-6             http://ismir2011.ismir.net/papers/PS1-8.pdf
+     September 2018, B. Yegnanarayana (Ed.). ISCA, 2295–2299. https://doi.org/        [29] Li-Chia Yang, Szu-Yu Chou, and Yi-Hsuan Yang. 2017. MidiNet: A Convolu-
+     10.21437/Interspeech.2018-38                                                          tional Generative Adversarial Network for Symbolic-Domain Music Genera-
+[15] Cheng-Zhi Anna Huang, Ashish Vaswani, Jakob Uszkoreit, Ian Simon, Curtis              tion. In Proceedings of the 18th International Society for Music Information
+     Hawthorne, Noam Shazeer, Andrew M. Dai, Matthew D. Hoffman, Monica Din-               Retrieval Conference, ISMIR 2017, Suzhou, China, October 23-27, 2017, Sally Jo
+     culescu, and Douglas Eck. 2019. Music Transformer. In International Conference        Cunningham, Zhiyao Duan, Xiao Hu, and Douglas Turnbull (Eds.). 324–331.
+     on Learning Representations. https://openreview.net/forum?id=rJe4ShAcF7               https://ismir2017.smcnus.org/wp-content/uploads/2017/10/226_Paper.pdf
+[16] Yu-Siang Huang and Yi-Hsuan Yang. 2020. Pop Music Transformer: Beat-Based        [30] Li-Chia Yang and Alexander Lerch. 2020. On the evaluation of generative models
+     Modeling and Generation of Expressive Pop Piano Compositions (MM ’20). As-            in music. Neural Computing and Applications 32, 9 (01 May 2020), 4773–4784.
+     sociation for Computing Machinery, New York, NY, USA, 1180–1188. https:               https://doi.org/10.1007/s00521-018-3849-7
+     //doi.org/10.1145/3394171.3413671                                                [31] Adam Yodfat. 2020. A Thousand Songs and a Song: Five Decades of Mizrahit and
+                                                                                           Rock Songs in Israel - Musical Analysis. Ph.D. Dissertation. Hebrew University
+                                                                                           of Jerusalem. https://www.academia.edu/45342052
+

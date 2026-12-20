@@ -1,0 +1,574 @@
+                                         EXPLORING GPT’S ABILITY AS A JUDGE IN MUSIC UNDERSTANDING
+
+                                                           Kun Fang1,2                   Ziyu Wang3,2                Gus Xia2,3             Ichiro Fujinaga1
+                                              1                                                 2
+                                                  Schulich School of Music, McGill University     Machine Learning Department, MBZUAI
+                                                                      3
+                                                                        Computer Science Department, NYU Shanghai
+                                                              kun.fang@mail.mcgill.ca, ziyu.wang@nyu.edu,
+                                                            gus.xia@mbzuai.ac.ae, ichiro.fujinaga@mcgill.ca
+
+
+                                                                     ABSTRACT                                        interplay with a perception module, typically represented
+                                                                                                                     by an MIR network, to improve music understanding.
+                                         Recent progress in text-based Large Language Models                             A key challenge in achieving this goal is the inherent
+                                         (LLMs) and their extended ability to process multi-modal                    difference between music and text modality, which typ-
+                                         sensory data have led us to explore their applicability in                  ically requires aligning data in other modalities to text.
+
+
+
+
+arXiv:2501.13261v1 [cs.IR] 22 Jan 2025
+                                         addressing music information retrieval (MIR) challenges.                    Common strategies include either transforming all inputs
+                                         In this paper, we use a systematic prompt engineering ap-                   into a unified modality [1, 2], or developing adapters
+                                         proach for LLMs to solve MIR problems. We convert the                       tailored to other domains, such as MiniGPT-5 [3] and
+                                         music data to symbolic inputs and evaluate LLMs’ abil-                      NextGPT [4]. Given the substantial data requirements and
+                                         ity in detecting annotation errors in three key MIR tasks:                  training costs involved in addressing cross-modality issues,
+                                         beat tracking, chord extraction, and key estimation. A con-                 we believe a practical initial step for LLM-based MIR re-
+                                         cept augmentation method is proposed to evaluate LLMs’                      search is to translate sensory inputs into symbolic repre-
+                                         music reasoning consistency with the provided music con-                    sentations and investigate the performance of text-based
+                                         cepts in the prompts. Our experiments tested the MIR ca-                    LLMs in a training-free way (e.g., prompt engineering [5]).
+                                         pabilities of Generative Pre-trained Transformers (GPT).                    This methodology allows us to assess how much cognition
+                                         Results show that GPT has an error detection accuracy of                    alone, without additional auditory perception, can enhance
+                                         65.20%, 64.80%, and 59.72% in beat tracking, chord ex-                      MIR tasks.
+                                         traction, and key estimation tasks, respectively, all exceed-
+                                                                                                                        To this end, we propose a systematic prompt engineer-
+                                         ing the random baseline. Moreover, we observe a positive
+                                                                                                                     ing method to assess the music understanding capabilities
+                                         correlation between GPT’s error finding accuracy and the
+                                                                                                                     of text-based LLMs, focusing specifically on their ability
+                                         amount of concept information provided. The current find-
+                                                                                                                     to detect errors in MIR annotations. Each task input in-
+                                         ings based on symbolic music input provide a solid ground
+                                                                                                                     cludes: 1) a music segment converted into MIDI or higher-
+                                         for future LLM-based MIR research. 1
+                                                                                                                     level musical features, 2) a corresponding MIR annotation
+                                                                                                                     with deliberately inserted errors, and 3) a text prompt that
+                                                              1. INTRODUCTION                                        introduces the MIR problem and outlines relevant musical
+                                                                                                                     concepts. The LLM’s role is to pinpoint errors within the
+                                         Recent advancements in text-based Large Language Mod-                       musical annotations, effectively acting as an MIR judge.
+                                         els (LLMs) have showcased their significant reasoning and                   In all the tasks, annotation errors are randomly applied at
+                                         knowledge retrieval capabilities across various domains,                    controlled rates, and prompts are crafted using common
+                                         including music understanding. For instance, the standard                   prompt engineering techniques. Additionally, we propose
+                                         GPT-4 model performs better than random on music theory                     a concept augmentation strategy to evaluate the LLM’s be-
+                                         questions [1]. This success raises the question of whether                  havioral consistency in response to the musical concepts
+                                         such text-based reasoning abilities could enhance Music                     provided. This involves adjusting the occurrence of certain
+                                         Information Retrieval (MIR) tasks. From a psychological                     musical concepts in the prompt, such as replacing a mu-
+                                         perspective, we are interested in how a cognition module,                   sical term (e.g., pitch sequence) with a more general term
+                                         typically represented by a text-based LLM, can possibly                     (e.g., time series) to obscure a concept, or vice versa, to
+                                           1 Code repository:
+                                                                                                                     explore whether these changes influence the LLM’s per-
+                                                                 https://github.com/kunfang98927/
+                                         gpt-eval-mir                                                                formance in predictable ways.
+                                                                                                                         We carried out experiments using the GPT-3.5 model
+                                                                                                                     (hereafter, GPT), targeting three MIR tasks: beat track-
+                                                        © K. Fang, Z. Wang, G. Xia, and I. Fujinaga. Licensed        ing, chord extraction, and key estimation. The experiment
+                                         under a Creative Commons Attribution 4.0 International License (CC BY
+                                         4.0). Attribution: K. Fang, Z. Wang, G. Xia, and I. Fujinaga, “Exploring
+                                                                                                                     results indicate that the error detection rates are higher
+                                         GPT’s Ability as a Judge in Music Understanding”, in Proc. of the 25th      than random, achieving scores of 65.20%, 64.80%, and
+                                         Int. Society for Music Information Retrieval Conf., San Francisco, United   59.72%, respectively. Furthermore, the concept augmen-
+                                         States, 2024.                                                               tation experiments show that GPT’s performance broadly
+correlates with the amount of musical concepts introduced                         3. METHODOLOGY
+in the prompts. These findings suggest that GPT exhibits
+                                                                In this study, we use prompt engineering to evaluate the ca-
+measurable music understanding capability, which sets a
+                                                                pabilities of text-based LLMs through three MIR error de-
+foundational baseline for future LLM-based MIR research.
+                                                                tection tasks: beat tracking, chord extraction, and key esti-
+In sum, the contributions of the paper are as follows:
+                                                                mation (as shown in Figure 1). In Section 3.1, we introduce
+ 1. We pioneer the integration of MIR problems with             the task definition and data representations for each task.
+    text-based LLMs. Our approach utilizes prompt-              In Section 3.2, we discuss the structure and main compo-
+    engineering techniques for MIR error detection and          nents of the prompts. Finally, Section 3.3 introduces the
+    adopts the symbolic music format to unify music and         proposed concept augmentation methods to test the LLMs’
+    text modality, which does not require additional train-     music reasoning ability with respect to the music concepts
+    ing.                                                        included in prompts.
+ 2. We perform a systematic study on GPT’s abilities
+                                                                3.1 Task Definition and Data Representation
+    as a judge in beat tracking, chord extraction, and key
+    estimation tasks, demonstrating GPT’s capability in         For symbolic MIR tasks, beat tracking determines the pre-
+    solving MIR problems.                                       cise timing of beats in a MIDI-like music representation,
+ 3. We provide a solid ground for LLM-based MIR                 chord extraction assigns a chord label to each segment, and
+    research. The proposed methodology sets a baseline          key estimation identifies the musical key of each segment.
+    for future studies.                                         Building on these tasks, we introduce a novel task: MIR er-
+                                                                ror detection. This task involves identifying errors specific
+                                                                to each of the three traditional MIR tasks. The following
+                 2. RELATED WORK                                subsections define the error detection tasks for beat track-
+                                                                ing, chord extraction, and key estimation.
+Recently, the advancements of text-based LLMs [6–8]
+have expanded beyond textual data, incorporating capabili-      3.1.1 Beat Tracking Error Detection
+ties to interpret information from various other modalities.    We deliberately introduce a certain proportion of errors to
+In the computer music domain, the research to combine           the ground-truth beat annotations and ask the LLM to out-
+text and audio LLMs is also popular. For example, Chat-         put the beat index range containing beat errors based on the
+Musician is a text-based LLM, which focuses mainly on           music performance data in the symbolic music format. We
+generating symbolic music in ABC notation [1]; Music-           introduce three types of error on beat annotations: 1) insert
+Gen [9] and Coco-Mulla [10] are audio-based LLMs al-            an extra beat between adjacent beats; 2) delete a beat; and
+lowing text and symbolic music control; and MU-LLaMA            3) offset the timing of one beat, where the offset should be
+is an audio-to-text model for caption generation [11]. De-      greater than a 70ms tolerance [18]. In beat tracking tasks,
+spite all these achievements, the current cross-modal re-       error detection is not a binary classification problem per
+search of text-based LLMs is restricted to generative tasks;    detected beat, because there are false negative predictions
+and their ability to reason about cross-domain data is still    (i.e., missed beats error). Therefore, it is crucial to return
+under-researched. The focus of this paper is to evaluate        the beat index range so that both false positive beats and
+whether LLMs can be used for music understanding and            missed beats can be captured.
+solving MIR problems.                                               As shown in Figure 1 (left), the music segment and the
+    In most cross-modal LLM studies, extensive training         beat annotations with errors are provided in the JSON for-
+is required to align cross-modal information. These ap-         mat. The notes and beats are sorted by the temporal posi-
+proaches involve training separate adapters to align the pre-   tions (i.e., onsets or beat locations).
+trained model with other-domain data [3,4,12], fine-tuning
+an LLM on symbolic cross-domain data [1], or learning a         3.1.2 Chord Extraction Error Detection
+trainable autoencoder to convert other-domain data to text      We deliberately introduce chord annotation errors and ask
+tokens [2]. In the music domain, since music can be natu-       the LLM to output the indices of incorrect chords based
+rally represented as readable symbolic representations, we      on the music performance data in the symbolic music for-
+propose using prompt engineering methods to connect the         mat. The chord errors are applied to the root, chord quality,
+music and text domains to avoid extra training.                 and chord inversion attributes independently at a controlled
+    The cross-domain prompt engineering methods used in         rate.
+this paper originate from the text domain. These strategies        As shown in Figure 1 (middle), we use the JSON for-
+involve chain-of-thought [5], few-shot prompting [13],          mat to represent the music segment and the chord annota-
+least-to-most prompting [14], and many others [15–17].          tions. The notes and chords are sorted by their temporal
+These methods show that the more organized the prompt is,       positions, and chords are notated as chord symbols in the
+the better the LLM will be able to reason. To the best of our   conventional format [19].
+knowledge, we present the first attempt of using prompt
+engineering to teach LLMs to reason about music. We aim         3.1.3 Key Estimation Error Detection
+to explore to what extent music reasoning alone can help        We deliberately introduce key annotation errors and ask
+MIR.                                                            the LLM to output “correct” or “incorrect” based on the
+                         Beat Tracking Error Detection                          Chord Extraction Error Detection                    Key Estimation Error Detection
+                             Model Input                                             Model Input                                        Model Input
+                   Now I will give you a list of performance MIDI               Now I will give you a list of MIDI notes and       Now I will give you a list of MIDI notes within
+                   notes and beat locations. Please tell me where               chord prediction for every beat interval.          several measures. An estimated key label for
+   Background & the wrong beats locate? Your final answer                       Please tell me where the wrong chord               the music segment will be given. Please tell
+   Task Definition should be a list of beat index ranges.                       predictions are? Your final answer should be       me whether the estimated key is wrong? Your
+                                                                                a list of chord indices.                           final answer should be “correct” or
+                                                                                                                                   “incorrect”.
+
+                  Beat location refers to the specific points in                The chord labels are represented as strings in     In music, key refers to the central pitch or
+                  time within a musical piece where beats occur.                the format of "root:quality/inversion".            tonic note around which a piece of music
+                  Beat location plays a fundamental role in                     1. Chord Root: indicates the fundamental           revolves. It determines the tonal center and
+   Music Concepts defining the rhythmic structure and feel of a                 pitch upon which the chord is built…               provides a framework for harmonies and
+    Description   piece of music…                                               2. Quality: indicates the tonal quality…           melodies within a musical composition…
+                                                                                3. Inversion: indicates the inversion…
+                                                                                Let's look at some examples:
+                                                                                1. C:maj/3 - This notation represents…
+
+                       The input music and beats are as follows:                The input music and chords are as follows:         The input music and key estimation are as
+                                                                                                                                   follows:
+                       {“beat_id”: …, “beat_location”:…},                       {“start”: …, “end”: …, “chord_id”: …,
+                       {“onset”:…, “duration”: …, “pitch”: …, “velocity: …”},   “chord_label”: …, “notes”:[{“onset”: …,            key prediction: …
+                       {“onset”:…, “duration”: …, “pitch”: …, “velocity: …”},   “duration”: …, “pitch”: …, “velocity”: …}, …]},    The measures you can use:
+       Input           …                                                        …                                                  {“measure_id”: …, “start”: …, “end”: …,
+   Representation      {“beat_id”: …, “beat_location”:…},                       {“start”: …, “end”: …, “chord_id”: …,              “notes”: [{“onset”:…, “duration”: …, “pitch”: …,
+    Explanation        {“onset”:…, “duration”: …, “pitch”: …, “velocity: …”},   “chord_label”: …, “notes”:[{“onset”: …,            “velocity”: …}, …]},
+                       {“onset”:…, “duration”: …, “pitch”: …, “velocity: …”},   “duration”: …, “pitch”: …, “velocity”: …}, …]},    {“measure_id”: …, “start”: …, “end”: …,
+                       …                                                        …                                                  “notes”: [{“onset”:…, “duration”: …, “pitch”: …,
+                       {“beat_id”: …, “beat_location”:…},                                                                          “velocity”: …}, …]}
+                       …                                                                                                           …
+
+                       In classical piano music analysis, accurate              Here's a general approach you can take:            Here's a step-by-step guide to recognizing
+                       beat tracking is crucial for understanding the           1. Identify Pitch Classes: This involves           the key. Please think step by step to analyze
+                       rhythmic structure. Given a real performance             disregarding octave information and focusing       the key prediction.
+                       MIDI and estimated beat locations, this                  only on the pitch names (e.g., C, D, E…            1. Calculate Pitch Distribution: Calculate the
+                       documentation provides approaches to                     2. Determine Chord Quality: Based on the           pitch distribution for all measures. Count the
+     Techniques &      identify incorrect beats, considering                    pitch classes present in each segment,             occurrences of each pitch class (C, C#, D, etc.)
+         Steps         principles from music theory and techniques.             determine the quality of theet chord (e.g.,        and determine their relative frequencies...
+                       1. Rhythmic Stability and Metric Hierarchy: …            major, minor, dominant seventh…                    2. Identify Dominant Pitch Classes: ...
+                       2. Expressive Nuances and Tempo Analysis: …              3. Find Bass Note: ...                             3. Determine Tonic Note: ...
+                       3. Harmonic and Melodic Context: …                       4. Consider Context: ...                           4. Analyze Context: ...
+                       …                                                        …                                                  …
+
+                       The final answer should be in this format:               The final answer should be in this format:         The final answer should be in this format:
+    Output Format [{"start_id": <BEAT ID>, "end_id": <BEAT ID>},                [<CHORD_ID>, <CHORD_ID>, …]                        [{“correctness”: “correct” or “incorrect”}]
+     Specification …]
+
+                       Here is the list of performance MIDI notes,              Here is the given MIDI notes and chord             Here is the given MIDI notes and key
+        Data Input
+                       beat locations, and their indices:                       predictions for your analysis:                     prediction for you to analyze:
+                       …                                                        …                                                  …
+
+                            Model Output                                             Model Output                                       Model Output
+                       (Analysis by the model)
+                                                                                (Analysis by the model)                            (Analysis by the model)
+                       …
+                                                                                …                                                  …
+                       Based on the analysis above, the incorrect beat
+                                                                                Based on the analysis above, the incorrect chord   Based on the analysis above, the key estimation is:
+                       index ranges are:
+                                                                                indices are: [168, 173, 180, 184].                 [{“correctness”: “incorrect”}].
+                       [{“start_id”: 127, “end_id”: 143}].
+
+
+
+Figure 1: The example prompts and model outputs for the three error d etection MIR tasks: beat tracking, chord extraction,
+and key estimation. Some keywords are highlighted in red in this figure for better readability. Orange texts indicate omitted
+content. The prompt structure is shown on the left.
+
+
+music performance data in symbolic format. The errors are                                              role of the LLM as a judge in assessing the correctness
+introduced by selecting an incorrect key out of the other 23                                           of MIR results.
+major and minor keys randomly at a controlled rate.                                                  • Music Concepts Description introduces relevant music
+    As shown in Figure 1 (right), we use the JSON format                                               concepts about beat, chord, or key, together with exam-
+to represent the music segment and key annotations, where                                              ples of those concepts. For example, we show examples
+the key annotation is given at the beginning. The predicted                                            of chord root, quality, and inversion for chord extraction,
+key is represented by a formatted string of tonic and mode                                             to guide the LLM to better parse the chord labels such
+(e.g., “A:min”).                                                                                       as C:maj/3.
+                                                                                                     • Input Representation Explanation specifies the data
+3.2 Prompt Structure                                                                                   structure and format of the input music data.
+                                                                                                     • Techniques and Steps provides reference steps to en-
+Our investigation of prompt engineering methods indicates                                              courage the LLM to apply “chain-of-thought” in the er-
+that a well-organized prompt structure is essential for suc-                                           ror detection process. For example, we provide clear
+cessful MIR error detection. As shown in Figure 1, the                                                 steps in the chord extraction task: 1) Identify Pitch
+prompt of the three MIR tasks all consists of six compo-                                               Classes; 2) Determine Chord Quality; 3) Find Bass
+nents as follows:                                                                                      Note; 4) Consider Music Context; and etc.
+ • Background and Task Definition introduces the MIR                                                 • Output Format Specification defines the JSON-like
+   task and music domain background, and specifies the                                                 output format, ensuring consistency for post-processing.
+• Data Input provides the subject music piece and the           set. We also use the corresponding metrical annotations
+  MIR results to be judged, following the format defined        from [21]. We randomly create beat errors by inserting
+  in input representation explanation section.                  (9%), deleting (12%), or offsetting (9%) beats, resulting in
+                                                                an emulated MIR prediction with an F-score of 0.8370.
+3.3 Concept Augmentation                                            For both chord extraction and key estimation error de-
+                                                                tection, we use MIDI for Chinese pop songs on a sub-
+The prompts defined in Section 3.2 contain extensive mu-
+                                                                set of the POP909 dataset [22]. For chord extraction, we
+sic concepts for each of the three tasks, which we regard
+                                                                randomly introduce errors in root, quality, or inversion
+as Basic Concepts. Based on these, we apply concept aug-
+                                                                with a ratio of 30%, resulting in an “MIR” accuracy of
+mentation by either introducing new concepts or masking
+                                                                0.7327. We choose 50 songs and divide each song into
+basic concepts in order to compare the LLM performance
+                                                                segments with 32 chord labels. For key estimation, we test
+under varying amounts of music knowledge provided.
+                                                                on 757 songs in the dataset whose ground-truth key is un-
+   In Concept Introduction, we add new concepts that are
+                                                                changed throughout the piece. We randomly select three
+supposedly helpful for doing MIR tasks. For example, for
+                                                                four-measure segments for each song and modify 30% of
+beat tracking, we introduce “rhythm” to the LLM: we pro-
+                                                                the key labels at random. A summary of the data statistics
+vide a brief description of on-beat notes and off-beat notes,
+                                                                is shown in Table 1.
+and how to compute their density percentages. We explain
+                                                                                     Beat Tracking   Chord Extraction   Key Estimation
+how such concepts contribute to better judgments.                   #Notes              70,607           48,919            177,535
+   Conversely, we also define the Concept Masking opera-            #Labels             14,194            9,200             2,271
+tion, which eliminates or blurs music concepts at different     #Tokens (per call)     6065.31          9256.80            3214.63
+levels. Such operations are used to examine the innate rea-     Table 1: Statistics of the music data used for evaluation.
+soning ability of LLMs as a reference:                          The row #Notes represents the total number of MIDI notes
+                                                                processed for each task. The row #Labels indicates the
+• Music Attribute Masking: removes explanations about
+                                                                number of labels used in the evaluation of each task. The
+  music concepts pertaining to the musical objects un-
+                                                                row #Tokens (per call) shows the average number of tokens
+  der operations. For example, in chord extraction, “root
+                                                                per call fed into the GPT-3.5 model for each task.
+  note”, “chord quality”, and “inversion” are replaced by
+  an abstract generic expression, “a chord feature”.
+                                                                4.2 Evaluation Metrics
+• Task Masking: on top of Music Attribute Masking,
+  removes explanations about all concepts related to the        We design metrics to evaluate the performance of LLMs in
+  MIR task, so that the LLM is required to reason about         identifying errors in MIR annotations. Since our approach
+  the correctness for a novel abstract task. For example,       does not directly predict MIR annotations, our metrics dif-
+  for beat tracking, the task becomes “Please read a se-        fer from existing MIR evaluation metrics. For chord ex-
+  quence of MIDI notes and music labels to determine the        traction and key estimation tasks, we regard error detection
+  correctness of each label.” All expressions that imply        as a binary classification task in which each chord or key
+  beat tracking will be deleted, including “tempo”, “fast”,     label is classified as correct or incorrect. We use weighted
+  “slow”, etc., to ensure that the task information is not      precision, recall, and F1-score to evaluate GPT’s perfor-
+  implied in any form.                                          mance on both correct and incorrect classes [23].
+                                                                   In beat tracking error detection, the beat sequence with
+• Domain Masking: on top of Task Masking, eliminates            potential errors is typically not one-to-one aligned with the
+  explanations about all concepts related to the music do-      ground truth beats. We consider three types of beat loca-
+  main to the greatest extent, leaving the LLM with an          tions: 1) correctly identified beats, 2) additional beats, and
+  abstract logic-domain reasoning problem. For example,         3) missing beats, which are also referred to as true posi-
+  the LLM is told: “You will be given some labels and the       tives, false positives, and false negatives, respectively, in
+  corresponding raw data. Your task is to tell me where         conventional beat tracking tasks [18]. We use TP, FP, and
+  the wrong labels are located?”                                FN to denote these sets of beat positions and I to denote
+                                                                the union of time intervals predicted by an LLM error de-
+                   4. EXPERIMENTS                               tector. We consider the following metrics:
+We conduct our LLM-based MIR tasks with GPT-3.5. We             • CPR (Correct Pass Rate on TP) is defined as |TP−I||TP| ,
+introduce the datasets in Section 4.1 and the evaluation          which measures the proportion of true positives that are
+metrics in Section 4.2. The evaluation results are provided       correctly identified (by GPT) as “correct beats”.
+in Section 4.3.                                                 • EDRP (Error Detection Rate on FP) is defined as
+                                                                  |I∩FP|
+                                                                    |FP| , which evaluates the proportion of false posi-
+4.1 Datasets                                                      tives that are correctly identified (by GPT) as “incorrect
+We use symbolic performance MIDI dataset for the three            beats”.
+proposed tasks. For beat tracking error detection, we           • EDRN (Error Detection Rate on FN) is defined as:
+                                                                  |I∩FN|
+use classical piano recordings from the MAPS database               |FN| , which evaluates the proportion of false nega-
+[20], specifically from the “ENSTDkCl” subset (29 pieces)         tives that are correctly identified (by GPT) as “incorrect
+which has been commonly used as a beat tracking test              beats”.
+         Beat Tracking
+        Error Detection                                                                                 + Concepts                                                 - Concepts
+              Model Input                                              Model Input                                                           Model Input
+        In classical piano music analysis, accurate beat          - Concept Introduction: Rhythm Feature                               Now I will give you a list of labels of data
+        tracking is crucial for understanding the                  - The estimated rhythm feature is a beat-                           sample. For each label, you will be given the
+        rhythmic structure and performance nuances.             level feature. It indicates that for each beat                         corresponding raw data. However, some of the
+        Given a real performance MIDI and estimated             interval, how many notes are played on the                             labels may be wrong. Your task is to tell me
+        beat locations, this documentation provides a           beat, and how many notes are out of the                                where the wrong labels locate? Please give me
+        systematic approach to identify incorrect               beat…                                                                  the wrong label_id. You should give your
+        estimated beats, considering principles from               - The rhythm feature includes:                                      analysis on why you think the label is not
+        music theory and techniques tailored to                          - "on_beat_ratio": How many notes                             correct based on the context of the data. At
+        classical piano music…                                  are played on the beat (percentage).                                   the end, you should give me your final answer
+                                                                         - "out_of_beat_ratio": How many                               of a list of index ranges in JSON format.
+                                                                notes are out of the beat (percentage)                                 …
+
+             Model Output                                             Model Output                                                          Model Output
+        Based on the provided performance MIDI notes and        Now, let's start the analysis.                                         Looking at the data, we can observe that some
+        beat locations, I will analyze… Here is the analysis:
+                                                                                                                                       of the entries labeled as "label" do not follow…
+        7. Beat at beat_id 213 (beat_location 126.047):         **Step 1: Extract Rhythm Feature**
+          - The note at onset 126.048 (pitch 69) starts after   To calculate the rhythm feature, we need to…
+        this beat, indicating a potential misalignment…                                                                                The incorrect label_id entries are as follows…
+          - The beat_location of 126.047 seems incorrect        | Beat ID | Beat Location | On Beat Notes | Off Beat Notes | On Beat
+                                                                                                                                       7. The entry at index 213 is incorrect as it has
+        based on the timing of the surrounding notes.           Ratio | Off Beat Ratio |                                               data features instead of a "label_id" and
+                                                                |-------|--------------|-----|-----|-------------|--------------|      "label_value".
+        8. Beat at beat_id 214 (beat_location 126.616):         …                                                                      8. The entry at index 214 is incorrect as it has
+          - The beat_location of 126.616 seems incorrect        | 212 | 125.715 | 0 | 0 | 0.00% | 0.00%                         |      data features instead of a "label_id" and
+
+
+                                                       
+        based on...                                             | 213 | 126.047 | 2 | 1 | 66.67% | 33.33% |                            "label_value".
+                                                                | 214 | 126.616 | 2 | 1 | 66.67% | 33.33% |
+                                                                                                                                       9. The entry at index 215 is incorrect as it has
+        9. Beat at beat_id 215 (beat_location 127.224):         | 215 | 127.224 | 2 | 1 | 66.67% | 33.33% |
+
+
+                                                                                                                           ✓                                                     
+          - The beat_location of 127.224 seems incorrect        | 216 | 127.849 | 0 | 1 | 0.00% | 100.00% |                            data features instead of a “label_id” and
+        based on…                                               …                                                                      “label_value’’…
+
+       Chord Extraction
+        Error Detection                                                                               + Concepts                                                  - Concepts
+              Model Input                                              Model Input                                                          Model Input
+                                                                ### Concept Introduction - Chroma Feature                              …
+        Now I will give you a list of performance MIDI                                                                                 Now I will give you a list of features with the
+                                                                1. **Chroma Feature**: Chroma feature
+        notes (start, end, pitch, velocity) and chord                                                                                  corresponding label for every row, some of the
+                                                                represents the distribution of pitch classes in
+        prediction for every beat interval; some of the                                                                                predictions may be wrong. Please tell me where
+                                                                music, disregarding octave…
+        chord predictions may be wrong. Please tell                                                                                    the wrong predictions are? Please give me the
+                                                                2. **Calculation**:
+        me where the wrong chord predictions are?                                                                                      wrong label_id. You should give your analysis
+                                                                  - Extract MIDI note data.
+        Please give me the wrong chord_id.                                                                                             on why you think this label is not correct based
+                                                                  - Map MIDI notes to pitch classes.
+        …                                                                                                                              on the context of the data.
+                                                                  - Count occurrences of each pitch class to
+        The chord labels are represented as strings in                                                                                 The labels are represented in the format of
+                                                                create a chroma vector. For example, {'C': 1,
+        the format of “root:quality/inversion” …                                                                                       "{label_part_0}:{label_part_1}/{label_part_2}
+                                                                'C#': 0, 'D': 1, 'D#': 0, 'E': 1, 'F': 1, 'F#': 0, 'G': 1,
+        …                                                                                                                              "…
+                                                                'G#': 0, 'A': 1, 'A#': 0, 'B': 1} means …
+
+               Model Output                                           Model Output                                                          Model Output
+        ### Analysis of Chord Predictions                       ### Analysis of Chord Predictions                                      Let's analyze the labels provided in the data
+        …                                                       Let's analyze each chord prediction based on                           and identify any incorrect predictions. We will
+        #### Chord ID: 152                                      the provided performance MIDI notes:                                   go through each label prediction and provide
+        - Chord Label: D:min/b3                                 …                                                                      an analysis…
+        - Analysis: The notes in this segment contain           9. **Chord ID: 152**                                                   ### Label Analysis:
+        pitches 77, 62, 65, 50, and 53. The chord label           - **Chord Label: D:min/b3**                                          …
+        predicts a D minor chord with the flat third (F)          - **Chroma Feature: {'D': 1, 'F': 1, 'A': 1}**                       9. **Label ID: 152**
+        in the bass. However, the presence of pitch 77            - **Analysis: The chroma feature corresponds                          - **Label: D:min/b3**
+        (F#) in the chord conflicts with the D minor            to a D minor chord. The chord prediction is                             - **Analysis:** The label might be incorrect as
+        quality. Pitch 77 is not part of the D minor            incorrect as the bass note is not consistent with                      the feature values do not strongly suggest the
+
+
+
+                                                    ✓
+        chord, indicating an incorrect prediction.              the label.**                                                           presence of the "/b3" component in the label.
+        - Correctness: Incorrect
+        …
+
+        Key Estimation
+                                                                …
+                                                                  - **Correctness: Incorrect**
+
+                                                                                                                        ✓              …
+                                                                                                                                        - **Correctness: Incorrect**
+
+                                                                                                                                                                                ✓
+        Error Detection                                                                              + Concepts                                                   - Concepts
+              Model Input                                              Model Input                                                          Model Input
+                                                                1. **Calculate Pitch Distribution**: Count the                         Now I will give you a list of data. Also, I will
+        Now I will give you a list of performance MIDI
+                                                                occurrences of each pitch class (C, C#, D, etc.)                       provide you with a label for the entire data.
+        notes quantized to every measure. Also, I will
+                                                                and determine their relative frequencies…                              Please tell me whether the label prediction is
+        provide you with key prediction for the entire
+                                                                2. **Identify Dominant Pitch Classes**:                                correct or incorrect based on the context of
+        music. Please tell me whether the key
+                                                                Identify the pitch classes with the highest                            the data…
+        prediction is correct or incorrect based on…
+                                                                frequencies in the pitch distribution…
+
+             Model Output                                             Model Output                                                          Model Output
+        ### Analysis:                                           ### Analysis Steps:                                                    The provided data consists of four rows, each
+         - The key prediction is Eb:min…                        1. **Calculate Pitch Distribution**:                                   with various features denoted as 'feature_0',
+         - Looking at the MIDI notes in the measures,              - Measure 1: C# (58), F (54), G# (42)…                              'feature_1', and 'feature_2’… Based on the
+        we can observe the presence of pitches such as          2. **Identify Dominant Pitch Classes**: F# (20),                       provided data, it appears that the label
+        Eb (pitch 61), Gb (pitch 66), Bb (pitch 70), and        D# (17), G (16), F (16)                                                prediction "Eb:min" is incorrect. It seems to
+
+
+                                                                                                                         ✓                                                     ✓
+        Db (pitch 75). The notes align with the key             3. **Determine Tonic Note**: F# appears most                           represent numerical measurements or
+        prediction of Eb:min.                                   frequently and consistently…                                           observations of various features.
+
+
+Figure 2: The impact of concept augmentation on GPT’s behavior in three MIR error detection tasks: 1) Basic Concepts
+(left), 2) Concept Introduction (middle), and 3) Concept Masking: all music domain concepts removed (right). Red color
+indicates the basic concepts. Pink color indicates the introduced concepts. Purple color represents the expression after
+masking all music-related concepts. Underlines denote reasoning process. The checkmark indicates a correct judgment
+made by GPT, while the cross indicates an incorrect judgment by GPT.
+     Concept Augmentation                                     CPR↑             EDRP ↑               EDRN ↑              WS↑
+     Basic Concepts                                           0.6681           0.3728               0.1794              0.5607
+       + “Rhythm”                                             0.8533           0.1496               0.0968              0.6520
+       - “Beat Location”(Music Attribute Masking)             0.6898           0.3720               0.2008              0.5792
+       - “Beat Tracking”(Task Masking)                        0.5998           0.4010               0.2862              0.5296
+       - “Music”(Domain Masking)                              0.2418           0.7657               0.7061              0.3785
+     Random                                                   0.513 ± 0.0586   0.4891 ± 0.0564      0.3238 ± 0.0608     0.4843 ± 0.0274
+                                          (a) Evaluation results on beat tracking error detection
+     Concept Augmentation                                              p↑                   r↑                        f↑
+     Basic Concepts                                                    0.6345               0.6948                    0.6207
+       + “Chroma”                                                      0.6996               0.7174                    0.6290
+       - “Root”; “Quality”; “Inversion”(Music Attribute Masking)       0.6503               0.6992                    0.6376
+       - “Chord Extraction”(Task Masking)                              0.6497               0.6947                    0.6362
+       - “Music”(Domain Masking)                                       0.6848               0.7144                    0.6480
+     Random                                                            0.5812 ± 0.0032      0.5003 ± 0.0034           0.5213 ± 0.0033
+                                        (b) Evaluation results on chord extraction error detection
+     Concept Augmentation                                              p↑                   r↑                        f↑
+     Basic Concepts                                                    0.5789               0.6513                    0.5965
+       + “Scale”                                                       0.5847               0.6169                    0.5972
+       - “Tonic”; “Mode”(Music Attribute Masking)                      0.5754               0.5812                    0.5782
+       - “Key Estimation”(Task Masking)                                0.5840               0.6143                    0.5960
+       - “Music”(Domain Masking)                                       0.5927               0.4161                    0.4085
+     Random                                                            0.5779 ± 0.0086      0.4977 ± 0.0093           0.5186 ± 0.0089
+                                         (c) Evaluation results on key estimation error detection
+Table 2: The evaluation results of GPT on three MIR error detection tasks: beat tracking, chord extraction, and key
+estimation. Each task is assessed under different concept augmentation. “+” denotes Concept Introduction. “–” denotes
+Concept Masking. ↑ indicates that higher values are better. p, r, and f stand for precision, recall, and F-score, respectively.
+
+
+Finally, we compute a weighted average of these metrics,                 mentation are implemented similarly to those of chord ex-
+denoted by WS:                                                           traction. In Concept Introduction, we show GPT the scale
+                                                                         concept. Results show that GPT performs slightly better
+                                                                         than the random baseline in F-score and recall, and sim-
+         CPR × |TP| + EDRP × |FP| + EDRN × |FN|
+  WS =                                          .                        ilar to the baseline in precision. The downward trend of
+                    |TP| + |FP| + |FN|                                   concept augmentation is less salient.
+                                                (1)
+                                                                             Finally, we provide a case study (Figure 2) to illustrate
+                                                                         GPT’s behavior under different settings of concept aug-
+4.3 Evaluation Results
+                                                                         mentation. In all tasks, GPT exhibits general time series
+We evaluate the performance of GPT on three MIR er-                      analysis abilities even when music concepts are all masked,
+ror detection tasks. We first use the prompt with Basic                  and the introduced music concepts help GPT to reason
+Concepts and compare it with a random baseline, as well                  in a more musical fashion, particularly in beat tracking.
+as prompts under different concept augmentation methods                  However, we also observe limitations, including high ran-
+(see Section 3.3). The results are summarized in Table 2.                domness in output, sensitivity to prompts, and hallucina-
+    The results of beat tracking error detection task are                tion [24]. These issues make it challenging to empirically
+shown in Table 2a. The random baseline is implemented                    summarize or conjecture GPT’s reasoning abilities in solv-
+by first randomly selecting k beat labels and joining con-               ing MIR problems in general.
+secutively selected beats into time intervals serving as de-
+tected error ranges. In Concept Introduction, we guide the
+                                                                               5. CONCLUSION AND FUTURE WORK
+GPT to compute the number of on-beat and off-beat note
+percentages, and in Concept Masking, we apply music at-                  In conclusion, we have proposed a methodology to solve
+tribute, task, and domain masking incrementally. Results                 MIR problems with text-based LLMs with prompt engi-
+show the basic prompt outperforms the random baseline in                 neering. We evaluate the performance of GPT-3.5 in er-
+all prompt settings. Moreover, as the number of concepts                 ror detection across three MIR tasks and find out that
+decreases, the performance of GPT in judging the correct-                GPT’s music reasoning ability in MIR tasks can be en-
+ness of beat labels shows an overall downward trend.                     hanced when provided with well-structured prompts with
+    The results of chord extraction error detection task are             music concepts. Across all three MIR error detection tasks,
+shown in Table 2b. The random baseline detects incor-                    GPT consistently outperforms random baseline methods
+rectness with a probability of 50%. In Concept Introduc-                 and demonstrates improved performance when prompted
+tion, we show GPT the chord chroma concept and encour-                   with additional music knowledge. In this study, we estab-
+age GPT to deduce the pitch distribution from input music.               lish a baseline for assessing LLMs’ ability to understand
+Results show that all GPT settings far exceed the random                 music solely through reasoning, paving the way for future
+baseline. There remains a downward trend as the number                   LLM-based MIR research. In the future, we will consider
+concepts decreases except in the Domain Masking setting.                 evaluating LLMs’ judging ability on real MIR errors in-
+    The results of key estimation error detection task are               stead of synthetic ones and using fine-tuning techniques to
+shown in Table 2c. The random baseline and concept aug-                  better explore LLM-based MIR study.
+              6. ACKNOWLEDGMENTS                              [10] L. Lin, G. Xia, J. Jiang, and Y. Zhang, “Content-based
+                                                                   controls for music large language modeling,” arXiv
+This research has been supported by the Social Sciences            preprint arXiv:2310.17162, 2023.
+and Humanities Research Council of Canada (SSHRC
+895-2022-1004) and the China Scholarship Council.             [11] S. Liu, A. S. Hussain, C. Sun, and Y. Shan,
+                                                                   “Music understanding llama: Advancing text-to-music
+                   7. REFERENCES                                   generation with question answering and captioning,”
+                                                                   CoRR, vol. abs/2308.11276, 2023. [Online]. Available:
+[1] R. Yuan, H. Lin, Y. Wang, Z. Tian, S. Wu, T. Shen,             https://doi.org/10.48550/arXiv.2308.11276
+    G. Zhang, Y. Wu, C. Liu, Z. Zhou et al., “Chatmusi-
+    cian: Understanding and generating music intrinsically    [12] H. Zhang, X. Li, and L. Bing, “Video-llama:
+    with llm,” arXiv preprint arXiv:2402.16153, 2024.              An     instruction-tuned audio-visual language
+                                                                   model for video understanding,” arXiv preprint
+[2] L. Yu, Y. Cheng, Z. Wang, V. Kumar, W. Macherey,               arXiv:2306.02858, 2023.
+    Y. Huang, D. Ross, I. Essa, Y. Bisk, M.-H. Yang et al.,
+    “Spae: Semantic pyramid autoencoder for multimodal        [13] T. Brown, B. Mann, N. Ryder, M. Subbiah, J. D. Ka-
+    generation with frozen llms,” Advances in Neural In-           plan, P. Dhariwal, A. Neelakantan, P. Shyam, G. Sas-
+    formation Processing Systems, vol. 36, 2024.                   try, A. Askell et al., “Language models are few-shot
+                                                                   learners,” Advances in neural information processing
+[3] D. Zhu, J. Chen, X. Shen, X. Li, and M. Elhoseiny,             systems, vol. 33, pp. 1877–1901, 2020.
+    “Minigpt-4: Enhancing vision-language understanding
+    with advanced large language models,” arXiv preprint      [14] D. Zhou, N. Schärli, L. Hou, J. Wei, N. Scales,
+    arXiv:2304.10592, 2023.                                        X. Wang, D. Schuurmans, C. Cui, O. Bousquet, Q. Le
+                                                                   et al., “Least-to-most prompting enables complex rea-
+[4] S. Wu, H. Fei, L. Qu, W. Ji, and T.-S. Chua, “Next-            soning in large language models,” arXiv preprint
+    gpt: Any-to-any multimodal llm,” arXiv preprint                arXiv:2205.10625, 2022.
+    arXiv:2309.05519, 2023.
+                                                              [15] X. Wang, J. Wei, D. Schuurmans, Q. Le, E. Chi,
+[5] J. Wei, X. Wang, D. Schuurmans, M. Bosma, F. Xia,              S. Narang, A. Chowdhery, and D. Zhou, “Self-
+    E. Chi, Q. V. Le, D. Zhou et al., “Chain-of-thought            consistency improves chain of thought reasoning in
+    prompting elicits reasoning in large language models,”         language models,” arXiv preprint arXiv:2203.11171,
+    Advances in neural information processing systems,             2022.
+    vol. 35, pp. 24 824–24 837, 2022.
+                                                              [16] Y. Zhou, A. I. Muresanu, Z. Han, K. Paster,
+[6] J. Achiam, S. Adler, S. Agarwal, L. Ahmad, I. Akkaya,          S. Pitis, H. Chan, and J. Ba, “Large language mod-
+    F. L. Aleman, D. Almeida, J. Altenschmidt, S. Alt-             els are human-level prompt engineers,” arXiv preprint
+    man, S. Anadkat et al., “Gpt-4 technical report,” arXiv        arXiv:2211.01910, 2022.
+    preprint arXiv:2303.08774, 2023.
+                                                              [17] S. Yao, J. Zhao, D. Yu, N. Du, I. Shafran,
+                                                                   K. Narasimhan, and Y. Cao, “React: Synergizing rea-
+[7] W.-L. Chiang, Z. Li, Z. Lin, Y. Sheng, Z. Wu,
+                                                                   soning and acting in language models,” arXiv preprint
+    H. Zhang, L. Zheng, S. Zhuang, Y. Zhuang, J. E.
+                                                                   arXiv:2210.03629, 2022.
+    Gonzalez et al., “Vicuna: An open-source chatbot
+    impressing gpt-4 with 90%* chatgpt quality,” See          [18] M. E. Davies, N. Degara, and M. D. Plumbley, “Eval-
+    https://vicuna. lmsys. org (accessed 14 April 2023),           uation methods for musical audio beat tracking algo-
+    vol. 2, no. 3, p. 6, 2023.                                     rithms,” Queen Mary University of London, Centre for
+                                                                   Digital Music, Tech. Rep. C4DM-TR-09-06, 2009.
+[8] H. Touvron, T. Lavril, G. Izacard, X. Martinet, M.-A.
+    Lachaux, T. Lacroix, B. Rozière, N. Goyal, E. Hambro,     [19] C. Harte, M. B. Sandler, S. A. Abdallah, and E. Gómez,
+    F. Azhar et al., “Llama: Open and efficient foundation         “Symbolic representation of musical chords: A pro-
+    language models,” arXiv preprint arXiv:2302.13971,             posed syntax for text annotations.” in ISMIR, vol. 5,
+    2023.                                                          2005, pp. 66–71.
+[9] J. Copet, F. Kreuk, I. Gat, T. Remez, D. Kant, G. Syn-    [20] V. Emiya, R. Badeau, and B. David, “Multipitch esti-
+    naeve, Y. Adi, and A. Défossez, “Simple and control-           mation of piano sounds using a new probabilistic spec-
+    lable music generation,” in Advances in Neural Infor-          tral smoothness principle,” IEEE Transactions on Au-
+    mation Processing Systems 36: Annual Conference on             dio, Speech, and Language Processing, vol. 18, no. 6,
+    Neural Information Processing Systems 2023, NeurIPS            pp. 1643–1654, 2009.
+    2023, New Orleans, LA, USA, December 10 - 16,
+    2023, A. Oh, T. Naumann, A. Globerson, K. Saenko,         [21] A. Ycart, E. Benetos et al., “A-maps: Augmented maps
+    M. Hardt, and S. Levine, Eds., 2023.                           dataset with rhythm and key annotations,” 2018.
+[22] Z. Wang, K. Chen, J. Jiang, Y. Zhang, M. Xu, S. Dai,
+     X. Gu, and G. Xia, “Pop909: A pop-song dataset
+     for music arrangement generation,” arXiv preprint
+     arXiv:2008.07142, 2020.
+
+[23] F. Pedregosa, G. Varoquaux, A. Gramfort, V. Michel,
+     B. Thirion, O. Grisel, M. Blondel, P. Prettenhofer,
+     R. Weiss, V. Dubourg, J. Vanderplas, A. Pas-
+     sos, D. Cournapeau, M. Brucher, M. Perrot, and
+     Édouard Duchesnay, “Scikit-learn: Machine learning
+     in python,” Journal of Machine Learning Research,
+     vol. 12, no. 85, pp. 2825–2830, 2011. [Online]. Avail-
+     able: http://jmlr.org/papers/v12/pedregosa11a.html
+
+[24] Z. Ji, N. Lee, R. Frieske, T. Yu, D. Su, Y. Xu, E. Ishii,
+     Y. J. Bang, A. Madotto, and P. Fung, “Survey of
+     hallucination in natural language generation,” ACM
+     Comput. Surv., vol. 55, no. 12, mar 2023. [Online].
+     Available: https://doi.org/10.1145/3571730
+

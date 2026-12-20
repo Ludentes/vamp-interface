@@ -1,0 +1,466 @@
+CORPUS ANALYSIS TOOLS FOR COMPUTATIONAL HOOK DISCOVERY
+
+              Jan Van Balen1         John Ashley Burgoyne2        Dimitrios Bountouridis1
+                            Daniel Müllensiefen3      Remco C. Veltkamp1
+                1 Department of Information and Computing Sciences, Utrecht University
+                           2 Music Cognition Group, University of Amsterdam
+                      3 Department of Psychology, Goldsmiths, University of London
+
+                                                         J.M.H.VanBalen@uu.nl
+
+
+
+                           ABSTRACT                                         tone scales in [11]), and discovery-based analysis (e.g., of
+                                                                            the structural melodic features that predict performance in
+Compared to studies with symbolic music data, advances in                   a music memory task [12]).
+music description from audio have overwhelmingly focused                       Strikingly, while audio data is by far the most widely
+on ground truth reconstruction and maximizing prediction                    researched form of information in the community [16], a
+accuracy, with only a small fraction of studies using audio                 brief review suggests that only a minority of corpus analysis
+description to gain insight into musical data. We present                   studies used audio data. This includes the above work on
+a strategy for the corpus analysis of audio data that is op-                visualisation [1], tone scales analysis [11], and a number
+timized for interpretable results. The approach brings two                  of recent studies on the structure and evolution of popular
+previously unexplored concepts to the audio domain: au-                     music [10, 15, 18]. Symbolic corpus analysis, in contrast,
+dio bigram distributions, and the use of corpus-relative or                 includes Huron’s many studies [9], Conklin’s work on mul-
+“second-order” descriptors. To test the real-world applica-                 tiple viewpoints and Pearce’s extensions [6, 14], corpus
+bility of our method, we present an experiment in which we                  studies of harmony [5, 7] as well as toolkits such as Hum-
+model song recognition data collected in a widely-played                    drum, 1 Idyom, 2 and FANTASTIC. 3
+music game. By using the proposed corpus analysis pipeline                     Although the music information retrieval community has
+we are able to present a cognitively adequate analysis that                 made substantial progress in improving the transcription of
+allows a model interpretation in terms of the listening his-                audio to symbolic data, considerable hurdles remain [16].
+tory and experience of our participants. We find that our                   We therefore aim to further the resources for audio analysis
+corpus-based audio features are able to explain a compa-                    . We present a set of audio corpus description features that
+rable amount of variance to symbolic features for this task                 are founded on the use of three novel concepts. A new
+when used alone and that they can supplement symbolic                       kind of melodic and harmonic interval profiles are used
+features profitably when the two types of features are used                 to describe melody and harmony, extending the notion of
+in tandem. Finally, we highlight new insights into what                     interval bigrams to the audio domain. We then propose three
+makes music recognizable.                                                   so-called second-order features, a concept that has yet to
+                                                                            be applied to audio features. Finally, we define song-based
+                     1. INTRODUCTION                                        and corpus-based second-order features.
+This study addresses the scarcity of corpus analysis tools                     We test our newly developed analysis pipeline in a case
+for audio data. By corpus analysis, we refer to any analy-                  study on “hook discovery”.
+sis of a collection of musical works in which the primary
+goal is to gain insight into the music itself. Such analyses                       2. CORPUS-BASED AUDIO FEATURES
+makes up only a small fraction of the music computing
+field, with much more research being done on classifica-                    2.1 Harmony and Melody Description
+tion, recommendation and retrieval [16], where the focus
+                                                                            We propose a novel set of harmony and melody descrip-
+is often more on prediction accuracy than interpretability.
+                                                                            tors. The purpose for these descriptors is to translate basic
+Examples of corpus analysis studies include work on sum-
+                                                                            harmonic and melodic structures to a robust representation
+marization and visualisation (e.g., [1]), hypothesis testing,
+                                                                            on which corpus statistics can be computed. They should
+(e.g., evidence for Western influence in the use of African
+                                                                            be relatively invariant to other factors such as tempo and
+                                                                            timbre, and have a fixed size.
+              c Jan Van Balen, John Ashley Burgoyne, Dimitrios Boun-           In [17], the correlation matrix of the chroma features
+touridis, Daniel Müllensiefen, Remco C. Veltkamp.                          is used as a harmonic descriptor. The 144-dimensional
+Licensed under a Creative Commons Attribution 4.0 International License
+(CC BY 4.0). Attribution: Jan Van Balen, John Ashley Burgoyne, Dim-             1 www.musiccog.ohio-state.edu/Humdrum/
+itrios Bountouridis, Daniel Müllensiefen, Remco C. Veltkamp. “Corpus         2 code.soundsoftware.ac.uk/projects/
+Analysis Tools for Computational Hook Discovery”, 16th International        idyom-project
+Society for Music Information Retrieval Conference, 2015.                     3 www.doc.gold.ac.uk/isms/m4s/
+
+
+
+
+                                                                          227
+228                            Proceedings of the 16th ISMIR Conference, Málaga, Spain, October 26-30, 2015
+
+  ‘chroma correlation features’ measure co-occurrence of har-                     2.2 Second-order Features
+   monic pitch. They capture more detail than a simple chroma
+   pitch histogram, while preserving tempo and translation-                       One of the contributions of the FANTASTIC toolbox is to
+   invariance. The feature was shown to perform reasonably                        include second-order features. Second-order features are
+  well in a small-scale cover song experiment. In this study                      derivative descriptors that reflect, for a particular feature,
+  we extend this and two related concepts to three new in-                        how an observed feature value relates to a reference corpus.
+   terval representations. Whereas pitch bigram profiles are                      They help contextualize the values a feature can take. Is
+   expected to strongly correlate with the key of an audio frag-                  this a high number? Is it a common result? Or if the fea-
+   ment, interval bigrams are key-invariant, which allows them                    ture is multivariate: is this combination of values typical
+   to be compared across songs.                                                   or atypical, or perhaps representative of a particular style?
+      The Harmonic Interval Co-occurrence (HIC) is based                          Examples of second-order features in the FANTASTIC tool-
+   on the triad profile, which is defined as the three-dimensional                box include features based on document frequencies, i.e.
+   co-occurrence matrix of three identical copies of the chroma                   how many songs (documents) in a large corpus contain an
+   time series ct, i (t is time, i is pitch class):                               observed event or structure: mtcf.mean.log.DF computes
+                                       X                                          the mean log document frequency over all melodic motives
+               triads(c)i 1,i 2, i 3 =    ct, i 1 ct, i 2 ct, i 3 . (1)           in a given melody.
+                                              t
+  The pitch class triplets in this feature can be converted to                    2.2.1 Second-Order Audio Features in One Dimension
+  interval pairs using the function:
+                                                                                  Like many audio features, most of the audio features dis-
+                               12
+                               X                                                  cussed in this paper are based on frequency-domain compu-
+      intervals(X ) j1, j2 =         X (i j1 ) mod 12, i, (i+ j2 ) mod 12 . (2)   tations, which are typically performed on short overlapping
+                               i=0
+                                                                                  windows. As a result, the features discussed here represent
+  This essentially maps each triad (i 1, i 2, i 3 ) to a stack of                 continuous-valued, uncountable quantities. Symbolic fea-
+  intervals (i 2 i 1, i 3 i 2 ). A major chord (0, 4, 7) would                    tures, on the other hand, operate on countable collections
+  be converted to (4, 3), or a major third with a minor third                     of events. This makes it impossible to apply the same oper-
+  on top. Applied to the triads matrix, the intervals function                    ations directly to both, and alternatives must be found for
+  yields the harmonic interval co-occurrence matrix,                              the audio domain.
+                HIC(c) j1, j2 = intervals(triads(ct,i ))                   (3)        After comparison of several alternatives, we propose a
+                                                                                  non-parametric measure of typicality based on log odds.
+  It measures the distribution of triads in an audio segment,
+                                                                                  The second-order log odds of a feature value x can formally
+  represented by their interval representation. For example, a
+                                                                                  be defined as the log odds of observing a less extreme value
+  piece of music with only minor chords will have a strong
+                                                                                  in the reference corpus. It is conceptually similar to a p-
+  activation of HIC3,4 , while a piece with a lot of tritones will
+                                                                                  value, which measures the probability of observing a more
+  have activations in HIC0,6 and HIC6,0 .
+                                                                                  extreme value, but we look at its complement, expressed as
+     The same processing can be applied to the melodic pitch
+                                                                                  odds, and take the log.
+  to obtain the Melodic Interval Bigrams (MIB). We first
+                                                                                      We further propose a simple non-parametric approach
+  define the three-dimensional trigram profile as an extension
+                                                                                  to compute the above odds. By defining ‘less extreme’ as
+  of the two-dimensional bihistogram in [17]:
+                             X                                                    ‘more probable’, we can make use of density estimation
+  trigrams(m)i 1, i 2, i 3 =   max (m t ⌧, i 1 ) m t, i 2 max (m t+⌧, i 3 ),      (e.g., kernel density estimation) to obtain a probability den-
+                                      ⌧                              ⌧
+                               t                                                  sity estimate f (X ) for the observed feature X, and look
+                                                                  (4)             at the rank of each feature value’s density in the reference
+  with ⌧ = 1 . . . t and m the melody matrix, a binary chroma-                    corpus. Normalizing this rank by the number of observa-
+  like matrix containing the melodic pitch activations. The                       tion gives us a pragmatic estimate of the probability we’re
+  result is a three-dimensional matrix indicating how often                       looking for, and applying the logit function gives us the log
+  triplets of melodic pitches (i 1, i 2, i 3 ) occur less than t sec-
+  onds apart. The pitch trigram profile can be converted to an
+                                                                                  odds:                          "                #
+                                                                                                                   rank ( f (X ))
+  interval bigram profile by applying the intervals function                                      Z (X ) = logit                             (7)
+                                                                                                                        N
+  (Eqn 2). This yields the melodic interval bigrams feature, a
+  two-dimensional matrix that measures which pairs of pitch                       where N is the size of the reference corpus. Since Z is
+  intervals follow each other in the melody:                                      non-parametric and based on ranks, the output always fol-
+                                                                                  lows the same logistic distribution, which is bell-shaped,
+             MIB(X ) j1, j2 = intervals(trigrams(m t,i )).                 (5)
+                                                                                  symmetric, and general very similar to a normal distribu-
+     Finally, the harmonisation feature in [17] measures which                    tion. The feature can therefore be used out of the box for a
+  harmonic pitches in the chroma c co-occurr with the melodic                     variety of statistical applications.
+  pitches in the melody m. We derive a Harmonisation In-                              Some caution is warranted when using Z where there are
+  terval (HI) feature as:                                                         a limited number of observations. If the first order feature
+                                       12
+                                      XX                                          X is one-dimensional, some form of density estimation
+                   HI(m, h) j =                     m t, i ht,i+ j         (6)    is typically possible even if few data are available. For
+                                          t   i=0                                 multivariate features with independent dimensions (e.g.,
+Proceedings of the 16th ISMIR Conference, Málaga, Spain, October 26-30, 2015                                                229
+
+MFCC features), each dimension can be treated as a one-          segment is for the song, and to some extent, how much a
+dimensional feature, and a meaningful density estimate           segment is repeated. We will refer to this as recurrence.
+can also be obtained. However, if the dimensions of a
+multidimensional feature are not de-correlated by design but
+                                                                       3. HOOK DISCOVERY: A CASE STUDY
+highly interdependent (as is the case for chroma features),
+density estimates require more data. For such cases, a           We tested the proposed approach to audio corpus analysis
+covariance matrix must typically be estimated, increasing        by examining data from the Hooked! experiment on long-
+the number of parameters to be estimated, and thereby the        term musical salience [3]. Using these data, we sought to
+number of required data points for a fit.                        address three questions: (i) how do the proposed audio fea-
+                                                                 tures behave and what aspects of the music do they model,
+2.2.2 Second-Order Audio Features in d Dimensions
+                                                                 (ii) which attributes of the music, as measured by both an
+For higher-dimensional features, such as MIB and HIC, we         audio feature set and a selection of symbolic features, pre-
+turn to other measures of typicalness. After comparison          dict recognition rating differences within songs, and finally,
+of distributions and correlations of several alternatives, we    (iii) how much insight do audio-based corpus analysis tools
+adopt two approaches. The first measure, directly adopted        add when compared to the symbolic feature set?
+from the FANTASTIC toolbox, is Kendall’s rank-based
+correlation ⌧. The second measure is information (I), an         3.1 Data
+information-theoretic measure of unexpectedness. This
+measures assumes that the multidimensional first order fea-      The Hooked! experiment used a broad selection of Western
+ture itself can be seen as a frequency distribution F over       pop songs from the 1930s to the present. The experiment
+possible observations in an audio excerpt (cf. term frequen-     tested how quickly and accurately participants could recog-
+cies), and that a similar distribution Fc can be found for the   nise different segments from each song, based on the Echo
+full reference corpus (cf. document frequencies). We define      Nest segmentation algorithm. 4 For each song segment, the
+the I (F) as the average of log Fc , weighted by F:              data include an estimate of the drift rate, the reciprocal of
+                                                                 the amount of time it would take a median participant to
+                           X
+                           d                                     recognize the segment, based on linear ballistic accumula-
+               I (F) =           F (i) log Fc (i)         (8)    tion, a cognitive model for timed recognition tasks [2,4]. To
+                           i=1                                   improve reliability, we excluded song segments that fewer
+The assumptions hold for HIC, BIM and HI, and pro-               than 15 serious participants had attempted to recognize
+duce well-behaved second-order feature values. The re-           (where a “serious” participant is defined to be a participant
+sult is similar to mean.log.TFDF, mtcf.mean.log.DF and           who attempted at least 15 segments). We further excluded
+mtcf.mean.entropy in the FANTASTIC toolbox and highly            all segments from songs from which fewer than 3 segments
+correlated with mtcf.mean.gl.weight. Information is also         met the previous reliability criteria. After these exclusions,
+used as a measure of surprise by Pearce [14].                    1715 song segments remained, taken from 321 different
+                                                                 songs, representing data from 973 participants. We were
+2.3 Song- vs. Corpus-based Second-order Features                 unable to obtain symbolic transcriptions of all songs, and
+                                                                 so for comparing audio and symbolic features, we used a
+In a statistical learning perspective, expectations arise from   restricted set of 99 transcribed songs (536 segments).
+statistical inference by the listener, who draws on a lifetime
+of listening experiences to assess whether a particular stim-    3.2 Audio Features
+ulus is to be expected or not. In [9], Huron compares veridi-
+cal and schematic expectations, analogous to episodic and        For timbre description, we used a feature set that is largely
+semantic memory. Veridical expectations of a listener are        the same as the one used in [18], where statistical analysis
+due to familiarity with a specific musical work. Schematic       of an audio corpus is used to model pop songs choruses.
+expectations arise from the “auditory generalizations” that      Specifically, we computed the loudness (mean and standard
+help us deal with novel, but broadly familiar situations.        deviations) for each segment, mean sharpness and rough-
+   If, in a corpus study, the documents are song segments        ness, and the total variance of the MFCC features. Instead
+rather than entire songs, second-order features can be used      of the pitch centroid feature, we obtained an estimate of
+to incorporate a crude model of both layers of expecta-          pitch height using the Melodia melody extraction algorithm
+tion. By choosing the reference corpus to be a collection        and computed the mean. 5 FOr chroma, HPCP were used. 6
+of fragments spanning a large number of songs, the above            For each of these one-dimensional features, we then
+measures of typicality and surprise approximate schematic        computed the corpus-based and song-based second-order
+expectations: values that are typical, representative of the     features as described in Section 2.2.1 using Python. 7 Fi-
+reference corpus, are more expected. By choosing as the          nally, we added song and corpus-based Z (X ) features based
+reference corpus the set of all segments belonging to the        on the mean of the first 13 MFCC components. First-order
+same song, veridical expectations can be approximated.             4 http://www.echonest.com/
+   In the following section, we will refer to corpus-based         5 http://mtg.upf.edu/technologies/melodia
+second-order features as conventionality. The second, song-        6 http://mtg.upf.edu/technologies/hpcp
+
+based second-order features indicate how representative a          7 code will be made available at http://github.com/jvbalen
+230                      Proceedings of the 16th ISMIR Conference, Málaga, Spain, October 26-30, 2015
+
+  features based on the MFCC means were not included be-            including both feature types, and used a stepwise selection
+  cause of their limited interpretability. All features were        procedure at ↵ = .005 to identify the most significant pre-
+  computed over 15-s segments starting from the beginning           dictors under each model. In all models, the dependent
+  of each segment, as participants in the experiment were           variable was the log drift rate of a song segment and the re-
+  given a maximum of 15 s for recognition.                          peated measures (random effects) were handled as a random
+     For melody and harmony description, we used the fea-           intercept, i.e., we added a per-song offset to a traditional
+  tures described in Section 2.1, and compute the entropy H         linear regression (fixed effects) on song segments, with the
+  as a first-order measure of dispersion.The entropies were         assumption that these offsets be distributed normally:
+  then normalized as follows:
+                                                                                                   0
+                                                                                      log yi j =       xi j + ui + ✏ i j        (10)
+                                Hmax H
+                      H 0 = log                              (9)
+                                 Hmax                               where i indexes songs, j indexes segments within songs,
+  As second-order features, Kendall’s ⌧ and the information         yi j is the drift rate for song segment i j, xi j is the vector of
+  I were computed, as proposed in Section 2.2.2.                    standardized feature component scores for song segment
+                                                                    i j plus an intercept term, the ui ⇠ N (0, song    2 ), and the
+                                                                                    2
+                                                                    ✏ i j ⇠ N (0, residual ). To facilitate comparison, we fit the
+  3.3 Symbolic features
+                                                                    audio-only model twice: once using the full set of 321
+  The symbolic features used were a subset of 19 first-order        songs and again using just the 99 songs with transcriptions.
+  and 5 second-order features from the FANTASTIC toolbox,
+  computed for both melodies and bass lines. Second-order
+  features were computed with both the song and the full                        4. RESULTS AND DISCUSSION
+  dataset as a reference, yielding a total of 58 symbolic de-
+                                                                    4.1 Audio Components
+  scriptors.
+                                                                    Table 1 displays the component loadings (correlation coeffi-
+  3.4 Principal Component Analysis                                  cients between the extracted components and the original
+                                                                    features) for audio feature set. The loadings tell a consis-
+  Before going further with either the audio or the symbolic
+                                                                    tent story. The 12 components we retain break the audio
+  feature sets, we used principal component analysis (PCA) as
+                                                                    feature set down into three timbre components (first order,
+  a way to identify groups of features that may measure a sin-
+                                                                    conventionality, and recurrence) and three entropy compo-
+  gle underlying source of variance and as a way to reduce the
+                                                                    nents (idem), two features grouping conventionality and
+  dimensionality of the feature spaces to a more manageable
+                                                                    recurrence for melody and harmony, respectively, and three
+  number of decorrelated variables. Features were centered
+                                                                    more detailed timbre components correlating with sharp-
+  and normalized before PCA, and the resulting components
+                                                                    ness, pitch range and dynamic range.
+  were transformed with a varimax rotation to improve inter-
+  pretability. We selected the number of components to retain          Component 9 is characterized by an increased dynamic
+  (12 in both cases) using parallel analysis [8].                   range and MFCC variance and a typical pitch height. We
+                                                                    hypothesize that this component correlates with the pres-
+  3.5 Linear Mixed Effects Model                                    ence and prominence of vocals. It is not unreasonable to
+                                                                    assume that the most typical registers for the melodies in a
+  In order to fit the extracted components to the drift rates, we   pop corpus would be the registers of the singing voice, and
+  used a linear mixed-effects regression model. Mixed-effects       vocal entries could also be expected to modulate a section’s
+  models can handle repeated-measures data where several            timbre and loudness. This hypothesis is also consistent
+  data points are linked to the same song and therefore have a      with our own observations while listening to a selection of
+  correlated error structure. The Hooked! data provide drift        fragments at various points along the Component 9 scale.
+  rates for individual sections within songs, and one would in-        Overall, the neatness of the above reduction attests to
+  deed expect considerably less variation in drift rates within     the advantage of using interpretable features, and to the
+  songs than between them: some pop songs are thought to be         potential of this particular feature set.
+  much “catchier” than others overall. Moreover, it is likely
+  impossible to model between-song variation in recognis-
+                                                                    4.2 Recognizability Predictors
+  ablity from content-based features alone: it may arise from
+  differences in marketing, radio play, or social appeal.           A look at the first column of results for the linear mixed
+      Linear mixed-effects models have the further advantage        effects model (Table 2) confirms that the audio features
+  that they are easy to interpret due to the linearity and addi-    are indeed meaningful descriptors for this corpus. Eight
+  tivity of the effects of the predictor variables. More com-       components correlate significantly, most of them relating to
+  plex machine-learning schemes might be able to explain            conventionality of features. This suggests a general pattern
+  more variance and make more precise predictions for the           in which more recognizable sections have a more typical,
+  dependent variable, but this usually comes at the cost of the     expected sound. Another component, timbral recurrence,
+  interpretability of the model.                                    points to the role of repetition: sections that are more rep-
+      We fit three models, one including audio components           resentative of a song are more recognizable. Finally, the
+  only, one including symbolic components only, and one             component with the strongest effect is Vocal Prominence.
+Proceedings of the 16th ISMIR Conference, Málaga, Spain, October 26-30, 2015                                                          231
+
+
+
+
+                                                                             Component
+                 Feature               1       2       3       4      5       6       7       8      9       10     11      12
+       MIB | Song                      .31     .10    .12     .08     .05     .66     .05    .08     .23     .08     .01    .14
+       HI | Song                       .25     .08    .12     .06     .11     .55     .12    .35     .06     .04     .01    .02
+       MIB | Corpus                    .15     .03    .02     .13     .00     .77     .06    .00     .08     .02     .01    .05
+       HI | Corpus                     .28     .09    .05     .01     .10     .55     .11    .42     .15     .02     .08    .05
+       HIC | Song                      .04     .13    .22     .04     .00     .13     .04    .58     .03     .06     .02    .03
+       HIC | Corpus                    .23     .11    .04     .32     .08     .15     .07    .66     .03     .06     .07    .00
+       HIC Entropy                     .88     .06    .03     .16     .02     .07     .02    .23     .12     .02     .00    .10
+       MIB Entropy                     .83     .15    .00     .19     .04     .04     .08    .26     .26     .03     .02    .20
+       HI Entropy                      .85     .06    .02     .20     .01     .01     .04    .15     .12     .02     .02    .16
+       HIC Song Information            .84     .17    .06     .09     .11     .13     .02    .16     .28     .04     .10    .13
+       MIB Song Information            .79     .21    .03     .01     .07     .05     .13    .25     .29     .07     .02    .21
+       HI Song Information             .90     .18    .01     .11     .07     .07     .00    .17     .03     .02     .00    .03
+       HIC Corpus Information          .86     .16    .06     .01     .10     .11     .02    .20     .27     .02     .09    .13
+       MIB Corpus Information          .79     .19    .01     .03     .07     .02     .14    .26     .31     .07     .02    .21
+       HI Corpus Information           .90     .15    .02     .01     .03     .12     .01    .24     .03     .00     .02    .03
+       HIB Entropy | Song              .03     .11    .42     .08     .03     .00     .08    .15     .08     .19     .01    .06
+       MIB Entropy | Song              .01     .01    .07     .10     .03     .01     .03    .02     .01     .82     .00    .05
+       HI Entropy | Song               .03     .02    .11     .12     .06     .04     .02    .01     .02     .81     .01    .02
+       HIB Entropy | Corpus            .13     .08    .08     .68     .08     .15     .06    .26     .03     .10     .07    .02
+       MIB Entropy | Corpus            .04     .09    .01     .80     .01     .06     .14    .01     .05     .16     .00    .07
+       HI Entropy | Corpus             .03     .07    .02     .84     .04     .04     .06    .04     .05     .19     .02    .04
+       Loudness                        .04     .92    .07     .06     .05     .05     .07    .06     .04     .02     .07    .04
+       Roughness                       .14     .78    .14     .01     .15     .09     .31    .06     .08     .07     .06    .01
+       Melodic Pitch Height            .13     .66    .05     .03     .09     .24     .16    .09     .22     .06     .06    .00
+       MFCC Variance                   .13     .51    .05     .08     .26     .10     .05    .02     .48     .02     .22    .10
+       Loudness | Song                 .03     .05    .67     .01     .06     .01     .07    .04     .10     .03     .11    .03
+       Roughness | Song                .04     .10    .67     .03     .01     .02     .11    .08     .05     .02     .04    .05
+       Mel. Pitch Height | Song        .01     .02    .46     .03     .13     .14     .12    .15     .29     .07     .16    .03
+       MFCC Mean | Song                .07     .07    .61     .04     .21     .12     .10    .10     .07     .16     .11    .11
+       MFCC Variance | Song            .00     .04    .54     .03     .01     .06     .10    .08     .10     .09     .06    .17
+       Loudness | Corpus               .04     .23    .06     .07     .12     .08     .76    .05     .22     .02     .10    .05
+       Roughness | Corpus              .12     .34    .15     .03     .00     .01     .71    .07     .05     .04     .03    .07
+       Mel. Pitch Height | Corpus      .00     .04    .06     .06     .25     .06     .14    .01     .60     .02     .14    .09
+       MFCC Mean | Corpus              .21     .13    .12     .07     .51     .03     .31    .20     .18     .05     .14    .08
+       MFCC Variance | Corpus          .09     .09    .08     .08     .25     .02     .40    .05     .13     .13     .12    .21
+       Sharpness                       .23     .11    .03     .08     .72     .04     .29    .13     .08     .01     .10    .05
+       Sharpness | Song                .02     .07    .24     .04     .50     .06     .14    .07     .04     .15     .08    .04
+       Sharpness | Corpus              .08     .10    .03     .06     .75     .03     .03    .02     .14     .01     .10    .01
+       Loudness SD                     .10     .38    .09     .06     .06     .06     .22    .02     .40     .03     .61    .03
+       Loudness SD | Song              .04     .02    .22     .02     .05     .00     .05    .03     .14     .01     .60    .03
+       Loudness SD | Corpus            .03     .05    .02     .05     .03     .04     .19    .02     .04     .00     .78    .02
+       Mel. Pitch SD                   .21     .10    .02     .05     .04     .19     .21    .18     .27     .12     .07    .28
+       Mel. Pitch SD | Song            .01     .04    .11     .01     .04     .13     .00    .15     .01     .14     .07    .69
+       Mel. Pitch SD | Corpus          .13     .03    .02     .06     .01     .02     .01    .11     .08     .04     .00    .74
+       R2                              .16     .06    .05     .05     .05     .04     .04    .04     .04     .04     .04    .03
+
+Note. MIB = Melodic Interval Bigram; HI = Harmonization Interval; HIC = Harmony Interval Co-occurrence. Loadings > .40 are in
+boldface. Collectively, these components explain 64 % of the variance in the underlying data. We interpret and name them as follows: (1)
+Melodic/Harmonic Entropy, (2) Timbral Intensity, (3) Timbral Recurrence, (4) Melodic/Harmonic Entropy Conventionality, (5) Sharpness
+Conventionality, (6) Melodic Conventionality, (7) Timbral Conventionality, (8) Harmonic Conventionality, (9) Vocal Prominence, (10)
+Melodic Entropy Recurrence, (11) Dynamic Range Conventionality, and (12) Melodic Range Conventionality.
+
+         Table 1. Loadings after varimax rotation for principal component analysis of corpus-based audio features.
+232                                Proceedings of the 16th ISMIR Conference, Málaga, Spain, October 26-30, 2015
+
+                                                    Audioa                 Audiob                    Symbolicb             Combinedb
+                       Parameter              ˆ        99.5 % CI     ˆ       99.5 % CI         ˆ         99.5 % CI     ˆ       99.5 % CI
+                                                                                     Fixed effects
+      Intercept                              0.84 [ 0.91, 0.77]     0.67 [ 0.78, 0.56]        0.62 [ 0.73, 0.51]      0.63 [ 0.74, 0.53]
+      Audio
+        Vocal Prominence                     0.14    [0.10, 0.18]   0.11    [0.04, 0.17]                              0.08    [0.01, 0.15]
+        Timbral Conventionality              0.09    [0.05, 0.13]
+        Melodic Conventionality              0.06    [0.02, 0.11]
+        M/H Entropy Conventionality          0.06    [0.02, 0.10]
+        Sharpness Conventionality            0.05    [0.02, 0.09]
+        Harmonic Conventionality             0.05    [0.01, 0.10]
+        Timbral Recurrence                   0.05    [0.02, 0.08]
+        Mel. Range Conventionality           0.05    [0.01, 0.08]   0.07    [0.02, 0.13]                              0.07    [0.01, 0.12]
+      Symbolic
+        Melodic Repetitivity                                                                  0.12     [0.06, 0.19]   0.11    [0.05, 0.17]
+        Mel./Bass Conventionality                                                             0.07     [0.01, 0.13]   0.08    [0.01, 0.14]
+                                                                                    Random effects
+      ˆ song                                 0.39    [0.34, 0.45]   0.35    [0.26, 0.45]      0.34     [0.25, 0.44]   0.32    [0.24, 0.42]
+      ˆ residual                             0.48    [0.45, 0.50]   0.40    [0.37, 0.44]      0.39     [0.35, 0.43]   0.38    [0.34, 0.42]
+       2           c
+      Rmarginal                                       .10                   .06                         .07                   .10
+       2           c
+      Rconditional                                    .47                    .46                        .47                    .47
+       2 ⇥ log likelihood                           2765.61                699.81                     576.74                 558.11
+
+  Note. Grouping by song, all models displayed are the optimal random-intercept models for the given feature types after step-wise selection
+  using Satterthwaite-adjusted F-tests at ↵ = .005. Component scores – but not log drift rates – were standardized prior to regression.
+  a Complete set of 321 songs (N = 1715 segments). b Reduced set of 99 songs with symbolic transcriptions (N = 536 segments).
+  c Coefficients of determination following Nakagawa and Schielzeth’s technique for mixed-effects models [13]. The marginal coefficient
+  reflects the proportion of variance in the data that is explained by the fixed effects alone and the conditional coefficient the proportion
+  explained by the complete model (fixed and random effects together).
+
+  Table 2. Estimated prediction coefficients and variances for audio and symbolic components influencing the relative
+  recognizability (log drift rate) of popular song segments.
+
+
+     The model based on symbolic data only, in the third col-                       5. CONCLUSIONS AND FUTURE WORK
+  umn, has just two components. This is possibly due to the re-
+  duced number of sections available for fitting, as the audio-            We have presented a strategy for audio corpus description
+  based model run on the reduced dataset also yields just                  that combines a new kind of melodic and harmonic interval
+  two components. The top symbolic features that make up                   profiles, three general-purpose second-order features,
+  the first of the significant components are melodic entropy              and the newly introduced notion of song-based and
+  and productivity, both negatively correlated, suggesting that            corpus-based second-order features. Using these features
+  recognizable melodies are more repetitive. The top features              to analyse the results of a hook discovery experiment,
+  that make up the second components are mtcf.mean.log.DF,                 we show that all of the above contributions add new and
+  for the melody (song-based and corpus-based), and negative               relevant layers of information to the corpus description. We
+  mtcf.mean.productivity (song-based and corpus-based for                  conclude that an audio corpus analysis as proposed in this
+  both bass and melody). This suggests that recognizable                   paper can indeed complement symbolic corpus analysis,
+  melodies contain more typical motives (higher DF, lower                  which opens a range of opportunities for future work. As
+  second-order productivity).                                              possible future directions we would like to perform more
+                                                                           experiments on the Hooked! data, exploring more first- and
+      The last column shows how the combined model, in                     second-order descriptors and more powerful statistical or
+  which both audio and symbolic components were used,                      machine-learning models, to see if allowing for interactions
+  retains the same audio and symbolic components that make                 and non-linearities helps to explain more of the variance in
+  up the previous two models. The feature sets are, in other               drift rates between sections. We also would like to extend
+  words, complementary: not only are all four components                   the feature set to explore rhythm description and chord
+  still relevant at ↵ < .005, the marginal R2 now reaches                  estimation, especially as more reliable transcription tools
+  .10, as opposed to .06 and .07 for the individual models.                become available from the MIR community.
+  This answers the last of the questions stated in Section 3:
+  for the data in this study, the audio-based corpus analysis               Acknowledgements
+  tools contribute substantial insight, and make an excellent               JVB, JAB and DB are supported by COGITCH (NWO
+  addition to the symbolic feature set.                                     CATCH project 640.005.004) and FES project COMMIT/.
+Proceedings of the 16th ISMIR Conference, Málaga, Spain, October 26-30, 2015                                                  233
+
+                     6. REFERENCES                               [11] Dirk Moelants, Olmo Cornelis, and Marc Leman. Ex-
+                                                                      ploring African tone scales. In Proceedings of the 10th
+ [1] Mathieu Barthet, Mark Plumbley, Alexander Kachkaev,
+                                                                      International Society for Music Information Retrieval
+     Jason Dykes, Daniel Wolff, and Tillman Weyde. Big
+                                                                      Conference, pages 489–94, Kobe, Japan, 2009.
+     chord data extraction and mining. In Proceedings of the
+     9th Conference on Interdisciplinary Musicology, Berlin,     [12] Daniel Müllensiefen and Andrea R Halpern. The
+     Germany, 2014.                                                   role of features and context in recognition of novel
+ [2] Scott Brown and Andrew Heathcote. The simplest com-              melodies. Music Perception: An Interdisciplinary Jour-
+     plete model of choice response time: Linear ballistic ac-        nal, 31(5):418–435, 2014.
+     cumulation. Cognitive Psychology, 57(3):153–78, 2008.       [13] Shinichi Nakagawa and Holger Schielzeth. A general
+ [3] John Ashley Burgoyne, Dimitrios Bountouridis, Jan                and simple method for obtaining R2 from generalized
+     Van Balen, and Henkjan J. Honing. Hooked: A game for             linear mixed-effects models. Methods in Ecology and
+     discovering what makes music catchy. In Proceedings              Evolution, 4(2):133–42, 2013.
+     of the 14th International Society for Music Information     [14] Marcus Thomas Pearce. The Construction and Eval-
+     Retrieval Conference, pages 245–50, Curitiba, Brazil,            uation of Statistical Models of Melodic Structure in
+     2013.                                                            Music Perception and Composition. PhD thesis, City
+ [4] John Ashley Burgoyne, Jan Van Balen, Dimitrios                   University London, England, 2005.
+     Bountouridis, Themistoklis Karavellas, Frans Wiering,
+                                                                 [15] Joan Serrà, Alvaro Corral, Marián Boguñá, Martı́n Haro,
+     Remco C. Veltkamp, and Henkjan J. Honing. The con-
+                                                                      and Josep Ll. Arcos. Measuring the evolution of con-
+     tours of catchiness, or Where to look for a hook. Paper
+                                                                      temporary Western popular music. Scientific Reports,
+     presented at the International Conference on Music Per-
+                                                                      2(521), 2012.
+     ception and Cognition, Seoul, South Korea, 2014.
+ [5] John Ashley Burgoyne, Jonathan Wild, and Ichiro Fu-         [16] Xavier Serra, Michela Magas, Emmanouil Benetos,
+     jinaga. Compositional data analysis of harmonic struc-           Magdalena Chudy, S. Dixon, Arthur Flexer, Emilia
+     tures in popular music. In Jonathan Wild, Jason Yust,            Gómez, F. Gouyon, P. Herrera, Sergi Jordà, Oscar Pay-
+     and John Ashley Burgoyne, editors, Mathematics and               tuvi, G. Peeters, Jan Schlüter, H. Vinet, and G. Widmer.
+     Computation in Music, pages 52–63. Springer, Berlin,             Roadmap for Music Information ReSearch. MIReS Con-
+     2013.                                                            sortium, 2013.
+
+ [6] Darrell Conklin and Ian H. Witten. Multiple viewpoint       [17] Jan Van Balen, Dimitrios Bountouridis, Frans Wier-
+     systems for music prediction. Journal of New Music               ing, and Remco Veltkamp. Cognition-inspired descrip-
+     Research, 24(1):51–73, 1995.                                     tors for scalable cover song retrieval. In Proceedings
+                                                                      of the 15th Interational Society for Music Information
+ [7] Trevor de Clercq and David Temperley. A corpus analy-            Retrieval Conference, pages 379–384, Taipei, Taiwan,
+     sis of rock harmony. Popular Music, 30(1):47–70, 2011.           2014.
+ [8] John L. Horn. A rationale and test for the number of
+                                                                 [18] Jan Van Balen, John Ashley Burgoyne, Frans Wier-
+     factors in factor analysis. Psychometrika, 30(2):179–85,
+                                                                      ing, and Remco C. Veltkamp. An analysis of chorus
+     1965.
+                                                                      features in popular song. In Proceedings of the 14th
+ [9] David Huron. Sweet Anticipation: Music and the Psy-              International Society for Music Information Retrieval
+     chology of Expectation. MIT Press, Cambridge, MA,                Conference, Curitiba, Brazil, 2013.
+     2006.
+[10] Matthias Mauch, Robert M MacCallum, Mark Levy,
+     and Armand M Leroi. The evolution of popular music:
+     USA 1960–2010. Royal Society Open Science, In press.
+
