@@ -5,6 +5,11 @@ Major documentation changes, newest first. Research docs are append-only evidenc
 
 
 
+
+## 2026-12-20 — ReLyMe second grader
+
+- `docs/research/2026-12-20-relyme-second-grader.md`: ReLyMe port evaluated and not adopted; its
+  rest-inside-a-word rule added to the phrase checker.
 ## 2026-12-20 — lyric-import spike
 
 - `docs/research/2026-12-20-lyric-import-spike.md`: the symbolic route (OpenUtau + CHiAKi, Pianist Transformer,

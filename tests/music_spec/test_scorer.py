@@ -915,3 +915,12 @@ def test_rhythm_stage_matches_scorer_gates(tmp_path):
     a["plan"]["bpm"] = 140
     a["rhythm"]["lines"][1]["rhythm"] = "~1.5 0.5 2 2 | 6 _2 ~2"
     assert any("lasts 0.11 s at 140 bpm" in x for x in staged.validate_rhythm(L, a))
+
+
+def test_phrase_check_flags_rest_inside_word():
+    """ReLyMe's rest-inside-a-word rule, the one it caught that ours missed (relyme report, 2026-12-20)."""
+    from scripts.music_spec.phrase_check import rests_inside_words
+    from scripts.music_spec.spec import load_draft
+    found = rests_inside_words(load_draft("data/song_spec/drafts/yue2/en_s3.abc"))
+    assert any("line 7" in f and "a-lerts" in f for f in found), found
+    assert rests_inside_words(load_draft("data/song_spec/drafts/staged/en_S2.abc")) == []

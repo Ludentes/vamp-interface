@@ -234,6 +234,26 @@ def check(song: Song, cal: dict) -> dict:
             "findings": findings, "song_features": sf, "percentile_vs_real_songs": pct, "phrases": phrases}
 
 
+def rests_inside_words(spec) -> list[str]:
+    """ReLyMe's rule (muzic relyme/score, ported in relyme_score.py): no rest of half a beat or more between two
+    syllables of one word. The only ReLyMe rule that caught what ours missed (yue2/en_s3 line 7 "a- / lerts";
+    exp_output/song_spec/relyme/report.md)."""
+    from .spec import syllable_tokens
+    if spec.lyrics is None:
+        return []
+    syl = syllable_tokens(spec)
+    if len(syl) != len(spec.lyrics.syllables):
+        return []
+    out = []
+    for (t1, _, run1), (t2, n2, _), s1, s2 in zip(syl, syl[1:], spec.lyrics.syllables, spec.lyrics.syllables[1:]):
+        end = run1[-1].onset + run1[-1].dur
+        _, _, meter = spec.bar_at(n2.onset)
+        if s1.word == s2.word and n2.onset - end >= 0.5 * spec.beat_length(meter) - 1e-9:
+            out.append(f"line {s1.line + 1}: a rest of {n2.onset - end:g} quarters inside the word "
+                       f"'{t1}-{t2}' breaks it")
+    return out
+
+
 def main(argv=None) -> int:
     from .spec import load_draft
     ap = argparse.ArgumentParser()
@@ -244,7 +264,9 @@ def main(argv=None) -> int:
     cal = load_calibration(Path(a.calibration))
     reports = []
     for d in a.drafts:
-        r = check(from_spec(load_draft(d), d), cal)
+        spec = load_draft(d)
+        r = check(from_spec(spec, d), cal)
+        r["findings"] += rests_inside_words(spec)
         reports.append(r)
         print(f"\n{d}: {r['phrases_flagged']} lines flagged")
         for f in r["findings"]:
