@@ -3,6 +3,13 @@
 Major documentation changes, newest first. Research docs are append-only evidence. The topic indexes in
 `docs/research/_topics/` hold current beliefs.
 
+## 2026-12-20 — music: theory basics and grading
+
+- **New:** `docs/research/2026-12-20-music-theory-basics.md` (how music is written, the tonic, cadences
+  and phrases, how to grade drafts without a musician's ear), with source archives and three reading notes.
+- Drafting comparison: *Blind listening of the winners* (Kirill's ratings, four drafts approved).
+- `scripts/research/save_source.py`: detects PDFs by magic bytes, not only by content type.
+
 ## 2026-12-20 — music: studio steps and end-to-end renders
 
 - Demo approval gate (`listening_pack.py`), spec adherence and take selection (`adherence.py`,

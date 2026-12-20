@@ -190,6 +190,11 @@ Dead/superseded: YuE, DiffRhythm, MusicGen, ACE v1 wrapper packs.
   scorer judges. Done: scorer, both draft pools, comparison. Left: a listening
   check of `exp_output/song_spec/preview/`, and rendering both winners through
   `YuE2GenerateMusic` as a fixed ABC prefix.
+- Music theory basics and grading for a non-musician (2026-12-20):
+  `2026-12-20-music-theory-basics.md` — notation, tonic, cadences, phrases, melodic forces; the
+  report-card complaints map to missing cadences, short phrase-final notes and no braking; plan: phrase
+  checker calibrated on real melodies, SongEval/SongBench on renders, pairwise listening with anchors.
+  Sources `sources/2026-12-20-music-theory-basics/` (+ notes-*.md), `sources/2026-12-20-song-grading/`.
 - End-to-end (2026-12-20): YuE2 sings a fixed spec plan with sung_right 0.41–0.80 against a
   wrong-spec control of 0.09–0.26; author drafts best-take ~0.80 vs YuE2's own ~0.68; seed choice
   matters (0.41 vs 0.71). Drafting-comparison doc, *End-to-end renders and spec adherence*.

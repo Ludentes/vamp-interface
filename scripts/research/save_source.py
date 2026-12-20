@@ -22,7 +22,8 @@ def main():
         entry["error"] = (r.stderr or "").strip()[:300] or f"http {code}"
         tmp.unlink(missing_ok=True)
     else:
-        ext = "pdf" if "pdf" in ctype else "json" if "json" in ctype else "html" if "html" in ctype else "txt"
+        head = tmp.read_bytes()[:5]
+        ext = "pdf" if "pdf" in ctype or head == b"%PDF-" else "json" if "json" in ctype else "html" if "html" in ctype else "txt"
         raw = tmp.with_suffix("." + ext); tmp.replace(raw)
         data = raw.read_bytes()
         entry.update(raw=str(raw.relative_to(archive)), sha256=hashlib.sha256(data).hexdigest(), bytes=len(data))

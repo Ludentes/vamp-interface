@@ -1,0 +1,315 @@
+                                                   Benchmarking Music Generation Models and
+                                                     Metrics via Human Preference Studies
+                                                    Florian Grötschla∗                 Ahmet Solak∗                   Luca A. Lanzendörfer                     Roger Wattenhofer
+                                                        ETH Zurich                        ETH Zurich                         ETH Zurich                              ETH Zurich
+                                                    fgroetschla@ethz.ch                 asolak@ethz.ch                  lanzendoerfer@ethz.ch                    wattenhofer@ethz.ch
+
+
+
+                                            Abstract—Recent advancements have brought generated music
+                                         closer to human-created compositions, yet evaluating these mod-
+                                         els remains challenging. While human preference is the gold stan-
+
+
+
+
+arXiv:2506.19085v1 [cs.LG] 23 Jun 2025
+                                         dard for assessing quality, translating these subjective judgments
+                                         into objective metrics, particularly for text-audio alignment and
+                                         music quality, has proven difficult. In this work, we generate 6k
+                                         songs using 12 state-of-the-art models and conduct a survey of
+                                         15k pairwise audio comparisons with 2.5k human participants to
+                                         evaluate the correlation between human preferences and widely
+                                         used metrics. To the best of our knowledge, this work is the
+                                         first to rank current state-of-the-art music generation models
+                                         and metrics based on human preference. To further the field
+                                         of subjective metric evaluation, we provide open access to our
+                                         dataset of generated music and human evaluations.
+                                            Index Terms—Music Generation, Evaluation Metrics, Audio
+                                         Dataset, Human Evaluation Survey
+
+                                                                   I. I NTRODUCTION
+                                            The field of AI-generated music has witnessed unprece-                       Fig. 1. Elo ratings for all music generation models in the music preference
+                                         dented progress, with recent models producing compositions                      and text-audio alignment human evaluation experiments. The reference dataset
+                                         that are becoming increasingly indistinguishable from those                     is shown in red.
+                                         created by humans. As these advancements continue, the
+                                         evaluation of AI-generated music becomes even more rel-
+                                         evant. While human preference remains the gold standard                            To facilitate further research in this area, we make both
+                                         for assessing the quality and effectiveness of these models,                    the generated music dataset and the human evaluation dataset
+                                         translating these subjective judgments into reliable objective                  publicly available. Our contributions provide a foundation for
+                                         metrics remains an open challenge. Efforts to bridge this gap                   future work aimed at improving the evaluation of AI-generated
+                                         have largely focused on two key aspects: (1) The quality                        music and offer a testing ground and benchmark for new
+                                         of alignment between the text prompt and the audio and                          metrics that align more closely with human perception.
+                                         (2) the overall quality of the generated music. Despite the                        Our contributions can be summarized as follows:
+                                         development of various objective metrics to evaluate these                         • We conduct a large-scale survey of over 15k audio
+                                         aspects, their effectiveness in capturing human preferences                          comparisons with 2.5k human participants to understand
+                                         remains uncertain. In this context, our study seeks to assess                        human preference for text-audio alignment and overall
+                                         the correlation between human evaluations and widely used                            music preference. To this end, we create a dataset of 6k
+                                         objective metrics in music generation.                                               generated songs using 12 state-of-the-art music genera-
+                                            We generate 6,000 songs using 12 state-of-the-art music                           tion models.
+                                         generative models and conduct a large-scale survey involving                       • We analyze the relationship between human preference
+                                         15,600 pairwise audio comparisons with more than 2,500                               and existing metrics used in the domain of music gener-
+                                         human participants. These comparisons were designed to eval-                         ation. We find significant differences in their alignment
+                                         uate text-audio alignment and music preference from a human                          and identify the metrics that reflect human perception the
+                                         perspective and to compare these evaluations with existing                           best.
+                                         objective metrics. Our results show that certain metrics align                     • We open-source the tags, prompts, and generated songs,
+                                         better with human judgment than others, allowing us to create                        as well as the human responses to the survey, to enable
+                                         a comprehensive ranking.                                                             further testing with new metrics and models.1
+                                           ∗ Equal contribution.                                                            1 Available at https://huggingface.co/datasets/disco-eth/AIME
+
+                                          © 2025 IEEE. Personal use of this material is permitted. This work has been accepted to ICASSP 2025. Permission from IEEE must be obtained for all
+                                          other uses, in any current or future media, including reprinting/republishing this material for advertising or promotional purposes, creating new collective
+                                                           works, for resale or redistribution to servers or lists, or reuse of any copyrighted component of this work in other works.
+                                                      The final version is published by IEEE and is available at: https://doi.org/10.1109/ICASSP49660.2025.10887745
+                                                      Prompts                  Suno v3 (API)                                               Survey
+                                                       (500)
+                                                                                                                                 What music clip do you prefer?
+   MagnaTagATune                                                                Udio (API)
+                                           electronic, easylistening, lounge
+                                                                                                                                                                        Survey Dataset
+                        Tag Filtering      classical, soundtrack, orchestral    MusicGen                                                                             (15,600 comparisons)
+       FMA                                                                                         Music Dataset
+                     (based on clusters)                                                                           Sampling &
+                                                                                                   with prompts
+                                           electronic, ambient, experimental
+                                                                                   ...              (6000 songs)
+                                                                                                                   Processing
+                                                                                                                                          Which music
+                                                                                                                                                                     - Prompts
+                                                                                                                                                                     - Generated Audio
+    MTG-Jamendo                                                                                                                    clip is better described by
+                                                                                                                                                                     - Human Evaluations
+                                                        ...                      Riffusion                                      electronic, easylistening, lounge?
+
+
+
+
+Fig. 2. Overview of the tag selection, music generation, and study. We extract common and diverse tag combinations from MTG-Jamendo and use them to
+generate 6k music snippets with a series of models. We sample from this corpus to generate a survey dataset and let human evaluators compare the samples
+based on text-audio alignment and music quality.
+
+
+
+                         II. R ELATED W ORK                                                    195 distinct tags across genre, instrument, and mood/theme
+                                                                                               categories.
+   The Frechet Audio Distance (FAD) [1] metric serves as a
+quantitative measure of the perceptual quality of generated
+                                                                                               A. Tag Selection
+audio. FAD is computed on audio embeddings and measures
+the distribution similarity between a set of generated audio and                                   To ensure effective tag-based music descriptions based on
+ground-truth audio. FAD is commonly used on audio embed-                                       the reference dataset, we select tags that are commonly used
+dings generated with VGGish [2]. MusicLM [3], utilized the                                     in practice and combinations of tags that have an appropriate
+FAD metric to demonstrate superior audio and music quality in                                  length for describing the generated music. Additionally, we
+comparison with previous models [4]. Although FAD is a key                                     ensure that the tags offer sufficient diversity to allow for a
+metric for evaluating the perceptual quality of AI-generated                                   meaningful comparison of the models’ capabilities, particu-
+music, the CLAP model [5]–[7] is widely used to measure                                        larly in terms of text-audio alignment.
+the alignment between generated audio and text prompt.                                             We remove tags that are not commonly used in practice by
+   Given the variety of objective metrics available, there have                                filtering out all tags that do not appear in the FMA [12] or
+been efforts to assess their reliability and effectiveness, par-                               MagnaTagATune [13] datasets. Additionally, we choose tag
+ticularly in evaluating perceptual qualities such as audio and                                 combinations of length three to ensure a consistent length that
+music quality. There has also been work done comparing the                                     is descriptive enough and has enough unique tag combinations
+scores produced by objective metrics with those obtained from                                  of that exact length in the MTG-Jamendo dataset. After these
+listening studies involving neural network-generated audio [8].                                steps, we are left with 1,248 unique tag combinations with at
+Those findings suggested that current objective metrics might                                  least one track in the reference dataset. To ensure a diverse
+not fully capture the perceptual quality of audio. More recent                                 set of tag-based music descriptions, we ensure that no two
+research has explored variations of FAD, proposing that certain                                tag-combinations have a CLAP embedding [6] with a cosine
+embedding models provide results that correlate well on a per-                                 similarity value above a threshold of 0.1382. The threshold is
+song basis with subjective evaluation criteria for audio and                                   selected with a binary search so that the final set of tag-based
+music quality [9].                                                                             music descriptions is 500.
+   In addition to the existing objective metrics, previous ap-
+proaches use a range of subjective metrics for evaluation,                                     B. Music Generation
+two prominent metrics being Mean Opinion Score (MOS) and                                          For each one of 12 music generation models we generate
+head-to-head comparisons (HTH). MOS is a commonly used                                         500 music tracks with the selected prompts to create a dataset
+metric in which listeners rate audio samples on a scale of 1 to                                of 6,000 AI-generated music tracks. The models cover a
+5 based on specific criteria. HTH comparisons of models are                                    diverse range of capabilities, enabling a comprehensive com-
+used to determine the winner based on specific criteria such                                   parison between human and objective evaluations. For Mu-
+as text alignment or music quality [3], [10].                                                  sicGen [14], a transformer-based music generation model, we
+                                                                                               generate clips from the three checkpoints “musicgen-small”,
+                               III. DATASET
+                                                                                               “musicgen-medium”, and “musicgen-large”. Additionally, we
+   A high-quality reference dataset is essential for evaluating                                generate music with diffusion-based models Riffusion [4],
+music preference and text-audio alignment. This dataset should                                 AudioLDM 2 [15] (“audioldm2-music” and “audioldm2-large”
+provide realistic music descriptions paired with corresponding                                 checkpoints), Mustango [16] and Stable Audio [17] (“Stable
+audio tracks, enabling music generation with various models                                    Audio AudioSparx 1.0” and “Stable Audio AudioSparx 2.0”).
+and serving as a reliable benchmark for both human and objec-                                  Furthermore, we evaluate two state-of-the-art commercial mu-
+tive evaluation. We selected the MTG-Jamendo dataset [11],                                     sic generation models, Suno [18] (Suno v3 and Suno v3.5)
+which contains 55k tracks. The dataset is annotated with                                       and Udio [19], which have recently gained attention for their
+ability to generate high-quality audio across a wide range of
+music styles and genres.
+   Given that many of these models were designed to gen-
+erate shorter music clips without vocals or lyrics, we limit
+the generated track duration to 10 seconds and instrumental
+versions only. For models such as Suno-v3, Suno-v3.5, and
+Udio, as well as tracks from the MTG-Jamendo dataset that
+tend to exceed 10 seconds, we select a 10-second segment that
+contains the highest average energy. This was done to ensure
+that we do not randomly select sections with silence.
+                  IV. H UMAN E VALUATION
+A. Survey Design
+   We focus on two key metrics: text-audio alignment and
+human music preference. Text-audio alignment assesses how
+accurately a model can generate music that abides by a
+given textual input. In addition, we measure human music
+preference to determine which music generation methods yield
+the subjectively best results. We take inspiration from human       Fig. 3. Scores of the tested metrics for music preference estimation on
+evaluations of LLM chatbots [20] and use a similar methodol-        the generated audio samples and Bradley-Terry parameters of our human
+                                                                    evaluation. The cell colors indicate better (green) or worse (white) scores.
+ogy and evaluation technique in our study. To evaluate music        FAD-PANN scores were multiplied by 1,000.
+preference and text-audio alignment, we design a survey using
+pairwise comparisons with binary preference choices between
+two music clips. Each survey question presents participants         Elo ratings were initialized with a base rating of 1,000 and a
+with two music tracks, each clipped to 10 seconds. For              K-factor of 8. With RA and RB as the current Elo ratings of
+                                                                                            ′       ′
+the evaluation of music preferences, participants were asked        model A and B and RA      and RB   the updated ratings, the Elo
+“What music clip do you prefer?”. For text-audio alignment,         ratings update formula, for each pairwise comparison of two
+participants were asked “Which music clip is better described       models, is computed as follows:
+by” followed by the combination of tags used to generate the
+                                                                               ′                              1
+track (in the case of the reference dataset, the original tagging             RA = RA + K · (SA −                         )    (1)
+was used). Respondents were limited to a binary selection of                                          1 + 10(RB −RA )/400
+either “Music Clip 1” or “Music Clip 2.”                               We set SA = 1 if model A wins and SA = 0 if model
+   For the human evaluation, we randomly select 100 tag             A loses. The same formula applies to model B, with the
+combinations and the corresponding generated music for each         variables of A and B switched. We randomly shuffle the
+music generation model, along with the baseline tracks from         pairwise comparisons 10k times and report the mean Elo rating
+MTG-Jamendo. As each track for each text description is com-        across the bootstrapping procedure for each model.
+pared with every other track with that same description, the           For music preference, commercial models like Suno v3.5,
+resulting survey comprises a total of 7,800 music preference        Suno v3, and Udio all outperformed MTG-Jamendo. Notably,
+questions and 7,800 text alignment questions.                       Suno v3.5 achieved a significantly higher Elo than all other
+   We use the Prolific platform to run the survey. [21] Al-         models. As expected, newer and larger versions of models
+though previous music evaluation studies have often relied on       generally performed better. For instance, Stable Audio v2
+Amazon Mechanical Turk, [22] recent research suggests that          exhibited nearly a 5 percentage point increase over Stable
+Prolific produces higher quality responses [23]. We pre-filter      Audio v1. Similarly, MusicGen Large outperformed MusicGen
+the survey audience to include only fluent English speakers         Medium and MusicGen Small. Suno v3.5 also obtained the
+within the age range of 18 to 34 years who reported using           best rating for the text-audio alignment rating with a consid-
+music streaming services. Each participant completed a survey       erable margin over the other models.
+consisting of three music preference questions and three text
+                                                                                         V. M ETRIC C OMPARISON
+alignment questions. The order of the questions was randomly
+shuffled for each participant. Additionally, we include an             To compare subjective and objective metrics and thus mea-
+attention check in the form of a text alignment question            sure how well the tested metrics align with human perception,
+featuring a high-quality track from MTG-Jamendo paired with         we compute the Bradley-Terry parameters [24], [25] to indi-
+static white noise.                                                 cate the “strength” of the music generation models for both
+                                                                    the pairwise comparisons of music preference and text-audio
+B. Survey Analysis                                                  alignment. We report the results for the objective metrics in
+  We present bootstrapped Elo ratings for the music prefer-         Fig. 3 and Fig. 4 and the correlation of the objective metrics
+ence and text-audio alignment survey results in Fig. 1. The         with the Bradley-Terry parameters of the subjective evaluation
+                                                                                 Fig. 5. Pearson correlation coefficient (PCC) and Spearman’s rank correlation
+                                                                                 coefficient (SRC) between objective metrics and Bradley-Terry parameters
+                                                                                 of the human evaluation results. (Left) Music preference metric correlations
+                                                                                 (lower is better). (Right) Text-audio alignment metric correlations (higher is
+                                                                                 better).
+
+
+Fig. 4. Scores of the tested metrics for text-audio alignment on the generated
+audio samples and Bradley-Terry parameters of our human evaluation. The          worse than our human preference study suggests and usually
+cell colors indicate better (green) or worse (white) scores.                     rank it at the last place (except for FAD-CLAP-MA).
+                                                                                    For text-audio alignment, CLAP models trained on music
+                                                                                 data (LAION-MA, LAION-MS, and LAION-MSA) exhibit
+in Fig. 5, where we compute the Pearson correlation coefficient                  the highest correlation with human ratings. Additionally, the
+and Spearman’s rank correlation coefficient.                                     strong correlations observed in Pearson’s correlation coef-
+   We use FAD with different embedding models                                    ficient, as well as Spearman’s rank correlation coefficients,
+to evaluate how objective metrics can approximate                                indicate that the cosine similarity values from those models
+human music preference. We employ VGGish [2]                                     demonstrate substantial linear and rank correlation with hu-
+(FAD-VGG), and PANN [26] (FAD-PANN), which                                       man judgments. Overall, the rankings for both music quality
+are audio classification models. For CLAP, we use                                perception and text-audio alignment suggest that the LAION-
+the audioset and music-audioset checkpoints with                                 MA checkpoint aligns best with human preferences and con-
+630k-audioset-best              (FAD-CLAP-Audio)           and                   sistently outperforms others.
+music_audioset_epoch_15_esc_90.14                       (FAD-
+CLAP-MA). Additionally, we use the 24 kHz mono version
+of EnCodec [27] (FAD-EnCodec), an audio compression                                                        VI. C ONCLUSIONS
+model. The MS-CLAP [5], [6] and LAION-CLAP [7] models
+are used to evaluate text-audio alignment. Specifically, for                        We present a comprehensive human study on the perfor-
+LAION-CLAP, we analyze the checkpoints 630k-best                                 mance of current generative music models, an emerging field
+(LAION),       630k-audioset-best            (LAION-Audio),                      that lacked a comprehensive benchmark until now. We produce
+music_audioset_epoch_15_esc_90.14                    (LAION-                     a corpus of music by selecting common tag combinations
+MA), music_speech_epoch_15_esc_89.25 (LAION-                                     from MTG-Jamendo [11] and utilizing a diverse range of
+MS), and music_speech_audioset_epoch_15_esc                                      both open-source and commercial music generation models.
+_89.98 (LAION-MSA). For the MS-CLAP models, we                                   Through a large-scale human survey, we collect detailed feed-
+consider the “2022” (MS 2022) and “2023” (MS 2023)                               back on human music preference and text-audio alignment,
+versions. For all CLAP and LAION-CLAP models we                                  providing an unbiased ranking of the models. We find that the
+compute the mean cosine-similarity between the audio                             commercial model Suno [18] aligns exceptionally well with
+embeddings and the tag-based descriptions for each music                         human evaluation, outperforming even the reference dataset
+generation model.                                                                MTG-Jamendo by considerable margins. Further, it enables
+   FAD-CLAP-MA demonstrates the best correlation with hu-                        us to benchmark and access the alignment of existing metrics
+man perception of music quality in terms of both linear and                      with human perception. Among the metrics we tested, CLAP
+rank correlation with human evaluation. This finding aligns                      models [7] trained on music data most accurately approxi-
+with prior FAD results [9], computed per song on a smaller set                   mate human preferences, both when employed as embedding
+of music generation models. A closer look at Fig. 3 indicates                    models for computing FAD scores and for approximating text-
+that PANN is an exemplary embedding model for identifying                        audio alignment. We make all associated artifacts publicly
+high-quality music generation models such as Suno and Udio.                      available (including human evaluations) to support future
+We can also observe that all models tend to rate Riffusion                       research and the development of better metrics.
+                               R EFERENCES                                         [24] L. Maystre and M. Grossglauser, “Fast and accurate inference of
+                                                                                        plackett–luce models,” Advances in neural information processing sys-
+ [1] K. Kilgour, M. Zuluaga, D. Roblek, and M. Sharifi, “Fr\’echet audio                tems, vol. 28, 2015.
+     distance: A metric for evaluating music enhancement algorithms,” arXiv        [25] R. A. Bradley and M. E. Terry, “Rank analysis of incomplete block
+     preprint arXiv:1812.08466, 2018.                                                   designs: I. the method of paired comparisons,” Biometrika, vol. 39, no.
+ [2] S. Hershey, S. Chaudhuri, D. P. Ellis, J. F. Gemmeke, A. Jansen,                   3/4, pp. 324–345, 1952.
+     R. C. Moore, M. Plakal, D. Platt, R. A. Saurous, B. Seybold et al.,           [26] Q. Kong, Y. Cao, T. Iqbal, Y. Wang, W. Wang, and M. D. Plumbley,
+     “Cnn architectures for large-scale audio classification,” in 2017 ieee             “Panns: Large-scale pretrained audio neural networks for audio pattern
+     international conference on acoustics, speech and signal processing                recognition,” IEEE/ACM Transactions on Audio, Speech, and Language
+     (icassp). IEEE, 2017, pp. 131–135.                                                 Processing, vol. 28, pp. 2880–2894, 2020.
+ [3] A. Agostinelli, T. I. Denk, Z. Borsos, J. Engel, M. Verzetti, A. Caillon,     [27] A. Défossez, J. Copet, G. Synnaeve, and Y. Adi, “High fidelity neural
+     Q. Huang, A. Jansen, A. Roberts, M. Tagliasacchi et al., “Musiclm:                 audio compression,” arXiv preprint arXiv:2210.13438, 2022.
+     Generating music from text,” arXiv preprint arXiv:2301.11325, 2023.
+ [4] S. Forsgren and H. Martiros, “Riffusion-stable diffusion for real-time
+     music generation,” URL https://riffusion. com, 2022.
+ [5] B. Elizalde, S. Deshmukh, M. Al Ismail, and H. Wang, “Clap learning
+     audio concepts from natural language supervision,” in ICASSP 2023-
+     2023 IEEE International Conference on Acoustics, Speech and Signal
+     Processing (ICASSP). IEEE, 2023, pp. 1–5.
+ [6] B. Elizalde, S. Deshmukh, and H. Wang, “Natural language supervision
+     for general-purpose audio representations,” in ICASSP 2024-2024 IEEE
+     International Conference on Acoustics, Speech and Signal Processing
+     (ICASSP). IEEE, 2024, pp. 336–340.
+ [7] Y. Wu, K. Chen, T. Zhang, Y. Hui, T. Berg-Kirkpatrick, and S. Dubnov,
+     “Large-scale contrastive language-audio pretraining with feature fusion
+     and keyword-to-caption augmentation,” in ICASSP 2023-2023 IEEE
+     International Conference on Acoustics, Speech and Signal Processing
+     (ICASSP). IEEE, 2023, pp. 1–5.
+ [8] A. Vinay and A. Lerch, “Evaluating generative audio systems and their
+     metrics,” arXiv preprint arXiv:2209.00130, 2022.
+ [9] A. Gui, H. Gamper, S. Braun, and D. Emmanouilidou, “Adapting
+     frechet audio distance for generative music evaluation,” in ICASSP 2024-
+     2024 IEEE International Conference on Acoustics, Speech and Signal
+     Processing (ICASSP). IEEE, 2024, pp. 1331–1335.
+[10] Q. Huang, D. S. Park, T. Wang, T. I. Denk, A. Ly, N. Chen, Z. Zhang,
+     Z. Zhang, J. Yu, C. Frank et al., “Noise2music: Text-conditioned music
+     generation with diffusion models,” arXiv preprint arXiv:2302.03917,
+     2023.
+[11] D. Bogdanov, M. Won, P. Tovstogan, A. Porter, and X. Serra,
+     “The mtg-jamendo dataset for automatic music tagging,” in Machine
+     Learning for Music Discovery Workshop, International Conference on
+     Machine Learning (ICML 2019), Long Beach, CA, United States,
+     2019. [Online]. Available: http://hdl.handle.net/10230/42015
+[12] M. Defferrard, K. Benzi, P. Vandergheynst, and X. Bresson, “Fma: A
+     dataset for music analysis,” arXiv preprint arXiv:1612.01840, 2016.
+[13] E. Law, K. West, M. I. Mandel, M. Bay, and J. S. Downie, “Evaluation of
+     algorithms using games: The case of music tagging.” in ISMIR. Citeseer,
+     2009, pp. 387–392.
+[14] J. Copet, F. Kreuk, I. Gat, T. Remez, D. Kant, G. Synnaeve, Y. Adi, and
+     A. Défossez, “Simple and controllable music generation,” Advances in
+     Neural Information Processing Systems, vol. 36, 2024.
+[15] H. Liu, Q. Tian, Y. Yuan, X. Liu, X. Mei, Q. Kong, Y. Wang,
+     W. Wang, Y. Wang, and M. D. Plumbley, “”audioldm 2: Learning holis-
+     tic audio generation with self-supervised pretraining”,” arXiv preprint
+     arXiv:2308.05734, 2023.
+[16] J. Melechovsky, Z. Guo, D. Ghosal, N. Majumder, D. Herremans, and
+     S. Poria, “Mustango: Toward controllable text-to-music generation,”
+     arXiv preprint arXiv:2311.08355, 2023.
+[17] Z. Evans, C. Carr, J. Taylor, S. H. Hawley, and J. Pons, “Fast timing-
+     conditioned latent audio diffusion,” arXiv preprint arXiv:2402.04825,
+     2024.
+[18] Suno, “Suno,” https://suno.com/, n.d., accessed: May-June, 2024.
+[19] Udio, “Udio,” https://www.udio.com/, n.d., accessed: May-July, 2024.
+[20] W.-L. Chiang, L. Zheng, Y. Sheng, A. N. Angelopoulos, T. Li, D. Li,
+     H. Zhang, B. Zhu, M. Jordan, J. E. Gonzalez et al., “Chatbot arena: An
+     open platform for evaluating llms by human preference,” arXiv preprint
+     arXiv:2403.04132, 2024.
+[21] Prolofic, “Prolific,” https://www.prolific.com/, n.d., accessed: 2024.
+[22] A. M. Turk, “Amazon mechanical turk,” https://www.mturk.com/, n.d.,
+     accessed: 2024.
+[23] B. D. Douglas, P. J. Ewell, and M. Brauer, “Data quality in on-
+     line human-subjects research: Comparisons between mturk, prolific,
+     cloudresearch, qualtrics, and sona,” Plos one, vol. 18, no. 3, p. e0279720,
+     2023.
+
