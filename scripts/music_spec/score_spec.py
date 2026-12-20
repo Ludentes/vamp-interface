@@ -14,7 +14,7 @@ from collections import Counter
 from pathlib import Path
 
 from . import abc_native
-from .lyrics import norm
+from .lyrics import dictionary_problems, norm
 from .spec import Spec, load_draft, syllable_tokens
 
 VOICE_RANGE = (57, 81)          # A3–A5, female lyric voice
@@ -78,6 +78,10 @@ def gates(spec: Spec) -> dict[str, str | None]:
                 if first.line != lyr.syllables[i].line:
                     bad = f"syllable #{i} '{want[i]}' sung on line {first.line}, lyric line {lyr.syllables[i].line}"
                     break
+        if not bad:  # the lyric file itself must agree with the dictionaries (and mark every stress)
+            probs = dictionary_problems(lyr)
+            if probs:
+                bad = f"lyric file disagrees with the dictionary: {probs[:3]}"
         if bad:
             g["G1_lyrics"] = bad
         else:
@@ -119,6 +123,9 @@ def gates(spec: Spec) -> dict[str, str | None]:
         elif spec.seconds(b.onset + b.dur - start) > MAX_BREATHLESS_S:
             problems.append(f"no breath for >{MAX_BREATHLESS_S}s before q{b.onset:g}")
             start = b.onset
+    for n in notes:
+        if spec.seconds(n.dur) > MAX_BREATHLESS_S:
+            problems.append(f"single note of {spec.seconds(n.dur):.1f}s at q{n.onset:g}")
     g["G5_singable"] = "; ".join(problems[:4]) + (f" (+{len(problems) - 4} more)" if len(problems) > 4 else "") if problems else None
     return g
 
@@ -142,7 +149,9 @@ def text_scores(spec: Spec) -> dict[str, float]:
             continue
         n += 1
         key = [(spec.metric_weight(f.onset), sum(x.dur for x in run)) for _, f, run in w]
-        si = next(i for i, (syl, _, _) in enumerate(w) if syl.stressed)
+        si = next((i for i, (syl, _, _) in enumerate(w) if syl.stressed), None)
+        if si is None:  # unmarked word; G1 already fails such a lyric file
+            continue
         others = [k for i, k in enumerate(key) if i != si]
         if all(key[si] > o for o in others):
             fit += 1
@@ -235,8 +244,9 @@ def rhythm_scores(spec: Spec) -> dict[str, float]:
         runs.append(best / len(ph))
     sync = 0
     for n in spec.notes:
-        beat = spec.beat_length(spec.bar_at(n.onset)[2])
-        nxt = (math.floor(n.onset / beat + 1e-9) + 1) * beat
+        bstart, _, meter = spec.bar_at(n.onset)
+        beat = spec.beat_length(meter)
+        nxt = bstart + (math.floor((n.onset - bstart) / beat + 1e-9) + 1) * beat
         sync += spec.metric_weight(n.onset) <= 0.25 and n.onset + n.dur > nxt + 1e-6
     sync_share = sync / len(spec.notes)
     return {"duration_entropy": min(1.0, ent / math.log2(6)), "monotony": 1 - sum(runs) / len(runs),
@@ -246,7 +256,13 @@ def rhythm_scores(spec: Spec) -> dict[str, float]:
 def harmony_scores(spec: Spec) -> dict[str, float]:
     strong = [n for n in spec.notes if spec.metric_weight(n.onset) >= 0.5]
     tot = sum(n.dur for n in strong)
-    fit = sum(n.dur for n in strong if (c := spec.chord_at(n.onset)) and n.pitch % 12 in c.pcs) / tot if tot else 0.0
+    good = 0.0
+    for n in strong:  # a held note is judged against each chord it sounds under
+        cuts = [n.onset] + [c.time for c in spec.chords if n.onset < c.time < n.onset + n.dur] + [n.onset + n.dur]
+        for t0, t1 in zip(cuts, cuts[1:]):
+            c = spec.chord_at(t0)
+            good += (t1 - t0) if c and n.pitch % 12 in c.pcs else 0.0
+    fit = good / tot if tot else 0.0
 
     sung_bars = [b for b in spec.bars if any(b[0] <= n.onset < b[0] + b[1] for n in spec.notes)]
     changes = 0
@@ -393,6 +409,9 @@ def main(argv=None) -> int:
         except abc_native.AbcError as e:
             results.append({"name": Path(p).stem, "gates": {"G0_parse": str(e)}, "pass": False,
                             "means": {k: 0.0 for k in GROUPS}})
+        except (ValueError, KeyError, OSError) as e:  # unreadable sidecar or lyric file
+            results.append({"name": Path(p).stem, "gates": {"G0_parse": None, "G1_lyrics": f"sidecar: {e!r}"},
+                            "pass": False, "means": {k: 0.0 for k in GROUPS}})
     sel = select(results)
     report = {"results": results, "selection": sel}
     text = json.dumps(report, ensure_ascii=False, indent=1)

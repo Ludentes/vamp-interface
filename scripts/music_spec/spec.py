@@ -120,8 +120,8 @@ class Spec:
         n, d = meter
         if d == 8 and n % 3 == 0 and n > 3:
             return 1.5
-        if d == 8:
-            return 0.5 * n
+        if d == 8:  # 3/8: one beat per bar; 2/8, 4/8, 5/8, 7/8: eighth-note beats
+            return 1.5 if n == 3 else 0.5
         return 4.0 / d
 
     def metric_weight(self, t: float) -> float:

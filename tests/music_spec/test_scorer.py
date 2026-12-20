@@ -228,3 +228,65 @@ def test_compose_reads_sharps_and_rejects_triplets():
     assert "K:F#m" in abc and "^F" in abc
     with pytest.raises(ValueError):
         build(lead.replace("a:F#4:8", "a:F#4:0.333"))
+
+
+# Regression tests from the Kimi K3.1 Pro review of 499e8d2 (exp_output/song_spec/review/kimi-review-scorer-499e8d2.md).
+
+def test_selection_runs_every_stage():
+    """K21: harmony band and the rhythm tie-break must both decide something."""
+    def r(name, t, m, h, y):
+        return {"name": name, "pass": True, "means": {"text": t, "melody": m, "harmony": h, "rhythm": y}}
+    res = [r("a", 0.95, 0.80, 0.90, 0.5), r("b", 0.95, 0.80, 0.70, 0.9),   # b loses the harmony band
+           r("c", 0.95, 0.80, 0.88, 0.8)]                                  # a and c tie; rhythm picks c
+    assert select(res)["winner"] == "c"
+
+
+def test_unmarked_lyric_fails_g1_without_crashing(ref):
+    s = ref.copy()
+    lyr = parse_lyrics("lang: en\n[verse]\ntest-ing\n")
+    s.lyrics = lyr
+    s.notes = s.notes[:2]
+    s.notes[0].token, s.notes[1].token, s.notes[0].line, s.notes[1].line = "test", "ing", 0, 0
+    out = score(s)
+    assert out["gates"]["G1_lyrics"] and "text" in out["means"]
+
+
+def test_single_long_note_needs_a_breath(ref):
+    s = ref.copy()
+    s.notes[-1].dur = 40.0  # 40 s at 60 bpm
+    assert "single note" in (score(s)["gates"]["G5_singable"] or "")
+
+
+def test_held_note_is_judged_under_each_chord():
+    from scripts.music_spec.score_spec import harmony_scores
+    abc = REF.read_text(encoding="utf-8").replace('"C"G6A2G4E12|G6A2G4E12|', '"C"G6A2G4E6"G7"E6|G6A2G4E12|', 1)
+    s = from_abc(abc)
+    full = harmony_scores(from_abc(REF.read_text(encoding="utf-8")))["chord_tone_fit"]
+    assert harmony_scores(s)["chord_tone_fit"] < full
+
+
+def test_eighth_note_meters():
+    s = from_abc(REF.read_text(encoding="utf-8"))
+    assert s.beat_length((4, 8)) == 0.5 and s.beat_length((3, 8)) == 1.5 and s.beat_length((6, 8)) == 1.5
+
+
+def test_broken_sidecar_fails_one_draft_not_the_batch(tmp_path, capsys):
+    from scripts.music_spec.score_spec import main
+    good = tmp_path / "good.abc"
+    good.write_text(REF.read_text(encoding="utf-8"), encoding="utf-8")
+    (tmp_path / "good.lyrics.json").write_text(REF.with_suffix(".lyrics.json").read_text(encoding="utf-8"), encoding="utf-8")
+    bad = tmp_path / "bad.abc"
+    bad.write_text(REF.read_text(encoding="utf-8"), encoding="utf-8")
+    (tmp_path / "bad.lyrics.json").write_text("{not json", encoding="utf-8")
+    out = tmp_path / "r.json"
+    main([str(good), str(bad), "--out", str(out)])
+    import json
+    res = {r["name"]: r["pass"] for r in json.loads(out.read_text())["results"]}
+    assert res == {"good": True, "bad": False}
+
+
+def test_compare_mismatched_control_is_lower(ref):
+    from scripts.music_spec.compare import similarity
+    other = corrupt.perturb_pitches(ref, seed=0)
+    sim = similarity(ref, other)
+    assert sim["melody"] < 1.0 and sim["rhythm_f1"] == 1.0

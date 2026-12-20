@@ -77,8 +77,7 @@ def mean_sim(pairs) -> dict[str, float]:
 def summary(results: list[dict]) -> dict:
     passed = [r for r in results if r["pass"]]
     out = {"n": len(results), "pass": len(passed),
-           "seconds_mean": round(statistics.mean(r["seconds"] for r in results if "seconds" in r), 1)
-           if any("seconds" in r for r in results) else None}
+           "seconds_mean": round(statistics.mean(r["seconds"] for r in passed), 1) if passed else None}
     for g in GROUPS:
         vals = [r["means"][g] for r in passed]
         out[g] = {"mean": round(statistics.mean(vals), 3), "max": round(max(vals), 3)} if vals else None
