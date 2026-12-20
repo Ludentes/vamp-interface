@@ -1,0 +1,8 @@
+- 2026-12-20T02:25:20-06:00 started
+- 2026-12-20T02:27:35-06:00 batch1 saved (search hits: infilling, performance rendering, neural renderers)
+- 2026-12-20T02:29:00-06:00 batch2 saved (generators READMEs, lyric-melody papers, Aria, benchmarks)
+- 2026-12-20T02:30:27-06:00 batch3 saved (SVS, mel inpainting, RenCon, MIDI2/MPE, model cards)
+- 2026-12-20T02:32:01-06:00 cloned 8 repos (SHAs in repos/SHAS.txt)
+- 2026-12-20T02:33:27-06:00 batch4 saved; PianoPoet/RenCon/PianistTransformer read; NotaGen+sfizz code read
+- 2026-12-20T02:35:17-06:00 batch5 saved (papers, tutorial, composerflow)
+- 2026-12-20T02:35:39-06:00 code reads done (OpenUtau MusicXML import, DiffSinger note parsing, PianistTransformer map_midi); writing final report (returned via handback, parent saves)

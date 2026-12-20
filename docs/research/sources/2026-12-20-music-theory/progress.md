@@ -1,0 +1,5 @@
+- 2026-12-20T02:25:22-06:00 start: read design doc
+- 2026-12-20T02:27:18-06:00 Wyschnegradsky + microtonal renderer checks done (sfizz, OpenUtau, DiffSinger code read)
+- 2026-12-20T02:31:26-06:00 tools metadata + RL/constraint/prosody/performance-rendering papers saved
+- 2026-12-20T02:34:17-06:00 tool READMEs, corpora licences, OpenUtau RU G2P, music21 checkers/microtone MIDI read
+- 2026-12-20T02:35:32-06:00 research complete; composing report (returned to caller, not written as report.md per subagent limits)
