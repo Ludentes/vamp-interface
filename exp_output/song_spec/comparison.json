@@ -39,13 +39,52 @@
     }
    }
   },
+  "kimi": {
+   "summary": {
+    "n": 6,
+    "pass": 6,
+    "seconds_mean": 71.5,
+    "text": {
+     "mean": 0.932,
+     "max": 0.98
+    },
+    "melody": {
+     "mean": 0.908,
+     "max": 0.927
+    },
+    "rhythm": {
+     "mean": 0.826,
+     "max": 0.861
+    },
+    "harmony": {
+     "mean": 0.888,
+     "max": 0.926
+    }
+   },
+   "winners": [
+    "en_C",
+    "ru_A"
+   ],
+   "within_pool_similarity": {
+    "en": {
+     "melody": 0.398,
+     "chords": 0.308,
+     "rhythm_f1": 0.661
+    },
+    "ru": {
+     "melody": 0.451,
+     "chords": 0.283,
+     "rhythm_f1": 0.77
+    }
+   }
+  },
   "yue2_n3": {
    "summary": {
     "n": 6,
     "pass": 4,
-    "seconds_mean": 93.7,
+    "seconds_mean": 94.0,
     "text": {
-     "mean": 0.909,
+     "mean": 0.907,
      "max": 0.961
     },
     "melody": {
@@ -57,12 +96,12 @@
      "max": 0.873
     },
     "harmony": {
-     "mean": 0.774,
+     "mean": 0.775,
      "max": 0.808
     }
    },
    "winners": [
-    "en_s2",
+    "en_s3",
     "ru_s2"
    ],
    "within_pool_similarity": {
@@ -78,9 +117,9 @@
    "summary": {
     "n": 32,
     "pass": 22,
-    "seconds_mean": 92.9,
+    "seconds_mean": 93.2,
     "text": {
-     "mean": 0.88,
+     "mean": 0.879,
      "max": 0.98
     },
     "melody": {
@@ -88,11 +127,11 @@
      "max": 0.929
     },
     "rhythm": {
-     "mean": 0.843,
+     "mean": 0.842,
      "max": 0.883
     },
     "harmony": {
-     "mean": 0.776,
+     "mean": 0.775,
      "max": 0.957
     }
    },
@@ -115,10 +154,20 @@
   }
  },
  "between": {
-  "claude:en_A vs yue2_n3:en_s2": {
-   "melody": 0.269,
-   "chords": 0.484,
-   "rhythm_f1": 0.589
+  "claude:en_A vs kimi:en_C": {
+   "melody": 0.326,
+   "chords": 0.2,
+   "rhythm_f1": 0.489
+  },
+  "claude:ru_A vs kimi:ru_A": {
+   "melody": 0.398,
+   "chords": 0.111,
+   "rhythm_f1": 0.559
+  },
+  "claude:en_A vs yue2_n3:en_s3": {
+   "melody": 0.299,
+   "chords": 0.28,
+   "rhythm_f1": 0.554
   },
   "claude:ru_A vs yue2_n3:ru_s2": {
    "melody": 0.268,
@@ -135,10 +184,30 @@
    "chords": 0.091,
    "rhythm_f1": 0.585
   },
-  "yue2_n3:en_s2 vs yue2_n16:en_s5": {
-   "melody": 0.355,
-   "chords": 0.387,
-   "rhythm_f1": 0.634
+  "kimi:en_C vs yue2_n3:en_s3": {
+   "melody": 0.299,
+   "chords": 0.1,
+   "rhythm_f1": 0.484
+  },
+  "kimi:ru_A vs yue2_n3:ru_s2": {
+   "melody": 0.268,
+   "chords": 0.556,
+   "rhythm_f1": 0.526
+  },
+  "kimi:en_C vs yue2_n16:en_s5": {
+   "melody": 0.28,
+   "chords": 0.167,
+   "rhythm_f1": 0.505
+  },
+  "kimi:ru_A vs yue2_n16:ru_s5": {
+   "melody": 0.353,
+   "chords": 0.37,
+   "rhythm_f1": 0.595
+  },
+  "yue2_n3:en_s3 vs yue2_n16:en_s5": {
+   "melody": 0.34,
+   "chords": 0.577,
+   "rhythm_f1": 0.6
   },
   "yue2_n3:ru_s2 vs yue2_n16:ru_s5": {
    "melody": 0.343,

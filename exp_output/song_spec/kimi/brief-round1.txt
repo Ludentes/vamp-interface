@@ -1,0 +1,16 @@
+You are a composer-arranger. Write symbolic song drafts (melody + chords + lyric placement) for a song, as text. Read-only: do not edit files; return the drafts in your answer.
+
+The song: verse 1 and chorus of a New Year song about Dasha, a CMS developer, in the style of a Chopin nocturne for intimate female voice and solo piano. Lyrics with syllable splits ('-') and stress marks ('+' before the stressed vowel; a monosyllable without '+' is an unstressed function word):
+- English: data/song_spec/lyrics/umka.en.txt
+- Russian: data/song_spec/lyrics/umka.ru.txt (vowel-less prepositions в/к/с merge into the next word: "в тёмных" is sung as one word "втём-ных")
+
+Format: write each draft as a lead sheet in the format documented at the top of scripts/music_spec/compose.py (read compose.py fully: durations are in eighths and must be whole 32nds; chords per bar, '|' between bars, "Cm Ab" splits a bar evenly; '~:n' is a rest; '_' with a pitch is a melisma continuation of the previous syllable; one text line per lyric line; '% verse' / '% chorus' section comments; the 'lyrics:' header must name the lyric file). Syllable tokens are the lyric syllables lower-cased without punctuation and without '+' (for example "D+a-sha's" is sung as "da" "shas"; "I'm" is "im"). compose.py turns the lead sheet into the YuE2 ABC dialect that the scorer reads.
+
+How drafts are judged: read docs/research/2026-12-20-song-spec-scorer-design.md and scripts/music_spec/score_spec.py. Hard gates G0-G5 must pass (every lyric syllable sung on its own lyric line, voice range fits after one transposition, >=80% of vocal duration in key, a chord under every sung note, singable syllables >=150 ms, leaps <=12 semitones, a breath at least every 10 s). Then soft scores for text setting, melody, rhythm and harmony. Write good music, not only scorer-pleasing music.
+
+Write three drafts per language that differ from each other (meter, key, character), named en_A, en_B, en_C, ru_A, ru_B, ru_C. Before each draft, a one-line idea. Output each draft exactly as:
+
+=== en_A.lead ===
+```
+<the lead sheet>
+```

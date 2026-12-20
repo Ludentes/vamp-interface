@@ -109,6 +109,11 @@ The scorer is used to compare my drafts with YuE2's.
   That is not yet evidence of better music: I wrote scorer and drafts, and the held-out
   `key_drift` does not favour them. A listening check of the previews decides.
 - YuE2 best-of-16 costs ~1 minute locally and is the cheap way to get a passing RU draft.
+- Kimi K3.1 Pro added as a third drafter (blind, read-only, one call, ~18 min): 6/6 pass at the
+  first attempt. The most balanced by the scorer (text 0.93, melody 0.91, rhythm 0.83, harmony
+  0.89) and the most key-stable (held-out 0.91). LLM lead sheets: 12/12 valid vs YuE2 22/32.
+- Two reviews of the scorer (Claude subagent, Kimi) each found the high downbeat bug; together
+  ~25 distinct issues, fixed. Comparison: `exp_output/song_spec/review/reviewer-comparison.md`.
 
 Runner-ups: Tencent LeVo 2 sounds best but is non-commercial-licensed
 and its repo/HF access was flaky at survey time; Stable Audio 3 Small

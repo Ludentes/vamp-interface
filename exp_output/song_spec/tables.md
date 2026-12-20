@@ -1,0 +1,59 @@
+| Pool | Pass | Mean length | text | melody | rhythm | harmony | key_drift (held out) |
+|---|---|---|---|---|---|---|---|
+| Author (Claude), N=3 per language | 6/6 | 60 s | 0.98 | 0.91 | 0.78 | 0.95 | 0.62 |
+| Kimi K3.1 Pro, N=3 per language | 6/6 | 71 s | 0.93 | 0.91 | 0.83 | 0.89 | 0.91 |
+| YuE2, N=3 per language | 4/6 | 94 s | 0.91 | 0.82 | 0.85 | 0.77 | 0.80 |
+| YuE2, N=16 per language | 22/32 | 93 s | 0.88 | 0.83 | 0.84 | 0.77 | 0.74 |
+
+| Pool | Draft | Gates | Key | BPM | Bars | Seconds | Shift | text | melody | rhythm | harmony | key_drift |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Author (Claude), N=3 per language | en_A | pass | Eb | 66 | 16 | 58.2 | 0 | 1.00 | 0.90 | 0.88 | 0.94 | 0.70 |
+| Author (Claude), N=3 per language | en_B | pass | F | 90 | 29 | 58.0 | 0 | 1.00 | 0.89 | 0.72 | 0.95 | 0.51 |
+| Author (Claude), N=3 per language | en_C | pass | Cm | 84 | 29 | 62.1 | 0 | 0.99 | 0.90 | 0.74 | 0.94 | 0.61 |
+| Author (Claude), N=3 per language | ru_A | pass | Eb | 66 | 16 | 58.2 | 0 | 1.00 | 0.92 | 0.72 | 0.96 | 0.70 |
+| Author (Claude), N=3 per language | ru_B | pass | F | 66 | 24 | 65.5 | 0 | 1.00 | 0.90 | 0.71 | 0.96 | 0.40 |
+| Author (Claude), N=3 per language | ru_C | pass | Cm | 66 | 16 | 58.2 | 0 | 0.92 | 0.93 | 0.89 | 0.93 | 0.82 |
+| Kimi K3.1 Pro, N=3 per language | en_A | pass | Eb | 60 | 16 | 64.0 | 0 | 0.98 | 0.92 | 0.82 | 0.93 | 0.82 |
+| Kimi K3.1 Pro, N=3 per language | en_B | pass | Fm | 54 | 24 | 80.0 | 0 | 0.96 | 0.90 | 0.83 | 0.90 | 1.00 |
+| Kimi K3.1 Pro, N=3 per language | en_C | pass | Am | 60 | 24 | 72.0 | 0 | 0.96 | 0.89 | 0.86 | 0.91 | 0.92 |
+| Kimi K3.1 Pro, N=3 per language | ru_A | pass | Cm | 56 | 16 | 68.6 | 0 | 0.91 | 0.89 | 0.81 | 0.91 | 1.00 |
+| Kimi K3.1 Pro, N=3 per language | ru_B | pass | Gm | 58 | 24 | 74.5 | 0 | 0.91 | 0.93 | 0.81 | 0.84 | 0.88 |
+| Kimi K3.1 Pro, N=3 per language | ru_C | pass | D | 62 | 24 | 69.7 | 0 | 0.88 | 0.91 | 0.82 | 0.84 | 0.83 |
+| YuE2, N=3 per language | en_s1 | pass | Bb | 67 | 26 | 93.6 | -1 | 0.84 | 0.89 | 0.83 | 0.77 | 0.57 |
+| YuE2, N=3 per language | en_s2 | pass | Bb | 67 | 25 | 89.1 | -3 | 0.90 | 0.88 | 0.86 | 0.75 | 0.90 |
+| YuE2, N=3 per language | en_s3 | pass | Bb | 66 | 28 | 99.5 | -3 | 0.96 | 0.70 | 0.85 | 0.81 | 0.86 |
+| YuE2, N=3 per language | ru_s1 | FAIL G1 | Gm | 69 | 23 | 80.0 | -5 | – | 0.57 | 0.87 | 0.64 | 0.58 |
+| YuE2, N=3 per language | ru_s2 | pass | D#m | 67 | 27 | 94.0 | -2 | 0.93 | 0.82 | 0.87 | 0.77 | 0.86 |
+| YuE2, N=3 per language | ru_s3 | FAIL G1 | Gm | 66 | 29 | 105.9 | -6 | – | 0.56 | 0.91 | 0.61 | 1.00 |
+| YuE2, N=16 per language | en_s1 | pass | Bb | 67 | 26 | 93.6 | -1 | 0.84 | 0.89 | 0.83 | 0.77 | 0.57 |
+| YuE2, N=16 per language | en_s2 | pass | Bb | 67 | 25 | 89.1 | -3 | 0.90 | 0.88 | 0.86 | 0.75 | 0.90 |
+| YuE2, N=16 per language | en_s3 | pass | Bb | 66 | 28 | 99.5 | -3 | 0.96 | 0.70 | 0.85 | 0.81 | 0.86 |
+| YuE2, N=16 per language | en_s4 | pass | Bb | 65 | 23 | 84.9 | -1 | 0.88 | 0.87 | 0.87 | 0.66 | 0.92 |
+| YuE2, N=16 per language | en_s5 | pass | Bb | 65 | 25 | 92.3 | -1 | 0.96 | 0.89 | 0.85 | 0.84 | 0.21 |
+| YuE2, N=16 per language | en_s6 | pass | Bb | 66 | 27 | 72.3 | -3 | 0.82 | 0.76 | 0.83 | 0.87 | 0.69 |
+| YuE2, N=16 per language | en_s7 | pass | Dm | 76 | 40 | 94.7 | -5 | 0.98 | 0.81 | 0.86 | 0.85 | 1.00 |
+| YuE2, N=16 per language | en_s8 | pass | Bb | 68 | 30 | 103.7 | -5 | 0.92 | 0.84 | 0.85 | 0.86 | 0.66 |
+| YuE2, N=16 per language | en_s9 | pass | Bb | 66 | 24 | 87.3 | -1 | 0.91 | 0.85 | 0.86 | 0.65 | 0.50 |
+| YuE2, N=16 per language | en_s10 | FAIL G5 | Bb | 72 | 34 | 83.8 | -3 | – | 0.89 | 0.89 | 0.77 | 0.59 |
+| YuE2, N=16 per language | en_s11 | pass | Bb | 68 | 36 | 124.9 | -3 | 0.98 | 0.68 | 0.85 | 0.72 | 0.73 |
+| YuE2, N=16 per language | en_s12 | pass | Dm | 69 | 22 | 75.2 | -5 | 0.92 | 0.93 | 0.82 | 0.56 | 1.00 |
+| YuE2, N=16 per language | en_s13 | pass | C | 66 | 33 | 120.0 | -5 | 0.57 | 0.76 | 0.85 | 0.86 | 0.89 |
+| YuE2, N=16 per language | en_s14 | pass | Bb | 66 | 32 | 116.4 | -5 | 0.94 | 0.79 | 0.88 | 0.78 | 0.81 |
+| YuE2, N=16 per language | en_s15 | pass | Bb | 68 | 26 | 92.2 | -5 | 0.98 | 0.79 | 0.86 | 0.81 | 0.50 |
+| YuE2, N=16 per language | en_s16 | pass | Bb | 66 | 27 | 94.1 | -5 | 0.94 | 0.87 | 0.86 | 0.70 | 0.86 |
+| YuE2, N=16 per language | ru_s1 | FAIL G1 | Gm | 69 | 23 | 80.0 | -5 | – | 0.57 | 0.87 | 0.64 | 0.58 |
+| YuE2, N=16 per language | ru_s2 | pass | D#m | 67 | 27 | 94.0 | -2 | 0.93 | 0.82 | 0.87 | 0.77 | 0.86 |
+| YuE2, N=16 per language | ru_s3 | FAIL G1 | Gm | 66 | 29 | 105.9 | -6 | – | 0.56 | 0.91 | 0.61 | 1.00 |
+| YuE2, N=16 per language | ru_s4 | pass | Gm | 65 | 23 | 84.9 | -5 | 0.54 | 0.86 | 0.85 | 0.86 | 0.62 |
+| YuE2, N=16 per language | ru_s5 | pass | Am | 65 | 25 | 92.3 | -3 | 0.91 | 0.88 | 0.77 | 0.96 | 0.71 |
+| YuE2, N=16 per language | ru_s6 | pass | Bbm | 66 | 22 | 80.0 | -4 | 0.72 | 0.81 | 0.80 | 0.69 | 0.72 |
+| YuE2, N=16 per language | ru_s7 | FAIL G1 | Dm | 90 | 47 | 94.0 | -1 | – | 0.63 | 0.69 | 0.74 | 0.67 |
+| YuE2, N=16 per language | ru_s8 | FAIL G1 | Bbm | 68 | 25 | 88.7 | -4 | – | 0.65 | 0.88 | 0.60 | 0.71 |
+| YuE2, N=16 per language | ru_s9 | FAIL G1, G5 | Gm | 64 | 49 | 91.9 | -1 | – | 0.67 | 0.88 | 0.69 | 0.58 |
+| YuE2, N=16 per language | ru_s10 | FAIL G1 | Dm | 69 | 23 | 80.0 | -5 | – | 0.68 | 0.82 | 0.67 | 0.88 |
+| YuE2, N=16 per language | ru_s11 | FAIL G1 | Bbm | 64 | 27 | 101.7 | -4 | – | 0.60 | 0.88 | 0.69 | 1.00 |
+| YuE2, N=16 per language | ru_s12 | pass | Dm | 69 | 26 | 90.9 | -5 | 0.92 | 0.90 | 0.76 | 0.76 | 0.86 |
+| YuE2, N=16 per language | ru_s13 | FAIL G1, G5 | Cm | 66 | 30 | 108.2 | -3 | – | 0.66 | 0.90 | 0.68 | 0.75 |
+| YuE2, N=16 per language | ru_s14 | pass | Gm | 70 | 25 | 86.1 | -3 | 0.94 | 0.86 | 0.85 | 0.73 | 0.86 |
+| YuE2, N=16 per language | ru_s15 | pass | Bb | 68 | 24 | 81.2 | -5 | 0.90 | 0.75 | 0.83 | 0.78 | 0.50 |
+| YuE2, N=16 per language | ru_s16 | FAIL G1, G5 | Dm | 64 | 24 | 87.7 | -8 | – | 0.60 | 0.90 | 0.66 | 0.83 |
