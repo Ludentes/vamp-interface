@@ -164,6 +164,16 @@ def bars_of(text: str) -> list[list[str]]:
 
 # ---- stage validators -----------------------------------------------------------------------------
 
+def ending(lines: list[Line], i: int) -> str:
+    """How a line must end, from its punctuation and place: the song's last line closes for good; a full stop or
+    a section end closes; a comma, colon, question or nothing stays open (the period: question, then answer)."""
+    if i == len(lines) - 1:
+        return "ends the song"
+    if lines[i].end_punct in ".!;" or i in ends_of_sections(lines):
+        return "closes"
+    return "stays open"
+
+
 def validate_plan(lines: list[Line], a: dict) -> list[str]:
     p, v = a["plan"], []
     if a.get("style", COMMON_PRACTICE.name) not in STYLES:
@@ -191,6 +201,10 @@ def validate_plan(lines: list[Line], a: dict) -> list[str]:
             if base(L[j]["group"]) == base(l["group"]):
                 if L[j]["bars"] != l["bars"]:
                     v.append(f"lines {j + 1} and {i + 1} share melody {base(l['group'])} but have different bar counts")
+                if L[j]["group"] == l["group"] and ending(lines, j) != ending(lines, i):
+                    v.append(f"lines {j + 1} and {i + 1} are the same melody {l['group']} but end differently "
+                             f"(line {j + 1} {ending(lines, j)}, line {i + 1} {ending(lines, i)}): the same melody "
+                             f"must end the same way, so mark line {i + 1} as a variant ({l['group']}')")
                 if abs(len(lines[i].tokens) - len(lines[j].tokens)) > 3:
                     v.append(f"lines {j + 1} and {i + 1} share melody {base(l['group'])} but have "
                              f"{len(lines[j].tokens)} and {len(lines[i].tokens)} syllables: too different to share")
@@ -264,6 +278,10 @@ def validate_harmony(lines: list[Line], a: dict) -> list[str]:
                 if not same:
                     v.append(f"lines {j + 1} and {i + 1} share melody {base(pl['group'])}: their chords must match "
                              "(a primed variant may change only the last bar)")
+                if p["lines"][j]["group"] == pl["group"] and H[j]["cadence"] != l["cadence"]:
+                    v.append(f"lines {j + 1} and {i + 1} are the same melody {pl['group']} but end with different "
+                             f"cadences ({H[j]['cadence']}, {l['cadence']}); give them the same cadence, or mark "
+                             f"line {i + 1} as a variant ({pl['group']}') in a revised plan")
     return v
 
 

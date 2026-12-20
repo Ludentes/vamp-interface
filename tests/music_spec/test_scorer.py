@@ -582,8 +582,14 @@ def test_staged_checks_catch_the_composer_rules(tmp_path):
         v = staged.VALIDATORS[stage](L, a)
         assert any(text in x for x in v), (stage, v)
     fails("plan", lambda a: a["plan"]["lines"][1].update(group="B"), "should share a melody")
+    fails("plan", lambda a: a["plan"]["lines"][1].update(group="A"), "end differently")   # ru_S1: comma vs song end
     fails("harmony", lambda a: a["harmony"]["lines"][0].update(chords="C F | C"), "a HC needs")
     fails("harmony", lambda a: a["harmony"]["lines"][0].update(chords="C F | G C", cadence="PAC"), "ends open")
+
+    def same_group_other_cadence(a):           # ru_S1 deadlock: same melody C, IAC then PAC
+        a["plan"]["lines"][1]["group"] = "A"
+        a["harmony"]["lines"][0].update(chords="C F | G C", cadence="IAC")
+    fails("harmony", same_group_other_cadence, "different cadences")
     fails("skeleton", lambda a: a["skeleton"]["lines"][0].update(notes="E4 G4 | D4"), "not in the chord")
     fails("skeleton", lambda a: a["skeleton"]["lines"][1].update(notes="E4 F4 | G4 C4"), "by step")
     fails("rhythm", lambda a: a["rhythm"]["lines"][0].update(rhythm="2 2 2 8 ~2"), "on the downbeat")
@@ -675,3 +681,32 @@ def test_repeats_on_parallel_lyric_lines_are_song_form_not_penalised(tmp_path):
     assert parallel_lines(s) == {frozenset((0, 1))}
     m = melody_scores(s)
     assert m["literal_repeat"] == 1.0 and m["development"] > 0.9
+
+
+def test_staged_runner_restarts_from_the_plan_when_a_later_stage_stalls(tmp_path, monkeypatch):
+    """A skeleton that never passes sends the run back to the plan once, with the stall in the plan prompt;
+    a retry never shows the failed answer as a fixed earlier stage."""
+    import json as _json
+    from scripts.music_spec import staged, staged_run
+    lyr, good = _staged_fixture(tmp_path)
+    for mod in (staged_run,):
+        monkeypatch.setattr(mod, "OUT", tmp_path / "out")
+        monkeypatch.setattr(mod, "DRAFTS", tmp_path / "drafts")
+        monkeypatch.setattr(mod, "REPO", tmp_path)
+    (tmp_path / "data/song_spec/lyrics").mkdir(parents=True)
+    (tmp_path / "data/song_spec/lyrics/umka.en.txt").write_text(lyr.read_text(encoding="utf-8"), encoding="utf-8")
+    prompts = []
+
+    def fake(text, log):
+        prompts.append(text)
+        stage = text.split("Stage now: ")[1].split(".")[0].lower()
+        ans = _json.loads(_json.dumps(good[stage]))
+        if stage == "skeleton" and "STALLED" not in "".join(prompts[:-1]) and sum("Stage now: SKELETON" in p for p in prompts) <= 2:
+            ans["lines"][0]["notes"] = "E4 G4 | D4"                   # not a chord tone, twice: stall
+        return "```json\n" + _json.dumps(ans) + "\n```"
+    log = staged_run.run("en", "t2", "", 2, ask=fake)
+    assert log.get("lead") and log["stalls"][0]["stage"] == "skeleton", log
+    plan2 = [p for p in prompts if "Stage now: PLAN" in p][1]
+    assert "STALLED" in plan2 and "not in the chord" in plan2
+    retry = [p for p in prompts if "Stage now: SKELETON" in p][1]
+    assert '"skeleton"' not in retry.split("EARLIER STAGES")[1].split("THEORY AND RULES")[0]

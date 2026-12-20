@@ -77,8 +77,10 @@ def facts_table(lines: list[staged.Line]) -> str:
             f"Lines with matching syllable patterns (share a melody): {pairs or 'none'}")
 
 
-def prompt(stage: str, lines, artifacts: dict, lang: str, idea: str, retry: tuple[str, list[str]] | None) -> str:
-    done = {k: artifacts[k] for k in staged.STAGES if k in artifacts}
+def prompt(stage: str, lines, artifacts: dict, lang: str, idea: str, retry: tuple[str, list[str]] | None,
+           stalled: str = "") -> str:
+    earlier = staged.STAGES[:staged.STAGES.index(stage)]
+    done = {k: artifacts[k] for k in earlier if k in artifacts}
     st = staged.style_of(artifacts)
     p = [f"You are a composer working stage by stage. Stage now: {stage.upper()}. Do only this stage.",
          f"The song: {SONG} Language of the lyrics: {lang}. {('Character for this draft: ' + idea) if idea else ''}",
@@ -89,6 +91,9 @@ def prompt(stage: str, lines, artifacts: dict, lang: str, idea: str, retry: tupl
          "program, so satisfy them exactly, then make it musical within them):\n" + handbook_sections(stage, st),
          "OUTPUT: one ```json block with exactly this shape, nothing after it:\n"
          + FORMATS[stage].replace("{cadences}", " ".join(sorted(st.cadences)))]
+    if stalled:
+        p.append("A PREVIOUS DRAFT OF THIS SONG STALLED LATER ON, because of choices made at this stage. Plan so "
+                 "that it cannot happen again:\n" + stalled)
     if retry:
         p.append("YOUR PREVIOUS ANSWER FAILED THESE CHECKS. Fix every one, change as little else as possible:\n- "
                  + "\n- ".join(retry[1]) + "\nPrevious answer:\n" + retry[0])
@@ -113,40 +118,55 @@ def parse_json(answer: str) -> dict:
     return json.loads(blocks[-1] if blocks else answer)
 
 
-def run(lang: str, name: str, idea: str, rounds: int, ask=ask_kimi, style: str = "common_practice") -> dict:
+def run(lang: str, name: str, idea: str, rounds: int, ask=ask_kimi, style: str = "common_practice",
+        restarts: int = 1) -> dict:
+    """Stage by stage with repair rounds; if a later stage stalls, start again from the plan (at most
+    `restarts` times) with the stall's violations, since the cause is usually an earlier choice."""
     lyr_rel = f"data/song_spec/lyrics/umka.{lang}.txt"
     lines = staged.facts(REPO / lyr_rel)
     out = OUT / name
     out.mkdir(parents=True, exist_ok=True)
-    artifacts: dict = {"style": staged.STYLES[style].name}
     log = {"name": name, "lang": lang, "idea": idea, "style": style, "stages": {}}
-    for stage in staged.STAGES:
-        retry = None
-        for attempt in range(1, rounds + 1):
-            base = out / f"{stage}_{attempt}"
-            text = prompt(stage, lines, artifacts, lang, idea, retry)
-            base.with_suffix(".prompt.txt").write_text(text, encoding="utf-8")
-            t0 = time.time()
-            answer = ask(text, base)
-            base.with_suffix(".answer.txt").write_text(answer, encoding="utf-8")
-            try:
-                artifacts[stage] = parse_json(answer)
-                violations = staged.VALIDATORS[stage](lines, artifacts)
-            except Exception as e:  # unparsable or malformed: a violation like any other
-                violations = [f"could not read the answer: {type(e).__name__}: {e}"]
-            base.with_suffix(".violations.json").write_text(json.dumps(violations, ensure_ascii=False, indent=1),
-                                                            encoding="utf-8")
-            log["stages"].setdefault(stage, []).append({"attempt": attempt, "seconds": round(time.time() - t0),
-                                                        "violations": len(violations)})
-            print(f"{name} {stage} attempt {attempt}: {len(violations)} violations", flush=True)
-            if not violations:
+    stalled = ""
+    for run_no in range(restarts + 1):
+        artifacts: dict = {"style": staged.STYLES[style].name}
+        tag = "" if run_no == 0 else f"r{run_no}_"
+        failed = None
+        for stage in staged.STAGES:
+            retry = None
+            for attempt in range(1, rounds + 1):
+                base = out / f"{tag}{stage}_{attempt}"
+                text = prompt(stage, lines, artifacts, lang, idea, retry, stalled if stage == "plan" else "")
+                base.with_suffix(".prompt.txt").write_text(text, encoding="utf-8")
+                t0 = time.time()
+                answer = ask(text, base)
+                base.with_suffix(".answer.txt").write_text(answer, encoding="utf-8")
+                try:
+                    artifacts[stage] = parse_json(answer)
+                    violations = staged.VALIDATORS[stage](lines, artifacts)
+                except Exception as e:  # unparsable or malformed: a violation like any other
+                    violations = [f"could not read the answer: {type(e).__name__}: {e}"]
+                base.with_suffix(".violations.json").write_text(json.dumps(violations, ensure_ascii=False, indent=1),
+                                                                encoding="utf-8")
+                log["stages"].setdefault(tag + stage, []).append(
+                    {"attempt": attempt, "seconds": round(time.time() - t0), "violations": len(violations)})
+                print(f"{name} {tag}{stage} attempt {attempt}: {len(violations)} violations", flush=True)
+                if not violations:
+                    break
+                retry = (answer[-6000:], violations)
+            else:
+                failed = (stage, violations)
                 break
-            retry = (answer[-6000:], violations)
-        else:
-            log["failed_at"] = stage
-            (out / "log.json").write_text(json.dumps(log, indent=1), encoding="utf-8")
-            (out / "artifacts.json").write_text(json.dumps(artifacts, ensure_ascii=False, indent=1), encoding="utf-8")
-            return log
+        (out / f"{tag}artifacts.json").write_text(json.dumps(artifacts, ensure_ascii=False, indent=1), encoding="utf-8")
+        if not failed:
+            break
+        log.setdefault("stalls", []).append({"stage": failed[0], "violations": failed[1]})
+        stalled = f"it stalled at the {failed[0]} stage with:\n- " + "\n- ".join(failed[1]) + \
+            "\nThe plan it was built on:\n" + json.dumps(artifacts.get("plan"), ensure_ascii=False)
+    else:
+        log["failed_at"] = failed[0]
+        (out / "log.json").write_text(json.dumps(log, indent=1), encoding="utf-8")
+        return log
     (out / "artifacts.json").write_text(json.dumps(artifacts, ensure_ascii=False, indent=1), encoding="utf-8")
     DRAFTS.mkdir(parents=True, exist_ok=True)
     lead = DRAFTS / f"{name}.lead"
