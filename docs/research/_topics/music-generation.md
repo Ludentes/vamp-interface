@@ -82,6 +82,23 @@ neutral for EN, worse for RU. No RVC setting clearly won. The bug fixes
 raise 2–6 kHz energy by 2.5–3 dB in every arm; whether that is "more
 accurate" or "harsher" awaits Kirill's blind listening test. Our old click
 detector counted onsets after silence as clicks; use `gated_clicks.py`.
+A code review then found that **no voice index loaded in any RVC run**,
+the first shard runs included. `index_rate` had no effect and the k=8 fix
+never ran. Load the index explicitly and fail when it is missing (backlog
+in the A/B doc).
+
+**Song-spec scorer (2026-12-20).** Design in
+`2026-12-20-song-spec-scorer-design.md`. It has hard gates and grouped
+soft scores, and picks best-of-N lexicographically within tolerance bands.
+Calibration uses corruption controls. Ideas taken from the YuE2 report:
+- the agreement metrics of its Appendix D.1;
+- the mismatched-control test;
+- best-of-N selection with tolerance bands, after A.3;
+- one metric held out of selection;
+- features from its expert analysis: motif development, chorus recall,
+  bass motion, monotony.
+
+The scorer is used to compare my drafts with YuE2's.
 
 Runner-ups: Tencent LeVo 2 sounds best but is non-commercial-licensed
 and its repo/HF access was flaky at survey time; Stable Audio 3 Small

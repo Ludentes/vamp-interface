@@ -5,6 +5,21 @@ topic: music-generation
 
 # RVC A/B round 1: cleaned input, settings, and the four bug fixes
 
+
+> **Correction after code review (2026-12-20, same day).** Kimi K3.1 Pro reviewed the scripts
+> (`exp_output/music_pipeline_shard/review/kimi-review-ab1.md`), and I checked each claim against the server logs:
+> - **No faiss index was loaded in any arm.** Every conversion logs "Could not open Faiss index file … File index was
+>   empty". The workflows asked for `index_mode: auto`, and auto-detection found nothing. So `index_rate` (0.75 vs
+>   0.40) changed nothing: S0 and S1 differ only in `protect`. F3 (k=8) never ran, and S4 tests F1, F2, F4, F5 and F6
+>   only. The first shard runs (run2/run3) used the same loader, so they also ran without an index.
+> - **The fcpe arms are verified.** The stock server log (`logs/comfy-ab-20261220-132758-fix0.out.log`) shows "Loading
+>   FCPE model" with no fallback. The stdout logs of the second and third servers are not empty; only the first one
+>   is.
+> - **The mastered click counts are ungated.** "Mastered in-signal clicks are 0–6" below should read "mastered clicks
+>   (ungated) are 0–6".
+> - Robustness bugs in the runner are listed under *Backlog from the code review*. None of them changed this round's
+>   numbers. All 16 arms report success, and the fixed arms differ from S1 in the expected ways: peak and brightness.
+
 ## Question
 
 The first shard songs (`2026-12-20-music-pipeline-shard-run.md`) had clicks and a harsh, metallic voice. The
@@ -152,15 +167,15 @@ for RU on this metric. It did not reduce the clicks RVC adds.
   to decide.
 
 **Mastering hides most differences.** After the chain, every arm is at −14 LUFS, mastered in-signal clicks are 0–6,
-and 2–6 kHz spans only about 2 dB. EN master true peaks of about −5 dBTP for stock arms against −1 dBTP for fixed arms
+and 2–6 kHz spans only about 2 dB. (These master click counts are ungated; see the correction at the top.) EN master true peaks of about −5 dBTP for stock arms against −1 dBTP for fixed arms
 come from the forced 0.99 normalisation interacting with level matching. They are not a quality difference.
 
 ## Caveats
 
-- **The fcpe arm is unverified.** Stock fcpe silently falls back to RMVPE if `torchfcpe` throws. The server logs that
-  would show this were lost: Python block-buffers stdout to a file and the server was stopped with `Stop-Process`.
-  `run_ab.ps1` now sets `PYTHONUNBUFFERED=1`. The fcpe arms do differ from S1 in speed (4.2 s against 5.2 s) and in
-  2–6 kHz, which suggests fcpe really ran.
+- **The fcpe arm, first thought unverifiable, is verified.** Stock fcpe silently falls back to RMVPE if `torchfcpe`
+  throws. The stock rerun's log shows FCPE loading with no fallback; see the correction at the top. Only the first
+  server's stdout log was lost to buffering. `run_ab.ps1` now sets `PYTHONUNBUFFERED=1`.
+- **No index was loaded.** `index_rate` and F3 were therefore not tested; see the correction at the top.
 - **One take per arm and no seed on the stock arms.** Small differences are noise.
 - **The 2–6 kHz energy is relative to the whole file.** It measures spectral tilt, not perceived harshness.
 - **Shared instrumental.** Every master reuses the MelBand instrumental. For the `clean` arms that instrumental still
@@ -217,3 +232,21 @@ The questions the test should answer, in order:
   - committed: `ab_metrics_public.json`, `gated_clicks.json`, `logs/` (cleaning logs, A/B status, ComfyUI stderr),
     `raw/out/*/timings.json`;
   - git-ignored: audio, `blind/KEY.json` and `ab_metrics.json` (until the listening test).
+
+## Backlog from the code review
+
+All of these are confirmed by reading the code. Fix them before round 2:
+
+| Severity | File | Problem | Fix |
+|---|---|---|---|
+| high | `build_rvc_ab.py:36-37` | `index_mode: auto` silently loads no index | Name the index file explicitly. Fail unless the log or model reports a loaded index. First find out whether Sayano ships an `.index` file at all |
+| high | `run_ab.ps1:42-51` | A failed prompt is logged, but `AB DONE` is still written | Check `$LASTEXITCODE` after each prompt; write `AB FAILED` on any failure |
+| high | `run_ab.ps1:23-32` | Readiness accepts any server on 8189, possibly the old one | Wait for the old PID to exit. Fail if the new child exits. Check the port owner's PID |
+| high | `ab_prepare.sh:10-13` | Takes the first FLAC in a directory without checking `timings.json` status or its file list | Read the manifest; require `success` and exactly the listed output |
+| high | `clean_run.ps1:3-12` | Writes `CLEAN DONE` even after a failed language | Track failures; write `CLEAN FAILED` |
+| medium | `ab_eval.py:52-64` | Missing masters give nulls, and stale blind files survive | Require every expected master. Rebuild `blind/` from empty |
+| medium | `run_ab.ps1:48-49` | No `try/finally`, so an exception leaves ComfyUI running | Stop the server unconditionally |
+| medium | `ab_eval.py:26-31` | The correlation guard ignores sample rate and length | Resample to a common rate; reject a length mismatch above 1 % |
+| medium | `ab_eval.py:53` | Master clicks are ungated | Apply the `gated_clicks.py` gate to the masters too |
+| medium | `launch.ps1:3-4` | Reports "launched" even when `ReturnValue` is not 0; the script path is unquoted | Check `ReturnValue`; quote `-File` |
+| low | `patch_rvc_fixes.py:40-45` | F6 leaves the RMVPE+ threshold at 0.03 | Patch `pitch_extraction.py:285` too |
