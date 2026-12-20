@@ -97,7 +97,11 @@ def test_literal_repetition_is_penalised(ref):
 
 def test_gates_catch_lost_syllable_and_range(ref):
     assert score(corrupt.drop_syllable(ref))["gates"]["G1_lyrics"]
-    assert score(corrupt.transpose(ref, 12))["gates"]["G2_range"]
+    up = score(corrupt.transpose(ref, 12))
+    assert up["gates"]["G2_range"] is None and up["transpose_to_range"] < 0  # fits after transposing down
+    wide = corrupt.transpose(ref, 0)
+    wide.notes[0].pitch -= 20  # span beyond two octaves cannot be fixed by transposition
+    assert score(wide)["gates"]["G2_range"]
 
 
 def test_aligner_recovers_a_passing_alignment(ref):

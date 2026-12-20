@@ -63,9 +63,12 @@ def gates(spec: Spec) -> dict[str, str | None]:
             lines_tok = sorted({n.line for n in notes})
             g["G1_lyrics"] = None if len(lines_tok) == len(lyr.lines) else "line count differs from the lyrics"
 
-    # G2 range
+    # G2 range. Revised 2026-12-20 after the first YuE2 results: register is a free spec parameter
+    # (voice.transposition), so the melody must fit the voice range after ONE global transposition,
+    # as the YuE2 report's companion metrics allow (D.1). The needed shift is reported by score().
     lo, hi = min(n.pitch for n in notes), max(n.pitch for n in notes)
-    g["G2_range"] = None if VOICE_RANGE[0] <= lo and hi <= VOICE_RANGE[1] else f"range {lo}-{hi} outside {VOICE_RANGE}"
+    g["G2_range"] = (None if hi - lo <= VOICE_RANGE[1] - VOICE_RANGE[0]
+                     else f"span {lo}-{hi} ({hi - lo} st) wider than the voice range {VOICE_RANGE}")
 
     # G3 key
     total = sum(n.dur for n in notes)
@@ -313,6 +316,11 @@ def score(spec: Spec) -> dict:
     out = {"name": spec.name, "key": spec.key, "bpm": spec.bpm, "bars": len(spec.bars),
            "notes": len(spec.notes), "seconds": round(spec.seconds(spec.bars[-1][0] + spec.bars[-1][1]), 1) if spec.bars else 0,
            "gates": g, "pass": all(v is None for v in g.values())}
+    if spec.notes:
+        lo, hi = min(n.pitch for n in spec.notes), max(n.pitch for n in spec.notes)
+        out["range"] = [lo, hi]
+        out["transpose_to_range"] = 0 if VOICE_RANGE[0] <= lo and hi <= VOICE_RANGE[1] else (
+            min(range(VOICE_RANGE[0] - lo, VOICE_RANGE[1] - hi + 1), key=abs) if hi - lo <= VOICE_RANGE[1] - VOICE_RANGE[0] else None)
     if spec.notes and spec.lyrics is not None and g.get("G1_lyrics") is None:
         groups = {"text": text_scores(spec)}
     else:
