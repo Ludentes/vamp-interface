@@ -28,10 +28,13 @@ DRAFTS = {
 }
 
 
-@pytest.fixture(scope="module", params=list(DRAFTS))
+@pytest.fixture(scope="module", params=[(k, t) for k in DRAFTS for t in ("default", None, 57)],
+                ids=lambda p: f"{p[0]}-tess{p[1]}")
 def song(request):
-    sg = build_song(load_draft(DRAFTS[request.param]))
-    sg.draft = DRAFTS[request.param]
+    name, tess = request.param
+    kw = {} if tess == "default" else {"tessitura": tess}
+    sg = build_song(load_draft(DRAFTS[name]), **kw)
+    sg.draft = DRAFTS[name]
     return sg
 
 
@@ -106,12 +109,12 @@ def test_breath_stealing_rule(song):
 
 
 def test_staged_form_adds_intro_and_outro():
-    s = build_song(load_draft(DRAFTS["ru_S3"]))
+    s = build_song(load_draft(DRAFTS["ru_S3"]), tessitura=None)  # the draft's own key
     assert s.intro_q == 8.0 and s.outro_q == 8.0 and s.end_q == 80.0
     assert s.vocal[0].onset >= 8.0 - 0.5
     assert [c.symbol for c in s.chords if c.time >= 72.0][-2:] == ["Abmaj7", "Eb"]
     assert s.rh_melody and all(t < 8.0 for t, _, _ in s.rh_melody)    # the quoted intro melody
-    y = build_song(load_draft(DRAFTS["ru_s5"]))
+    y = build_song(load_draft(DRAFTS["ru_s5"]), tessitura=None)
     assert y.intro_q == 0.0 and y.outro_q == 0.0 and y.transpose == -7
 
 

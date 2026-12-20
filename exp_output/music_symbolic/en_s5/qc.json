@@ -20,93 +20,117 @@
  },
  "master": {
   "lufs": -14.0,
-  "true_peak_dbtp": -1.84,
-  "sample_peak_dbfs": -1.85,
+  "true_peak_dbtp": -1.3,
+  "sample_peak_dbfs": -1.31,
   "clipped_samples": 0,
-  "seconds": 96.83
+  "seconds": 98.21
  },
  "mp3": {
-  "true_peak_dbtp": -1.86,
+  "true_peak_dbtp": -1.3,
   "lufs": -14.0
  },
  "clicks": {
   "master": {
-   "all": 0,
-   "in_signal": 0,
-   "times": []
+   "all": 6,
+   "in_signal": 6,
+   "times": [
+    14.926,
+    23.015,
+    26.085,
+    52.381,
+    55.295,
+    55.306
+   ],
+   "consonant_onsets": [
+    14.926,
+    23.015,
+    52.381,
+    55.295,
+    55.306
+   ],
+   "unexplained": [
+    26.085
+   ]
   },
   "vocal_dry": {
    "all": 26,
-   "in_signal": 7,
+   "in_signal": 4,
    "times": [
-    14.953,
-    29.47,
-    34.544,
-    37.177,
-    54.282,
-    69.131,
-    74.374
+    30.761,
+    52.375,
+    67.143,
+    73.913
+   ],
+   "consonant_onsets": [
+    30.761,
+    52.375,
+    67.143
+   ],
+   "unexplained": [
+    73.913
    ]
   },
   "piano": {
    "all": 0,
    "in_signal": 0,
-   "times": []
+   "times": [],
+   "consonant_onsets": [],
+   "unexplained": []
   }
  },
  "sync": {
   "piano_vs_map": {
-   "n": 225,
-   "median_signed_ms": 0.1,
-   "median_abs_ms": 3.7,
-   "p95_abs_ms": 20.0
+   "n": 223,
+   "median_signed_ms": 0.3,
+   "median_abs_ms": 4.2,
+   "p95_abs_ms": 15.7
   },
   "vocal_vs_map": {
-   "n": 84,
-   "median_signed_ms": -3.2,
-   "median_abs_ms": 9.1,
-   "p95_abs_ms": 69.5
+   "n": 65,
+   "median_signed_ms": -4.3,
+   "median_abs_ms": 14.8,
+   "p95_abs_ms": 85.2
   },
   "vocal_minus_piano_shared": {
-   "n": 53,
-   "median_signed_ms": -5.8,
+   "n": 40,
+   "median_signed_ms": -2.9,
    "median_abs_ms": 11.6,
-   "p95_abs_ms": 69.7
+   "p95_abs_ms": 98.7
   },
   "shared_onsets": 68
  },
  "pitch": {
   "notes": 94,
-  "voiced_fraction": 0.979,
+  "voiced_fraction": 0.989,
   "median_abs_cents": 0.0,
   "p95_abs_cents": 0.0,
   "worst": [
    {
-    "onset_s": 19.65,
-    "pitch": 69,
-    "voiced": false,
+    "onset_s": 22.34,
+    "pitch": 60,
+    "voiced": true,
     "cents": 10.0
    },
    {
-    "onset_s": 18.46,
-    "pitch": 65,
-    "voiced": true,
-    "cents": 5.0
-   },
-   {
-    "onset_s": 67.35,
-    "pitch": 67,
-    "voiced": false,
-    "cents": 5.0
-   },
-   {
-    "onset_s": 13.98,
-    "pitch": 65,
+    "onset_s": 13.93,
+    "pitch": 60,
     "voiced": true,
     "cents": 0.0
    },
    {
-    "onset_s": 14.46,
+    "onset_s": 14.43,
+    "pitch": 62,
+    "voiced": true,
+    "cents": -0.0
+   },
+   {
+    "onset_s": 14.93,
+    "pitch": 64,
+    "voiced": true,
+    "cents": -0.0
+   },
+   {
+    "onset_s": 15.93,
     "pitch": 67,
     "voiced": true,
     "cents": -0.0
@@ -116,10 +140,10 @@
  "whisper": {
   "vocal_dry": {
    "summary": {
-    "wer": 0.478,
-    "cer_mean": 0.301,
-    "worst_line_wer": 0.857,
-    "worst_line_cer": 0.485,
+    "wer": 0.522,
+    "cer_mean": 0.304,
+    "worst_line_wer": 0.8,
+    "worst_line_cer": 0.455,
     "lines": 8,
     "asr_failed_lines": 0
    },
@@ -127,527 +151,575 @@
     {
      "line": 0,
      "ref": "in the dark museum halls the kiosks softly glow",
-     "hyp": "in the dark museum hoseki a soft circle",
+     "hyp": "in the dark museum holds the keys of the globe",
      "wer": 0.556,
-     "cer": 0.383,
+     "cer": 0.255,
      "ref_words": 9,
      "errors": 5,
      "asr_failed": null,
      "asr_retries": 0,
      "clip_s": [
-      13.68,
-      21.75
+      13.63,
+      21.8
      ],
      "words": [
       {
        "word": "In",
        "start": 0.0,
-       "end": 0.74,
-       "p": 0.879
+       "end": 0.68,
+       "p": 0.894
       },
       {
        "word": "the",
-       "start": 0.74,
-       "end": 1.08,
-       "p": 0.675
-      },
-      {
-       "word": "dark",
-       "start": 1.08,
-       "end": 1.92,
-       "p": 0.762
-      },
-      {
-       "word": "museum,",
-       "start": 1.92,
-       "end": 3.4,
-       "p": 0.936
-      },
-      {
-       "word": "Hoseki,",
-       "start": 4.62,
-       "end": 5.64,
-       "p": 0.675
-      },
-      {
-       "word": "a",
-       "start": 6.16,
-       "end": 6.2,
-       "p": 0.102
-      },
-      {
-       "word": "soft",
-       "start": 6.2,
-       "end": 6.4,
-       "p": 0.418
-      },
-      {
-       "word": "circle.",
-       "start": 6.4,
-       "end": 6.76,
-       "p": 0.274
-      }
-     ]
-    },
-    {
-     "line": 1,
-     "ref": "every heartbeat says im alive steady sure and slow",
-     "hyp": "every heartbeat says im alive steady assurance of death",
-     "wer": 0.333,
-     "cer": 0.26,
-     "ref_words": 9,
-     "errors": 3,
-     "asr_failed": null,
-     "asr_retries": 0,
-     "clip_s": [
-      21.83,
-      29.61
-     ],
-     "words": [
-      {
-       "word": "Every",
-       "start": 0.0,
-       "end": 0.66,
-       "p": 0.522
-      },
-      {
-       "word": "heartbeat",
-       "start": 0.66,
-       "end": 1.42,
-       "p": 0.938
-      },
-      {
-       "word": "says",
-       "start": 1.42,
-       "end": 2.5,
-       "p": 0.834
-      },
-      {
-       "word": "I'm",
-       "start": 2.5,
-       "end": 3.58,
+       "start": 0.68,
+       "end": 1.12,
        "p": 0.862
       },
       {
-       "word": "alive",
-       "start": 3.58,
-       "end": 3.92,
-       "p": 0.356
+       "word": "dark",
+       "start": 1.12,
+       "end": 2.04,
+       "p": 0.816
       },
       {
-       "word": "Steady",
-       "start": 3.92,
-       "end": 5.3,
-       "p": 0.83
+       "word": "museum",
+       "start": 2.04,
+       "end": 3.52,
+       "p": 0.923
       },
       {
-       "word": "assurance",
-       "start": 5.3,
-       "end": 6.0,
-       "p": 0.577
-      },
-      {
-       "word": "of",
-       "start": 6.0,
-       "end": 7.06,
-       "p": 0.327
-      },
-      {
-       "word": "death",
-       "start": 7.06,
-       "end": 7.76,
-       "p": 0.715
-      }
-     ]
-    },
-    {
-     "line": 2,
-     "ref": "dashas hands upon the keys chopin in the night",
-     "hyp": "dashas hands upon the teeth chopin in the night",
-     "wer": 0.111,
-     "cer": 0.087,
-     "ref_words": 9,
-     "errors": 1,
-     "asr_failed": null,
-     "asr_retries": 0,
-     "clip_s": [
-      29.2,
-      37.32
-     ],
-     "words": [
-      {
-       "word": "Dasha's",
-       "start": 0.0,
-       "end": 1.24,
-       "p": 0.521
-      },
-      {
-       "word": "hands",
-       "start": 1.24,
-       "end": 1.7,
-       "p": 0.906
-      },
-      {
-       "word": "upon",
-       "start": 1.7,
-       "end": 2.42,
-       "p": 0.833
-      },
-      {
-       "word": "the",
-       "start": 2.42,
-       "end": 2.86,
-       "p": 0.886
-      },
-      {
-       "word": "teeth",
-       "start": 2.86,
-       "end": 3.6,
-       "p": 0.102
-      },
-      {
-       "word": "Chopin",
-       "start": 3.6,
-       "end": 6.06,
-       "p": 0.928
-      },
-      {
-       "word": "in",
-       "start": 6.06,
-       "end": 6.42,
-       "p": 0.957
-      },
-      {
-       "word": "the",
-       "start": 6.42,
-       "end": 6.68,
-       "p": 0.996
-      },
-      {
-       "word": "night",
-       "start": 6.68,
-       "end": 7.44,
-       "p": 0.953
-      }
-     ]
-    },
-    {
-     "line": 3,
-     "ref": "code and music share one rhythm every line is right",
-     "hyp": "golden music share one rhythm everyone is right",
-     "wer": 0.4,
-     "cer": 0.157,
-     "ref_words": 10,
-     "errors": 4,
-     "asr_failed": null,
-     "asr_retries": 0,
-     "clip_s": [
-      36.9,
-      45.17
-     ],
-     "words": [
-      {
-       "word": "Golden",
-       "start": 0.0,
-       "end": 0.96,
-       "p": 0.2
-      },
-      {
-       "word": "music,",
-       "start": 0.96,
-       "end": 1.6,
-       "p": 0.566
-      },
-      {
-       "word": "share",
-       "start": 1.6,
-       "end": 2.24,
-       "p": 0.888
-      },
-      {
-       "word": "one",
-       "start": 2.24,
-       "end": 2.96,
-       "p": 0.899
-      },
-      {
-       "word": "rhythm",
-       "start": 2.96,
-       "end": 3.7,
-       "p": 0.998
-      },
-      {
-       "word": "Everyone",
-       "start": 3.7,
-       "end": 5.54,
-       "p": 0.146
-      },
-      {
-       "word": "is",
-       "start": 5.54,
-       "end": 6.58,
-       "p": 0.963
-      },
-      {
-       "word": "right",
-       "start": 6.58,
-       "end": 7.46,
-       "p": 0.956
-      }
-     ]
-    },
-    {
-     "line": 4,
-     "ref": "light the halls like a new year tree",
-     "hyp": "with the holes like a nudity",
-     "wer": 0.625,
-     "cer": 0.444,
-     "ref_words": 8,
-     "errors": 5,
-     "asr_failed": null,
-     "asr_retries": 0,
-     "clip_s": [
-      45.2,
-      52.62
-     ],
-     "words": [
-      {
-       "word": "With",
-       "start": 0.0,
-       "end": 1.18,
+       "word": "holds",
+       "start": 3.52,
+       "end": 4.9,
        "p": 0.201
       },
       {
        "word": "the",
-       "start": 1.18,
-       "end": 1.88,
-       "p": 0.52
+       "start": 4.9,
+       "end": 5.12,
+       "p": 0.867
       },
       {
-       "word": "holes",
-       "start": 1.88,
-       "end": 2.84,
-       "p": 0.115
+       "word": "keys",
+       "start": 5.12,
+       "end": 5.64,
+       "p": 0.147
       },
       {
-       "word": "like",
-       "start": 2.84,
-       "end": 3.58,
-       "p": 0.578
+       "word": "of",
+       "start": 5.64,
+       "end": 6.56,
+       "p": 0.581
       },
       {
-       "word": "a",
-       "start": 3.58,
-       "end": 4.0,
-       "p": 0.717
+       "word": "the",
+       "start": 6.56,
+       "end": 6.74,
+       "p": 0.798
       },
       {
-       "word": "nudity",
-       "start": 4.0,
-       "end": 6.28,
+       "word": "globe",
+       "start": 6.74,
+       "end": 7.2,
        "p": 0.608
       }
      ]
     },
     {
-     "line": 5,
-     "ref": "one button and the rooms wake up for me",
-     "hyp": "one by the another rose wake up for me",
+     "line": 1,
+     "ref": "every heartbeat says im alive steady sure and slow",
+     "hyp": "every heartbeat says im alive standing sure im so chained",
      "wer": 0.444,
-     "cer": 0.256,
+     "cer": 0.34,
      "ref_words": 9,
      "errors": 4,
      "asr_failed": null,
      "asr_retries": 0,
      "clip_s": [
-      52.17,
-      59.83
+      21.81,
+      29.23
+     ],
+     "words": [
+      {
+       "word": "Every",
+       "start": 0.0,
+       "end": 0.62,
+       "p": 0.732
+      },
+      {
+       "word": "heartbeat",
+       "start": 0.62,
+       "end": 1.26,
+       "p": 0.814
+      },
+      {
+       "word": "says",
+       "start": 1.26,
+       "end": 2.32,
+       "p": 0.586
+      },
+      {
+       "word": "I'm",
+       "start": 2.32,
+       "end": 3.36,
+       "p": 0.745
+      },
+      {
+       "word": "alive",
+       "start": 3.36,
+       "end": 3.64,
+       "p": 0.541
+      },
+      {
+       "word": "Standing",
+       "start": 3.64,
+       "end": 4.66,
+       "p": 0.349
+      },
+      {
+       "word": "sure",
+       "start": 4.66,
+       "end": 5.56,
+       "p": 0.871
+      },
+      {
+       "word": "I'm",
+       "start": 5.56,
+       "end": 6.22,
+       "p": 0.789
+      },
+      {
+       "word": "so",
+       "start": 6.22,
+       "end": 6.64,
+       "p": 0.945
+      },
+      {
+       "word": "Chained",
+       "start": 6.64,
+       "end": 7.38,
+       "p": 0.05
+      }
+     ]
+    },
+    {
+     "line": 2,
+     "ref": "gentle hands upon the keys chopin in the night",
+     "hyp": "gentle hands upon the kiss chopin in the light",
+     "wer": 0.222,
+     "cer": 0.065,
+     "ref_words": 9,
+     "errors": 2,
+     "asr_failed": null,
+     "asr_retries": 0,
+     "clip_s": [
+      28.81,
+      36.72
+     ],
+     "words": [
+      {
+       "word": "Gentle",
+       "start": 0.0,
+       "end": 0.92,
+       "p": 0.681
+      },
+      {
+       "word": "hands",
+       "start": 0.92,
+       "end": 1.7,
+       "p": 0.91
+      },
+      {
+       "word": "upon",
+       "start": 1.7,
+       "end": 2.32,
+       "p": 0.935
+      },
+      {
+       "word": "the",
+       "start": 2.32,
+       "end": 2.82,
+       "p": 0.761
+      },
+      {
+       "word": "kiss",
+       "start": 2.82,
+       "end": 3.52,
+       "p": 0.457
+      },
+      {
+       "word": "Chopin",
+       "start": 3.52,
+       "end": 5.92,
+       "p": 0.933
+      },
+      {
+       "word": "in",
+       "start": 5.92,
+       "end": 6.28,
+       "p": 0.624
+      },
+      {
+       "word": "the",
+       "start": 6.28,
+       "end": 6.54,
+       "p": 0.795
+      },
+      {
+       "word": "light",
+       "start": 6.54,
+       "end": 7.22,
+       "p": 0.648
+      }
+     ]
+    },
+    {
+     "line": 3,
+     "ref": "code and music share one rhythm every line is right",
+     "hyp": "couldnt use it she wont be done everyone is right",
+     "wer": 0.8,
+     "cer": 0.451,
+     "ref_words": 10,
+     "errors": 8,
+     "asr_failed": null,
+     "asr_retries": 0,
+     "clip_s": [
+      36.27,
+      44.5
+     ],
+     "words": [
+      {
+       "word": "Couldn't",
+       "start": 0.0,
+       "end": 1.08,
+       "p": 0.867
+      },
+      {
+       "word": "use",
+       "start": 1.08,
+       "end": 1.4,
+       "p": 0.954
+      },
+      {
+       "word": "it,",
+       "start": 1.4,
+       "end": 1.74,
+       "p": 0.85
+      },
+      {
+       "word": "she",
+       "start": 1.86,
+       "end": 2.02,
+       "p": 0.457
+      },
+      {
+       "word": "won't",
+       "start": 2.02,
+       "end": 2.96,
+       "p": 0.966
+      },
+      {
+       "word": "be",
+       "start": 2.96,
+       "end": 3.16,
+       "p": 0.604
+      },
+      {
+       "word": "done",
+       "start": 3.16,
+       "end": 3.74,
+       "p": 0.918
+      },
+      {
+       "word": "Everyone",
+       "start": 3.74,
+       "end": 5.24,
+       "p": 0.053
+      },
+      {
+       "word": "is",
+       "start": 5.24,
+       "end": 6.5,
+       "p": 0.918
+      },
+      {
+       "word": "right",
+       "start": 6.5,
+       "end": 7.42,
+       "p": 0.644
+      }
+     ]
+    },
+    {
+     "line": 4,
+     "ref": "light the halls like a new year tree",
+     "hyp": "like the horse like a new tree",
+     "wer": 0.375,
+     "cer": 0.333,
+     "ref_words": 8,
+     "errors": 3,
+     "asr_failed": null,
+     "asr_retries": 0,
+     "clip_s": [
+      44.52,
+      51.86
+     ],
+     "words": [
+      {
+       "word": "Like",
+       "start": 0.0,
+       "end": 1.1,
+       "p": 0.38
+      },
+      {
+       "word": "the",
+       "start": 1.1,
+       "end": 1.84,
+       "p": 0.769
+      },
+      {
+       "word": "horse,",
+       "start": 1.84,
+       "end": 2.94,
+       "p": 0.297
+      },
+      {
+       "word": "like",
+       "start": 3.26,
+       "end": 3.54,
+       "p": 0.946
+      },
+      {
+       "word": "a",
+       "start": 3.54,
+       "end": 3.92,
+       "p": 0.954
+      },
+      {
+       "word": "new",
+       "start": 3.92,
+       "end": 4.64,
+       "p": 0.459
+      },
+      {
+       "word": "tree",
+       "start": 4.64,
+       "end": 5.88,
+       "p": 0.257
+      }
+     ]
+    },
+    {
+     "line": 5,
+     "ref": "one button and the rooms wake up for me",
+     "hyp": "one by ten and the rules we cut for me",
+     "wer": 0.556,
+     "cer": 0.256,
+     "ref_words": 9,
+     "errors": 5,
+     "asr_failed": null,
+     "asr_retries": 0,
+     "clip_s": [
+      51.41,
+      59.26
      ],
      "words": [
       {
        "word": "One",
        "start": 0.0,
-       "end": 0.66,
-       "p": 0.754
+       "end": 0.68,
+       "p": 0.494
       },
       {
        "word": "by",
-       "start": 0.66,
-       "end": 0.94,
-       "p": 0.58
+       "start": 0.68,
+       "end": 0.96,
+       "p": 0.273
+      },
+      {
+       "word": "ten",
+       "start": 0.96,
+       "end": 1.62,
+       "p": 0.878
+      },
+      {
+       "word": "and",
+       "start": 1.62,
+       "end": 2.06,
+       "p": 0.842
       },
       {
        "word": "the",
-       "start": 0.94,
-       "end": 1.18,
-       "p": 0.864
+       "start": 2.06,
+       "end": 2.3,
+       "p": 0.942
       },
       {
-       "word": "another",
-       "start": 1.18,
-       "end": 2.0,
-       "p": 0.219
-      },
-      {
-       "word": "Rose",
-       "start": 2.0,
+       "word": "rules",
+       "start": 2.3,
        "end": 3.34,
-       "p": 0.184
+       "p": 0.755
       },
       {
-       "word": "wake",
+       "word": "we",
        "start": 3.34,
-       "end": 3.84,
-       "p": 0.761
+       "end": 3.8,
+       "p": 0.415
       },
       {
-       "word": "up",
-       "start": 3.84,
-       "end": 4.58,
-       "p": 0.994
+       "word": "cut",
+       "start": 3.8,
+       "end": 4.6,
+       "p": 0.858
       },
       {
        "word": "for",
-       "start": 4.58,
-       "end": 5.14,
-       "p": 0.984
+       "start": 4.6,
+       "end": 5.24,
+       "p": 0.939
       },
       {
        "word": "me",
-       "start": 5.14,
-       "end": 6.32,
-       "p": 0.992
+       "start": 5.24,
+       "end": 6.48,
+       "p": 0.988
       }
      ]
     },
     {
      "line": 6,
      "ref": "sleep now alerts let the bot rest",
-     "hyp": "see now its an abutress",
-     "wer": 0.857,
-     "cer": 0.485,
+     "hyp": "sleep now and sweat on my dress",
+     "wer": 0.714,
+     "cer": 0.455,
      "ref_words": 7,
-     "errors": 6,
+     "errors": 5,
      "asr_failed": null,
      "asr_retries": 0,
      "clip_s": [
-      59.84,
-      67.03
+      59.29,
+      66.64
      ],
      "words": [
       {
-       "word": "See,",
+       "word": "Sleep",
        "start": 0.0,
-       "end": 0.82,
-       "p": 0.48
+       "end": 1.14,
+       "p": 0.236
       },
       {
        "word": "now",
-       "start": 1.16,
-       "end": 1.8,
-       "p": 0.92
+       "start": 1.14,
+       "end": 2.14,
+       "p": 0.871
       },
       {
-       "word": "it's",
-       "start": 1.8,
-       "end": 2.52,
-       "p": 0.933
+       "word": "and",
+       "start": 2.14,
+       "end": 2.48,
+       "p": 0.537
       },
       {
-       "word": "an",
-       "start": 2.52,
-       "end": 2.7,
-       "p": 0.087
+       "word": "sweat",
+       "start": 2.48,
+       "end": 2.88,
+       "p": 0.858
       },
       {
-       "word": "abutress",
-       "start": 2.7,
-       "end": 5.82,
-       "p": 0.501
+       "word": "on",
+       "start": 2.88,
+       "end": 3.86,
+       "p": 0.297
+      },
+      {
+       "word": "my",
+       "start": 3.86,
+       "end": 4.36,
+       "p": 0.083
+      },
+      {
+       "word": "dress",
+       "start": 4.36,
+       "end": 5.96,
+       "p": 0.528
       }
      ]
     },
     {
      "line": 7,
-     "ref": "dashas on vacation she has earned the best",
-     "hyp": "to choose on vacation she has turned a bit",
-     "wer": 0.625,
-     "cer": 0.333,
+     "ref": "umkas on vacation it has earned the best",
+     "hyp": "im cause on vacation it hasnt the best",
+     "wer": 0.5,
+     "cer": 0.275,
      "ref_words": 8,
-     "errors": 5,
+     "errors": 4,
      "asr_failed": null,
      "asr_retries": 0,
      "clip_s": [
-      67.05,
-      75.15
+      66.63,
+      74.71
      ],
      "words": [
       {
-       "word": "To",
+       "word": "I'm",
        "start": 0.0,
-       "end": 0.42,
-       "p": 0.217
+       "end": 0.5,
+       "p": 0.861
       },
       {
-       "word": "choose",
-       "start": 0.42,
-       "end": 0.76,
-       "p": 0.478
+       "word": "cause",
+       "start": 0.5,
+       "end": 0.92,
+       "p": 0.321
       },
       {
        "word": "on",
-       "start": 0.76,
-       "end": 1.64,
-       "p": 0.907
+       "start": 0.92,
+       "end": 1.46,
+       "p": 0.88
       },
       {
        "word": "vacation",
-       "start": 1.64,
+       "start": 1.46,
        "end": 2.5,
-       "p": 0.963
+       "p": 0.981
       },
       {
-       "word": "She",
-       "start": 4.84,
-       "end": 5.8,
-       "p": 0.742
+       "word": "It",
+       "start": 5.4,
+       "end": 5.94,
+       "p": 0.467
       },
       {
-       "word": "has",
-       "start": 5.8,
-       "end": 6.56,
-       "p": 0.795
+       "word": "hasn't",
+       "start": 5.94,
+       "end": 7.02,
+       "p": 0.932
       },
       {
-       "word": "turned",
-       "start": 6.56,
-       "end": 6.92,
-       "p": 0.761
+       "word": "the",
+       "start": 7.02,
+       "end": 7.2,
+       "p": 0.684
       },
       {
-       "word": "a",
-       "start": 6.92,
-       "end": 7.24,
-       "p": 0.392
-      },
-      {
-       "word": "bit",
-       "start": 7.24,
-       "end": 7.72,
-       "p": 0.801
+       "word": "best",
+       "start": 7.2,
+       "end": 7.74,
+       "p": 0.98
       }
      ]
     }
    ],
    "model": "large-v3-turbo",
-   "seconds": 34.6
+   "seconds": 118.5
   },
   "master": {
    "summary": {
-    "wer": 0.493,
-    "cer_mean": 0.286,
-    "worst_line_wer": 0.875,
-    "worst_line_cer": 0.429,
+    "wer": 0.551,
+    "cer_mean": 0.301,
+    "worst_line_wer": 0.857,
+    "worst_line_cer": 0.515,
     "lines": 8,
     "asr_failed_lines": 0
    },
@@ -655,532 +727,562 @@
     {
      "line": 0,
      "ref": "in the dark museum halls the kiosks softly glow",
-     "hyp": "in the dark museum holds the keys to take off",
+     "hyp": "in the dark museum holds the keys of the globe",
      "wer": 0.556,
-     "cer": 0.319,
+     "cer": 0.255,
      "ref_words": 9,
      "errors": 5,
      "asr_failed": null,
      "asr_retries": 0,
      "clip_s": [
-      13.68,
-      21.75
+      13.63,
+      21.8
      ],
      "words": [
       {
        "word": "In",
        "start": 0.0,
        "end": 0.76,
-       "p": 0.891
+       "p": 0.901
       },
       {
        "word": "the",
        "start": 0.76,
-       "end": 1.26,
-       "p": 0.776
+       "end": 1.12,
+       "p": 0.887
       },
       {
        "word": "dark",
-       "start": 1.26,
-       "end": 1.92,
-       "p": 0.753
+       "start": 1.12,
+       "end": 2.06,
+       "p": 0.872
       },
       {
-       "word": "museum,",
-       "start": 1.92,
-       "end": 3.38,
-       "p": 0.578
+       "word": "museum",
+       "start": 2.06,
+       "end": 3.58,
+       "p": 0.966
       },
       {
        "word": "holds",
-       "start": 4.44,
-       "end": 4.76,
-       "p": 0.167
+       "start": 3.58,
+       "end": 4.9,
+       "p": 0.202
       },
       {
        "word": "the",
-       "start": 4.76,
-       "end": 4.98,
-       "p": 0.793
+       "start": 4.9,
+       "end": 5.14,
+       "p": 0.867
       },
       {
        "word": "keys",
-       "start": 4.98,
-       "end": 6.0,
-       "p": 0.658
+       "start": 5.14,
+       "end": 6.18,
+       "p": 0.253
       },
       {
-       "word": "to",
-       "start": 6.0,
-       "end": 6.36,
-       "p": 0.561
+       "word": "of",
+       "start": 6.18,
+       "end": 6.56,
+       "p": 0.657
       },
       {
-       "word": "take",
-       "start": 6.36,
-       "end": 6.68,
-       "p": 0.053
+       "word": "the",
+       "start": 6.56,
+       "end": 6.74,
+       "p": 0.679
       },
       {
-       "word": "off",
-       "start": 6.68,
-       "end": 7.42,
-       "p": 0.589
+       "word": "globe",
+       "start": 6.74,
+       "end": 7.14,
+       "p": 0.233
       }
      ]
     },
     {
      "line": 1,
      "ref": "every heartbeat says im alive steady sure and slow",
-     "hyp": "every heartbeat says im aware steady shore and flow down",
-     "wer": 0.444,
-     "cer": 0.22,
+     "hyp": "every heartbeat says im all a steady assurance of",
+     "wer": 0.556,
+     "cer": 0.24,
      "ref_words": 9,
-     "errors": 4,
+     "errors": 5,
      "asr_failed": null,
      "asr_retries": 0,
      "clip_s": [
-      21.83,
-      29.61
+      21.81,
+      29.23
      ],
      "words": [
       {
        "word": "Every",
        "start": 0.0,
-       "end": 0.64,
-       "p": 0.515
+       "end": 0.62,
+       "p": 0.813
       },
       {
        "word": "heartbeat",
-       "start": 0.64,
-       "end": 1.32,
-       "p": 0.894
+       "start": 0.62,
+       "end": 1.22,
+       "p": 0.711
       },
       {
        "word": "says",
-       "start": 1.32,
-       "end": 2.48,
-       "p": 0.619
+       "start": 1.22,
+       "end": 2.32,
+       "p": 0.537
       },
       {
        "word": "I'm",
-       "start": 2.48,
-       "end": 3.56,
-       "p": 0.731
+       "start": 2.32,
+       "end": 3.34,
+       "p": 0.78
       },
       {
-       "word": "aware",
-       "start": 3.56,
-       "end": 3.94,
-       "p": 0.295
+       "word": "all",
+       "start": 3.34,
+       "end": 3.54,
+       "p": 0.4
       },
       {
-       "word": "Steady,",
-       "start": 3.94,
-       "end": 5.3,
-       "p": 0.793
+       "word": "a",
+       "start": 3.54,
+       "end": 3.74,
+       "p": 0.297
       },
       {
-       "word": "shore,",
-       "start": 5.54,
-       "end": 5.9,
-       "p": 0.183
+       "word": "steady",
+       "start": 3.74,
+       "end": 4.68,
+       "p": 0.646
       },
       {
-       "word": "and",
-       "start": 6.46,
-       "end": 6.62,
-       "p": 0.956
+       "word": "assurance",
+       "start": 4.68,
+       "end": 5.98,
+       "p": 0.58
       },
       {
-       "word": "flow",
-       "start": 6.62,
-       "end": 7.08,
-       "p": 0.65
-      },
-      {
-       "word": "Down",
-       "start": 7.08,
-       "end": 7.76,
-       "p": 0.069
+       "word": "of",
+       "start": 5.98,
+       "end": 6.78,
+       "p": 0.498
       }
      ]
     },
     {
      "line": 2,
-     "ref": "dashas hands upon the keys chopin in the night",
-     "hyp": "dashas hands upon the keys chopin in the night",
-     "wer": 0.0,
-     "cer": 0.0,
+     "ref": "gentle hands upon the keys chopin in the night",
+     "hyp": "gentle hands upon the keys chopin in the light",
+     "wer": 0.111,
+     "cer": 0.022,
      "ref_words": 9,
-     "errors": 0,
+     "errors": 1,
      "asr_failed": null,
      "asr_retries": 0,
      "clip_s": [
-      29.2,
-      37.32
+      28.81,
+      36.72
      ],
      "words": [
       {
-       "word": "Dasha's",
+       "word": "Gentle",
        "start": 0.0,
-       "end": 1.24,
-       "p": 0.703
+       "end": 0.92,
+       "p": 0.784
       },
       {
        "word": "hands",
-       "start": 1.24,
-       "end": 1.72,
-       "p": 0.884
+       "start": 0.92,
+       "end": 1.66,
+       "p": 0.907
       },
       {
        "word": "upon",
-       "start": 1.72,
-       "end": 2.24,
-       "p": 0.817
+       "start": 1.66,
+       "end": 2.32,
+       "p": 0.948
       },
       {
        "word": "the",
-       "start": 2.24,
-       "end": 2.86,
-       "p": 0.971
+       "start": 2.32,
+       "end": 2.82,
+       "p": 0.611
       },
       {
        "word": "keys",
-       "start": 2.86,
-       "end": 3.62,
-       "p": 0.593
+       "start": 2.82,
+       "end": 3.54,
+       "p": 0.616
       },
       {
        "word": "Chopin",
-       "start": 3.62,
-       "end": 6.06,
-       "p": 0.892
+       "start": 3.54,
+       "end": 5.9,
+       "p": 0.927
       },
       {
        "word": "in",
-       "start": 6.06,
-       "end": 6.44,
-       "p": 0.924
+       "start": 5.9,
+       "end": 6.28,
+       "p": 0.503
       },
       {
        "word": "the",
-       "start": 6.44,
-       "end": 6.68,
-       "p": 0.998
+       "start": 6.28,
+       "end": 6.54,
+       "p": 0.786
       },
       {
-       "word": "night",
-       "start": 6.68,
-       "end": 7.44,
-       "p": 0.901
+       "word": "light",
+       "start": 6.54,
+       "end": 7.22,
+       "p": 0.54
       }
      ]
     },
     {
      "line": 3,
      "ref": "code and music share one rhythm every line is right",
-     "hyp": "golden music share one rhythm everyone is like",
+     "hyp": "couldnt use it to share one reason every line is right",
      "wer": 0.5,
-     "cer": 0.235,
+     "cer": 0.333,
      "ref_words": 10,
      "errors": 5,
      "asr_failed": null,
      "asr_retries": 0,
      "clip_s": [
-      36.9,
-      45.17
+      36.27,
+      44.5
      ],
      "words": [
       {
-       "word": "Golden",
+       "word": "Couldn't",
        "start": 0.0,
-       "end": 0.94,
-       "p": 0.321
+       "end": 1.08,
+       "p": 0.884
       },
       {
-       "word": "music,",
-       "start": 0.94,
-       "end": 1.6,
-       "p": 0.633
-      },
-      {
-       "word": "share",
-       "start": 1.6,
-       "end": 2.44,
-       "p": 0.543
-      },
-      {
-       "word": "one",
-       "start": 2.44,
-       "end": 3.0,
-       "p": 0.761
-      },
-      {
-       "word": "rhythm",
-       "start": 3.0,
-       "end": 3.8,
-       "p": 0.988
-      },
-      {
-       "word": "Everyone",
-       "start": 3.8,
-       "end": 5.54,
-       "p": 0.563
-      },
-      {
-       "word": "is",
-       "start": 5.54,
-       "end": 6.58,
+       "word": "use",
+       "start": 1.08,
+       "end": 1.44,
        "p": 0.961
       },
       {
-       "word": "like",
-       "start": 6.58,
-       "end": 7.52,
-       "p": 0.732
+       "word": "it",
+       "start": 1.44,
+       "end": 1.74,
+       "p": 0.622
+      },
+      {
+       "word": "to",
+       "start": 1.74,
+       "end": 2.02,
+       "p": 0.769
+      },
+      {
+       "word": "share",
+       "start": 2.02,
+       "end": 2.24,
+       "p": 0.829
+      },
+      {
+       "word": "one",
+       "start": 2.24,
+       "end": 2.86,
+       "p": 0.863
+      },
+      {
+       "word": "reason",
+       "start": 2.86,
+       "end": 3.66,
+       "p": 0.956
+      },
+      {
+       "word": "Every",
+       "start": 4.46,
+       "end": 5.08,
+       "p": 0.188
+      },
+      {
+       "word": "line",
+       "start": 5.08,
+       "end": 6.18,
+       "p": 0.901
+      },
+      {
+       "word": "is",
+       "start": 6.18,
+       "end": 6.5,
+       "p": 0.98
+      },
+      {
+       "word": "right",
+       "start": 6.5,
+       "end": 7.4,
+       "p": 0.431
       }
      ]
     },
     {
      "line": 4,
      "ref": "light the halls like a new year tree",
-     "hyp": "light the holes like a nudity",
+     "hyp": "like the horse like a guillet tree",
      "wer": 0.5,
-     "cer": 0.361,
+     "cer": 0.389,
      "ref_words": 8,
      "errors": 4,
      "asr_failed": null,
      "asr_retries": 0,
      "clip_s": [
-      45.2,
-      52.62
+      44.52,
+      51.86
      ],
      "words": [
       {
-       "word": "Light",
+       "word": "Like",
        "start": 0.0,
-       "end": 1.22,
-       "p": 0.077
+       "end": 1.1,
+       "p": 0.623
       },
       {
        "word": "the",
-       "start": 1.22,
-       "end": 1.88,
-       "p": 0.779
+       "start": 1.1,
+       "end": 1.84,
+       "p": 0.872
       },
       {
-       "word": "holes",
-       "start": 1.88,
-       "end": 3.0,
-       "p": 0.559
+       "word": "horse,",
+       "start": 1.84,
+       "end": 2.96,
+       "p": 0.252
       },
       {
        "word": "like",
-       "start": 3.0,
-       "end": 3.58,
-       "p": 0.624
+       "start": 3.26,
+       "end": 3.54,
+       "p": 0.921
       },
       {
        "word": "a",
-       "start": 3.58,
-       "end": 4.02,
-       "p": 0.815
+       "start": 3.54,
+       "end": 3.9,
+       "p": 0.659
       },
       {
-       "word": "nudity",
-       "start": 4.02,
-       "end": 6.3,
-       "p": 0.673
+       "word": "guillet",
+       "start": 3.9,
+       "end": 5.62,
+       "p": 0.353
+      },
+      {
+       "word": "tree",
+       "start": 5.62,
+       "end": 6.0,
+       "p": 0.865
       }
      ]
     },
     {
      "line": 5,
      "ref": "one button and the rooms wake up for me",
-     "hyp": "what madonna and the rules make up for me",
-     "wer": 0.444,
-     "cer": 0.359,
+     "hyp": "one but an end the rules were cut for me",
+     "wer": 0.667,
+     "cer": 0.256,
      "ref_words": 9,
-     "errors": 4,
+     "errors": 6,
      "asr_failed": null,
      "asr_retries": 0,
      "clip_s": [
-      52.17,
-      59.83
+      51.41,
+      59.26
      ],
      "words": [
       {
-       "word": "What",
+       "word": "One",
        "start": 0.0,
-       "end": 0.66,
-       "p": 0.302
+       "end": 0.68,
+       "p": 0.395
       },
       {
-       "word": "Madonna",
-       "start": 0.66,
-       "end": 1.58,
-       "p": 0.359
+       "word": "but",
+       "start": 0.68,
+       "end": 1.0,
+       "p": 0.611
       },
       {
-       "word": "and",
-       "start": 1.58,
-       "end": 2.06,
-       "p": 0.544
+       "word": "an",
+       "start": 1.0,
+       "end": 1.64,
+       "p": 0.837
+      },
+      {
+       "word": "end,",
+       "start": 1.64,
+       "end": 2.08,
+       "p": 0.667
       },
       {
        "word": "the",
-       "start": 2.06,
-       "end": 2.38,
-       "p": 0.748
+       "start": 2.2,
+       "end": 2.32,
+       "p": 0.925
       },
       {
        "word": "rules",
-       "start": 2.38,
-       "end": 3.28,
-       "p": 0.544
+       "start": 2.32,
+       "end": 3.34,
+       "p": 0.65
       },
       {
-       "word": "make",
-       "start": 3.28,
-       "end": 3.8,
-       "p": 0.867
+       "word": "were",
+       "start": 3.34,
+       "end": 3.84,
+       "p": 0.162
       },
       {
-       "word": "up",
-       "start": 3.8,
-       "end": 4.64,
-       "p": 0.991
+       "word": "cut",
+       "start": 3.84,
+       "end": 4.42,
+       "p": 0.942
       },
       {
        "word": "for",
-       "start": 4.64,
-       "end": 5.76,
-       "p": 0.995
+       "start": 4.42,
+       "end": 5.26,
+       "p": 0.983
       },
       {
        "word": "me",
-       "start": 5.76,
-       "end": 6.4,
-       "p": 0.996
+       "start": 5.26,
+       "end": 6.5,
+       "p": 0.993
       }
      ]
     },
     {
      "line": 6,
      "ref": "sleep now alerts let the bot rest",
-     "hyp": "see now its in the buttress",
-     "wer": 0.714,
-     "cer": 0.364,
+     "hyp": "seek now the sweat of my dress",
+     "wer": 0.857,
+     "cer": 0.515,
      "ref_words": 7,
-     "errors": 5,
+     "errors": 6,
      "asr_failed": null,
      "asr_retries": 0,
      "clip_s": [
-      59.84,
-      67.03
+      59.29,
+      66.64
      ],
      "words": [
       {
-       "word": "See",
+       "word": "Seek",
        "start": 0.0,
-       "end": 0.78,
-       "p": 0.28
+       "end": 1.16,
+       "p": 0.626
       },
       {
-       "word": "now,",
-       "start": 0.78,
-       "end": 1.64,
-       "p": 0.549
-      },
-      {
-       "word": "it's",
-       "start": 1.64,
-       "end": 2.54,
-       "p": 0.88
-      },
-      {
-       "word": "in",
-       "start": 2.54,
-       "end": 2.92,
-       "p": 0.2
+       "word": "now",
+       "start": 1.16,
+       "end": 2.08,
+       "p": 0.842
       },
       {
        "word": "the",
-       "start": 2.92,
-       "end": 3.38,
-       "p": 0.892
+       "start": 2.08,
+       "end": 2.4,
+       "p": 0.099
       },
       {
-       "word": "buttress",
-       "start": 3.38,
-       "end": 5.8,
-       "p": 0.497
+       "word": "sweat",
+       "start": 2.4,
+       "end": 3.04,
+       "p": 0.841
+      },
+      {
+       "word": "of",
+       "start": 3.04,
+       "end": 3.92,
+       "p": 0.723
+      },
+      {
+       "word": "my",
+       "start": 3.92,
+       "end": 5.62,
+       "p": 0.248
+      },
+      {
+       "word": "dress",
+       "start": 5.62,
+       "end": 6.46,
+       "p": 0.734
       }
      ]
     },
     {
      "line": 7,
-     "ref": "dashas on vacation she has earned the best",
-     "hyp": "this is a vacation she hasnt been",
-     "wer": 0.875,
-     "cer": 0.429,
+     "ref": "umkas on vacation it has earned the best",
+     "hyp": "im cause on vacation it hasnt been",
+     "wer": 0.75,
+     "cer": 0.4,
      "ref_words": 8,
-     "errors": 7,
+     "errors": 6,
      "asr_failed": null,
      "asr_retries": 0,
      "clip_s": [
-      67.05,
-      75.65
+      66.63,
+      75.21
      ],
      "words": [
       {
-       "word": "This",
+       "word": "I'm",
        "start": 0.0,
-       "end": 0.42,
-       "p": 0.458
+       "end": 0.48,
+       "p": 0.9
       },
       {
-       "word": "is",
-       "start": 0.42,
-       "end": 0.98,
-       "p": 0.929
+       "word": "cause",
+       "start": 0.48,
+       "end": 0.9,
+       "p": 0.288
       },
       {
-       "word": "a",
-       "start": 0.98,
-       "end": 1.54,
-       "p": 0.762
+       "word": "on",
+       "start": 0.9,
+       "end": 1.46,
+       "p": 0.91
       },
       {
        "word": "vacation",
-       "start": 1.54,
-       "end": 2.46,
-       "p": 0.941
+       "start": 1.46,
+       "end": 2.5,
+       "p": 0.984
       },
       {
-       "word": "She",
-       "start": 4.76,
-       "end": 5.88,
-       "p": 0.825
+       "word": "It",
+       "start": 4.78,
+       "end": 5.9,
+       "p": 0.551
       },
       {
        "word": "hasn't",
-       "start": 5.88,
-       "end": 7.0,
-       "p": 0.813
+       "start": 5.9,
+       "end": 7.02,
+       "p": 0.969
       },
       {
        "word": "been",
-       "start": 7.0,
-       "end": 7.3,
-       "p": 0.737
+       "start": 7.02,
+       "end": 7.26,
+       "p": 0.273
       }
      ]
     }
    ],
    "model": "large-v3-turbo",
-   "seconds": 36.3
+   "seconds": 134.5
   }
  },
  "checks": {

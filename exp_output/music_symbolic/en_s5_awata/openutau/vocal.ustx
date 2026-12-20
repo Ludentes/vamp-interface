@@ -1,0 +1,3677 @@
+id: 7510ee65-de91-4a9f-b959-1b795d240846
+name: New Project
+comment: ""
+output_dir: Vocal
+cache_dir: UCache
+ustx_version: "0.10"
+bpm: 120
+beat_per_bar: 4
+beat_unit: 4
+expressions:
+  dyn:
+    name: dynamics (curve)
+    abbr: dyn
+    type: Curve
+    min: -240
+    max: 120
+    default_value: 0
+    is_flag: false
+    flag: ""
+    skip_output_if_default: false
+  pitd:
+    name: pitch deviation (curve)
+    abbr: pitd
+    type: Curve
+    min: -1200
+    max: 1200
+    default_value: 0
+    is_flag: false
+    flag: ""
+    skip_output_if_default: false
+  clr:
+    name: voice color
+    abbr: clr
+    type: Options
+    min: 0
+    max: -1
+    default_value: 0
+    is_flag: false
+    options: []
+    skip_output_if_default: false
+  eng:
+    name: resampler engine
+    abbr: eng
+    type: Options
+    min: 0
+    max: 1
+    default_value: 0
+    is_flag: false
+    options:
+    - ""
+    - worldline
+    skip_output_if_default: false
+  vel:
+    name: velocity
+    abbr: vel
+    type: Numerical
+    min: 0
+    max: 200
+    default_value: 100
+    is_flag: false
+    flag: ""
+    skip_output_if_default: false
+  vol:
+    name: volume
+    abbr: vol
+    type: Numerical
+    min: 0
+    max: 200
+    default_value: 100
+    is_flag: false
+    flag: ""
+    skip_output_if_default: false
+  atk:
+    name: attack
+    abbr: atk
+    type: Numerical
+    min: 0
+    max: 200
+    default_value: 100
+    is_flag: false
+    flag: ""
+    skip_output_if_default: false
+  dec:
+    name: decay
+    abbr: dec
+    type: Numerical
+    min: 0
+    max: 100
+    default_value: 0
+    is_flag: false
+    flag: ""
+    skip_output_if_default: false
+  gen:
+    name: gender
+    abbr: gen
+    type: Numerical
+    min: -100
+    max: 100
+    default_value: 0
+    is_flag: true
+    flag: g
+    skip_output_if_default: false
+  genc:
+    name: gender (curve)
+    abbr: genc
+    type: Curve
+    min: -100
+    max: 100
+    default_value: 0
+    is_flag: false
+    flag: ""
+    skip_output_if_default: false
+  bre:
+    name: breath
+    abbr: bre
+    type: Numerical
+    min: 0
+    max: 100
+    default_value: 0
+    is_flag: true
+    flag: B
+    skip_output_if_default: false
+  brec:
+    name: breathiness (curve)
+    abbr: brec
+    type: Curve
+    min: -100
+    max: 100
+    default_value: 0
+    is_flag: false
+    flag: ""
+    skip_output_if_default: false
+  lpf:
+    name: lowpass
+    abbr: lpf
+    type: Numerical
+    min: 0
+    max: 100
+    default_value: 0
+    is_flag: true
+    flag: H
+    skip_output_if_default: false
+  norm:
+    name: normalize
+    abbr: norm
+    type: Numerical
+    min: 0
+    max: 100
+    default_value: 86
+    is_flag: true
+    flag: P
+    skip_output_if_default: false
+  mod:
+    name: modulation
+    abbr: mod
+    type: Numerical
+    min: 0
+    max: 100
+    default_value: 0
+    is_flag: false
+    flag: ""
+    skip_output_if_default: false
+  mod+:
+    name: modulation plus
+    abbr: mod+
+    type: Numerical
+    min: 0
+    max: 100
+    default_value: 0
+    is_flag: false
+    flag: ""
+    skip_output_if_default: false
+  alt:
+    name: alternate
+    abbr: alt
+    type: Numerical
+    min: 0
+    max: 16
+    default_value: 0
+    is_flag: false
+    flag: ""
+    skip_output_if_default: false
+  dir:
+    name: direct
+    abbr: dir
+    type: Options
+    min: 0
+    max: 1
+    default_value: 0
+    is_flag: false
+    options:
+    - off
+    - on
+    skip_output_if_default: false
+  shft:
+    name: tone shift
+    abbr: shft
+    type: Numerical
+    min: -36
+    max: 36
+    default_value: 0
+    is_flag: false
+    flag: ""
+    skip_output_if_default: false
+  shfc:
+    name: tone shift (curve)
+    abbr: shfc
+    type: Curve
+    min: -1200
+    max: 1200
+    default_value: 0
+    is_flag: false
+    flag: ""
+    skip_output_if_default: false
+  tenc:
+    name: tension (curve)
+    abbr: tenc
+    type: Curve
+    min: -100
+    max: 100
+    default_value: 0
+    is_flag: false
+    flag: ""
+    skip_output_if_default: false
+  voic:
+    name: voicing (curve)
+    abbr: voic
+    type: Curve
+    min: 0
+    max: 100
+    default_value: 100
+    is_flag: false
+    flag: ""
+    skip_output_if_default: false
+  clry:
+    name: voice color y
+    abbr: clry
+    type: Options
+    min: 0
+    max: -1
+    default_value: 0
+    is_flag: false
+    options: []
+    skip_output_if_default: false
+  xsy:
+    name: cross synthesis (curve)
+    abbr: xsy
+    type: Curve
+    min: 0
+    max: 100
+    default_value: 0
+    is_flag: false
+    flag: ""
+    skip_output_if_default: false
+  grwc:
+    name: growl (curve)
+    abbr: grwc
+    type: Curve
+    min: 0
+    max: 100
+    default_value: 0
+    is_flag: false
+    flag: ""
+    skip_output_if_default: false
+  rpit:
+    name: rendered pitch (masked curve)
+    abbr: rpit
+    type: MaskedCurve
+    min: 2400
+    max: 10800
+    default_value: 6000
+    is_flag: false
+    flag: ""
+    skip_output_if_default: false
+  pito:
+    name: pitch override (masked curve)
+    abbr: pito
+    type: MaskedCurve
+    min: 2400
+    max: 10800
+    default_value: 6000
+    is_flag: false
+    flag: ""
+    skip_output_if_default: false
+exp_selectors:
+- dyn
+- pitd
+- clr
+- eng
+- vel
+- vol
+- atk
+- dec
+- gen
+- bre
+exp_primary: 0
+exp_secondary: 1
+key: 0
+time_signatures:
+- bar_position: 0
+  beat_per_bar: 4
+  beat_unit: 4
+tempos:
+- position: 0
+  bpm: 70.16846278440156
+- position: 480
+  bpm: 67.15277816639339
+- position: 960
+  bpm: 64.46144077766283
+- position: 1440
+  bpm: 63.37356498483788
+- position: 1920
+  bpm: 63.41140686660988
+- position: 2400
+  bpm: 63.51115044097909
+- position: 2880
+  bpm: 63.592802566605506
+- position: 3360
+  bpm: 63.74942227086067
+- position: 3840
+  bpm: 63.943252494852565
+- position: 4320
+  bpm: 64.43582674924477
+- position: 4800
+  bpm: 64.95383406244012
+- position: 5280
+  bpm: 65.52099565705001
+- position: 5760
+  bpm: 65.35178867845613
+- position: 6240
+  bpm: 64.57681735308236
+- position: 6720
+  bpm: 61.91809886669239
+- position: 7200
+  bpm: 59.773160854556956
+- position: 8160
+  bpm: 60.78774843192937
+- position: 8640
+  bpm: 62.72797699137804
+- position: 9120
+  bpm: 63.88279636293946
+- position: 9600
+  bpm: 63.26351150446956
+- position: 10080
+  bpm: 61.76550520065554
+- position: 10560
+  bpm: 65.38426331550522
+- position: 11040
+  bpm: 65.30846822253207
+- position: 11520
+  bpm: 64.91918643275562
+- position: 12000
+  bpm: 65.35983311455945
+- position: 12480
+  bpm: 65.44038653454979
+- position: 12960
+  bpm: 65.570044106783
+- position: 13440
+  bpm: 64.08969138677274
+- position: 13920
+  bpm: 61.34022252188057
+- position: 14400
+  bpm: 63.59900403959674
+- position: 14880
+  bpm: 63.018391917681186
+- position: 15360
+  bpm: 63.21032603886171
+- position: 15840
+  bpm: 64.31660922836149
+- position: 16320
+  bpm: 64.90099893454193
+- position: 16800
+  bpm: 65.31088525639422
+- position: 17280
+  bpm: 64.58780065621205
+- position: 17760
+  bpm: 62.87614342886664
+- position: 18240
+  bpm: 66.69334400426837
+- position: 18720
+  bpm: 66.74951022546873
+- position: 19200
+  bpm: 67.05356574099218
+- position: 19680
+  bpm: 67.51571428249926
+- position: 20160
+  bpm: 67.44445106399242
+- position: 20640
+  bpm: 66.64563626588944
+- position: 21120
+  bpm: 65.56309409724537
+- position: 21600
+  bpm: 62.77286580102884
+- position: 22080
+  bpm: 60.43263725007327
+- position: 22560
+  bpm: 65.42982487707371
+- position: 23040
+  bpm: 65.99469402660026
+- position: 23520
+  bpm: 66.51877326078352
+- position: 24000
+  bpm: 66.42473302792718
+- position: 24480
+  bpm: 66.2174182711515
+- position: 24960
+  bpm: 66.13064108145642
+- position: 25440
+  bpm: 63.988737982115154
+- position: 25920
+  bpm: 61.63068632959475
+- position: 26400
+  bpm: 66.21712595600977
+- position: 26880
+  bpm: 66.30046708679063
+- position: 27360
+  bpm: 66.38071330501826
+- position: 27840
+  bpm: 66.14361763697516
+- position: 28320
+  bpm: 65.83119564811909
+- position: 28800
+  bpm: 65.4436699064919
+- position: 29280
+  bpm: 62.904554918821674
+- position: 29760
+  bpm: 60.130724194398624
+- position: 30240
+  bpm: 64.70718918440902
+- position: 30720
+  bpm: 65.1008466365105
+- position: 31200
+  bpm: 65.64084611050637
+- position: 31680
+  bpm: 65.69856185848091
+- position: 32160
+  bpm: 65.84008102719305
+- position: 32640
+  bpm: 66.36632218858433
+- position: 33120
+  bpm: 64.74328746990787
+- position: 33600
+  bpm: 62.53902174377554
+- position: 34080
+  bpm: 67.29361888258946
+- position: 34560
+  bpm: 67.3298658452423
+- position: 35040
+  bpm: 67.4549148213063
+- position: 35520
+  bpm: 67.34596294625119
+- position: 36000
+  bpm: 67.1604451842043
+- position: 36480
+  bpm: 67.36017711235903
+- position: 36960
+  bpm: 67.2168741240801
+- position: 37440
+  bpm: 65.55335223454989
+- position: 37920
+  bpm: 62.405416790177384
+- position: 38400
+  bpm: 65.57842906873167
+- position: 38880
+  bpm: 65.90654451987082
+- position: 39360
+  bpm: 66.69438188758438
+- position: 39840
+  bpm: 67.45309480420053
+- position: 40320
+  bpm: 67.75060100428975
+- position: 40800
+  bpm: 67.49148763612189
+- position: 41280
+  bpm: 66.78599097053402
+- position: 41760
+  bpm: 66.55522364219024
+- position: 42240
+  bpm: 66.40414893122522
+- position: 42720
+  bpm: 66.98447076686055
+- position: 43200
+  bpm: 67.27286997275448
+- position: 43680
+  bpm: 67.50583925509557
+- position: 44160
+  bpm: 65.84087577143559
+- position: 44640
+  bpm: 61.3693967183738
+- position: 45120
+  bpm: 57.03600968471444
+- position: 45600
+  bpm: 52.22095731458949
+- position: 46080
+  bpm: 49.68643717605478
+- position: 46560
+  bpm: 47.444932248636746
+- position: 47040
+  bpm: 45.20346077695709
+- position: 47520
+  bpm: 42.961970064099255
+tracks:
+- id: b970708a-841d-4ffa-907a-55d22f398e7b
+  singer: Awata_Weak_DS_v3
+  phonemizer: OpenUtau.Core.DiffSinger.DiffSingerEnglishPhonemizer
+  renderer_settings:
+    renderer: DIFFSINGER
+  track_name: Vocal
+  track_color: Blue
+  mute: false
+  solo: false
+  volume: 0
+  pan: 0
+  track_expressions: []
+  voice_color_names:
+  - ""
+voice_parts:
+- id: db3f0cd6-fcbd-4b87-868a-a4aa992da798
+  duration: 0
+  name: Vocal
+  comment: ""
+  track_no: 0
+  position: 0
+  notes:
+  - id: 5e2ca6c4-cb4a-4b2d-b49c-be890b1879bc
+    position: 6960
+    duration: 240
+    tone: 60
+    lyric: AP
+    pitch:
+      data:
+      - {x: -40, y: 0, shape: io}
+      - {x: 40, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions:
+    - {index: 0, abbr: clr, value: 4}
+    - {index: 1, abbr: clr, value: 4}
+    - {index: 2, abbr: clr, value: 4}
+    - {index: 3, abbr: clr, value: 4}
+    - {index: 4, abbr: clr, value: 4}
+    - {index: 5, abbr: clr, value: 4}
+    - {index: 6, abbr: clr, value: 4}
+    - {index: 7, abbr: clr, value: 4}
+    - {index: 8, abbr: clr, value: 4}
+    - {index: 9, abbr: clr, value: 4}
+    - {index: 10, abbr: clr, value: 4}
+    - {index: 11, abbr: clr, value: 4}
+    - {index: 12, abbr: clr, value: 4}
+    - {index: 13, abbr: clr, value: 4}
+    - {index: 14, abbr: clr, value: 4}
+    - {index: 15, abbr: clr, value: 4}
+    phoneme_overrides: []
+  - id: 6750dbdf-b6a7-4d8f-afd7-9aa65322782d
+    position: 7200
+    duration: 240
+    tone: 60
+    lyric: in
+    pitch:
+      data:
+      - {x: -40, y: 0, shape: io}
+      - {x: 40, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions:
+    - {index: 0, abbr: clr, value: 4}
+    - {index: 1, abbr: clr, value: 4}
+    - {index: 2, abbr: clr, value: 4}
+    - {index: 3, abbr: clr, value: 4}
+    - {index: 4, abbr: clr, value: 4}
+    - {index: 5, abbr: clr, value: 4}
+    - {index: 6, abbr: clr, value: 4}
+    - {index: 7, abbr: clr, value: 4}
+    - {index: 8, abbr: clr, value: 4}
+    - {index: 9, abbr: clr, value: 4}
+    - {index: 10, abbr: clr, value: 4}
+    - {index: 11, abbr: clr, value: 4}
+    - {index: 12, abbr: clr, value: 4}
+    - {index: 13, abbr: clr, value: 4}
+    - {index: 14, abbr: clr, value: 4}
+    - {index: 15, abbr: clr, value: 4}
+    phoneme_overrides: []
+  - id: 7b601433-1562-46a3-bec7-eeed287a1cac
+    position: 7440
+    duration: 240
+    tone: 62
+    lyric: the
+    pitch:
+      data:
+      - {x: -40, y: 0, shape: io}
+      - {x: 40, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions:
+    - {index: 0, abbr: clr, value: 4}
+    - {index: 1, abbr: clr, value: 4}
+    - {index: 2, abbr: clr, value: 4}
+    - {index: 3, abbr: clr, value: 4}
+    - {index: 4, abbr: clr, value: 4}
+    - {index: 5, abbr: clr, value: 4}
+    - {index: 6, abbr: clr, value: 4}
+    - {index: 7, abbr: clr, value: 4}
+    - {index: 8, abbr: clr, value: 4}
+    - {index: 9, abbr: clr, value: 4}
+    - {index: 10, abbr: clr, value: 4}
+    - {index: 11, abbr: clr, value: 4}
+    - {index: 12, abbr: clr, value: 4}
+    - {index: 13, abbr: clr, value: 4}
+    - {index: 14, abbr: clr, value: 4}
+    - {index: 15, abbr: clr, value: 4}
+    phoneme_overrides: []
+  - id: 315c909c-1c54-4c73-b18d-0e3c89c0091b
+    position: 7680
+    duration: 480
+    tone: 64
+    lyric: dark
+    pitch:
+      data:
+      - {x: -40, y: 0, shape: io}
+      - {x: 40, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions:
+    - {index: 0, abbr: clr, value: 4}
+    - {index: 1, abbr: clr, value: 4}
+    - {index: 2, abbr: clr, value: 4}
+    - {index: 3, abbr: clr, value: 4}
+    - {index: 4, abbr: clr, value: 4}
+    - {index: 5, abbr: clr, value: 4}
+    - {index: 6, abbr: clr, value: 4}
+    - {index: 7, abbr: clr, value: 4}
+    - {index: 8, abbr: clr, value: 4}
+    - {index: 9, abbr: clr, value: 4}
+    - {index: 10, abbr: clr, value: 4}
+    - {index: 11, abbr: clr, value: 4}
+    - {index: 12, abbr: clr, value: 4}
+    - {index: 13, abbr: clr, value: 4}
+    - {index: 14, abbr: clr, value: 4}
+    - {index: 15, abbr: clr, value: 4}
+    phoneme_overrides: []
+  - id: 22ea5dda-4d97-4606-902f-ec8ee3ced8c5
+    position: 8160
+    duration: 480
+    tone: 67
+    lyric: museum
+    pitch:
+      data:
+      - {x: -40, y: 0, shape: io}
+      - {x: 40, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions:
+    - {index: 0, abbr: clr, value: 4}
+    - {index: 1, abbr: clr, value: 4}
+    - {index: 2, abbr: clr, value: 4}
+    - {index: 3, abbr: clr, value: 4}
+    - {index: 4, abbr: clr, value: 4}
+    - {index: 5, abbr: clr, value: 4}
+    - {index: 6, abbr: clr, value: 4}
+    - {index: 7, abbr: clr, value: 4}
+    - {index: 8, abbr: clr, value: 4}
+    - {index: 9, abbr: clr, value: 4}
+    - {index: 10, abbr: clr, value: 4}
+    - {index: 11, abbr: clr, value: 4}
+    - {index: 12, abbr: clr, value: 4}
+    - {index: 13, abbr: clr, value: 4}
+    - {index: 14, abbr: clr, value: 4}
+    - {index: 15, abbr: clr, value: 4}
+    phoneme_overrides: []
+  - id: 54859699-b2c0-4e8e-8f24-7e059b96abfc
+    position: 8640
+    duration: 120
+    tone: 67
+    lyric: +
+    pitch:
+      data:
+      - {x: -40, y: 0, shape: io}
+      - {x: 40, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions:
+    - {index: 0, abbr: clr, value: 4}
+    - {index: 1, abbr: clr, value: 4}
+    - {index: 2, abbr: clr, value: 4}
+    - {index: 3, abbr: clr, value: 4}
+    - {index: 4, abbr: clr, value: 4}
+    - {index: 5, abbr: clr, value: 4}
+    - {index: 6, abbr: clr, value: 4}
+    - {index: 7, abbr: clr, value: 4}
+    - {index: 8, abbr: clr, value: 4}
+    - {index: 9, abbr: clr, value: 4}
+    - {index: 10, abbr: clr, value: 4}
+    - {index: 11, abbr: clr, value: 4}
+    - {index: 12, abbr: clr, value: 4}
+    - {index: 13, abbr: clr, value: 4}
+    - {index: 14, abbr: clr, value: 4}
+    - {index: 15, abbr: clr, value: 4}
+    phoneme_overrides: []
+  - id: f22a6adb-2beb-4d17-b950-b1c3a7207151
+    position: 8760
+    duration: 240
+    tone: 64
+    lyric: +
+    pitch:
+      data:
+      - {x: -40, y: 0, shape: io}
+      - {x: 40, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions:
+    - {index: 0, abbr: clr, value: 4}
+    - {index: 1, abbr: clr, value: 4}
+    - {index: 2, abbr: clr, value: 4}
+    - {index: 3, abbr: clr, value: 4}
+    - {index: 4, abbr: clr, value: 4}
+    - {index: 5, abbr: clr, value: 4}
+    - {index: 6, abbr: clr, value: 4}
+    - {index: 7, abbr: clr, value: 4}
+    - {index: 8, abbr: clr, value: 4}
+    - {index: 9, abbr: clr, value: 4}
+    - {index: 10, abbr: clr, value: 4}
+    - {index: 11, abbr: clr, value: 4}
+    - {index: 12, abbr: clr, value: 4}
+    - {index: 13, abbr: clr, value: 4}
+    - {index: 14, abbr: clr, value: 4}
+    - {index: 15, abbr: clr, value: 4}
+    phoneme_overrides: []
+  - id: 71dd616b-bb01-478b-9a29-77fe738bcf62
+    position: 9000
+    duration: 360
+    tone: 64
+    lyric: +~
+    pitch:
+      data:
+      - {x: -40, y: 0, shape: io}
+      - {x: 40, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions:
+    - {index: 0, abbr: clr, value: 4}
+    - {index: 1, abbr: clr, value: 4}
+    - {index: 2, abbr: clr, value: 4}
+    - {index: 3, abbr: clr, value: 4}
+    - {index: 4, abbr: clr, value: 4}
+    - {index: 5, abbr: clr, value: 4}
+    - {index: 6, abbr: clr, value: 4}
+    - {index: 7, abbr: clr, value: 4}
+    - {index: 8, abbr: clr, value: 4}
+    - {index: 9, abbr: clr, value: 4}
+    - {index: 10, abbr: clr, value: 4}
+    - {index: 11, abbr: clr, value: 4}
+    - {index: 12, abbr: clr, value: 4}
+    - {index: 13, abbr: clr, value: 4}
+    - {index: 14, abbr: clr, value: 4}
+    - {index: 15, abbr: clr, value: 4}
+    phoneme_overrides: []
+  - id: 440ef180-30bf-44d3-84b3-f77bd6cb53b3
+    position: 9360
+    duration: 120
+    tone: 62
+    lyric: halls
+    pitch:
+      data:
+      - {x: -40, y: 0, shape: io}
+      - {x: 40, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions:
+    - {index: 0, abbr: clr, value: 4}
+    - {index: 1, abbr: clr, value: 4}
+    - {index: 2, abbr: clr, value: 4}
+    - {index: 3, abbr: clr, value: 4}
+    - {index: 4, abbr: clr, value: 4}
+    - {index: 5, abbr: clr, value: 4}
+    - {index: 6, abbr: clr, value: 4}
+    - {index: 7, abbr: clr, value: 4}
+    - {index: 8, abbr: clr, value: 4}
+    - {index: 9, abbr: clr, value: 4}
+    - {index: 10, abbr: clr, value: 4}
+    - {index: 11, abbr: clr, value: 4}
+    - {index: 12, abbr: clr, value: 4}
+    - {index: 13, abbr: clr, value: 4}
+    - {index: 14, abbr: clr, value: 4}
+    - {index: 15, abbr: clr, value: 4}
+    phoneme_overrides: []
+  - id: 63485b44-f7b9-4a4d-87f5-7a5d7936f9e5
+    position: 9480
+    duration: 120
+    tone: 60
+    lyric: the
+    pitch:
+      data:
+      - {x: -40, y: 0, shape: io}
+      - {x: 40, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions:
+    - {index: 0, abbr: clr, value: 4}
+    - {index: 1, abbr: clr, value: 4}
+    - {index: 2, abbr: clr, value: 4}
+    - {index: 3, abbr: clr, value: 4}
+    - {index: 4, abbr: clr, value: 4}
+    - {index: 5, abbr: clr, value: 4}
+    - {index: 6, abbr: clr, value: 4}
+    - {index: 7, abbr: clr, value: 4}
+    - {index: 8, abbr: clr, value: 4}
+    - {index: 9, abbr: clr, value: 4}
+    - {index: 10, abbr: clr, value: 4}
+    - {index: 11, abbr: clr, value: 4}
+    - {index: 12, abbr: clr, value: 4}
+    - {index: 13, abbr: clr, value: 4}
+    - {index: 14, abbr: clr, value: 4}
+    - {index: 15, abbr: clr, value: 4}
+    phoneme_overrides: []
+  - id: d4251a3f-a61c-4a1a-a3fa-a29cec29d578
+    position: 9600
+    duration: 480
+    tone: 64
+    lyric: kiosks
+    pitch:
+      data:
+      - {x: -40, y: 0, shape: io}
+      - {x: 40, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions:
+    - {index: 0, abbr: clr, value: 4}
+    - {index: 1, abbr: clr, value: 4}
+    - {index: 2, abbr: clr, value: 4}
+    - {index: 3, abbr: clr, value: 4}
+    - {index: 4, abbr: clr, value: 4}
+    - {index: 5, abbr: clr, value: 4}
+    - {index: 6, abbr: clr, value: 4}
+    - {index: 7, abbr: clr, value: 4}
+    - {index: 8, abbr: clr, value: 4}
+    - {index: 9, abbr: clr, value: 4}
+    - {index: 10, abbr: clr, value: 4}
+    - {index: 11, abbr: clr, value: 4}
+    - {index: 12, abbr: clr, value: 4}
+    - {index: 13, abbr: clr, value: 4}
+    - {index: 14, abbr: clr, value: 4}
+    - {index: 15, abbr: clr, value: 4}
+    phoneme_overrides: []
+  - id: ec028c6d-216a-461c-bccf-1c55c26b67f4
+    position: 10080
+    duration: 120
+    tone: 64
+    lyric: +
+    pitch:
+      data:
+      - {x: -40, y: 0, shape: io}
+      - {x: 40, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions:
+    - {index: 0, abbr: clr, value: 4}
+    - {index: 1, abbr: clr, value: 4}
+    - {index: 2, abbr: clr, value: 4}
+    - {index: 3, abbr: clr, value: 4}
+    - {index: 4, abbr: clr, value: 4}
+    - {index: 5, abbr: clr, value: 4}
+    - {index: 6, abbr: clr, value: 4}
+    - {index: 7, abbr: clr, value: 4}
+    - {index: 8, abbr: clr, value: 4}
+    - {index: 9, abbr: clr, value: 4}
+    - {index: 10, abbr: clr, value: 4}
+    - {index: 11, abbr: clr, value: 4}
+    - {index: 12, abbr: clr, value: 4}
+    - {index: 13, abbr: clr, value: 4}
+    - {index: 14, abbr: clr, value: 4}
+    - {index: 15, abbr: clr, value: 4}
+    phoneme_overrides: []
+  - id: 5574fd97-ff66-44ac-a02c-cd244553afcc
+    position: 10200
+    duration: 120
+    tone: 67
+    lyric: softly
+    pitch:
+      data:
+      - {x: -40, y: 0, shape: io}
+      - {x: 40, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions:
+    - {index: 0, abbr: clr, value: 4}
+    - {index: 1, abbr: clr, value: 4}
+    - {index: 2, abbr: clr, value: 4}
+    - {index: 3, abbr: clr, value: 4}
+    - {index: 4, abbr: clr, value: 4}
+    - {index: 5, abbr: clr, value: 4}
+    - {index: 6, abbr: clr, value: 4}
+    - {index: 7, abbr: clr, value: 4}
+    - {index: 8, abbr: clr, value: 4}
+    - {index: 9, abbr: clr, value: 4}
+    - {index: 10, abbr: clr, value: 4}
+    - {index: 11, abbr: clr, value: 4}
+    - {index: 12, abbr: clr, value: 4}
+    - {index: 13, abbr: clr, value: 4}
+    - {index: 14, abbr: clr, value: 4}
+    - {index: 15, abbr: clr, value: 4}
+    phoneme_overrides: []
+  - id: e1404b8b-12af-48a1-a338-9b59dd1deb51
+    position: 10320
+    duration: 120
+    tone: 67
+    lyric: +
+    pitch:
+      data:
+      - {x: -40, y: 0, shape: io}
+      - {x: 40, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions:
+    - {index: 0, abbr: clr, value: 4}
+    - {index: 1, abbr: clr, value: 4}
+    - {index: 2, abbr: clr, value: 4}
+    - {index: 3, abbr: clr, value: 4}
+    - {index: 4, abbr: clr, value: 4}
+    - {index: 5, abbr: clr, value: 4}
+    - {index: 6, abbr: clr, value: 4}
+    - {index: 7, abbr: clr, value: 4}
+    - {index: 8, abbr: clr, value: 4}
+    - {index: 9, abbr: clr, value: 4}
+    - {index: 10, abbr: clr, value: 4}
+    - {index: 11, abbr: clr, value: 4}
+    - {index: 12, abbr: clr, value: 4}
+    - {index: 13, abbr: clr, value: 4}
+    - {index: 14, abbr: clr, value: 4}
+    - {index: 15, abbr: clr, value: 4}
+    phoneme_overrides: []
+  - id: cd597f1c-0611-4484-9046-d8e370447a26
+    position: 10440
+    duration: 360
+    tone: 64
+    lyric: glow
+    pitch:
+      data:
+      - {x: -40, y: 0, shape: io}
+      - {x: 40, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions:
+    - {index: 0, abbr: clr, value: 4}
+    - {index: 1, abbr: clr, value: 4}
+    - {index: 2, abbr: clr, value: 4}
+    - {index: 3, abbr: clr, value: 4}
+    - {index: 4, abbr: clr, value: 4}
+    - {index: 5, abbr: clr, value: 4}
+    - {index: 6, abbr: clr, value: 4}
+    - {index: 7, abbr: clr, value: 4}
+    - {index: 8, abbr: clr, value: 4}
+    - {index: 9, abbr: clr, value: 4}
+    - {index: 10, abbr: clr, value: 4}
+    - {index: 11, abbr: clr, value: 4}
+    - {index: 12, abbr: clr, value: 4}
+    - {index: 13, abbr: clr, value: 4}
+    - {index: 14, abbr: clr, value: 4}
+    - {index: 15, abbr: clr, value: 4}
+    phoneme_overrides: []
+  - id: e549118c-21dc-4493-90a8-9675674e083d
+    position: 11040
+    duration: 240
+    tone: 62
+    lyric: AP
+    pitch:
+      data:
+      - {x: -40, y: 0, shape: io}
+      - {x: 40, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions:
+    - {index: 0, abbr: clr, value: 4}
+    - {index: 1, abbr: clr, value: 4}
+    - {index: 2, abbr: clr, value: 4}
+    - {index: 3, abbr: clr, value: 4}
+    - {index: 4, abbr: clr, value: 4}
+    - {index: 5, abbr: clr, value: 4}
+    - {index: 6, abbr: clr, value: 4}
+    - {index: 7, abbr: clr, value: 4}
+    - {index: 8, abbr: clr, value: 4}
+    - {index: 9, abbr: clr, value: 4}
+    - {index: 10, abbr: clr, value: 4}
+    - {index: 11, abbr: clr, value: 4}
+    - {index: 12, abbr: clr, value: 4}
+    - {index: 13, abbr: clr, value: 4}
+    - {index: 14, abbr: clr, value: 4}
+    - {index: 15, abbr: clr, value: 4}
+    phoneme_overrides: []
+  - id: b18f5867-1d6f-4861-9608-50ecd24f589f
+    position: 11280
+    duration: 120
+    tone: 62
+    lyric: every[en/eh en/v en/r en/iy]
+    pitch:
+      data:
+      - {x: -40, y: 0, shape: io}
+      - {x: 40, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions:
+    - {index: 0, abbr: clr, value: 4}
+    - {index: 1, abbr: clr, value: 4}
+    - {index: 2, abbr: clr, value: 4}
+    - {index: 3, abbr: clr, value: 4}
+    - {index: 4, abbr: clr, value: 4}
+    - {index: 5, abbr: clr, value: 4}
+    - {index: 6, abbr: clr, value: 4}
+    - {index: 7, abbr: clr, value: 4}
+    - {index: 8, abbr: clr, value: 4}
+    - {index: 9, abbr: clr, value: 4}
+    - {index: 10, abbr: clr, value: 4}
+    - {index: 11, abbr: clr, value: 4}
+    - {index: 12, abbr: clr, value: 4}
+    - {index: 13, abbr: clr, value: 4}
+    - {index: 14, abbr: clr, value: 4}
+    - {index: 15, abbr: clr, value: 4}
+    phoneme_overrides: []
+  - id: 75866b8c-919a-460e-abd4-c3113fc79609
+    position: 11400
+    duration: 120
+    tone: 60
+    lyric: +
+    pitch:
+      data:
+      - {x: -40, y: 0, shape: io}
+      - {x: 40, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions:
+    - {index: 0, abbr: clr, value: 4}
+    - {index: 1, abbr: clr, value: 4}
+    - {index: 2, abbr: clr, value: 4}
+    - {index: 3, abbr: clr, value: 4}
+    - {index: 4, abbr: clr, value: 4}
+    - {index: 5, abbr: clr, value: 4}
+    - {index: 6, abbr: clr, value: 4}
+    - {index: 7, abbr: clr, value: 4}
+    - {index: 8, abbr: clr, value: 4}
+    - {index: 9, abbr: clr, value: 4}
+    - {index: 10, abbr: clr, value: 4}
+    - {index: 11, abbr: clr, value: 4}
+    - {index: 12, abbr: clr, value: 4}
+    - {index: 13, abbr: clr, value: 4}
+    - {index: 14, abbr: clr, value: 4}
+    - {index: 15, abbr: clr, value: 4}
+    phoneme_overrides: []
+  - id: ad563694-5f34-4b9c-9374-3319d6f88576
+    position: 11520
+    duration: 240
+    tone: 64
+    lyric: heartbeat
+    pitch:
+      data:
+      - {x: -40, y: 0, shape: io}
+      - {x: 40, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions:
+    - {index: 0, abbr: clr, value: 4}
+    - {index: 1, abbr: clr, value: 4}
+    - {index: 2, abbr: clr, value: 4}
+    - {index: 3, abbr: clr, value: 4}
+    - {index: 4, abbr: clr, value: 4}
+    - {index: 5, abbr: clr, value: 4}
+    - {index: 6, abbr: clr, value: 4}
+    - {index: 7, abbr: clr, value: 4}
+    - {index: 8, abbr: clr, value: 4}
+    - {index: 9, abbr: clr, value: 4}
+    - {index: 10, abbr: clr, value: 4}
+    - {index: 11, abbr: clr, value: 4}
+    - {index: 12, abbr: clr, value: 4}
+    - {index: 13, abbr: clr, value: 4}
+    - {index: 14, abbr: clr, value: 4}
+    - {index: 15, abbr: clr, value: 4}
+    phoneme_overrides: []
+  - id: ced9e2f3-2ba3-4adc-bb31-2ee544507c1b
+    position: 11760
+    duration: 240
+    tone: 64
+    lyric: +
+    pitch:
+      data:
+      - {x: -40, y: 0, shape: io}
+      - {x: 40, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions:
+    - {index: 0, abbr: clr, value: 4}
+    - {index: 1, abbr: clr, value: 4}
+    - {index: 2, abbr: clr, value: 4}
+    - {index: 3, abbr: clr, value: 4}
+    - {index: 4, abbr: clr, value: 4}
+    - {index: 5, abbr: clr, value: 4}
+    - {index: 6, abbr: clr, value: 4}
+    - {index: 7, abbr: clr, value: 4}
+    - {index: 8, abbr: clr, value: 4}
+    - {index: 9, abbr: clr, value: 4}
+    - {index: 10, abbr: clr, value: 4}
+    - {index: 11, abbr: clr, value: 4}
+    - {index: 12, abbr: clr, value: 4}
+    - {index: 13, abbr: clr, value: 4}
+    - {index: 14, abbr: clr, value: 4}
+    - {index: 15, abbr: clr, value: 4}
+    phoneme_overrides: []
+  - id: d6a95a4a-abd4-4792-b5e3-563a52602f59
+    position: 12000
+    duration: 360
+    tone: 64
+    lyric: says
+    pitch:
+      data:
+      - {x: -40, y: 0, shape: io}
+      - {x: 40, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions:
+    - {index: 0, abbr: clr, value: 4}
+    - {index: 1, abbr: clr, value: 4}
+    - {index: 2, abbr: clr, value: 4}
+    - {index: 3, abbr: clr, value: 4}
+    - {index: 4, abbr: clr, value: 4}
+    - {index: 5, abbr: clr, value: 4}
+    - {index: 6, abbr: clr, value: 4}
+    - {index: 7, abbr: clr, value: 4}
+    - {index: 8, abbr: clr, value: 4}
+    - {index: 9, abbr: clr, value: 4}
+    - {index: 10, abbr: clr, value: 4}
+    - {index: 11, abbr: clr, value: 4}
+    - {index: 12, abbr: clr, value: 4}
+    - {index: 13, abbr: clr, value: 4}
+    - {index: 14, abbr: clr, value: 4}
+    - {index: 15, abbr: clr, value: 4}
+    phoneme_overrides: []
+  - id: f6d64c72-21b9-4d18-a8ee-67b00804391e
+    position: 12360
+    duration: 360
+    tone: 67
+    lyric: i'm
+    pitch:
+      data:
+      - {x: -40, y: 0, shape: io}
+      - {x: 40, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions:
+    - {index: 0, abbr: clr, value: 4}
+    - {index: 1, abbr: clr, value: 4}
+    - {index: 2, abbr: clr, value: 4}
+    - {index: 3, abbr: clr, value: 4}
+    - {index: 4, abbr: clr, value: 4}
+    - {index: 5, abbr: clr, value: 4}
+    - {index: 6, abbr: clr, value: 4}
+    - {index: 7, abbr: clr, value: 4}
+    - {index: 8, abbr: clr, value: 4}
+    - {index: 9, abbr: clr, value: 4}
+    - {index: 10, abbr: clr, value: 4}
+    - {index: 11, abbr: clr, value: 4}
+    - {index: 12, abbr: clr, value: 4}
+    - {index: 13, abbr: clr, value: 4}
+    - {index: 14, abbr: clr, value: 4}
+    - {index: 15, abbr: clr, value: 4}
+    phoneme_overrides: []
+  - id: 4adb3315-62f2-4a8f-924f-670af9fbaa88
+    position: 12720
+    duration: 120
+    tone: 64
+    lyric: +~
+    pitch:
+      data:
+      - {x: -40, y: 0, shape: io}
+      - {x: 40, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions:
+    - {index: 0, abbr: clr, value: 4}
+    - {index: 1, abbr: clr, value: 4}
+    - {index: 2, abbr: clr, value: 4}
+    - {index: 3, abbr: clr, value: 4}
+    - {index: 4, abbr: clr, value: 4}
+    - {index: 5, abbr: clr, value: 4}
+    - {index: 6, abbr: clr, value: 4}
+    - {index: 7, abbr: clr, value: 4}
+    - {index: 8, abbr: clr, value: 4}
+    - {index: 9, abbr: clr, value: 4}
+    - {index: 10, abbr: clr, value: 4}
+    - {index: 11, abbr: clr, value: 4}
+    - {index: 12, abbr: clr, value: 4}
+    - {index: 13, abbr: clr, value: 4}
+    - {index: 14, abbr: clr, value: 4}
+    - {index: 15, abbr: clr, value: 4}
+    phoneme_overrides: []
+  - id: ffc8ac8a-1d00-4171-98df-624b66a1dfdf
+    position: 12840
+    duration: 120
+    tone: 64
+    lyric: alive
+    pitch:
+      data:
+      - {x: -40, y: 0, shape: io}
+      - {x: 40, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions:
+    - {index: 0, abbr: clr, value: 4}
+    - {index: 1, abbr: clr, value: 4}
+    - {index: 2, abbr: clr, value: 4}
+    - {index: 3, abbr: clr, value: 4}
+    - {index: 4, abbr: clr, value: 4}
+    - {index: 5, abbr: clr, value: 4}
+    - {index: 6, abbr: clr, value: 4}
+    - {index: 7, abbr: clr, value: 4}
+    - {index: 8, abbr: clr, value: 4}
+    - {index: 9, abbr: clr, value: 4}
+    - {index: 10, abbr: clr, value: 4}
+    - {index: 11, abbr: clr, value: 4}
+    - {index: 12, abbr: clr, value: 4}
+    - {index: 13, abbr: clr, value: 4}
+    - {index: 14, abbr: clr, value: 4}
+    - {index: 15, abbr: clr, value: 4}
+    phoneme_overrides: []
+  - id: 7b00d2f8-dc84-4f09-93aa-bc8d3bb3fdd4
+    position: 12960
+    duration: 120
+    tone: 62
+    lyric: +
+    pitch:
+      data:
+      - {x: -40, y: 0, shape: io}
+      - {x: 40, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions:
+    - {index: 0, abbr: clr, value: 4}
+    - {index: 1, abbr: clr, value: 4}
+    - {index: 2, abbr: clr, value: 4}
+    - {index: 3, abbr: clr, value: 4}
+    - {index: 4, abbr: clr, value: 4}
+    - {index: 5, abbr: clr, value: 4}
+    - {index: 6, abbr: clr, value: 4}
+    - {index: 7, abbr: clr, value: 4}
+    - {index: 8, abbr: clr, value: 4}
+    - {index: 9, abbr: clr, value: 4}
+    - {index: 10, abbr: clr, value: 4}
+    - {index: 11, abbr: clr, value: 4}
+    - {index: 12, abbr: clr, value: 4}
+    - {index: 13, abbr: clr, value: 4}
+    - {index: 14, abbr: clr, value: 4}
+    - {index: 15, abbr: clr, value: 4}
+    phoneme_overrides: []
+  - id: dc1d5243-1f90-4427-b651-20efb518d4ed
+    position: 13440
+    duration: 120
+    tone: 62
+    lyric: steady
+    pitch:
+      data:
+      - {x: -40, y: 0, shape: io}
+      - {x: 40, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions:
+    - {index: 0, abbr: clr, value: 4}
+    - {index: 1, abbr: clr, value: 4}
+    - {index: 2, abbr: clr, value: 4}
+    - {index: 3, abbr: clr, value: 4}
+    - {index: 4, abbr: clr, value: 4}
+    - {index: 5, abbr: clr, value: 4}
+    - {index: 6, abbr: clr, value: 4}
+    - {index: 7, abbr: clr, value: 4}
+    - {index: 8, abbr: clr, value: 4}
+    - {index: 9, abbr: clr, value: 4}
+    - {index: 10, abbr: clr, value: 4}
+    - {index: 11, abbr: clr, value: 4}
+    - {index: 12, abbr: clr, value: 4}
+    - {index: 13, abbr: clr, value: 4}
+    - {index: 14, abbr: clr, value: 4}
+    - {index: 15, abbr: clr, value: 4}
+    phoneme_overrides: []
+  - id: 07de4a15-4312-4d8a-b9a6-ee4ea5881fbb
+    position: 13560
+    duration: 360
+    tone: 64
+    lyric: +
+    pitch:
+      data:
+      - {x: -40, y: 0, shape: io}
+      - {x: 40, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions:
+    - {index: 0, abbr: clr, value: 4}
+    - {index: 1, abbr: clr, value: 4}
+    - {index: 2, abbr: clr, value: 4}
+    - {index: 3, abbr: clr, value: 4}
+    - {index: 4, abbr: clr, value: 4}
+    - {index: 5, abbr: clr, value: 4}
+    - {index: 6, abbr: clr, value: 4}
+    - {index: 7, abbr: clr, value: 4}
+    - {index: 8, abbr: clr, value: 4}
+    - {index: 9, abbr: clr, value: 4}
+    - {index: 10, abbr: clr, value: 4}
+    - {index: 11, abbr: clr, value: 4}
+    - {index: 12, abbr: clr, value: 4}
+    - {index: 13, abbr: clr, value: 4}
+    - {index: 14, abbr: clr, value: 4}
+    - {index: 15, abbr: clr, value: 4}
+    phoneme_overrides: []
+  - id: 87d6d87d-e05e-4c64-99e6-edd5877d43cb
+    position: 13920
+    duration: 120
+    tone: 64
+    lyric: sure
+    pitch:
+      data:
+      - {x: -40, y: 0, shape: io}
+      - {x: 40, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions:
+    - {index: 0, abbr: clr, value: 4}
+    - {index: 1, abbr: clr, value: 4}
+    - {index: 2, abbr: clr, value: 4}
+    - {index: 3, abbr: clr, value: 4}
+    - {index: 4, abbr: clr, value: 4}
+    - {index: 5, abbr: clr, value: 4}
+    - {index: 6, abbr: clr, value: 4}
+    - {index: 7, abbr: clr, value: 4}
+    - {index: 8, abbr: clr, value: 4}
+    - {index: 9, abbr: clr, value: 4}
+    - {index: 10, abbr: clr, value: 4}
+    - {index: 11, abbr: clr, value: 4}
+    - {index: 12, abbr: clr, value: 4}
+    - {index: 13, abbr: clr, value: 4}
+    - {index: 14, abbr: clr, value: 4}
+    - {index: 15, abbr: clr, value: 4}
+    phoneme_overrides: []
+  - id: ace8d224-5173-409c-96ca-e76ec083da18
+    position: 14040
+    duration: 360
+    tone: 67
+    lyric: and
+    pitch:
+      data:
+      - {x: -40, y: 0, shape: io}
+      - {x: 40, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions:
+    - {index: 0, abbr: clr, value: 4}
+    - {index: 1, abbr: clr, value: 4}
+    - {index: 2, abbr: clr, value: 4}
+    - {index: 3, abbr: clr, value: 4}
+    - {index: 4, abbr: clr, value: 4}
+    - {index: 5, abbr: clr, value: 4}
+    - {index: 6, abbr: clr, value: 4}
+    - {index: 7, abbr: clr, value: 4}
+    - {index: 8, abbr: clr, value: 4}
+    - {index: 9, abbr: clr, value: 4}
+    - {index: 10, abbr: clr, value: 4}
+    - {index: 11, abbr: clr, value: 4}
+    - {index: 12, abbr: clr, value: 4}
+    - {index: 13, abbr: clr, value: 4}
+    - {index: 14, abbr: clr, value: 4}
+    - {index: 15, abbr: clr, value: 4}
+    phoneme_overrides: []
+  - id: 21b836c2-842b-4e99-b64c-f0de4b386598
+    position: 14400
+    duration: 240
+    tone: 62
+    lyric: slow
+    pitch:
+      data:
+      - {x: -40, y: 0, shape: io}
+      - {x: 40, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions:
+    - {index: 0, abbr: clr, value: 4}
+    - {index: 1, abbr: clr, value: 4}
+    - {index: 2, abbr: clr, value: 4}
+    - {index: 3, abbr: clr, value: 4}
+    - {index: 4, abbr: clr, value: 4}
+    - {index: 5, abbr: clr, value: 4}
+    - {index: 6, abbr: clr, value: 4}
+    - {index: 7, abbr: clr, value: 4}
+    - {index: 8, abbr: clr, value: 4}
+    - {index: 9, abbr: clr, value: 4}
+    - {index: 10, abbr: clr, value: 4}
+    - {index: 11, abbr: clr, value: 4}
+    - {index: 12, abbr: clr, value: 4}
+    - {index: 13, abbr: clr, value: 4}
+    - {index: 14, abbr: clr, value: 4}
+    - {index: 15, abbr: clr, value: 4}
+    phoneme_overrides: []
+  - id: ef524b8d-c053-40fe-8bed-4510bcd988f9
+    position: 14640
+    duration: 240
+    tone: 60
+    lyric: AP
+    pitch:
+      data:
+      - {x: -40, y: 0, shape: io}
+      - {x: 40, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions:
+    - {index: 0, abbr: clr, value: 4}
+    - {index: 1, abbr: clr, value: 4}
+    - {index: 2, abbr: clr, value: 4}
+    - {index: 3, abbr: clr, value: 4}
+    - {index: 4, abbr: clr, value: 4}
+    - {index: 5, abbr: clr, value: 4}
+    - {index: 6, abbr: clr, value: 4}
+    - {index: 7, abbr: clr, value: 4}
+    - {index: 8, abbr: clr, value: 4}
+    - {index: 9, abbr: clr, value: 4}
+    - {index: 10, abbr: clr, value: 4}
+    - {index: 11, abbr: clr, value: 4}
+    - {index: 12, abbr: clr, value: 4}
+    - {index: 13, abbr: clr, value: 4}
+    - {index: 14, abbr: clr, value: 4}
+    - {index: 15, abbr: clr, value: 4}
+    phoneme_overrides: []
+  - id: bd911e6a-a7df-45b7-8474-a39688b0cb00
+    position: 14880
+    duration: 240
+    tone: 60
+    lyric: gentle
+    pitch:
+      data:
+      - {x: -40, y: 0, shape: io}
+      - {x: 40, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions:
+    - {index: 0, abbr: clr, value: 4}
+    - {index: 1, abbr: clr, value: 4}
+    - {index: 2, abbr: clr, value: 4}
+    - {index: 3, abbr: clr, value: 4}
+    - {index: 4, abbr: clr, value: 4}
+    - {index: 5, abbr: clr, value: 4}
+    - {index: 6, abbr: clr, value: 4}
+    - {index: 7, abbr: clr, value: 4}
+    - {index: 8, abbr: clr, value: 4}
+    - {index: 9, abbr: clr, value: 4}
+    - {index: 10, abbr: clr, value: 4}
+    - {index: 11, abbr: clr, value: 4}
+    - {index: 12, abbr: clr, value: 4}
+    - {index: 13, abbr: clr, value: 4}
+    - {index: 14, abbr: clr, value: 4}
+    - {index: 15, abbr: clr, value: 4}
+    phoneme_overrides: []
+  - id: b75476ea-1bde-4c95-89e8-b81fef0ec3f8
+    position: 15120
+    duration: 240
+    tone: 62
+    lyric: +
+    pitch:
+      data:
+      - {x: -40, y: 0, shape: io}
+      - {x: 40, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions:
+    - {index: 0, abbr: clr, value: 4}
+    - {index: 1, abbr: clr, value: 4}
+    - {index: 2, abbr: clr, value: 4}
+    - {index: 3, abbr: clr, value: 4}
+    - {index: 4, abbr: clr, value: 4}
+    - {index: 5, abbr: clr, value: 4}
+    - {index: 6, abbr: clr, value: 4}
+    - {index: 7, abbr: clr, value: 4}
+    - {index: 8, abbr: clr, value: 4}
+    - {index: 9, abbr: clr, value: 4}
+    - {index: 10, abbr: clr, value: 4}
+    - {index: 11, abbr: clr, value: 4}
+    - {index: 12, abbr: clr, value: 4}
+    - {index: 13, abbr: clr, value: 4}
+    - {index: 14, abbr: clr, value: 4}
+    - {index: 15, abbr: clr, value: 4}
+    phoneme_overrides: []
+  - id: bc661fc3-9c90-4c0a-907c-9dbe94b7ef34
+    position: 15360
+    duration: 240
+    tone: 64
+    lyric: hands
+    pitch:
+      data:
+      - {x: -40, y: 0, shape: io}
+      - {x: 40, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions:
+    - {index: 0, abbr: clr, value: 4}
+    - {index: 1, abbr: clr, value: 4}
+    - {index: 2, abbr: clr, value: 4}
+    - {index: 3, abbr: clr, value: 4}
+    - {index: 4, abbr: clr, value: 4}
+    - {index: 5, abbr: clr, value: 4}
+    - {index: 6, abbr: clr, value: 4}
+    - {index: 7, abbr: clr, value: 4}
+    - {index: 8, abbr: clr, value: 4}
+    - {index: 9, abbr: clr, value: 4}
+    - {index: 10, abbr: clr, value: 4}
+    - {index: 11, abbr: clr, value: 4}
+    - {index: 12, abbr: clr, value: 4}
+    - {index: 13, abbr: clr, value: 4}
+    - {index: 14, abbr: clr, value: 4}
+    - {index: 15, abbr: clr, value: 4}
+    phoneme_overrides: []
+  - id: 6b7bbb92-1c30-49b5-a0d2-a744e45c1ab8
+    position: 15600
+    duration: 120
+    tone: 64
+    lyric: upon
+    pitch:
+      data:
+      - {x: -40, y: 0, shape: io}
+      - {x: 40, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions:
+    - {index: 0, abbr: clr, value: 4}
+    - {index: 1, abbr: clr, value: 4}
+    - {index: 2, abbr: clr, value: 4}
+    - {index: 3, abbr: clr, value: 4}
+    - {index: 4, abbr: clr, value: 4}
+    - {index: 5, abbr: clr, value: 4}
+    - {index: 6, abbr: clr, value: 4}
+    - {index: 7, abbr: clr, value: 4}
+    - {index: 8, abbr: clr, value: 4}
+    - {index: 9, abbr: clr, value: 4}
+    - {index: 10, abbr: clr, value: 4}
+    - {index: 11, abbr: clr, value: 4}
+    - {index: 12, abbr: clr, value: 4}
+    - {index: 13, abbr: clr, value: 4}
+    - {index: 14, abbr: clr, value: 4}
+    - {index: 15, abbr: clr, value: 4}
+    phoneme_overrides: []
+  - id: b60da5d9-a8df-4395-b169-35a38c164f4f
+    position: 15720
+    duration: 360
+    tone: 64
+    lyric: +
+    pitch:
+      data:
+      - {x: -40, y: 0, shape: io}
+      - {x: 40, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions:
+    - {index: 0, abbr: clr, value: 4}
+    - {index: 1, abbr: clr, value: 4}
+    - {index: 2, abbr: clr, value: 4}
+    - {index: 3, abbr: clr, value: 4}
+    - {index: 4, abbr: clr, value: 4}
+    - {index: 5, abbr: clr, value: 4}
+    - {index: 6, abbr: clr, value: 4}
+    - {index: 7, abbr: clr, value: 4}
+    - {index: 8, abbr: clr, value: 4}
+    - {index: 9, abbr: clr, value: 4}
+    - {index: 10, abbr: clr, value: 4}
+    - {index: 11, abbr: clr, value: 4}
+    - {index: 12, abbr: clr, value: 4}
+    - {index: 13, abbr: clr, value: 4}
+    - {index: 14, abbr: clr, value: 4}
+    - {index: 15, abbr: clr, value: 4}
+    phoneme_overrides: []
+  - id: 7e80bd3e-8d8e-4db9-9a9f-5ac16579e01e
+    position: 16080
+    duration: 120
+    tone: 67
+    lyric: the
+    pitch:
+      data:
+      - {x: -40, y: 0, shape: io}
+      - {x: 40, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions:
+    - {index: 0, abbr: clr, value: 4}
+    - {index: 1, abbr: clr, value: 4}
+    - {index: 2, abbr: clr, value: 4}
+    - {index: 3, abbr: clr, value: 4}
+    - {index: 4, abbr: clr, value: 4}
+    - {index: 5, abbr: clr, value: 4}
+    - {index: 6, abbr: clr, value: 4}
+    - {index: 7, abbr: clr, value: 4}
+    - {index: 8, abbr: clr, value: 4}
+    - {index: 9, abbr: clr, value: 4}
+    - {index: 10, abbr: clr, value: 4}
+    - {index: 11, abbr: clr, value: 4}
+    - {index: 12, abbr: clr, value: 4}
+    - {index: 13, abbr: clr, value: 4}
+    - {index: 14, abbr: clr, value: 4}
+    - {index: 15, abbr: clr, value: 4}
+    phoneme_overrides: []
+  - id: e0b5edd5-7062-446d-b2b5-861a7e4b2fbd
+    position: 16200
+    duration: 360
+    tone: 64
+    lyric: keys
+    pitch:
+      data:
+      - {x: -40, y: 0, shape: io}
+      - {x: 40, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions:
+    - {index: 0, abbr: clr, value: 4}
+    - {index: 1, abbr: clr, value: 4}
+    - {index: 2, abbr: clr, value: 4}
+    - {index: 3, abbr: clr, value: 4}
+    - {index: 4, abbr: clr, value: 4}
+    - {index: 5, abbr: clr, value: 4}
+    - {index: 6, abbr: clr, value: 4}
+    - {index: 7, abbr: clr, value: 4}
+    - {index: 8, abbr: clr, value: 4}
+    - {index: 9, abbr: clr, value: 4}
+    - {index: 10, abbr: clr, value: 4}
+    - {index: 11, abbr: clr, value: 4}
+    - {index: 12, abbr: clr, value: 4}
+    - {index: 13, abbr: clr, value: 4}
+    - {index: 14, abbr: clr, value: 4}
+    - {index: 15, abbr: clr, value: 4}
+    phoneme_overrides: []
+  - id: 488b0627-f9a9-4578-a6ff-48f4a9e5094e
+    position: 17040
+    duration: 240
+    tone: 64
+    lyric: AP
+    pitch:
+      data:
+      - {x: -40, y: 0, shape: io}
+      - {x: 40, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions:
+    - {index: 0, abbr: clr, value: 4}
+    - {index: 1, abbr: clr, value: 4}
+    - {index: 2, abbr: clr, value: 4}
+    - {index: 3, abbr: clr, value: 4}
+    - {index: 4, abbr: clr, value: 4}
+    - {index: 5, abbr: clr, value: 4}
+    - {index: 6, abbr: clr, value: 4}
+    - {index: 7, abbr: clr, value: 4}
+    - {index: 8, abbr: clr, value: 4}
+    - {index: 9, abbr: clr, value: 4}
+    - {index: 10, abbr: clr, value: 4}
+    - {index: 11, abbr: clr, value: 4}
+    - {index: 12, abbr: clr, value: 4}
+    - {index: 13, abbr: clr, value: 4}
+    - {index: 14, abbr: clr, value: 4}
+    - {index: 15, abbr: clr, value: 4}
+    phoneme_overrides: []
+  - id: c9e60071-fa19-4bee-9c50-d6313a900ac9
+    position: 17280
+    duration: 120
+    tone: 64
+    lyric: chopin
+    pitch:
+      data:
+      - {x: -40, y: 0, shape: io}
+      - {x: 40, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions:
+    - {index: 0, abbr: clr, value: 4}
+    - {index: 1, abbr: clr, value: 4}
+    - {index: 2, abbr: clr, value: 4}
+    - {index: 3, abbr: clr, value: 4}
+    - {index: 4, abbr: clr, value: 4}
+    - {index: 5, abbr: clr, value: 4}
+    - {index: 6, abbr: clr, value: 4}
+    - {index: 7, abbr: clr, value: 4}
+    - {index: 8, abbr: clr, value: 4}
+    - {index: 9, abbr: clr, value: 4}
+    - {index: 10, abbr: clr, value: 4}
+    - {index: 11, abbr: clr, value: 4}
+    - {index: 12, abbr: clr, value: 4}
+    - {index: 13, abbr: clr, value: 4}
+    - {index: 14, abbr: clr, value: 4}
+    - {index: 15, abbr: clr, value: 4}
+    phoneme_overrides: []
+  - id: 3c46b9cf-efa0-469c-9ff5-77f5ed44a277
+    position: 17400
+    duration: 360
+    tone: 64
+    lyric: +
+    pitch:
+      data:
+      - {x: -40, y: 0, shape: io}
+      - {x: 40, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions:
+    - {index: 0, abbr: clr, value: 4}
+    - {index: 1, abbr: clr, value: 4}
+    - {index: 2, abbr: clr, value: 4}
+    - {index: 3, abbr: clr, value: 4}
+    - {index: 4, abbr: clr, value: 4}
+    - {index: 5, abbr: clr, value: 4}
+    - {index: 6, abbr: clr, value: 4}
+    - {index: 7, abbr: clr, value: 4}
+    - {index: 8, abbr: clr, value: 4}
+    - {index: 9, abbr: clr, value: 4}
+    - {index: 10, abbr: clr, value: 4}
+    - {index: 11, abbr: clr, value: 4}
+    - {index: 12, abbr: clr, value: 4}
+    - {index: 13, abbr: clr, value: 4}
+    - {index: 14, abbr: clr, value: 4}
+    - {index: 15, abbr: clr, value: 4}
+    phoneme_overrides: []
+  - id: f3e536db-8512-4a94-b5d7-746dc7f03bfe
+    position: 17760
+    duration: 240
+    tone: 64
+    lyric: in
+    pitch:
+      data:
+      - {x: -40, y: 0, shape: io}
+      - {x: 40, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions:
+    - {index: 0, abbr: clr, value: 4}
+    - {index: 1, abbr: clr, value: 4}
+    - {index: 2, abbr: clr, value: 4}
+    - {index: 3, abbr: clr, value: 4}
+    - {index: 4, abbr: clr, value: 4}
+    - {index: 5, abbr: clr, value: 4}
+    - {index: 6, abbr: clr, value: 4}
+    - {index: 7, abbr: clr, value: 4}
+    - {index: 8, abbr: clr, value: 4}
+    - {index: 9, abbr: clr, value: 4}
+    - {index: 10, abbr: clr, value: 4}
+    - {index: 11, abbr: clr, value: 4}
+    - {index: 12, abbr: clr, value: 4}
+    - {index: 13, abbr: clr, value: 4}
+    - {index: 14, abbr: clr, value: 4}
+    - {index: 15, abbr: clr, value: 4}
+    phoneme_overrides: []
+  - id: 97e46492-bbf5-41d6-b266-9776683e264a
+    position: 18000
+    duration: 120
+    tone: 67
+    lyric: the
+    pitch:
+      data:
+      - {x: -40, y: 0, shape: io}
+      - {x: 40, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions:
+    - {index: 0, abbr: clr, value: 4}
+    - {index: 1, abbr: clr, value: 4}
+    - {index: 2, abbr: clr, value: 4}
+    - {index: 3, abbr: clr, value: 4}
+    - {index: 4, abbr: clr, value: 4}
+    - {index: 5, abbr: clr, value: 4}
+    - {index: 6, abbr: clr, value: 4}
+    - {index: 7, abbr: clr, value: 4}
+    - {index: 8, abbr: clr, value: 4}
+    - {index: 9, abbr: clr, value: 4}
+    - {index: 10, abbr: clr, value: 4}
+    - {index: 11, abbr: clr, value: 4}
+    - {index: 12, abbr: clr, value: 4}
+    - {index: 13, abbr: clr, value: 4}
+    - {index: 14, abbr: clr, value: 4}
+    - {index: 15, abbr: clr, value: 4}
+    phoneme_overrides: []
+  - id: 75488724-31d0-455e-81b7-90d5736a3d99
+    position: 18120
+    duration: 360
+    tone: 64
+    lyric: night
+    pitch:
+      data:
+      - {x: -40, y: 0, shape: io}
+      - {x: 40, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions:
+    - {index: 0, abbr: clr, value: 4}
+    - {index: 1, abbr: clr, value: 4}
+    - {index: 2, abbr: clr, value: 4}
+    - {index: 3, abbr: clr, value: 4}
+    - {index: 4, abbr: clr, value: 4}
+    - {index: 5, abbr: clr, value: 4}
+    - {index: 6, abbr: clr, value: 4}
+    - {index: 7, abbr: clr, value: 4}
+    - {index: 8, abbr: clr, value: 4}
+    - {index: 9, abbr: clr, value: 4}
+    - {index: 10, abbr: clr, value: 4}
+    - {index: 11, abbr: clr, value: 4}
+    - {index: 12, abbr: clr, value: 4}
+    - {index: 13, abbr: clr, value: 4}
+    - {index: 14, abbr: clr, value: 4}
+    - {index: 15, abbr: clr, value: 4}
+    phoneme_overrides: []
+  - id: 8b2654f0-98ce-4c23-add7-3e38b691df91
+    position: 18480
+    duration: 240
+    tone: 62
+    lyric: AP
+    pitch:
+      data:
+      - {x: -40, y: 0, shape: io}
+      - {x: 40, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions:
+    - {index: 0, abbr: clr, value: 4}
+    - {index: 1, abbr: clr, value: 4}
+    - {index: 2, abbr: clr, value: 4}
+    - {index: 3, abbr: clr, value: 4}
+    - {index: 4, abbr: clr, value: 4}
+    - {index: 5, abbr: clr, value: 4}
+    - {index: 6, abbr: clr, value: 4}
+    - {index: 7, abbr: clr, value: 4}
+    - {index: 8, abbr: clr, value: 4}
+    - {index: 9, abbr: clr, value: 4}
+    - {index: 10, abbr: clr, value: 4}
+    - {index: 11, abbr: clr, value: 4}
+    - {index: 12, abbr: clr, value: 4}
+    - {index: 13, abbr: clr, value: 4}
+    - {index: 14, abbr: clr, value: 4}
+    - {index: 15, abbr: clr, value: 4}
+    phoneme_overrides: []
+  - id: a0f3b621-77dc-4062-b0c0-4ed80515cfa1
+    position: 18720
+    duration: 240
+    tone: 62
+    lyric: code
+    pitch:
+      data:
+      - {x: -40, y: 0, shape: io}
+      - {x: 40, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions:
+    - {index: 0, abbr: clr, value: 4}
+    - {index: 1, abbr: clr, value: 4}
+    - {index: 2, abbr: clr, value: 4}
+    - {index: 3, abbr: clr, value: 4}
+    - {index: 4, abbr: clr, value: 4}
+    - {index: 5, abbr: clr, value: 4}
+    - {index: 6, abbr: clr, value: 4}
+    - {index: 7, abbr: clr, value: 4}
+    - {index: 8, abbr: clr, value: 4}
+    - {index: 9, abbr: clr, value: 4}
+    - {index: 10, abbr: clr, value: 4}
+    - {index: 11, abbr: clr, value: 4}
+    - {index: 12, abbr: clr, value: 4}
+    - {index: 13, abbr: clr, value: 4}
+    - {index: 14, abbr: clr, value: 4}
+    - {index: 15, abbr: clr, value: 4}
+    phoneme_overrides: []
+  - id: 279ff2d0-f1cc-48ab-a964-f479a31f9d18
+    position: 18960
+    duration: 240
+    tone: 60
+    lyric: and
+    pitch:
+      data:
+      - {x: -40, y: 0, shape: io}
+      - {x: 40, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions:
+    - {index: 0, abbr: clr, value: 4}
+    - {index: 1, abbr: clr, value: 4}
+    - {index: 2, abbr: clr, value: 4}
+    - {index: 3, abbr: clr, value: 4}
+    - {index: 4, abbr: clr, value: 4}
+    - {index: 5, abbr: clr, value: 4}
+    - {index: 6, abbr: clr, value: 4}
+    - {index: 7, abbr: clr, value: 4}
+    - {index: 8, abbr: clr, value: 4}
+    - {index: 9, abbr: clr, value: 4}
+    - {index: 10, abbr: clr, value: 4}
+    - {index: 11, abbr: clr, value: 4}
+    - {index: 12, abbr: clr, value: 4}
+    - {index: 13, abbr: clr, value: 4}
+    - {index: 14, abbr: clr, value: 4}
+    - {index: 15, abbr: clr, value: 4}
+    phoneme_overrides: []
+  - id: 0c62cc0b-2ec7-4e0e-a427-24c050c3ea1d
+    position: 19200
+    duration: 120
+    tone: 62
+    lyric: music
+    pitch:
+      data:
+      - {x: -40, y: 0, shape: io}
+      - {x: 40, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions:
+    - {index: 0, abbr: clr, value: 4}
+    - {index: 1, abbr: clr, value: 4}
+    - {index: 2, abbr: clr, value: 4}
+    - {index: 3, abbr: clr, value: 4}
+    - {index: 4, abbr: clr, value: 4}
+    - {index: 5, abbr: clr, value: 4}
+    - {index: 6, abbr: clr, value: 4}
+    - {index: 7, abbr: clr, value: 4}
+    - {index: 8, abbr: clr, value: 4}
+    - {index: 9, abbr: clr, value: 4}
+    - {index: 10, abbr: clr, value: 4}
+    - {index: 11, abbr: clr, value: 4}
+    - {index: 12, abbr: clr, value: 4}
+    - {index: 13, abbr: clr, value: 4}
+    - {index: 14, abbr: clr, value: 4}
+    - {index: 15, abbr: clr, value: 4}
+    phoneme_overrides: []
+  - id: a3a20f4c-b2e8-43ff-b725-1b3314ef5cbd
+    position: 19320
+    duration: 240
+    tone: 64
+    lyric: +
+    pitch:
+      data:
+      - {x: -40, y: 0, shape: io}
+      - {x: 40, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions:
+    - {index: 0, abbr: clr, value: 4}
+    - {index: 1, abbr: clr, value: 4}
+    - {index: 2, abbr: clr, value: 4}
+    - {index: 3, abbr: clr, value: 4}
+    - {index: 4, abbr: clr, value: 4}
+    - {index: 5, abbr: clr, value: 4}
+    - {index: 6, abbr: clr, value: 4}
+    - {index: 7, abbr: clr, value: 4}
+    - {index: 8, abbr: clr, value: 4}
+    - {index: 9, abbr: clr, value: 4}
+    - {index: 10, abbr: clr, value: 4}
+    - {index: 11, abbr: clr, value: 4}
+    - {index: 12, abbr: clr, value: 4}
+    - {index: 13, abbr: clr, value: 4}
+    - {index: 14, abbr: clr, value: 4}
+    - {index: 15, abbr: clr, value: 4}
+    phoneme_overrides: []
+  - id: 449a7365-1194-4b58-aaa0-936a4051ed5a
+    position: 19560
+    duration: 360
+    tone: 64
+    lyric: share
+    pitch:
+      data:
+      - {x: -40, y: 0, shape: io}
+      - {x: 40, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions:
+    - {index: 0, abbr: clr, value: 4}
+    - {index: 1, abbr: clr, value: 4}
+    - {index: 2, abbr: clr, value: 4}
+    - {index: 3, abbr: clr, value: 4}
+    - {index: 4, abbr: clr, value: 4}
+    - {index: 5, abbr: clr, value: 4}
+    - {index: 6, abbr: clr, value: 4}
+    - {index: 7, abbr: clr, value: 4}
+    - {index: 8, abbr: clr, value: 4}
+    - {index: 9, abbr: clr, value: 4}
+    - {index: 10, abbr: clr, value: 4}
+    - {index: 11, abbr: clr, value: 4}
+    - {index: 12, abbr: clr, value: 4}
+    - {index: 13, abbr: clr, value: 4}
+    - {index: 14, abbr: clr, value: 4}
+    - {index: 15, abbr: clr, value: 4}
+    phoneme_overrides: []
+  - id: 4599264d-8bc3-4a2e-bbc9-77c2752d615d
+    position: 19920
+    duration: 240
+    tone: 67
+    lyric: one
+    pitch:
+      data:
+      - {x: -40, y: 0, shape: io}
+      - {x: 40, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions:
+    - {index: 0, abbr: clr, value: 4}
+    - {index: 1, abbr: clr, value: 4}
+    - {index: 2, abbr: clr, value: 4}
+    - {index: 3, abbr: clr, value: 4}
+    - {index: 4, abbr: clr, value: 4}
+    - {index: 5, abbr: clr, value: 4}
+    - {index: 6, abbr: clr, value: 4}
+    - {index: 7, abbr: clr, value: 4}
+    - {index: 8, abbr: clr, value: 4}
+    - {index: 9, abbr: clr, value: 4}
+    - {index: 10, abbr: clr, value: 4}
+    - {index: 11, abbr: clr, value: 4}
+    - {index: 12, abbr: clr, value: 4}
+    - {index: 13, abbr: clr, value: 4}
+    - {index: 14, abbr: clr, value: 4}
+    - {index: 15, abbr: clr, value: 4}
+    phoneme_overrides: []
+  - id: aafe7722-c496-4d00-877b-cc86cdb9d237
+    position: 20160
+    duration: 120
+    tone: 67
+    lyric: rhythm
+    pitch:
+      data:
+      - {x: -40, y: 0, shape: io}
+      - {x: 40, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions:
+    - {index: 0, abbr: clr, value: 4}
+    - {index: 1, abbr: clr, value: 4}
+    - {index: 2, abbr: clr, value: 4}
+    - {index: 3, abbr: clr, value: 4}
+    - {index: 4, abbr: clr, value: 4}
+    - {index: 5, abbr: clr, value: 4}
+    - {index: 6, abbr: clr, value: 4}
+    - {index: 7, abbr: clr, value: 4}
+    - {index: 8, abbr: clr, value: 4}
+    - {index: 9, abbr: clr, value: 4}
+    - {index: 10, abbr: clr, value: 4}
+    - {index: 11, abbr: clr, value: 4}
+    - {index: 12, abbr: clr, value: 4}
+    - {index: 13, abbr: clr, value: 4}
+    - {index: 14, abbr: clr, value: 4}
+    - {index: 15, abbr: clr, value: 4}
+    phoneme_overrides: []
+  - id: 90e1ba5b-3488-4f22-b838-67a0acd5bee4
+    position: 20280
+    duration: 360
+    tone: 64
+    lyric: +
+    pitch:
+      data:
+      - {x: -40, y: 0, shape: io}
+      - {x: 40, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions:
+    - {index: 0, abbr: clr, value: 4}
+    - {index: 1, abbr: clr, value: 4}
+    - {index: 2, abbr: clr, value: 4}
+    - {index: 3, abbr: clr, value: 4}
+    - {index: 4, abbr: clr, value: 4}
+    - {index: 5, abbr: clr, value: 4}
+    - {index: 6, abbr: clr, value: 4}
+    - {index: 7, abbr: clr, value: 4}
+    - {index: 8, abbr: clr, value: 4}
+    - {index: 9, abbr: clr, value: 4}
+    - {index: 10, abbr: clr, value: 4}
+    - {index: 11, abbr: clr, value: 4}
+    - {index: 12, abbr: clr, value: 4}
+    - {index: 13, abbr: clr, value: 4}
+    - {index: 14, abbr: clr, value: 4}
+    - {index: 15, abbr: clr, value: 4}
+    phoneme_overrides: []
+  - id: 9ff2483f-0d30-42a2-89e0-82a0e42820f1
+    position: 20880
+    duration: 240
+    tone: 62
+    lyric: AP
+    pitch:
+      data:
+      - {x: -40, y: 0, shape: io}
+      - {x: 40, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions:
+    - {index: 0, abbr: clr, value: 4}
+    - {index: 1, abbr: clr, value: 4}
+    - {index: 2, abbr: clr, value: 4}
+    - {index: 3, abbr: clr, value: 4}
+    - {index: 4, abbr: clr, value: 4}
+    - {index: 5, abbr: clr, value: 4}
+    - {index: 6, abbr: clr, value: 4}
+    - {index: 7, abbr: clr, value: 4}
+    - {index: 8, abbr: clr, value: 4}
+    - {index: 9, abbr: clr, value: 4}
+    - {index: 10, abbr: clr, value: 4}
+    - {index: 11, abbr: clr, value: 4}
+    - {index: 12, abbr: clr, value: 4}
+    - {index: 13, abbr: clr, value: 4}
+    - {index: 14, abbr: clr, value: 4}
+    - {index: 15, abbr: clr, value: 4}
+    phoneme_overrides: []
+  - id: ffe9e32a-d2e1-4480-9b5c-00a30536c15c
+    position: 21120
+    duration: 120
+    tone: 62
+    lyric: every[en/eh en/v en/r en/iy]
+    pitch:
+      data:
+      - {x: -40, y: 0, shape: io}
+      - {x: 40, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions:
+    - {index: 0, abbr: clr, value: 4}
+    - {index: 1, abbr: clr, value: 4}
+    - {index: 2, abbr: clr, value: 4}
+    - {index: 3, abbr: clr, value: 4}
+    - {index: 4, abbr: clr, value: 4}
+    - {index: 5, abbr: clr, value: 4}
+    - {index: 6, abbr: clr, value: 4}
+    - {index: 7, abbr: clr, value: 4}
+    - {index: 8, abbr: clr, value: 4}
+    - {index: 9, abbr: clr, value: 4}
+    - {index: 10, abbr: clr, value: 4}
+    - {index: 11, abbr: clr, value: 4}
+    - {index: 12, abbr: clr, value: 4}
+    - {index: 13, abbr: clr, value: 4}
+    - {index: 14, abbr: clr, value: 4}
+    - {index: 15, abbr: clr, value: 4}
+    phoneme_overrides: []
+  - id: f1c615c5-747c-4034-8e84-d60ab77905c5
+    position: 21240
+    duration: 240
+    tone: 64
+    lyric: +
+    pitch:
+      data:
+      - {x: -40, y: 0, shape: io}
+      - {x: 40, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions:
+    - {index: 0, abbr: clr, value: 4}
+    - {index: 1, abbr: clr, value: 4}
+    - {index: 2, abbr: clr, value: 4}
+    - {index: 3, abbr: clr, value: 4}
+    - {index: 4, abbr: clr, value: 4}
+    - {index: 5, abbr: clr, value: 4}
+    - {index: 6, abbr: clr, value: 4}
+    - {index: 7, abbr: clr, value: 4}
+    - {index: 8, abbr: clr, value: 4}
+    - {index: 9, abbr: clr, value: 4}
+    - {index: 10, abbr: clr, value: 4}
+    - {index: 11, abbr: clr, value: 4}
+    - {index: 12, abbr: clr, value: 4}
+    - {index: 13, abbr: clr, value: 4}
+    - {index: 14, abbr: clr, value: 4}
+    - {index: 15, abbr: clr, value: 4}
+    phoneme_overrides: []
+  - id: f803a5ff-101a-4a13-ada3-5d83df4d97d6
+    position: 21480
+    duration: 360
+    tone: 64
+    lyric: line
+    pitch:
+      data:
+      - {x: -40, y: 0, shape: io}
+      - {x: 40, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions:
+    - {index: 0, abbr: clr, value: 4}
+    - {index: 1, abbr: clr, value: 4}
+    - {index: 2, abbr: clr, value: 4}
+    - {index: 3, abbr: clr, value: 4}
+    - {index: 4, abbr: clr, value: 4}
+    - {index: 5, abbr: clr, value: 4}
+    - {index: 6, abbr: clr, value: 4}
+    - {index: 7, abbr: clr, value: 4}
+    - {index: 8, abbr: clr, value: 4}
+    - {index: 9, abbr: clr, value: 4}
+    - {index: 10, abbr: clr, value: 4}
+    - {index: 11, abbr: clr, value: 4}
+    - {index: 12, abbr: clr, value: 4}
+    - {index: 13, abbr: clr, value: 4}
+    - {index: 14, abbr: clr, value: 4}
+    - {index: 15, abbr: clr, value: 4}
+    phoneme_overrides: []
+  - id: 1709ac48-c782-4c96-94aa-5032dd15947a
+    position: 21840
+    duration: 240
+    tone: 62
+    lyric: is
+    pitch:
+      data:
+      - {x: -40, y: 0, shape: io}
+      - {x: 40, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions:
+    - {index: 0, abbr: clr, value: 4}
+    - {index: 1, abbr: clr, value: 4}
+    - {index: 2, abbr: clr, value: 4}
+    - {index: 3, abbr: clr, value: 4}
+    - {index: 4, abbr: clr, value: 4}
+    - {index: 5, abbr: clr, value: 4}
+    - {index: 6, abbr: clr, value: 4}
+    - {index: 7, abbr: clr, value: 4}
+    - {index: 8, abbr: clr, value: 4}
+    - {index: 9, abbr: clr, value: 4}
+    - {index: 10, abbr: clr, value: 4}
+    - {index: 11, abbr: clr, value: 4}
+    - {index: 12, abbr: clr, value: 4}
+    - {index: 13, abbr: clr, value: 4}
+    - {index: 14, abbr: clr, value: 4}
+    - {index: 15, abbr: clr, value: 4}
+    phoneme_overrides: []
+  - id: d547cb3d-a00c-4f86-86f1-54bc03426fd3
+    position: 22080
+    duration: 480
+    tone: 62
+    lyric: right
+    pitch:
+      data:
+      - {x: -40, y: 0, shape: io}
+      - {x: 40, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions:
+    - {index: 0, abbr: clr, value: 4}
+    - {index: 1, abbr: clr, value: 4}
+    - {index: 2, abbr: clr, value: 4}
+    - {index: 3, abbr: clr, value: 4}
+    - {index: 4, abbr: clr, value: 4}
+    - {index: 5, abbr: clr, value: 4}
+    - {index: 6, abbr: clr, value: 4}
+    - {index: 7, abbr: clr, value: 4}
+    - {index: 8, abbr: clr, value: 4}
+    - {index: 9, abbr: clr, value: 4}
+    - {index: 10, abbr: clr, value: 4}
+    - {index: 11, abbr: clr, value: 4}
+    - {index: 12, abbr: clr, value: 4}
+    - {index: 13, abbr: clr, value: 4}
+    - {index: 14, abbr: clr, value: 4}
+    - {index: 15, abbr: clr, value: 4}
+    phoneme_overrides: []
+  - id: cfe3e43c-a787-4cd3-bfbf-43982e8427ed
+    position: 22800
+    duration: 240
+    tone: 72
+    lyric: AP
+    pitch:
+      data:
+      - {x: -40, y: 0, shape: io}
+      - {x: 40, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions:
+    - {index: 0, abbr: clr, value: 4}
+    - {index: 1, abbr: clr, value: 4}
+    - {index: 2, abbr: clr, value: 4}
+    - {index: 3, abbr: clr, value: 4}
+    - {index: 4, abbr: clr, value: 4}
+    - {index: 5, abbr: clr, value: 4}
+    - {index: 6, abbr: clr, value: 4}
+    - {index: 7, abbr: clr, value: 4}
+    - {index: 8, abbr: clr, value: 4}
+    - {index: 9, abbr: clr, value: 4}
+    - {index: 10, abbr: clr, value: 4}
+    - {index: 11, abbr: clr, value: 4}
+    - {index: 12, abbr: clr, value: 4}
+    - {index: 13, abbr: clr, value: 4}
+    - {index: 14, abbr: clr, value: 4}
+    - {index: 15, abbr: clr, value: 4}
+    phoneme_overrides: []
+  - id: c8f90ab9-991d-4200-9ddd-84cd64b67d40
+    position: 23040
+    duration: 480
+    tone: 72
+    lyric: light
+    pitch:
+      data:
+      - {x: -40, y: 0, shape: io}
+      - {x: 40, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions:
+    - {index: 0, abbr: clr, value: 4}
+    - {index: 1, abbr: clr, value: 4}
+    - {index: 2, abbr: clr, value: 4}
+    - {index: 3, abbr: clr, value: 4}
+    - {index: 4, abbr: clr, value: 4}
+    - {index: 5, abbr: clr, value: 4}
+    - {index: 6, abbr: clr, value: 4}
+    - {index: 7, abbr: clr, value: 4}
+    - {index: 8, abbr: clr, value: 4}
+    - {index: 9, abbr: clr, value: 4}
+    - {index: 10, abbr: clr, value: 4}
+    - {index: 11, abbr: clr, value: 4}
+    - {index: 12, abbr: clr, value: 4}
+    - {index: 13, abbr: clr, value: 4}
+    - {index: 14, abbr: clr, value: 4}
+    - {index: 15, abbr: clr, value: 4}
+    phoneme_overrides: []
+  - id: bf492d6f-5cb6-4926-88b6-aa3bbb472a20
+    position: 23520
+    duration: 480
+    tone: 71
+    lyric: the
+    pitch:
+      data:
+      - {x: -40, y: 0, shape: io}
+      - {x: 40, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions:
+    - {index: 0, abbr: clr, value: 4}
+    - {index: 1, abbr: clr, value: 4}
+    - {index: 2, abbr: clr, value: 4}
+    - {index: 3, abbr: clr, value: 4}
+    - {index: 4, abbr: clr, value: 4}
+    - {index: 5, abbr: clr, value: 4}
+    - {index: 6, abbr: clr, value: 4}
+    - {index: 7, abbr: clr, value: 4}
+    - {index: 8, abbr: clr, value: 4}
+    - {index: 9, abbr: clr, value: 4}
+    - {index: 10, abbr: clr, value: 4}
+    - {index: 11, abbr: clr, value: 4}
+    - {index: 12, abbr: clr, value: 4}
+    - {index: 13, abbr: clr, value: 4}
+    - {index: 14, abbr: clr, value: 4}
+    - {index: 15, abbr: clr, value: 4}
+    phoneme_overrides: []
+  - id: 31f5a9c0-310f-4204-921c-87d0c3c8f374
+    position: 24000
+    duration: 480
+    tone: 69
+    lyric: halls
+    pitch:
+      data:
+      - {x: -40, y: 0, shape: io}
+      - {x: 40, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions:
+    - {index: 0, abbr: clr, value: 4}
+    - {index: 1, abbr: clr, value: 4}
+    - {index: 2, abbr: clr, value: 4}
+    - {index: 3, abbr: clr, value: 4}
+    - {index: 4, abbr: clr, value: 4}
+    - {index: 5, abbr: clr, value: 4}
+    - {index: 6, abbr: clr, value: 4}
+    - {index: 7, abbr: clr, value: 4}
+    - {index: 8, abbr: clr, value: 4}
+    - {index: 9, abbr: clr, value: 4}
+    - {index: 10, abbr: clr, value: 4}
+    - {index: 11, abbr: clr, value: 4}
+    - {index: 12, abbr: clr, value: 4}
+    - {index: 13, abbr: clr, value: 4}
+    - {index: 14, abbr: clr, value: 4}
+    - {index: 15, abbr: clr, value: 4}
+    phoneme_overrides: []
+  - id: 608bcdfb-4fc4-47a6-b648-13cbed3eb3ac
+    position: 24480
+    duration: 240
+    tone: 67
+    lyric: like
+    pitch:
+      data:
+      - {x: -40, y: 0, shape: io}
+      - {x: 40, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions:
+    - {index: 0, abbr: clr, value: 4}
+    - {index: 1, abbr: clr, value: 4}
+    - {index: 2, abbr: clr, value: 4}
+    - {index: 3, abbr: clr, value: 4}
+    - {index: 4, abbr: clr, value: 4}
+    - {index: 5, abbr: clr, value: 4}
+    - {index: 6, abbr: clr, value: 4}
+    - {index: 7, abbr: clr, value: 4}
+    - {index: 8, abbr: clr, value: 4}
+    - {index: 9, abbr: clr, value: 4}
+    - {index: 10, abbr: clr, value: 4}
+    - {index: 11, abbr: clr, value: 4}
+    - {index: 12, abbr: clr, value: 4}
+    - {index: 13, abbr: clr, value: 4}
+    - {index: 14, abbr: clr, value: 4}
+    - {index: 15, abbr: clr, value: 4}
+    phoneme_overrides: []
+  - id: d7de7b18-0d95-4182-84c7-90c04adff4c1
+    position: 24720
+    duration: 240
+    tone: 64
+    lyric: a
+    pitch:
+      data:
+      - {x: -40, y: 0, shape: io}
+      - {x: 40, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions:
+    - {index: 0, abbr: clr, value: 4}
+    - {index: 1, abbr: clr, value: 4}
+    - {index: 2, abbr: clr, value: 4}
+    - {index: 3, abbr: clr, value: 4}
+    - {index: 4, abbr: clr, value: 4}
+    - {index: 5, abbr: clr, value: 4}
+    - {index: 6, abbr: clr, value: 4}
+    - {index: 7, abbr: clr, value: 4}
+    - {index: 8, abbr: clr, value: 4}
+    - {index: 9, abbr: clr, value: 4}
+    - {index: 10, abbr: clr, value: 4}
+    - {index: 11, abbr: clr, value: 4}
+    - {index: 12, abbr: clr, value: 4}
+    - {index: 13, abbr: clr, value: 4}
+    - {index: 14, abbr: clr, value: 4}
+    - {index: 15, abbr: clr, value: 4}
+    phoneme_overrides: []
+  - id: f5ab4a17-f5fe-435f-bb09-c96d4e1bc706
+    position: 24960
+    duration: 480
+    tone: 64
+    lyric: new
+    pitch:
+      data:
+      - {x: -40, y: 0, shape: io}
+      - {x: 40, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions:
+    - {index: 0, abbr: clr, value: 4}
+    - {index: 1, abbr: clr, value: 4}
+    - {index: 2, abbr: clr, value: 4}
+    - {index: 3, abbr: clr, value: 4}
+    - {index: 4, abbr: clr, value: 4}
+    - {index: 5, abbr: clr, value: 4}
+    - {index: 6, abbr: clr, value: 4}
+    - {index: 7, abbr: clr, value: 4}
+    - {index: 8, abbr: clr, value: 4}
+    - {index: 9, abbr: clr, value: 4}
+    - {index: 10, abbr: clr, value: 4}
+    - {index: 11, abbr: clr, value: 4}
+    - {index: 12, abbr: clr, value: 4}
+    - {index: 13, abbr: clr, value: 4}
+    - {index: 14, abbr: clr, value: 4}
+    - {index: 15, abbr: clr, value: 4}
+    phoneme_overrides: []
+  - id: 5ee2d45b-6557-478c-9b84-0cec8ef55e85
+    position: 25440
+    duration: 480
+    tone: 67
+    lyric: year
+    pitch:
+      data:
+      - {x: -40, y: 0, shape: io}
+      - {x: 40, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions:
+    - {index: 0, abbr: clr, value: 4}
+    - {index: 1, abbr: clr, value: 4}
+    - {index: 2, abbr: clr, value: 4}
+    - {index: 3, abbr: clr, value: 4}
+    - {index: 4, abbr: clr, value: 4}
+    - {index: 5, abbr: clr, value: 4}
+    - {index: 6, abbr: clr, value: 4}
+    - {index: 7, abbr: clr, value: 4}
+    - {index: 8, abbr: clr, value: 4}
+    - {index: 9, abbr: clr, value: 4}
+    - {index: 10, abbr: clr, value: 4}
+    - {index: 11, abbr: clr, value: 4}
+    - {index: 12, abbr: clr, value: 4}
+    - {index: 13, abbr: clr, value: 4}
+    - {index: 14, abbr: clr, value: 4}
+    - {index: 15, abbr: clr, value: 4}
+    phoneme_overrides: []
+  - id: d30c1fdf-d721-4f1c-a59e-3ee6a1c33de0
+    position: 25920
+    duration: 480
+    tone: 64
+    lyric: tree
+    pitch:
+      data:
+      - {x: -40, y: 0, shape: io}
+      - {x: 40, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions:
+    - {index: 0, abbr: clr, value: 4}
+    - {index: 1, abbr: clr, value: 4}
+    - {index: 2, abbr: clr, value: 4}
+    - {index: 3, abbr: clr, value: 4}
+    - {index: 4, abbr: clr, value: 4}
+    - {index: 5, abbr: clr, value: 4}
+    - {index: 6, abbr: clr, value: 4}
+    - {index: 7, abbr: clr, value: 4}
+    - {index: 8, abbr: clr, value: 4}
+    - {index: 9, abbr: clr, value: 4}
+    - {index: 10, abbr: clr, value: 4}
+    - {index: 11, abbr: clr, value: 4}
+    - {index: 12, abbr: clr, value: 4}
+    - {index: 13, abbr: clr, value: 4}
+    - {index: 14, abbr: clr, value: 4}
+    - {index: 15, abbr: clr, value: 4}
+    phoneme_overrides: []
+  - id: e8da4477-4f07-4656-a59a-24a2a96d7d4d
+    position: 26400
+    duration: 240
+    tone: 62
+    lyric: AP
+    pitch:
+      data:
+      - {x: -40, y: 0, shape: io}
+      - {x: 40, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions:
+    - {index: 0, abbr: clr, value: 4}
+    - {index: 1, abbr: clr, value: 4}
+    - {index: 2, abbr: clr, value: 4}
+    - {index: 3, abbr: clr, value: 4}
+    - {index: 4, abbr: clr, value: 4}
+    - {index: 5, abbr: clr, value: 4}
+    - {index: 6, abbr: clr, value: 4}
+    - {index: 7, abbr: clr, value: 4}
+    - {index: 8, abbr: clr, value: 4}
+    - {index: 9, abbr: clr, value: 4}
+    - {index: 10, abbr: clr, value: 4}
+    - {index: 11, abbr: clr, value: 4}
+    - {index: 12, abbr: clr, value: 4}
+    - {index: 13, abbr: clr, value: 4}
+    - {index: 14, abbr: clr, value: 4}
+    - {index: 15, abbr: clr, value: 4}
+    phoneme_overrides: []
+  - id: 54efd490-9ae6-4cf8-b1f0-94aa4e727879
+    position: 26640
+    duration: 240
+    tone: 62
+    lyric: one
+    pitch:
+      data:
+      - {x: -40, y: 0, shape: io}
+      - {x: 40, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions:
+    - {index: 0, abbr: clr, value: 4}
+    - {index: 1, abbr: clr, value: 4}
+    - {index: 2, abbr: clr, value: 4}
+    - {index: 3, abbr: clr, value: 4}
+    - {index: 4, abbr: clr, value: 4}
+    - {index: 5, abbr: clr, value: 4}
+    - {index: 6, abbr: clr, value: 4}
+    - {index: 7, abbr: clr, value: 4}
+    - {index: 8, abbr: clr, value: 4}
+    - {index: 9, abbr: clr, value: 4}
+    - {index: 10, abbr: clr, value: 4}
+    - {index: 11, abbr: clr, value: 4}
+    - {index: 12, abbr: clr, value: 4}
+    - {index: 13, abbr: clr, value: 4}
+    - {index: 14, abbr: clr, value: 4}
+    - {index: 15, abbr: clr, value: 4}
+    phoneme_overrides: []
+  - id: be31aa45-73dd-4765-83a8-a946670ee6e7
+    position: 26880
+    duration: 120
+    tone: 62
+    lyric: button
+    pitch:
+      data:
+      - {x: -40, y: 0, shape: io}
+      - {x: 40, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions:
+    - {index: 0, abbr: clr, value: 4}
+    - {index: 1, abbr: clr, value: 4}
+    - {index: 2, abbr: clr, value: 4}
+    - {index: 3, abbr: clr, value: 4}
+    - {index: 4, abbr: clr, value: 4}
+    - {index: 5, abbr: clr, value: 4}
+    - {index: 6, abbr: clr, value: 4}
+    - {index: 7, abbr: clr, value: 4}
+    - {index: 8, abbr: clr, value: 4}
+    - {index: 9, abbr: clr, value: 4}
+    - {index: 10, abbr: clr, value: 4}
+    - {index: 11, abbr: clr, value: 4}
+    - {index: 12, abbr: clr, value: 4}
+    - {index: 13, abbr: clr, value: 4}
+    - {index: 14, abbr: clr, value: 4}
+    - {index: 15, abbr: clr, value: 4}
+    phoneme_overrides: []
+  - id: 2b8bc52a-b7df-4ab2-83b2-b84e3231389a
+    position: 27000
+    duration: 360
+    tone: 64
+    lyric: +
+    pitch:
+      data:
+      - {x: -40, y: 0, shape: io}
+      - {x: 40, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions:
+    - {index: 0, abbr: clr, value: 4}
+    - {index: 1, abbr: clr, value: 4}
+    - {index: 2, abbr: clr, value: 4}
+    - {index: 3, abbr: clr, value: 4}
+    - {index: 4, abbr: clr, value: 4}
+    - {index: 5, abbr: clr, value: 4}
+    - {index: 6, abbr: clr, value: 4}
+    - {index: 7, abbr: clr, value: 4}
+    - {index: 8, abbr: clr, value: 4}
+    - {index: 9, abbr: clr, value: 4}
+    - {index: 10, abbr: clr, value: 4}
+    - {index: 11, abbr: clr, value: 4}
+    - {index: 12, abbr: clr, value: 4}
+    - {index: 13, abbr: clr, value: 4}
+    - {index: 14, abbr: clr, value: 4}
+    - {index: 15, abbr: clr, value: 4}
+    phoneme_overrides: []
+  - id: 10db5b76-9df5-405f-bdc4-ad237054de2a
+    position: 27360
+    duration: 240
+    tone: 64
+    lyric: and
+    pitch:
+      data:
+      - {x: -40, y: 0, shape: io}
+      - {x: 40, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions:
+    - {index: 0, abbr: clr, value: 4}
+    - {index: 1, abbr: clr, value: 4}
+    - {index: 2, abbr: clr, value: 4}
+    - {index: 3, abbr: clr, value: 4}
+    - {index: 4, abbr: clr, value: 4}
+    - {index: 5, abbr: clr, value: 4}
+    - {index: 6, abbr: clr, value: 4}
+    - {index: 7, abbr: clr, value: 4}
+    - {index: 8, abbr: clr, value: 4}
+    - {index: 9, abbr: clr, value: 4}
+    - {index: 10, abbr: clr, value: 4}
+    - {index: 11, abbr: clr, value: 4}
+    - {index: 12, abbr: clr, value: 4}
+    - {index: 13, abbr: clr, value: 4}
+    - {index: 14, abbr: clr, value: 4}
+    - {index: 15, abbr: clr, value: 4}
+    phoneme_overrides: []
+  - id: 7731bd51-02bc-4dbb-af37-e1f40131ef4a
+    position: 27600
+    duration: 120
+    tone: 62
+    lyric: the
+    pitch:
+      data:
+      - {x: -40, y: 0, shape: io}
+      - {x: 40, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions:
+    - {index: 0, abbr: clr, value: 4}
+    - {index: 1, abbr: clr, value: 4}
+    - {index: 2, abbr: clr, value: 4}
+    - {index: 3, abbr: clr, value: 4}
+    - {index: 4, abbr: clr, value: 4}
+    - {index: 5, abbr: clr, value: 4}
+    - {index: 6, abbr: clr, value: 4}
+    - {index: 7, abbr: clr, value: 4}
+    - {index: 8, abbr: clr, value: 4}
+    - {index: 9, abbr: clr, value: 4}
+    - {index: 10, abbr: clr, value: 4}
+    - {index: 11, abbr: clr, value: 4}
+    - {index: 12, abbr: clr, value: 4}
+    - {index: 13, abbr: clr, value: 4}
+    - {index: 14, abbr: clr, value: 4}
+    - {index: 15, abbr: clr, value: 4}
+    phoneme_overrides: []
+  - id: 3abd8345-b0ad-4130-af33-b0ecc6f8f3b3
+    position: 27720
+    duration: 360
+    tone: 64
+    lyric: +~
+    pitch:
+      data:
+      - {x: -40, y: 0, shape: io}
+      - {x: 40, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions:
+    - {index: 0, abbr: clr, value: 4}
+    - {index: 1, abbr: clr, value: 4}
+    - {index: 2, abbr: clr, value: 4}
+    - {index: 3, abbr: clr, value: 4}
+    - {index: 4, abbr: clr, value: 4}
+    - {index: 5, abbr: clr, value: 4}
+    - {index: 6, abbr: clr, value: 4}
+    - {index: 7, abbr: clr, value: 4}
+    - {index: 8, abbr: clr, value: 4}
+    - {index: 9, abbr: clr, value: 4}
+    - {index: 10, abbr: clr, value: 4}
+    - {index: 11, abbr: clr, value: 4}
+    - {index: 12, abbr: clr, value: 4}
+    - {index: 13, abbr: clr, value: 4}
+    - {index: 14, abbr: clr, value: 4}
+    - {index: 15, abbr: clr, value: 4}
+    phoneme_overrides: []
+  - id: b58f06e8-d530-495f-983e-edf61fee1a51
+    position: 28080
+    duration: 240
+    tone: 62
+    lyric: rooms
+    pitch:
+      data:
+      - {x: -40, y: 0, shape: io}
+      - {x: 40, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions:
+    - {index: 0, abbr: clr, value: 4}
+    - {index: 1, abbr: clr, value: 4}
+    - {index: 2, abbr: clr, value: 4}
+    - {index: 3, abbr: clr, value: 4}
+    - {index: 4, abbr: clr, value: 4}
+    - {index: 5, abbr: clr, value: 4}
+    - {index: 6, abbr: clr, value: 4}
+    - {index: 7, abbr: clr, value: 4}
+    - {index: 8, abbr: clr, value: 4}
+    - {index: 9, abbr: clr, value: 4}
+    - {index: 10, abbr: clr, value: 4}
+    - {index: 11, abbr: clr, value: 4}
+    - {index: 12, abbr: clr, value: 4}
+    - {index: 13, abbr: clr, value: 4}
+    - {index: 14, abbr: clr, value: 4}
+    - {index: 15, abbr: clr, value: 4}
+    phoneme_overrides: []
+  - id: eca8d345-2b89-4a2d-9895-c725d7c35241
+    position: 28320
+    duration: 240
+    tone: 64
+    lyric: wake
+    pitch:
+      data:
+      - {x: -40, y: 0, shape: io}
+      - {x: 40, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions:
+    - {index: 0, abbr: clr, value: 4}
+    - {index: 1, abbr: clr, value: 4}
+    - {index: 2, abbr: clr, value: 4}
+    - {index: 3, abbr: clr, value: 4}
+    - {index: 4, abbr: clr, value: 4}
+    - {index: 5, abbr: clr, value: 4}
+    - {index: 6, abbr: clr, value: 4}
+    - {index: 7, abbr: clr, value: 4}
+    - {index: 8, abbr: clr, value: 4}
+    - {index: 9, abbr: clr, value: 4}
+    - {index: 10, abbr: clr, value: 4}
+    - {index: 11, abbr: clr, value: 4}
+    - {index: 12, abbr: clr, value: 4}
+    - {index: 13, abbr: clr, value: 4}
+    - {index: 14, abbr: clr, value: 4}
+    - {index: 15, abbr: clr, value: 4}
+    phoneme_overrides: []
+  - id: 53583b57-e8be-4920-a7b6-4a8cafc18cf0
+    position: 28560
+    duration: 480
+    tone: 67
+    lyric: up
+    pitch:
+      data:
+      - {x: -40, y: 0, shape: io}
+      - {x: 40, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions:
+    - {index: 0, abbr: clr, value: 4}
+    - {index: 1, abbr: clr, value: 4}
+    - {index: 2, abbr: clr, value: 4}
+    - {index: 3, abbr: clr, value: 4}
+    - {index: 4, abbr: clr, value: 4}
+    - {index: 5, abbr: clr, value: 4}
+    - {index: 6, abbr: clr, value: 4}
+    - {index: 7, abbr: clr, value: 4}
+    - {index: 8, abbr: clr, value: 4}
+    - {index: 9, abbr: clr, value: 4}
+    - {index: 10, abbr: clr, value: 4}
+    - {index: 11, abbr: clr, value: 4}
+    - {index: 12, abbr: clr, value: 4}
+    - {index: 13, abbr: clr, value: 4}
+    - {index: 14, abbr: clr, value: 4}
+    - {index: 15, abbr: clr, value: 4}
+    phoneme_overrides: []
+  - id: 035293b3-f19a-4d66-a5ad-f470fd45ceee
+    position: 29040
+    duration: 720
+    tone: 64
+    lyric: for
+    pitch:
+      data:
+      - {x: -40, y: 0, shape: io}
+      - {x: 40, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions:
+    - {index: 0, abbr: clr, value: 4}
+    - {index: 1, abbr: clr, value: 4}
+    - {index: 2, abbr: clr, value: 4}
+    - {index: 3, abbr: clr, value: 4}
+    - {index: 4, abbr: clr, value: 4}
+    - {index: 5, abbr: clr, value: 4}
+    - {index: 6, abbr: clr, value: 4}
+    - {index: 7, abbr: clr, value: 4}
+    - {index: 8, abbr: clr, value: 4}
+    - {index: 9, abbr: clr, value: 4}
+    - {index: 10, abbr: clr, value: 4}
+    - {index: 11, abbr: clr, value: 4}
+    - {index: 12, abbr: clr, value: 4}
+    - {index: 13, abbr: clr, value: 4}
+    - {index: 14, abbr: clr, value: 4}
+    - {index: 15, abbr: clr, value: 4}
+    phoneme_overrides: []
+  - id: 36389176-caad-4a4e-a241-655094eff03b
+    position: 29760
+    duration: 480
+    tone: 62
+    lyric: me
+    pitch:
+      data:
+      - {x: -40, y: 0, shape: io}
+      - {x: 40, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions:
+    - {index: 0, abbr: clr, value: 4}
+    - {index: 1, abbr: clr, value: 4}
+    - {index: 2, abbr: clr, value: 4}
+    - {index: 3, abbr: clr, value: 4}
+    - {index: 4, abbr: clr, value: 4}
+    - {index: 5, abbr: clr, value: 4}
+    - {index: 6, abbr: clr, value: 4}
+    - {index: 7, abbr: clr, value: 4}
+    - {index: 8, abbr: clr, value: 4}
+    - {index: 9, abbr: clr, value: 4}
+    - {index: 10, abbr: clr, value: 4}
+    - {index: 11, abbr: clr, value: 4}
+    - {index: 12, abbr: clr, value: 4}
+    - {index: 13, abbr: clr, value: 4}
+    - {index: 14, abbr: clr, value: 4}
+    - {index: 15, abbr: clr, value: 4}
+    phoneme_overrides: []
+  - id: 9666f9e5-c8d6-4f2e-b8c1-422942313511
+    position: 30480
+    duration: 240
+    tone: 72
+    lyric: AP
+    pitch:
+      data:
+      - {x: -40, y: 0, shape: io}
+      - {x: 40, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions:
+    - {index: 0, abbr: clr, value: 4}
+    - {index: 1, abbr: clr, value: 4}
+    - {index: 2, abbr: clr, value: 4}
+    - {index: 3, abbr: clr, value: 4}
+    - {index: 4, abbr: clr, value: 4}
+    - {index: 5, abbr: clr, value: 4}
+    - {index: 6, abbr: clr, value: 4}
+    - {index: 7, abbr: clr, value: 4}
+    - {index: 8, abbr: clr, value: 4}
+    - {index: 9, abbr: clr, value: 4}
+    - {index: 10, abbr: clr, value: 4}
+    - {index: 11, abbr: clr, value: 4}
+    - {index: 12, abbr: clr, value: 4}
+    - {index: 13, abbr: clr, value: 4}
+    - {index: 14, abbr: clr, value: 4}
+    - {index: 15, abbr: clr, value: 4}
+    phoneme_overrides: []
+  - id: db029e84-3884-4e9f-9942-034406b81838
+    position: 30720
+    duration: 480
+    tone: 72
+    lyric: sleep
+    pitch:
+      data:
+      - {x: -40, y: 0, shape: io}
+      - {x: 40, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions:
+    - {index: 0, abbr: clr, value: 4}
+    - {index: 1, abbr: clr, value: 4}
+    - {index: 2, abbr: clr, value: 4}
+    - {index: 3, abbr: clr, value: 4}
+    - {index: 4, abbr: clr, value: 4}
+    - {index: 5, abbr: clr, value: 4}
+    - {index: 6, abbr: clr, value: 4}
+    - {index: 7, abbr: clr, value: 4}
+    - {index: 8, abbr: clr, value: 4}
+    - {index: 9, abbr: clr, value: 4}
+    - {index: 10, abbr: clr, value: 4}
+    - {index: 11, abbr: clr, value: 4}
+    - {index: 12, abbr: clr, value: 4}
+    - {index: 13, abbr: clr, value: 4}
+    - {index: 14, abbr: clr, value: 4}
+    - {index: 15, abbr: clr, value: 4}
+    phoneme_overrides: []
+  - id: 7acb2d05-b508-4dde-92eb-a169a1a6c2a4
+    position: 31200
+    duration: 240
+    tone: 71
+    lyric: now
+    pitch:
+      data:
+      - {x: -40, y: 0, shape: io}
+      - {x: 40, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions:
+    - {index: 0, abbr: clr, value: 4}
+    - {index: 1, abbr: clr, value: 4}
+    - {index: 2, abbr: clr, value: 4}
+    - {index: 3, abbr: clr, value: 4}
+    - {index: 4, abbr: clr, value: 4}
+    - {index: 5, abbr: clr, value: 4}
+    - {index: 6, abbr: clr, value: 4}
+    - {index: 7, abbr: clr, value: 4}
+    - {index: 8, abbr: clr, value: 4}
+    - {index: 9, abbr: clr, value: 4}
+    - {index: 10, abbr: clr, value: 4}
+    - {index: 11, abbr: clr, value: 4}
+    - {index: 12, abbr: clr, value: 4}
+    - {index: 13, abbr: clr, value: 4}
+    - {index: 14, abbr: clr, value: 4}
+    - {index: 15, abbr: clr, value: 4}
+    phoneme_overrides: []
+  - id: 8cf8c923-192f-416b-8d63-24fc70bb07d0
+    position: 31440
+    duration: 120
+    tone: 69
+    lyric: +~
+    pitch:
+      data:
+      - {x: -40, y: 0, shape: io}
+      - {x: 40, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions:
+    - {index: 0, abbr: clr, value: 4}
+    - {index: 1, abbr: clr, value: 4}
+    - {index: 2, abbr: clr, value: 4}
+    - {index: 3, abbr: clr, value: 4}
+    - {index: 4, abbr: clr, value: 4}
+    - {index: 5, abbr: clr, value: 4}
+    - {index: 6, abbr: clr, value: 4}
+    - {index: 7, abbr: clr, value: 4}
+    - {index: 8, abbr: clr, value: 4}
+    - {index: 9, abbr: clr, value: 4}
+    - {index: 10, abbr: clr, value: 4}
+    - {index: 11, abbr: clr, value: 4}
+    - {index: 12, abbr: clr, value: 4}
+    - {index: 13, abbr: clr, value: 4}
+    - {index: 14, abbr: clr, value: 4}
+    - {index: 15, abbr: clr, value: 4}
+    phoneme_overrides: []
+  - id: 0e00d18b-d534-4214-8b39-a6cb7049e1a2
+    position: 31560
+    duration: 120
+    tone: 69
+    lyric: alerts
+    pitch:
+      data:
+      - {x: -40, y: 0, shape: io}
+      - {x: 40, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions:
+    - {index: 0, abbr: clr, value: 4}
+    - {index: 1, abbr: clr, value: 4}
+    - {index: 2, abbr: clr, value: 4}
+    - {index: 3, abbr: clr, value: 4}
+    - {index: 4, abbr: clr, value: 4}
+    - {index: 5, abbr: clr, value: 4}
+    - {index: 6, abbr: clr, value: 4}
+    - {index: 7, abbr: clr, value: 4}
+    - {index: 8, abbr: clr, value: 4}
+    - {index: 9, abbr: clr, value: 4}
+    - {index: 10, abbr: clr, value: 4}
+    - {index: 11, abbr: clr, value: 4}
+    - {index: 12, abbr: clr, value: 4}
+    - {index: 13, abbr: clr, value: 4}
+    - {index: 14, abbr: clr, value: 4}
+    - {index: 15, abbr: clr, value: 4}
+    phoneme_overrides: []
+  - id: 919637ae-87b8-46c0-a85d-2b8a54f7b520
+    position: 31680
+    duration: 240
+    tone: 69
+    lyric: +
+    pitch:
+      data:
+      - {x: -40, y: 0, shape: io}
+      - {x: 40, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions:
+    - {index: 0, abbr: clr, value: 4}
+    - {index: 1, abbr: clr, value: 4}
+    - {index: 2, abbr: clr, value: 4}
+    - {index: 3, abbr: clr, value: 4}
+    - {index: 4, abbr: clr, value: 4}
+    - {index: 5, abbr: clr, value: 4}
+    - {index: 6, abbr: clr, value: 4}
+    - {index: 7, abbr: clr, value: 4}
+    - {index: 8, abbr: clr, value: 4}
+    - {index: 9, abbr: clr, value: 4}
+    - {index: 10, abbr: clr, value: 4}
+    - {index: 11, abbr: clr, value: 4}
+    - {index: 12, abbr: clr, value: 4}
+    - {index: 13, abbr: clr, value: 4}
+    - {index: 14, abbr: clr, value: 4}
+    - {index: 15, abbr: clr, value: 4}
+    phoneme_overrides: []
+  - id: e7774353-40c8-4fbd-b1a7-a6dd0d9cc03d
+    position: 31920
+    duration: 120
+    tone: 67
+    lyric: let
+    pitch:
+      data:
+      - {x: -40, y: 0, shape: io}
+      - {x: 40, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions:
+    - {index: 0, abbr: clr, value: 4}
+    - {index: 1, abbr: clr, value: 4}
+    - {index: 2, abbr: clr, value: 4}
+    - {index: 3, abbr: clr, value: 4}
+    - {index: 4, abbr: clr, value: 4}
+    - {index: 5, abbr: clr, value: 4}
+    - {index: 6, abbr: clr, value: 4}
+    - {index: 7, abbr: clr, value: 4}
+    - {index: 8, abbr: clr, value: 4}
+    - {index: 9, abbr: clr, value: 4}
+    - {index: 10, abbr: clr, value: 4}
+    - {index: 11, abbr: clr, value: 4}
+    - {index: 12, abbr: clr, value: 4}
+    - {index: 13, abbr: clr, value: 4}
+    - {index: 14, abbr: clr, value: 4}
+    - {index: 15, abbr: clr, value: 4}
+    phoneme_overrides: []
+  - id: daa00b59-2000-4d34-b176-2c494879da23
+    position: 32160
+    duration: 240
+    tone: 67
+    lyric: the
+    pitch:
+      data:
+      - {x: -40, y: 0, shape: io}
+      - {x: 40, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions:
+    - {index: 0, abbr: clr, value: 4}
+    - {index: 1, abbr: clr, value: 4}
+    - {index: 2, abbr: clr, value: 4}
+    - {index: 3, abbr: clr, value: 4}
+    - {index: 4, abbr: clr, value: 4}
+    - {index: 5, abbr: clr, value: 4}
+    - {index: 6, abbr: clr, value: 4}
+    - {index: 7, abbr: clr, value: 4}
+    - {index: 8, abbr: clr, value: 4}
+    - {index: 9, abbr: clr, value: 4}
+    - {index: 10, abbr: clr, value: 4}
+    - {index: 11, abbr: clr, value: 4}
+    - {index: 12, abbr: clr, value: 4}
+    - {index: 13, abbr: clr, value: 4}
+    - {index: 14, abbr: clr, value: 4}
+    - {index: 15, abbr: clr, value: 4}
+    phoneme_overrides: []
+  - id: f05aeb88-da75-463f-9e7c-2685c7d46d9f
+    position: 32400
+    duration: 240
+    tone: 64
+    lyric: +~
+    pitch:
+      data:
+      - {x: -40, y: 0, shape: io}
+      - {x: 40, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions:
+    - {index: 0, abbr: clr, value: 4}
+    - {index: 1, abbr: clr, value: 4}
+    - {index: 2, abbr: clr, value: 4}
+    - {index: 3, abbr: clr, value: 4}
+    - {index: 4, abbr: clr, value: 4}
+    - {index: 5, abbr: clr, value: 4}
+    - {index: 6, abbr: clr, value: 4}
+    - {index: 7, abbr: clr, value: 4}
+    - {index: 8, abbr: clr, value: 4}
+    - {index: 9, abbr: clr, value: 4}
+    - {index: 10, abbr: clr, value: 4}
+    - {index: 11, abbr: clr, value: 4}
+    - {index: 12, abbr: clr, value: 4}
+    - {index: 13, abbr: clr, value: 4}
+    - {index: 14, abbr: clr, value: 4}
+    - {index: 15, abbr: clr, value: 4}
+    phoneme_overrides: []
+  - id: 035fadb4-03a5-4087-a3de-d1989289fe29
+    position: 32640
+    duration: 480
+    tone: 64
+    lyric: bot
+    pitch:
+      data:
+      - {x: -40, y: 0, shape: io}
+      - {x: 40, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions:
+    - {index: 0, abbr: clr, value: 4}
+    - {index: 1, abbr: clr, value: 4}
+    - {index: 2, abbr: clr, value: 4}
+    - {index: 3, abbr: clr, value: 4}
+    - {index: 4, abbr: clr, value: 4}
+    - {index: 5, abbr: clr, value: 4}
+    - {index: 6, abbr: clr, value: 4}
+    - {index: 7, abbr: clr, value: 4}
+    - {index: 8, abbr: clr, value: 4}
+    - {index: 9, abbr: clr, value: 4}
+    - {index: 10, abbr: clr, value: 4}
+    - {index: 11, abbr: clr, value: 4}
+    - {index: 12, abbr: clr, value: 4}
+    - {index: 13, abbr: clr, value: 4}
+    - {index: 14, abbr: clr, value: 4}
+    - {index: 15, abbr: clr, value: 4}
+    phoneme_overrides: []
+  - id: 84e37530-9ed7-443b-a39e-29d1960ef333
+    position: 33120
+    duration: 480
+    tone: 67
+    lyric: +~
+    pitch:
+      data:
+      - {x: -40, y: 0, shape: io}
+      - {x: 40, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions:
+    - {index: 0, abbr: clr, value: 4}
+    - {index: 1, abbr: clr, value: 4}
+    - {index: 2, abbr: clr, value: 4}
+    - {index: 3, abbr: clr, value: 4}
+    - {index: 4, abbr: clr, value: 4}
+    - {index: 5, abbr: clr, value: 4}
+    - {index: 6, abbr: clr, value: 4}
+    - {index: 7, abbr: clr, value: 4}
+    - {index: 8, abbr: clr, value: 4}
+    - {index: 9, abbr: clr, value: 4}
+    - {index: 10, abbr: clr, value: 4}
+    - {index: 11, abbr: clr, value: 4}
+    - {index: 12, abbr: clr, value: 4}
+    - {index: 13, abbr: clr, value: 4}
+    - {index: 14, abbr: clr, value: 4}
+    - {index: 15, abbr: clr, value: 4}
+    phoneme_overrides: []
+  - id: 1b5f89e5-56d7-4613-8cfa-a8b04978a81a
+    position: 33600
+    duration: 480
+    tone: 64
+    lyric: rest
+    pitch:
+      data:
+      - {x: -40, y: 0, shape: io}
+      - {x: 40, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions:
+    - {index: 0, abbr: clr, value: 4}
+    - {index: 1, abbr: clr, value: 4}
+    - {index: 2, abbr: clr, value: 4}
+    - {index: 3, abbr: clr, value: 4}
+    - {index: 4, abbr: clr, value: 4}
+    - {index: 5, abbr: clr, value: 4}
+    - {index: 6, abbr: clr, value: 4}
+    - {index: 7, abbr: clr, value: 4}
+    - {index: 8, abbr: clr, value: 4}
+    - {index: 9, abbr: clr, value: 4}
+    - {index: 10, abbr: clr, value: 4}
+    - {index: 11, abbr: clr, value: 4}
+    - {index: 12, abbr: clr, value: 4}
+    - {index: 13, abbr: clr, value: 4}
+    - {index: 14, abbr: clr, value: 4}
+    - {index: 15, abbr: clr, value: 4}
+    phoneme_overrides: []
+  - id: 343678ff-518a-48bd-876d-bfbfb95373b7
+    position: 34320
+    duration: 240
+    tone: 62
+    lyric: AP
+    pitch:
+      data:
+      - {x: -40, y: 0, shape: io}
+      - {x: 40, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions:
+    - {index: 0, abbr: clr, value: 4}
+    - {index: 1, abbr: clr, value: 4}
+    - {index: 2, abbr: clr, value: 4}
+    - {index: 3, abbr: clr, value: 4}
+    - {index: 4, abbr: clr, value: 4}
+    - {index: 5, abbr: clr, value: 4}
+    - {index: 6, abbr: clr, value: 4}
+    - {index: 7, abbr: clr, value: 4}
+    - {index: 8, abbr: clr, value: 4}
+    - {index: 9, abbr: clr, value: 4}
+    - {index: 10, abbr: clr, value: 4}
+    - {index: 11, abbr: clr, value: 4}
+    - {index: 12, abbr: clr, value: 4}
+    - {index: 13, abbr: clr, value: 4}
+    - {index: 14, abbr: clr, value: 4}
+    - {index: 15, abbr: clr, value: 4}
+    phoneme_overrides: []
+  - id: f1e029fb-116b-4c1d-af32-25e9ce4ce4d5
+    position: 34560
+    duration: 120
+    tone: 62
+    lyric: umka's
+    pitch:
+      data:
+      - {x: -40, y: 0, shape: io}
+      - {x: 40, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions:
+    - {index: 0, abbr: clr, value: 4}
+    - {index: 1, abbr: clr, value: 4}
+    - {index: 2, abbr: clr, value: 4}
+    - {index: 3, abbr: clr, value: 4}
+    - {index: 4, abbr: clr, value: 4}
+    - {index: 5, abbr: clr, value: 4}
+    - {index: 6, abbr: clr, value: 4}
+    - {index: 7, abbr: clr, value: 4}
+    - {index: 8, abbr: clr, value: 4}
+    - {index: 9, abbr: clr, value: 4}
+    - {index: 10, abbr: clr, value: 4}
+    - {index: 11, abbr: clr, value: 4}
+    - {index: 12, abbr: clr, value: 4}
+    - {index: 13, abbr: clr, value: 4}
+    - {index: 14, abbr: clr, value: 4}
+    - {index: 15, abbr: clr, value: 4}
+    phoneme_overrides: []
+  - id: 0bb528e8-8b59-432e-8612-b48efc3c0eae
+    position: 34680
+    duration: 240
+    tone: 64
+    lyric: +
+    pitch:
+      data:
+      - {x: -40, y: 0, shape: io}
+      - {x: 40, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions:
+    - {index: 0, abbr: clr, value: 4}
+    - {index: 1, abbr: clr, value: 4}
+    - {index: 2, abbr: clr, value: 4}
+    - {index: 3, abbr: clr, value: 4}
+    - {index: 4, abbr: clr, value: 4}
+    - {index: 5, abbr: clr, value: 4}
+    - {index: 6, abbr: clr, value: 4}
+    - {index: 7, abbr: clr, value: 4}
+    - {index: 8, abbr: clr, value: 4}
+    - {index: 9, abbr: clr, value: 4}
+    - {index: 10, abbr: clr, value: 4}
+    - {index: 11, abbr: clr, value: 4}
+    - {index: 12, abbr: clr, value: 4}
+    - {index: 13, abbr: clr, value: 4}
+    - {index: 14, abbr: clr, value: 4}
+    - {index: 15, abbr: clr, value: 4}
+    phoneme_overrides: []
+  - id: 215c7d4f-e2ff-41b7-836e-caf5cf6f2250
+    position: 34920
+    duration: 360
+    tone: 64
+    lyric: on
+    pitch:
+      data:
+      - {x: -40, y: 0, shape: io}
+      - {x: 40, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions:
+    - {index: 0, abbr: clr, value: 4}
+    - {index: 1, abbr: clr, value: 4}
+    - {index: 2, abbr: clr, value: 4}
+    - {index: 3, abbr: clr, value: 4}
+    - {index: 4, abbr: clr, value: 4}
+    - {index: 5, abbr: clr, value: 4}
+    - {index: 6, abbr: clr, value: 4}
+    - {index: 7, abbr: clr, value: 4}
+    - {index: 8, abbr: clr, value: 4}
+    - {index: 9, abbr: clr, value: 4}
+    - {index: 10, abbr: clr, value: 4}
+    - {index: 11, abbr: clr, value: 4}
+    - {index: 12, abbr: clr, value: 4}
+    - {index: 13, abbr: clr, value: 4}
+    - {index: 14, abbr: clr, value: 4}
+    - {index: 15, abbr: clr, value: 4}
+    phoneme_overrides: []
+  - id: 18349228-abb9-4700-99f5-bd480b5d77f2
+    position: 35280
+    duration: 240
+    tone: 62
+    lyric: vacation
+    pitch:
+      data:
+      - {x: -40, y: 0, shape: io}
+      - {x: 40, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions:
+    - {index: 0, abbr: clr, value: 4}
+    - {index: 1, abbr: clr, value: 4}
+    - {index: 2, abbr: clr, value: 4}
+    - {index: 3, abbr: clr, value: 4}
+    - {index: 4, abbr: clr, value: 4}
+    - {index: 5, abbr: clr, value: 4}
+    - {index: 6, abbr: clr, value: 4}
+    - {index: 7, abbr: clr, value: 4}
+    - {index: 8, abbr: clr, value: 4}
+    - {index: 9, abbr: clr, value: 4}
+    - {index: 10, abbr: clr, value: 4}
+    - {index: 11, abbr: clr, value: 4}
+    - {index: 12, abbr: clr, value: 4}
+    - {index: 13, abbr: clr, value: 4}
+    - {index: 14, abbr: clr, value: 4}
+    - {index: 15, abbr: clr, value: 4}
+    phoneme_overrides: []
+  - id: 8f1e5ccd-b2ab-4cfd-a939-d10210277423
+    position: 35520
+    duration: 240
+    tone: 62
+    lyric: +
+    pitch:
+      data:
+      - {x: -40, y: 0, shape: io}
+      - {x: 40, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions:
+    - {index: 0, abbr: clr, value: 4}
+    - {index: 1, abbr: clr, value: 4}
+    - {index: 2, abbr: clr, value: 4}
+    - {index: 3, abbr: clr, value: 4}
+    - {index: 4, abbr: clr, value: 4}
+    - {index: 5, abbr: clr, value: 4}
+    - {index: 6, abbr: clr, value: 4}
+    - {index: 7, abbr: clr, value: 4}
+    - {index: 8, abbr: clr, value: 4}
+    - {index: 9, abbr: clr, value: 4}
+    - {index: 10, abbr: clr, value: 4}
+    - {index: 11, abbr: clr, value: 4}
+    - {index: 12, abbr: clr, value: 4}
+    - {index: 13, abbr: clr, value: 4}
+    - {index: 14, abbr: clr, value: 4}
+    - {index: 15, abbr: clr, value: 4}
+    phoneme_overrides: []
+  - id: b57abaf4-0ab1-4290-83d9-e85b36e69ac5
+    position: 35760
+    duration: 480
+    tone: 60
+    lyric: +
+    pitch:
+      data:
+      - {x: -40, y: 0, shape: io}
+      - {x: 40, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions:
+    - {index: 0, abbr: clr, value: 4}
+    - {index: 1, abbr: clr, value: 4}
+    - {index: 2, abbr: clr, value: 4}
+    - {index: 3, abbr: clr, value: 4}
+    - {index: 4, abbr: clr, value: 4}
+    - {index: 5, abbr: clr, value: 4}
+    - {index: 6, abbr: clr, value: 4}
+    - {index: 7, abbr: clr, value: 4}
+    - {index: 8, abbr: clr, value: 4}
+    - {index: 9, abbr: clr, value: 4}
+    - {index: 10, abbr: clr, value: 4}
+    - {index: 11, abbr: clr, value: 4}
+    - {index: 12, abbr: clr, value: 4}
+    - {index: 13, abbr: clr, value: 4}
+    - {index: 14, abbr: clr, value: 4}
+    - {index: 15, abbr: clr, value: 4}
+    phoneme_overrides: []
+  - id: 36687353-8245-4922-bbee-ae98ce57a04f
+    position: 37200
+    duration: 240
+    tone: 62
+    lyric: AP
+    pitch:
+      data:
+      - {x: -40, y: 0, shape: io}
+      - {x: 40, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions:
+    - {index: 0, abbr: clr, value: 4}
+    - {index: 1, abbr: clr, value: 4}
+    - {index: 2, abbr: clr, value: 4}
+    - {index: 3, abbr: clr, value: 4}
+    - {index: 4, abbr: clr, value: 4}
+    - {index: 5, abbr: clr, value: 4}
+    - {index: 6, abbr: clr, value: 4}
+    - {index: 7, abbr: clr, value: 4}
+    - {index: 8, abbr: clr, value: 4}
+    - {index: 9, abbr: clr, value: 4}
+    - {index: 10, abbr: clr, value: 4}
+    - {index: 11, abbr: clr, value: 4}
+    - {index: 12, abbr: clr, value: 4}
+    - {index: 13, abbr: clr, value: 4}
+    - {index: 14, abbr: clr, value: 4}
+    - {index: 15, abbr: clr, value: 4}
+    phoneme_overrides: []
+  - id: c62f07c7-2f5f-428e-b9c5-488bbbb93f28
+    position: 37440
+    duration: 120
+    tone: 62
+    lyric: it
+    pitch:
+      data:
+      - {x: -40, y: 0, shape: io}
+      - {x: 40, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions:
+    - {index: 0, abbr: clr, value: 4}
+    - {index: 1, abbr: clr, value: 4}
+    - {index: 2, abbr: clr, value: 4}
+    - {index: 3, abbr: clr, value: 4}
+    - {index: 4, abbr: clr, value: 4}
+    - {index: 5, abbr: clr, value: 4}
+    - {index: 6, abbr: clr, value: 4}
+    - {index: 7, abbr: clr, value: 4}
+    - {index: 8, abbr: clr, value: 4}
+    - {index: 9, abbr: clr, value: 4}
+    - {index: 10, abbr: clr, value: 4}
+    - {index: 11, abbr: clr, value: 4}
+    - {index: 12, abbr: clr, value: 4}
+    - {index: 13, abbr: clr, value: 4}
+    - {index: 14, abbr: clr, value: 4}
+    - {index: 15, abbr: clr, value: 4}
+    phoneme_overrides: []
+  - id: 407ae53f-a9dd-4f50-8d8c-f87b893010df
+    position: 37560
+    duration: 360
+    tone: 64
+    lyric: has
+    pitch:
+      data:
+      - {x: -40, y: 0, shape: io}
+      - {x: 40, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions:
+    - {index: 0, abbr: clr, value: 4}
+    - {index: 1, abbr: clr, value: 4}
+    - {index: 2, abbr: clr, value: 4}
+    - {index: 3, abbr: clr, value: 4}
+    - {index: 4, abbr: clr, value: 4}
+    - {index: 5, abbr: clr, value: 4}
+    - {index: 6, abbr: clr, value: 4}
+    - {index: 7, abbr: clr, value: 4}
+    - {index: 8, abbr: clr, value: 4}
+    - {index: 9, abbr: clr, value: 4}
+    - {index: 10, abbr: clr, value: 4}
+    - {index: 11, abbr: clr, value: 4}
+    - {index: 12, abbr: clr, value: 4}
+    - {index: 13, abbr: clr, value: 4}
+    - {index: 14, abbr: clr, value: 4}
+    - {index: 15, abbr: clr, value: 4}
+    phoneme_overrides: []
+  - id: 76758b7e-3d72-4f38-982e-b4b381510bb4
+    position: 37920
+    duration: 240
+    tone: 64
+    lyric: earned
+    pitch:
+      data:
+      - {x: -40, y: 0, shape: io}
+      - {x: 40, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions:
+    - {index: 0, abbr: clr, value: 4}
+    - {index: 1, abbr: clr, value: 4}
+    - {index: 2, abbr: clr, value: 4}
+    - {index: 3, abbr: clr, value: 4}
+    - {index: 4, abbr: clr, value: 4}
+    - {index: 5, abbr: clr, value: 4}
+    - {index: 6, abbr: clr, value: 4}
+    - {index: 7, abbr: clr, value: 4}
+    - {index: 8, abbr: clr, value: 4}
+    - {index: 9, abbr: clr, value: 4}
+    - {index: 10, abbr: clr, value: 4}
+    - {index: 11, abbr: clr, value: 4}
+    - {index: 12, abbr: clr, value: 4}
+    - {index: 13, abbr: clr, value: 4}
+    - {index: 14, abbr: clr, value: 4}
+    - {index: 15, abbr: clr, value: 4}
+    phoneme_overrides: []
+  - id: 915fadcc-565c-4d23-9d51-bfee696a67b8
+    position: 38160
+    duration: 120
+    tone: 62
+    lyric: the
+    pitch:
+      data:
+      - {x: -40, y: 0, shape: io}
+      - {x: 40, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions:
+    - {index: 0, abbr: clr, value: 4}
+    - {index: 1, abbr: clr, value: 4}
+    - {index: 2, abbr: clr, value: 4}
+    - {index: 3, abbr: clr, value: 4}
+    - {index: 4, abbr: clr, value: 4}
+    - {index: 5, abbr: clr, value: 4}
+    - {index: 6, abbr: clr, value: 4}
+    - {index: 7, abbr: clr, value: 4}
+    - {index: 8, abbr: clr, value: 4}
+    - {index: 9, abbr: clr, value: 4}
+    - {index: 10, abbr: clr, value: 4}
+    - {index: 11, abbr: clr, value: 4}
+    - {index: 12, abbr: clr, value: 4}
+    - {index: 13, abbr: clr, value: 4}
+    - {index: 14, abbr: clr, value: 4}
+    - {index: 15, abbr: clr, value: 4}
+    phoneme_overrides: []
+  - id: ef80e7c4-ab23-465e-9e01-18bb1f1c1f11
+    position: 38280
+    duration: 360
+    tone: 60
+    lyric: best
+    pitch:
+      data:
+      - {x: -40, y: 0, shape: io}
+      - {x: 40, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions:
+    - {index: 0, abbr: clr, value: 4}
+    - {index: 1, abbr: clr, value: 4}
+    - {index: 2, abbr: clr, value: 4}
+    - {index: 3, abbr: clr, value: 4}
+    - {index: 4, abbr: clr, value: 4}
+    - {index: 5, abbr: clr, value: 4}
+    - {index: 6, abbr: clr, value: 4}
+    - {index: 7, abbr: clr, value: 4}
+    - {index: 8, abbr: clr, value: 4}
+    - {index: 9, abbr: clr, value: 4}
+    - {index: 10, abbr: clr, value: 4}
+    - {index: 11, abbr: clr, value: 4}
+    - {index: 12, abbr: clr, value: 4}
+    - {index: 13, abbr: clr, value: 4}
+    - {index: 14, abbr: clr, value: 4}
+    - {index: 15, abbr: clr, value: 4}
+    phoneme_overrides: []
+  curves: []
+  masked_curves: []
+wave_parts: []

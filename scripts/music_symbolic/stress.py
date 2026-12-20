@@ -26,6 +26,8 @@ EN_LEXICON = {
     "dasha's": "D AA1 SH AH0 Z",     # Даша: stress and vowel of the Russian name (G2P: d ae sh ah z)
     "dasha": "D AA1 SH AH0",
     "chopin": "SH OW1 P AE0 N",
+    "umka": "AH1 M K AH0",            # Умка (umka_v2 lyrics): not in CMUdict; stress on the first syllable
+    "umka's": "AH1 M K AH0 Z",
 }
 
 

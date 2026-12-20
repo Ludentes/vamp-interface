@@ -15,11 +15,38 @@ from scripts.music_symbolic.build import (CHIAKI, OU_DLL, PHONEMIZER, REPO, SALA
 OU_SRC = Path("/home/newub/w/openutau/src")
 PIANO_LATENCY_DEFAULT_MS = 27.0   # spike: constant Salamander attack + detector latency
 TAIL_S, FADE_S = 4.0, 2.5         # after the last bar: let the final chord ring, then fade
+VOCAL_OVER_PIANO_LU = 8.0          # diction study 2026-12-21 (was 6.0)
 
 
 # ---------------------------------------------------------------- stage c: vocal
+def voice_settings(ctx: Ctx):
+    """The VoiceSettings for this build: --voice-config JSON if given, else the defaults for the language."""
+    from scripts.music_symbolic import voice
+    return voice.load_settings(getattr(ctx.args, "voice_config", None), ctx.song.lang)
+
+
+def singer_dir(name: str) -> Path:
+    """The voicebank folder whose character.yaml/.txt carries this name (CHiAKi when it is the default)."""
+    import re
+    from scripts.music_symbolic.build import OU_DATA
+    if name == "CHiAKi v1.8.1":
+        return CHIAKI
+    for d in sorted((OU_DATA / "OpenUtau/Singers").iterdir()):
+        for f in ("character.yaml", "character.txt"):
+            if (d / f).exists():
+                m = re.search(r'^name\s*[:=]\s*"?([^"\n]+?)"?\s*$', (d / f).read_text(encoding="utf-8-sig", errors="replace"), re.M)
+                if m and m.group(1) == name:
+                    return d
+    raise FileNotFoundError(f"singer {name!r} not under {OU_DATA}")
+
+
+def singer_args(vs) -> list:
+    return ["--singer", vs.singer]
+
+
 def harness(ctx: Ctx, args: list, name: str) -> None:
-    if not OU_DLL.exists():
+    src = REPO / "scripts/music_symbolic/ou_headless/Program.cs"
+    if not OU_DLL.exists() or src.stat().st_mtime > OU_DLL.stat().st_mtime:
         run(["dotnet", "build", REPO / "scripts/music_symbolic/ou_headless/OuHeadless.csproj", "-c", "Release",
              "--artifacts-path", OU_DLL.parents[3]], ctx.out / "logs" / "harness_build.log")
     # The harness has crashed once with SIGSEGV (en_s5 pass 1, while Whisper ran on the other cores); the
@@ -75,17 +102,18 @@ def check_placement(ph_json: dict, song, vowels: set[str]) -> dict:
 
 def stage_vocal(ctx: Ctx) -> dict:
     from scripts.music_spec.lyrics import load_lyrics
-    from scripts.music_symbolic import midi_io, stress
+    from scripts.music_symbolic import midi_io, stress, voice
     song = ctx.song
     lang = song.lang
     tempos = [tuple(x) for x in ctx.read_log("tempo")["tempo_map"]]
     ou = ctx.out / "openutau"
-    dsdict = CHIAKI / "dsdur" / f"dsdict-{lang}.yaml"
+    vs = voice_settings(ctx)
+    dsdict = singer_dir(vs.singer) / "dsdur" / f"dsdict-{lang}.yaml"
     phon = PHONEMIZER[lang]
     # 1. pass 1: the phonemizer's own reading, no hints
     midi_io.write_vocal_midi(song.vocal, tempos, {}, ctx.out / "midi" / "vocal_plain.mid")
     harness(ctx, ["--in", ctx.out / "midi" / "vocal_plain.mid", "--out-dir", ou, "--name", "pass1",
-                  "--phonemizer", phon, "--no-render"], "pass1")
+                  "--phonemizer", phon, "--no-render"] + singer_args(vs), "pass1")
     p1 = json.loads((ou / "pass1.phonemes.json").read_text())
     eff = word_phonemes(p1, song)
     # 2. base G2P for every word of the lyric file
@@ -98,20 +126,37 @@ def stage_vocal(ctx: Ctx) -> dict:
     g2p = json.loads((ou / "g2p.json").read_text())
     lyric_check = stress.check_lyric_file(lyrics, g2p)
     plan = stress.plan_overrides(song, g2p, eff, dsdict)
-    # 3. pass 2: with the overrides, rendered
-    written = midi_io.write_vocal_midi(song.vocal, tempos, plan["hints"], ctx.out / "midi" / "vocal.mid")
+    vowels = {s for s in stress.load_symbols(dsdict) if stress._is_vowel_symbol(s, dsdict)}
+    hints = plan["hints"] if vs.hints else {}
+    # 3. pass 2: phonemes with the overrides (and the unreduced vowels, RU), not rendered
+    written = midi_io.write_vocal_midi(song.vocal, tempos, hints, ctx.out / "midi" / "vocal.mid")
+    harness(ctx, ["--in", ctx.out / "midi" / "vocal.mid", "--out-dir", ou, "--name", "vocal_ph",
+                  "--phonemizer", phon, "--no-render"] + singer_args(vs), "vocal_ph")
+    p2 = json.loads((ou / "vocal_ph.phonemes.json").read_text())
+    if vs.unreduce and lang == "ru":
+        hints = voice.unreduce_hints(song, word_phonemes(p2, song), hints, vowels)
+        written = midi_io.write_vocal_midi(song.vocal, tempos, hints, ctx.out / "midi" / "vocal.mid")
+        harness(ctx, ["--in", ctx.out / "midi" / "vocal.mid", "--out-dir", ou, "--name", "vocal_ph",
+                      "--phonemizer", phon, "--no-render"] + singer_args(vs), "vocal_ph")
+        p2 = json.loads((ou / "vocal_ph.phonemes.json").read_text())
+    # 4. render, with the expression curves and the consonant offsets
+    offsets = []
+    if vs.consonant_min_ms > 0:
+        lengthen = None if vs.consonant_classes == "all" else (voice.RU_VOICED if lang == "ru" else voice.EN_VOICED)
+        offsets = voice.consonant_offsets(p2, vowels, vs.consonant_min_ms, lengthen)
+    edits = {"curves": vs.curves, "note_exp": vs.note_exp, "offsets": offsets}
+    (ou / "edits.json").write_text(json.dumps(edits, ensure_ascii=False, indent=1))
     harness(ctx, ["--in", ctx.out / "midi" / "vocal.mid", "--out-dir", ou, "--name", "vocal",
-                  "--phonemizer", phon], "vocal")
+                  "--phonemizer", phon, "--edits", ou / "edits.json"] + singer_args(vs), "vocal")
     p2 = json.loads((ou / "vocal.phonemes.json").read_text())
     eff2 = word_phonemes(p2, song)
-    applied = {w: eff2.get(w) == h.split() for w, h in plan["hints"].items()}
-    vowels = {s for s in stress.load_symbols(dsdict) if stress._is_vowel_symbol(s, dsdict)} | {"AP", "SP"}
-    vowels -= {"AP", "SP"}
+    applied = {w: eff2.get(w) == h.split() for w, h in hints.items()}
     placement = check_placement(p2, song, vowels)
     wav = ou / "vocal.wav"
     (ctx.out / "audio" / "vocal_dry.wav").write_bytes(wav.read_bytes())
     wav.unlink()
-    data = {"phonemizer": phon, "singer": "CHiAKi v1.8.1", "steps": {"acoustic": 20, "variance": 40, "pitch": 10},
+    data = {"phonemizer": phon, "singer": vs.singer, "voice_settings": vs.as_dict(),
+            "consonant_offsets": offsets, "hints_sent": hints, "steps": {"acoustic": 20, "variance": 40, "pitch": 10},
             "overrides": plan, "overrides_applied": applied, "lyric_file_check": {
                 "file": str(lyr_path.relative_to(REPO)), "words": len(lyric_check),
                 "agree": sum(1 for r in lyric_check if r["agrees"]),
@@ -224,13 +269,55 @@ def vocal_chain(v: np.ndarray, deess: bool, td: str, logdir: Path) -> np.ndarray
     return y
 
 
-def reverb_send(x: np.ndarray, predelay: float = 0.035) -> np.ndarray:
-    """Stereo hall-ish send: pre-delay, high-pass 200 Hz on the send, pedalboard (Freeverb) reverb."""
+# Reverb (diction study, 2026-12-21): the first finals used pedalboard's Reverb (Freeverb: parallel comb filters,
+# room 0.72) at -13 dB on the vocal; Kirill heard "too much echo, reverb and metallic". Freeverb's combs ring at
+# fixed pitches. The default is now a short synthetic plate (decaying decorrelated noise, RT60 ~1 s, high
+# frequencies decaying faster) by convolution, sent lower. "freeverb" keeps the old send for A/B.
+REVERB = {"kind": "plate", "rt60_s": 1.0, "vocal_predelay_s": 0.03, "piano_predelay_s": 0.02,
+          "vocal_send_db": -21.0, "piano_send_db": -22.0}
+REVERB_V1 = {"kind": "freeverb", "vocal_predelay_s": 0.035, "piano_predelay_s": 0.02,
+             "vocal_send_db": -13.0, "piano_send_db": -19.0}
+
+
+def plate_ir(rt60: float, sr: int = SR, seed: int = 7) -> np.ndarray:
+    """Stereo (2, n) impulse response: decorrelated Gaussian noise under an exponential decay reaching -60 dB at
+    rt60, split in three bands decaying at 1x / 0.7x / 0.45x of rt60 (low / mid / high: air absorbs highs),
+    unit energy per channel. Deterministic (seeded)."""
+    from scipy.signal import butter, sosfilt
+    n = int(rt60 * 1.2 * sr)
+    t = np.arange(n) / sr
+    rng = np.random.default_rng(seed)
+    out = np.zeros((2, n))
+    for ch in range(2):
+        noise = rng.standard_normal(n)
+        lo = sosfilt(butter(2, 500, "lowpass", fs=sr, output="sos"), noise)
+        mid = sosfilt(butter(2, [500, 4000], "bandpass", fs=sr, output="sos"), noise)
+        hi = sosfilt(butter(2, 4000, "highpass", fs=sr, output="sos"), noise)
+        y = sum(b * 10 ** (-3 * t / (rt60 * k)) for b, k in ((lo, 1.0), (mid, 0.7), (hi, 0.45)))
+        y[: int(0.003 * sr)] *= np.linspace(0, 1, int(0.003 * sr))
+        out[ch] = y / np.sqrt(np.sum(y ** 2))
+    return out.astype(np.float32)
+
+
+def reverb_send(x: np.ndarray, predelay: float = 0.035, cfg: dict | None = None) -> np.ndarray:
+    """Stereo reverb return of a (2, n) send. cfg["kind"]: "plate" (convolution with plate_ir, high-passed
+    200 Hz, low-passed 7 kHz) or "freeverb" (the v1 send: pedalboard Reverb)."""
     import pedalboard as pb
-    fx = pb.Pedalboard([pb.HighpassFilter(200), pb.Delay(delay_seconds=predelay, feedback=0.0, mix=1.0),
-                        pb.Reverb(room_size=0.72, damping=0.55, wet_level=1.0, dry_level=0.0, width=1.0),
-                        pb.LowpassFilter(7000)])
-    return fx(x.astype(np.float32), SR)
+    cfg = cfg or REVERB
+    if cfg["kind"] == "freeverb":
+        fx = pb.Pedalboard([pb.HighpassFilter(200), pb.Delay(delay_seconds=predelay, feedback=0.0, mix=1.0),
+                            pb.Reverb(room_size=0.72, damping=0.55, wet_level=1.0, dry_level=0.0, width=1.0),
+                            pb.LowpassFilter(7000)])
+        return fx(x.astype(np.float32), SR)
+    from scipy.signal import fftconvolve
+    pre = pb.Pedalboard([pb.HighpassFilter(200), pb.LowpassFilter(7000)])(x.astype(np.float32), SR)
+    ir = plate_ir(cfg["rt60_s"])
+    d = int(predelay * SR)
+    out = np.zeros_like(pre)
+    for ch in range(2):
+        wet = fftconvolve(pre[ch], ir[ch])[: pre.shape[1] - d]
+        out[ch, d:] = wet
+    return out.astype(np.float32)
 
 
 def tp_limit(x: np.ndarray, ceiling_db: float, window_ms: float = 8.0) -> np.ndarray:
@@ -314,11 +401,13 @@ def stage_mix(ctx: Ctx) -> dict:
         # balance: vocal loudness over the piano's, both measured where the voice sings
         reg = active_region(ctx, n)
         lu_v, lu_p = lufs(vs[:, reg].T), lufs(ps[:, reg].T)
-        target = a.vocal_over_piano_lu if a.vocal_over_piano_lu is not None else 6.0
+        # 8 LU (was 6): the diction study measured master CER vs the dry vocal at 6, 8 and 10 LU
+        target = a.vocal_over_piano_lu if a.vocal_over_piano_lu is not None else VOCAL_OVER_PIANO_LU
         piano_gain_db = balance_gain_db(lu_v, lu_p, target)
         ps *= db_to_gain(piano_gain_db)
-        vw = reverb_send(vs) * 10 ** (-13 / 20)
-        pw = reverb_send(ps, 0.02) * 10 ** (-19 / 20)
+        rv = REVERB_V1 if getattr(a, "reverb", "plate") == "freeverb" else REVERB
+        vw = reverb_send(vs, rv["vocal_predelay_s"], rv) * 10 ** (rv["vocal_send_db"] / 20)
+        pw = reverb_send(ps, rv["piano_predelay_s"], rv) * 10 ** (rv["piano_send_db"] / 20)
         voc_stem, pno_stem = vs + vw, ps + pw
         mix = voc_stem + pno_stem
         mix = pb.Pedalboard([pb.Compressor(threshold_db=-18, ratio=1.5, attack_ms=30, release_ms=250)])(mix, SR)
@@ -346,7 +435,7 @@ def stage_mix(ctx: Ctx) -> dict:
         sf.write(fin / "stems" / f"{name}_vocal_dry.flac", v, SR, subtype="PCM_24")
     data = {"piano_latency": lat, "piano_shift_ms": shift_ms, "sibilance_p95_db": sib_p95, "deesser": deess,
             "vocal_lufs_active": lu_v, "piano_lufs_active_before_gain": lu_p, "vocal_over_piano_lu": target,
-            "piano_gain_db": piano_gain_db, "vocal_reverb_send_db": -13, "piano_reverb_send_db": -19,
+            "piano_gain_db": piano_gain_db, "reverb": rv,
             "master": mlog, "length_s": end / SR,
             "outputs": [str(flac), str(fin / f"{name}.mp3")] + [str(x) for x in sorted((fin / "stems").glob("*.flac"))]}
     ctx.log("mix", data)

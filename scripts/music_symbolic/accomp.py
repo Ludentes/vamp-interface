@@ -73,14 +73,10 @@ def bass_pitch(c, prev: int | None) -> int:
     return min(cands, key=lambda p: (abs(p - prev), p))
 
 
-def voicing(c, bass: int, top_limit: int, prev: list[int] | None, n_voices: int = 4) -> list[int]:
-    """3-4 chord tones in [max(bass+7, LH_FLOOR), top_limit], each pitch class once, spread at most a 10th,
-    no second at the bottom under C3; least movement from `prev`, else centred."""
-    lo = max(bass + 7, LH_FLOOR)
-    hi = max(min(top_limit, LH_CEIL), lo + 9)
+def _best_voicing(c, lo: int, hi: int, prev: list[int] | None, sizes: tuple[int, ...]) -> list[int] | None:
     prio = tone_priority(c)
     pcs_sets = []
-    for n in (n_voices, 3):
+    for n in sizes:
         chosen = [(c.root + x) % 12 for x in prio[:n]]
         if len(set(chosen)) == n:
             pcs_sets.append(chosen)
@@ -91,21 +87,45 @@ def voicing(c, bass: int, top_limit: int, prev: list[int] | None, n_voices: int 
             v = sorted(combo)
             if v[-1] - v[0] > 16:
                 continue
-            if v[0] < 48 and v[1] - v[0] < 3:
+            if len(v) > 1 and v[0] < 48 and v[1] - v[0] < 3:
                 continue
             if prev:
                 cost = sum(abs(a - b) for a, b in zip(v, sorted(prev))) + 3 * abs(len(v) - len(prev))
             else:
                 cost = abs((v[0] + v[-1]) / 2 - (lo + hi) / 2)
-            cost += 0.5 * (n_voices - len(v))   # prefer four voices
+            cost += 0.5 * (sizes[0] - len(v))   # prefer more voices
             key = (cost, v)
             if best is None or key < best:
                 best = key
         if best is not None:
             break
-    if best is None:  # no room: root position triad from lo
-        return sorted({lo + ((c.root + x - lo) % 12) for x in (0, 7, 12 + (3 if 3 in c.intervals else 4))})
-    return best[1]
+    return None if best is None else best[1]
+
+
+def voicing(c, bass: int, top_limit: int, prev: list[int] | None, n_voices: int = 4) -> list[int]:
+    """3-4 chord tones in [max(bass+7, LH_FLOOR), top_limit], each pitch class once, spread at most a 10th,
+    no second at the bottom under C3; least movement from `prev`, else centred.
+
+    When the melody is low (a lower tessitura, 2026-12-21) the window under it can be narrow: then 3 or 2 tones
+    closer to the bass (from bass+3), and only if even that fails the old rule (a window of at least a sixth,
+    which may reach above the melody). Every fallback uses the chord's own tones (a sus chord keeps its 4th)."""
+    lo = max(bass + 7, LH_FLOOR)
+    hi = min(top_limit, LH_CEIL)
+    if hi >= lo + 4:
+        v = _best_voicing(c, lo, hi, prev, (n_voices, 3))
+        if v:
+            return v
+    lo2 = max(bass + 3, LH_FLOOR - 4)
+    if hi >= lo2 + 2:
+        v = _best_voicing(c, lo2, hi, prev, (3, 2))
+        if v:
+            return v
+    hi = max(min(top_limit, LH_CEIL), lo + 9)
+    v = _best_voicing(c, lo, hi, prev, (n_voices, 3))
+    if v:
+        return v
+    prio = tone_priority(c)
+    return sorted({lo + ((c.root + x - lo) % 12) for x in [0] + prio[:2]})
 
 
 def wave(v: list[int], n: int) -> list[int]:
@@ -143,6 +163,9 @@ def left_hand(song) -> list[PNote]:
             if t >= e - 1e-9:
                 break
             d = min(2 * EIGHTH, e - t)  # finger legato over two eighths; the pedal holds the rest
+            sounding = melody_at(melody, t, t + d)
+            if sounding and p > min(sounding) - MELODY_GAP:
+                continue                # a low melody note: this arpeggio tone is left out rather than cross it
             out.append(PNote(t, p, d, 50 + (4 if p == v[-1] else 0), "LH", "arp"))
     return out
 

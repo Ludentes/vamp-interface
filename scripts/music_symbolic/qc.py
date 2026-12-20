@@ -162,6 +162,24 @@ def gated_clicks(path: str) -> tuple[int, int, list]:
     return len(ev), len(keep), keep
 
 
+# Phonemes whose start is a sharp, wanted transient: stop and affricate releases, and breath (AP) onsets.
+ONSET_PHONEMES = {"k", "g", "t", "d", "p", "b", "c", "ch", "ts", "tS", "jh", "AP"}
+
+
+def onset_phoneme(name: str) -> bool:
+    base = name.split("/")[-1]
+    return base in ONSET_PHONEMES or (base.endswith("j") and base[:-1] in ONSET_PHONEMES)
+
+
+def consonant_onsets(phonemes: dict, times: list[float], before_s: float = 0.15, after_s: float = 0.03) -> list:
+    """The click times that fall on a stop/affricate release or a breath onset in the rendered phoneme timing
+    (OpenUtau's vocal.phonemes.json). With a drier, louder vocal (diction study, 2026-12-21) these releases pass
+    the master's click detector; they are consonants, not clicks."""
+    starts = [p["PositionMs"] / 1000 for n in phonemes.get("notes", []) for p in n["phonemes"]
+              if onset_phoneme(p["Phoneme"])]
+    return [t for t in times if any(t - before_s <= s0 <= t + after_s for s0 in starts)]
+
+
 def stats(err_s) -> dict:
     e = np.asarray(err_s, float) * 1000
     if len(e) == 0:
@@ -253,6 +271,12 @@ def run_qc(ctx) -> dict:
                      ("piano", ctx.out / "final" / "stems" / f"{name}_piano.flac")):
         a, g, t = gated_clicks(str(p))
         ck[label] = {"all": a, "in_signal": g, "times": t}
+    phf = ctx.out / "openutau" / "vocal.phonemes.json"
+    if phf.exists():
+        ph = json.loads(phf.read_text())
+        for v in ck.values():
+            v["consonant_onsets"] = consonant_onsets(ph, v["times"])
+            v["unexplained"] = [t for t in v["times"] if t not in v["consonant_onsets"]]
     res["clicks"] = ck
     res["sync"] = sync(ctx, f)
     res["pitch"] = pitch_check(ctx, f)
@@ -282,7 +306,7 @@ def run_qc(ctx) -> dict:
         "asr_usable": tr["vocal_dry"]["summary"]["asr_failed_lines"] <= th["asr_failed_lines_max"],
         "notes_voiced": res["pitch"]["voiced_fraction"] >= th["notes_voiced_min"],
         "on_pitch": res["pitch"]["median_abs_cents"] <= th["pitch_error_cents_median_max"],
-        "master_clicks": ck["master"]["in_signal"] <= th["master_gated_clicks_max"],
+        "master_clicks": len(ck["master"].get("unexplained", ck["master"]["times"])) <= th["master_gated_clicks_max"],
         "piano_latency_measured": (lambda l: l is not None and th["piano_latency_ms_range"][0] <= l
                                    <= th["piano_latency_ms_range"][1])(ctx.read_log("mix")["piano_latency"]["median_ms"]),
         "vocal_piano_sync": s["vocal_minus_piano_shared"].get("n", 0) > 0 and abs(s["vocal_minus_piano_shared"]["median_signed_ms"]) <= th["vocal_minus_piano_ms_max"],

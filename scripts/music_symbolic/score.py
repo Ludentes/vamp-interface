@@ -53,17 +53,27 @@ def transpose_chord(c: Chord, semis: int, flats: bool, dt: float = 0.0) -> Chord
     return parse_chord(c.time + dt, root + m.group(2) + bass)
 
 
-def choose_transpose(pitches: list[int], low: int = VOCAL_LOW, high: int = VOCAL_HIGH) -> int:
-    """Smallest shift (fewest semitones; down preferred on a tie) that puts every vocal note in [low, high].
-    0 when the melody already fits. Raises if no shift fits (range wider than the window)."""
+# Tessitura (diction study, 2026-12-21): the first finals sat at medians A4-A#4 (the range rule above only fitted the
+# outer range); Kirill found the voice too high and hard to understand. The default now aims the median sung
+# pitch at TESSITURA_MEDIAN, keeping every note inside [VOCAL_LOW, VOCAL_HIGH]. None = the old smallest-shift rule.
+TESSITURA_MEDIAN: int | None = 64   # E4; set from exp_output/music_symbolic/ru_diction/report.md
+
+
+def choose_transpose(pitches: list[int], low: int = VOCAL_LOW, high: int = VOCAL_HIGH,
+                     target_median: int | None = None) -> int:
+    """With target_median: the shift that puts the median pitch closest to it (down preferred on a tie) with every
+    note in [low, high]. Without: the smallest shift (fewest semitones; down preferred on a tie) that fits; 0 when
+    the melody already fits. Raises if no shift fits (range wider than the window)."""
     lo, hi = min(pitches), max(pitches)
     if hi - lo > high - low:
         raise ValueError(f"vocal range {lo}-{hi} is wider than the singer window {low}-{high}")
-    for k in range(0, 13):
-        for s in (-k, k):
-            if lo + s >= low and hi + s <= high:
-                return s
-    raise ValueError("no transposition fits")
+    fits = [s for s in range(-36, 37) if lo + s >= low and hi + s <= high]
+    if not fits:
+        raise ValueError("no transposition fits")
+    if target_median is not None:
+        med = sorted(pitches)[len(pitches) // 2]
+        return min(fits, key=lambda s: (abs(med + s - target_median), s))
+    return min(fits, key=lambda s: (abs(s), s))
 
 
 @dataclass
@@ -190,14 +200,15 @@ def _shift_spec(spec: Spec, semis: int, dt: float, bars_before: int, bars_after:
     return out
 
 
-def build_song(spec: Spec, breaths: bool = True, transpose: int | None = None) -> Song:
+def build_song(spec: Spec, breaths: bool = True, transpose: int | None = None,
+               tessitura: int | None = TESSITURA_MEDIAN) -> Song:
     if spec.lyrics is None or not all(n.token for n in spec.notes):
         raise ValueError("draft has no aligned lyric sidecar")
     meters = {tuple(b[2]) for b in spec.bars}
     if meters != {(4, 4)}:
         # the MIDI writers, Pianist Transformer input and the RH strong-beat rule assume 4/4 (review finding 7)
         raise ValueError(f"only 4/4 is supported, draft has {sorted(meters)}")
-    semis = choose_transpose([n.pitch for n in spec.notes]) if transpose is None else transpose
+    semis = choose_transpose([n.pitch for n in spec.notes], target_median=tessitura) if transpose is None else transpose
     key = transpose_key(spec.key, semis)
     flats = key in FLAT_KEYS
     ins = [(float(t), int(p) + semis, float(d)) for t, p, d in abc_native.parse_abc(spec.abc_text).voices["Ins"].notes]

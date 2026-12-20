@@ -14,4 +14,8 @@ Vocal: CHiAKi (DiffSinger)
 - Lyrics, melodies and chords: the vamp-interface song spec drafts listed in `README.md`; accompaniment, mix and
   master by `scripts/music_symbolic` (this repository).
 
+Voice candidates `*_awata_*` only: "Vocal: Awata Weak (DiffSinger)", **Awata Weak DS v3** by HHS_kt
+(github.com/hhskt/Awata_Weak), "Commercial Use of Voicebank Allowed: Yes", no other terms published; rendered with
+the OpenVPI community vocoder it ships with, whose page allows commercial use of output. Not yet used in a final.
+
 No RVC voice conversion is used: the only RVC voice we have (Sayano.pth) has no licence and is internal-test only.

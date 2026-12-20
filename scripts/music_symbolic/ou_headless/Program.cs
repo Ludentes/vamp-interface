@@ -6,6 +6,9 @@
 //              [--tuning NOTE_INDEX:CENTS] set UNote.tuning on one note (the microtone route)
 //              [--singer "CHiAKi v1.8.1"] [--phonemizer OpenUtau.Core.DiffSinger.DiffSingerRussianPhonemizer]
 //              [--no-render]
+//              [--edits FILE.json]         {"curves": {"tenc": 20, "velc": 80, ...}  constant curve value over every voice part,
+//                                           "note_exp": {"clr": 4}  per-note expression on every phoneme (voice colour index),
+//                                           "offsets": [{"note": I, "index": K, "offset": TICKS}]  phoneme position overrides}
 // Writes DIR/NAME.import.json (notes + tempos exactly as OpenUtau's importer produced them),
 // DIR/NAME.ustx, DIR/NAME.phonemes.json (phonemizer output per note) and DIR/NAME.wav (unless --no-render).
 // Uses OpenUtau's own importers, phonemizer and render path; no weights are touched directly.
@@ -67,6 +70,60 @@ static class Program {
         return 0;
     }
 
+    // Curve defaults for the DiffSinger curves the harness may set (USTx.cs / DiffSingerRenderer.cs).
+    static readonly Dictionary<string, (float min, float max, float dflt)> CurveRanges = new() {
+        ["tenc"] = (-100, 100, 0), ["brec"] = (-100, 100, 0), ["genc"] = (-100, 100, 0), ["voic"] = (0, 100, 100),
+        ["velc"] = (0, 200, 100), ["ene"] = (-100, 100, 0), ["pexp"] = (0, 100, 100), ["dyn"] = (-240, 120, 0),
+    };
+
+    static void ApplyEdits(UProject project, List<UVoicePart> parts, string path) {
+        using var js = JsonDocument.Parse(File.ReadAllText(path));
+        var root = js.RootElement;
+        if (root.TryGetProperty("curves", out var curves)) {
+            foreach (var c in curves.EnumerateObject()) {
+                string abbr = c.Name.ToLowerInvariant();
+                int v = (int)Math.Round(c.Value.GetDouble());
+                if (!project.expressions.ContainsKey(abbr)) {
+                    var r = CurveRanges[abbr];
+                    project.RegisterExpression(new UExpressionDescriptor(abbr, abbr, r.min, r.max, r.dflt) { type = UExpressionType.Curve });
+                }
+                foreach (var part in parts) {
+                    part.curves.RemoveAll(x => x.abbr == abbr);
+                    var cv = new UCurve(abbr);
+                    int end = part.notes.Count > 0 ? part.notes.Max(n => n.End) + 4800 : 4800;
+                    for (int x = 0; x <= end; x += 480) { cv.xs.Add(x); cv.ys.Add(v); }
+                    part.curves.Add(cv);
+                }
+                Log.Information($"curve {abbr} = {v} on {parts.Count} part(s)");
+            }
+        }
+        if (root.TryGetProperty("note_exp", out var nexp)) {
+            // per-note phoneme expressions on every phoneme slot (clr = voice colour / subbank index, shft ...)
+            foreach (var e in nexp.EnumerateObject()) {
+                string abbr = e.Name.ToLowerInvariant();
+                float v = (float)e.Value.GetDouble();
+                foreach (var n in parts.SelectMany(p => p.notes)) {
+                    n.phonemeExpressions.RemoveAll(x => x.abbr == abbr);
+                    for (int k = 0; k < 16; k++) n.phonemeExpressions.Add(new UExpression(abbr) { index = k, value = v });
+                }
+                Log.Information($"note expression {abbr} = {v} on every note");
+            }
+        }
+        if (root.TryGetProperty("offsets", out var offs)) {
+            var notes = parts.SelectMany(p => p.notes).ToList();
+            int k = 0;
+            foreach (var o in offs.EnumerateArray()) {
+                var n = notes[o.GetProperty("note").GetInt32()];
+                int idx = o.GetProperty("index").GetInt32();
+                var ov = n.phonemeOverrides.FirstOrDefault(x => x.index == idx);
+                if (ov == null) { ov = new UPhonemeOverride { index = idx }; n.phonemeOverrides.Add(ov); }
+                ov.offset = o.GetProperty("offset").GetInt32();
+                k++;
+            }
+            Log.Information($"{k} phoneme offsets set");
+        }
+    }
+
     static int Main(string[] args) {
         System.Text.Encoding.RegisterProvider(System.Text.CodePagesEncodingProvider.Instance);  // as OpenUtau's Program does
         Log.Logger = new LoggerConfiguration().MinimumLevel.Information().WriteTo.Console(standardErrorFromLevel: Serilog.Events.LogEventLevel.Verbose).CreateLogger();
@@ -79,6 +136,7 @@ static class Program {
         string? tempoFrom = Array.IndexOf(args, "--tempo-from") >= 0 ? Path.GetFullPath(Arg(args, "--tempo-from")) : null;
         string? tuningArg = Array.IndexOf(args, "--tuning") >= 0 ? Arg(args, "--tuning") : null;
         bool render = Array.IndexOf(args, "--no-render") < 0;
+        string? editsArg = Array.IndexOf(args, "--edits") >= 0 ? Path.GetFullPath(Arg(args, "--edits")) : null;
         Directory.CreateDirectory(outDir);
 
         // CPU only: OpenUtau's ONNX runner preference.
@@ -112,6 +170,7 @@ static class Program {
             n.tuning = int.Parse(sp[1]);
             Log.Information($"note {sp[0]} tone={n.tone} tuning={n.tuning}");
         }
+        if (editsArg != null) ApplyEdits(project, voiceParts, editsArg);
         var import = new {
             source = inFile,
             resolution = project.resolution,
@@ -155,7 +214,7 @@ static class Program {
                     index = i++, tick = p.Position + n.Position, dur_ticks = n.Duration, n.Tone, n.Tuning, n.Lyric,
                     note_ms = doc.TimeAxis.TickPosToMsPos(p.Position + n.Position),
                     note_end_ms = doc.TimeAxis.TickPosToMsPos(p.Position + n.End),
-                    phonemes = (ps ?? new()).Select(x => new { x.Phoneme, x.PositionMs, x.DurationMs, x.Error }).ToList(),
+                    phonemes = (ps ?? new()).Select(x => new { x.Phoneme, x.PhonemeIndex, x.PositionMs, x.DurationMs, x.Error }).ToList(),
                 });
             }
         }

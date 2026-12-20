@@ -1,0 +1,11 @@
+# Voice survey progress (2026-12-20)
+- start: read save_source.py header; beginning web search
+- ViSingers catalog (Russian community, github ViSingers/singers-data) found: 28 singers; RU-native DiffSinger: Daisuke (M), Majo (F), Oktyabrina (F), Awata Weak (F)
+- scope extended by coordinator: also English-capable low voices (male/alto/mezzo), voice-conversion licence, SoulX-Singer English practicality
+- candidates so far: Daisuke(M,RU native), Awata Weak(F, Mature/Dark modes), Oktyabrina(F), Majo(F,needs CORE, no terms), LUNAI (commercial needs permission), TIGER/Canary/Laru/Peiton (EN male, commercial by licence/permission), SoulX-Singer (EN/ZH/yue, Apache-2.0, 5.6GB + 6.9GB preprocess, zero-shot needs prompt audio)
+- starting downloads: Daisuke, Awata Weak DS v3 (+hhskt RU phonemizer), Oktyabrina
+- SoulX-Singer checked: Apache-2.0, zh/en/yue, SVS needs preprocessing metadata+prompt audio; MIDI-friendly input still TODO; SVC language-agnostic
+- report draft written; waiting on downloads
+- Daisuke RU README (line 59): 'Коммерческое использование: Требуется разрешение' -> commercial needs permission; downloaded for evaluation only
+- downloads done (3 banks + hhskt dll), SHA256 recorded; configs inspected; vocoder licences: tgm_hifigan CC-BY-NC (Daisuke, Oktyabrina), OpenVPI CC-BY-NC-SA with commercial-output carve-out (Awata)
+- report complete

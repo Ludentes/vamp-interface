@@ -29,7 +29,7 @@ STAGES = ["score", "perform", "tempo", "vocal", "piano", "mix", "qc"]
 
 PT_ROOT = Path(os.environ.get("PT_ROOT", "/home/newub/w/pianist-transformer"))
 DOTNET = Path(os.environ.get("DOTNET_ROOT", "/home/newub/w/dotnet/sdk"))
-OU_DATA = Path("/home/newub/w/openutau/xdg-data")
+OU_DATA = Path(os.environ.get("OU_XDG_DATA", "/home/newub/w/openutau/xdg-data"))
 OU_CACHE = Path("/home/newub/w/openutau/xdg-cache")
 OU_ARTIFACTS = Path("/home/newub/w/openutau/harness-artifacts-symbolic")
 OU_DLL = OU_ARTIFACTS / "bin/OuHeadless/release/OuHeadless.dll"
@@ -73,8 +73,11 @@ class Ctx:
         if self._song is None:
             from scripts.music_spec.spec import load_draft
             from scripts.music_symbolic.score import build_song
+            from scripts.music_symbolic.score import TESSITURA_MEDIAN
+            tess = getattr(self.args, "tessitura", "default")
+            tess = TESSITURA_MEDIAN if tess == "default" else (None if tess in (None, "none") else int(tess))
             self._song = build_song(load_draft(self.draft), breaths=not self.args.no_breaths,
-                                    transpose=self.args.transpose)
+                                    transpose=self.args.transpose, tessitura=tess)
         return self._song
 
     def log(self, stage: str, data: dict) -> None:
@@ -180,8 +183,12 @@ def main(argv=None) -> int:
     ap.add_argument("--tempo", default="phrase", choices=["flat", "raw_rescaled", "per_beat", "phrase"])
     ap.add_argument("--no-breaths", action="store_true")
     ap.add_argument("--transpose", type=int, default=None, help="override the range rule (semitones)")
+    ap.add_argument("--tessitura", default="default",
+                    help="target median MIDI pitch for the transposition rule; 'none' = smallest shift that fits")
     ap.add_argument("--vocal-over-piano-lu", type=float, default=None)
     ap.add_argument("--whisper-model", default="large-v3-turbo")
+    ap.add_argument("--reverb", default="plate", choices=["plate", "freeverb"])
+    ap.add_argument("--voice-config", default=None, help="VoiceSettings JSON (scripts/music_symbolic/voice.py)")
     a = ap.parse_args(argv)
     ctx = Ctx(Path(a.draft), Path(a.out), a)
     from scripts.music_symbolic import stages_audio

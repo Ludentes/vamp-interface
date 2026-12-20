@@ -12,7 +12,10 @@ cd "$REPO"
 export CUDA_VISIBLE_DEVICES=""
 UV=(uv run --no-project --with music21 --with numpy --with pronouncing --with miditoolkit --with mido
     --with librosa --with soundfile --with pedalboard --with pyloudnorm --with scipy --with faster-whisper)
-for d in yue2/ru_s5 yue2/en_s5 staged/ru_S3 staged/en_S2; do
+# v2 (2026-12-21): umka_v2 drafts (no named people). The v1 builds (yue2/ru_s5, yue2/en_s5, staged/ru_S3,
+# staged/en_S2, old key rule, Freeverb) are kept as <song>_v1; rebuild them with --tessitura none --reverb freeverb
+# and an empty --voice-config ({}), vocal over piano 6 LU.
+for d in umka_v2/ru_s5 umka_v2/en_s5 umka_v2/ru_S3 umka_v2/en_S2; do
     name=$(basename "$d")
     "${UV[@]}" python -m scripts.music_symbolic.build "data/song_spec/drafts/$d.abc" \
         --out "exp_output/music_symbolic/$name" > "exp_output/music_symbolic/$name.build.log" 2>&1
