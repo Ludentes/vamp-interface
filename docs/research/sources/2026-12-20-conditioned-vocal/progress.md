@@ -1,0 +1,9 @@
+- 2026-12-20T02:01:39-06:00 started: dirs created
+- 2026-12-20T02:02:30-06:00 cloned ACE-Step-1.5 @2e59c9d0 (2026-12-14); lego = base-only, instruction 'Generate the {TRACK} track based on the audio context'
+- 2026-12-20T02:04:21-06:00 cloned SoulX-Singer@81aeb3a, seed-vc@51383ef (ARCHIVED), DiffSinger@17d8140, Amphion(sparse vevo2)@26f6883; gh stats taken; AutoSing found (18 stars, dead), Mureka-Synth 2612.01613 found
+- 2026-12-20T02:05:22-06:00 SVS: SoulX-Singer no RU (phoneset en/zh/yue); Vevo2 weights CC-BY-NC-ND, no RU; DiffSinger CHiAKi v1.8.1 trained RU, commercial OK, RVC guide allowed
+- 2026-12-20T02:06:50-06:00 glue: GAME (SOME successor, works on accompanied voice), basic-pitch, RMVPE, whisperX ru align model, ctc-forced-aligner MMS, MFA ru; backing: NotaGen(no key/chord control), Salamander CC-BY-3.0, neuralpiano 40GB
+- 2026-12-20T02:07:27-06:00 ACE-Step lego evidence: issues #1375(open-ish, 1/10-1/4 usable, onset corr ~0), #117/#369/#311 fixed by PR810, #1286 thinking=True overrides src; is_lego_sft ckpt unreleased; saved to web/gh-issues/
+- 2026-12-20T02:08:31-06:00 YuE2 (2026-09) cloned @1116bea: ABC melody+chord score conditioning, full mix only, no stems/no speaker ref, weights CC BY-NC 4.0 + creator permission, ComfyUI native nodes
+- 2026-12-20T02:09:57-06:00 OpenUtau@3e6360b sparse: DiffSinger expressions DYN/PITD/CLR/GENC/BREC/TENC/VOIC/SHFC + vibrato; DiffSingerRussianPhonemizer present; HeartMuLa/MuLaCover (NC weights) and VocalRender found
+- 2026-12-20T02:10:42-06:00 research complete; writing handback report (gary4juce lego vocals evidence; TTS-AGI a cappella LoRA is text2music not backing-conditioned)

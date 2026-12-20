@@ -76,6 +76,14 @@ Dead/superseded: YuE, DiffRhythm, MusicGen, ACE v1 wrapper packs.
   DSP, RVC, Seed-VC), pipeline-building patterns, ranked upgrades. Pins
   and per-pack reviews in `sources/2026-12-20-music-post-nodes/`.
 
+- [`2026-12-20-music-studio-pipeline-design.md`](../2026-12-20-music-studio-pipeline-design.md)
+  — **current direction.** Stop the generate→separate→convert→remix
+  scatter-gather; copy studio practice: one song spec (MIDI), piano
+  rendered from it, guide vocal sung from it (DiffSinger/OpenUtau CHiAKi),
+  RVC (with four bug fixes) as session singer. Built on four code+paper
+  reviews in `sources/2026-12-20-music-pipeline-arch/` and
+  `sources/2026-12-20-conditioned-vocal/`.
+
 ### Next steps
 
 - Pull `ace_step_1.5_turbo_aio.safetensors` onto the shard, load the
@@ -87,6 +95,8 @@ Dead/superseded: YuE, DiffRhythm, MusicGen, ACE v1 wrapper packs.
   `docs/onboarding/comfyui-basics-music.md`.
 - Time ACE-Step, ACE Music Flash (needs ≥ v0.49) and YuE2 in native
   ComfyUI on the 3090 shard (no ComfyUI numbers exist for that card).
+- Studio-style pipeline (2026-12-20 design): patched-RVC arm in the A/B
+  round, then a one-verse symbolic spike, then a one-hour ACE lego lottery.
 - Post-production pipeline: done 2026-12-20 (see the shard-run doc). Left:
   a listening test, an RVC fail-open assertion in the driver, the ACE Music
   Flash variant, and Seed-VC.
