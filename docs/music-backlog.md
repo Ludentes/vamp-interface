@@ -21,6 +21,11 @@ when it is done.
 - **P1 next: load Awata's pitch model in the headless renderer** (`ou_headless/Program.cs`, `LoadRenderedPitch`, pexp
   100/60) and run the P1 probe; then P2 vibrato, P3 SoulX-Singer-SVC into ACE's own voice, P4 Oktyabrina for RU.
   See `docs/research/2026-12-21-guide-voice-humanising.md`.
+- **ACE as its own guide singer** (idea, 2026-12-21). ACE cannot take a note-level score, so the first guide needs a
+  score renderer (OpenUtau). After that, ACE can replace it: (a) self-cover: use a K=2 cover take (its separated vocal
+  over our accompaniment) as the guide for another K=2 pass, repeating while kappa holds and guide-voice distance and
+  in-note pitch movement rise; (b) SVC of the guide into ACE's plain voice (P3); (c) longer term, a small model mapping
+  our score straight to ACE's 5 Hz melody codes, skipping the synthetic singer.
 - **Synthetic-sounding voice in K=2 covers** (listener, 2026-12-21): worst in `umka_v3b_en_cover_fix_3` (the take closest
   to the guide voice by the copy check), still audible in `umka_v3b_en_cover_fix_1`. Not reverb or ringing. Suspects: ACE copies
   the synthetic guide singer's timbre and its flat, stepwise pitch line. Next: measure in-note pitch movement and vibrato

@@ -99,4 +99,7 @@ who is singing; voice conversion or a different singer can.
 10. Held in reserve: a real singer's 30 s fragment, preferably used only to set the synthetic guide's expression
     (see the backlog's *Held in reserve*).
 
+11. ACE as its own guide singer: self-cover passes (a K=2 take becomes the next guide), SVC into ACE's plain voice,
+    or a score-to-melody-codes model. The first guide still needs a score renderer: ACE takes no note-level score.
+
 Every cover experiment from now on reports guide-voice closeness and in-note pitch movement next to kappa.
