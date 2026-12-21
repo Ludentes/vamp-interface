@@ -529,3 +529,61 @@ a held I7), modal_soul_jazz's dominant seventh with its third outside the mode r
 leading without a leading tone or falling sevenths, and brief wording. No style the snapshots use changed:
 `style_regression --diff` prints **no differences**, and no snapshot was rewritten. No old test changed; the new
 cases are in `test_new_styles.py` and `test_briefs.py`. Gate: **1409 passed, 117 skipped**.
+
+## Performance slice
+
+Tasks 35 to 40 (commits d000818f..c26a14a1, then the riff-span check in this commit): `feel.py` (a monotone
+swing/shuffle timing map that fixes the beat boundaries, plus a laid-back offset), `patterns.py` (the pattern
+engine over chord readings and meters; walking bass, boogie bass, riff/ostinato bass and piano, rootless comping on
+the Charleston rhythm or anticipating, four drum kits), synthetic snare, hat and ride voices with velocities in
+`drums.py`, the optional `riff:` lead-sheet line (sidecar `riff`, `Spec.riff`, `Style.default_riff`), and
+`build.py`/`guide.py` rendering the `blues_shuffle`, `jazz_swing` and `soul_jazz_riff` textures with their feel
+(`guide --acc texture`). The nocturne and electro_swing textures are not ported (design ruling) and render as
+before.
+
+No score changed: the layer is render-only. `style_regression --diff --against 0bc816ab` (the slice start) prints
+**no differences** (`exp_output/composer_fundamentals_build/scratch/t41_diff.txt`). No snapshot was rewritten.
+Render-side guards: the committed v3 build log `exp_output/final_v3/builds/v3_en_c1/logs/score.json` is reproduced
+by `stage_score` once the keys added since are removed (`test_texture_build.py::test_v3_build_log_unchanged`), the
+electro drum stem through the new `drums.render` matches a hash captured before the change
+(`test_patterns.py::test_electro_drum_render_byte_identical`), and electro builds keep two-field drum items.
+
+`style_regression --table --against 0bc816ab` (`scratch/t41_table.md`):
+
+| draft | pass | failing gates | group means | changed scores |
+|---|---|---|---|---|
+| v3_en_c1 | yes | none | harmony 0.88; melody 0.96; rhythm 0.77; text 1.00 | none |
+| v3_en_c1f | yes | none | harmony 0.88; melody 0.96; rhythm 0.77; text 1.00 | none |
+| v3_en_c2 | yes | none | harmony 0.80; melody 0.94; rhythm 0.67; text 1.00 | none |
+| v3_en_c2f | yes | none | harmony 0.76; melody 0.92; rhythm 0.67; text 1.00 | none |
+| v3_en_c3 | yes | none | harmony 0.93; melody 0.95; rhythm 0.64; text 1.00 | none |
+| v3_en_c3f | yes | none | harmony 0.93; melody 0.95; rhythm 0.64; text 1.00 | none |
+| v3_ru_c1 | yes | none | harmony 0.86; melody 0.95; rhythm 0.77; text 1.00 | none |
+| v3_ru_c1f | yes | none | harmony 0.87; melody 0.96; rhythm 0.77; text 1.00 | none |
+| v3_ru_s1 | yes | none | harmony 0.87; melody 0.96; rhythm 0.92; text 1.00 | none |
+| v3_ru_s2 | yes | none | harmony 0.76; melody 0.92; rhythm 0.81; text 0.99 | none |
+| es_en_a1 | yes | none | harmony 0.86; melody 0.96; rhythm 0.60; text 1.00 | none |
+| es_en_a2 | yes | none | harmony 0.94; melody 0.93; rhythm 0.90; text 0.95 | none |
+| es_ru_a1 | yes | none | harmony 0.87; melody 0.96; rhythm 0.74; text 1.00 | none |
+
+Test changes (old tests whose expectations or setup moved; no expectation loosened):
+
+- `test_electro_texture.py`, `test_texture_by_style`: `jazz_standard`'s texture `jazz_swing` is built now (in the
+  pattern engine), so `texture_for("jazz_standard")` returns it; the refusal is asserted for an unknown style.
+- `test_electro_texture.py`, `test_build_refuses_a_style_without_a_texture`: the injected style names an unbuilt
+  texture `tango` (`jazz_swing` was the unbuilt example until Task 40) to keep testing the refusal.
+- `test_meter_render.py`: a new test pins the 3/4 right hand's support on all three beats (the waltz pattern;
+  slice-2 ruling). Nothing it pins changed.
+
+Brief deviation: the v3 comparison (Task 40, F21) also drops `style`, `texture` and `drums` (added by the
+electro-swing work; the committed v3 logs predate it) and compares the `musicxml` path by file name (the log names
+its own build directory). Swing ratio: the plan's line (2.0 at 100 bpm and slower to 1.2 at 240 bpm) is kept; the
+jazz-style report (`docs/research/sources/2026-12-21-jazz-style/report.md` line 402) gives per-part bands, not one
+curve, and the line runs inside them (comp 1.6-2.0 and ride 2.0-2.5 at 100-200 bpm, ride ~1.3 above 250 bpm).
+
+Render smoke: `pytest tests/music_symbolic -m render_smoke` (one bar per texture through sfizz and Salamander, CPU)
+→ **3 passed in 1.35 s** (`scratch/t41_smoke.txt`).
+
+Slice gate: `.venv-music/bin/python -I -m pytest tests/music_spec tests/music_symbolic tests/ace_cover -q` →
+**1466 passed, 117 skipped, 3 deselected in 38.8 s** (`scratch/t41_gate.txt`; the 3 deselected are the smoke
+tests).

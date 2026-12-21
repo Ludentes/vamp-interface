@@ -135,7 +135,7 @@ def test_parse_riff():
     assert patterns.parse_riff("1 b3 4 5 | b7 5 4 b3") == [[(1, 0), (3, -1), (4, 0), (5, 0)],
                                                             [(7, -1), (5, 0), (4, 0), (3, -1)]]
     assert patterns.parse_riff("1 - #4 8") == [[(1, 0), None, (4, 1), (8, 0)]]
-    for bad in ("", "1 x", "0 1", "1 2 3 4 5 6 7 8 9"):
+    for bad in ("", "1 x", "0 1", "1 2 3 4 5 6 7 8 9", "- -", "1 9"):
         with pytest.raises(ValueError, match="riff"):
             patterns.parse_riff(bad)
 

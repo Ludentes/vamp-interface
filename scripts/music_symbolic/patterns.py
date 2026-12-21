@@ -172,7 +172,8 @@ RIFF_MAX_SLOTS = 8             # eighths in a 4/4 bar (the textures with riffs a
 def parse_riff(text: str) -> list[list[tuple[int, int] | None]]:
     """"1 b3 4 5 | b7 5 4 b3" -> one list per bar of (degree, alteration) per eighth slot, None for a rest ("-").
     Degrees 1-13 above the chord root (8 the octave, 9 = 2 an octave up), any number of b or # before. One or two
-    bars, at most RIFF_MAX_SLOTS slots a bar; a bar with fewer slots rests for the rest of the bar."""
+    bars, at most RIFF_MAX_SLOTS slots a bar; a bar with fewer slots rests for the rest of the bar. The notes span at
+    most an octave (every root must find a place in the bass register)."""
     import re
     bars = [b.split() for b in str(text).split("|")]
     if not 1 <= len(bars) <= 2 or any(not b for b in bars):
@@ -191,6 +192,12 @@ def parse_riff(text: str) -> list[list[tuple[int, int] | None]]:
                 raise ValueError(f"riff {text!r}: slot {tok!r} is not a degree 1-13 with optional b/# or '-'")
             row.append((int(m.group(2)), m.group(1).count("#") - m.group(1).count("b")))
         out.append(row)
+    ivs = [riff_interval(x) for b in out for x in b if x is not None]
+    if not ivs:
+        raise ValueError(f"riff {text!r}: no note, only rests")
+    if max(ivs) - min(ivs) > 12:
+        raise ValueError(f"riff {text!r}: spans {max(ivs) - min(ivs)} semitones; at most an octave, so every chord "
+                         f"root finds a place in the bass register")
     return out
 
 
