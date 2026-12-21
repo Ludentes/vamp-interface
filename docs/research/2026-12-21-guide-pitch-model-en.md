@@ -45,8 +45,15 @@ not empty melisma notes (see `2026-12-21-guide-pitch-ru-vowel-fix.md`).
   "more Awata" or "more like any singer" needs the blind listening.
 - Ringing improves (12.5 → 10.0 dB). Start-level (provisional) now fails in 3 of 4 pitched takes; not investigated.
 
+## Listening verdict (Kirill, 2026-12-21)
+
+- All three baseline takes sound synthetic.
+- `pexp100vib_s1` is good. The other two pitched takes (`pexp100_s4`, `pexp60_s3`) got no comment.
+- Adopted: English guides use pexp 100 + vibrato (`load_rendered_pitch`, pexp 100, vibrato added after the load).
+  The guide-copy shift toward the guide voice did not read as "more Awata" to the listener.
+- Consequence: DTW kappa cannot gate humanised guides; the note-level melody gate is now needed.
+
 ## Open
 
-- Listening verdict on the three A/B pairs decides adoption.
 - Melody gate for humanised guides: keep DTW kappa, or add a note-level gate (needs a harness change, also in songfirst).
 - Start-level failures on pitched takes.

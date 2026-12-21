@@ -12,6 +12,7 @@ Major documentation changes, newest first. Research docs are append-only evidenc
 
 - `docs/research/2026-12-21-guide-pitch-model-en.md`: pitch-model guides, gates, K=2 takes vs baseline, the kappa
   caveat and the copy-check shift; archive `exp_output/guide_pitch_p1/`.
+- Listening verdict: baselines synthetic, pexp100 + vibrato adopted for English guides.
 
 ## 2026-12-21 — Russian guide pitch fix
 

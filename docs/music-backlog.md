@@ -65,7 +65,7 @@ when it is done.
 
 - DTW kappa reads natural in-note pitch movement as melody error (pitched EN guide 0.70 with every note on pitch).
   Candidate: a note-level gate (median pitch per score note within 50 c, `exp_output/guide_pitch_p1/probes/take_note_hits.py`),
-  in vamp-interface's harness and in songfirst. Decide after the A/B listening of `finals/mp3_guide_pitch/`.
+  in vamp-interface's harness and in songfirst. Needed: the listener chose pexp100vib (kappa 0.71) over the baseline (kappa 0.85, "synthetic").
 - Pitched EN takes fail the provisional start-level gate in 3 of 4; cause unknown.
 
 ## Publishing
