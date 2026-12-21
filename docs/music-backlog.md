@@ -173,6 +173,18 @@ Workarounds we should not need, kept here so they are ready if the main route st
   acceptance song. Step 1: research and audit of current support,
   `docs/research/2026-12-21-composer-fundamentals-audit.md`; then design (brainstorming), plan, build.
 
+- **Meters (Kirill asked 2026-12-21: how are other meters, e.g. 5/4, supported?)** Checked in code the same day:
+  - Composer plan: `styles.METERS` allows 2/4, 3/4, 4/4, 6/8, 12/8 (common practice); electro-swing allows 4/4 only.
+    5/4, 7/8 and other odd meters are rejected by `validate_plan` ("meter must be one of …").
+  - Scorer: `Spec.metric_weight` is generic (any n/d; 6/8-type compound beats handled), but for odd meters it knows no
+    secondary strong beat: 5/4 as 3+2 or 2+3 gets weight 0.75 nowhere; additive groupings (7/8 = 2+2+3) are unknown.
+    `staged.beat_eighths` treats only 6/8 and 12/8 as compound.
+  - Renderer: `music_symbolic/score.py` raises "only 4/4 is supported"; MIDI export writes 4/4 always; the
+    electro texture needs 4/4. So only 4/4 songs render end to end; 3/4, 2/4, 6/8, 12/8 can be composed but not
+    rendered; 5/4 and 7/8 cannot be composed.
+  - Needed: meters as style data with explicit beat groupings (5/4 = 3+2 or 2+3, 7/8 = 2+2+3 …) driving weights,
+    rhythm feasibility and text setting; renderer and MIDI with real time signatures and accompaniment patterns per
+    grouping; ACE caption and guide must carry the meter. Part of the fundamentals audit.
 - **Jazz style profile.** Asked 2026-12-21: will the weak beats be handled in jazz? Not today.
   - **Started 2026-12-21. First target: electro-swing** (swing-era melody and harmony over dance production,
     in the manner of Parov Stelar). Research: `docs/research/sources/2026-12-21-jazz-style/`.
