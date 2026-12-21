@@ -55,19 +55,27 @@ i.e. dictate the code, which is a score-to-code mapper, not a mask.
 
 ## Falsifier 1: does the flat line ride the codes? (idea 1)
 
-Not finished on CPU: `probes/k_motion.py` needs the separated vocal of each K=0/K=1/K=3 take, none of which is in the
-separation cache (only the K=2 takes are), and separating on CPU under today's machine load ran at about 5 min per
-chunk, ~1.8 h per take (log `logs/k_motion.log`). Stopped; it reruns with GPU separation first thing after "GPU free"
-(about 10 s per take), before the arms.
+`probes/k_motion.py` (pitch_motion.py's metric on the harness-separated vocal; GPU separation after "GPU free"),
+args `probes/k_motion_args.txt`, raw `k_motion.txt`, table `k_motion_table.md`. Covers of the FLAT Awata guide, cs 1.0,
+seeds 1-4, at K=0 (codes only, pure-noise start) to K=3; both RU songs (v3b_ru_c1f full, v3_ru_s1 full).
 
-Already known (same metric):
+| audio | n | in-note cents, median of takes (per take) | held notes vibrating, median |
+|---|---|---|---|
+| guide_flat_v3b_vocal | 1 | 2.9 (2.9) | 0.00 |
+| guide_pexp60fixvib_vocal | 1 | 11.5 (11.5) | 0.39 |
+| v3b_flat_K0 | 4 | 5.9 (6.0, 5.1, 9.6, 5.8) | 0.26 |
+| v3b_flat_K1 | 4 | 5.2 (5.2, 6.9, 5.1, 4.7) | 0.19 |
+| v3b_flat_K2 | 4 | 5.1 (5.2, 5.9, 5.0, 4.5) | 0.11 |
+| v3_flat_K0 | 4 | 5.4 (5.3, 5.9, 5.6, 5.0) | 0.18 |
+| v3_flat_K1 | 4 | 5.2 (4.9, 5.6, 5.4, 4.5) | 0.18 |
+| v3_flat_K2 | 4 | 4.8 (4.7, 4.9, 4.6, 4.9) | 0.16 |
+| v3_flat_K3 | 4 | 4.4 (5.0, 4.5, 4.1, 4.3) | 0.09 |
 
-| audio | in-note std cents, median | held notes with vibrato |
-|---|---|---|
-| flat Awata guide vocal (final_v3 v3b_ru_c1f) | 2.9 | 0.00 |
-| pexp60fixvib guide vocal (A0's) | 11.5 | 0.39 |
-| flat guide, K=2 takes s1-s4 (ANCHOR) | 5.2 / 5.9 / 5.0 / 4.5 | 0.11-0.23 (share>0.5) |
-| pexp60fixvib, K=2 takes s1-s4 (A0) | 9.7 / 11.7 / 9.1 / 9.4 | see take_pitch_motion.txt |
-
-Decision rule (before seeing K=0): if flat-guide K=0 takes are at about 5 c like K=2, the flat line enters through
-the codes and idea 1 is wrong for the cue the listener named; if K=0 is near ACE's plain 13-17 c, the start carries it.
+Reading (decision rule fixed before K=0 was measured):
+- **K=0 takes are as flat as K=2 takes**: 5.9 / 5.4 c against 5.1 / 4.8 c, all far from ACE's plain 13-17 c. So the
+  flat in-note line reaches ACE **through the codes**, not mainly through the noised start. Idea 1 is wrong for the
+  cue the listener named (flatness).
+- The start adds a small dose: the vibrato share falls with K (0.26 -> 0.11 on v3b, 0.18 -> 0.09 on v3), and in-note
+  cents fall slightly (5.9 -> 5.1, 5.4 -> 4.4). Monotone but small next to the codes' effect.
+- Consequence for the arms: removing Awata from the start (CawScar, SELF) cannot by itself remove a flat line carried
+  by the codes; with the pexp60fixvib guide the codes already carry motion, so this matters for timbre only.
