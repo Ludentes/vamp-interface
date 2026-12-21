@@ -162,6 +162,14 @@ Workarounds we should not need, kept here so they are ready if the main route st
 
 ## Styles and meter
 
+- **Fundamentals first (Kirill, 2026-12-21): "we need to have good fundamentals. That chromatic chords are supported.
+  That weak beat based genres are supported."** Not one push device for one song: the composer, validators and
+  scorers must handle chromatic harmony (secondary dominants, borrowed chords, diminished passing chords, Neapolitan,
+  augmented sixths, tritone substitution, chromatic mediants) and weak-beat-based genres (beat weights owned by the
+  style; anticipations, offbeat phrase starts, pickups, backbeat, offbeat skank, clave/tresillo, swing) as general
+  capabilities with tests. Step 1: research and audit of current support,
+  `docs/research/2026-12-21-composer-fundamentals-audit.md`; then design (brainstorming), plan, build.
+
 - **Jazz style profile.** Asked 2026-12-21: will the weak beats be handled in jazz? Not today.
   - **Started 2026-12-21. First target: electro-swing** (swing-era melody and harmony over dance production,
     in the manner of Parov Stelar). Research: `docs/research/sources/2026-12-21-jazz-style/`.
