@@ -448,7 +448,114 @@ def _read(i: int, ctx: _Ctx) -> ChordReading:
     return p
 
 
-_RULES: list = []   # general rules in reading order (each returns a reading or None)
+def _pc_name(pc: int, key: KeySpec) -> str:
+    """A pitch class's name in the key, without octave (`G`, `Eb`)."""
+    return re.sub(r"-?\d+$", "", key.spell(60 + pc % 12))
+
+
+def _target_numeral(pc: int, key: KeySpec) -> str:
+    """The figure of the key's own chord on this root (`V`, `vi`, `ii`, `vii°`): what an applied chord leans to.
+    A root off the collection keeps its accidental and reads major."""
+    deg, alt = key.degree(_pc_name(pc, key))
+    pcs = key.pcs
+    if pc % 12 not in pcs:
+        return _numeral(deg, alt, True)
+    if (pc + 4) % 12 in pcs:
+        return _numeral(deg, 0, True)
+    dim = (pc + 6) % 12 in pcs and (pc + 7) % 12 not in pcs
+    return _numeral(deg, 0, False) + ("°" if dim else "")
+
+
+def _key_of_chord(c) -> KeySpec:
+    """The key a chord would be the tonic of: tonic = its root as written, mode from its third (d4)."""
+    return KeySpec(c.root_name, "minor" if 3 in c.intervals and 4 not in c.intervals else "major")
+
+
+def _applied_figure(c, quality: str, inversion: int, seventh: bool, tk: KeySpec) -> tuple[int, str] | None:
+    """(degree, figure) of the chord read in the target key when that reading is V, V7, vii°, vii°7 or viiø7."""
+    try:
+        deg, alt = tk.degree(c.root_name)
+    except ValueError:
+        return None
+    if c.root in tk.pcs:
+        alt = 0
+    if alt != 0:
+        return None
+    if deg == 5 and (quality == "dom" or (quality == "maj" and 11 not in c.intervals)):
+        return deg, _figure(deg, 0, quality, c, inversion, seventh)
+    if deg == 7 and quality in ("dim", "dim7", "hdim7"):
+        return deg, _figure(deg, 0, quality, c, inversion, seventh)
+    return None
+
+
+def _is_candidate(c, p: ChordReading, key: KeySpec) -> bool:
+    """Applied candidates: dominant quality, a diminished or half-diminished seventh (or diminished triad), or a
+    major triad not diatonic to the local key (design, *Applied target confirmed by the next chord*)."""
+    if p.quality in ("dom", "dim7", "hdim7"):
+        return True
+    if p.quality == "dim":
+        return p.kind not in ("diatonic", "modal")
+    return p.quality == "maj" and not p.seventh and 11 not in c.intervals and p.kind not in ("diatonic", "modal")
+
+
+def _rule_applied(i: int, ctx: _Ctx) -> ChordReading | None:
+    """An applied chord, confirmed by the next chord: read in the next chord's key it is V, V7, vii°, vii°7 or
+    viiø7, and the next chord is not the local tonic (chains confirm the same way). A deceptive move confirms too:
+    the next root a semitone or whole tone above the chord's own root, the style allowing deceptive moves, the
+    would-be target (a fifth below) not the local tonic (F8). preferSecondaryDominants is never used."""
+    if i + 1 >= len(ctx.chords):
+        return None
+    c, p, n, key = ctx.chords[i], ctx.plain[i], ctx.chords[i + 1], ctx.key
+    if not _is_candidate(c, p, key) or n.root == name_pc(key.tonic):
+        return None
+    hit = _applied_figure(c, p.quality, p.inversion, p.seventh, _key_of_chord(n))
+    if hit is not None:
+        return replace(p, kind="applied", function="D", target=_target_numeral(n.root, key), confirmed=True,
+                       figure=f"{hit[1]}/{_target_numeral(n.root, key)}")
+    expected = (c.root + 5) % 12          # a fifth below: the target of a dominant
+    if (p.quality == "dom" or (p.quality == "maj" and not p.seventh)) and (n.root - c.root) % 12 in (1, 2) \
+            and getattr(ctx.style, "deceptive", True) and expected != name_pc(key.tonic):
+        x = _target_numeral(expected, key)
+        hit = _applied_figure(c, p.quality, p.inversion, p.seventh, KeySpec(_pc_name(expected, key), "major"))
+        if hit is not None:
+            return replace(p, kind="applied", function="D", target=x, confirmed=True, figure=f"{hit[1]}/{x}")
+    return None
+
+
+def _rule_tritone_backdoor(i: int, ctx: _Ctx) -> ChordReading | None:
+    """A dominant chord a semitone above the next chord's root is a tritone substitute (subV7/x, subV7 before the
+    tonic); a dominant on bVII going to the tonic is the backdoor dominant. Both dominant function."""
+    if i + 1 >= len(ctx.chords):
+        return None
+    c, p, n, key = ctx.chords[i], ctx.plain[i], ctx.chords[i + 1], ctx.key
+    if p.quality != "dom":
+        return None
+    tonic = name_pc(key.tonic)
+    if c.root == (n.root + 1) % 12:
+        x = _target_numeral(n.root, key)
+        fig = "subV7" if n.root == tonic else f"subV7/{x}"
+        return replace(p, kind="tritone_sub", function="D", target=x, confirmed=True, figure=fig)
+    if c.root == (tonic - 2) % 12 and n.root == tonic:
+        return replace(p, kind="backdoor", function="D", target=_target_numeral(tonic, key), confirmed=True)
+    return None
+
+
+def unconfirmed_message(r: ChordReading, key: KeySpec) -> str:
+    """What an applied candidate that did not reach its target should do: `"D7 is V7/V: it should go to G (or to
+    another applied chord)"`. The would-be target is recomputed from the root (F9): a fifth below for a dominant or
+    major chord, a semitone above for a diminished one."""
+    root = name_pc(r.root)
+    if r.quality in ("dim7", "hdim7", "dim"):
+        target = (root + 1) % 12
+        head = {"dim7": "vii°7", "hdim7": "viiø7", "dim": "vii°"}[r.quality]
+    else:
+        target = (root + 5) % 12
+        head = "V7" if r.seventh or r.quality == "dom" else "V"
+    return (f"{r.symbol} is {head}/{_target_numeral(target, key)}: it should go to {_pc_name(target, key)} "
+            f"(or to another applied chord)")
+
+
+_RULES: list = [_rule_applied, _rule_tritone_backdoor]   # general rules in reading order (a reading or None)
 
 
 class Progression:

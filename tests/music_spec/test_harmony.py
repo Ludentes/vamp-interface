@@ -12,7 +12,7 @@ REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO))
 
 from scripts.music_spec import staged  # noqa: E402
-from scripts.music_spec.harmony import KeySpec, analyse, parse_key  # noqa: E402
+from scripts.music_spec.harmony import KeySpec, analyse, parse_key, unconfirmed_message  # noqa: E402
 from scripts.music_spec.styles import COMMON_PRACTICE as CP  # noqa: E402
 from scripts.music_spec.styles import MenuEntry  # noqa: E402
 
@@ -119,3 +119,61 @@ def test_reading_fields():
     assert (r.symbol, r.root, r.bass, r.quality, r.degree, r.alteration, r.inversion, r.seventh) == \
         ("G7/B", "G", "B", "dom", 5, 0, 1, True)
     assert r.figure == "V65" and r.pcs == frozenset({7, 11, 2, 5})
+
+
+# ---- applied chords, tritone substitutes, backdoor (Task 6) ---------------------------------------------------
+
+def test_secondary_dominant_confirmed():
+    r = analyse(["D7", "G"], parse_key("C"), CP).readings[0]
+    assert (r.kind, r.figure, r.target, r.confirmed, r.function) == ("applied", "V7/V", "V", True, "D")
+    assert analyse(["F#dim7", "G"], parse_key("C"), CP).readings[0].figure == "vii°7/V"
+
+
+def test_secondary_dominant_unconfirmed():
+    r = analyse(["D7", "C"], parse_key("C"), CP).readings[0]
+    assert r.kind == "chromatic" and r.figure == "II7" and r.confirmed is None
+    assert unconfirmed_message(analyse(["D7"], parse_key("C"), CP, next_symbol="C").readings[0], parse_key("C")) \
+        == "D7 is V7/V: it should go to G (or to another applied chord)"
+
+
+def test_d4_traps():
+    assert analyse(["Eb", "Cm"], parse_key("Cm"), CP).readings[0].kind != "applied"
+    assert analyse(["Bb", "Eb"], parse_key("Bb"), CP).readings[0].kind == "diatonic"   # diatonic triad, not V/IV
+
+
+def test_chain_and_deceptive():
+    rs = analyse(["E7", "A7", "D7", "G7", "C"], parse_key("C"), CP).readings
+    assert all(r.confirmed for r in rs[:3]) and [r.figure for r in rs[:3]] == ["V7/vi", "V7/ii", "V7/V"]
+    r = analyse(["E7", "F"], parse_key("C"), CP).readings[0]                         # deceptive: F a semitone above E
+    assert (r.kind, r.figure, r.confirmed) == ("applied", "V7/vi", True)
+    no_dc = dataclasses.replace(CP, name="t_no_deceptive", deceptive=False) if hasattr(CP, "deceptive") else None
+    if no_dc:                                                                       # runs once Task 28 adds the field
+        assert analyse(["E7", "F"], parse_key("C"), no_dc).readings[0].confirmed is None
+    assert analyse(["E7", "C"], parse_key("C"), CP).readings[0].confirmed is None   # C is a third below: not deceptive
+
+
+def test_deceptive_needs_a_non_tonic_target():   # F8: G7 Am in C stays a diatonic V7 (the DC pattern reads it)
+    assert analyse(["G7", "Am"], parse_key("C"), CP).readings[0].kind == "diatonic"
+    assert analyse(["E7", "F#m"], parse_key("C"), CP).readings[0].confirmed is True
+    assert analyse(["E7", "F"], parse_key("C"), CP).readings[0].target == "vi"
+
+
+def test_tritone_sub_and_backdoor():
+    assert analyse(["Db7", "C"], parse_key("C"), CP).readings[0].figure == "subV7"
+    assert analyse(["Ab7", "G"], parse_key("C"), CP).readings[0].figure == "subV7/V"   # no previous chord: not aug6 (F3)
+    r = analyse(["Bb7", "C"], parse_key("C"), CP).readings[0]
+    assert (r.kind, r.function) == ("backdoor", "D")
+
+
+def test_applied_confirmed_across_line_break():
+    assert analyse(["C", "D7"], parse_key("C"), CP, next_symbol="G").readings[-1].confirmed is True
+
+
+def test_applied_at_song_end():
+    r = analyse(["C", "D7"], parse_key("C"), CP, next_symbol=None).readings[-1]
+    assert r.kind == "chromatic" and "should go to G" in unconfirmed_message(r, parse_key("C"))
+
+
+def test_unconfirmed_message_for_dim7():
+    r = analyse(["F#dim7", "C"], parse_key("C"), CP).readings[0]
+    assert unconfirmed_message(r, parse_key("C")) == "F#dim7 is vii°7/V: it should go to G (or to another applied chord)"
