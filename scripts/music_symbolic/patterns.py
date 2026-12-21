@@ -518,6 +518,9 @@ def contexts(song, texture: str, part: str | None = None) -> list[Ctx]:
     melody = melody_of(song)
     riff = getattr(song.spec, "riff", None) or getattr(style, "default_riff", None)
     last_bar = song.spec.bars[-1][0]
+    # the hypermeter counts from the draft's first bar, not the intro build_song adds (final review M2): the
+    # strong bars are the vocal's phrase starts
+    intro_bars = sum(1 for b in song.spec.bars if b[0] < (song.form or {}).get("intro_quarters", 0.0) - 1e-9)
     out = []
     for i, (b0, blen, (n, d)) in enumerate(song.spec.bars):
         m = Metre(f"{n}/{d}")
@@ -526,7 +529,7 @@ def contexts(song, texture: str, part: str | None = None) -> list[Ctx]:
             if b <= a + 1e-9:
                 continue
             nxt = at(b) if b < song.end_q - 1e-9 else None
-            out.append(Ctx(at(a), nxt, m, i, hyper_weight(i), lo, hi, a, b, b0, song.spec.key_at(a), style, melody,
+            out.append(Ctx(at(a), nxt, m, i, hyper_weight(i - intro_bars), lo, hi, a, b, b0, song.spec.key_at(a), style, melody,
                            (), riff, abs(b0 - last_bar) < 1e-9))
     return out
 
@@ -601,11 +604,19 @@ def walking_rules(song, notes: list[PNote]) -> dict:
 
 
 def boogie_rules(song, notes: list[PNote]) -> dict:
-    """boogie_pattern_share: boogie notes that are the root, fifth, sixth or flat seventh of their chord."""
+    """boogie_pattern_share: boogie notes that are the root, fifth, sixth or flat seventh of their chord;
+    boogie_chord_clashes: boogie notes that are no tone of their chord and lie a semitone from one (the fixed b7
+    under a maj7 chord, the 5 under a b5), the figure's own 6 against the b7 excepted (final review I2)."""
     at = readings_by_time(song)
     body = [n for n in notes if n.role == "boogie"]
     ok = sum(1 for n in body if (n.pitch - name_pc(at(n.onset).root)) % 12 in BOOGIE_PCS)
-    return {"boogie_notes": len(body), "boogie_pattern_share": ok / max(len(body), 1),
+    bad = 0
+    for n in body:
+        r = at(n.onset)
+        pcs, x = set(r.pcs), (n.pitch - name_pc(r.root)) % 12
+        if n.pitch % 12 not in pcs and x != 9 and {(n.pitch + 1) % 12, (n.pitch - 1) % 12} & pcs:
+            bad += 1
+    return {"boogie_notes": len(body), "boogie_pattern_share": ok / max(len(body), 1), "boogie_chord_clashes": bad,
             "boogie_out_of_range": sum(1 for n in body if not BOOGIE_RANGE[0] <= n.pitch <= BOOGIE_RANGE[1])}
 
 
@@ -635,46 +646,68 @@ def riff_rules(song, notes: list[PNote], figure: str) -> dict:
 
 def comp_rules(song, notes: list[PNote]) -> dict:
     """written_tensions_sounded: over the chord spans the comp plays in, the share of the symbols' written tensions
-    sounded by the comp (an anticipation counts for the chord it anticipates) or by the melody;
+    sounded by the comp (an anticipation counts for the chord it anticipates) or by the melody, of those that had a
+    place: a tension with no place in C3-C5 clear of the melody at any of the span's comp hits (the melody sings its
+    semitone neighbour) is counted in written_tensions_blocked instead (final fix wave);
     guide_tones_missing: comp hits (one onset) whose chord's third or seventh (_guide_tones) neither the comp nor
-    the melody sounding over the hit plays (slice-4 fix round 1 ruling);
+    the melody sounding over the hit plays (a comp note tied into the hit counts), though it had a place in C3-C5
+    clear of that melody (slice-4 fix round 1 ruling); guide_tones_blocked: hits whose missing guide tone had no
+    clear place (the melody moves through its semitone neighbours during the hit, e.g. a blues line singing b3 and
+    4 over I7), reported, not a gate;
     comp_clashes: comp notes against the melody (accomp.clashes or a doubling an octave or less under it; a guide
     tone a major seventh under the melody's 9th, #9 or 13th exempt, see rubs);
     comp_out_of_range: outside C3-C5."""
     melody = melody_of(song)
     spans = chord_spans(song.chords, song.end_q)
     body = [n for n in notes if n.role in ("comp", "comp_ant")]
-    by_span: dict = {}
-    for n in body:
-        t = n.onset + 0.5 if n.role == "comp_ant" else n.onset
-        k = next(i for i, (s, e, _) in enumerate(spans) if s - 1e-9 <= t < e - 1e-9 or i == len(spans) - 1)
-        by_span.setdefault(k, set()).add(n.pitch % 12)
     at = readings_by_time(song)
-    want = got = 0
-    for k, pcs in by_span.items():
-        s, e, _ = spans[k]
-        w = written_tensions(at(s))
-        sung = {p % 12 for p in _sounding(melody, s, e)}
-        want += len(w)
-        got += len(w & (pcs | sung))
+
     def reading_of(n):
         return at(n.onset + 0.5 if n.role == "comp_ant" else n.onset)
 
-    bad = sum(1 for n in body if _forbidden(n.pitch, _sounding(melody, n.onset, n.onset + n.dur),
-                                            rubs(reading_of(n))))
+    def placeable(pc, sung, rub) -> bool:
+        return any(p % 12 == pc and not _forbidden(p, sung, rub) for p in range(COMP_RANGE[0], COMP_RANGE[1] + 1))
+
     hits: dict = {}
     for n in body:
         hits.setdefault((n.onset, n.role), []).append(n)
-    missing = 0
-    for (t, _), ns in hits.items():
+    hit_sung = {k: _sounding(melody, k[0], k[0] + max(n.dur for n in ns)) for k, ns in hits.items()}
+    by_span: dict = {}
+    for k, ns in hits.items():
+        t = k[0] + 0.5 if k[1] == "comp_ant" else k[0]
+        i = next(i for i, (s, e, _) in enumerate(spans) if s - 1e-9 <= t < e - 1e-9 or i == len(spans) - 1)
+        pcs, keys = by_span.setdefault(i, (set(), []))
+        pcs.update(n.pitch % 12 for n in ns)
+        keys.append(k)
+    want = got = t_blocked = 0
+    for i, (pcs, keys) in by_span.items():
+        s, e, _ = spans[i]
+        r = at(s)
+        w = written_tensions(r)
+        sung = {p % 12 for p in _sounding(melody, s, e)}
+        lack = w - pcs - sung
+        stuck = {x for x in lack if not any(placeable(x, hit_sung[k], rubs(r)) for k in keys)}
+        t_blocked += len(stuck)
+        want += len(w) - len(stuck)
+        got += len(w & (pcs | sung))
+    bad = sum(1 for n in body if _forbidden(n.pitch, _sounding(melody, n.onset, n.onset + n.dur),
+                                            rubs(reading_of(n))))
+    missing = blocked = 0
+    for k, ns in hits.items():
+        t = k[0]
         r = reading_of(ns[0])
         root = name_pc(r.root)
         guides = {(root + x) % 12 for x in _guide_tones(frozenset((pc - root) % 12 for pc in r.pcs))}
-        have = {n.pitch % 12 for n in ns} | {p % 12 for p in _sounding(melody, t, t + max(n.dur for n in ns))}
-        missing += bool(guides - have)
+        sung = hit_sung[k]
+        held = {n.pitch % 12 for n in body if n.onset < t - 1e-9 and n.onset + n.dur > t + 1e-9}   # a tied anticipation
+        lack = guides - {n.pitch % 12 for n in ns} - held - {p % 12 for p in sung}
+        free = {g for g in lack if placeable(g, sung, rubs(r))}
+        missing += bool(free)
+        blocked += bool(lack) and not free
     return {"comp_notes": len(body), "comp_spans": len(by_span), "comp_hits": len(hits),
             "written_tensions": want, "written_tensions_sounded": got / want if want else 1.0,
-            "guide_tones_missing": missing, "comp_clashes": bad,
+            "written_tensions_blocked": t_blocked,
+            "guide_tones_missing": missing, "guide_tones_blocked": blocked, "comp_clashes": bad,
             "comp_out_of_range": sum(1 for n in body if not COMP_RANGE[0] <= n.pitch <= COMP_RANGE[1])}
 
 
@@ -697,7 +730,7 @@ def kit_rules(song, hits: list[DrumHit]) -> dict:
 
 THRESHOLDS = {"bass_on_beat1_share": (">=", 0.90), "beat4_approach_share": (">=", 0.80),
               "bass_out_of_range": ("==", 0), "boogie_pattern_share": ("==", 1.0),
-              "boogie_out_of_range": ("==", 0), "riff_translation_exact": ("==", 1.0),
+              "boogie_out_of_range": ("==", 0), "boogie_chord_clashes": ("==", 0), "riff_translation_exact": ("==", 1.0),
               "written_tensions_sounded": ("==", 1.0), "guide_tones_missing": ("==", 0),
               "comp_clashes": ("==", 0), "comp_out_of_range": ("==", 0),
               "snare_on_2_4_share": ("==", 1.0), "ride_pattern_share": (">=", 0.95)}

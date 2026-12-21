@@ -235,25 +235,44 @@ def build_song(spec: Spec, breaths: bool = True, transpose: int | None = None,
     rh = [(t + dt, p, d) for t, p, d in ins]
     if need_intro:
         # Intro: the last two bars of the song (chords and melody) played by the piano, the melody an octave up
-        # when that stays under C6. A song's closing line is the conventional piano intro of a ballad.
-        q0 = draft_end - 2 * blen
+        # when that stays under C6. A song's closing line is the conventional piano intro of a ballad. When no
+        # sung note starts in the last two bars (a line that rests at its end: the blues call and response), the
+        # last two bars that have one are quoted (final review I1).
+        q1 = draft_end
+        last_on = spec.notes[-1].onset if spec.notes else None
+        if last_on is not None and last_on < draft_end - 2 * blen - 1e-9:
+            b = next(b for b in spec.bars if b[0] - 1e-9 <= last_on < b[0] + b[1] - 1e-9)
+            q1 = b[0] + b[1]
+        q0 = q1 - 2 * blen
         for c in spec.chords:
-            if c.time >= q0 - 1e-9:
+            if q0 - 1e-9 <= c.time < q1 - 1e-9:
                 extra.append(transpose_chord(c, semis, spec.key_at(c.time).transposed(semis), -q0))
         act = spec.chord_at(q0)
         if act is not None and not any(abs(c.time) < 1e-9 for c in extra):
             extra.append(transpose_chord(act, semis, spec.key_at(act.time).transposed(semis), -act.time))
-        quote = [(n.onset - q0, n.pitch + semis, n.dur) for n in spec.notes if n.onset >= q0 - 1e-9]
-        up = 12 if max(p for _, p, _ in quote) + 12 <= 84 else 0
-        rh += [(t, p + up, d) for t, p, d in quote]
-        form["intro"] = f"2 bars added: the last 2 bars of the draft quoted by the piano (melody +{up} semitones)"
+        quote = [(n.onset - q0, n.pitch + semis, min(n.dur, q1 - n.onset)) for n in spec.notes
+                 if q0 - 1e-9 <= n.onset < q1 - 1e-9]
+        if quote:
+            up = 12 if max(p for _, p, _ in quote) + 12 <= 84 else 0
+            rh += [(t, p + up, d) for t, p, d in quote]
+            where = "the last 2 bars" if q1 == draft_end else f"bars {q0 / blen + 1:g}-{q1 / blen:g}"
+            form["intro"] = f"2 bars added: {where} of the draft quoted by the piano (melody +{up} semitones)"
+        else:   # nothing sung at all to quote: the chords alone
+            form["intro"] = "2 bars added: the last 2 bars' chords, no melody"
     else:
         form["intro"] = f"the draft's own intro ({first_on / blen:g} bars before the voice)"
     if need_outro:
         e = draft_end + dt
         ke = spec.key_at(draft_end).transposed(semis)    # the key the song ends in
         tonic = ke.tonic + ("m" if ke.is_minor_third else "")
-        if ke.mode in ("major", "minor"):
+        from scripts.music_spec.styles import get_style
+        plan = get_style(spec.style).outro.get(ke.mode) if spec.style else None
+        if plan:    # the style's own outro chords (final review I2): blues IV7 - I7, jazz sevenths
+            names = [_name(name_pc(ke.tonic) + st, ke) + q for st, q in plan]
+            extra.append(parse_chord(e, names[0]))
+            extra.append(parse_chord(e + blen_end, names[1]))
+            form["outro"] = f"2 bars added: {names[0]} - {names[1]} (the style's outro, {ke}), final chord held"
+        elif ke.mode in ("major", "minor"):
             iv = _name(name_pc(ke.tonic) + 5, ke) + ("m7" if ke.mode == "minor" else "maj7")
             extra.append(parse_chord(e, iv))
             extra.append(parse_chord(e + blen_end, tonic))

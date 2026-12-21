@@ -250,19 +250,32 @@ def sync(ctx, f) -> dict:
     det_p, det_v = onsets(pno.astype(np.float32), SR), onsets(voc.astype(np.float32), SR)
     sung = [v for v in ctx.song.vocal if v.kind in ("word", "cont", "melisma")]
     exp_v = np.array([f(v.onset) for v in sung])
-    # shared onsets: a vocal note that starts with a piano onset in score time
+    # shared onsets: a vocal note written with a piano onset in score time. A laid-back vocal (swing:
+    # accompaniment_rules.vocal_laid_back_ms in score.json) is paired on its written onset, without the lag, and the
+    # intended lag is taken off the measured difference (final review I4)
     import miditoolkit as mt
     m = mt.MidiFile(str(ctx.out / "midi" / "piano.mid"))
     score_q = {round(n.start / m.ticks_per_beat, 2) for i in m.instruments for n in i.notes}
-    shared = [f(v.onset) for v in sung if round(v.onset, 2) in score_q]
-    dv, dp = [], []
-    for t in shared:
-        jv = np.argmin(np.abs(det_v - t)) if len(det_v) else None
-        jp = np.argmin(np.abs(det_p - t)) if len(det_p) else None
-        if jv is not None and jp is not None and abs(det_v[jv] - t) <= 0.12 and abs(det_p[jp] - t) <= 0.12:
-            dv.append(det_v[jv] - det_p[jp])
+    lag_q = vocal_lag_q(ctx)
+    shared = [(f(v.onset), f(v.onset - lag_q)) for v in sung if round(v.onset - lag_q, 2) in score_q]
+    dv = []
+    for tv, tp in shared:
+        jv = np.argmin(np.abs(det_v - tv)) if len(det_v) else None
+        jp = np.argmin(np.abs(det_p - tp)) if len(det_p) else None
+        if jv is not None and jp is not None and abs(det_v[jv] - tv) <= 0.12 and abs(det_p[jp] - tp) <= 0.12:
+            dv.append(det_v[jv] - det_p[jp] - (tv - tp))
     return {"piano_vs_map": stats(match(det_p, exp_p)), "vocal_vs_map": stats(match(det_v, exp_v)),
-            "vocal_minus_piano_shared": stats(dv), "shared_onsets": len(shared)}
+            "vocal_minus_piano_shared": stats(dv), "shared_onsets": len(shared),
+            "vocal_lag_quarters": round(lag_q, 4)}
+
+
+def vocal_lag_q(ctx) -> float:
+    """The vocal's laid-back delay in quarters, from the score log (0 when it has none)."""
+    try:
+        ms = (ctx.read_log("score").get("accompaniment_rules") or {}).get("vocal_laid_back_ms") or 0.0
+    except (FileNotFoundError, OSError, ValueError):
+        ms = 0.0
+    return float(ms) / 1000.0 * ctx.song.spec.bpm / 60.0
 
 
 def pitch_check(ctx, f) -> dict:

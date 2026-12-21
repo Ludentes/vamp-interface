@@ -123,20 +123,14 @@ def musicxml_kind(c) -> str:
 
 
 def chord_symbol(c):
-    """music21's own reading when it understands the symbol and agrees with ours on the pitch classes;
-    otherwise a chord symbol built from our parse (spec.parse_chord is the source of truth), with the closest
-    MusicXML kind and labelled with the symbol as written, so a notation program shows G13sus4 or C6/9."""
+    """A chord symbol built from our parse (spec.parse_chord is the source of truth; music21 never parses our symbol
+    strings: Kirill's ruling, final review M1), with the closest MusicXML kind and labelled with the symbol as
+    written, so a notation program shows G13sus4 or C6/9."""
     import re
     from music21 import harmony, pitch
     m = re.fullmatch(r"([A-G](?:bb|##|b|#)?)(.*?)(?:/([A-G](?:bb|##|b|#)?))?", c.symbol)
     root, text, bass = m.group(1), m.group(2), m.group(3)
     flat = lambda name: name[0] + name[1:].replace("b", "-")  # only the note's own flats, not b9 or b13
-    try:
-        cs = harmony.ChordSymbol(flat(root) + text + ("/" + flat(bass) if bass else ""))
-        if {p.pitchClass for p in cs.pitches} == set(c.pcs):
-            return cs
-    except Exception:
-        pass
     cs = harmony.ChordSymbol(root=pitch.Pitch(flat(root)), kind=musicxml_kind(c), kindStr=text)
     if bass:
         cs.bass(pitch.Pitch(flat(bass)))

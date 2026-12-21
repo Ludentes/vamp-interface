@@ -25,6 +25,7 @@ different last bar (a period: same start, the first phrase ends open, the second
 """
 from __future__ import annotations
 
+import math
 import functools
 import re
 from dataclasses import dataclass
@@ -635,7 +636,8 @@ def is_tuplet(d) -> bool:
 def tuplet_problems(row, metre: Metre, line: int = 1) -> list[str]:
     """A run of triplet values (rhythm_slots row: onset and duration in eighths from the line start) must start on a
     beat or a division (weight >= 0.25) and end on one, so the group fills its beat(s) exactly (design, *Triplets and
-    pickups in the staged format*)."""
+    pickups in the staged format*). A run that starts off the beat (on a division) must not cross a beat: it fills
+    its division (final review, the deferred triplet-straddle item)."""
     k, bad = 0, False
     while k < len(row):
         if not is_tuplet(row[k][1]):
@@ -646,6 +648,11 @@ def tuplet_problems(row, metre: Metre, line: int = 1) -> list[str]:
             j += 1
         start, end = Fraction(row[k][0]), Fraction(row[j - 1][0]) + Fraction(row[j - 1][1])
         bad |= metre.weight(start / 2) < 0.25 or metre.weight(end / 2) < 0.25
+        if not metre.is_beat(start / 2):        # on a division: no beat strictly inside the group
+            e = math.floor(start) + 1
+            while e < end:
+                bad |= metre.is_beat(Fraction(e, 2))
+                e += 1
         k = j
     return [f"line {line}: a triplet group must start on a beat or a division and fill it exactly"] if bad else []
 

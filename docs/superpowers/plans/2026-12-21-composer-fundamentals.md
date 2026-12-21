@@ -1602,7 +1602,7 @@ Order: blues, jazz_standard, modal soul-jazz Umka. All Russian first (spec rulin
 
 **GPU-gated:** waits until the GPU is free (the no-voice spike and the Russian guide-singer arms run alongside). Kirill starts it.
 
-- [ ] Guide with `--acc texture` (meta carries meter and `ace_timesignature`); ACE cover via `exp_output/ace_ru_cover/scripts/run_cover.py` (descriptive caption, e.g. "slow 12/8 blues shuffle"); blind listening pack via `listening_pack.py`; report and backlog update.
+- [ ] Guide with `--acc texture` (meta carries meter and `ace_timesignature`); ACE cover via `exp_output/ace_ru_cover/scripts/run_cover.py` (descriptive caption, e.g. "slow blues shuffle in 4/4"; the blues is 4/4-only since the slice-4 fix round); blind listening pack via `listening_pack.py`; report and backlog update.
 
 ### Task 46: jazz_standard lyrics (Russian)
 

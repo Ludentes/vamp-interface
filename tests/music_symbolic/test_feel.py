@@ -110,3 +110,30 @@ def test_vocal_laid_back_band_on_time():
     assert on == pytest.approx(1.04)
     (on, _), = feel.apply_events(feel.parts_feel(f), [(1.0, 2.0)], BARS_44, 120)
     assert on == pytest.approx(1.0)
+
+
+# ---------------------------------------------------------------- final review I3: written triplets stay put
+@pytest.mark.parametrize("fl", [Feel("shuffle", 2.0), Feel("swing", 1.5), Feel("swing")])
+def test_triplet_positions_stay_put_and_eighths_still_move(fl):
+    """A triplet eighth at 1/3 and 2/3 of a beat is not moved by the swing or shuffle; a straight eighth in another
+    beat still swings; the onsets stay in order (monotone)."""
+    trip = [(1 + 0.0, 1 + 1 / 3), (1 + 1 / 3, 1 + 2 / 3), (1 + 2 / 3, 2.0)]        # beat 2: a triplet
+    eighths = [(2.0, 2.5), (2.5, 3.0)]                                               # beat 3: two eighths
+    out = feel.apply_events(fl, trip + eighths, BARS_44, 120)
+    assert [round(x, 9) for ev in out[:3] for x in ev] == [round(x, 9) for ev in trip for x in ev]
+    r = feel.resolved(fl, 120).ratio
+    assert out[3][1] == pytest.approx(2 + r / (1 + r)) and out[3][1] > 2.5
+    ons = [o for o, _ in out]
+    assert ons == sorted(ons) and all(a <= b for a, b in out)
+
+
+def test_triplet_quarters_stay_put():
+    trip = [(0.0, 2 / 3), (2 / 3, 4 / 3), (4 / 3, 2.0)]                               # triplet quarters over two beats
+    out = feel.apply_events(Feel("shuffle", 2.0), trip, BARS_44, 80)
+    assert [round(x, 9) for ev in out for x in ev] == [round(x, 9) for ev in trip for x in ev]
+
+
+def test_a_beat_mixing_a_sixteenth_and_a_triplet_stays_ordered():
+    ev = [(0.0, 0.25), (0.25, 1 / 3), (1 / 3, 0.5), (0.5, 1.0)]
+    out = feel.apply_events(Feel("shuffle", 2.0), ev, BARS_44, 80)
+    assert out == [pytest.approx(e) for e in ev]                                      # that beat is left straight

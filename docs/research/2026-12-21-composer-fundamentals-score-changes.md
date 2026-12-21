@@ -620,3 +620,57 @@ the docs/drift minors). Every deviation from the plan and the design that the pe
 - **Riff figures span at most an octave** (`patterns.parse_riff` refuses a wider one).
 
 No score changed: the snapshot guard prints no differences (see the fix report in the slice-4 report).
+
+## Final review fix wave
+
+After the final whole-branch review (`.superpowers/sdd/2026-12-21-composer-fundamentals/final-review.md`, I1–I5, M1 and M2,
+plus the deferred triplet-straddle item). **No score changed**: `style_regression --diff` prints no differences
+(`exp_output/composer_fundamentals_build/scratch/final_wave_style_diff.txt`), so no snapshot was rewritten. The
+nocturne v3 build log and the electro drum-stem hash still match. The changes below touch the render and the
+validators only.
+
+- **I1, the intro quote (score.py).** When no sung note starts in the draft's last two bars, `build_song` now quotes
+  the last two bars that have notes, instead of raising from `max()` on an empty list. A quoted note held past
+  the window is cut at the window's end. If the draft has no sung notes, the intro is the chords alone. When the
+  last two bars are sung, the intro is unchanged, down to the `form["intro"]` text. The backlog entry is closed.
+- **I2, the outro from style data.** A new field `Style.outro` maps each mode to the two outro chords:
+  - blues: `IV7 – I7`;
+  - jazz_standard: `IVmaj7 – Imaj7` in major and `ivm7 – im6` in minor;
+  - modal_soul_jazz (Dorian): the i7 held.
+
+  Styles that leave the field empty keep today's `IV – I` (or the held tonic of a mode): common_practice,
+  electro_swing and the nocturne. A new boogie rule, `boogie_chord_clashes == 0`, gates the build. It counts a
+  boogie note that is no chord tone and lies a semitone from one (the figure's 6 against the b7 is excepted), so
+  the old outro's b7-under-maj7 bar now fails it.
+- **Comp rules: tied and blocked tones.** Building every texture over an added intro and outro brought out two gaps
+  in the comp rules:
+  - A comp note tied into a hit (the anticipation) now counts toward the hit's guide tones.
+  - A guide tone or written tension that has no place in C3–C5 clear of the melody is now counted as blocked
+    (`guide_tones_blocked`, `written_tensions_blocked`). It is reported, not gated, and is left out of the shares.
+    Example: a blues line singing b3 and 4 over I7, or a m9 whose 9th sits a semitone under the sung b3.
+
+  These are the same melody-first exemptions as before: the comp never clashes with the melody.
+- **I3, written triplets under swing and shuffle (feel.py).** In `apply_events`, a beat where any event starts or
+  ends at 1/3 or 2/3 of the beat is left straight. So written triplets stay where they are written, and in
+  other beats the straight eighths still swing. Keeping the whole beat straight keeps the map monotone, and a
+  sixteenth next to a triplet in one beat stays ordered. `apply()` for a single position is unchanged.
+- **Triplet straddle (staged.py).** A triplet group that starts on a division must not cross a beat, and
+  `tuplet_problems` names it. Groups that start on a beat are judged as before.
+- **I4, QC sync with the vocal lag (qc.py).** `qc.sync` pairs vocal and piano onsets on the vocal's written onset,
+  using the lag that score.json records as `accompaniment_rules.vocal_laid_back_ms`. It then takes the intended
+  lag off the measured difference and reports `vocal_lag_quarters`. With no lag, the old pairing is unchanged.
+- **I5, the docs.** The handbook's *Blues* section now says 4/4, shuffled by the feel, and that 12/8 waits for the
+  12/8 pattern textures. Plan Task 45's caption example is "slow blues shuffle in 4/4".
+- **M1, chord symbols (to_musicxml.py).** `chord_symbol` no longer hands our symbol strings to music21 to parse.
+  It always builds the symbol from our parse (root, kind and kindStr, plus bass), and the MusicXML `<kind>` now
+  carries our symbol as its `text`. One test changed because of this: `test_a_major_seventh_lost_in_export_is_reported`
+  matches `<kind text="maj7">major-seventh</kind>` by regex, and its expectation is unchanged. A new test fails if
+  music21 is given a figure string to parse.
+- **M2, the hypermeter (patterns.contexts).** `hyper_weight` now counts from the draft's first bar, not from the
+  intro bars that `build_song` adds. The strong bars are therefore the vocal's phrase starts, and the
+  soul_jazz_riff anticipations fall on the weak bars of those phrases.
+
+Tests: `tests/music_symbolic/test_final_review_fixes.py` (intro quote, outro chords, boogie clash rule, every
+texture over the added intro and outro, the QC sync with lag, the strong bars), `test_feel.py` (triplets),
+`test_meter_staged.py` (straddle), `test_roundtrip.py` (no string parsing). Gate: **1509 passed, 117 skipped, 3
+deselected** (`scratch/final_wave_gate.txt`); render smoke 3 passed.

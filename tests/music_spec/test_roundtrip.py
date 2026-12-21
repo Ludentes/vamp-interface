@@ -51,8 +51,10 @@ def test_a_major_seventh_lost_in_export_is_reported(tmp_path):
     path = export(spec, tmp_path / "maj7.musicxml")
     assert roundtrip_readings(spec, path) == []
     text = path.read_text(encoding="utf-8")
-    assert "<kind>major-seventh</kind>" in text
-    path.write_text(text.replace("<kind>major-seventh</kind>", "<kind>dominant</kind>", 1), encoding="utf-8")
+    # the kind carries our symbol as its text since final review M1 (<kind text="maj7">, built from our parse)
+    kind = re.search(r"<kind[^>]*>major-seventh</kind>", text)
+    assert kind
+    path.write_text(text.replace(kind.group(0), "<kind>dominant</kind>", 1), encoding="utf-8")
     assert roundtrip_readings(spec, path) == ["chord 0: declared Imaj7, read I7"]
 
 
@@ -99,3 +101,22 @@ def test_lost_grouping_is_named(tmp_path):
     path = export(spec, tmp_path / "m.musicxml")
     path.write_text(path.read_text(encoding="utf-8").replace("<beats>3+2</beats>", "<beats>5</beats>"), encoding="utf-8")
     assert "meter at q0: declared 5/4 (3+2), read 5/4" in check_roundtrip(spec, path)
+
+
+def test_chord_symbols_are_built_from_our_parse_not_parsed_by_music21(tmp_path, monkeypatch):
+    """Kirill's ruling (final review M1): music21 never parses our chord-symbol strings. A ChordSymbol made from a
+    positional figure string fails here; the export still writes every chord, built from root and kind."""
+    from music21 import harmony
+    from scripts.music_spec import to_musicxml
+    real = harmony.ChordSymbol
+
+    class Guard(real):
+        def __init__(self, figure=None, **kw):
+            if figure is not None:
+                raise AssertionError(f"music21 asked to parse the chord string {figure!r}")
+            super().__init__(**kw)
+    monkeypatch.setattr(harmony, "ChordSymbol", Guard)
+    spec = compose_and_load(tmp_path, LEAD_BRIDGE_IN_F)
+    syms = [to_musicxml.chord_symbol(c) for c in spec.chords]
+    assert syms and all(isinstance(s, Guard) for s in syms)
+    assert [s.root().pitchClass for s in syms] == [c.root for c in spec.chords]

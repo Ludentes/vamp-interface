@@ -299,7 +299,7 @@ bars, melody groups A A B. The first two lines sing the same words and melody (t
 repeat); the second is heard over new chords, so the "same melody, same chords" rule is lifted for that pair. The
 third line answers. Bars by template: I7 | IV7 or I7 | I7 | I7 || IV7 | IV7 | I7 | I7 || V7 | IV7 | I7 | I7 or
 V7. Bar 2 may go to IV7 and return in bar 3 (the quick change); bar 12 may hold I7 or turn around on V7.
-Meter 4/4 or 12/8, played with a shuffle (eighths long-short).
+Meter 4/4, shuffled by the feel (eighths long-short, 2:1, at render). 12/8 waits for the 12/8 pattern textures (backlog); write the shuffle as straight eighths in 4/4.
 
 **Chords.** Every chord is a dominant seventh and every one is stable: I7, IV7 and V7 are the tonic, the
 subdominant and the dominant, not applied chords, so the 7th of I7 and IV7 need not fall and the leading tone

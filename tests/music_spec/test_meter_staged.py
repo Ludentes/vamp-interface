@@ -219,6 +219,11 @@ def test_triplet_must_fill_its_beat():
     msg = "line 2: a triplet group must start on a beat or a division and fill it exactly"
     assert staged.tuplet_problems(row("~4 2/3 2/3 2/3 2/3 8"), m, 2) == [msg]   # four: ends off the grid
     assert staged.tuplet_problems(row("~4.5 2/3 2/3 2/3 7.5 ~2"), m, 2) == [msg]   # starts off a division
+    # final review: a triplet starting on a division must not straddle the beat after it
+    assert staged.tuplet_problems(row("~5 2/3 2/3 2/3 9"), m, 2) == [msg]   # and-of-3 to and-of-4: straddles beat 4
+    assert staged.tuplet_problems(row("~1 2/3 2/3 2/3 13"), m, 2) == [msg]
+    assert staged.tuplet_problems(row("~6 2/3 2/3 2/3 8"), m) == []        # on a beat: fine
+    assert staged.tuplet_problems(row("~5 1/3 1/3 1/3 1/3 1/3 1/3 8"), m, 2) == [msg]   # two sixteenth triplets across
 
 
 def test_validate_rhythm_names_a_bad_triplet(tmp_path):

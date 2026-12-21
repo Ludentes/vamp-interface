@@ -116,21 +116,49 @@ def _bar_at(bars, t: float):
     return None
 
 
-def _map(feel: Feel, t: float, bars) -> float:
+def _map(feel: Feel, t: float, bars, straight: frozenset = frozenset()) -> float:
     b = _bar_at(bars, t)
     if b is None:
+        return t
+    if _beat_key(t, b) in straight:
         return t
     n, d = b[2]
     return b[0] + apply(feel, Fraction(t - b[0]).limit_denominator(10 ** 6), Metre(f"{n}/{d}"))
 
 
+def _beat_key(t: float, b) -> tuple:
+    """(bar start, whole quarter of the bar) holding song time t."""
+    return (round(b[0], 6), math.floor(t - b[0] + 1e-9))
+
+
+def on_triplet_grid(t: float, b) -> bool:
+    """t sits at 1/3 or 2/3 of a quarter in its bar (a written triplet eighth position, not an eighth or a
+    sixteenth)."""
+    x = (t - b[0]) % 1.0
+    return any(abs(x - k / 3) < 1e-6 for k in (1, 2))
+
+
+def triplet_beats(events: list[tuple[float, float]], bars) -> frozenset:
+    """The beats (bar start, whole quarter) where an event starts or ends on the triplet grid: written triplets,
+    which the swing and shuffle leave in place (final review I3; a swung pair already is a triplet-like long-short,
+    so only straight-eighth offbeats move). The whole beat stays straight so the map remains monotone."""
+    out = set()
+    for ev in events:
+        for t in ev:
+            b = _bar_at(bars, t)
+            if b is not None and on_triplet_grid(t, b):
+                out.add(_beat_key(t, b))
+    return frozenset(out)
+
+
 def apply_events(feel: Feel, events: list[tuple[float, float]], bars, bpm: float) -> list[tuple[float, float]]:
     """[(onset, end)] in song quarters through the feel, bar by bar (`bars`: Spec.bars, (start, length, (n, d))),
     plus the laid-back offset (laid_back_ms at `bpm`, in quarters). A swing feel without a ratio takes
-    swing_ratio_for(bpm)."""
+    swing_ratio_for(bpm). A beat holding a written triplet position (triplet_beats) is left straight."""
     f = resolved(feel, bpm)
     lag = f.laid_back_ms / 1000.0 * bpm / 60.0
-    return [(_map(f, on, bars) + lag, _map(f, end, bars) + lag) for on, end in events]
+    straight = triplet_beats(events, bars) if _ratio(f) not in (None, 1.0) else frozenset()
+    return [(_map(f, on, bars, straight) + lag, _map(f, end, bars, straight) + lag) for on, end in events]
 
 
 def apply_notes(feel: Feel, notes: list, bars, bpm: float) -> list:

@@ -283,7 +283,8 @@ def test_comp_anticipates_a_change_on_a_weak_bar(songs):
         b = song.spec.bar_at(n.onset)
         i = song.spec.bars.index(b)
         assert abs(n.onset - (b[0] + b[1] - 0.5)) < 1e-9 and n.onset + n.dur > b[0] + b[1]   # tied over
-        assert hyper_weight(i) < 1 and at(b[0] + b[1]).symbol != at(n.onset).symbol
+        intro_bars = round(song.intro_q / b[1])
+        assert hyper_weight(i - intro_bars) < 1 and at(b[0] + b[1]).symbol != at(n.onset).symbol
         assert n.pitch % 12 in at(b[0] + b[1]).pcs | patterns.scale_tones(at(b[0] + b[1]), song.spec.key_at(0),
                                                                             patterns.style_of(song))
     rules = patterns.check_rules(song, notes, [], "soul_jazz_riff")

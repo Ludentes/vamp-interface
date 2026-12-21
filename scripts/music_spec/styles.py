@@ -212,6 +212,9 @@ class Style:
     feel: str = "straight"                       # renderer: straight, swing or shuffle
     default_riff: str | None = None              # renderer: the riff/ostinato figure (patterns.parse_riff) a
     #                                              texture with a riff part plays when the draft has no `riff:`
+    outro: dict = field(default_factory=dict)    # renderer (score.build_song): key mode -> the two chords of the
+    #                                              added outro bars, each (semitones above the tonic, quality
+    #                                              suffix); none = IV - I (major, minor) or the tonic held (a mode)
     menu_in_brief: bool = True                   # the brief prints the chord menu with its explanations
     #                                              (electro: False, its brief names the menu's dominants on the
     #                                              "also dominants" line, kept word for word since Task 8)
@@ -336,6 +339,7 @@ BLUES = Style(
     extensions={"dom": (2, 9)},          # 9 and 13 over the dominant-quality chords (report: chord tones by quality)
     blue_notes={"major": (3, 6, 10)},    # b3, b5, b7 over the major key
     meters=frozenset({"4/4"}),            # shuffle = 4/4 + the feel map; the texture is 4/4-only (backlog: 12/8)
+    outro={"major": ((5, "7"), (0, "7"))},   # IV7 - I7: the boogie's b7 is the chords' own (final review I2)
     syncopation=SyncopationRules(push_offsets=(1.0,), max_push_share=0.3),   # pushes an eighth before the beat
     form=Form(templates=frozenset({"free", "twelve_bar_aab"})),
     feel="shuffle",
@@ -383,6 +387,7 @@ JAZZ_STANDARD = Style(
     syncopation=SyncopationRules(push_offsets=(1.0, 0.5), max_push_share=0.3),
     form=Form(bars_per_line=(1, 8), templates=frozenset({"free", "aaba_32"})),
     meters=frozenset({"4/4"}),            # the jazz_swing texture is 4/4-only (backlog: 12/8 pattern textures)
+    outro={"major": ((5, "maj7"), (0, "maj7")), "minor": ((5, "m7"), (0, "m6"))},   # sevenths, no plain triad
     feel="swing",
     texture="jazz_swing",
     handbook=("How chords are built", "How chords resolve", "Jazz standard"),
@@ -421,6 +426,7 @@ MODAL_SOUL_JAZZ = Style(
     syncopation=SyncopationRules(push_offsets=(0.5,), max_push_share=0.3, sixteenth_density=(0.1, 0.4)),
     form=Form(templates=frozenset({"free", "vamp_16_aabb"})),
     meters=frozenset({"4/4"}),            # the soul_jazz_riff texture is 4/4-only (backlog: 12/8 pattern textures)
+    outro={"dorian": ((0, "m7"), (0, "m7"))},   # the i7 vamp chord held: the mode's tonic is a seventh
     feel="straight",
     texture="soul_jazz_riff",
     # our own two-bar Dorian figure (not quoted from any record): root, fifth, octave, down the flat seventh, then
