@@ -15,6 +15,7 @@ import pytest
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO))
 
+from scripts.music_spec.harmony import parse_key  # noqa: E402
 from scripts.music_spec.spec import load_draft, parse_chord  # noqa: E402
 from scripts.music_symbolic import accomp, stress, tempo  # noqa: E402
 from scripts.music_symbolic.score import (build_song, choose_transpose, lyric_words, transpose_chord,  # noqa: E402
@@ -49,12 +50,12 @@ def test_transpose_rule():
 
 
 def test_transpose_key_and_chord_spelling():
-    assert transpose_key("Am", -7) == "Dm"
-    assert transpose_key("Bb", -5) == "F"
-    assert transpose_key("Eb", 0) == "Eb"
-    c = transpose_chord(parse_chord(4.0, "Dm7"), -7, True, 0.0)
+    assert str(transpose_key(parse_key("Am"), -7)) == "Dm"
+    assert str(transpose_key(parse_key("Bb"), -5)) == "F"
+    assert str(transpose_key(parse_key("Eb"), 0)) == "Eb"
+    c = transpose_chord(parse_chord(4.0, "Dm7"), -7, parse_key("Dm"), 0.0)
     assert c.symbol == "Gm7" and c.root == 7
-    s = transpose_chord(parse_chord(0.0, "F/A"), -5, False, 8.0)
+    s = transpose_chord(parse_chord(0.0, "F/A"), -5, parse_key("C"), 8.0)
     assert s.symbol == "C/E" and s.bass == 4 and s.time == 8.0
 
 

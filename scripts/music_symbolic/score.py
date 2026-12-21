@@ -11,16 +11,13 @@ A `Song` is the draft as it will be rendered:
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from fractions import Fraction
 
 from scripts.music_spec import abc_native
+from scripts.music_spec.harmony import KeySpec, name_pc
 from scripts.music_spec.lyrics import RU_VOWELS, norm
 from scripts.music_spec.spec import Chord, Note, Spec, parse_chord, syllable_tokens
-
-FLAT_NAMES = ["C", "Db", "D", "Eb", "E", "F", "Gb", "G", "Ab", "A", "Bb", "B"]
-SHARP_NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"]
-FLAT_KEYS = {"F", "Bb", "Eb", "Ab", "Db", "Gb", "Dm", "Gm", "Cm", "Fm", "Bbm", "Ebm"}
 
 # CHiAKi v1.8.1 readme: "Recommended range: C3-G5 (most stable) ... Above G#5 the pronunciation becomes unclear".
 VOCAL_LOW, VOCAL_HIGH = 48, 77  # C3 .. F5: two semitones of margin under the stable top G5
@@ -28,28 +25,22 @@ BREATH_MIN_REST_Q = 0.5           # a rest of at least an eighth before a phrase
 BREATH_MAX_Q = 0.5
 
 
-def pc_name(pc: int, flats: bool) -> str:
-    return (FLAT_NAMES if flats else SHARP_NAMES)[pc % 12]
+def transpose_key(key: KeySpec, semis: int) -> KeySpec:
+    """The same mode `semis` semitones away, spelled with the fewest accidentals (harmony.KeySpec.transposed)."""
+    return key.transposed(semis)
 
 
-def transpose_key(key: str, semis: int) -> str:
-    minor = key.endswith("m")
-    from scripts.music_spec.spec import pitch_class
-    pc = (pitch_class(key.rstrip("m")) + semis) % 12
-    for flats in (True, False):  # prefer the conventional spelling of the new key
-        name = pc_name(pc, flats) + ("m" if minor else "")
-        if (name in FLAT_KEYS) == flats:
-            return name
-    return pc_name(pc, False) + ("m" if minor else "")
+def _name(pc: int, key: KeySpec) -> str:
+    return re.sub(r"-?\d+$", "", key.spell(60 + pc % 12))
 
 
-def transpose_chord(c: Chord, semis: int, flats: bool, dt: float = 0.0) -> Chord:
+def transpose_chord(c: Chord, semis: int, key: KeySpec, dt: float = 0.0) -> Chord:
+    """The chord moved by `semis`, its root and bass respelled in `key` (the transposed key), and by `dt` quarters."""
     if semis == 0 and dt == 0.0:
         return c
     m = re.fullmatch(r"([A-G](?:bb|##|b|#)?)(.*?)(?:/([A-G](?:bb|##|b|#)?))?", c.symbol)
-    from scripts.music_spec.spec import pitch_class
-    root = pc_name(pitch_class(m.group(1)) + semis, flats)
-    bass = "/" + pc_name(pitch_class(m.group(3)) + semis, flats) if m.group(3) else ""
+    root = _name(name_pc(m.group(1)) + semis, key)
+    bass = "/" + _name(name_pc(m.group(3)) + semis, key) if m.group(3) else ""
     return parse_chord(c.time + dt, root + m.group(2) + bass)
 
 
@@ -186,7 +177,8 @@ def build_vocal(spec: Spec, words: list[Word], breaths: bool = True) -> list[VNo
 
 def _shift_spec(spec: Spec, semis: int, dt: float, bars_before: int, bars_after: int, key: str,
                 extra_chords: list[Chord]) -> Spec:
-    flats = key in FLAT_KEYS
+    """The draft moved by `semis` and `dt`; `key` is the ABC-style display key of the result (`Spec.key`). Built with
+    dataclasses.replace so every other field rides along (F5)."""
     meter = spec.bars[0][2]
     blen = spec.bars[0][1]
     bars = [(i * blen, blen, meter) for i in range(bars_before)]
@@ -194,10 +186,12 @@ def _shift_spec(spec: Spec, semis: int, dt: float, bars_before: int, bars_after:
     end = bars[-1][0] + bars[-1][1]
     bars += [(end + i * blen, blen, spec.bars[-1][2]) for i in range(bars_after)]
     notes = [Note(n.onset + dt, n.pitch + semis, n.dur, n.token, n.line) for n in spec.notes]
-    chords = sorted([transpose_chord(c, semis, flats, dt) for c in spec.chords] + extra_chords, key=lambda c: c.time)
-    out = Spec(spec.name, spec.bpm, key, bars, notes, chords,
-               [(t + dt, lab) for t, lab in spec.sections], spec.lyrics, spec.abc_text, spec.style)
-    return out
+    chords = sorted([transpose_chord(c, semis, spec.key_at(c.time).transposed(semis), dt) for c in spec.chords]
+                    + extra_chords, key=lambda c: c.time)
+    keys = [(0.0 if i == 0 else t + dt, k.transposed(semis)) for i, (t, k) in enumerate(spec.keys)]
+    return replace(spec, bpm=spec.bpm, key=key, bars=bars, notes=notes, chords=chords,
+                   sections=[(t + dt, lab) for t, lab in spec.sections], keys=keys,
+                   abc_keys=[(0.0 if i == 0 else t + dt, k.abc_key()) for i, (t, k) in enumerate(keys)])
 
 
 def build_song(spec: Spec, breaths: bool = True, transpose: int | None = None,
@@ -213,8 +207,9 @@ def build_song(spec: Spec, breaths: bool = True, transpose: int | None = None,
     semis = choose_transpose([n.pitch for n in spec.notes], target_median=tessitura) if transpose is None else transpose
     if accomp_rule not in (None, "v1", "v2"):
         raise ValueError(f"accomp_rule {accomp_rule!r}: expected v1 or v2")
-    key = transpose_key(spec.key, semis)
-    flats = key in FLAT_KEYS
+    k0 = spec.key_at(0)
+    kt = transpose_key(k0, semis)
+    key = kt.abc_key()          # Spec.key of the result: the ABC K: string, as before
     ins = [(float(t), int(p) + semis, float(d)) for t, p, d in abc_native.parse_abc(spec.abc_text).voices["Ins"].notes]
     draft_end = spec.bars[-1][0] + spec.bars[-1][1]
     first_on = spec.notes[0].onset
@@ -222,7 +217,7 @@ def build_song(spec: Spec, breaths: bool = True, transpose: int | None = None,
     blen = spec.bars[0][1]
     form = {"draft_bars": len(spec.bars), "draft_quarters": draft_end, "transpose_semitones": semis,
             "accomp_rule": accomp_rule or ("v1" if tessitura is None else "v2"),
-            "key": f"{spec.key} -> {key}", "vocal_range": [min(n.pitch for n in spec.notes) + semis,
+            "key": f"{k0} -> {kt}", "vocal_range": [min(n.pitch for n in spec.notes) + semis,
                                                          max(n.pitch for n in spec.notes) + semis]}
     need_intro = first_on < 2 * blen - 1e-9      # less than two bars before the voice enters
     need_outro = draft_end - last_end < blen - 1e-9  # less than one bar after the voice ends
@@ -237,10 +232,10 @@ def build_song(spec: Spec, breaths: bool = True, transpose: int | None = None,
         q0 = draft_end - 2 * blen
         for c in spec.chords:
             if c.time >= q0 - 1e-9:
-                extra.append(transpose_chord(c, semis, flats, -q0))
+                extra.append(transpose_chord(c, semis, spec.key_at(c.time).transposed(semis), -q0))
         act = spec.chord_at(q0)
         if act is not None and not any(abs(c.time) < 1e-9 for c in extra):
-            extra.append(transpose_chord(act, semis, flats, -act.time))
+            extra.append(transpose_chord(act, semis, spec.key_at(act.time).transposed(semis), -act.time))
         quote = [(n.onset - q0, n.pitch + semis, n.dur) for n in spec.notes if n.onset >= q0 - 1e-9]
         up = 12 if max(p for _, p, _ in quote) + 12 <= 84 else 0
         rh += [(t, p + up, d) for t, p, d in quote]
@@ -249,12 +244,17 @@ def build_song(spec: Spec, breaths: bool = True, transpose: int | None = None,
         form["intro"] = f"the draft's own intro ({first_on / blen:g} bars before the voice)"
     if need_outro:
         e = draft_end + dt
-        tonic = key.rstrip("m")
-        from scripts.music_spec.spec import pitch_class
-        iv = pc_name(pitch_class(tonic) + 5, flats)
-        extra.append(parse_chord(e, iv + ("m7" if key.endswith("m") else "maj7")))
-        extra.append(parse_chord(e + blen, tonic + ("m" if key.endswith("m") else "")))
-        form["outro"] = f"2 bars added: IV - I ({iv}{'m7' if key.endswith('m') else 'maj7'} - {key}), final chord held"
+        ke = spec.key_at(draft_end).transposed(semis)    # the key the song ends in
+        tonic = ke.tonic + ("m" if ke.is_minor_third else "")
+        if ke.mode in ("major", "minor"):
+            iv = _name(name_pc(ke.tonic) + 5, ke) + ("m7" if ke.mode == "minor" else "maj7")
+            extra.append(parse_chord(e, iv))
+            extra.append(parse_chord(e + blen, tonic))
+            form["outro"] = f"2 bars added: IV - I ({iv} - {ke}), final chord held"
+        else:   # a mode: the tonic chord held two bars
+            extra.append(parse_chord(e, tonic))
+            extra.append(parse_chord(e + blen, tonic))
+            form["outro"] = f"2 bars added: the tonic {tonic} held ({ke})"
     else:
         form["outro"] = f"the draft's own ending ({(draft_end - last_end) / blen:.2f} bars after the voice)"
     song_spec = _shift_spec(spec, semis, dt, bars_before, bars_after, key, extra)

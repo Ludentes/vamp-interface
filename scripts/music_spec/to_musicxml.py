@@ -13,6 +13,7 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
+from .harmony import m21_name
 from .spec import load_draft, syllable_tokens
 
 
@@ -39,9 +40,8 @@ def to_score(spec):
     part = stream.Part(id="Vocal")
     part.partName = "Vocal"
     lyr = syllables_by_note(spec)
-    k0 = spec.key_at(0)   # Task 12 adds the mode; here the tonic and the third, as before
-    tonic = k0.tonic
-    k = key.Key(tonic.replace("b", "-") if len(tonic) > 1 else tonic, "minor" if k0.is_minor_third else "major")
+    k0 = spec.key_at(0)   # the declared key with its mode; harmonic and melodic minor are written as minor
+    k = key.Key(m21_name(k0.tonic), "minor" if k0.mode in ("harmonic_minor", "melodic_minor") else k0.mode)
     last_meter = None
     for bi, (start, length, mtr) in enumerate(spec.bars):
         m = stream.Measure(number=bi + 1)

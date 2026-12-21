@@ -27,6 +27,7 @@ import soundfile as sf
 
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO))
+from scripts.music_spec.harmony import parse_key  # noqa: E402
 from scripts.music_spec.spec import parse_chord  # noqa: E402
 
 SR = 48000
@@ -173,10 +174,10 @@ def electro_drums(score: dict, notes, v: np.ndarray, t_from: float, total: int) 
 
 
 def ace_keyscale(key: str) -> str:
-    k = key.split("->")[-1].strip()
-    minor = k.endswith("m")
-    root = k[:-1] if minor else k
-    return f"{root} {'minor' if minor else 'major'}"
+    """ACE's keyscale text for a song's form key ("Eb -> F", "F dorian -> G dorian"): the target key's tonic,
+    "minor" when its mode has a minor third, else "major" (ACE knows only major and minor)."""
+    k = parse_key(key.split("->")[-1].strip())
+    return f"{k.tonic} {'minor' if k.is_minor_third else 'major'}"
 
 
 def main():

@@ -287,3 +287,18 @@ Test changes:
 - `tests/music_spec/test_scorer.py::test_phrase_check_review_regressions`: `Song("off", 0, False, …)` and
   `Song("j", 0, False, …)` become `Song("off", parse_key("C"), …)` and `Song("j", parse_key("C"), …)`
   (`phrase_check.Song` now carries a `KeySpec`); same expectations.
+
+### Task 12
+
+No scorer output changes (the renderer is not in the snapshot). The ten committed v3 builds
+(`exp_output/final_v3/builds/*/logs/score.json`) rebuild with the same `form.key` and the same chord names
+(`tests/music_symbolic/test_keys_render.py::test_v3_build_keys_unchanged`).
+
+One spelling differs from the old `FLAT_KEYS` rule: a major key six semitones from C is now F# (music21's letter on
+the six-accidental tie, `KeySpec.transposed`), where the old table chose Gb. No committed build lands there.
+
+Test changes:
+
+- `tests/music_symbolic/test_symbolic.py::test_transpose_key_and_chord_spelling`: moved to the `KeySpec` API
+  (`str(transpose_key(parse_key("Am"), -7)) == "Dm"`, `transpose_chord(c, -7, parse_key("Dm"), 0.0)`,
+  `transpose_chord(c, -5, parse_key("C"), 8.0)`); same expected chords (F5).
