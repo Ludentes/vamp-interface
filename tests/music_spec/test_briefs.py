@@ -86,3 +86,21 @@ def test_songs_for_new_styles():
         song = staged_run.song_for(st.name)
         assert "Umka" in song and song != staged_run.song_for("some_other_style")
         assert "Dasha" not in song
+
+
+# ---- fix round 1: modes for every new style; stable sevenths from the style's data -------------------------------
+
+def test_jazz_brief_prints_its_modes():
+    assert "plan: the key's mode: major, minor" in staged_run.limits(JAZZ_STANDARD)
+
+
+def test_stable_sevenths_line_from_the_style():
+    assert "dominant sevenths are stable here (I7, IV7, V7)" in staged_run.limits(BLUES)
+    m = staged_run.limits(MODAL_SOUL_JAZZ)
+    assert "dominant sevenths are stable here (bVI7, VI7, bII7)" in m and "I7, IV7, V7" not in m
+    bare = dataclasses.replace(BLUES, name="blues_no_menu", chord_menu=())
+    assert "dominant sevenths are stable here: their sevenths need not fall" in staged_run.style_limits(bare)
+
+
+def test_blues_brief_names_every_ending():
+    assert "the song ends with PAC (or I-held, PC); no line needs to end open" in staged_run.limits(BLUES)

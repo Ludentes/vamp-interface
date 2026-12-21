@@ -3,6 +3,7 @@
 p3 (`exp_output/composer_fundamentals/probes/p3_form_modal.py`); lyrics are short synthetic lines (no names).
 """
 import copy
+import dataclasses
 import json
 import sys
 from pathlib import Path
@@ -16,7 +17,8 @@ from scripts.music_spec import compose, staged  # noqa: E402
 from scripts.music_spec.harmony import analyse, parse_key  # noqa: E402
 from scripts.music_spec.score_spec import gates  # noqa: E402
 from scripts.music_spec.spec import load_draft  # noqa: E402
-from scripts.music_spec.styles import BLUES, JAZZ_STANDARD, MODAL_SOUL_JAZZ, STYLES, check_profile  # noqa: E402
+from scripts.music_spec.styles import (BLUES, COMMON_PRACTICE, JAZZ_STANDARD, MODAL_SOUL_JAZZ, STYLES,  # noqa: E402
+                                       MenuEntry, check_profile)
 
 # ---- fixtures ---------------------------------------------------------------------------------------------------
 
@@ -234,3 +236,100 @@ def test_profile_data():
     assert {"modal", "mediant"} <= m.allowed_kinds and "chromatic" not in m.allowed_kinds
     for st, section in ((BLUES, "Blues"), (JAZZ_STANDARD, "Jazz standard"), (MODAL_SOUL_JAZZ, "Modal soul-jazz")):
         assert section in st.handbook
+
+
+# ---- fix round 1 (slice-3 review: Important 1 and 2, controller rulings 3 and 4) --------------------------------
+# Cases from the review's probes (probe_s3.py, probe_s3b.py).
+
+def _blues_stanza(line1: str, cad1: str, line3: str, cad3: str) -> dict:
+    """BLUES_AAB with other chords for lines 1 and 3. A slow change (bar 2 on I7) sings a skeleton of I7's tones in
+    lines 1 and 2 (G, the 9th of IV7, in bar 2 instead of IV7's Eb); a plain ending (bar 12 on I7, no turnaround)
+    reaches C on bar 12's downbeat."""
+    a = copy.deepcopy(BLUES_AAB)
+    a["harmony"]["lines"][0] = {"chords": line1, "cadence": cad1}
+    a["harmony"]["lines"][2] = {"chords": line3, "cadence": cad3}
+    if line1.split("|")[1].strip() == "C7":
+        for i in (0, 1):
+            a["skeleton"]["lines"][i]["notes"] = "G4 | G4 | E4 | C4"
+            a["surface"]["lines"][i]["pitches"] = "G4 A4 G4 G4 E4 C4"
+    if line3.split("|")[-1].strip() == "C7":
+        a["skeleton"]["lines"][2]["notes"] = "G4 | F4 | E4 | C4"
+        a["rhythm"]["lines"][2]["rhythm"] = "~2 2 2 2 | 4 _2 2 | 8 | _8"
+        a["surface"]["lines"][2]["pitches"] = "G4 B4 A4 G4 F4 G4 E4 C4"
+    return a
+
+
+def test_blues_quick_change_with_turnaround_passes():
+    assert all_stages(BLUES_AAB, "blues") == {}      # quick change in bar 2, V7 turnaround in bar 12
+
+
+def test_blues_slow_change_without_turnaround_passes():
+    """The standard 12-bar (review Important 1): line 1 held on I7 (a held-tonic line, like modal's i-held), the
+    song ending IV7 I7 I7 with no turnaround (the plain blues ending: a PC may end the song)."""
+    assert all_stages(_blues_stanza("C7 | C7 | C7 | C7", "I-held", "G7 | F7 | C7 | C7", "PC"), "blues") == {}
+
+
+def test_blues_slow_change_with_turnaround_and_held_ending():
+    assert all_stages(_blues_stanza("C7 | C7 | C7 | C7", "I-held", "G7 | F7 | C7 | G7 C7", "PAC"), "blues") == {}
+    assert all_stages(_blues_stanza("C7 | F7 | C7 | C7", "PC", "G7 | F7 | C7 | C7", "I-held"), "blues") == {}
+
+
+def test_blues_held_line_must_end_on_the_tonic():
+    out = all_stages(_blues_stanza("C7 | C7 | C7 | F7", "I-held", "G7 | F7 | C7 | C7", "PC"), "blues")
+    assert any(v.startswith("line 1: a I-held needs the line to end on I7") for v in out["harmony"]), out
+
+
+def test_blues_song_may_not_end_open():
+    out = all_stages(_blues_stanza("C7 | C7 | C7 | C7", "I-held", "G7 | F7 | C7 | G7", "HC"), "blues")
+    assert "the last line must end with a PAC, I-held or PC: the song's full stop" in out["harmony"], out
+
+
+def test_final_message_unchanged_for_a_single_final():
+    a = copy.deepcopy(AABA_BRIDGE_DECLARED)
+    a["harmony"]["lines"][3]["cadence"] = "HC"
+    a["harmony"]["lines"][3]["chords"] = "Cmaj7 | A7 | Dm7 | G7 | Em7 | A7 | Dm7 | G7"
+    out = all_stages(a, "jazz_standard")
+    assert "the last line must end with a ii-V-I: the song's full stop" in out["harmony"], out
+
+
+def test_modal_dominant_with_third_outside_the_mode_is_off_style():
+    """C7 in F dorian: its E is not in the mode, so it is not a modal chord; the vamp's V7-i is named."""
+    r = analyse(["Fm7", "C7", "Fm7"], parse_key("F dorian"), MODAL_SOUL_JAZZ).readings[1]
+    assert (r.figure, r.kind) == ("V7", "chromatic")
+    d = copy.deepcopy(DORIAN_VAMP_16)
+    for i in (0, 1):
+        d["harmony"]["lines"][i] = {"chords": "Fm7 | | C7 | Fm7", "cadence": "i-held"}
+    out = all_stages(d, "modal_soul_jazz")
+    assert "line 1: C7 (V7, chromatic) is not among the modal_soul_jazz style's chord kinds" in out["harmony"], out
+    assert not any("should go to" in v for v in out["harmony"])
+
+
+def test_modal_menu_dominants_keep_their_colour():
+    key = parse_key("F dorian")
+    for seq, fig, kind in ((["Fm7", "D7", "Fm7"], "VI7", "mediant"), (["Fm7", "Db7", "Fm7"], "bVI7", "mediant"),
+                           (["Fm7", "Gb7", "Fm7"], "bII7", "tritone_sub"), (["Fm7", "Bb7", "Fm7"], "IV7", "modal"),
+                           (["Fm7", "Eb", "Fm7"], "VII", "modal")):
+        r = analyse(seq, key, MODAL_SOUL_JAZZ).readings[1]
+        assert (r.figure, r.kind, r.function) == (fig, kind, "colour"), (seq, r)
+
+
+def test_modal_menu_may_list_the_off_mode_dominant():
+    st = dataclasses.replace(MODAL_SOUL_JAZZ, name="modal_with_v7", chord_menu=MODAL_SOUL_JAZZ.chord_menu + (
+        MenuEntry("V7", "modal", "colour", "the minor dominant as colour", "Modal soul-jazz"),))
+    r = analyse(["Fm7", "C7", "Fm7"], parse_key("F dorian"), st).readings[1]
+    assert (r.kind, r.function) == ("modal", "colour")
+
+
+def test_modal_voice_leading_has_no_leading_tone_and_stable_sevenths():
+    """Dorian has no leading tone (its seventh degree is Eb, not E), and the colour dominants' sevenths may hold."""
+    assert not MODAL_SOUL_JAZZ.voice_leading.leading_tone_rises
+    assert not MODAL_SOUL_JAZZ.voice_leading.sevenths_fall
+    key = parse_key("F dorian")
+    for seq in (["Bb7", "Fm7"], ["Db7", "Fm7"], ["Eb", "Fm7"], ["Fm7", "Fm7"]):
+        assert analyse(seq, key, MODAL_SOUL_JAZZ).tendencies(0) == [], seq
+    cp_vl = dataclasses.replace(MODAL_SOUL_JAZZ, name="modal_cp_vl", voice_leading=COMMON_PRACTICE.voice_leading)
+    t = analyse(["Bb7", "Fm7"], key, cp_vl).tendencies(0)
+    assert {(x.pc, x.direction) for x in t} == {(4, +1), (8, -1)}   # E rises, Bb7's Ab falls
+    t = analyse(["C7", "Fm"], parse_key("Fm"), COMMON_PRACTICE).tendencies(0)
+    assert {(x.pc, x.direction) for x in t} >= {(4, +1), (10, -1)}  # common practice: E rises, C7's Bb falls
+

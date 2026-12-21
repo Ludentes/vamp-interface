@@ -171,6 +171,7 @@ class Style:
     final: str                 # the cadence the song must end with
     closing: frozenset         # cadences that sound final (a comma mid-section must not get one)
     open_: frozenset           # cadences that leave a question (at least one line needs one)
+    final_also: frozenset = frozenset()   # other cadences that may end the song (blues: a PC, a held I7)
     stable_extensions: tuple = ()   # intervals above the root sung as chord tones besides the chord's own
     skeleton_step_share: float = 0.75
     skeleton_max_leap: int = 9
@@ -314,8 +315,12 @@ BLUES = Style(
               "PC": Cadence("PC", {"degree": 4, "function": "S", "quality": _B_DOM}, _B_TONIC,
                             frozenset({1, 3, 5}), "IV7 then I7 (the blues line's return home)"),
               "HC": Cadence("HC", None, {"degree": 5, "function": "D"}, frozenset({2, 4, 5, 7}),
-                            "the line to end on V7 (a turnaround into the next chorus)")},
-    final="PAC", closing=frozenset({"PAC", "PC"}), open_=frozenset({"HC"}),
+                            "the line to end on V7 (a turnaround into the next chorus)"),
+              "I-held": Cadence("I-held", None, _B_TONIC, frozenset({1, 3, 5}),
+                                "the line to end on I7 (held, as in the slow change's first four bars)")},
+    # the plain blues ending (bars 10-12 IV7 I7 I7, no turnaround) is a PC or a held I7 (review fix round 1)
+    final="PAC", final_also=frozenset({"PC", "I-held"}), closing=frozenset({"PAC", "PC", "I-held"}),
+    open_=frozenset({"HC"}),
     chord_menu=(MenuEntry("I7", "diatonic", "T", "the home chord with a flat seventh: stable, its seventh need not "
                           "fall", "Blues"),
                 MenuEntry("IV7", "diatonic", "S", "the four chord with a flat seventh: stable, lines 2 and the "
@@ -403,6 +408,9 @@ MODAL_SOUL_JAZZ = Style(
                           "slide, colour", "Modal soul-jazz")),
     allowed_kinds=frozenset({"modal", "mediant", "tritone_sub"}),   # + the kinds its menu names
     modes=frozenset({"dorian"}),
+    # Dorian has no leading tone (its seventh degree is a whole step below the tonic), and the colour dominants
+    # (bVI7, VI7, bII7, the Dorian IV7) do not pull: their sevenths may hold (review fix round 1)
+    voice_leading=VoiceLeading(leading_tone_rises=False, sevenths_fall=False),
     open_line_required=False,
     harmonic_rhythm=HarmonicRhythm(per_bar=(0, 2)),   # a bar with no new chord holds the one before
     extensions={"m7": (2, 5, 9), "dom": (2, 9), "maj": (2, 9)},   # 9, 11 and the Dorian 6th over i7
@@ -431,7 +439,7 @@ def check_profile(st: Style) -> list[str]:
         out.append(f"{st.name}: unknown mode {m!r}; known: {list(KNOWN_MODES)}")
     for k in sorted(st.allowed_kinds - set(KINDS)):
         out.append(f"{st.name}: unknown chord kind {k!r} in allowed_kinds; known: {list(KINDS)}")
-    for c in [st.final, *sorted(st.closing), *sorted(st.open_)]:
+    for c in [st.final, *sorted(st.final_also), *sorted(st.closing), *sorted(st.open_)]:
         if c not in st.cadences:
             out.append(f"{st.name}: cadence {c!r} is not among its cadences {sorted(st.cadences)}")
     if st.texture not in KNOWN_TEXTURES:

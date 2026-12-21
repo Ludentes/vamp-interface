@@ -304,7 +304,9 @@ Meter 4/4 or 12/8, played with a shuffle (eighths long-short).
 **Chords.** Every chord is a dominant seventh and every one is stable: I7, IV7 and V7 are the tonic, the
 subdominant and the dominant, not applied chords, so the 7th of I7 and IV7 need not fall and the leading tone
 need not rise. The blues "emphasizes plagal cadences instead of authentic cadences" (OMT): a line closes with IV7
-to I7 (PC) or V7 to I7 (PAC); bars 9 to 11 are V7, IV7, I7. No deceptive resolutions; no line has to end open.
+to I7 (PC), V7 to I7 (PAC), or holds I7 (I-held: the slow change's first line, I7 for four bars); bars 9 to 11 are
+V7, IV7, I7. The song ends on any of the three: with the bar-12 turnaround (V7 I7, a PAC) or without it (IV7 I7
+I7, a PC, or a held I7). No deceptive resolutions; no line has to end open.
 Only diatonic Roman figures; an A7 or Dm in C is named as off-style.
 
 **Melody.** Major and minor thirds mix freely (OMT). The blue notes b3, b5 and b7 are colour over the tonic and
@@ -360,7 +362,11 @@ chord, Bb7, the mode's colour). Harmony is non-functional: the vamp holds i7 for
 for colour chords: bVI7 (a major third below i), VI7 (a minor third below) and a half-step slide through bII7.
 0 to 2 chords per bar; an empty bar (`Fm7 | | Bb7`) holds the chord before it. Lines end on i: held (i-held), or
 reached from IV7, bVII or bVI7; no line has to end open and there are no dominant-tonic cadences. Only modal,
-mediant and tritone-substitute readings are in the style; a V7–i or a chromatic chord is named as off-style.
+mediant and tritone-substitute readings are in the style; a chromatic chord is named as off-style, and so is a
+dominant seventh whose major third lies outside the mode (C7 in F dorian: its E is not in the mode, so the
+V7–i reads chromatic) unless the style's menu lists the figure. The colour dominants listed in the menu (D7,
+Db7, Gb7) keep their reading. Dorian has no leading tone (its seventh degree, Eb in F dorian, is a whole step
+below the tonic), so nothing has to rise into i, and the sevenths of the colour dominants may hold.
 
 **Melody.** The Dorian 6th (D in F dorian) is the mode's signature; chord tones by quality add the 9th, 11th and
 13th over m7. The b5 is a blue note in minor. Straight eighths with sixteenth anticipations: a syllable a

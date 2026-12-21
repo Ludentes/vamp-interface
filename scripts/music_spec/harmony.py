@@ -415,9 +415,12 @@ def _plain(c, sym: str, key: KeySpec) -> ChordReading:
     if key.mode in ("major", "minor") and _core_pcs(c) <= key.pcs:
         kind = "diatonic"
         function = _diatonic_function(_m21_figure(degree, alt, quality, seventh), degree, quality, key)
-    elif key.mode not in ("major", "minor") and c.root in key.pcs:
+    elif key.mode not in ("major", "minor") and c.root in key.pcs \
+            and not (quality == "dom" and (c.root + 4) % 12 not in key.pcs):
         # a modal key: every chord rooted on the mode's collection is modal with its degree in the mode (music21
-        # reads Dm7 in F dorian as vi7, the Dorian sixth's chord); colour except the tonic
+        # reads Dm7 in F dorian as vi7, the Dorian sixth's chord); colour except the tonic. A dominant seventh whose
+        # major third lies outside the mode (C7 in F dorian: E) is not the mode's chord: chromatic, so a style
+        # names it unless its menu lists the figure (review fix round 1)
         kind, function = "modal", "T" if degree == 1 else "colour"
     else:
         kind, function = "chromatic", "colour"
@@ -792,7 +795,14 @@ class Progression:
         diminished or major triad) that no rule read: they did not reach the chord they lean to
         (`unconfirmed_message` says which). The menu's and the rules' readings are never listed."""
         return [i for i, r in enumerate(self.readings)
-                if r.kind == "chromatic" and _is_candidate(_parse(r.symbol), r, self.key)]
+                if r.kind == "chromatic" and _is_candidate(_parse(r.symbol), r, self.key)
+                and not self._modal_dominant(r)]
+
+    def _modal_dominant(self, r: ChordReading) -> bool:
+        """In a modal key, a dominant seventh a fifth above the tonic (C7 in F dorian) is the major-key dominant, not
+        an applied chord: it is named by its kind (chromatic), never told to go to the tonic it already leans to."""
+        return self.key.mode not in ("major", "minor") and r.quality == "dom" \
+            and (name_pc(r.root) + 5) % 12 == name_pc(self.key.tonic)
 
     def tendencies(self, i: int) -> list["Tendency"]:
         """The pitch classes that must resolve after chord i, with direction and reason: the leading tone rises into

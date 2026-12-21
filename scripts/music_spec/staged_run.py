@@ -115,8 +115,8 @@ def facts_table(lines: list[staged.Line]) -> str:
 def limits(st: staged.Style) -> str:
     return (f"- cadences: " + "; ".join(f"{k} = {c.needs}, skeleton ends on degree {sorted(c.skeleton_degrees)}"
                                          for k, c in sorted(st.cadences.items()))
-            + (f"\n- the song ends with {st.final}; at least one line ends {' or '.join(sorted(st.open_))}"
-               if st.open_line_required else f"\n- the song ends with {st.final}; no line needs to end open")
+            + (f"\n- the song ends with {_finals(st)}; at least one line ends {' or '.join(sorted(st.open_))}"
+               if st.open_line_required else f"\n- the song ends with {_finals(st)}; no line needs to end open")
             + f"\n- skeleton: at least {st.skeleton_step_share:.0%} of moves by step or third, no leap over "
             f"{st.skeleton_max_leap} semitones"
             + f"\n- rhythm: at least {st.stress_on_beat:.0%} of stressed syllables on beats, at most "
@@ -182,6 +182,17 @@ def style_limits(st: staged.Style) -> str:
     return "".join("\n- " + x for x in out)
 
 
+def _finals(st: staged.Style) -> str:
+    """The cadence that ends the song, and the others the style accepts there (blues: `PAC (or PC, I-held)`)."""
+    return st.final + (f" (or {', '.join(sorted(st.final_also))})" if st.final_also else "")
+
+
+def _stable_sevenths(st: staged.Style) -> str:
+    """The menu's own dominant-seventh figures (not applied ones), for the stable-sevenths line: `(I7, IV7, V7)`."""
+    figs = [e.figure for e in st.chord_menu if re.fullmatch(r"[b#]?[IV]+7", e.figure)]
+    return f" ({', '.join(figs)})" if figs else ""
+
+
 def _style_data_limits(st: staged.Style) -> list[str]:
     """The style-as-data fields (composer-fundamentals design, *The brief prints the menu*): modes, the chord menu with
     its explanations, the chord kinds, harmonic rhythm, form templates and phrase types, rhythm devices (named
@@ -189,8 +200,8 @@ def _style_data_limits(st: staged.Style) -> list[str]:
     common practice, so common practice's brief stays empty and electro-swing's word for word."""
     from .styles import KINDS, TEMPLATES
     cp, out = staged.COMMON_PRACTICE, []
-    if st.modes != cp.modes:
-        out.append("plan: the key's mode: " + ", ".join(sorted(st.modes))
+    if st.modes != cp.modes or (st.menu_in_brief and st.chord_menu):   # every style with a printed menu names
+        out.append("plan: the key's mode: " + ", ".join(sorted(st.modes))   # its modes (electro's brief is frozen)
                    + (" (write the key as a tonic and a mode, e.g. F dorian)"
                       if st.modes - {"major", "minor"} else ""))
     if st.form.templates != cp.form.templates:
@@ -234,7 +245,8 @@ def _style_data_limits(st: staged.Style) -> list[str]:
     if vl.nonchord_types != cp.voice_leading.nonchord_types:
         out.append("surface: non-chord tones allowed: " + ", ".join(sorted(vl.nonchord_types)))
     if not vl.sevenths_fall and cp.voice_leading.sevenths_fall:
-        out.append("surface: dominant sevenths are stable here (I7, IV7, V7): their sevenths need not fall")
+        out.append(f"surface: dominant sevenths are stable here{_stable_sevenths(st)}: their sevenths need not "
+                   "fall")
     sr = st.syncopation
     if sr.named_patterns:
         out.append("rhythm: named patterns (not counted as syncopation when they start on a beat): " + "; ".join(

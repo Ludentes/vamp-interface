@@ -488,8 +488,10 @@ def validate_harmony(lines: list[Line], a: dict) -> list[str]:
                      "pedal")
     if v:
         return v
-    if H[-1]["cadence"] != st.final:
-        v.append(f"the last line must end with a {st.final}: the song's full stop")
+    if H[-1]["cadence"] != st.final and H[-1]["cadence"] not in st.final_also:
+        ends = [st.final, *sorted(st.final_also)]
+        v.append(f"the last line must end with a {', '.join(ends[:-1]) + ' or ' + ends[-1] if len(ends) > 1 else ends[0]}"
+                 ": the song's full stop")
     if st.open_line_required and not any(l["cadence"] in st.open_ for l in H[:-1]):
         v.append(f"no line ends open ({' or '.join(sorted(st.open_))}): without a question there is no answer, "
                  "every line sounds final")

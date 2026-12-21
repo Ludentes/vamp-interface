@@ -523,3 +523,9 @@ group rule runs, so that message is unreachable for this fixture. It is pinned i
 
 Slice gate: `.venv-music/bin/python -I -m pytest tests/music_spec tests/music_symbolic tests/ace_cover -q` →
 **1396 passed, 117 skipped in 53.6 s** (`exp_output/composer_fundamentals_build/scratch/t34_gate.txt`).
+
+Fix round 1 (slice-3 review): a blues `I-held` cadence and `Style.final_also` (the blues song may end with a PC or
+a held I7), modal_soul_jazz's dominant seventh with its third outside the mode read as chromatic, modal voice
+leading without a leading tone or falling sevenths, and brief wording. No style the snapshots use changed:
+`style_regression --diff` prints **no differences**, and no snapshot was rewritten. No old test changed; the new
+cases are in `test_new_styles.py` and `test_briefs.py`. Gate: **1409 passed, 117 skipped**.
