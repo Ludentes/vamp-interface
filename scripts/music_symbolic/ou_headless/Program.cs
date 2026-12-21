@@ -160,7 +160,7 @@ static class Program {
         var old = (OpenUtau.Api.IG2p)field.GetValue(dsPitch)!;
         foreach (var v in vowels) {
             if (!old.IsValidSymbol(v)) throw new Exception($"pitch_vowels: {v} is not a symbol of {dict}");
-            builder.AddSymbol(v, true);
+            builder.AddSymbol(v, true, false);   // a vowel, and no longer a glide (ru/y was a semivowel)
         }
         var g2p = builder.Build();
         foreach (var v in vowels) {

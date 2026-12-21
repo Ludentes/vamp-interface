@@ -200,4 +200,12 @@ def test_pitch_vowels_need_rendered_pitch():
     # the retyping only acts on the pitch model, which runs only with load_rendered_pitch
     import pytest
     with pytest.raises(ValueError):
-        voice.render_edits(voice.VoiceSettings(pitch_vowels=["ru/x"]), [])
+        voice.VoiceSettings(pitch_vowels=["ru/x"])
+
+
+def test_pitch_vowels_must_be_a_list():
+    # a bare string from a config file would otherwise become ["r", "u", "/", "x"] (review of edb2e6a)
+    import pytest
+    for bad in ("ru/x", [""], [None]):
+        with pytest.raises(ValueError):
+            voice.VoiceSettings(load_rendered_pitch=True, pitch_vowels=bad)

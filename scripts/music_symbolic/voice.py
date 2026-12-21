@@ -44,6 +44,13 @@ class VoiceSettings:
     # spike, 2026-12-21). Acts only on the pitch model, so only with load_rendered_pitch; empty = unchanged.
     pitch_vowels: list[str] = field(default_factory=list)
 
+    def __post_init__(self):
+        # fail at load time, before any harness pass: a bare string would be split into characters
+        if not isinstance(self.pitch_vowels, list) or not all(isinstance(v, str) and v for v in self.pitch_vowels):
+            raise ValueError(f"pitch_vowels must be a list of phoneme symbols, got {self.pitch_vowels!r}")
+        if self.pitch_vowels and not self.load_rendered_pitch:
+            raise ValueError("pitch_vowels acts on the pitch model only: set load_rendered_pitch too")
+
     def as_dict(self) -> dict:
         d = {"curves": self.curves, "unreduce": self.unreduce, "consonant_min_ms": self.consonant_min_ms,
              "consonant_classes": self.consonant_classes, "hints": self.hints, "singer": self.singer,
