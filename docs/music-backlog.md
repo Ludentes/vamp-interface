@@ -246,6 +246,12 @@ Workarounds we should not need, kept here so they are ready if the main route st
   every theory rule gets an algebraic property test run against music21; a review compares code with the design's
   "use X" lines. Also from the comparison: voice leading, inversions and bass motion, non-chord tones, harmonic rhythm,
   hypermeter, phrase types, tension curves, chord scales, pitch spelling, round-trip analysis, motif operations, ranges.
+- **Design written (2026-12-21):** `docs/superpowers/specs/2026-12-21-composer-fundamentals-design.md` (four slices on
+  music21, guards, rulings). Design probes `exp_output/composer_fundamentals_design/probes/` found: music21's
+  `ChordSymbol` reads `Bb7` as B7 and rejects 38 of our 110 spellings, so our chord grammar stays (emitting spelled
+  music21 chords); our weight scale stays, rank-equivalent to music21 `beatStrength`; electro-swing drafts are not
+  yet in the regression snapshot (add first); modes, groupings and triplets must travel in the sidecar (vendored ABC
+  cannot say them). Next: builder check, then the implementation plan.
 - **Why we are not using all of music21 (Kirill asked, 2026-12-21).** Checked in the repo the same day: music21 is used
   only at the edges — MusicXML export and read-back (`to_musicxml.py`), the phrase corpus and its key estimate
   (`phrase_corpus.py`), score parsing in the harness (`music_eval/evaluate.py`), the build env. The v2 design
