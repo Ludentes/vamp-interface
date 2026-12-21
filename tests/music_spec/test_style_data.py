@@ -73,3 +73,10 @@ def test_texture_follows_the_style():
     assert accomp.texture_for("electro_swing") == ES.texture
     with pytest.raises(ValueError, match="no accompaniment texture for style 'polka_style'"):
         accomp.texture_for("polka_style")
+
+
+def test_unknown_template_and_phrase_type_fail_at_check():
+    form = styles.Form(templates=frozenset({"free", "rondo"}), phrase_types=frozenset({"period", "bar_form"}))
+    problems = check_profile(replace(CP, form=form))
+    assert any("rondo" in p for p in problems) and any("bar_form" in p for p in problems)
+    assert any("hypermeter" in p for p in check_profile(replace(CP, form=styles.Form(hypermeter=3))))

@@ -751,14 +751,20 @@ class Progression:
             return self.readings[i]
         return self._next_plain if i == len(self.readings) else None
 
-    def arrival(self, end: int) -> tuple[ChordReading | None, ChordReading]:
-        """(approach, arrival) at index `end`, on harmonic change: repeated readings of the same chord (same root
-        and quality) are merged first, so `G7 C | C` arrives on C from G7."""
+    def arrival_index(self, end: int) -> int:
+        """The index where the chord at `end` arrived: repeated readings of the same chord (same root and quality)
+        before it are merged, so in `G7 C | C` the C at index 2 arrived at index 1."""
         def same(a, b):
             return name_pc(a.root) == name_pc(b.root) and a.quality == b.quality
         j = end
         while j > 0 and same(self.readings[j - 1], self.readings[end]):
             j -= 1
+        return j
+
+    def arrival(self, end: int) -> tuple[ChordReading | None, ChordReading]:
+        """(approach, arrival) at index `end`, on harmonic change (arrival_index), so `G7 C | C` arrives on C from
+        G7."""
+        j = self.arrival_index(end)
         return (self.readings[j - 1] if j > 0 else None), self.readings[j]
 
     def cadence_at(self, end: int, style) -> str | None:

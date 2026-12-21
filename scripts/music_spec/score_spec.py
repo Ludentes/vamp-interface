@@ -401,8 +401,36 @@ def harmony_scores(spec: Spec) -> dict[str, float]:
         is_last = i == len(bounds) - 1
         ends.append(0.7 * tonic + 0.3 * close + (0.5 * dom if (dom and not is_last) else 0))
     cad = sum(min(1.0, e) for e in ends) / len(ends) if ends else 0.0
-    return {"chord_tone_fit": fit, "harmonic_rhythm": hr, "bass_motion": bass, "cadence": cad,
-            "outer_parallels": outer_parallels(spec)}
+    out = {"chord_tone_fit": fit, "harmonic_rhythm": hr, "bass_motion": bass, "cadence": cad,
+           "outer_parallels": outer_parallels(spec)}
+    if st.form.hypermeter:   # reported (held out) only for a style that names a hypermeter
+        out["hypermeter_fit"] = hypermeter_fit(spec, st.form.hypermeter)
+    return out
+
+
+def hypermeter_fit(spec: Spec, group_bars: int) -> float:
+    """The share of lyric-line endings whose cadence arrives (harmony's arrival on harmonic change) in the last bar of
+    a `group_bars`-bar group, bars counted from the bar of the first chord (composer-fundamentals design,
+    *Hypermeter*: a violation in a templated plan, this score elsewhere)."""
+    if not spec.chords or not spec.bars:
+        return 0.0
+    index = {id(c): i for i, c in enumerate(spec.chords)}
+    starts = [b[0] for b in spec.bars]
+    bar_no = lambda t: max(k for k, s0 in enumerate(starts) if s0 <= t + 1e-9)  # noqa: E731
+    first = bar_no(spec.chords[0].time)
+    progs = spec.progressions()
+    hits = total = 0
+    for notes in spec.line_notes().values():
+        last = notes[-1]
+        final = spec.chord_at(last.onset + last.dur - 1e-6)
+        if final is None:
+            continue
+        j = index[id(final)]
+        i0, prog = next((i0, p) for i0, p in reversed(progs) if i0 <= j)
+        arrived = spec.chords[i0 + prog.arrival_index(j - i0)]
+        total += 1
+        hits += (bar_no(arrived.time) - first) % group_bars == group_bars - 1
+    return hits / total if total else 0.0
 
 
 def outer_parallels(spec: Spec) -> float:

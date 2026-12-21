@@ -82,11 +82,47 @@ class SyncopationRules:
 
 
 @dataclass(frozen=True)
+class Template:
+    """A song-form template (composer-fundamentals design, *Form templates*): bars per lyric line and the lines' melody
+    groups for one chorus of the form (a plan repeats it); degrees: per bar, the Roman figures the bar's first chord
+    may take (alternatives in one tuple), None = any; same_melody_new_chords: line pairs (positions in the chorus)
+    that share a melody over different chords, lifting "chords must match" for them; section_keys: line positions
+    whose section may change key, with the allowed key relative to the home key ("any", or a figure like "IV")."""
+    name: str
+    lines: tuple = ()
+    groups: tuple = ()
+    degrees: tuple | None = None
+    same_melody_new_chords: tuple = ()
+    section_keys: dict = field(default_factory=dict)
+
+
+_I, _IV, _V = ("I7",), ("IV7",), ("V7",)
+TEMPLATES = {
+    "free": Template("free"),
+    # the twelve-bar blues: I7 IV7 I7 I7 | IV7 IV7 I7 I7 | V7 IV7 I7 I7, quick-IV in bar 2 and the turnaround V7 in
+    # bar 12 as variants; lines 1 and 2 share a melody over different chords (AAB)
+    "twelve_bar_aab": Template("twelve_bar_aab", lines=(4, 4, 4), groups=("A", "A", "B"),
+                               degrees=(_I, ("IV7", "I7"), _I, _I, _IV, _IV, _I, _I, _V, _IV, _I, ("I7", "V7")),
+                               same_melody_new_chords=((0, 1),)),
+    # the 32-bar song form: four 8-bar sections, the bridge (B) may change key
+    "aaba_32": Template("aaba_32", lines=(8, 8, 8, 8), groups=("A", "A", "B", "A"), section_keys={2: "any"}),
+    # a 16-bar vamp: A A B B, chords held across bars
+    "vamp_16_aabb": Template("vamp_16_aabb", lines=(4, 4, 4, 4), groups=("A", "A", "B", "B")),
+}
+PHRASE_TYPES = ("period", "sentence")
+
+
+@dataclass(frozen=True)
 class Form:
     """A style's song-form allowances (composer-fundamentals design, *Triplets and pickups in the staged format*;
-    extended in the style slice): pickups across lines, and the bars a lyric line may take."""
+    *Form templates*, *Phrase types*, *Hypermeter*): pickups across lines, the bars a lyric line may take, the
+    templates a plan may name (TEMPLATES), the phrase types a plan line may declare, and the hypermeter (2 or 4 bars:
+    cadence arrivals fall in a group's last bar; None = not checked)."""
     pickups: bool = False
     bars_per_line: tuple = (1, 4)
+    templates: frozenset = frozenset({"free"})
+    phrase_types: frozenset = frozenset({"period"})
+    hypermeter: int | None = None
 
 
 @dataclass(frozen=True)
@@ -278,6 +314,12 @@ def check_profile(st: Style) -> list[str]:
         out.append(f"{st.name}: parallels must be one of {list(PARALLELS)}, not {st.voice_leading.parallels!r}")
     for t in sorted(st.voice_leading.nonchord_types - set(NONCHORD_TYPES)):
         out.append(f"{st.name}: unknown non-chord type {t!r}; known: {list(NONCHORD_TYPES)}")
+    for t in sorted(st.form.templates - set(TEMPLATES)):
+        out.append(f"{st.name}: unknown template {t!r}; known: {sorted(TEMPLATES)}")
+    for t in sorted(st.form.phrase_types - set(PHRASE_TYPES)):
+        out.append(f"{st.name}: unknown phrase type {t!r}; known: {list(PHRASE_TYPES)}")
+    if st.form.hypermeter not in (None, 2, 4):
+        out.append(f"{st.name}: hypermeter must be 2, 4 or None, not {st.form.hypermeter!r}")
     for e in st.chord_menu:
         if e.kind not in st.allowed_kinds:
             out.append(f"{st.name}: chord menu entry {e.figure} reads as {e.kind!r}, outside its allowed_kinds")

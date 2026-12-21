@@ -36,7 +36,7 @@ from .harmony import (KeySpec, analyse, name_pc, nonchord_type, note_role, outer
 from .lyrics import load_lyrics, norm
 from .spec import parse_chord
 from .meter import Metre, felt_position  # noqa: F401  (felt_position re-exported: callers import it from staged)
-from .styles import (COMMON_PRACTICE, STYLES, Cadence, Style, chord_quality,  # noqa: F401
+from .styles import (COMMON_PRACTICE, STYLES, TEMPLATES, Cadence, Style, Template, chord_quality,  # noqa: F401
                      style_of, unknown_style)  # (re-exported: callers import these names from staged)
 
 MIN_SYLLABLE_S = COMMON_PRACTICE.min_syllable_s  # the common-practice floor; each style has min_syllable_s
@@ -203,6 +203,8 @@ def validate_plan(lines: list[Line], a: dict) -> list[str]:
     lo, hi = st.bpm_range
     if not isinstance(p.get("bpm"), (int, float)) or not lo <= p["bpm"] <= hi:
         v.append(f"bpm must be {lo:g}-{hi:g}{in_style}")
+    if p.get("template", "free") not in st.form.templates or p.get("template", "free") not in TEMPLATES:
+        v.append(f"template must be one of {sorted(st.form.templates)} in the {st.name} style")
     L = p.get("lines", [])
     if len(L) != len(lines):
         return v + [f"plan has {len(L)} lines, the lyrics have {len(lines)}"]
@@ -223,6 +225,7 @@ def validate_plan(lines: list[Line], a: dict) -> list[str]:
                                     tuple(st.syncopation.push_offsets), groups=groups):
             v.append(f"line {i + 1}: no rhythm in {l['bars']} bar(s) of {p['meter']} puts its stresses on beats "
                      "with varied note lengths; give it more bars")
+    v += _form_violations(L, a, st)
     if not v and st.syncopation.push_offsets:
         # the song's push cap (validate_rhythm) bounds the plan too: count the pushes each line cannot do without
         sr = st.syncopation
@@ -282,6 +285,96 @@ def validate_plan(lines: list[Line], a: dict) -> list[str]:
     if not isinstance(c, int) or not 1 <= c <= len(lines):
         v.append(f"climax_line must be a line number 1-{len(lines)}")
     return v
+
+
+def plan_template(a: dict) -> Template | None:
+    """The plan's form template when it is a known, non-free one (None for free or unknown: validate_plan names an
+    unknown one)."""
+    t = TEMPLATES.get(a["plan"].get("template", "free"))
+    return t if t is not None and t.lines else None
+
+
+def chorus_template(a: dict) -> Template | None:
+    """plan_template, when the plan's lines are whole choruses of it (else the plan stage reports the mismatch)."""
+    t = plan_template(a)
+    return t if t is not None and len(a["plan"].get("lines", [])) % len(t.lines) == 0 else None
+
+
+_ROMAN = ("I", "II", "III", "IV", "V", "VI", "VII")
+_MAJOR_STEPS = (0, 2, 4, 5, 7, 9, 11)
+
+
+def _form_violations(L: list[dict], a: dict, st: Style) -> list[str]:
+    """Template bars, groups and section keys; declared phrase types (period, sentence)."""
+    v, t = [], plan_template(a)
+    if t is not None and t.name in st.form.templates:
+        n = len(t.lines)
+        if len(L) % n:
+            v.append(f"the {t.name} template has {n} lines a chorus; the plan has {len(L)} lines")
+        else:
+            for i, l in enumerate(L):
+                if l.get("bars") != t.lines[i % n]:
+                    v.append(f"line {i + 1}: the {t.name} template gives this line {t.lines[i % n]} bars")
+            for c0 in range(0, len(L), n):
+                gs = [base(str(L[c0 + k].get("group", ""))) for k in range(n)]
+                if any((gs[x] == gs[y]) != (t.groups[x] == t.groups[y]) for x in range(n) for y in range(n)):
+                    v.append(f"lines {c0 + 1}-{c0 + n}: the {t.name} template groups its lines "
+                             f"{' '.join(t.groups)}")
+            home = parse_key(str(a["plan"]["key"])) if _parses(a["plan"].get("key")) else None
+            for i, l in enumerate(L):
+                if l.get("key") is None:
+                    continue
+                allowed = t.section_keys.get(i % n)
+                if allowed is None:
+                    where = ", ".join(str(k + 1) for k in sorted(t.section_keys)) or "none"
+                    v.append(f"line {i + 1}: the {t.name} template changes key only on its line(s) {where}")
+                elif allowed != "any" and home is not None and _parses(l["key"]):
+                    want = (name_pc(home.tonic) + _MAJOR_STEPS[_ROMAN.index(allowed.lstrip("b#").upper())]
+                            - allowed.count("b") + allowed.count("#")) % 12
+                    if name_pc(parse_key(str(l["key"])).tonic) != want:
+                        v.append(f"line {i + 1}: the {t.name} template's key change here goes to {allowed}")
+    for i, l in enumerate(L):
+        ph = l.get("phrase")
+        if ph is None:
+            continue
+        if ph not in st.form.phrase_types:
+            v.append(f"line {i + 1}: phrase must be one of {sorted(st.form.phrase_types)} in the {st.name} style")
+            continue
+        g = [str(x.get("group", "")) for x in L[i:i + 3]]
+        b = [x.get("bars") for x in L[i:i + 3]]
+        if ph == "sentence":   # 1 + 1 + 2 bars (or in proportion): a a' b
+            if len(b) < 3 or not (b[0] == b[1] and b[2] == 2 * b[0]):
+                v.append(f"line {i + 1}: a sentence is three lines of 1 + 1 + 2 bars (or in that proportion); "
+                         f"lines {i + 1}-{i + len(b)} have {b}")
+            elif not (base(g[0]) == base(g[1]) and base(g[2]) != base(g[0])):
+                v.append(f"line {i + 1}: a sentence is a a' b: the first two lines share a melody (the second may "
+                         f"be primed), the third is new; the groups are {' '.join(g)}")
+        elif ph == "period":   # A then A' of the same length
+            if len(b) < 2 or not (base(g[0]) == base(g[1]) and g[0] != g[1] and b[0] == b[1]):
+                v.append(f"line {i + 1}: a period is A then A' (the same melody, the second line a primed variant "
+                         "of the same length)")
+    return v
+
+
+def _parses(key) -> bool:
+    try:
+        parse_key(str(key))
+        return True
+    except Exception:  # noqa: BLE001
+        return False
+
+
+_NUMERAL_LOWER = frozenset({"m", "m7", "m6", "mmaj7", "dim", "dim7", "hdim7"})
+_SUFFIX = {"dom": "7", "m7": "7", "hdim7": "ø7", "dim7": "°7", "dim": "°", "aug": "+", "mmaj7": "(maj7)"}
+
+
+def template_figure(r) -> str:
+    """A reading's Roman figure from its root and quality alone (a template's degree: C7 in C is I7 whatever its
+    reading in context, V7/IV included)."""
+    num = _ROMAN[r.degree - 1]
+    num = num.lower() if r.quality in _NUMERAL_LOWER else num
+    acc = {-2: "bb", -1: "b", 1: "#", 2: "##"}.get(r.alteration, "")
+    return acc + num + _SUFFIX.get(r.quality, "maj7" if r.seventh else "")
 
 
 def _mode_message(k: KeySpec, st: Style) -> str:
@@ -361,6 +454,24 @@ def validate_harmony(lines: list[Line], a: dict) -> list[str]:
         if not want.matches(approach, arrival, key):
             v.append(f"line {i + 1}: a {cad} needs {want.needs}; the line ends "
                      f"{syms[-2] + ' ' if len(syms) > 1 else ''}{syms[-1]}")
+        t = chorus_template(a)
+        if t is not None and t.degrees is not None:
+            n, k0 = len(t.lines), 0
+            first_bar = sum(t.lines[:i % n])
+            for b, chords in enumerate(bars):
+                alts = t.degrees[first_bar + b] if first_bar + b < len(t.degrees) else None
+                if chords and alts and template_figure(prog.readings[k0]) not in alts:
+                    v.append(f"line {i + 1}, bar {b + 1}: the {t.name} template wants {' or '.join(alts)} here, "
+                             f"not {chords[0]} ({template_figure(prog.readings[k0])})")
+                k0 += len(chords)
+        if st.form.hypermeter and plan_template(a) is not None:
+            hm = st.form.hypermeter
+            j = prog.arrival_index(len(syms) - 1)
+            bar_of = [b for b, chords in enumerate(bars) for _ in chords]
+            pos = (sum(x["bars"] for x in p["lines"][:i]) + bar_of[j]) % hm + 1
+            if pos != hm:
+                v.append(f"line {i + 1}: the cadence arrives in bar {pos} of a {hm}-bar group; arrivals fall in a "
+                         "group's last bar")
         unconfirmed = prog.unconfirmed()
         for j in unconfirmed:
             v.append(f"line {i + 1}: " + unconfirmed_message(prog.readings[j], key))
@@ -388,6 +499,10 @@ def validate_harmony(lines: list[Line], a: dict) -> list[str]:
             if base(p["lines"][j]["group"]) == base(pl["group"]):
                 a_, b_ = bars_of(H[j]["chords"]), bars_of(l["chords"])
                 same = a_ == b_ if p["lines"][j]["group"] == pl["group"] else a_[:-1] == b_[:-1]
+                t = chorus_template(a)
+                if t is not None and j // len(t.lines) == i // len(t.lines) \
+                        and (j % len(t.lines), i % len(t.lines)) in t.same_melody_new_chords:
+                    same = True   # the template repeats this melody over new chords (blues AAB)
                 if not same:
                     v.append(f"lines {j + 1} and {i + 1} share melody {base(pl['group'])}: their chords must match "
                              "(a primed variant may change only the last bar)")
