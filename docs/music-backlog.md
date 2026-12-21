@@ -73,6 +73,11 @@ when it is done.
 - Expression-capable guide singers (2026-12-21, Kirill: Oktyabrina "is a go", electro-swing stays priority): Oktyabrina
   (tension, voicing; commercial needs permission) and CHiAKi (breathiness, tension; commercial-clear) as RU guide arms.
 
+- Voicebank internals and "Frankensteins" (Kirill, 2026-12-21): understand embeddings, layers and networks of the
+  DiffSinger banks; combine parts across banks the way StyleGAN mixes W/style vectors (voice-colour embeds across banks,
+  swapped vocoders/variance/pitch models, weight mixing if banks share a base). Research running:
+  `docs/research/2026-12-21-diffsinger-voicebank-architecture.md`, archive `exp_output/diffsinger_arch/`.
+
 ## Melody gate for humanised guides
 
 - DTW kappa reads natural in-note pitch movement as melody error (pitched EN guide 0.70 with every note on pitch).
