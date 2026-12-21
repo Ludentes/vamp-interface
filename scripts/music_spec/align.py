@@ -38,8 +38,8 @@ def align(spec: Spec, lyr: Lyrics, style: str | None = None) -> list[str] | None
         """Weight of a stressed syllable on notes j..j+k-1: felt where the push rule puts it."""
         if not offs:
             return w[j]
-        return spec.metric_weight(felt(notes[j].onset, notes[j + k].onset if j + k < N else None, offs,
-                                       spec.metric_weight))
+        return spec.metric_weight(felt(notes[j].onset, notes[j + k].onset if j + k < N else spec.end, offs,
+                                       spec.metric_weight))  # the song's end: no push past it (as Spec)
     gap_after = [(notes[i + 1].onset - n.onset - n.dur) if i + 1 < N else 4.0 for i, n in enumerate(notes)]
     beat = [spec.beat_length(spec.bar_at(n.onset)[2]) for n in notes]
 

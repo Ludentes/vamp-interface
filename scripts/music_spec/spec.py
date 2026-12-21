@@ -189,6 +189,13 @@ class Spec:
     def scale(self) -> set[int]:
         return {(self.tonic + i) % 12 for i in (MINOR if self.minor else MAJOR)}
 
+    @property
+    def end(self) -> float:
+        """The end of the last bar, in quarters (the last note's end if the draft has no bars)."""
+        if self.bars:
+            return self.bars[-1][0] + self.bars[-1][1]
+        return max((n.onset + n.dur for n in self.notes), default=0.0)
+
     def seconds(self, quarters: float) -> float:
         return quarters * 60.0 / self.bpm
 
@@ -243,10 +250,11 @@ class Spec:
             return {}
         offs = tuple(d / 2 for d in st.push_offsets)  # eighths -> quarters
         out = {}
+        end = self.end  # the song's last syllable is not pushed onto a beat at or after the end
         for i, ((_, first, _), syl) in enumerate(zip(toks, self.lyrics.syllables)):
             if not syl.stressed:
                 continue
-            nxt = toks[i + 1][1].onset if i + 1 < len(toks) else None
+            nxt = toks[i + 1][1].onset if i + 1 < len(toks) else end
             f = felt(first.onset, nxt, offs, self.metric_weight)
             if f != first.onset:
                 out[id(first)] = f

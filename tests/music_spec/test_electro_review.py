@@ -343,3 +343,31 @@ def test_half_diminished_extensions_from_the_research_table():
     tones = ES.chord_tones(parse_chord(0.0, "Dm7b5"))      # D F Ab C, + G (11) and Bb (b13)
     assert {7, 10} <= tones
     assert styles.COMMON_PRACTICE.chord_tones(parse_chord(0.0, "Dm7b5")) == frozenset({2, 5, 8, 0})
+
+
+# ---- missing test: a push on the song's final syllable -------------------------------------------------------
+# Decision: the song's final syllable is never pushed onto a beat at or after the song's end (no beat follows the
+# song, so nothing is held over it). staged used to weigh it as a downbeat (pos % bar) and Spec as a beat (0.5);
+# both now leave it where it is sung, as rhythm_feasible already did for a line's last syllable.
+
+def test_song_final_syllable_is_not_pushed_past_the_end_in_staged(tmp_path):
+    from test_push_rule import four_lines, STRAIGHT
+    with es_like():
+        L, a = four_lines(tmp_path, [STRAIGHT, STRAIGHT, STRAIGHT, "~2 2 3 2 ~6 1"], style="review_push")
+        v = staged.validate_rhythm(L, a)   # 'strong' at eighth 15, the song's last eighth
+        assert "line 4: stressed syllables between beats (strong); stresses go on beats" in v, v
+
+
+def test_song_final_syllable_is_not_pushed_past_the_end_in_spec(tmp_path):
+    s = spec_from_lead(tmp_path, "chords: C\nthe:E4:2 light:G4:2 is:E4:3 low:C4:1", style="electro_swing")
+    assert s.felt_onsets() == {}
+    # the same syllable with a bar after it is pushed onto that downbeat
+    s = spec_from_lead(tmp_path, "chords: C | C\nthe:E4:2 light:G4:2 is:E4:3 low:C4:9", style="electro_swing")
+    assert list(s.felt_onsets().values()) == [4.0]
+
+
+def test_song_final_push_inside_the_last_bar_still_counts(tmp_path):
+    """'low' at q1.5 held to the end: pushed onto beat 3 (q2), inside the song, in staged and Spec alike."""
+    s = spec_from_lead(tmp_path, "chords: C\nthe:E4:1 light:G4:1 is:E4:1 low:C4:5", style="electro_swing")
+    assert list(s.felt_onsets().values()) == [2.0]
+    assert styles.felt_position(3.0, 8.0, "4/4", ES) == 4.0

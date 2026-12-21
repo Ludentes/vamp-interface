@@ -534,8 +534,11 @@ def validate_rhythm(lines: list[Line], a: dict) -> list[str]:
         syl = [s for s in row if s[2] == "n"]
         # the push rule (styles.felt_position): a stressed syllable just before a beat, held over it, is felt on
         # it. The next syllable after the line's last one is the next line's first (lines start on barlines).
+        # The song's last syllable has no beat after the song to be pushed onto: the song's end stands in for the
+        # next onset (review: staged and Spec weigh it alike).
         nxt_first = next((s_[0] for s_ in slots[i + 1] if s_[2] == "n"), None) if i + 1 < len(slots) else None
-        after = [syl[k + 1][0] for k in range(len(syl) - 1)] + [None if nxt_first is None else total + nxt_first]
+        after = [syl[k + 1][0] for k in range(len(syl) - 1)] + [total if i + 1 == len(slots) else
+                                                                 None if nxt_first is None else total + nxt_first]
         felt = [felt_position(s[0], after[k], p["meter"], st) if L.stressed[k] else s[0] for k, s in enumerate(syl)]
         pushed = [k for k in range(len(syl)) if felt[k] != syl[k][0]]
         n_stressed += sum(L.stressed)
@@ -695,7 +698,8 @@ def validate_surface(lines: list[Line], a: dict) -> list[str]:
         for k, x in enumerate(slots):
             if x[3] == "n" and lines[i].stressed[x[4]]:
                 later = [o for o in syl_on if o > x[0] + 1e-9]
-                after = later[0] if later else (None if nxt_line is None else line_len + nxt_line)
+                after = later[0] if later else (line_len if i + 1 == len(notes) else  # the song's end
+                                                None if nxt_line is None else line_len + nxt_line)
                 f = felt_position(x[0], after, p["meter"], st)
                 # the felt chord only when this note itself (with any rest after it) reaches the felt beat: a
                 # melisma note that takes the beat leaves the first note under its onset chord (review, Medium)

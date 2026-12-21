@@ -10,3 +10,4 @@
 - suite 488 passed 1 skipped
 - finding 7 (score_spec yardsticks): gate G6_pushes only for push styles; chord_tone_fit counts style chord_tones + blue notes over T/D; cadence approach accepts bII7/bVII7 (style roles D, dominant quality). 7 tests (4 failed before, controls passed); suite 492 passed 1 skipped, snapshot unchanged
 - finding 8 (nits): Cadence.major_last_qualities + qualities(minor); electro PAC/IAC in a major key accept only maj tonics (minor key unchanged); ø7 extensions +11, b13 (report table); brief lists tonic forms by mode; handbook Electro-swing section and design table updated; 7 tests (4 failed before); test_profile_numbers updated for hdim7; suite 499 passed 1 skipped; CP brief identical vs 4aed027
+- song-final push (missing test + Info finding): chose 'not pushed' past the song's end in staged (validate_rhythm, validate_surface), Spec.felt_onsets (new Spec.end) and align; 3 tests (2 failed before); suite 502 passed 1 skipped
