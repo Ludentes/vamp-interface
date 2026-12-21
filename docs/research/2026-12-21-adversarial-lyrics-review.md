@@ -15,7 +15,7 @@ The writer checks only what a script can check: stresses known to the dictionary
 
 1. **Mechanical gate first** (writer): `dictionary_problems == []`, `staged.facts` loads, paired lines share stress patterns. A draft that fails it is not sent to readers.
 2. **Two independent readers, different models, same prompt:** one Claude subagent and one Kimi K3.1 Pro run (Kimi plan first, per the spending order). Neither sees the other's review, the writer's notes or earlier rounds' reviews. Each gets the lyric files, the form of each song, the product brief, and this checklist.
-3. **Merge** (controller): de-duplicate, keep every finding either reader raised, and mark where they agree. Agreement raises confidence; a finding only one reader raised still goes to the writer.
+3. **Merge** (controller): de-duplicate, keep every finding either reader raised, and mark where they agree. Agreement raises confidence; a finding only one reader raised still goes to the writer. The controller checks any claim about correct stress or correct form before passing it on: readers can be confidently wrong (round 2, Kimi called «спешИт» a Blocker and claimed «спЕшит» was standard; the reverse is true). A rejected claim is recorded in the merged list with the reason.
 4. **Fix** (writer): answer every finding as fixed, or rejected with a reason. A rejection of a Blocker comes to Kirill.
 5. **Next round** with fresh readers, so they aren't anchored on the previous review.
 
