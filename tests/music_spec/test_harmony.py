@@ -2,6 +2,7 @@
 
 Run: /home/newub/w/vamp-interface/.venv-music/bin/python -I -m pytest tests/music_spec/test_harmony.py -q
 """
+import dataclasses
 import sys
 from pathlib import Path
 
@@ -11,7 +12,9 @@ REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO))
 
 from scripts.music_spec import staged  # noqa: E402
-from scripts.music_spec.harmony import KeySpec, parse_key  # noqa: E402
+from scripts.music_spec.harmony import KeySpec, analyse, parse_key  # noqa: E402
+from scripts.music_spec.styles import COMMON_PRACTICE as CP  # noqa: E402
+from scripts.music_spec.styles import MenuEntry  # noqa: E402
 
 MAJORS = ("C", "G", "D", "A", "E", "B", "F#", "C#", "F", "Bb", "Eb", "Ab", "Db", "Gb", "Cb")
 MINORS = ("Am", "Em", "Bm", "F#m", "C#m", "G#m", "D#m", "A#m", "Dm", "Gm", "Cm", "Fm", "Bbm", "Ebm", "Abm")
@@ -61,3 +64,58 @@ def test_transposed_keys():
     assert parse_key("B").transposed(1).tonic == "C" and parse_key("Eb").transposed(-1).tonic == "D"
     assert "##" not in parse_key("F#m").transposed(1).spell(66)
     assert parse_key("Cb").spell(59) == "Cb4" and parse_key("Gb").transposed(0) == KeySpec("Gb", "major")
+
+
+# ---- analyse core: readings, figures, functions, modal kinds, menu first (Task 5) --------------------------
+
+@pytest.mark.parametrize("sym,fig,fn", [("C", "I", "T"), ("Dm", "ii", "S"), ("F", "IV", "S"), ("G7", "V7", "D"),
+                                        ("Am", "vi", "T"), ("Bdim", "vii°", "D")])
+def test_diatonic_major(sym, fig, fn):
+    r = analyse([sym], parse_key("C"), CP).readings[0]
+    assert (r.figure, r.function, r.kind) == (fig, fn, "diatonic")
+
+
+def test_diatonic_minor():
+    rs = analyse(["Cm", "Fm", "G7", "Ab"], parse_key("Cm"), CP).readings
+    assert [r.figure for r in rs] == ["i", "iv", "V7", "VI"] and [r.function for r in rs] == ["T", "S", "D", "T"]
+
+
+def test_function_exceptions_are_the_three_named():   # F1: music21 first; these three are the only overrides
+    assert analyse(["Em"], parse_key("C"), CP).readings[0].function == "colour"                  # iii (music21: Dp)
+    assert [r.function for r in analyse(["Eb", "Bb"], parse_key("Cm"), CP).readings] == ["colour", "colour"]  # III, VII
+    assert analyse(["Bdim7", "Cm"], parse_key("Cm"), CP).readings[0].function == "D"              # vii°7 (music21: None)
+    assert analyse(["Ddim"], parse_key("Cm"), CP).readings[0].function == "S"                     # ii° from music21 (Sp)
+
+
+def test_dorian_modal_readings():
+    rs = analyse(["Fm7", "Bb7", "Dm7"], parse_key("F dorian"), CP).readings
+    assert [(r.figure, r.kind) for r in rs] == [("i7", "modal"), ("IV7", "modal"), ("vi7", "modal")]
+    assert [r.function for r in rs] == ["T", "colour", "colour"]
+
+
+def test_figure_has_no_figured_bass_noise():
+    assert analyse(["Ab7"], parse_key("C"), CP).readings[0].figure == "bVI7"   # music21 says bVI7#5#3 (d4)
+
+
+def test_menu_entry_decides_reading():
+    st = dataclasses.replace(CP, name="t_menu", chord_menu=(MenuEntry("I7", "diatonic", "T", "blues tonic", "Blues"),))
+    r = analyse(["C7", "F7"], parse_key("C"), st).readings[0]
+    assert (r.function, r.kind, r.target) == ("T", "diatonic", None)
+
+
+def test_unreadable_symbol_names_it():
+    with pytest.raises(ValueError, match="Cxyz"):
+        analyse(["C", "Cxyz"], parse_key("C"), CP)
+
+
+def test_cache_key_includes_style():
+    st = dataclasses.replace(CP, name="t_menu2", chord_menu=(MenuEntry("I7", "diatonic", "T", "", ""),))
+    assert analyse(["C7", "F"], parse_key("C"), st).readings[0].function != \
+        analyse(["C7", "F"], parse_key("C"), CP).readings[0].function
+
+
+def test_reading_fields():
+    r = analyse(["G7/B"], parse_key("C"), CP).readings[0]
+    assert (r.symbol, r.root, r.bass, r.quality, r.degree, r.alteration, r.inversion, r.seventh) == \
+        ("G7/B", "G", "B", "dom", 5, 0, 1, True)
+    assert r.figure == "V65" and r.pcs == frozenset({7, 11, 2, 5})

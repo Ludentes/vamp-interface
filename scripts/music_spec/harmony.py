@@ -10,7 +10,7 @@ The key is always the declared one (plan, lead sheet, sidecar): music21's key fi
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from functools import lru_cache
 
 MODES = ("major", "minor", "dorian", "phrygian", "lydian", "mixolydian", "aeolian", "locrian",
@@ -275,3 +275,222 @@ def m21_chord(c) -> "music21.chord.Chord":
     except Exception as e:  # noqa: BLE001
         raise ValueError(f"cannot spell chord {c.symbol!r}: {e}") from e
     return ch
+
+
+# ---- chord readings -------------------------------------------------------------------------------------------
+
+KINDS = ("diatonic", "applied", "mixture", "neapolitan", "aug6", "tritone_sub", "backdoor", "mediant",
+         "common_tone", "passing_dim", "picardy", "modal", "chromatic")
+FUNCTIONS = ("T", "S", "D", "colour", "passing", "embellishing")
+_LOWER = frozenset({"m", "m7", "m6", "mmaj7", "dim", "dim7", "hdim7"})   # chord_quality classes with a minor third
+_SEVENTH = frozenset({"dom", "m7", "hdim7", "dim7", "mmaj7"})
+
+
+@dataclass(frozen=True)
+class ChordReading:
+    """One chord symbol understood in its local key and its context (design, *Interface of harmony*).
+
+    `degree` and `alteration` place the root in the declared key; `alteration` is 0 for a root on the key's
+    collection (the raised leading tone of a minor key included), so it is the accidental the figure shows."""
+    symbol: str
+    root: str
+    bass: str
+    pcs: frozenset
+    quality: str
+    degree: int
+    alteration: int
+    inversion: int
+    seventh: bool
+    kind: str
+    function: str
+    target: str | None
+    confirmed: bool | None
+    figure: str
+
+
+def _parse(sym: str):
+    from .spec import parse_chord
+    try:
+        return parse_chord(0.0, sym)
+    except Exception as e:  # noqa: BLE001  the grammar's own messages name the quality, ours the symbol
+        raise ValueError(f"cannot read chord symbol {sym!r}: {e}") from e
+
+
+@lru_cache(maxsize=None)
+def _semitones(name: str) -> int:
+    return int(_m21().interval.Interval(name).semitones)
+
+
+def _core_pcs(c) -> frozenset:
+    """The chord's root, third (or suspension), fifth and seventh: what decides whether it lies on a collection.
+    Added sixths and tensions (9, 11, 13 and their alterations) are colour on top (Gm6 is still i in G minor)."""
+    return frozenset((c.root + _semitones(n)) % 12 for n in c.spelling if int(n[1:]) in (1, 2, 3, 4, 5, 7))
+
+
+def _inversion(c) -> int:
+    """From the slash bass: 1 when it is the third, 2 the fifth, 3 the seventh; 0 in root position or when the bass
+    is not a chord tone (C/D, a pedal: read in root position, the bass as written)."""
+    if c.bass == c.root:
+        return 0
+    by_pc = {(c.root + _semitones(n)) % 12: int(n[1:]) for n in c.spelling}
+    return {3: 1, 4: 1, 2: 1, 5: 2, 7: 3}.get(by_pc.get(c.bass), 0)
+
+
+def _numeral(degree: int, alteration: int, upper: bool) -> str:
+    n = ("I", "II", "III", "IV", "V", "VI", "VII")[degree - 1]
+    sign = ("#" * alteration) if alteration > 0 else ("b" * -alteration)
+    return sign + (n if upper else n.lower())
+
+
+def _figure(degree: int, alteration: int, quality: str, c, inversion: int, seventh: bool) -> str:
+    """Our display figure from the structured fields (never music21's figure string): front alteration, numeral
+    (case from the third), quality sign, seventh and inversion figures (6, 64; 7, 65, 43, 42)."""
+    head = _numeral(degree, alteration, quality not in _LOWER)
+    sign = {"dim": "°", "dim7": "°", "hdim7": "ø", "aug": "+"}.get(quality, "")
+    if quality == "sus":
+        sign = "sus4" if 5 in c.intervals else "sus2"
+    if seventh:
+        if inversion:
+            return head + sign + ("65", "43", "42")[inversion - 1]
+        tail = {"mmaj7": "(maj7)"}.get(quality, "7")
+        if quality == "dom" and 4 not in c.intervals:
+            tail = "7sus4"
+        return head + sign + tail
+    if quality == "maj" and 11 in c.intervals:
+        return head + ("maj7" if not inversion else ("65", "43", "42")[inversion - 1])
+    return head + sign + ("", "6", "64", "")[inversion]
+
+
+def _m21_figure(degree: int, alteration: int, quality: str, seventh: bool) -> str:
+    """The figure music21's RomanNumeral reads (o for diminished, ø half-diminished, + augmented)."""
+    sign = {"dim": "o", "dim7": "o", "hdim7": "ø", "aug": "+"}.get(quality, "")
+    return _numeral(degree, alteration, quality not in _LOWER) + sign + ("7" if seventh else "")
+
+
+@lru_cache(maxsize=None)
+def _diatonic_function(figure: str, degree: int, quality: str, key: KeySpec) -> str:
+    """T, S, D or colour of a chord on a major or minor key's collection. music21 first
+    (analysis.harmonicFunction.romanToFunction), mapped by the upper case of its first letter; exactly three named
+    exceptions keep today's verdicts (pre-flight F1, plan Task 5)."""
+    # 1. The leading-tone chord (vii°, vii°7, viiø7) is dominant: music21 gives it no function.
+    if degree == 7 and quality in ("dim", "dim7", "hdim7"):
+        return "D"
+    # 2. VI in a minor key is a tonic substitute: music21 says sP; the DC and Picardy patterns rely on T.
+    if key.mode == "minor" and degree == 6:
+        return "T"
+    # 3. iii in major, III and VII in minor are colour: music21 says Dp, tP, dP; today's roles give them none, and
+    #    reading iii as D would turn Em -> C into a PAC.
+    if (key.mode == "major" and degree == 3) or (key.mode == "minor" and degree in (3, 7)):
+        return "colour"
+    m = _m21()
+    mkey = m.key.Key(m21_name(key.tonic), key.mode)
+    try:
+        fn = m.analysis.harmonicFunction.romanToFunction(m.roman.RomanNumeral(figure, mkey))
+    except Exception:  # noqa: BLE001  a figure music21 has no function for is colour
+        fn = None
+    letter = str(fn.value if hasattr(fn, "value") else fn)[:1].upper() if fn else ""
+    return letter if letter in ("T", "S", "D") else "colour"
+
+
+@dataclass
+class _Ctx:
+    """What the rules see while reading chord i: the parsed chords, the plain readings, the key and style."""
+    chords: list
+    plain: list            # ChordReading with kind/function from the collection only (before context rules)
+    key: KeySpec
+    style: object
+    final_is_song_end: bool
+
+
+def _plain(c, sym: str, key: KeySpec) -> ChordReading:
+    """The reading from the chord and the key alone: degree, figure, and diatonic / modal / chromatic."""
+    degree, alt = key.degree(c.root_name)
+    if c.root in key.pcs:
+        alt = 0
+    quality = _chord_quality(c)
+    inversion = _inversion(c)
+    seventh = quality in _SEVENTH or (quality == "maj" and 11 in c.intervals)
+    figure = _figure(degree, alt, quality, c, inversion, seventh)
+    if key.mode in ("major", "minor") and _core_pcs(c) <= key.pcs:
+        kind = "diatonic"
+        function = _diatonic_function(_m21_figure(degree, alt, quality, seventh), degree, quality, key)
+    elif key.mode not in ("major", "minor") and c.root in key.pcs:
+        # a modal key: every chord rooted on the mode's collection is modal with its degree in the mode (music21
+        # reads Dm7 in F dorian as vi7, the Dorian sixth's chord); colour except the tonic
+        kind, function = "modal", "T" if degree == 1 else "colour"
+    else:
+        kind, function = "chromatic", "colour"
+    return ChordReading(sym, c.root_name, c.bass_name, c.pcs, quality, degree, alt, inversion, seventh, kind,
+                        function, None, None, figure)
+
+
+def _chord_quality(c) -> str:
+    from .styles import chord_quality
+    return chord_quality(c)
+
+
+def _menu_entry(style, figure: str):
+    for e in getattr(style, "chord_menu", ()):
+        if e.figure == figure and "/" not in e.figure:   # an applied figure is permission only
+            return e
+    return None
+
+
+def _read(i: int, ctx: _Ctx) -> ChordReading:
+    p = ctx.plain[i]
+    e = _menu_entry(ctx.style, p.figure)
+    if e is not None:   # the style's menu first: the entry decides kind and function
+        return replace(p, kind=e.kind, function=e.function)
+    for rule in _RULES:
+        r = rule(i, ctx)
+        if r is not None:
+            return r
+    return p
+
+
+_RULES: list = []   # general rules in reading order (each returns a reading or None)
+
+
+class Progression:
+    """The readings of one line or song in its declared key (one `analyse` call; music21 objects built once)."""
+
+    def __init__(self, readings: list[ChordReading], key: KeySpec, style, next_symbol: str | None):
+        self.readings = readings
+        self.key = key
+        self.style = style
+        self.next_symbol = next_symbol
+
+    def __repr__(self) -> str:
+        return f"Progression({[r.figure for r in self.readings]}, {self.key.name})"
+
+
+class _ByName:
+    """A style in a cache key: styles are compared by name (a test's dataclasses.replace gets its own name)."""
+    __slots__ = ("style",)
+
+    def __init__(self, style):
+        self.style = style
+
+    def __hash__(self):
+        return hash(self.style.name)
+
+    def __eq__(self, other):
+        return isinstance(other, _ByName) and self.style.name == other.style.name
+
+
+def analyse(symbols: list[str], key: KeySpec, style, next_symbol: str | None = None) -> Progression:
+    """Read a progression in its declared key: the style's menu first, then the general rules (design, *Order of
+    reading*). `next_symbol` is the chord after the last one (the next line's first chord), None at the song's end.
+    Raises ValueError naming an unreadable symbol. Cached on (symbols, key, next_symbol, style name)."""
+    return _analyse(tuple(symbols), key, next_symbol, _ByName(style))
+
+
+@lru_cache(maxsize=4096)
+def _analyse(symbols: tuple, key: KeySpec, next_symbol: str | None, style_key: _ByName) -> Progression:
+    style = style_key.style
+    seq = list(symbols) + ([next_symbol] if next_symbol else [])
+    chords = [_parse(s) for s in seq]
+    plain = [_plain(c, s, key) for c, s in zip(chords, seq)]
+    ctx = _Ctx(chords, plain, key, style, next_symbol is None)
+    readings = [_read(i, ctx) for i in range(len(symbols))]
+    return Progression(readings, key, style, next_symbol)

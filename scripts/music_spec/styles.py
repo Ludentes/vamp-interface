@@ -26,6 +26,19 @@ class Cadence:
 
 
 @dataclass(frozen=True)
+class MenuEntry:
+    """One entry of a style's chord menu: the reading of a chord whose figure (read in the local key) matches.
+    An override table, never an allow-list: an entry decides kind and function for that figure. An applied figure
+    (`V7/ii`) is permission only: harmony still checks its target (composer-fundamentals design, *Order of
+    reading*)."""
+    figure: str      # our display figure in the local key: "I7", "bVI7", "IV7"
+    kind: str        # one of harmony.KINDS
+    function: str    # one of harmony.FUNCTIONS
+    explain: str     # plain language for briefs and messages
+    handbook: str    # the handbook section that teaches it
+
+
+@dataclass(frozen=True)
 class Style:
     """Everything stylistic the validators use, so the stage order stays and the rules change per style.
 
@@ -64,6 +77,7 @@ class Style:
     push_offsets: tuple = ()                     # eighths: a stressed syllable this far before a beat may be
     #                                              felt on it (felt_position); () = no pushes
     max_push_share: float = 0.0                  # per song: pushed stressed syllables / all stressed syllables
+    chord_menu: tuple = ()                       # MenuEntry overrides: these figures read as listed (harmony)
 
     def chord_tones(self, c) -> frozenset:
         """The chord's own tones, plus the extensions this style sings as chord tones on that chord quality.
