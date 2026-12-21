@@ -27,13 +27,20 @@ when it is done.
   in-note pitch movement rise; (b) SVC of the guide into ACE's plain voice (P3); (c) longer term, a small model mapping
   our score straight to ACE's 5 Hz melody codes, skipping the synthetic singer.
 - **Remove the middle man: score straight into ACE** (Kirill, 2026-12-21: "We are scatter gathering again. VoiceBank -
-  music - ACE. Why not remove the middle man?"). Today the score becomes audio twice: the voicebank sings it, then ACE
-  encodes that audio back into its own representation, and the synthetic timbre rides along. Direct routes, in order
-  of how much synthetic voice they drop: (1) score → ACE's own conditioning (5 Hz melody/semantic codes, lyric/phoneme
-  timing) with no audio guide at all — rule-based or a small trained mapper (extends idea (c) above); (2) voicebank
-  internals (phoneme timing, f0, variance curves) → ACE conditioning, skipping the vocoder and ACE's audio encoder;
-  (3) an adapter/ControlNet/LoRA on ACE that takes f0 + phoneme timing. Research running:
-  `docs/research/2026-12-21-ace-direct-conditioning.md`.
+  music - ACE. Why not remove the middle man?"). Researched: `docs/research/2026-12-21-ace-direct-conditioning.md`,
+  archive `exp_output/ace_direct/`. Findings: ACE's 5 Hz codes are local 200 ms FSQ indices (6 digits); two digits
+  carry pitch voice-independently but alias at 6 and 12 semitones, which matches ACE's K=0 note moves (+6, +12), so
+  codes alone cannot pin register; the synthetic timbre reaches ACE through the noised start (the guide's VAE latent),
+  not mainly through the codes; detokenized hints are not latents. Next, in order:
+  1. **Split the guide** (no code, ~30 min GPU): codes from the Awata guide, noised start (K=2, also K=1) from a
+     voiceless render of the same notes (existing RU s1 l8 sine/flute guides; a saw/vowel synth or piano melody line
+     from the score). Gate: low-note hits, recall, MFCC distance to Awata, in-note movement, listening.
+  2. **Melody-constrained LM codes** (own node, ~1 day): mask the 5 Hz LM's code logits per frame to the score's
+     pitch digits; with step 1's voiceless start this drops the voicebank entirely.
+  3. Score-to-code mapper trained on ACE's own tokenized takes (2-3 days), if step 2 loses words or timing.
+  4. f0 + phoneme-onset adapter on the DiT (zero-init projection or MuseControlLite-style cross-attention, plus LoRA),
+     trained on self-generated ACE takes with MIT f0 extraction (1-2 weeks): the end state, no audio guide, no aliasing.
+  The voicebank's role shrinks to a performance model (phoneme timing, expressive f0, variance curves) feeding 2-4.
 - **RU guides with the pitch model** (cause found and fixed 2026-12-21, `exp_output/guide_pitch_ru/report.md`): not the
   "+" notes (OpenUtau keeps extender notes in the pitch timeline) but Awata's pitch-model dictionary
   (`dspitch/dsdict.yaml`), which types `ru/x` (reduced vowel) as a stop and `ru/y` as a semivowel, so notes sung on them

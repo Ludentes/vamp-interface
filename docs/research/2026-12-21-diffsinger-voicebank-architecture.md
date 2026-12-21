@@ -340,10 +340,10 @@ Ranked by expected gain per cost:
 `probe_c01` (Awata native), `probe_c04` (Awata + CHiAKi vocoder) and `probe_t01` (Awata colour travel original →
 vivid → mature): "I can't tell the difference between the 3."
 
-- The vocoder swap and Awata's own voice colours are not levers on how synthetic the guide sounds. Steps 2 (CHiAKi
-  vocoder on Awata) and 4 (new Awata colour embeds) drop out of the ranked list.
-- Within-bank colour travel is too small a move to matter; a morph worth hearing would have to cross voices (a joint
-  model or voice conversion).
-- What is left, in order: pitch work (kept), a different singer with expression inputs (CHiAKi, Oktyabrina; running in
-  `exp_output/guide_singers_ru/`), conversion into ACE's own voice (P3), and removing the audio guide altogether
-  (`2026-12-21-ace-direct-conditioning.md`).
+- Kirill, same day: "That was 1 3 sec fragment. Too early for definitive results." So: **inconclusive, not
+  dropped.** The probes were single ~3 s renders, and two renders of the same input differ by about half a colour step.
+- Fair test, deferred behind electro-swing: a full verse per arm, several renders, and judged where it matters — in
+  ACE takes (does ACE sound less synthetic with the CHiAKi vocoder or a blended colour on the guide?), blind A/B.
+- Order unchanged meanwhile: pitch work (kept), a different singer with expression inputs (running in
+  `exp_output/guide_singers_ru/`), the vocoder and colour arms when there is GPU time, conversion into ACE's voice (P3),
+  and removing the audio guide (`2026-12-21-ace-direct-conditioning.md`).
