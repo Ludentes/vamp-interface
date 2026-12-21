@@ -272,7 +272,7 @@ Every research thread, its report, what it decided, and where its follow-ups liv
 
 **Listener feedback (2026-12-21):** Russian MP3 set for outside graders in `exp_output/music_symbolic/finals/mp3_ru/` (README in Russian, EN version in `mp3/README.txt`); first verdict in `mp3_ru/feedback.md`: a piano player liked `umka_v3b_ru_cover` (our melody) and `umka_v3_ru_plain` (ACE's own).
 
-**Russian covers (in progress, 2026-12-21):** spike in `exp_output/ace_ru_cover/` (interim log `progress.md`). Interim: ACE's Russian voice lifts every note below about E4, which is most of the RU kappa gap; starting the sampler from the noised guide latent at step 2 of 8 (upstream cover_noise_strength) gives kappa 0.78 / recall 0.83 on the main song and 0.79 / 0.77 on the alternative (its bridge sung without clear words). Lyric marks, a Russian timbre reference, the language tag and a low-voice caption had no effect. Copy-of-guide risk to be checked by ear.
+**Russian covers fixed (2026-12-21)** (`2026-12-21-ace-ru-cover-noised-start.md`, archive `exp_output/ace_ru_cover/`): ACE's Russian voice lifts every note below about E4, which was the whole RU-vs-EN gap. Starting the sampler from the noised guide at step 2 of 8 (`run_cover.py --noise-start 2`, upstream cover_noise_strength) gives kappa 0.78 / 0.80 and RU recall 0.83 / 0.76 on the full main / alternative songs. Lyric marks, a Russian timbre reference, captions and the language tag do nothing; screen RU on full songs, not excerpts. Open: listening (guide leakage), alt bridge words, line-final «-ит», English with the same setting.
 
 Backlog of known, not-started work: `docs/music-backlog.md` (jazz profile, Wyschnegradsky quarter-tones, sound, words, measurement).
 

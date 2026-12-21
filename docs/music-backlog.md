@@ -11,10 +11,17 @@ when it is done.
 
 ## In progress
 
-- **Russian covers keep our tune.** ACE covers of the Russian guides lose the melody (kappa 0.14–0.32, gate 0.5)
-  while English covers keep it. Spike in `exp_output/ace_ru_cover/`. Evidence: `exp_output/final_v3/report.md`.
-  Interim fix found: noised-guide start at step 2 of 8 (see the topic index); open: the alternative song's bridge
-  words, and whether the take copies the guide's piano.
+- **Listen to the Russian cover fix** (`exp_output/music_symbolic/finals/mp3_ru_fix/`): guide leakage into the
+  piano, the alternative bridge words, the line-final «т». Fix itself is done: `docs/research/2026-12-21-ace-ru-cover-noised-start.md`.
+
+## Next for covers
+
+- **English with the noised start** (E4 guide, K=2, 4–8 seeds, both songs): EN on E4 guides had the same low kappa.
+- **Alternative bridge words:** sung on our tune but without words in most seeds; try the 2-bar hook draft
+  `v3b_en_c3`, "lengthen" on the bridge only, K=2 with cover strength below 1.0.
+- **Line-final «-ит» verbs lose the «т»** (ACE diction, also in plain takes): seed selection with
+  `exp_output/ace_ru_cover/probes/endings.py` now; rewrite those line ends to open vowels later.
+- **Upstream `cover-nofsq`** (raw latent as cover source) is untried.
 
 ## Styles and meter
 

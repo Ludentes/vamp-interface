@@ -80,3 +80,14 @@ Append-only log.
   A3 hit 0.75 (baseline 0.06, sung at 69), Bb3 0.80 (0.07), C4 0.63 (0.14), D4 0.86 (0.11). The noised start
   removes the register lift.
 - **Alt follow-up** `sweep_full5.sh`: piano guide seeds 5-8; plain lyrics (no accents) seeds 1-8; scoring.
+- **Second listener: "word endings swallowed" in umka_v3b_ru_cover and umka_v3b_ru_runner_up** (`probes/endings.py`,
+  `results/endings_score.txt`, `results/endings_text.txt`). Score side: the v3b_ru_c1f rhythm does not shorten
+  line ends: line-final notes 1.5-2 quarters (0/24 at or below 1 q), and every line is followed by an eighth rest
+  (0.5 q, 0.45 s; v3 main has 0.25-0.5 q) before the next line, the same as the EN alt draft. Text side (GigaAM
+  transcript aligned to the lyric): the lost endings in the v3b covers are the final "-т" of the line-final verbs
+  (молчит -> молчи, прилетит -> прилети, заговорит -> заговори), heard as the imperative forms, which are also real
+  words. The plain v3b take loses the same endings (4 words), so it is ACE's diction on a final consonant after a
+  held vowel, not the cover method. K=2 takes: the same words still lose "-т" in some seeds (steady guide s4, s8;
+  piano guide s2, s4), others are clean (steady s1, s2, s3, s7; piano s1, s3). Main song K=2: line-final words
+  0.92-1.0 exact; its lost endings are inner words (связь -> свя, каждый -> кажд).
+- ComfyUI :8211 stopped (systemctl --user stop ace-ru-cover-comfy.scope). OOM'd harness take re-scored.

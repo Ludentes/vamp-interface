@@ -8,6 +8,10 @@ Major documentation changes, newest first. Research docs are append-only evidenc
 
 
 
+## 2026-12-21 — Russian cover fix
+
+- New `docs/research/2026-12-21-ace-ru-cover-noised-start.md`: starting from the noised guide makes ACE keep our melody in Russian; cause was the voice's register floor. Topic index and backlog updated.
+
 ## 2026-12-21 — music backlog
 
 - New `docs/music-backlog.md`: the not-started music work in one list, including a jazz profile (beat weights, pushes, swing, backbeat) and the Wyschnegradsky quarter-tone branch.
