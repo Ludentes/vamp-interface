@@ -110,3 +110,10 @@ worktree. One entry per build step, appended as each step lands.
   real guide render; the first real electro draft does that.
 - 465 passed, 1 skipped; snapshot identical. Order note: the texture code was written before its test file in
   this step (the tests then failed on the onset counter and a test helper, both fixed).
+
+## Step 8: caption
+
+- `exp_output/final_v3/scripts/ace_common.py`: `CAPTIONS["electro_swing"]` with the design's text and a `{bpm}`
+  placeholder; `caption()` fills `{bpm}` and still replaces the older captions' "66 bpm". `run_cover.py` takes it
+  through its existing `choices=list(C.CAPTIONS)` (docstring line added). Tests:
+  `tests/ace_cover/test_electro_caption.py` (text, bpm, all lower case so no names, old captions unchanged).

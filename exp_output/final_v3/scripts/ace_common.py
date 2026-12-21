@@ -41,10 +41,15 @@ CAPTIONS = {  # verbatim from exp_output/ace_pauses/scripts/sweep5.sh where they
 }
 CAPTIONS["dry_low"] = CAPTIONS["dry"].replace(DRY, f"{DRY}, {LOW}")
 CAPTIONS["capA_dry_low"] = CAPTIONS["capA_dry"].replace(DRY, f"{DRY}, {LOW}")
+# electro-swing (docs/superpowers/specs/2026-12-21-electro-swing-profile-design.md, *Caption*): genre words only,
+# no artist names; the bpm comes from the guide
+CAPTIONS["electro_swing"] = ("electro swing, swing house, brass section, horn stabs, upright piano, vinyl crackle, "
+                             "four on the floor, sidechain, 1920s jazz vocal, {bpm} bpm")
 
 
 def caption(name: str, bpm: float) -> str:
-    return CAPTIONS[name].replace("66 bpm", f"{bpm:g} bpm")
+    """The caption with the guide's bpm: a "{bpm}" placeholder, or the "66 bpm" of the nocturne-era captions."""
+    return CAPTIONS[name].replace("{bpm}", f"{bpm:g}").replace("66 bpm", f"{bpm:g} bpm")
 
 
 def ace_lyrics_text(song: str, mode: str = "plain") -> str:

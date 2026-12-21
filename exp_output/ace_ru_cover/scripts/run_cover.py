@@ -7,6 +7,8 @@ and extra node inputs when the cover node offers them (--source).
 
 Usage: python run_cover.py --guide G.json --lyrics FILE --lang ru --lyric-mode acute --strength 1.0
           --caption capA_dry --seeds 1-4 [--timbre-ref REF.flac] [--cell NAME] [--source fsq|raw]
+Captions: ace_common.CAPTIONS; an electro-swing guide (scripts/music_symbolic/guide.py --acc electro) takes
+--caption electro_swing (the guide's bpm is filled in).
 Tag: <cell>_s<seed> (cell defaults to guide name + settings). Takes: audio/cover/<tag>_00001.flac, takes/<tag>.json,
 aas/<tag>.json (git-ignored), logs/runs.jsonl. A take whose JSON exists is skipped.
 """
