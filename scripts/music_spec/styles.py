@@ -62,6 +62,24 @@ class MenuEntry:
 
 
 @dataclass(frozen=True)
+class SyncopationRules:
+    """A style's tolerance for syncopation (composer-fundamentals design, *Syncopation tolerance per style*).
+    push_offsets: eighths; a stressed syllable this far before a beat may be felt on it (meter.felt_position), () =
+    no pushes. max_push_share: per song, pushed stressed syllables / all stressed syllables. named_patterns:
+    (name, durations in eighths), e.g. ("tresillo", (3, 3, 2)): notes inside an occurrence starting on a beat are not
+    charged. band: the share of held offbeat notes the syncopation score rewards (the inverted U of Witek 2014; the
+    score falls outside it, not a gate). max_short_share: notes shorter than an eighth in a line. max_equal_run: equal
+    note lengths in a row within a line (rated drafts rarely exceed 4). sixteenth_density: reserved band (None)."""
+    push_offsets: tuple = ()
+    max_push_share: float = 0.0
+    named_patterns: tuple = ()
+    band: tuple = (0.05, 0.3)
+    max_short_share: float = 0.2
+    max_equal_run: int = 4
+    sixteenth_density: tuple | None = None
+
+
+@dataclass(frozen=True)
 class Style:
     """Everything stylistic the validators use, so the stage order stays and the rules change per style.
 
@@ -82,8 +100,6 @@ class Style:
     max_leap: int = 12
     max_range: int = 15
     stress_on_beat: float = 0.8
-    max_short_share: float = 0.2
-    max_equal_run: int = 4  # equal note lengths in a row within a line; rated drafts rarely exceed 4
     handbook: tuple = field(default=("How chords are built", "How chords resolve"))
     # Fields added for the jazz profiles (electro-swing design, *Components*); each default reproduces the
     # common-practice behaviour that was hard-coded before.
@@ -98,9 +114,7 @@ class Style:
     #                                              (V, vii° and other non-seventh dominants read as colour)
     blue_notes: dict = field(default_factory=dict)  # "major"/"minor" -> intervals above the tonic heard as colour
     min_syllable_s: float = 0.15                 # rhythm and score_spec gate G5: shortest sung syllable
-    push_offsets: tuple = ()                     # eighths: a stressed syllable this far before a beat may be
-    #                                              felt on it (meter.felt_position); () = no pushes
-    max_push_share: float = 0.0                  # per song: pushed stressed syllables / all stressed syllables
+    syncopation: SyncopationRules = SyncopationRules()   # pushes, named patterns, the score's band, rhythm caps
     chord_menu: tuple = ()                       # MenuEntry overrides: these figures read as listed (harmony)
 
 
@@ -183,8 +197,8 @@ ELECTRO_SWING = Style(
     extensions={"maj": (2, 9, 6), "dom": (2, 9), "m7": (2, 5), "m6": (2,), "hdim7": (5, 8)},
     blue_notes={"major": (3, 6, 10), "minor": (6,)},  # b3, b5, b7 over a major key; b5 in minor
     min_syllable_s=0.11,                 # a sixteenth at 130 bpm is 0.115 s: swing patter fits
-    push_offsets=(1.0, 0.5),             # an eighth or a sixteenth before a beat
-    max_push_share=0.3,                  # per song; rock corpus 0.228, with margin
+    syncopation=SyncopationRules(push_offsets=(1.0, 0.5),   # an eighth or a sixteenth before a beat
+                                 max_push_share=0.3),       # per song; rock corpus 0.228, with margin
     handbook=("How chords are built", "How chords resolve", "Electro-swing"),
 )
 STYLES = {s.name: s for s in (COMMON_PRACTICE, ELECTRO_SWING)}

@@ -21,7 +21,7 @@ from scripts.music_spec.compose import build  # noqa: E402
 from scripts.music_spec.lyrics import load_lyrics  # noqa: E402
 from scripts.music_spec.spec import attach_sidecar, from_abc  # noqa: E402
 
-PUSH = dict(push_offsets=(1.0, 0.5), max_push_share=0.3,
+PUSH = dict(syncopation=styles.SyncopationRules(push_offsets=(1.0, 0.5), max_push_share=0.3),
             blue_notes={"major": (3, 6, 10), "minor": (6,)}, min_syllable_s=0.11)
 
 

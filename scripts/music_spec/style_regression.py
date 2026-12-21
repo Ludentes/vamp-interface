@@ -103,7 +103,7 @@ def feasibility_grid() -> dict:
             for meter in ("4/4", "3/4", "6/8"):
                 for bars in (1, 2):
                     out[f"{pat} {meter} {bars}"] = staged.rhythm_feasible(
-                        tuple(bits), meter, bars, st.max_equal_run, st.stress_on_beat, st.max_short_share)
+                        tuple(bits), meter, bars, st.syncopation.max_equal_run, st.stress_on_beat, st.syncopation.max_short_share)
     return out
 
 

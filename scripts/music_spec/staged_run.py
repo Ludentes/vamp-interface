@@ -112,7 +112,7 @@ def limits(st: staged.Style) -> str:
             + f"\n- skeleton: at least {st.skeleton_step_share:.0%} of moves by step or third, no leap over "
             f"{st.skeleton_max_leap} semitones"
             + f"\n- rhythm: at least {st.stress_on_beat:.0%} of stressed syllables on beats, at most "
-            f"{st.max_short_share:.0%} of notes shorter than an eighth, at most {st.max_equal_run} notes of the same "
+            f"{st.syncopation.max_short_share:.0%} of notes shorter than an eighth, at most {st.syncopation.max_equal_run} notes of the same "
             "length in a row (a rest ends a run); each chord's skeleton note is sung at the chord or within a beat of it "
             "(at most a quarter of them may be missed, never the last chord's), and the line's last note is the last "
             "skeleton note"
@@ -163,10 +163,10 @@ def style_limits(st: staged.Style) -> str:
         out.append("blue notes (colour over tonic or dominant chords, passing by step elsewhere): "
                    + "; ".join(f"{mode} key {', '.join(names.get(i, str(i)) for i in iv)}"
                                for mode, iv in st.blue_notes.items()))
-    if st.push_offsets:
-        out.append(f"rhythm: pushes: a stressed syllable {' or '.join(f'{d:g}' for d in st.push_offsets)} "
+    if st.syncopation.push_offsets:
+        out.append(f"rhythm: pushes: a stressed syllable {' or '.join(f'{d:g}' for d in st.syncopation.push_offsets)} "
                    "eighth(s) before a beat, held over it (the next syllable not on that beat), counts as on the "
-                   f"beat and is sung against the chord on that beat; at most {st.max_push_share:.0%} of the "
+                   f"beat and is sung against the chord on that beat; at most {st.syncopation.max_push_share:.0%} of the "
                    "song's stressed syllables pushed")
     if st.min_syllable_s != cp.min_syllable_s:
         out.append(f"rhythm: a sung syllable lasts at least {st.min_syllable_s:g} s")

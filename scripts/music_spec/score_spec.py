@@ -17,6 +17,7 @@ from . import abc_native
 from .harmony import blue_pcs, name_pc, note_role, outer_voice_motion
 from .lyrics import dictionary_problems, norm
 from .spec import Spec, key_problems, load_draft, syllable_tokens
+from .meter import named_pattern_notes, offbeat_held
 from .styles import COMMON_PRACTICE, chord_quality, get_style
 
 VOICE_RANGE = (57, 81)          # A3–A5, female lyric voice
@@ -153,12 +154,12 @@ def gates(spec: Spec) -> dict[str, str | None]:
     # G6 the song's push cap, only for a style with pushes (common practice keeps its five gates): the same share
     # validate_rhythm enforces on staged drafts, so a hand-made or YuE draft cannot buy stress fit with pushes
     st = get_style(spec.style)
-    if st.push_offsets:
+    if st.syncopation.push_offsets:
         n_stressed = sum(s.stressed for s in lyr.syllables) if lyr is not None and g["G1_lyrics"] is None else 0
         n_pushed = len(spec.felt_onsets())
         g["G6_pushes"] = (f"{n_pushed} of {n_stressed} stressed syllables pushed ({100 * n_pushed / n_stressed:.0f} %); "
-                          f"the {st.name} style allows at most {100 * st.max_push_share:.0f} %"
-                          if n_stressed and n_pushed / n_stressed > st.max_push_share + 1e-9 else None)
+                          f"the {st.name} style allows at most {100 * st.syncopation.max_push_share:.0f} %"
+                          if n_stressed and n_pushed / n_stressed > st.syncopation.max_push_share + 1e-9 else None)
     return g
 
 
@@ -302,16 +303,18 @@ def rhythm_scores(spec: Spec) -> dict[str, float]:
             cur = cur + 1 if abs(a.dur - b.dur) < 1e-6 else 1
             best = max(best, cur)
         runs.append(best / len(ph))
+    sr = get_style(spec.style).syncopation
     sync = 0
     felt = spec.felt_onsets()
-    for n in spec.notes:
-        if id(n) in felt:
-            continue  # a pushed stressed syllable belongs to the next beat: not a syncopation
-        nxt = spec.next_beat(n.onset)
-        sync += spec.metric_weight(n.onset) <= 0.25 and n.onset + n.dur > nxt + 1e-6
+    named = named_pattern_notes([(n.onset, n.dur) for n in spec.notes],
+                                lambda t: (spec.bar_at(t)[0], spec.metre_at(t)), sr.named_patterns)
+    for i, n in enumerate(spec.notes):
+        if id(n) in felt or i in named:
+            continue  # a pushed stressed syllable belongs to the next beat; a named pattern is the style's own
+        sync += offbeat_held(n.onset, n.dur, spec.bar_at(n.onset)[0], spec.metre_at(n.onset))
     sync_share = sync / len(spec.notes)
     return {"duration_entropy": min(1.0, ent / math.log2(6)), "monotony": 1 - sum(runs) / len(runs),
-            "syncopation": 0.5 if sync_share == 0 else 0.5 + 0.5 * band(sync_share, 0.05, 0.3, 0.2)}
+            "syncopation": 0.5 if sync_share == 0 else 0.5 + 0.5 * band(sync_share, *sr.band, 0.2)}
 
 
 def harmony_scores(spec: Spec) -> dict[str, float]:

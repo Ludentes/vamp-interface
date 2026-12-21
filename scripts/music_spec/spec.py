@@ -301,12 +301,12 @@ class Spec:
         """The push rule (meter.felt) on this draft: id(first note of a pushed stressed syllable) -> the onset (in
         quarters) where it is felt. Empty for a style without pushes, or when the lyrics are not aligned."""
         st = get_style(self.style)
-        if not st.push_offsets or self.lyrics is None:
+        if not st.syncopation.push_offsets or self.lyrics is None:
             return {}
         toks = syllable_tokens(self)
         if len(toks) != len(self.lyrics.syllables):
             return {}
-        offs = tuple(d / 2 for d in st.push_offsets)  # eighths -> quarters
+        offs = tuple(d / 2 for d in st.syncopation.push_offsets)  # eighths -> quarters
         out = {}
         end = self.end  # the song's last syllable is not pushed onto a beat at or after the end
         for i, ((_, first, _), syl) in enumerate(zip(toks, self.lyrics.syllables)):

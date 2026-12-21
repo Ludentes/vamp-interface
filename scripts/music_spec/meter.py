@@ -15,6 +15,7 @@ exactly, so the five old meters and the odd meters of the tracked yue2 drafts sc
 from __future__ import annotations
 
 import re
+from dataclasses import dataclass
 from fractions import Fraction
 from typing import Callable
 
@@ -238,4 +239,73 @@ def felt_position(onset_q: float, next_onset_q: float | None, ts: str, style, gr
     """The push rule in quarters: `onset_q` and `next_onset_q` (the next syllable's onset, None if none follows)
     from the same origin, which must be a bar start. The style's `push_offsets` are in eighths. A style without
     pushes (common practice) gives back `onset_q` unchanged."""
-    return felt(onset_q, next_onset_q, tuple(d / 2 for d in style.push_offsets), Metre(ts, groups).weight)
+    return felt(onset_q, next_onset_q, tuple(d / 2 for d in style.syncopation.push_offsets), Metre(ts, groups).weight)
+
+
+# ---- syncopation ---------------------------------------------------------------------------------------------
+
+@dataclass(frozen=True)
+class Syncopation:
+    """A note held across a stronger position (Longuet-Higgins & Lee 1984): `crossed` is the strongest position
+    strictly inside the note, `size` = weight(crossed) - weight(onset)."""
+    onset: Fraction
+    crossed: Fraction
+    size: float
+
+
+def _q(x) -> Fraction:
+    return x if isinstance(x, Fraction) else Fraction(x).limit_denominator(10 ** 6)
+
+
+def named_pattern_notes(onsets_durations, metre_at, named_patterns=()) -> set[int]:
+    """Indices of the notes inside an occurrence of a named pattern: consecutive notes (each starting where the one
+    before ends) whose durations in eighths equal the pattern, the first on a beat. `metre_at(t)` -> (bar start,
+    Metre)."""
+    notes = [(_q(o), _q(d)) for o, d in onsets_durations]
+    out: set[int] = set()
+    for _, pattern in named_patterns:
+        k = len(pattern)
+        for i in range(len(notes) - k + 1):
+            run = notes[i:i + k]
+            if any(2 * d != Fraction(e) for (_, d), e in zip(run, pattern)):
+                continue
+            if any(a[0] + a[1] != b[0] for a, b in zip(run, run[1:])):
+                continue
+            bar, m = metre_at(run[0][0])
+            if m.is_beat(run[0][0] - _q(bar)):
+                out.update(range(i, i + k))
+    return out
+
+
+def syncopations(onsets_durations, metre_at, named_patterns: tuple = ()) -> list[Syncopation]:
+    """Longuet-Higgins & Lee: every note (onset, dur) held across a position stronger than its onset, at the
+    strongest such position strictly inside it (the earliest on a tie); `metre_at(t)` -> (bar start, Metre). Notes
+    inside a named-pattern occurrence (named_pattern_notes) are not charged. The general measure, for reporting and
+    the named-pattern exemption; the score counts `offbeat_held` (today's definition)."""
+    skip = named_pattern_notes(onsets_durations, metre_at, named_patterns)
+    out = []
+    for i, (o, d) in enumerate(onsets_durations):
+        if i in skip:
+            continue
+        o, d = _q(o), _q(d)
+
+        def w(t):
+            bar, m = metre_at(t)
+            return m.weight(t - _q(bar))
+        w0, best, at = w(o), None, None
+        k = int(o * GRID) + 1
+        while Fraction(k, GRID) < o + d:
+            t = Fraction(k, GRID)
+            if t > o and (best is None or w(t) > best):
+                best, at = w(t), t
+            k += 1
+        if best is not None and best > w0:
+            out.append(Syncopation(o, at, best - w0))
+    return out
+
+
+def offbeat_held(onset, dur, bar_start, metre: Metre) -> bool:
+    """The score's syncopation rule (score_spec.rhythm_scores, unchanged): a note starting off the beats (weight
+    <= 0.25) and held past the next beat."""
+    pos = onset - bar_start
+    return metre.weight(pos) <= 0.25 and onset + dur > bar_start + metre.next_beat(pos) + 1e-6

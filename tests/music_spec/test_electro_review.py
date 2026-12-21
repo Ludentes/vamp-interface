@@ -132,7 +132,7 @@ def es_plan(n_lines=8):
 
 def test_min_pushes_counts_the_pushes_a_line_cannot_do_without():
     pat = (False, False, True, True)
-    args = ("4/4", 1, ES.max_equal_run, ES.stress_on_beat, ES.max_short_share, ES.push_offsets)
+    args = ("4/4", 1, ES.syncopation.max_equal_run, ES.stress_on_beat, ES.syncopation.max_short_share, ES.syncopation.push_offsets)
     assert staged.min_pushes(pat, *args) == 1
     assert staged.min_pushes((True, False, False, True), *args) == 0
     # nine stresses in one bar: infeasible even with pushes

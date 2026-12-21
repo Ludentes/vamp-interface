@@ -61,7 +61,7 @@ def test_min_pushes_costs_at_most_twice_the_uncapped_search():
     import time
     from scripts.music_spec.styles import ELECTRO_SWING as ES
     pat = tuple(c == "/" for c in "////x//xx///x//xx/xx//")
-    args = (pat, "4/4", 3, ES.max_equal_run, ES.stress_on_beat, ES.max_short_share, tuple(ES.push_offsets))
+    args = (pat, "4/4", 3, ES.syncopation.max_equal_run, ES.stress_on_beat, ES.syncopation.max_short_share, tuple(ES.syncopation.push_offsets))
     t = time.perf_counter()
     assert staged.rhythm_feasible(*args)
     base = time.perf_counter() - t

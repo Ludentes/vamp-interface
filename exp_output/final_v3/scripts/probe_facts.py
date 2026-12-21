@@ -10,8 +10,8 @@ for name in sys.argv[1:]:
     L = staged.facts(REPO / f"data/song_spec/lyrics/{name}.txt")
     print(f"== {name}: {len(L)} lines")
     for l in L:
-        feas = {b: staged.rhythm_feasible(tuple(l.stressed), "4/4", b, st.max_equal_run, st.stress_on_beat,
-                                          st.max_short_share) for b in (1, 2)}
+        feas = {b: staged.rhythm_feasible(tuple(l.stressed), "4/4", b, st.syncopation.max_equal_run, st.stress_on_beat,
+                                          st.syncopation.max_short_share) for b in (1, 2)}
         print(f"{l.index + 1:2d} {l.section:7s} {len(l.tokens):2d} {l.pattern:10s} end={l.end_punct or '-'} "
               f"fit1={feas[1]} fit2={feas[2]} {' '.join(l.tokens)}")
     pairs = staged.similar_lines(L)

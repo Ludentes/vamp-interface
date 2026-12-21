@@ -33,7 +33,7 @@ def align(spec: Spec, lyr: Lyrics, style: str | None = None) -> list[str] | None
     if N < S or N > S * K:
         return None
     w = [spec.metric_weight(n.onset) for n in notes]
-    offs = tuple(d / 2 for d in get_style(style or spec.style).push_offsets)  # eighths -> quarters
+    offs = tuple(d / 2 for d in get_style(style or spec.style).syncopation.push_offsets)  # eighths -> quarters
 
     def stress_w(j: int, k: int) -> float:
         """Weight of a stressed syllable on notes j..j+k-1: felt where the push rule puts it."""

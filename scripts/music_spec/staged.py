@@ -201,22 +201,24 @@ def validate_plan(lines: list[Line], a: dict) -> list[str]:
                      f"{p['meter']} (at least {min_eighths(len(lines[i].tokens)):g} eighths with a held line end); "
                      "give it more bars")
         elif p.get("meter") in st.meters and isinstance(l.get("bars"), int) and \
-                not rhythm_feasible(tuple(lines[i].stressed), p["meter"], l["bars"], st.max_equal_run,
-                                    st.stress_on_beat, st.max_short_share, tuple(st.push_offsets)):
+                not rhythm_feasible(tuple(lines[i].stressed), p["meter"], l["bars"], st.syncopation.max_equal_run,
+                                    st.stress_on_beat, st.syncopation.max_short_share,
+                                    tuple(st.syncopation.push_offsets)):
             v.append(f"line {i + 1}: no rhythm in {l['bars']} bar(s) of {p['meter']} puts its stresses on beats "
                      "with varied note lengths; give it more bars")
-    if not v and st.push_offsets:
+    if not v and st.syncopation.push_offsets:
         # the song's push cap (validate_rhythm) bounds the plan too: count the pushes each line cannot do without
-        need = {i: min_pushes(tuple(lines[i].stressed), p["meter"], l["bars"], st.max_equal_run, st.stress_on_beat,
-                              st.max_short_share, tuple(st.push_offsets)) for i, l in enumerate(L)}
+        sr = st.syncopation
+        need = {i: min_pushes(tuple(lines[i].stressed), p["meter"], l["bars"], sr.max_equal_run, st.stress_on_beat,
+                              sr.max_short_share, tuple(sr.push_offsets)) for i, l in enumerate(L)}
         need = {i: m for i, m in need.items() if m}
         n_stressed = sum(sum(ln.stressed) for ln in lines)
-        if n_stressed and sum(need.values()) / n_stressed > st.max_push_share + 1e-9:
+        if n_stressed and sum(need.values()) / n_stressed > st.syncopation.max_push_share + 1e-9:
             v.append(f"the plan needs at least {sum(need.values())} of {n_stressed} stressed syllables pushed "
                      f"({100 * sum(need.values()) / n_stressed:.0f} %): lines "
                      + ", ".join(f"{i + 1} ({m})" for i, m in sorted(need.items()))
                      + f" fit their bars only with pushes, and the {st.name} style allows at most "
-                     f"{100 * st.max_push_share:.0f} % per song; give those lines more bars")
+                     f"{100 * st.syncopation.max_push_share:.0f} % per song; give those lines more bars")
     if v:
         return v
     if st.section_bars_multiple > 1:
@@ -692,7 +694,7 @@ def validate_rhythm(lines: list[Line], a: dict) -> list[str]:
                     v.append(f"line {i + 1}: more than {MAX_BREATHLESS_S:g} s without a breath; add a rest")
                     break
         short = sum(s[1] < 1 for s in row if s[2] != "~") / max(1, sum(s[2] != "~" for s in row))
-        if short > st.max_short_share:
+        if short > st.syncopation.max_short_share:
             v.append(f"line {i + 1}: {100 * short:.0f} % of notes shorter than an eighth; real songs have few")
         run = best = 0
         prev = None
@@ -702,9 +704,9 @@ def validate_rhythm(lines: list[Line], a: dict) -> list[str]:
                 continue
             run = run + 1 if prev is not None and abs(prev - s_[1]) < 1e-6 else 1
             prev, best = s_[1], max(best, run)
-        if best > st.max_equal_run:
+        if best > st.syncopation.max_equal_run:
             v.append(f"line {i + 1}: {best} notes of the same length in a row; vary it (at most "
-                     f"{st.max_equal_run}): lengthen stressed syllables, shorten the ones before them, "
+                     f"{st.syncopation.max_equal_run}): lengthen stressed syllables, shorten the ones before them, "
                      "use a dotted figure or an anticipation")
         if "skeleton" in a and "harmony" in a:
             pts = chord_points(p["meter"], a["harmony"]["lines"][i]["chords"], a["skeleton"]["lines"][i]["notes"])
@@ -722,12 +724,13 @@ def validate_rhythm(lines: list[Line], a: dict) -> list[str]:
                 v.append(f"lines {j + 1} and {i + 1} share melody {pl['group']} and the same stress pattern: "
                          "same rhythm")
     # the push cap is per song (builder-check ruling): lines are free, the song keeps pushes a minority
-    if not v and st.push_offsets and n_stressed and len(pushes) / n_stressed > st.max_push_share + 1e-9:
+    if not v and st.syncopation.push_offsets and n_stressed \
+            and len(pushes) / n_stressed > st.syncopation.max_push_share + 1e-9:
         where: dict[int, list[str]] = {}
         for li, tok in pushes:
             where.setdefault(li, []).append(tok)
         v.append(f"{len(pushes)} of {n_stressed} stressed syllables are pushed ({100 * len(pushes) / n_stressed:.0f} %); "
-                 f"the {st.name} style allows at most {100 * st.max_push_share:.0f} %. Pushed: "
+                 f"the {st.name} style allows at most {100 * st.syncopation.max_push_share:.0f} %. Pushed: "
                  + "; ".join(f"line {li + 1} ({', '.join(t)})" for li, t in sorted(where.items()))
                  + ". Put some of them on the beat")
     return v
@@ -832,7 +835,8 @@ def validate_surface(lines: list[Line], a: dict) -> list[str]:
                 # the message names the non-chord type (brief, Task 13), then today's instruction
                 v.append(f"line {i + 1}, note {k + 1}: an {kind} non-chord tone (leapt into and out of); "
                          f"a note outside the chord must be reached or left by step")
-            if Metre(p["meter"]).weight(fpos[k] / 2) == 1.0 and x[1] >= bar / 2 and (nxt is None or abs(nxt - x[2]) > 2):
+            if Metre(p["meter"]).weight(fpos[k] / 2) == 1.0 and x[1] >= bar / 2 \
+                    and (nxt is None or abs(nxt - x[2]) > 2):
                 v.append(f"line {i + 1}, note {k + 1}: a long dissonance on the downbeat that does not resolve by step")
         for k, x in enumerate(slots[:-1]):  # tendency tones resolve (handbook, *How chords resolve*)
             nxt = slots[k + 1][2]
