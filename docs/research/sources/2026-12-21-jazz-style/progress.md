@@ -1,0 +1,8 @@
+# Progress: jazz style research (2026-12-21)
+
+- Started. Read backlog *Jazz style profile*, handbook *Styles* and *Known gaps* (M8), `Style` + `validate_harmony`/`validate_rhythm`/`weight` in staged.py, accomp.py header. Raw/text dirs are git-ignored by docs/research/sources/.gitignore (`*/raw/`, `*/text/`), so nothing extra needed.
+- Saved swing timing sources (Friberg/Sundström KTH+ASA, Honing&de Haas 2008, Nelias 2022, Dittmar 2015, Benadon 2006, Butterfield 2011), jazz harmony Wikipedia set, Impro-Visor docs. Scope update: electro-swing (Parov Stelar manner) prioritised; saved electro-swing sources.
+- Saved Tan/Lustig/Temperley 2019 (anticipatory syncopation), Temperley 2021 origins abstract, OMT 2e jazz chapters via LibreTexts (Pressbooks and thejazzpianosite block curl: 403, logged), Keller rootless, walking-bass tutorials, electro-swing tempo data (mixgraph, audiokeychain), Roger Linn swing %.
+- MMA swing.py read via WebFetch (curl gets Debian's bot-check page; mma-ref-node1 also a bot-check page, not content). Impro-Visor style file params read. Code search: walking-bass repos tiny/no licence.
+- Electro-swing sources read (NI blog, Loopcloud, Electro Swing Thing tips, Wikipedia, Mixgraph/Audiokeychain tempo/key data, Premier Guitar gypsy jazz, Minor Swing). Lyric-to-melody search: no jazz/swing-aware system found. Writing report.md next.
+- Wrote report.md (general jazz + electro-swing section + *Rules for our jazz profile*). Done. No code edited, nothing committed. Scratch helper (keyword-in-context) lived at /tmp/claude-1000/s/252943243175/scratchpad/kw.py; not needed later.
