@@ -8,6 +8,10 @@ Major documentation changes, newest first. Research docs are append-only evidenc
 
 
 
+## 2026-12-21 — Handbook: reference models and the theory review brief
+
+- `docs/research/2026-12-20-composing-process-handbook.md`: new section *Reference models and review* (name the library that models a theory concept, test rules against it and the annotated corpus, never hand-roll a "use X" concept) with the review brief every theory reviewer quotes; *Stage 6* gains its checklist line. Process fix from the composer-fundamentals design.
+
 ## 2026-12-21 — Electro-swing acceptance run (render, covers, no-push twin)
 
 - `docs/research/2026-12-21-electro-swing-acceptance.md`: the tessitura ruling, the timing spike (score-level swing in the guide), K=2 vs K=3 covers, the kappa ceiling with note hits as the melody measure, picks, the no-push twin (pushes survive ACE) and the blind weak-beat pairs; archive `exp_output/electro_swing/acceptance/` (`report_render.md`); listening set README `exp_output/music_symbolic/finals/mp3_electro_swing/README.md`; topic index and backlog updated.

@@ -160,6 +160,20 @@ music. The symbolic route could carry them: DiffSinger reads fractional MIDI pit
   (do the melody's strongest breaks fall at line ends?), then a blind pack with pairs.
 - What no rule captures: a motif worth repeating, a hook, character. That is the drafter's job and the
   listener's verdict; the stages only make sure it is not lost under broken grammar.
+- [ ] Theory code: run the review brief in *Reference models and review*.
+
+## Reference models and review
+
+Before writing a theory rule, name the library that models the concept (music21 for harmony and meter) and test
+the rule against it and, for harmony, against the annotated corpus (the When in Rome subset under
+`tests/fixtures/when_in_rome/`). Never hand-roll what the design's "use X" line names: a hand-rolled table or
+parser looks finished and passes its own tests, while it quietly disagrees with the model everyone else uses
+(the composer-fundamentals audit found function read from the root only, a hand-rolled key parser and degree
+tables, each a "use music21" concept).
+
+The review brief for theory code (every reviewer brief quotes it):
+
+> List every 'use X' line in the design. For each, find the code that implements that concept and say whether it calls X. A hand-rolled table, parser or weight function for a concept the design assigns to a library is a High finding.
 
 ## Known gaps in the checks
 
