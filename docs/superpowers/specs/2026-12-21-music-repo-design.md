@@ -17,6 +17,34 @@ is no existing flow to change.
 - **LLM: any OpenAI-compatible API.** The composer's planning stages take a base URL, key and model. Kimi,
   OpenRouter or a local Ollama model all fit. The guide names one tested default.
 
+## Builder check, settled (2026-12-21)
+
+The builder check (`2026-12-21-music-repo-builder-check.md`) asked five questions. Kirill answered three:
+
+- **Use bar: makers may sell their songs.** Every default model, voicebank, sample set and weight must allow
+  commercial use of the output. Non-commercial pieces become opt-in extras, and `doctor` labels them so. SongEval
+  (CC BY-NC-SA) is therefore off by default. The ranking and the guide's gate table must work without it.
+- **Default guide voice: chosen after the guide-voice work settles.** The work covers the pitch model, voice
+  conversion and a better singer. The cover settings (guide height, K, cover strength) are re-tuned on whichever voice
+  wins, and only then is the guide written. Awata's and Oktyabrina's terms are checked in the meantime.
+- **Languages: English and Russian, ported after the fixes.** The scaffolding, docs, the LLM client, `doctor` and
+  the measurement harness can start now. The composer, render and cover code is ported once the Russian pitch-model
+  fix and the guide-voice choice have landed, so nothing is fixed twice.
+
+Settled as my call:
+
+- **Archived experiment scripts in vamp-interface may stop running** once `scripts/music_*` is removed. They import
+  it by repo path. The research docs stay readable. The inputs the style-regression snapshot reads
+  (`exp_output/song_spec/staged`, `exp_output/final_v3/staged`) are copied into the new repo as test fixtures.
+- **The example song** is Umka v3/v3b. Its lyrics name no person: the old drafts that named one stay in
+  vamp-interface. Open item before going public: confirm that the name "Umka" raises no trademark or character
+  issue for a public example.
+- **The LLM client is new code.** Today the composer shells out to the `kimi-delegate` CLI, so `llm.py` replaces
+  `ask_kimi` behind the same function signature.
+- **ComfyUI is pinned** to a tested commit, because the cover node uses ComfyUI internals. The canonical cover runner
+  is the English/Russian `run_cover.py`, with the port and input folder made settings. The ranking rule is the shared
+  `picks.py`.
+
 ## What the pipeline is, for a maker
 
 Lyrics and an idea go in, and a finished song comes out. The song follows a melody we wrote, not one the generator

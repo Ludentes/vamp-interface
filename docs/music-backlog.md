@@ -58,6 +58,12 @@ when it is done.
   `exp_output/ace_ru_cover/probes/endings.py` now; rewrite those line ends to open vowels later.
 - **Upstream `cover-nofsq`** (raw latent as cover source) is untried.
 
+## Publishing
+
+- **Separate repository `songfirst`** (design: `docs/superpowers/specs/2026-12-21-music-repo-design.md`): GitHub,
+  private until a clean-machine run passes; makers may sell songs, so defaults must allow commercial use (SongEval
+  opt-in); EN and RU, code ported after the RU pitch fix and the guide-voice choice; any OpenAI-compatible LLM.
+
 ## Held in reserve
 
 Workarounds we should not need, kept here so they are ready if the main route stalls.
