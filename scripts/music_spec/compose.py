@@ -4,6 +4,7 @@ Every musical decision is in the source file; this only does notation bookkeepin
 ties, accidental spelling, chord placement inside held notes). Source format (*.lead):
 
     meter: 4/4
+    groups: 3+2        # optional beat grouping (meter.GROUPINGS: 5/4 3+2 or 2+3, 7/8, 7/4, 9/8), into the sidecar
     key: Eb            # declared key: Eb, Cm, F#m, F dorian, D mixolydian (harmony.parse_key)
     bpm: 66
     lyrics: data/song_spec/lyrics/umka.ru.txt
@@ -37,6 +38,7 @@ from fractions import Fraction
 from pathlib import Path
 
 from .harmony import parse_key
+from .meter import Metre
 from .spec import native_symbol
 from .styles import get_style
 
@@ -101,7 +103,7 @@ def parse_lead(text: str):
             chords += chords[c0:c1]
             line_i += len(lines_used)
             continue
-        m = re.fullmatch(r"(meter|key|bpm|lyrics|title|style):\s*(.+)", line)
+        m = re.fullmatch(r"(meter|groups|key|bpm|lyrics|title|style):\s*(.+)", line)
         if m:
             if m.group(1) == "key" and events:   # a key change (after the first note or rest)
                 keys.append((sum(e[0] for e in events), m.group(2).strip()))
@@ -135,6 +137,8 @@ def parse_lead(text: str):
 def build(text: str) -> tuple[str, dict]:
     head, sections, events, chords, key_changes = parse_lead(text)
     n, d = map(int, head["meter"].split("/"))
+    if "groups" in head:   # beat grouping: the ABC writes the plain M:, the sidecar the grouping
+        Metre(f"{n}/{d}", head["groups"])   # an unaccepted grouping fails here, naming the accepted forms
     bar_units = 32 * n // d
     total = sum(e[0] for e in events)
     if total % bar_units:
@@ -204,6 +208,8 @@ def build(text: str) -> tuple[str, dict]:
     if "style" in head:  # the style travels with the draft (the ABC is unchanged)
         get_style(head["style"])  # an unknown style fails here, with the known names
         side["style"] = head["style"]
+    if "groups" in head:
+        side["meter_groups"] = [[0.0, head["groups"]]]
     if len(keys) > 1 or any(k.mode not in ("major", "minor") for _, k in keys):  # a mode or a key change
         side["keys"] = [[u / 8, str(k)] for u, k in keys]
     if any(native_symbol(sym) != sym for sym in chord_at.values()):  # extended chords: keep the full symbols

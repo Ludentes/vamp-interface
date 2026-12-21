@@ -104,6 +104,8 @@ class Style:
     # Fields added for the jazz profiles (electro-swing design, *Components*); each default reproduces the
     # common-practice behaviour that was hard-coded before.
     meters: frozenset = frozenset({"2/4", "3/4", "4/4", "6/8", "12/8"})   # plan: allowed meters (meter.Metre names)
+    meter_groups: dict = field(default_factory=dict)  # plan: meter -> allowed beat groupings ("5/4": ("3+2",)),
+    #                                                   each one meter.GROUPINGS lists; none = ungrouped only
     bpm_range: tuple = (50, 140)                 # plan: allowed tempo, inclusive
     start_on_tonic: bool = True                  # harmony: line 1 starts on the home chord
     section_bars_multiple: int = 1               # plan: the bars of each lyric section sum to a multiple of this

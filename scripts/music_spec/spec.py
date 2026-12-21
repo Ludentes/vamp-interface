@@ -20,7 +20,7 @@ from pathlib import Path
 from . import abc_native
 from .harmony import KeySpec, analyse, parse_key
 from .lyrics import Lyrics, load_lyrics, norm
-from .meter import Metre, felt
+from .meter import GROUPINGS, Metre, felt
 from .styles import get_style
 
 REPO = Path(__file__).resolve().parents[2]
@@ -223,6 +223,8 @@ class Spec:
     style: str = "common_practice"  # name of a styles.Style profile; set from the sidecar by attach_sidecar
     keys: list = field(default_factory=list)      # [(start in quarters, KeySpec)]: the declared keys (load_draft)
     abc_keys: list = field(default_factory=list)  # [(start in quarters, ABC K: string)] as the ABC wrote them
+    meter_groups: list = field(default_factory=list)  # [(start in quarters, "3+2" or None)]: the sidecar's beat
+    #                                                   groupings (load_draft); none = every bar ungrouped
 
     def key_at(self, t: float) -> KeySpec:
         """The declared key in force at time t (quarters); the ABC's first K: when no keys are known."""
@@ -276,10 +278,20 @@ class Spec:
                 break
         return active
 
+    def groups_at(self, t: float) -> str | None:
+        """The sidecar's beat grouping in force at time t (None: ungrouped)."""
+        active = None
+        for start, g in self.meter_groups:
+            if start <= t + 1e-9:
+                active = g
+        return active
+
     def metre_at(self, t: float) -> Metre:
-        """The meter of the bar at time t (quarters)."""
+        """The meter of the bar at time t (quarters), with the grouping in force when it is one meter.Metre accepts
+        for the bar's signature (G0 names any other: meter_problems)."""
         n, d = self.bar_at(t)[2]
-        return Metre(f"{n}/{d}")
+        ts, g = f"{n}/{d}", self.groups_at(t)
+        return Metre(ts, g if g in GROUPINGS.get(ts, ()) else None)
 
     def beat_at(self, t: float) -> float:
         """The length in quarters of the beat containing time t (meter.Metre.beat_at)."""
@@ -349,7 +361,8 @@ class Spec:
     def copy(self, **kw) -> "Spec":
         notes = [replace(n) for n in self.notes]
         return replace(self, notes=notes, chords=list(self.chords), bars=list(self.bars),
-                       sections=list(self.sections), keys=list(self.keys), abc_keys=list(self.abc_keys), **kw)
+                       sections=list(self.sections), keys=list(self.keys), abc_keys=list(self.abc_keys),
+                       meter_groups=list(self.meter_groups), **kw)
 
 
 def section_starts(text: str) -> list[tuple[float, str]]:
@@ -431,6 +444,8 @@ def load_draft(abc_path: str | Path, sidecar_path: str | Path | None = None) -> 
             spec.lyrics = lyrics  # left unaligned; G1 reports the mismatch
         if sidecar.get("keys"):   # the declared keys (modes the ABC cannot carry); key_problems checks the join
             spec.keys = [(float(t), parse_key(name)) for t, name in sidecar["keys"]]
+        if sidecar.get("meter_groups"):   # beat groupings (the ABC writes plain M:5/4); meter_problems checks them
+            spec.meter_groups = [(float(t), g) for t, g in sidecar["meter_groups"]]
     return spec
 
 
@@ -465,6 +480,27 @@ def key_problems(spec: Spec) -> str | None:
         if not pivot:
             out.append(f"key change to {new} at q{t:g} is not at a section start, and the chord before it "
                        f"({before.symbol if before else 'none'}) is no pivot (diatonic in both {old} and {new})")
+    return "; ".join(out) or None
+
+
+def meter_problems(spec: Spec) -> str | None:
+    """Gate G0's meter check: a sidecar grouping that does not sum to the ABC bar it starts in, or that meter.Metre
+    does not accept for that signature. None when the groupings are fine (or there are none)."""
+    out = []
+    for t, g in spec.meter_groups:
+        if g is None:
+            continue
+        n, d = spec.bar_at(t)[2]
+        ts = f"{n}/{d}"
+        try:
+            total = sum(int(x) for x in str(g).split("+"))
+        except ValueError:
+            total = None
+        if total != n:
+            out.append(f"sidecar meter_groups {g} at q{t:g} do not sum to the ABC bar ({ts})")
+        elif g not in GROUPINGS.get(ts, ()):
+            out.append(f"sidecar meter_groups {g} at q{t:g}: {ts} as {g} is not a grouping meter.Metre accepts "
+                       f"({', '.join(f'{m} as {x}' for m, xs in GROUPINGS.items() for x in xs)})")
     return "; ".join(out) or None
 
 
