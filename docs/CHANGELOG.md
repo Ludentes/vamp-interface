@@ -8,6 +8,10 @@ Major documentation changes, newest first. Research docs are append-only evidenc
 
 
 
+## 2026-12-21 — Handbook: blues, jazz standard and modal soul-jazz
+
+- `docs/research/2026-12-20-composing-process-handbook.md`: *Styles* now lists five profiles and says a profile is data (modes, chord menu, kinds, harmonic rhythm, voice leading, form templates, feel, texture) printed by the brief; new sections *Blues*, *Jazz standard* and *Modal soul-jazz*, written from the saved jazz-style sources only. *Modal soul-jazz* ends with its source gap and the pages worth saving next (nothing fetched in this slice).
+
 ## 2026-12-21 — Handbook: theory as algebra
 
 - `docs/research/2026-12-20-composing-process-handbook.md`: new section *Theory as algebra* after *How chords resolve*: the comparison's device glossary plus the design's vocabulary, each term with its formula on the line of fifths (or the beat-group tree) and the property test that holds the code to it (`tests/music_spec/test_theory_properties.py`, all 15 spelled major keys and their minors). Formulas for Kirill's review.

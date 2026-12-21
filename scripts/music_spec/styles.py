@@ -209,6 +209,9 @@ class Style:
     chord_scales: bool = False                   # surface and score: a chord-scale tension counts as stable
     texture: str = "nocturne"                    # renderer: accompaniment texture (accomp)
     feel: str = "straight"                       # renderer: straight, swing or shuffle
+    menu_in_brief: bool = True                   # the brief prints the chord menu with its explanations
+    #                                              (electro: False, its brief names the menu's dominants on the
+    #                                              "also dominants" line, kept word for word since Task 8)
 
 
 def chord_quality(c) -> str:
@@ -283,6 +286,7 @@ ELECTRO_SWING = Style(
     voice_leading=VoiceLeading(leading_tone_rises=False, sevenths_fall=True, six_four_check=False),
     texture="electro_swing",
     feel="straight",
+    menu_in_brief=False,
     stress_on_beat=0.8,                  # pushes count as on the beat
     meters=frozenset({"4/4"}),
     bpm_range=(115, 130),                # house tempo; default 122 in the brief

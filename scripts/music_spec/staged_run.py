@@ -44,7 +44,14 @@ SONG = ("Verse 1 and chorus of a New Year song about Dasha, a CMS developer, in 
 SONGS = {"common_practice": SONG,
          "electro_swing": ("Verse 1 and chorus of a New Year song about Dasha, a CMS developer, as an electro-swing "
                            "dance track: a swing-era female jazz vocal over a four-on-the-floor beat, "
-                           "a house bass line, brass and piano stabs.")}
+                           "a house bass line, brass and piano stabs."),
+         # the style slice's acceptance songs: about Umka only (composer-fundamentals design, *Acceptance songs*)
+         "blues": ("A twelve-bar blues about Umka, the polar bear cub, waiting on the ice for the sun to come back: "
+                   "a shuffle for a warm female voice, piano and bass."),
+         "jazz_standard": ("A 32-bar AABA song about Umka, the polar bear cub, looking at the stars from the ice, "
+                           "the bridge in a new key: a medium swing for female voice and piano trio."),
+         "modal_soul_jazz": ("A 16-bar Dorian vamp about Umka, the polar bear cub, walking the night ice: a soul-jazz "
+                             "groove with a repeating piano riff, even eighths and a female voice.")}
 
 
 def song_for(style: str) -> str:
@@ -108,7 +115,8 @@ def facts_table(lines: list[staged.Line]) -> str:
 def limits(st: staged.Style) -> str:
     return (f"- cadences: " + "; ".join(f"{k} = {c.needs}, skeleton ends on degree {sorted(c.skeleton_degrees)}"
                                          for k, c in sorted(st.cadences.items()))
-            + f"\n- the song ends with {st.final}; at least one line ends {' or '.join(sorted(st.open_))}"
+            + (f"\n- the song ends with {st.final}; at least one line ends {' or '.join(sorted(st.open_))}"
+               if st.open_line_required else f"\n- the song ends with {st.final}; no line needs to end open")
             + f"\n- skeleton: at least {st.skeleton_step_share:.0%} of moves by step or third, no leap over "
             f"{st.skeleton_max_leap} semitones"
             + f"\n- rhythm: at least {st.stress_on_beat:.0%} of stressed syllables on beats, at most "
@@ -170,7 +178,78 @@ def style_limits(st: staged.Style) -> str:
                    "song's stressed syllables pushed")
     if st.min_syllable_s != cp.min_syllable_s:
         out.append(f"rhythm: a sung syllable lasts at least {st.min_syllable_s:g} s")
+    out += _style_data_limits(st)
     return "".join("\n- " + x for x in out)
+
+
+def _style_data_limits(st: staged.Style) -> list[str]:
+    """The style-as-data fields (composer-fundamentals design, *The brief prints the menu*): modes, the chord menu with
+    its explanations, the chord kinds, harmonic rhythm, form templates and phrase types, rhythm devices (named
+    patterns, triplets, pickups, sixteenths) and voice-leading changes. Each line only when the style differs from
+    common practice, so common practice's brief stays empty and electro-swing's word for word."""
+    from .styles import KINDS, TEMPLATES
+    cp, out = staged.COMMON_PRACTICE, []
+    if st.modes != cp.modes:
+        out.append("plan: the key's mode: " + ", ".join(sorted(st.modes))
+                   + (" (write the key as a tonic and a mode, e.g. F dorian)"
+                      if st.modes - {"major", "minor"} else ""))
+    if st.form.templates != cp.form.templates:
+        for name in sorted(st.form.templates - {"free"}):
+            t = TEMPLATES[name]
+            line = (f'plan: form template {name} (name it in the plan: "template": "{name}"): {len(t.lines)} lines '
+                    f"of {', '.join(str(b) for b in t.lines)} bars, melody groups {' '.join(t.groups)}")
+            if t.degrees:
+                line += "; chords by bar: " + " | ".join("/".join(d) for d in t.degrees)
+            for a_, b_ in t.same_melody_new_chords:
+                line += f"; lines {a_ + 1} and {b_ + 1} sing the same melody over different chords"
+            for pos, k in sorted(t.section_keys.items()):
+                line += f"; line {pos + 1} may change key ({k}; declare it on that line, then return home)"
+            out.append(line)
+    if st.form.phrase_types != cp.form.phrase_types:
+        out.append("plan: a line may declare its phrase: " + ", ".join(
+            {"period": "\"phrase\": \"period\" (this line and the next: A then A')",
+             "sentence": "\"phrase\": \"sentence\" (three lines of 1 + 1 + 2 bars: a a' b)"}[x]
+            for x in sorted(st.form.phrase_types)))
+    if st.form.hypermeter:
+        out.append(f"plan: cadences arrive in the last bar of each {st.form.hypermeter}-bar group")
+    if st.menu_in_brief and st.chord_menu:
+        out.append("harmony: the style's chords (Roman figures in the local key; an applied figure still needs its "
+                   "target): " + "; ".join(f"{e.figure} = {e.explain}" for e in st.chord_menu))
+    if st.allowed_kinds != frozenset(KINDS):
+        out.append("harmony: chord kinds used: " + ", ".join(k for k in KINDS if k in st.allowed_kinds)
+                   + "; a chord read as another kind is named")
+    if not st.deceptive:
+        out.append("harmony: no deceptive resolutions (an applied chord goes to its own target)")
+    hr = st.harmonic_rhythm
+    if hr.per_bar != cp.harmonic_rhythm.per_bar:
+        lo, hi = hr.per_bar
+        out.append(f"harmony: {lo}-{hi} chords per bar" + (" (an empty bar, like \"Fm7 | | Bb7\", holds the chord "
+                                                          "before it)" if lo == 0 else ""))
+    if st.chord_scales:
+        out.append("surface: the chord's scale counts: its tensions (9, 11, 13 that are not avoid notes) are stable "
+                   "like chord tones (ii7 Dorian, V7 Mixolydian, Imaj7 Ionian)")
+    vl = st.voice_leading
+    if vl.parallels == "forbid":
+        out.append("surface: no parallel fifths or octaves between melody and bass at chord changes")
+    if vl.nonchord_types != cp.voice_leading.nonchord_types:
+        out.append("surface: non-chord tones allowed: " + ", ".join(sorted(vl.nonchord_types)))
+    if not vl.sevenths_fall and cp.voice_leading.sevenths_fall:
+        out.append("surface: dominant sevenths are stable here (I7, IV7, V7): their sevenths need not fall")
+    sr = st.syncopation
+    if sr.named_patterns:
+        out.append("rhythm: named patterns (not counted as syncopation when they start on a beat): " + "; ".join(
+            f"{name} ({' + '.join(f'{d:g}' for d in durs)} eighths)" for name, durs in sr.named_patterns))
+    if st.feel in ("swing", "shuffle"):
+        out.append(f"rhythm: {st.feel} feel: eighths are written straight and played long-short; triplets "
+                   "(2/3, 4/3 eighths) fit the feel")
+    if sr.sixteenth_density is not None:
+        lo, hi = sr.sixteenth_density
+        out.append(f"rhythm: sixteenth anticipations: {lo:.0%}-{hi:.0%} of notes start on a sixteenth between "
+                   "eighths (scored, not a check)")
+    if st.form.pickups:
+        out.append('rhythm: a line may open with a pickup ("pickup: 2 | ..."), sung in the previous line\'s '
+                   "closing rest")
+    return out
 
 
 def prompt(stage: str, lines, artifacts: dict, lang: str, idea: str, retry: tuple[str, list[str]] | None,

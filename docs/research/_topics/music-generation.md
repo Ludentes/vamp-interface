@@ -206,8 +206,10 @@ Dead/superseded: YuE, DiffRhythm, MusicGen, ACE v1 wrapper packs.
 - Composing handbook (2026-12-20): `2026-12-20-composing-process-handbook.md` — staged drafting replaces
   one-pass note-by-note LLM drafting: plan → harmony planned from cadences → skeleton → word rhythm →
   surface, each stage checked by `scripts/music_spec/staged.py` with repair rounds (`staged_run.py`, Kimi).
-  Rules live in a `Style` profile (only `common_practice` today; jazz = a new profile; microtones out of
-  scope, pitch is 12-tone MIDI end to end).
+  Rules live in a `Style` profile (microtones out of scope, pitch is 12-tone MIDI end to end). Since the
+  2026-12-21 style slice a profile is data (modes, chord menu, kinds, harmonic rhythm, voice leading, form
+  templates, feel, texture) and five exist: common_practice, electro_swing, blues, jazz_standard,
+  modal_soul_jazz; each has a handbook section (*Modal soul-jazz* lists its source gap).
 - TeleMelody spike (2026-12-20): runs on CPU in ~2 s, but scores below every rated draft in EN and RU;
   kept as a baseline row only (prior-art doc, *TeleMelody spike*).
 - End-to-end (2026-12-20): YuE2 sings a fixed spec plan with sung_right 0.41–0.80 against a

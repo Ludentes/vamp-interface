@@ -103,9 +103,13 @@ numeric limits (step share, leap sizes, range, stress on beats, share of short n
 (`staged_run.py --style`), the brief for each stage takes the profile's cadence list and handbook sections, and
 the checks read the same profile.
 
-Two profiles exist (`scripts/music_spec/styles.py`, which the checks and the scorers share): `common_practice`
-(classical and pop harmony, the theory in this handbook) and `electro_swing` (*Electro-swing*, below). A new
-style is a new profile plus its own handbook sections (how its chords are built and resolve), added when a song
+Five profiles exist (`scripts/music_spec/styles.py`, which the checks and the scorers share): `common_practice`
+(classical and pop harmony, the theory in this handbook), `electro_swing` (*Electro-swing*, below), `blues`
+(*Blues*), `jazz_standard` (*Jazz standard*) and `modal_soul_jazz` (*Modal soul-jazz*). Since the style slice a
+profile is data: its modes, chord menu (each figure with a one-line explanation), the chord kinds it allows,
+harmonic rhythm, voice-leading rules, form templates and phrase types, feel and accompaniment texture. The brief
+prints each of these where the style differs from common practice. A new style is a new profile plus its own
+handbook sections (how its chords are built and resolve), added when a song
 needs it; a style's own section goes into every stage's brief.
 Microtonal styles (quarter-tones, maqam) are out of scope for now: pitch is 12-tone MIDI in the spec, the
 scorer, the phrase checker and its corpora and the preview, and ACE-Step and YuE2 were trained on 12-tone
@@ -283,3 +287,93 @@ major tonic or the b5 as a passing note.
 
 **Patter.** Swing lyrics move fast: a syllable may be as short as 0.11 s (a sixteenth at 130 bpm is 0.115 s),
 so short runs of sixteenths are fine; the share of notes shorter than an eighth stays at most 20 %.
+
+## Blues
+
+The `blues` profile (`scripts/music_spec/styles.py`). Sources: Open Music Theory, *Blues Harmony*
+(`sources/2026-12-21-jazz-style/text/omt-blues-harmony-lt.txt`), *Riff* (`wiki-riff.txt`) and the research report
+(`sources/2026-12-21-jazz-style/report.md`).
+
+**Form.** The 12-bar blues is three 4-bar phrases. Name the `twelve_bar_aab` template in the plan: three lines of 4
+bars, melody groups A A B. The first two lines sing the same words and melody (the lyric's statement and its
+repeat); the second is heard over new chords, so the "same melody, same chords" rule is lifted for that pair. The
+third line answers. Bars by template: I7 | IV7 or I7 | I7 | I7 || IV7 | IV7 | I7 | I7 || V7 | IV7 | I7 | I7 or
+V7. Bar 2 may go to IV7 and return in bar 3 (the quick change); bar 12 may hold I7 or turn around on V7.
+Meter 4/4 or 12/8, played with a shuffle (eighths long-short).
+
+**Chords.** Every chord is a dominant seventh and every one is stable: I7, IV7 and V7 are the tonic, the
+subdominant and the dominant, not applied chords, so the 7th of I7 and IV7 need not fall and the leading tone
+need not rise. The blues "emphasizes plagal cadences instead of authentic cadences" (OMT): a line closes with IV7
+to I7 (PC) or V7 to I7 (PAC); bars 9 to 11 are V7, IV7, I7. No deceptive resolutions; no line has to end open.
+Only diatonic Roman figures; an A7 or Dm in C is named as off-style.
+
+**Melody.** Major and minor thirds mix freely (OMT). The blue notes b3, b5 and b7 are colour over the tonic and
+the dominant: they may be held there, and pass by step over IV7. A good line is short and riff-like (a riff is a
+"short, repeated motif", the starting point of many blues tunes): lines 1 and 2 repeat a riff, line 3 changes
+it and reaches the stanza's peak. Pushes of an eighth before the beat are allowed, at most 30 % of stressed
+syllables.
+
+## Jazz standard
+
+The `jazz_standard` profile. Sources: Open Music Theory, *ii–V–I*, *Substitutions*, *Embellishing chords* and
+*Chord-scale theory* (`omt-ii-v-i-lt.txt`, `omt-substitutions-lt.txt`, `omt-embellishing-lt.txt`,
+`omt-chord-scale-lt.txt`), and Wikipedia's *Thirty-two-bar form*, *Backdoor progression* and *Tritone
+substitution* (`wiki-32-bar-form.txt`, `wiki-backdoor.txt`, `wiki-tritone-sub.txt`).
+
+**Form.** The `aaba_32` template: four 8-bar sections A A B A. The A sections share their melody, with small
+changes allowed in the last; "the recurring title lyric typically falls on either the first or last line of each
+A section". The B section (the bridge, or middle eight) contrasts in melody and harmony and may move to a new key:
+declare the bridge's key on line 3, then return home for the last A. Lines may be 1 to 8 bars.
+
+**Chords.** The ii–V–I "is one of the most important progressions in jazz", at cadences and as a building block
+everywhere; in major its qualities are m7–7–maj7, in minor ø7–7–m7. A dominant is a seventh chord (V7, not V); the
+ii is a predominant only as m7, ø7 or a minor triad. Cadences: ii–V–I (the ii before the V is checked), a plain
+V7–I, a half cadence on V7 and a deceptive V7 to vi. The menu adds:
+- applied dominants (V7/x) and their chains (VI7 II7 V7 I), each reaching its target; applied ii–Vs too, since
+  "a ii–V progression need not even resolve to its I chord to create the effect of a ii–V" (OMT), though our
+  check still wants the target;
+- applied diminished sevenths (vii°7/x) a half step below their target;
+- tritone substitutes: "D♭7 instead of G7" in C (subV7), and the substitute of an applied dominant (subV7/x);
+- the backdoor dominant: iv7 bVII7 I, "a pivot chord borrowed from the parallel minor";
+- mixture (iv, bVI, bVII, iiø7), chromatic mediants (bIIImaj7), the Neapolitan and augmented sixths as
+  predominants.
+The first line may start away from the tonic (many standards open on ii or on an applied chord).
+
+**Melody.** Chord-scale theory: "every chord in a progression can be colored by a related scale" (Dorian on
+ii7, Mixolydian on V7, Ionian on Imaj7); its tensions (9, 11, 13 that are not avoid notes) count as chord tones,
+and an improvised line "can imply a harmony by placing chord tones on the downbeats". Swing feel; pushes of an
+eighth or a sixteenth; triplets fit the feel.
+
+## Modal soul-jazz
+
+The `modal_soul_jazz` profile: a Dorian minor vamp with a repeating piano riff and straight eighths. Sources are
+thin (see *Source gap* below): chord-scale theory (`omt-chord-scale-lt.txt`: "a Dmi13 chord and a D dorian scale
+have identical pitches"), *Riff* (`wiki-riff.txt`: "contemporary jazz writers also use riff- or lick-like
+ostinatos in modal music") and the frameworks comparison
+(`2026-12-21-music-frameworks-comparison.md`, Dorian as a translation of the diatonic window).
+
+**Form.** The `vamp_16_aabb` template: four 4-bar lines, melody groups A A B B. A vamp repeats; the lines are
+held together by the riff, not by cadences.
+
+**Key and chords.** The key is a tonic and a mode: write `F dorian` (Bb major's notes from F; its IV is a major
+chord, Bb7, the mode's colour). Harmony is non-functional: the vamp holds i7 for one or two bars and leaves it
+for colour chords: bVI7 (a major third below i), VI7 (a minor third below) and a half-step slide through bII7.
+0 to 2 chords per bar; an empty bar (`Fm7 | | Bb7`) holds the chord before it. Lines end on i: held (i-held), or
+reached from IV7, bVII or bVI7; no line has to end open and there are no dominant-tonic cadences. Only modal,
+mediant and tritone-substitute readings are in the style; a V7–i or a chromatic chord is named as off-style.
+
+**Melody.** The Dorian 6th (D in F dorian) is the mode's signature; chord tones by quality add the 9th, 11th and
+13th over m7. The b5 is a blue note in minor. Straight eighths with sixteenth anticipations: a syllable a
+sixteenth before the beat, held over it. The scorer reports the share of notes on a sixteenth between eighths
+(10-40 % suits the groove) but does not gate on it.
+
+**Source gap.** No saved source covers the soul-jazz vamp itself (form, riff construction, chord colours); the
+rules above come from chord-scale theory, the riff article and the backlog's target. Pages worth saving next:
+- https://en.wikipedia.org/wiki/Modal_jazz
+- https://en.wikipedia.org/wiki/Soul_jazz
+- https://en.wikipedia.org/wiki/Dorian_mode
+- https://en.wikipedia.org/wiki/Vamp_(music)
+- https://en.wikipedia.org/wiki/Ostinato
+- https://viva.pressbooks.pub/openmusictheory/chapter/modal-schemas/ (OMT, *Modal schemas*, pop)
+- https://viva.pressbooks.pub/openmusictheory/chapter/analyzing-with-modes/ (OMT, modes in 20th-/21st-century
+  music)
