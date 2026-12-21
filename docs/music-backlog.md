@@ -205,10 +205,10 @@ Workarounds we should not need, kept here so they are ready if the main route st
   lyrics-to-melody systems; reuse with licences; why we missed it (process gap); added fundamentals.
   `docs/research/2026-12-21-music-frameworks-comparison.md`, archive `exp_output/music_frameworks/`.
   Steer (Kirill, after the audit's 15 slices / ~33 days): "way more than I expected … find some (hopefully active)
-  foundational project … this is just group math with weird names. I'd expect 3-4 slices." So: adopt a foundation
-  library (probe it on the audit's failing cases), build only a small core (pitch classes in Z12, scales/modes as
-  subsets and rotations, chords as stacked sets, function as degree relative to a key, applied chords as transposed
-  function, meters as additive groupings, syncopation as offsets against weights, feel as a timing map), 3-4 slices.
+  foundational project … this is just group math with weird names. I'd expect 3-4 slices." Then: "I don't want to
+  force algebra here (though the move to quarter-tones will be easy if we do), it was more a comment on the
+  estimate." So: adopt a foundation library (probe it on the audit's failing cases), build only what it lacks,
+  3-4 slices; easy quarter-tone extension is a side benefit, not a driver.
 - **Other fundamentals to review (Kirill: "Let's review what other fundamentals we are forgetting", 2026-12-21).**
   Candidates, with a quick code check (`scripts/music_spec/`) where done:
   - Scales and modes: only major and minor degree tables; no Dorian, Mixolydian, Phrygian, Lydian, harmonic/melodic
