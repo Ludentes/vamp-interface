@@ -18,6 +18,19 @@ Sequence this spike opens: spike (this doc) → non-commercial pipeline for the 
 `2026-12-21-ace-direct-conditioning.md`, or a commercial-clear SVC). Electro-swing keeps GPU priority; the GPU arms
 run when it is done.
 
+## Reframed (Kirill, 2026-12-21)
+
+"Then the whole noncommercial tag is irrelevant. The spike was about its usage. Can we spike any other way
+reliably?" The intent was to try a ready-made melody-conditioned model before training our own adapter; JASCO cannot
+sing lyrics, so that shortcut does not exist. The reliable stand-in for the adapter is A1/A2: they give ACE what an
+f0/timing adapter would (pitch and timing, no singer's timbre) through inputs ACE already has — codes for pitch and
+words, a voiceless noised start for register. If A1/A2 sound less synthetic and keep the melody, the adapter's
+outcome is shown and training it is justified (it removes the crutches: octave aliasing in the codes and the
+voiceless carrier). Proxy limits: a voiceless carrier can leak its own timbre (answer 4), which an adapter would
+not; so a loss on A1/A2 from timbre leak does not falsify the adapter, while a loss from melody/words does weaken it.
+A sharper, still training-free proxy is pitch-limited LM codes (route 2, about a day). A3/A4 test other directions
+(conversion, a natural singer), not the adapter.
+
 ## The four fields
 
 - **Question:** at equal melody and words, do K=2 covers of the Russian main song sound less synthetic to a blind
