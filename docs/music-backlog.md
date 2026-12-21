@@ -28,6 +28,8 @@ when it is done.
 - **Jazz style profile.** Asked 2026-12-21: will the weak beats be handled in jazz? Not today.
   - **Started 2026-12-21. First target: electro-swing** (swing-era melody and harmony over dance production,
     in the manner of Parov Stelar). Research: `docs/research/sources/2026-12-21-jazz-style/`.
+    Second stage: a `jazz_standard` profile (walking bass, comping, ii–V harmony, AABA), same design doc:
+    `docs/superpowers/specs/2026-12-21-electro-swing-profile-design.md`.
   - Beat weights are hard-coded (`scripts/music_spec/spec.py` `metric_weight`, `staged.py` `weight`): beat 1
     strongest, beat 3 next, 2 and 4 weak. The `Style` profile does not own them.
   - **Pushes:** a stressed syllable sung up to an eighth before a strong beat and held over it should count as on

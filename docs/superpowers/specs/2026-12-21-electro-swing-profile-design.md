@@ -211,11 +211,28 @@ What the result decides:
 - **Plumbing:** the style survives lead sheet → sidecar → `Spec.style`, and a sidecar without the key gives
   common practice.
 
+## Stage 2: jazz_standard
+
+Added at Kirill's request (2026-12-21): built after the electro-swing acceptance run, on the same `styles.py`,
+push rule, chord-quality tables, blue notes and per-style limits. Rules and numbers: the research report,
+*`jazz_standard` (second)*. Test song: the main Umka lyrics as a medium swing (about 120–160 bpm).
+
+- **Profile:** 4/4; bpm 100–200; `start_on_tonic` False (may open on ii); cadences PAC = ii–V–I, bII7–I or the
+  backdoor iv7–bVII7–I; HC = ends on V7 or a ii–V; a I–vi–ii–V turnaround at a section end counts as open; a
+  m7→7 pair a fifth apart is a local PD–D anywhere and need not resolve; 8-bar sections in AABA or ABAC.
+- **Accompaniment texture `jazz_standard`:** walking bass in quarters (root or bass note on 1, chord or scale
+  tones on 2–3, chromatic or scale approach on 4); rootless voicings 3-7-9-13 / 3-7-9-5 / 3-6-9 by voice
+  leading; comping drawn per chord from Charleston ~50 %, half notes ~25 %, quarters ~25 %; ride and hi-hat
+  on 2 and 4 in the drum stem; a two-feel bass (half notes) option for ballads.
+- **Swing and laying back:** only if the electro-swing timing spike shows that guide timing reaches ACE; then
+  per-part ratios (vocal 1.3–1.5, comp 1.6–2.0, ride 2.0–2.5) and vocal downbeats 20–30 ms late, at MIDI-render
+  time. Otherwise swing comes from the caption.
+- **Acceptance:** the jazz_standard draft passes its validators; electro-swing and common-practice snapshots
+  unchanged; ACE covers pass kappa ≥ 0.5 and the recall gates; MP3s next to a plain-ACE baseline.
+
 ## Non-goals
 
 These stay in `docs/music-backlog.md`:
-- `jazz_standard`;
-- walking bass, rootless comping, Charleston, laying back;
 - the dance-form arrangement (breakdowns, drops, which come from ACE and the caption);
 - quarter-tones;
 - new lyrics.
