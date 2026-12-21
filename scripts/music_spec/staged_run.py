@@ -119,8 +119,8 @@ def limits(st: staged.Style) -> str:
             + f"\n- surface: leaps of {st.gap_fill_from}+ semitones are followed by a step back, no leap over "
             f"{st.max_leap}, whole range at most {st.max_range} semitones"
             + (f"\n- also chord tones: intervals {list(st.stable_extensions)} above the root" if st.stable_extensions else "")
-            + ("\n- the leading tone rises to the tonic at V-I" if st.leading_tone_rises else "")
-            + ("\n- the seventh of a V7 in the melody falls by step" if st.seventh_falls else "")
+            + ("\n- the leading tone rises to the tonic at V-I" if st.voice_leading.leading_tone_rises else "")
+            + ("\n- the seventh of a V7 in the melody falls by step" if st.voice_leading.sevenths_fall else "")
             + style_limits(st))
 
 

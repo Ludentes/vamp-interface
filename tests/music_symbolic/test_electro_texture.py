@@ -180,7 +180,9 @@ def test_build_score_stage_default_is_the_nocturne(tmp_path):
 def test_build_refuses_a_style_without_a_texture(tmp_path, monkeypatch):
     from scripts.music_spec import styles
     from scripts.music_symbolic import build
-    monkeypatch.setitem(styles.STYLES, "jazz_standard", dataclasses.replace(styles.COMMON_PRACTICE, name="jazz_standard"))
+    # Style.texture names the texture (Task 28): this style names one the renderer has not built yet
+    monkeypatch.setitem(styles.STYLES, "jazz_standard", dataclasses.replace(styles.COMMON_PRACTICE, name="jazz_standard",
+                                                                            texture="jazz_swing"))
     ctx = _ctx(_electro_draft(tmp_path, "jazz_standard"), tmp_path / "out")
     with pytest.raises(ValueError, match="no accompaniment texture for style 'jazz_standard'"):
         build.stage_score(ctx)

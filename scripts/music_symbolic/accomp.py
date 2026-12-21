@@ -341,10 +341,9 @@ def check_rules(song, notes: list[PNote]) -> dict:
 
 
 # ---------------------------------------------------------------- textures by style
-# The nocturne texture above is the default; a style profile may name another (design
-# docs/superpowers/specs/2026-12-21-electro-swing-profile-design.md, *Guide accompaniment*). A style with no texture
-# fails the build with its name: there is no silent fallback to the nocturne.
-STYLE_TEXTURE = {"common_practice": "nocturne", "electro_swing": "electro_swing"}
+# The nocturne texture above is the default; a style profile names its texture (Style.texture, composer-fundamentals
+# design, *Style as data*). A style whose texture is not built here fails the build with its name: there is no
+# silent fallback to the nocturne.
 TEXTURES = ("nocturne", "electro_swing")
 
 ES_BASS_RANGE = (BASS_LO, BASS_HI + 12)  # root A1..G#2 on 1, its fifth on 3, the root an octave up on the and of 4
@@ -354,9 +353,14 @@ ES_STAB_OFFSETS = (1.5, 3.5)             # the "and" of 2 and the "and" of 4 (qu
 
 
 def texture_for(style: str) -> str:
-    if style not in STYLE_TEXTURE:
-        raise ValueError(f"no accompaniment texture for style {style!r}; textures exist for {sorted(STYLE_TEXTURE)}")
-    return STYLE_TEXTURE[style]
+    """The accompaniment texture of a style (Style.texture); ValueError for an unknown style or a texture not built
+    yet."""
+    from scripts.music_spec.styles import STYLES
+    st = STYLES.get(style)
+    if st is None or st.texture not in TEXTURES:
+        built = sorted(n for n, s in STYLES.items() if s.texture in TEXTURES)
+        raise ValueError(f"no accompaniment texture for style {style!r}; textures exist for {built}")
+    return st.texture
 
 
 def _chord_at(spans, t: float):

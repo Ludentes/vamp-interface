@@ -8,6 +8,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
+from .harmony import KINDS, MODES, NONCHORD_TYPES
+
 @dataclass(frozen=True)
 class Cadence:
     """A cadence as a pattern over chord readings (harmony.ChordReading) on harmonic arrival (composer-fundamentals
@@ -88,6 +90,30 @@ class Form:
 
 
 @dataclass(frozen=True)
+class HarmonicRhythm:
+    """How often chords change (composer-fundamentals design, *Style as data*). per_bar: chords written in one bar
+    (min, max; a bar's chords split it evenly; 0 = a bar may hold the previous chord). on_beats_only: every change
+    falls on a beat (two chords split the bar in halves, today's format, which is always allowed). band: the score's
+    band of changes per sung bar."""
+    per_bar: tuple = (1, 2)
+    on_beats_only: bool = True
+    band: tuple = (0.5, 2.0)
+
+
+@dataclass(frozen=True)
+class VoiceLeading:
+    """The surface's voice-leading duties. leading_tone_rises: into a tonic arrival; sevenths_fall: the seventh of a
+    dominant-function dominant seventh falls by step; parallels: "report" (the held-out score only) or "forbid" (a
+    surface violation, melody against bass at chord changes); nonchord_types: the harmony.nonchord_type types the
+    melody may use; six_four_check: second-inversion triads must be cadential, passing or over a pedal."""
+    leading_tone_rises: bool = True
+    sevenths_fall: bool = True
+    parallels: str = "report"
+    nonchord_types: frozenset = frozenset(t for t in NONCHORD_TYPES if t != "unprepared")
+    six_four_check: bool = True
+
+
+@dataclass(frozen=True)
 class Style:
     """Everything stylistic the validators use, so the stage order stays and the rules change per style.
 
@@ -100,8 +126,6 @@ class Style:
     closing: frozenset         # cadences that sound final (a comma mid-section must not get one)
     open_: frozenset           # cadences that leave a question (at least one line needs one)
     stable_extensions: tuple = ()   # intervals above the root sung as chord tones besides the chord's own
-    leading_tone_rises: bool = True
-    seventh_falls: bool = True
     skeleton_step_share: float = 0.75
     skeleton_max_leap: int = 9
     gap_fill_from: int = 7
@@ -126,7 +150,19 @@ class Style:
     min_syllable_s: float = 0.15                 # rhythm and score_spec gate G5: shortest sung syllable
     syncopation: SyncopationRules = SyncopationRules()   # pushes, named patterns, the score's band, rhythm caps
     form: Form = Form()                          # plan and rhythm: pickups, bars per line
-    chord_menu: tuple = ()                       # MenuEntry overrides: these figures read as listed (harmony)
+    chord_menu: tuple = ()                       # MenuEntry overrides: these figures read as listed (harmony);
+    #                                              never a limit on which chords a style uses (allowed_kinds is)
+    # Style as data (composer-fundamentals design, *Style as data, form and the briefs slice*): each default
+    # reproduces today's common-practice behaviour.
+    modes: frozenset = frozenset({"major", "minor"})   # plan: the declared key's allowed modes (harmony.MODES)
+    allowed_kinds: frozenset = frozenset(KINDS)  # harmony: the reading kinds the style uses (default: every kind)
+    deceptive: bool = True                       # harmony: V7/x to the chord a step above x confirms an applied chord
+    open_line_required: bool = True              # harmony: at least one line ends on an open_ cadence
+    harmonic_rhythm: HarmonicRhythm = HarmonicRhythm()   # harmony validator and the score's band
+    voice_leading: VoiceLeading = VoiceLeading()  # surface: tendency tones, parallels, non-chord types, six-four
+    chord_scales: bool = False                   # surface and score: a chord-scale tension counts as stable
+    texture: str = "nocturne"                    # renderer: accompaniment texture (accomp)
+    feel: str = "straight"                       # renderer: straight, swing or shuffle
 
 
 def chord_quality(c) -> str:
@@ -197,8 +233,10 @@ ELECTRO_SWING = Style(
                           "degree", "Electro swing")),
     dominant_needs_seventh=True,         # V7, not V
     ii_predominant_qualities=("m7", "hdim7", "m"),   # the ii is a predominant only as m7, ø7 or a minor triad
-    leading_tone_rises=False,            # the leading tone may stay, as the 7th of Imaj7
-    seventh_falls=True,
+    # the leading tone may stay, as the 7th of Imaj7; the six-four check was common practice's only (by name)
+    voice_leading=VoiceLeading(leading_tone_rises=False, sevenths_fall=True, six_four_check=False),
+    texture="electro_swing",
+    feel="straight",
     stress_on_beat=0.8,                  # pushes count as on the beat
     meters=frozenset({"4/4"}),
     bpm_range=(115, 130),                # house tempo; default 122 in the brief
@@ -213,6 +251,54 @@ ELECTRO_SWING = Style(
     handbook=("How chords are built", "How chords resolve", "Electro-swing"),
 )
 STYLES = {s.name: s for s in (COMMON_PRACTICE, ELECTRO_SWING)}
+
+KNOWN_MODES = MODES
+KNOWN_TEXTURES = ("nocturne", "electro_swing", "blues_shuffle", "jazz_swing", "soul_jazz_riff")
+KNOWN_FEELS = ("straight", "swing", "shuffle")
+PARALLELS = ("report", "forbid")
+
+
+def check_profile(st: Style) -> list[str]:
+    """What is wrong with a profile's data, in plain language (empty: it loads). Names an unknown mode, cadence key,
+    texture, feel, parallels rule or non-chord type, a chord-menu kind outside allowed_kinds, and a meter grouping
+    meter.Metre does not accept."""
+    out = []
+    for m in sorted(st.modes - set(KNOWN_MODES)):
+        out.append(f"{st.name}: unknown mode {m!r}; known: {list(KNOWN_MODES)}")
+    for k in sorted(st.allowed_kinds - set(KINDS)):
+        out.append(f"{st.name}: unknown chord kind {k!r} in allowed_kinds; known: {list(KINDS)}")
+    for c in [st.final, *sorted(st.closing), *sorted(st.open_)]:
+        if c not in st.cadences:
+            out.append(f"{st.name}: cadence {c!r} is not among its cadences {sorted(st.cadences)}")
+    if st.texture not in KNOWN_TEXTURES:
+        out.append(f"{st.name}: unknown texture {st.texture!r}; known: {list(KNOWN_TEXTURES)}")
+    if st.feel not in KNOWN_FEELS:
+        out.append(f"{st.name}: unknown feel {st.feel!r}; known: {list(KNOWN_FEELS)}")
+    if st.voice_leading.parallels not in PARALLELS:
+        out.append(f"{st.name}: parallels must be one of {list(PARALLELS)}, not {st.voice_leading.parallels!r}")
+    for t in sorted(st.voice_leading.nonchord_types - set(NONCHORD_TYPES)):
+        out.append(f"{st.name}: unknown non-chord type {t!r}; known: {list(NONCHORD_TYPES)}")
+    for e in st.chord_menu:
+        if e.kind not in st.allowed_kinds:
+            out.append(f"{st.name}: chord menu entry {e.figure} reads as {e.kind!r}, outside its allowed_kinds")
+    if st.meter_groups:
+        from .meter import Metre
+        for ts, groups in sorted(st.meter_groups.items()):
+            for g in groups:
+                try:
+                    Metre(ts, g)
+                except ValueError as e:
+                    out.append(f"{st.name}: meter {ts} grouping {g!r} is not accepted ({e})")
+    return out
+
+
+def _check_all() -> None:
+    problems = [p for st in STYLES.values() for p in check_profile(st)]
+    if problems:
+        raise ValueError("style profiles do not load: " + "; ".join(problems))
+
+
+_check_all()
 
 
 def style_of(a: dict) -> Style:

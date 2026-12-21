@@ -325,7 +325,7 @@ def validate_harmony(lines: list[Line], a: dict) -> list[str]:
                      f"{syms[-2] + ' ' if len(syms) > 1 else ''}{syms[-1]}")
         for j in prog.unconfirmed():
             v.append(f"line {i + 1}: " + unconfirmed_message(prog.readings[j], key))
-        if st.name == COMMON_PRACTICE.name and prog.six_four_violations():
+        if st.voice_leading.six_four_check and prog.six_four_violations():
             v.append(f"line {i + 1}: a second-inversion chord must be cadential (I6/4 before V), passing or over a "
                      "pedal")
     if v:

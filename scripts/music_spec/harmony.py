@@ -561,7 +561,7 @@ def _rule_applied(i: int, ctx: _Ctx) -> ChordReading | None:
     borrowed = key.mode == "major" and p.quality == "maj" and _core_pcs(c) <= KeySpec(key.tonic, "minor").pcs
     if (p.quality == "dom" or (p.quality == "maj" and not p.seventh and not borrowed)) \
             and (n.root - c.root) % 12 in (1, 2) and j == i + 1 \
-            and getattr(ctx.style, "deceptive", True) and expected != name_pc(key.tonic):
+            and ctx.style.deceptive and expected != name_pc(key.tonic):
         tname = _target_name(c)
         x = _target_numeral(expected, key, tname)
         hit = _applied_figure(c, p.quality, p.inversion, p.seventh, KeySpec(tname, "major"))
@@ -862,7 +862,7 @@ def _extensions(r: ChordReading, key: KeySpec, style) -> frozenset[int]:
     root = name_pc(r.root)
     ivs = tuple(getattr(style, "stable_extensions", ())) + tuple(getattr(style, "extensions", {}).get(r.quality, ()))
     out = {(root + i) % 12 for i in ivs}
-    if getattr(style, "chord_scales", False):
+    if style.chord_scales:
         avail, avoid = chord_scale(r, key, style)
         out |= avail - avoid - r.pcs
     return frozenset(out)
@@ -921,7 +921,8 @@ def _tendencies(prog: "Progression", i: int) -> list[Tendency]:
     r, nxt, key, st = prog.readings[i], prog._at(i + 1), prog.key, prog.style
     tonic, root = name_pc(key.tonic), name_pc(r.root)
     out = []
-    if getattr(st, "leading_tone_rises", True) and r.function != "T" and nxt is not None \
+    vl = st.voice_leading
+    if vl.leading_tone_rises and r.function != "T" and nxt is not None \
             and nxt.function == "T" and nxt.degree == 1:
         out.append(Tendency((tonic + 11) % 12, +1, "the leading tone rises to the tonic"))
     if r.kind == "applied":
@@ -934,7 +935,7 @@ def _tendencies(prog: "Progression", i: int) -> list[Tendency]:
     if r.kind == "aug6":
         out.append(Tendency(root, -1, "the augmented sixth resolves outward"))
         out.append(Tendency((root + 10) % 12, +1, "the augmented sixth resolves outward"))
-    elif getattr(st, "seventh_falls", True) and r.quality == "dom" and r.function != "T":
+    elif vl.sevenths_fall and r.quality == "dom" and r.function != "T":
         out.append(Tendency((root + 10) % 12, -1, f"the seventh of {r.symbol} falls"))
     if r.kind == "mixture" and (tonic + 8) % 12 in r.pcs:
         out.append(Tendency((tonic + 8) % 12, -1, "b6 falls to 5"))
@@ -942,6 +943,9 @@ def _tendencies(prog: "Progression", i: int) -> list[Tendency]:
         out.append(Tendency((tonic + 1) % 12, -1, "b2 falls to the leading tone"))
     return out
 
+
+
+NONCHORD_TYPES = ("suspension", "anticipation", "passing", "neighbour", "appoggiatura", "escape", "unprepared")
 
 
 def nonchord_type(prev: int | None, pitch: int, nxt: int | None, held_from_previous_chord: bool) -> str:
