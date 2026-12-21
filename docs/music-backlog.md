@@ -29,6 +29,10 @@ when it is done.
 - **Plan (Kirill, 2026-12-21):** spike first with non-commercial parts allowed → non-commercial pipeline for the winner
   → commercial rebuild. Spike: `docs/research/2026-12-21-spike-no-synthetic-voice.md` (RU; arms: control, split guide,
   voiceless guide, SVC guide; blind listening with duplicate and known-different checks).
+- **Adversarial review of the no-voice ideas (2026-12-21)**: `exp_output/spike_no_voice/adversarial_review.md`. Code
+  aliasing likely does not explain RU K=0 note moves (register prior instead); the spike now tests "Awata out of the
+  start" only; training needs its own 1-2 day adapter pilot. Missed routes to try: self-cover, ACE timbre reference at
+  K=2, K=1, cover strength < 1 with K=2, low-note-only start, hints as start.
 - **Remove the middle man: score straight into ACE** (Kirill, 2026-12-21: "We are scatter gathering again. VoiceBank -
   music - ACE. Why not remove the middle man?"). Researched: `docs/research/2026-12-21-ace-direct-conditioning.md`,
   archive `exp_output/ace_direct/`. Findings: ACE's 5 Hz codes are local 200 ms FSQ indices (6 digits); two digits

@@ -18,6 +18,34 @@ Sequence this spike opens: spike (this doc) → non-commercial pipeline for the 
 `2026-12-21-ace-direct-conditioning.md`, or a commercial-clear SVC). Electro-swing keeps GPU priority; the GPU arms
 run when it is done.
 
+## Revised after the adversarial review (2026-12-21)
+
+Review: `exp_output/spike_no_voice/adversarial_review.md`. It supersedes parts of the sections below; where they
+disagree, this section wins.
+
+- **What the spike can answer:** "does taking Awata out of the noised start make covers less synthetic at equal
+  melody and words?" It cannot justify training the adapter: if the split guide wins, that pipeline is already
+  commercial-clear and can ship; if it loses to carrier leak, that does not count against an adapter. The training
+  decision needs its own 1-2 day adapter pilot (which must also cover the 8-step turbo model, f0 from separated
+  vocals, and over-fitting to ACE's own melodies).
+- **Main flaw fixed:** the old sine/flute carriers are flat lines rendered from the score, while A0 has natural pitch
+  motion, so A1/A2 would have measured flatness, not timbre. The carrier is now built from A0's extracted f0 and
+  loudness envelope.
+- **Weak premises, tested first on CPU:** idea 1 (synthetic sound enters via the start) rests on one MFCC contrast
+  that moved the wrong way when the listener's verdict improved; idea 2's explanation (pitch-digit aliasing causes
+  RU K=0 note moves) is likely wrong — the full code is distinct for 34-37 of 37 notes and EN keeps the same low notes,
+  pointing at ACE's register prior. Pitch-limited codes (route 2) are likely blunter, not sharper.
+- **Arms now:** a 2x2 of {codes from Awata / from the f0-following carrier} x {start from Awata / from the carrier};
+  self-cover (start from an A0 ACE take: ACE's own voice on our notes and word timing); an ACE-voice timbre reference
+  at K=2. A2 (voiceless everything) dropped: its word loss is certain (sine recall was 0.00). A3/A4 come after these.
+- **Listening:** at least 8 blind forced-choice trials per comparison, pass at 7/8; at most about 3 comparisons per
+  session. Timbre anchor at equal pitch motion: A0 at K=2 against K=3. The old flat-guide anchor tests flatness only.
+- **Gates:** recall differences under about 0.07 are GigaAM noise; kappa penalises pitch motion, so note hits lead.
+- **CPU falsifiers before any GPU arm:** in-note motion on existing K=0 takes; encode the guide shifted by ±6/±12
+  semitones and compare code agreement; count candidate notes per frame for the RU score under digit 0+2.
+- **Missed routes logged:** K=1; cover strength below 1 with K=2; a start from the guide only on low notes or from a
+  smoothed latent; the hints as the start (one take settles it).
+
 ## Reframed (Kirill, 2026-12-21)
 
 "Then the whole noncommercial tag is irrelevant. The spike was about its usage. Can we spike any other way
