@@ -170,7 +170,10 @@ Workarounds we should not need, kept here so they are ready if the main route st
   capabilities with tests. And built, not only checked (Kirill: "We don't just test for this. We need to build for
   this as well. So when we want blues or jazz they become the tools we use."): the composer must produce these devices
   and the renderer must play them; first consumers are a `blues` style and a `jazz_standard` style, each ending in an
-  acceptance song. Step 1: research and audit of current support,
+  acceptance song. Order (Kirill, 2026-12-21: "We can't really build jazz or electroswing without those tools
+  supported"): fundamentals first, genres on top. The running electro-swing acceptance run finishes as a baseline
+  and probe (pushes, swing, the no-push twin), not as the finished genre; electro-swing is rebuilt on the fundamentals
+  together with blues and jazz_standard. Step 1: research and audit of current support,
   `docs/research/2026-12-21-composer-fundamentals-audit.md`; then design (brainstorming), plan, build.
 
 - **Meters (Kirill asked 2026-12-21: how are other meters, e.g. 5/4, supported?)** Checked in code the same day:

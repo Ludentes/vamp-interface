@@ -2,6 +2,10 @@
 
 Status: started 2026-12-21 (Kirill: "Start the plan"). Compose stage runs now (no GPU); guide render waits for the EN/RU guide-fix results. Ruling on the open question: this run keeps to the voice the fixes pick; other guide-voice routes stay in the backlog.
 
+Scope note (Kirill, 2026-12-21): electro-swing and jazz cannot really be built before the fundamentals (chromatic
+harmony, weak-beat genres, meters) are composer tools. This run finishes as a baseline and probe; the genre is rebuilt
+on the fundamentals (`docs/research/2026-12-21-composer-fundamentals-audit.md`, backlog *Fundamentals first*).
+
 Goal: the main v3 song as electro-swing, in English and Russian, ready to listen to next to a plain-ACE baseline. This happens in vamp-interface and is not part of the public repo.
 
 ## Starts when
