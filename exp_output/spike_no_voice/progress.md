@@ -50,3 +50,18 @@ Spec: docs/research/2026-12-21-spike-no-synthetic-voice.md. Appended after each 
 - Falsifier 3 (`probes/mask_candidates.py`, `results/mask_candidates.md`) done; falsifiers 1 and 2 running.
 - Self-cover start source (decided before any take): a fresh A0-cell take at seed 5 (outside the listened seeds 1-4,
   so no self-cover trial is compared with its own source take), made by this driver with A0's workflow.
+
+## Milestone: CPU falsifiers 2 and 3 done; 1 deferred to GPU separation
+
+- results/falsifiers.md. F2: upward +6/+12 shifts alias at the 80 ms-delay ceiling (d0+d2 joint 0.44/0.40 vs 0.42),
+  downward -12 does not (0.08); asymmetric, matches ACE's all-upward RU errors. F3: d0+d2 mask on voice-like sources
+  admits a median 3-4 notes, +-1 neighbour in 39-58 % of frames -> route 2 (pitch-limited LM codes) dropped.
+- F1 (K-dose in-note motion): separation of K=0/1/3 takes on CPU ~1.8 h/take at load ~40 -> stopped (killed my own
+  k_motion job), reruns with GPU separation after "GPU free".
+- A0/ANCHOR measurements on CPU: guide leak vs A0 guide and pitch motion done; note hits running.
+
+## Waiting for "GPU free"
+
+CPU prep done: guides (recon, sine, flute, f0car), driver, sweep_v2.sh, measure.sh, summarize.py, make_listening.py,
+score_listening.py. Next on GPU: own ComfyUI on 8244 (systemd-run --user --scope -p MemoryMax=32G, --cache-none),
+k_motion with GPU separation, then sweep_v2.sh, score.py, measure.sh, summarize.py, make_listening.py.
