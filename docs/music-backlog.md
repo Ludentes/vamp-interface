@@ -22,6 +22,10 @@ when it is done.
   to the guide voice by the copy check), still audible in `umka_v3b_en_cover_fix_1`. Not reverb or ringing. Suspects: ACE copies
   the synthetic guide singer's timbre and its flat, stepwise pitch line. Next: measure in-note pitch movement and vibrato
   (guide vs K=0 vs K=2), then try a humanised guide (vibrato, slides, drift), K=1-1.5, and a copy-check gate in picks.
+  Principle (2026-12-21): the guide may pass ACE only what we control: notes, rhythm, word timing. Its voice timbre,
+  pitch micro-contour, room and accompaniment sound must not survive. The FSQ melody codes carry little of these; the
+  noised-start latent (K=2 keeps about 10% of the guide signal) carries all of them. So test start latents that hold
+  our melody without the synthetic singer: a humanised or different guide voice, a plain-tone guide, or a smoothed latent.
 - **Russian main song on the G4 guide with K=2** (4 seeds): if it works, one guide height serves both languages.
 - **Buzz** (provisional gate) fails in most K=2 takes; not investigated.
 - **Old nocturne captions name a composer** (`exp_output/final_v3/scripts/ace_common.py`); rewrite as a style description.
