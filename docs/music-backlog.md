@@ -187,6 +187,11 @@ Workarounds we should not need, kept here so they are ready if the main route st
   non-functional harmony, chromatic/modal chord moves, straight-eighth syncopation and anticipations, comping and riff
   bass patterns, form beyond verse/chorus, arrangement roles (piano, bass, drums,
   horns).
+- **Compare with existing music frameworks (Kirill, 2026-12-21):** "strange that we missed those, others don't have
+  those; and if they do, what else did we miss?" Research running: music21, Tonal, Band-in-a-Box, Impro-Visor,
+  Hooktheory, GTTM/Melisma, CHORAL, jazz chord grammars, Magenta/Anticipatory/ChatMusician/MuseCoco/FIGARO,
+  lyrics-to-melody systems; reuse with licences; why we missed it (process gap); added fundamentals.
+  `docs/research/2026-12-21-music-frameworks-comparison.md`, archive `exp_output/music_frameworks/`.
 - **Other fundamentals to review (Kirill: "Let's review what other fundamentals we are forgetting", 2026-12-21).**
   Candidates, with a quick code check (`scripts/music_spec/`) where done:
   - Scales and modes: only major and minor degree tables; no Dorian, Mixolydian, Phrygian, Lydian, harmonic/melodic
