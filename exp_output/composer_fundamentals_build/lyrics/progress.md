@@ -1,0 +1,3 @@
+- 2026-12-21 Task 43 blues lyrics: Kimi raw1 drafted (stress/wording weak), hand-rewritten; dictionary_problems [], facts 9 lines, AA pairs 1.0; outside commits: raw drafts here
+- Task 46 jazz lyrics: Kimi raw1 weak, hand-rewritten; dictionary_problems [], facts 4 lines, A lines identical stress pattern
+- Task 49 modal lyrics: hand-adapted from v3 (no Kimi); dictionary_problems [], facts 8 lines, all trochaic 8
