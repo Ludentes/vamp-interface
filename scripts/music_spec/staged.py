@@ -202,8 +202,9 @@ def validate_plan(lines: list[Line], a: dict) -> list[str]:
     if len(L) != len(lines):
         return v + [f"plan has {len(L)} lines, the lyrics have {len(lines)}"]
     for i, l in enumerate(L):
-        if not isinstance(l.get("bars"), int) or not 1 <= l["bars"] <= 4:
-            v.append(f"line {i + 1}: bars must be a whole number 1-4")
+        lo_bars, hi_bars = st.form.bars_per_line
+        if not isinstance(l.get("bars"), int) or not lo_bars <= l["bars"] <= hi_bars:
+            v.append(f"line {i + 1}: bars must be a whole number {lo_bars}-{hi_bars}")
         if not re.fullmatch(r"[A-Z]'*", str(l.get("group", ""))):
             v.append(f"line {i + 1}: group must be a capital letter, optionally primed (A, A', B)")
         elif meter_ok and isinstance(l.get("bars"), int) and \
@@ -428,11 +429,25 @@ TRIPLETS = {"1/3": Fraction(1, 3), "2/3": Fraction(2, 3), "4/3": Fraction(4, 3)}
 #                                                     sixteenth, eighth and quarter (written, never searched for)
 
 
+def split_pickup(text: str) -> tuple[str, str]:
+    """"pickup: 2 | 4 2 10" -> ("2", " 4 2 10"): the tokens sung before the line's first barline (in the previous
+    line's last bar) and the rest. ("", text) without a pickup."""
+    m = re.fullmatch(r"\s*pickup:([^|]*)\|(.*)", text, re.S)
+    return (m.group(1), m.group(2)) if m else ("", text)
+
+
+def pickup_length(text: str):
+    """The pickup's length in eighths (0 without one)."""
+    head, _ = split_pickup(text)
+    return sum((d for _, d in parse_rhythm(head)), Fraction(0) if "/" in head else 0.0)
+
+
 def parse_rhythm(text: str):
     """-> [(kind, eighths)] with kind 'n' (syllable), '_' (melisma slot) or '~' (rest). Eighths in steps of a 32nd
-    (floats, as before) or a triplet 1/3, 2/3, 4/3 (exact Fractions)."""
+    (floats, as before) or a triplet 1/3, 2/3, 4/3 (exact Fractions). A leading "pickup: ... |" counts as tokens."""
     out = []
-    for tok in text.replace("|", " ").split():
+    head, body = split_pickup(text)
+    for tok in (head + " " + body if head else text).replace("|", " ").split():
         kind = tok[0] if tok[0] in "_~" else "n"
         body = tok[1:] if kind != "n" else tok
         if body in TRIPLETS:
@@ -478,11 +493,12 @@ def dur_text(d) -> str:
 
 def rhythm_slots(lines: list[Line], a: dict):
     """Per line: [(onset in eighths from the line start, dur, kind, syllable index or None)]. Exact Fractions in a
-    line with triplets, floats (as before) otherwise."""
+    line with triplets, floats (as before) otherwise. Pickup slots have negative onsets (the previous bar)."""
     out = []
     for i, rl in enumerate(a["rhythm"]["lines"]):
         toks = parse_rhythm(rl["rhythm"])
-        t, k, row = (Fraction(0) if any(is_tuplet(d) for _, d in toks) else 0.0), 0, []
+        exact = any(is_tuplet(d) for _, d in toks)
+        t, k, row = -(Fraction(pickup_length(rl["rhythm"])) if exact else pickup_length(rl["rhythm"])), 0, []
         for kind, d in toks:
             row.append((t, d, kind, k if kind == "n" else None))
             k += kind == "n"
@@ -673,6 +689,7 @@ def validate_rhythm(lines: list[Line], a: dict) -> list[str]:
     except ValueError as e:
         return [str(e)]
     st = style_of(a)
+    pk = [pickup_length(r["rhythm"]) for r in R]   # eighths sung before each line's first barline
     pushes: list[tuple[int, str]] = []   # (line index, syllable) of every pushed stressed syllable
     n_stressed = 0
     for i, (row, L, pl) in enumerate(zip(slots, lines, p["lines"])):
@@ -681,7 +698,18 @@ def validate_rhythm(lines: list[Line], a: dict) -> list[str]:
             v.append(f"line {i + 1}: {n_syl} syllable notes, the line has {len(L.tokens)} syllables "
                      f"({' '.join(L.tokens)})")
             continue
-        total = sum(s[1] for s in row)
+        if pk[i] and not st.form.pickups:
+            v.append(f"line {i + 1}: pickups are not allowed in the {st.name} style")
+            continue
+        if pk[i] and i > 0:   # the pickup sounds in the previous line's last bar, in its closing rest
+            before = 0
+            for s_ in reversed(slots[i - 1]):
+                if s_[2] != "~":
+                    break
+                before += s_[1]
+            if before < pk[i] - 1e-9:
+                v.append(f"line {i + 1}: the pickup needs {pk[i]:g} eighths of rest at the end of line {i}")
+        total = sum(s[1] for s in row) - pk[i]
         if abs(total - pl["bars"] * bar) > 1e-6:
             v.append(f"line {i + 1}: lasts {total:g} eighths, the plan gives {pl['bars']} bars = {pl['bars'] * bar:g}")
             continue
@@ -723,6 +751,7 @@ def validate_rhythm(lines: list[Line], a: dict) -> list[str]:
         # straight into the next line (en_S1 "2 _1 _1", flagged by the phrase checker)
         last_note = [s_ for s_ in row if s_[2] != "~"][-1]
         rest_after = sum(s_[1] for s_ in row[row.index(last_note) + 1:])
+        rest_after = max(0, rest_after - (pk[i + 1] if i + 1 < len(pk) else 0))   # the next line's pickup sings there
         if last_note[1] + min(rest_after, 2) < 3:
             what = "melisma" if last_note[2] == "_" else f"syllable '{L.tokens[-1]}'"
             v.append(f"line {i + 1}: the line's last note (the {what}) is short ({last_note[1]:g} eighths) with "
@@ -852,7 +881,7 @@ def validate_surface(lines: list[Line], a: dict) -> list[str]:
             v.append(f"line {i + 1}: the line must end on its skeleton's last note")
         # a pushed stressed syllable is judged against the chord at its felt position, the next chord (builder-
         # check ruling); across the line end that is the next line's first chord
-        line_len = sum(x[1] for x in line)
+        line_len = sum(x[1] for x in line) - pickup_length(a["rhythm"]["lines"][i]["rhythm"])   # from the barline
         syl_on = [x[0] for x in slots if x[3] == "n"]
         nxt_line = next((x[0] for x in notes[i + 1][0] if x[3] == "n"), None) if i + 1 < len(notes) else None
         fpos = []
@@ -872,6 +901,8 @@ def validate_surface(lines: list[Line], a: dict) -> list[str]:
         def chord_for(k) -> tuple[int, int]:
             """(line, chord index) of the chord a note is judged against: across the line end, the next line's
             first chord."""
+            if fpos[k] < -1e-6:   # a pickup: under the previous line's last chord (the first chord before line 1)
+                return (i - 1, len(progs[i - 1].readings) - 1) if i else (i, 0)
             if fpos[k] >= line_len - 1e-6 and i + 1 < len(h["lines"]):
                 return i + 1, 0
             return i, chord_at(fpos[k])
@@ -952,7 +983,19 @@ def assemble(lines: list[Line], a: dict, lyrics_rel: str, title: str = "") -> st
            f"meter: {p['meter']}", *([f"groups: {p['meter_groups']}"] if p.get("meter_groups") else []),
            f"key: {p['key']}", f"bpm: {p['bpm']}", f"lyrics: {lyrics_rel}",
            f"style: {style_of(a).name}"]  # compose.py copies it into the sidecar; Spec.style reads it there
-    notes = surface_notes(lines, a)
+    notes = [list(row) for row, _ in surface_notes(lines, a)]
+    pk = [pickup_length(r["rhythm"]) for r in a["rhythm"]["lines"]]
+    for i in range(1, len(notes)):   # a pickup sings in the previous line's closing rest
+        need = pk[i]
+        while need > 1e-9 and notes[i - 1] and notes[i - 1][-1][3] == "~":
+            t, d, pitch, kind, si = notes[i - 1].pop()
+            if d > need + 1e-9:
+                notes[i - 1].append((t, d - need, pitch, kind, si))
+            need -= min(d, need)
+    bar = bar_8ths(p["meter"])
+    if pk and pk[0]:   # the first line's pickup: an intro bar of rests ending in it
+        lead_in = (-pk[0]) % bar
+        notes[0] = ([(-bar, lead_in, None, "~", None)] if lead_in else []) + notes[0]
     section = None
     for i, L in enumerate(lines):
         if L.section != section:
@@ -963,10 +1006,11 @@ def assemble(lines: list[Line], a: dict, lyrics_rel: str, title: str = "") -> st
             out.append(f"% {section}")
             if p["lines"][i].get("key") is not None:   # a section key: compose.py reads it as a key change
                 out.append(f"key: {p['lines'][i]['key']}")
-            out.append("chords: " + " | ".join(a["harmony"]["lines"][j]["chords"] for j in idx))
+            out.append("chords: " + ("- | " if i == 0 and pk and pk[0] else "")   # no chord over the intro bar
+                       + " | ".join(a["harmony"]["lines"][j]["chords"] for j in idx))
         toks = []
         key = line_key(a, i)
-        for t, d, pitch, kind, si in notes[i][0]:
+        for t, d, pitch, kind, si in notes[i]:
             name = None if pitch is None else key.spell(pitch)
             toks.append(f"~:{dur_text(d)}" if kind == "~" else f"_:{name}:{dur_text(d)}" if kind == "_" else
                         f"{L.tokens[si]}:{name}:{dur_text(d)}")

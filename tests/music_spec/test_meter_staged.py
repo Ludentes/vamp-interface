@@ -239,3 +239,90 @@ def test_no_timing_without_tuplets(tmp_path):
     _, lyr = lines2(tmp_path)
     _, _, side = write_draft(tmp_path, LEAD_5_4.format(lyr=lyr))
     assert "timing" not in side
+
+
+# ---- Task 23: pickups and longer lines ---------------------------------------------------------------------
+
+LYR4 = "lang: en\n[verse]\nThe l+ight is l+ow,\nThe n+ight is l+ong,\nThe r+oad is c+old,\nThe w+ind is str+ong.\n"
+STRAIGHT = "~2 2 2 2 | 6 ~2"
+PICKUP = "pickup: 2 | 4 2 10"       # 'the' a quarter before the barline, night on the downbeat, long held
+
+
+def pickup_arts(style, rhythms=(STRAIGHT, PICKUP, STRAIGHT, STRAIGHT)):
+    return {"plan": {"meter": "4/4", "key": "C", "bpm": 90, "climax_line": 1,
+                     "lines": [{"bars": 2, "group": g} for g in "ABCD"]},
+            "harmony": {"lines": [{"chords": "C | G", "cadence": "HC"}, {"chords": "F | C", "cadence": "PC"},
+                                  {"chords": "C | G", "cadence": "HC"}, {"chords": "G7 | C", "cadence": "PAC"}]},
+            "skeleton": {"lines": [{"notes": "E4 | D4"}, {"notes": "F4 | E4"}, {"notes": "E4 | D4"},
+                                   {"notes": "D4 | C4"}]},
+            "rhythm": {"lines": [{"rhythm": r} for r in rhythms]},
+            "surface": {"lines": [{"pitches": "E4 F4 E4 D4"}, {"pitches": "G4 F4 A4 E4"},
+                                  {"pitches": "E4 F4 E4 D4"}, {"pitches": "D4 F4 E4 C4"}]},
+            "style": style}
+
+
+def lines4(tmp_path):
+    p = tmp_path / "four.en.txt"
+    p.write_text(LYR4, encoding="utf-8")
+    return staged.facts(p), p
+
+
+def test_pickup_slots_have_negative_onsets(tmp_path):
+    L, _ = lines4(tmp_path)
+    rows = staged.rhythm_slots(L, pickup_arts("common_practice"))
+    assert [(s[0], s[1], s[2]) for s in rows[1]] == [(-2.0, 2.0, "n"), (0.0, 4.0, "n"), (4.0, 2.0, "n"),
+                                                     (6.0, 10.0, "n")]
+
+
+def test_pickup_passes_the_stress_rule_where_allowed(tmp_path):
+    L, _ = lines4(tmp_path)
+    with meter_style(form=styles.Form(pickups=True)):
+        assert staged.validate_rhythm(L, pickup_arts("t_meter")) == []
+
+
+def test_pickup_rejected_in_common_practice(tmp_path):
+    L, _ = lines4(tmp_path)
+    assert staged.validate_rhythm(L, pickup_arts("common_practice")) == [
+        "line 2: pickups are not allowed in the common_practice style"]
+
+
+def test_pickup_needs_rest_at_the_end_of_the_line_before(tmp_path):
+    L, _ = lines4(tmp_path)
+    with meter_style(form=styles.Form(pickups=True)):
+        v = staged.validate_rhythm(L, pickup_arts("t_meter", ("~2 2 2 2 | 8", PICKUP, STRAIGHT, STRAIGHT)))
+        assert "line 2: the pickup needs 2 eighths of rest at the end of line 1" in v
+        # the pickup takes line 1's breath: its last note must then be held on its own (the held-end rule)
+        v = staged.validate_rhythm(L, pickup_arts("t_meter", ("~6 2 2 2 1 ~3", PICKUP, STRAIGHT, STRAIGHT)))
+        assert any(x.startswith("line 1: the line's last note") for x in v), v
+
+
+def test_pickup_renders_a_quarter_before_the_barline(tmp_path):
+    from scripts.music_symbolic.score import build_song
+    L, lyr = lines4(tmp_path)
+    with meter_style(form=styles.Form(pickups=True)):
+        lead = staged.assemble(L, pickup_arts("t_meter"), str(lyr), "pickup")
+        path, abc, side = write_draft(tmp_path, lead, "pick")
+        s = load_draft(path)
+        song = build_song(s)
+    the2 = next(n for n in s.notes if n.line == 1)
+    assert the2.onset == 7.0 and the2.token == "the"         # bar 2 ends at q8: a quarter before the barline
+    v = next(x for x in song.vocal if x.line == 1 and x.kind != "breath")
+    assert v.onset == 7.0 + song.intro_q
+
+
+def test_first_line_pickup_gets_an_intro_bar(tmp_path):
+    L, lyr = lines4(tmp_path)
+    arts = pickup_arts("t_meter", (PICKUP, STRAIGHT, STRAIGHT, STRAIGHT))
+    with meter_style(form=styles.Form(pickups=True)):
+        assert staged.validate_rhythm(L, arts) == []
+        lead = staged.assemble(L, arts, str(lyr), "pickup1")
+        s = load_draft(write_draft(tmp_path, lead, "pick1")[0])
+    assert s.notes[0].onset == 3.0 and s.notes[1].onset == 4.0 and len(s.bars) == 9
+
+
+def test_eight_bar_line_where_allowed(tmp_path):
+    L, _ = lines2(tmp_path)
+    with meter_style(form=styles.Form(bars_per_line=(1, 8))):
+        assert staged.validate_plan(L, plan("4/4", style="t_meter", bars=8)) == []
+    assert staged.validate_plan(L, plan("4/4", bars=8)) == ["line 1: bars must be a whole number 1-4",
+                                                            "line 2: bars must be a whole number 1-4"]

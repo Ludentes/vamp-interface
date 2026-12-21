@@ -80,6 +80,14 @@ class SyncopationRules:
 
 
 @dataclass(frozen=True)
+class Form:
+    """A style's song-form allowances (composer-fundamentals design, *Triplets and pickups in the staged format*;
+    extended in the style slice): pickups across lines, and the bars a lyric line may take."""
+    pickups: bool = False
+    bars_per_line: tuple = (1, 4)
+
+
+@dataclass(frozen=True)
 class Style:
     """Everything stylistic the validators use, so the stage order stays and the rules change per style.
 
@@ -117,6 +125,7 @@ class Style:
     blue_notes: dict = field(default_factory=dict)  # "major"/"minor" -> intervals above the tonic heard as colour
     min_syllable_s: float = 0.15                 # rhythm and score_spec gate G5: shortest sung syllable
     syncopation: SyncopationRules = SyncopationRules()   # pushes, named patterns, the score's band, rhythm caps
+    form: Form = Form()                          # plan and rhythm: pickups, bars per line
     chord_menu: tuple = ()                       # MenuEntry overrides: these figures read as listed (harmony)
 
 
