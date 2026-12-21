@@ -12,7 +12,11 @@
 //                                           "load_rendered_pitch": true  run the voicebank's pitch model on every voice
 //                                                                        part before rendering (OpenUtau's "Load rendered
 //                                                                        pitch"; expressiveness from the "pexp" curve);
-//                                                                        NAME.ustx is then saved again with the PITD curve}
+//                                                                        NAME.ustx is then saved again with the PITD curve,
+//                                           "pitch_vowels": ["ru/x", "ru/y"]  with load_rendered_pitch: symbols the pitch
+//                                                                        model's dictionary must treat as vowels (Awata's
+//                                                                        dspitch/dsdict.yaml types these two as consonants,
+//                                                                        so notes sung on them became rest notes)}
 // Writes DIR/NAME.import.json (notes + tempos exactly as OpenUtau's importer produced them),
 // DIR/NAME.ustx, DIR/NAME.phonemes.json (phonemizer output per note) and DIR/NAME.wav (unless --no-render).
 // Uses OpenUtau's own importers, phonemizer and render path; no weights are touched directly.
@@ -130,6 +134,40 @@ static class Program {
             }
             Log.Information($"{k} phoneme offsets set");
         }
+    }
+
+    static string[] PitchVowels(string editsPath) {
+        using var js = JsonDocument.Parse(File.ReadAllText(editsPath));
+        return js.RootElement.TryGetProperty("pitch_vowels", out var v) && v.ValueKind == JsonValueKind.Array
+            ? v.EnumerateArray().Select(x => x.GetString()!).ToArray() : Array.Empty<string>();
+    }
+
+    // The pitch model decides which notes are rests from its own dictionary's vowel types (DsPitch.LoadG2p reads
+    // dspitch/dsdict.yaml; DiffSingerUtils.PaddedNoteTimeline: a note with no vowel is a rest and gets a neighbour's
+    // note_midi; the word division uses the same types). Rebuild that dictionary as LoadG2p does, with the given
+    // symbols typed as vowels, and put it into the singer's pitch predictor. DiffSingerSinger is internal and
+    // DsPitch.g2p private, hence reflection; any mismatch with the OpenUtau source throws instead of passing silently.
+    static void RetypePitchVowels(USinger singer, string[] vowels) {
+        var getter = singer.GetType().GetMethod("getPitchPredictor")
+            ?? throw new Exception($"singer {singer.Name} ({singer.GetType().Name}) has no getPitchPredictor");
+        var dsPitch = getter.Invoke(singer, null) ?? throw new Exception($"singer {singer.Name} has no pitch model");
+        var field = dsPitch.GetType().GetField("g2p", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)
+            ?? throw new Exception("DsPitch.g2p field not found");
+        string dict = Path.Combine(singer.Location, "dspitch", "dsdict.yaml");
+        var builder = OpenUtau.Api.G2pDictionary.NewBuilder().Load(File.ReadAllText(dict));
+        builder.AddSymbol("SP", true);
+        builder.AddSymbol("AP", true);
+        var old = (OpenUtau.Api.IG2p)field.GetValue(dsPitch)!;
+        foreach (var v in vowels) {
+            if (!old.IsValidSymbol(v)) throw new Exception($"pitch_vowels: {v} is not a symbol of {dict}");
+            builder.AddSymbol(v, true);
+        }
+        var g2p = builder.Build();
+        foreach (var v in vowels) {
+            if (!g2p.IsVowel(v)) throw new Exception($"pitch_vowels: {v} still not a vowel");
+            Log.Information($"pitch model: {v} vowel {old.IsVowel(v)} -> {g2p.IsVowel(v)}");
+        }
+        field.SetValue(dsPitch, g2p);
     }
 
     static bool WantsRenderedPitch(string editsPath) {
@@ -258,6 +296,8 @@ static class Program {
 
         // 3b. Optional: the voicebank's DiffSinger pitch model writes the PITD curve (off unless the edits ask for it).
         if (editsArg != null && WantsRenderedPitch(editsArg)) {
+            var pitchVowels = PitchVowels(editsArg);
+            if (pitchVowels.Length > 0) RetypePitchVowels(singer, pitchVowels);
             LoadRenderedPitchAll(wg);
             doc = DocManager.Inst.ProjectDoc;
             Ustx.Save(ustx, MutableProjectBridge.ToMutable(doc));

@@ -38,6 +38,11 @@ class VoiceSettings:
     # model's overshoot, drift and vibrato instead of OpenUtau's flat base pitch. Its expressiveness is the "pexp"
     # curve (0-100, OpenUtau default 100). Off by default (guide-voice research 2026-12-21, spike P1).
     load_rendered_pitch: bool = False
+    # Phoneme symbols the pitch model must treat as vowels. Awata's pitch-model dictionary (dspitch/dsdict.yaml) types
+    # ru/x (reduced vowel) as a stop and ru/y (ы) as a semivowel; OpenUtau then marks notes sung on them as rests and
+    # gives them a neighbour's pitch (3-6 semitone errors). ["ru/x", "ru/y"] fixes the RU guides (guide_pitch_ru
+    # spike, 2026-12-21). Acts only on the pitch model, so only with load_rendered_pitch; empty = unchanged.
+    pitch_vowels: list[str] = field(default_factory=list)
 
     def as_dict(self) -> dict:
         d = {"curves": self.curves, "unreduce": self.unreduce, "consonant_min_ms": self.consonant_min_ms,
@@ -45,6 +50,8 @@ class VoiceSettings:
              "note_exp": self.note_exp}
         if self.load_rendered_pitch:   # only when on, so the default build logs stay as they were
             d["load_rendered_pitch"] = True
+        if self.pitch_vowels:
+            d["pitch_vowels"] = list(self.pitch_vowels)
         return d
 
 
@@ -52,8 +59,12 @@ def render_edits(vs: VoiceSettings, offsets: list[dict]) -> dict:
     """The harness --edits content for the render pass. The load_rendered_pitch key is written only when it is on:
     the default file is unchanged, and so is the default render."""
     e = {"curves": vs.curves, "note_exp": vs.note_exp, "offsets": offsets}
+    if vs.pitch_vowels and not vs.load_rendered_pitch:
+        raise ValueError("pitch_vowels acts on the pitch model only: set load_rendered_pitch too")
     if vs.load_rendered_pitch:
         e["load_rendered_pitch"] = True
+    if vs.pitch_vowels:
+        e["pitch_vowels"] = list(vs.pitch_vowels)
     return e
 
 

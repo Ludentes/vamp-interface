@@ -174,3 +174,30 @@ def test_render_edits_load_rendered_pitch(tmp_path):
     # defaults and presets keep it off
     assert voice.load_settings(None, "en").load_rendered_pitch is False
     assert voice.load_settings("v1", "ru").load_rendered_pitch is False
+
+
+def test_pitch_vowels_default_absent():
+    # off unless asked: neither the edits file nor the build log gains a key
+    vs = voice.VoiceSettings(curves={"pexp": 100}, load_rendered_pitch=True)
+    assert vs.pitch_vowels == []
+    assert "pitch_vowels" not in voice.render_edits(vs, [])
+    assert "pitch_vowels" not in vs.as_dict()
+
+
+def test_pitch_vowels_written_with_rendered_pitch(tmp_path):
+    # Awata's pitch-model dictionary types ru/x and ru/y as consonants (the RU duration dictionary: vowels), so notes
+    # whose vowel is one of them become "rest" notes in the pitch model's timeline (guide_pitch_ru, 2026-12-21)
+    p = tmp_path / "v.json"
+    p.write_text(json.dumps({"singer": "Awata Weak v3", "load_rendered_pitch": True, "curves": {"pexp": 100},
+                             "pitch_vowels": ["ru/x", "ru/y"]}))
+    vs = voice.load_settings(p, "ru")
+    e = voice.render_edits(vs, [])
+    assert e["pitch_vowels"] == ["ru/x", "ru/y"] and e["load_rendered_pitch"] is True
+    assert vs.as_dict()["pitch_vowels"] == ["ru/x", "ru/y"]
+
+
+def test_pitch_vowels_need_rendered_pitch():
+    # the retyping only acts on the pitch model, which runs only with load_rendered_pitch
+    import pytest
+    with pytest.raises(ValueError):
+        voice.render_edits(voice.VoiceSettings(pitch_vowels=["ru/x"]), [])
