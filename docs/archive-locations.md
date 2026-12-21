@@ -69,3 +69,25 @@ Useful lifecycle pattern for future bulk renders:
 2. Run `cache_attn_features.py` on the new source
 3. Verify cache loads (smoke test downstream ridge)
 4. Move raw pkls to archive
+
+## Music audio offloaded to the Seagate (2026-12-21)
+
+Disk was at 31 GB free. Large git-ignored audio of finished music spikes was moved to
+`/run/media/newub/Seagate Hub/offload/w/vamp-interface/` (same layout) and replaced by symlinks, so paths keep
+working while the drive is mounted:
+
+- `exp_output/ace_pauses/audio/{stems,songs,dereverb}`
+- `exp_output/ace_stress/audio/{cache,text,cover}` (the stem cache's model symlinks were not copied; the harness
+  recreates them)
+- `exp_output/ace_aas/audio`
+- `exp_output/final_v3/audio/{cover,plain}` (old final_v3 takes; the finals themselves are in
+  `exp_output/music_symbolic/finals/`, local)
+
+Copies were checked by file count and total bytes before the local folders were removed. The drive is exFAT: no
+symlinks or hard links on it. Current work stays local (ace_en_cover, ace_ru_cover, ace_ru_g4, guide_pitch_p1,
+music_symbolic, final_v3 builds and guides). Deleted outright as regenerable: the harness's separated-stem cache
+`exp_output/music_eval/cache/sep` (24 GB) and every `aas/*_mats.npz` (7 GB).
+
+Python tests for the music code run in one fixed venv, `.venv-music` (git-ignored), instead of
+`uv run --no-project --with torch ...`: each new `--with` mix unpacked another full torch set into the uv cache
+(about 22 GB in one day).
