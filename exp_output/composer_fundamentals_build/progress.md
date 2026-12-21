@@ -38,3 +38,5 @@ One line per finished task: date, task, commit, tests, what was written outside 
 - 2026-12-21 Task 33 (partitura tension curve): DEFERRED per the slice-3 brief; not run
 - 2026-12-21 Task 34 score-change doc (Style and form slice): --diff/--table vs c8f97bdd no differences; gate 1396 passed, 117 skipped (scratch/t34_gate.txt)
 - 2026-12-21 Slice 3 fix round 1: 922d7d9e; covering 209 passed; gate 1409 passed, 117 skipped; --diff no differences; outside commits: scratch/fix1_iterate.py
+- 2026-12-21 Task 35 feel: d000818f; RED import error, GREEN test_feel+theory_properties 441 passed/117 skipped; outside commits: none
+- 2026-12-21 Task 36 pattern engine + walking bass: (this commit); RED ImportError, GREEN test_patterns 9 passed; found: build_song crashes (max() of empty) when a draft's last two bars are all rests and it needs an intro (pre-existing, score.py:247; fixtures put the rest first); outside commits: scratch/t36_walk_print.py
