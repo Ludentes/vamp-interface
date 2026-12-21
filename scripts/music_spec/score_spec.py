@@ -397,7 +397,7 @@ def harmony_scores(spec: Spec) -> dict[str, float]:
         approach, arrival = prog.arrival(j - i0)
         tonic = any(c.arrives(arrival, key) for c in closing)
         dom = half is not None and half.arrives(arrival, key)
-        close = tonic and any(c.matches(approach, arrival, key) for c in to_tonic)
+        close = tonic and any(c.matches(approach, arrival, key, prog.pre_approach(j - i0)) for c in to_tonic)
         is_last = i == len(bounds) - 1
         ends.append(0.7 * tonic + 0.3 * close + (0.5 * dom if (dom and not is_last) else 0))
     cad = sum(min(1.0, e) for e in ends) / len(ends) if ends else 0.0

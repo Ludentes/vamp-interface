@@ -772,10 +772,20 @@ class Progression:
         the score only: PAC and IAC share their approach and arrival (they differ in skeleton degrees, checked on
         the melody), so this never returns IAC; validators test the declared cadence with Cadence.matches."""
         approach, arrival = self.arrival(end)
+        pre = self.pre_approach(end)
         for name, cad in style.cadences.items():
-            if cad.matches(approach, arrival, self.key):
+            if cad.matches(approach, arrival, self.key, pre):
                 return name
         return None
+
+    def pre_approach(self, end: int) -> ChordReading | None:
+        """The reading before the approach of the arrival at `end`, on harmonic change (the ii of a ii–V–I);
+        None when the approach opens the progression."""
+        j = self.arrival_index(end)
+        if j == 0:
+            return None
+        k = self.arrival_index(j - 1)
+        return self.readings[k - 1] if k > 0 else None
 
     def unconfirmed(self) -> list[int]:
         """Indices of applied candidates (a dominant seventh, a diminished or half-diminished seventh, a non-diatonic

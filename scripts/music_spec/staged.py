@@ -291,7 +291,8 @@ def plan_template(a: dict) -> Template | None:
     """The plan's form template when it is a known, non-free one (None for free or unknown: validate_plan names an
     unknown one)."""
     t = TEMPLATES.get(a["plan"].get("template", "free"))
-    return t if t is not None and t.lines else None
+    ok = t is not None and t.lines and t.name in style_of(a).form.templates
+    return t if ok else None
 
 
 def chorus_template(a: dict) -> Template | None:
@@ -325,6 +326,8 @@ def _form_violations(L: list[dict], a: dict, st: Style) -> list[str]:
                 if l.get("key") is None:
                     continue
                 allowed = t.section_keys.get(i % n)
+                if home is not None and _parses(l["key"]) and parse_key(str(l["key"])) == home:
+                    continue   # a return to the home key after a section in another key
                 if allowed is None:
                     where = ", ".join(str(k + 1) for k in sorted(t.section_keys)) or "none"
                     v.append(f"line {i + 1}: the {t.name} template changes key only on its line(s) {where}")
@@ -451,7 +454,7 @@ def validate_harmony(lines: list[Line], a: dict) -> list[str]:
         # read every declared IAC as a PAC); the next line's first chord confirms an applied chord at the line end
         want = st.cadences[cad]
         approach, arrival = prog.arrival(len(syms) - 1)
-        if not want.matches(approach, arrival, key):
+        if not want.matches(approach, arrival, key, prog.pre_approach(len(syms) - 1)):
             v.append(f"line {i + 1}: a {cad} needs {want.needs}; the line ends "
                      f"{syms[-2] + ' ' if len(syms) > 1 else ''}{syms[-1]}")
         t = chorus_template(a)

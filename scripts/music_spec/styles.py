@@ -15,18 +15,24 @@ class Cadence:
     """A cadence as a pattern over chord readings (harmony.ChordReading) on harmonic arrival (composer-fundamentals
     design, *Cadences on harmonic arrival*). Pattern keys: `degree` (int), `function` (str), `kind` (str or
     frozenset), `quality` (frozenset of chord_quality classes), `quality_major` (used instead of `quality` in a key
-    with a major third). `approach` None: any chord (or none) before the arrival."""
+    with a major third), `alteration` (int: the root's accidental against the key). `function` may be a frozenset.
+    `approach` None: any chord (or none) before the arrival. `pre_approach`: the chord before the approach (two
+    readings back on harmonic change, Progression.pre_approach), None = not checked (the ii of a ii–V–I)."""
     name: str
     approach: dict | None
     arrival: dict
     skeleton_degrees: frozenset   # scale degrees the skeleton may end on
     needs: str                    # plain-language description for violations
+    pre_approach: dict | None = None
 
-    def matches(self, approach, arrival, key) -> bool:
-        """Does (approach, arrival), as Progression.arrival gives them, fit this pattern in this key?"""
+    def matches(self, approach, arrival, key, pre=None) -> bool:
+        """Does (approach, arrival), as Progression.arrival gives them, fit this pattern in this key? `pre` is the
+        reading before the approach (Progression.pre_approach), read only when the pattern has a pre_approach."""
         if not _fits(self.arrival, arrival, key):
             return False
-        return self.approach is None or (approach is not None and _fits(self.approach, approach, key))
+        if self.approach is not None and (approach is None or not _fits(self.approach, approach, key)):
+            return False
+        return self.pre_approach is None or _fits(self.pre_approach, pre, key)
 
     def arrives(self, arrival, key) -> bool:
         """The arrival alone fits (the score's tonic and half-cadence tests)."""
@@ -38,7 +44,11 @@ def _fits(pattern: dict, r, key) -> bool:
         return False
     if "degree" in pattern and r.degree != pattern["degree"]:
         return False
-    if "function" in pattern and r.function != pattern["function"]:
+    if "function" in pattern:
+        f = pattern["function"]
+        if r.function != f if isinstance(f, str) else r.function not in f:
+            return False
+    if "alteration" in pattern and r.alteration != pattern["alteration"]:
         return False
     if "kind" in pattern:
         k = pattern["kind"]
@@ -286,7 +296,121 @@ ELECTRO_SWING = Style(
                                  max_push_share=0.3),       # per song; rock corpus 0.228, with margin
     handbook=("How chords are built", "How chords resolve", "Electro-swing"),
 )
-STYLES = {s.name: s for s in (COMMON_PRACTICE, ELECTRO_SWING)}
+# ---- the new profiles (composer-fundamentals design, *New profiles*; handbook sections Blues, Jazz standard and
+# Modal soul-jazz; numbers from docs/research/sources/2026-12-21-jazz-style/report.md where it has them) --------------
+
+# Blues: I7, IV7 and V7 are stable sevenths (the menu reads them diatonic, the voice leading frees their sevenths);
+# a chord outside I7-IV7-V7 that reads applied, borrowed or chromatic is named (allowed_kinds).
+_B_DOM = frozenset({"dom"})
+_B_TONIC = {"degree": 1, "function": "T", "quality": frozenset({"dom", "maj"})}
+BLUES = Style(
+    name="blues",
+    cadences={"PAC": Cadence("PAC", {"degree": 5, "function": "D", "quality": _B_DOM}, _B_TONIC,
+                             frozenset({1, 3, 5}), "V7 then I7 (the turnaround's V7 to the home chord)"),
+              "PC": Cadence("PC", {"degree": 4, "function": "S", "quality": _B_DOM}, _B_TONIC,
+                            frozenset({1, 3, 5}), "IV7 then I7 (the blues line's return home)"),
+              "HC": Cadence("HC", None, {"degree": 5, "function": "D"}, frozenset({2, 4, 5, 7}),
+                            "the line to end on V7 (a turnaround into the next chorus)")},
+    final="PAC", closing=frozenset({"PAC", "PC"}), open_=frozenset({"HC"}),
+    chord_menu=(MenuEntry("I7", "diatonic", "T", "the home chord with a flat seventh: stable, its seventh need not "
+                          "fall", "Blues"),
+                MenuEntry("IV7", "diatonic", "S", "the four chord with a flat seventh: stable, lines 2 and the "
+                          "quick change of bar 2", "Blues"),
+                MenuEntry("V7", "diatonic", "D", "the five chord: bar 9, and the turnaround in bar 12", "Blues")),
+    allowed_kinds=frozenset({"diatonic"}),
+    deceptive=False,
+    open_line_required=False,
+    modes=frozenset({"major"}),
+    voice_leading=VoiceLeading(leading_tone_rises=False, sevenths_fall=False),
+    extensions={"dom": (2, 9)},          # 9 and 13 over the dominant-quality chords (report: chord tones by quality)
+    blue_notes={"major": (3, 6, 10)},    # b3, b5, b7 over the major key
+    meters=frozenset({"4/4", "12/8"}),
+    syncopation=SyncopationRules(push_offsets=(1.0,), max_push_share=0.3),   # pushes an eighth before the beat
+    form=Form(templates=frozenset({"free", "twelve_bar_aab"})),
+    feel="shuffle",
+    texture="blues_shuffle",
+    handbook=("How chords are built", "How chords resolve", "Blues"),
+)
+
+# Jazz standard: the whole chromatic vocabulary through the general rules; the menu explains the figures the brief
+# prints (applied figures in it are permission only: harmony still checks their targets, spec *Order of reading*).
+_J_DOMINANT = {"function": "D", "quality": frozenset({"dom"})}
+_J_TONIC = {"degree": 1, "function": "T"}
+JAZZ_STANDARD = Style(
+    name="jazz_standard",
+    cadences={"ii-V-I": Cadence("ii-V-I", _J_DOMINANT, _J_TONIC, frozenset({1, 3, 5}),
+                                "ii7 (iiø7 in minor) then V7 (or subV7, bVII7) then I (Imaj7, I6; i, im6, im7)",
+                                pre_approach={"function": "S"}),
+              "PAC": Cadence("PAC", _J_DOMINANT, _J_TONIC, frozenset({1}), "V7 (or subV7, bVII7) then I"),
+              "HC": Cadence("HC", None, _J_DOMINANT, frozenset({2, 5, 7}), "the line to end on V7"),
+              "DC": Cadence("DC", _J_DOMINANT, {"degree": 6}, frozenset({1, 3, 6}), "V7 then vi (VI in minor)")},
+    final="ii-V-I", closing=frozenset({"ii-V-I", "PAC"}), open_=frozenset({"HC", "DC"}),
+    chord_menu=(MenuEntry("V7/x", "applied", "D", "applied dominant: the V7 of the chord it goes to; chains "
+                          "(VI7 II7 V7 I) are allowed, each must reach its target", "Jazz standard"),
+                MenuEntry("vii°7/x", "applied", "D", "applied diminished seventh: a half step below its target",
+                          "Jazz standard"),
+                MenuEntry("subV7", "tritone_sub", "D", "tritone substitute: a dominant seventh a half step above "
+                          "the chord it goes to (Db7 to C)", "Jazz standard"),
+                MenuEntry("subV7/x", "tritone_sub", "D", "tritone substitute of an applied dominant (Eb7 to Dm7)",
+                          "Jazz standard"),
+                MenuEntry("bVII7", "backdoor", "D", "the backdoor dominant: iv7 bVII7 I", "Jazz standard"),
+                MenuEntry("iv", "mixture", "S", "borrowed from the parallel minor (iv, iv7, bVI, bVII, iiø7)",
+                          "Jazz standard"),
+                MenuEntry("bIIImaj7", "mixture", "colour", "a chromatic mediant borrowed from the parallel minor",
+                          "Jazz standard"),
+                MenuEntry("bII6", "neapolitan", "S", "the Neapolitan sixth: a predominant", "Jazz standard"),
+                MenuEntry("Ger6", "aug6", "S", "an augmented sixth chord (It6, Fr6, Ger6): a predominant whose "
+                          "sixth resolves outward to V", "Jazz standard")),
+    allowed_kinds=frozenset(k for k in KINDS if k != "modal"),
+    dominant_needs_seventh=True,         # V7, not V (report: role needs quality)
+    ii_predominant_qualities=("m7", "hdim7", "m"),
+    voice_leading=VoiceLeading(leading_tone_rises=False, sevenths_fall=True, six_four_check=False),
+    chord_scales=True,                   # tensions of the chord's scale count as stable (ii7 Dorian, V7 Mixolydian)
+    start_on_tonic=False,                # a standard may start on ii or an applied ii-V
+    bpm_range=(55, 240),
+    extensions={"maj": (2, 9, 6), "dom": (2, 9), "m7": (2, 5), "m6": (2,), "hdim7": (5, 8)},
+    syncopation=SyncopationRules(push_offsets=(1.0, 0.5), max_push_share=0.3),
+    form=Form(bars_per_line=(1, 8), templates=frozenset({"free", "aaba_32"})),
+    feel="swing",
+    texture="jazz_swing",
+    handbook=("How chords are built", "How chords resolve", "Jazz standard"),
+)
+
+# Modal soul-jazz (Ruling: this descriptive name, no artist): a Dorian i7 vamp with held chords, mediant and
+# half-step colour moves, modal cadences, even eighths with sixteenth anticipations.
+_M_TONIC = {"degree": 1, "function": "T"}
+MODAL_SOUL_JAZZ = Style(
+    name="modal_soul_jazz",
+    cadences={"IV7-i": Cadence("IV7-i", {"degree": 4, "alteration": 0, "quality": frozenset({"dom"})}, _M_TONIC,
+                               frozenset({1, 3, 5}), "the Dorian IV7 then i"),
+              "bVII-i": Cadence("bVII-i", {"degree": 7, "alteration": 0}, _M_TONIC, frozenset({1, 3, 5}),
+                                "bVII (the mode's seventh-degree chord) then i"),
+              "bVI7-i": Cadence("bVI7-i", {"degree": 6, "alteration": -1, "quality": frozenset({"dom"})}, _M_TONIC,
+                                frozenset({1, 3, 5}), "bVI7 then i"),
+              "i-held": Cadence("i-held", None, _M_TONIC, frozenset({1, 3, 5}),
+                                "the line to end on i (held, or reached from any chord of the vamp)")},
+    final="i-held", closing=frozenset({"i-held"}), open_=frozenset(),
+    chord_menu=(MenuEntry("i7", "modal", "T", "the home chord, a minor seventh held as a vamp", "Modal soul-jazz"),
+                MenuEntry("bVI7", "mediant", "colour", "a dominant seventh a major third below i: colour, no pull",
+                          "Modal soul-jazz"),
+                MenuEntry("VI7", "mediant", "colour", "a dominant seventh a minor third below i: colour",
+                          "Modal soul-jazz"),
+                MenuEntry("bII7", "tritone_sub", "colour", "a dominant seventh a half step above i: a half-step "
+                          "slide, colour", "Modal soul-jazz")),
+    allowed_kinds=frozenset({"modal", "mediant", "tritone_sub"}),   # + the kinds its menu names
+    modes=frozenset({"dorian"}),
+    open_line_required=False,
+    harmonic_rhythm=HarmonicRhythm(per_bar=(0, 2)),   # a bar with no new chord holds the one before
+    extensions={"m7": (2, 5, 9), "dom": (2, 9), "maj": (2, 9)},   # 9, 11 and the Dorian 6th over i7
+    blue_notes={"minor": (6,)},          # the b5 of the minor-pentatonic blues scale
+    syncopation=SyncopationRules(push_offsets=(0.5,), max_push_share=0.3, sixteenth_density=(0.1, 0.4)),
+    form=Form(templates=frozenset({"free", "vamp_16_aabb"})),
+    feel="straight",
+    texture="soul_jazz_riff",
+    handbook=("How chords are built", "How chords resolve", "Modal soul-jazz"),
+)
+
+STYLES = {s.name: s for s in (COMMON_PRACTICE, ELECTRO_SWING, BLUES, JAZZ_STANDARD, MODAL_SOUL_JAZZ)}
 
 KNOWN_MODES = MODES
 KNOWN_TEXTURES = ("nocturne", "electro_swing", "blues_shuffle", "jazz_swing", "soul_jazz_riff")

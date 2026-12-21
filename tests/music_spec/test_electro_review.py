@@ -182,9 +182,11 @@ def test_unknown_style_in_later_validators_is_a_plain_language_error(tmp_path):
     """validate_plan reports an unknown style as a violation; the later validators used to raise KeyError from
     style_of. Now they raise ValueError with the same text (the known names), like attach_sidecar."""
     L, a = melisma_artifacts(tmp_path, "electro-swing")
-    assert staged.validate_plan(L, a) == ["unknown style 'electro-swing'; known: ['common_practice', 'electro_swing']"]
+    known = sorted(staged.STYLES)   # the style slice (Task 31) added blues, jazz_standard and modal_soul_jazz
+    assert "common_practice" in known and "electro_swing" in known
+    assert staged.validate_plan(L, a) == [f"unknown style 'electro-swing'; known: {known}"]
     for stage in ("harmony", "skeleton", "rhythm", "surface"):
-        with pytest.raises(ValueError, match=r"unknown style 'electro-swing'; known: \['common_practice'"):
+        with pytest.raises(ValueError, match=r"unknown style 'electro-swing'; known: \['blues', 'common_practice'"):
             staged.VALIDATORS[stage](L, a)
     with pytest.raises(ValueError, match="unknown style"):
         staged.assemble(L, a, "x.txt")
