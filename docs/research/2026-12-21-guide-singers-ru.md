@@ -7,13 +7,14 @@ topic: music-generation
 
 Archive: `exp_output/guide_singers_ru/` (report.md, progress.md, scripts, probes, results; audio git-ignored).
 Follows `2026-12-21-guide-voice-humanising.md` (voicebank table) and `2026-12-21-guide-pitch-ru-vowel-fix.md`.
-CPU only; no ACE takes yet.
+Guide work on CPU; ACE takes in `exp_output/guide_singers_ru/ace/` (see *ACE takes*).
 
 ## Licensing
 
 Oktyabrina_DS v1.1: commercial use needs the author's permission; porting into another vocal engine or voice cloning
 (RVC and the like) is prohibited. Private test only; ask the author before any public or commercial use, including as
-a guide that ACE re-sings. CHiAKi v1.8.1: commercial-clear, terms explicitly allow use as a guide vocal and conversion.
+a guide that ACE re-sings. The ACE takes and listening MP3s below fall under the same rule: private, not for
+publication. CHiAKi v1.8.1: commercial-clear, terms explicitly allow use as a guide vocal and conversion.
 
 ## The headless renderer already runs variance models
 
@@ -70,3 +71,29 @@ the breathier render, not sung pitch.
 - Awata pexp60fixvib stays the commercial-safe RU guide until the Oktyabrina author answers.
 - Listening clips (first verse, blind letters): `exp_output/guide_singers_ru/listen/guide_a..e.mp3`, key in
   `results/listen_key.md`. A vs B within a singer is one render each, with fresh sampler noise.
+
+## ACE takes
+
+Archive `exp_output/guide_singers_ru/ace/` (report.md, progress.md, scripts, probes, results). v3b_ru_c1f, cs 1.0,
+capA_dry, acute lyrics, K=2 and K=3, seeds 1-4, harness v1.4. Awata pexp60fixvib takes reused from guide_pitch_ru (K=2)
+and spike_no_voice A0K3 (K=3) after a workflow-equality check. Medians:
+
+| arm | note hits | kappa | GigaAM recall | skipped s1-s4 | ring dB | in-note c / vib | Awata dist | own-guide dist | gate |
+|---|---|---|---|---|---|---|---|---|---|
+| Awata K=2 (production) | 0.938 | 0.702 | 0.853 | 5,1,1,0 | 10.6 | 9.6 / 0.34 | 29.6 | 29.6 | 4/4 |
+| Awata K=3 | 0.984 | 0.794 | 0.917 | 1,1,1,1 | 11.3 | 11.9 / 0.36 | 30.4 | 30.4 | 4/4 |
+| Oktyabrina B K=2 | 0.897 | 0.597 | 0.774 | 4,4,4,4 | 10.4 | 11.4 / 0.40 | 31.1 | 29.5 | 1/4 |
+| Oktyabrina B K=3 | **0.997** | **0.841** | 0.809 | 5,1,3,4 | 10.9 | 10.9 / 0.46 | 29.7 | 23.4 | 3/4 |
+| Oktyabrina A K=2 | 0.798 | 0.514 | 0.819 | 4,2,1,2 | 9.8 | 10.9 / 0.41 | 29.9 | 29.1 | 0/4 |
+| Oktyabrina A K=3 | 0.984 | 0.800 | **0.927** | **2,0,1,0** | **9.8** | 11.4 / 0.45 | 28.9 | 25.9 | 4/4 |
+
+- K=3 beats K=2 for all three guides on hits, recall, kappa and skipped lines; the spike's K=3 finding holds across
+  singers.
+- Oktyabrina A at K=3 is the best RU cell by the measures (recall, skipped lines, ringing; hits equal to Awata K=3).
+- Oktyabrina B, the better guide by its own gates, loses the bridge (lines 16-19) in 7 of 8 ACE takes though the guide
+  sings it cleanly; ACE's vocal falls in level there. Guide gates do not predict this. Its notes are the best of any cell.
+- ACE's vocal sits closer to the Oktyabrina guide voice (23-26) than Awata covers sit to Awata (30); distance to
+  Awata is about equal in every arm.
+- Blind set Oktyabrina B K=3 vs Awata K=3, 8 trials, excerpts 3-43 s / 54-94 s (they do not reach the bridge):
+  `exp_output/music_symbolic/finals/mp3_guide_singers_ru/` with `answers.md`; key in `ace/results/listen_key.md`.
+  Next set if the measures are to be tested by ear: Oktyabrina A K=3 vs Awata K=3, plus a bridge excerpt.

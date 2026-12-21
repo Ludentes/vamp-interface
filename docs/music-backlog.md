@@ -102,9 +102,15 @@ when it is done.
 - Expression-capable guide singers (2026-12-21, Kirill: Oktyabrina "is a go", electro-swing stays priority): Oktyabrina
   (tension, voicing; commercial needs permission) and CHiAKi (breathiness, tension; commercial-clear) as RU guide arms.
   **Guide gates done** (`exp_output/guide_singers_ru/`): Oktyabrina pexp60 + vibrato + tension -20 / voicing 85
-  (`okt_pexp60vib_var`) passes every gate, GigaAM 0.931; next: ACE takes (K=2 cell, seeds 1-4) on it and on
-  `okt_pexp60vib` as control; listening clips `exp_output/guide_singers_ru/listen/`. Ask the Oktyabrina author before
-  any non-private use. CHiAKi: no takes as is.
+  (`okt_pexp60vib_var`) passes every gate, GigaAM 0.931; listening clips `exp_output/guide_singers_ru/listen/`.
+  **ACE takes done** (`exp_output/guide_singers_ru/ace/report.md`): K=3 beats K=2 for every guide; Oktyabrina A K=3
+  best by the measures (recall 0.927, skipped 2,0,1,0, ring 9.8; Awata K=3 0.917, 1,1,1,1, 11.3); Oktyabrina B K=3
+  best notes (0.997) but drops the bridge (lines 16-19) in 7/8 takes. Next:
+  - **Listen**: `exp_output/music_symbolic/finals/mp3_guide_singers_ru/` (B K=3 vs Awata K=3, 8 trials, fill
+    `answers.md`, score with `ace/scripts/score_listening.py`).
+  - Build the A K=3 vs Awata K=3 set with a bridge excerpt (104-134 s) if the measures are to be tested by ear.
+  - Why B drops the bridge: render B's tension/voicing offsets everywhere but the bridge (one guide, 8 takes).
+  Ask the Oktyabrina author before any non-private use. CHiAKi: no takes as is.
 
 - Voicebank internals, Frankensteins, voice travel: **researched**, `docs/research/2026-12-21-diffsinger-voicebank-architecture.md`
   (archive `exp_output/diffsinger_arch/`). No shared base or embed space across banks; vocoders swap freely; no LoRA
