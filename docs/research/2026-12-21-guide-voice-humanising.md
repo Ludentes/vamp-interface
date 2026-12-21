@@ -84,3 +84,18 @@ What the network does take, and we have not varied yet:
 - `depth`: diffusion depth.
 
 Voicebanks that do take tension and voicing: Oktyabrina and Daisuke (installed locally).
+
+### When are those flags turned on? (checked 2026-12-21)
+
+Sources saved in `docs/research/sources/2026-12-21-awata-variance/` (raw HTML git-ignored, text and fetch log kept).
+
+- They are training options, set by whoever trains the voicebank. DiffSinger's configuration schema:
+  `use_tension_embed` = "Whether to accept and embed tension values into the model", visibility acoustic; the same for
+  breathiness, voicing and energy. The values are extracted from the training recordings and the acoustic network is
+  built with an input for each. After export, the yaml line only records what was built.
+- MakeDiffSinger's Embeds wiki: the embeds are optional at training time, and enabling too many can make a model
+  unstable, so its Colab allows only some combinations. A DiffSinger wiki page on another bank says the same trade:
+  no tension/voicing/energy/breathiness for stability.
+- OpenUtau shows the BREC, TENC, VOIC and ENE curves only when the voicebank supports them.
+- So for Awata Weak v3 the author (HHS_kt) chose them off when training on six mixed third-party datasets. Whether a
+  later Awata release has them is unknown: the Awata Weak fandom page answered 403.
