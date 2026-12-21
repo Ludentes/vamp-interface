@@ -1,0 +1,18 @@
+# Staged draft v3_ru_c1: plan -> harmony -> skeleton -> rhythm -> surface (scripts/music_spec/staged.py)
+meter: 3/4
+key: Eb
+bpm: 66
+lyrics: data/song_spec/lyrics/umka.v3.ru.txt
+% verse
+exp_output/manual_check/roundtrip/v3_ru_c1.abc
+ABC identical to the committed one
+v3_ru_c1.abc
+v3_ru_c1.lead
+v3_ru_c1.lyrics.json
+exp_output/manual_check/roundtrip/xml/roundtrip_v3_ru_c1.musicxml ok
+rc=0
+--- read the file back, chord by chord:
+problems: [] | chord readings that changed: []
+keys: [(0.0, 'Eb')] | chords: 112
+--- break it on purpose: delete every key signature from a copy
+['key at q0: declared Eb, read none']

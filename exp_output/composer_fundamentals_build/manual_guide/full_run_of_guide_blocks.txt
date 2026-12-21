@@ -1,0 +1,114 @@
+b26f5bfc fix(music): final review fix wave — intro quote, style outro, triplets under swing, QC lag, no string-parsed chord symbols
+C     figure=I      function=T   kind=diatonic
+Am    figure=vi     function=T   kind=diatonic
+Dm    figure=ii     function=S   kind=diatonic
+G7    figure=V7     function=D   kind=diatonic
+C     figure=I      function=T   kind=diatonic
+cadence at the last chord: PAC
+unconfirmed: []
+C D7 G7 C
+  C    I       kind=diatonic   confirmed=None
+  D7   V7/V    kind=applied    confirmed=True
+  G7   V7      kind=diatonic   confirmed=None
+  C    I       kind=diatonic   confirmed=None
+C D7 F C
+  C    I       kind=diatonic   confirmed=None
+  D7   II7     kind=chromatic  confirmed=None
+  F    IV      kind=diatonic   confirmed=None
+  C    I       kind=diatonic   confirmed=None
+  UNCONFIRMED: D7 is V7/V: it should go to G (or to another applied chord)
+exp_output/manual_check/dorian/dorian.abc
+K:Cm
+sidecar keys: [[0.0, 'F dorian']]
+declared keys: [(0.0, 'F dorian')]
+Fm7   i7     kind=modal
+Bb7   IV7    kind=modal
+Fm7   i7     kind=modal
+Bb7   IV7    kind=modal
+Fm7   i7     kind=modal
+Bb7   IV7    kind=modal
+Dm7   vi7    kind=modal
+Fm7   i7     kind=modal
+exp_output/manual_check/meters/waltz.abc
+[score] 0.3s {"form": {"draft_bars": 4, "draft_quarters": 12.0, "transpose_semitones": 0, "accomp_rule": "v2", "key": "C
+exp_output/manual_check/meters/sixeight.abc
+[score] 0.3s {"form": {"draft_bars": 4, "draft_quarters": 12.0, "transpose_semitones": 0, "accomp_rule": "v2", "key": "C
+waltz time signature: 3/4 | notes: 55
+sixeight time signature: 6/8 | notes: 56
+5/4 under common_practice:
+  REJECTED: meter must be one of ['12/8', '2/4', '3/4', '4/4', '6/8']
+4/4 under common_practice: accepted
+5/4 under blues:
+  REJECTED: meter must be one of ['4/4'] in the blues style
+common_practice: ['line 2: pickups are not allowed in the common_practice style']
+a style with pickups allowed: accepted
+- cadences: HC = the line to end on V7 (a turnaround into the next chorus), skeleton ends on degree [2, 4, 5, 7]; I-held = the line to end on I7 (held, as in the slow change's first four bars), skeleton ends on degree [1, 3, 5]; PAC = V7 then I7 (the turnaround's V7 to the home chord), skeleton ends on degree [1, 3, 5]; PC = IV7 then I7 (the blues line's return home), skeleton ends on degree [1, 3, 5]
+- the song ends with PAC (or I-held, PC); no line needs to end open
+- skeleton: at least 75% of moves by step or third, no leap over 9 semitones
+- rhythm: at least 80% of stressed syllables on beats, at most 20% of notes shorter than an eighth, at most 4 notes of the same length in a row (a rest ends a run); each chord's skeleton note is sung at the chord or within a beat of it (at most a quarter of them may be missed, never the last chord's), and the line's last note is the last skeleton note
+- surface: leaps of 7+ semitones are followed by a step back, no leap over 12, whole range at most 15 semitones
+- plan: meter 4/4, 50-140 bpm
+- harmony: also dominants: V7
+- harmony: a closing cadence ends on a stable tonic form: dom, maj (chord quality)
+- chord tones besides the chord's own, by quality: dom: 9, 13 (6)
+- blue notes (colour over tonic or dominant chords, passing by step elsewhere): major key b3, b5, b7
+- rhythm: pushes: a stressed syllable 1 eighth(s) before a beat, held over it (the next syllable not on that beat), counts as on the beat and is sung against the chord on that beat; at most 30% of the song's stressed syllables pushed
+- plan: the key's mode: major
+- plan: form template twelve_bar_aab (name it in the plan: "template": "twelve_bar_aab"): 3 lines of 4, 4, 4 bars, melody groups A A B; chords by bar: I7 | IV7/I7 | I7 | I7 | IV7 | IV7 | I7 | I7 | V7 | IV7 | I7 | I7/V7; lines 1 and 2 sing the same melody over different chords
+- harmony: the style's chords (Roman figures in the local key; an applied figure still needs its target): I7 = the home chord with a flat seventh: stable, its seventh need not fall; IV7 = the four chord with a flat seventh: stable, lines 2 and the quick change of bar 2; V7 = the five chord: bar 9, and the turnaround in bar 12
+- harmony: chord kinds used: diatonic; a chord read as another kind is named
+- harmony: no deceptive resolutions (an applied chord goes to its own target)
+- surface: dominant sevenths are stable here (I7, IV7, V7): their sevenths need not fall
+- rhythm: shuffle feel: eighths are written straight and played long-short; triplets (2/3, 4/3 eighths) fit the feel
+== blues_through
+exp_output/manual_check/blues/blues_through.abc
+build rc=0
+style/texture/feel: blues blues_shuffle shuffle
+intro : 2 bars added: the last 2 bars of the draft quoted by the piano (melody +12 semitones)
+outro : 2 bars added: Bb7 - F7 (the style's outro, F), final chord held
+bars  : 16 | last chords: [[56.0, 'Bb7'], [60.0, 'F7']]
+== blues_rests
+exp_output/manual_check/blues/blues_rests.abc
+build rc=0
+style/texture/feel: blues blues_shuffle shuffle
+intro : 2 bars added: bars 9-10 of the draft quoted by the piano (melody +12 semitones)
+outro : the draft's own ending (2.00 bars after the voice)
+bars  : 14 | last chords: [[48.0, 'F7'], [52.0, 'C7']]
+......                                                                   [100%]
+6 passed, 11 deselected in 1.64s
+exp_output/manual_check/triplet/triplet.abc
+sidecar timing (quarters): [['2', '1/3'], ['7/3', '1/3'], ['8/3', '1/3'], ['3', '4'], ['8', '1/2'], ['17/2', '1/2'], ['9', '1'], ['10', '4']]
+[score] 0.3s {"form": {"draft_bars": 4, "draft_quarters": 16
+feel: swing | style: jazz_standard
+word    written  sounding
+the      2.000    2.000
+light    2.333    2.333
+is       2.667    2.667
+low      3.000    3.000
+the      8.000    8.000
+night    8.500    8.593
+is       9.000    9.000
+long    10.000   10.000
+vocal_laid_back_ms: 20.0
+.                                                                        [100%]
+1 passed, 16 deselected in 1.53s
+exp_output/manual_check/roundtrip/v3_ru_c1.abc
+ABC identical to the committed one
+exp_output/manual_check/roundtrip/xml/roundtrip_v3_ru_c1.musicxml ok
+rc=0
+problems: [] | chord readings that changed: []
+keys: [(0.0, 'Eb')] | chords: 112
+['key at q0: declared Eb, read none']
+exp_output/manual_check/five/five.abc
+exp_output/manual_check/five/xml/five_five.musicxml ok
+<beats>3+2</beats>
+sidecar meter_groups: [[0.0, '3+2']]
+[score] 0.3s {"form": {"draft_bars": 8, "draft_quarters": 32.0, "transpose_semit
+key: F dorian -> G dorian | outro: 2 bars added: the tonic Gm held (G dorian)
+musicxml_roundtrip_problems: [] | roundtrip_readings: []
+<fifths>-1</fifths>
+<mode>dorian</mode>
+no differences
+rc=0
+.                                                                        [100%]
+1468 passed, 117 skipped, 3 deselected in 38.81s
