@@ -729,7 +729,7 @@ spike and the Russian guide-singer arms run alongside); everything up to the sym
 ## Open items
 
 Rulings made in this design (each in its section):
-- The lead-sheet chord grammar stays ours, emitting spelled music21 chords; music21 never parses symbol strings.
+- The lead-sheet chord grammar stays ours, emitting spelled music21 chords; music21 never parses symbol strings. Confirmed by Kirill 2026-12-21: "If ours is better then keep it and build around it".
 - Modes, beat groupings and exact tuplet timing travel in the sidecar; the ABC carries the nearest native form.
 - Metre weights stay on our five-level scale, rank-equivalent to music21's `beatStrength`.
 - `common_practice` keeps no pushes; pushes come with the new profiles.
