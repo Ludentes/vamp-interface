@@ -71,3 +71,12 @@ k_motion with GPU separation, then sweep_v2.sh, score.py, measure.sh, summarize.
 - A0/ANCHOR measured on CPU (results/arms_table.md; *_a0_anchor copies): reproduces guide_pitch_ru numbers (A0 hits 0.938, kappa 0.702, recall 0.853; Awata dist 29.6, acc sim 0.859).
 
 ## GPU free (coordinator message) — starting ComfyUI 8244
+- GPU (10:00-10:30): own ComfyUI 8244 started, falsifier 1 with GPU separation (K=0 as flat as K=2: flat line rides
+  the codes), sweep_v2.sh 29 takes, harness on all, measure.sh, summarize.py; ComfyUI stopped (unit
+  spike-no-voice-comfy). Listening sessions built (3 x 24 trials). Self-cover source take: hits 0.852.
+
+## Milestone: measured results (listening open)
+
+- results/arms_table.md. Awata-free starts (CawScar, SELF, CawSsine) fail the melody gate 0/4 (hits 0.79-0.88,
+  CawScar recall 0.70); carrier codes lose words (recall 0.43-0.49); TREF = A0; A0K3 beats A0 on every measure
+  (hits 0.984, recall 0.917, 1 skipped/seed, ring 11.3). Report: report.md. A3/A4 not built (paused by coordinator).

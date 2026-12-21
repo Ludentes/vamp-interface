@@ -18,6 +18,25 @@ Sequence this spike opens: spike (this doc) → non-commercial pipeline for the 
 `2026-12-21-ace-direct-conditioning.md`, or a commercial-clear SVC). Electro-swing keeps GPU priority; the GPU arms
 run when it is done.
 
+## Measured results (2026-12-21; listening open)
+
+Archive and full tables: `exp_output/spike_no_voice/report.md`, `results/arms_table.md`, `results/falsifiers.md`.
+
+- **CPU falsifiers.** The flat in-note line rides the codes: K=0 covers of the flat guide are as flat as K=2 (5.4-5.9 c
+  vs 4.8-5.1 c; plain ACE 13-17 c). The codes alias upward only: +6/+12 shifts keep d0+d2 at the 80 ms-delay ceiling,
+  -12 does not; ACE's RU errors are all upward. A d0+d2 mask admits 3-4 notes per frame: route 2 (pitch-limited LM
+  codes) is dropped.
+- **Arms (note hits / recall / skipped lines, medians, seeds 1-4).** A0 0.938 / 0.853 / 0-5. Awata codes + f0-following
+  carrier start 0.853 / 0.696 / 4-9; flat sine start 0.877 / 0.676; self-cover start 0.786 / 0.843 / 0-5; carrier codes
+  0.66-0.68 / 0.43-0.49 / 4-15; ACE-voice timbre reference = A0; A0 at K=3 0.984 / 0.917 / 1 per seed, ringing 11.3 dB.
+- **Reading.** Every start without Awata fails the melody gate on all seeds: Awata in the start holds register and
+  words, and a voice-like carrier with A0's own f0 does not replace it. Awata distance follows the start, not the codes.
+  The measurements point to answer 2 at best for the Awata-free starts (6 or 4 if heard as more synthetic), answer 5
+  for the timbre token; A3/A4 were not built (paused). K=3 on the pexp guide is an unasked candidate improvement.
+- **Listening:** three blind sessions of 3 comparisons x 8 forced-choice trials in
+  `exp_output/music_symbolic/finals/mp3_spike_no_voice/`; session 1 holds the timbre anchor (K=3 vs K=2) and the
+  duplicate check, which gate every other verdict.
+
 ## Revised after the adversarial review (2026-12-21)
 
 Review: `exp_output/spike_no_voice/adversarial_review.md`. It supersedes parts of the sections below; where they
