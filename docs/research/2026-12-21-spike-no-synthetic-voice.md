@@ -9,6 +9,10 @@ Kirill, 2026-12-21: "Let's start with non sellable. We need to test it. Make sur
 Then commit to the training. So let's build the spike. Then the non comm pipeline. Then fix it to make it
 commercially viable again."
 
+Clarified by Kirill the same day: "The whole idea of noncomercial pipeline is that we use it since it is ready off the
+shelf." So the non-commercial arms use ready-made models as they are (no training); training happens only later, to
+replace whichever non-commercial part wins with a commercial-clear one. A1/A2 need no training either.
+
 Sequence this spike opens: spike (this doc) → non-commercial pipeline for the winning arm → commercial rebuild
 (replace each non-commercial part, e.g. the score-to-code mapper or f0 adapter from
 `2026-12-21-ace-direct-conditioning.md`, or a commercial-clear SVC). Electro-swing keeps GPU priority; the GPU arms
