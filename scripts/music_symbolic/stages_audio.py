@@ -16,6 +16,7 @@ OU_SRC = Path("/home/newub/w/openutau/src")
 PIANO_LATENCY_DEFAULT_MS = 27.0   # spike: constant Salamander attack + detector latency
 TAIL_S, FADE_S = 4.0, 2.5         # after the last bar: let the final chord ring, then fade
 VOCAL_OVER_PIANO_LU = 8.0          # diction study 2026-12-21 (was 6.0)
+VOCAL_OVER_DRUMS_LU = 6.0          # electro_swing texture: the drum stem 6 dB under the vocal (design ruling)
 
 
 # ---------------------------------------------------------------- stage c: vocal
@@ -370,6 +371,19 @@ def active_region(ctx: Ctx, n: int) -> slice:
     return slice(int(a * SR), min(n, int(b * SR)))
 
 
+def drum_stem(ctx: Ctx, n: int, reg: slice, lu_v: float) -> tuple[np.ndarray, float | None]:
+    """(2, n) drum stem for a texture with drums (score log "drums"), set VOCAL_OVER_DRUMS_LU under the vocal over
+    the sung region; zeros and None otherwise."""
+    from scripts.music_symbolic import drums
+    hits = [(h["onset_q"], h["kind"]) for h in ctx.read_log("score").get("drums", [])]
+    if not hits:
+        return np.zeros((2, n), np.float32), None
+    d = drums.render(hits, tempo_fn(ctx), SR, n)
+    ds = np.stack([d, d]).astype(np.float32)
+    gain_db = balance_gain_db(lu_v, lufs(ds[:, reg].T), VOCAL_OVER_DRUMS_LU)
+    return ds * db_to_gain(gain_db), gain_db
+
+
 def stage_mix(ctx: Ctx) -> dict:
     import pedalboard as pb
     import soundfile as sf
@@ -405,19 +419,20 @@ def stage_mix(ctx: Ctx) -> dict:
         target = a.vocal_over_piano_lu if a.vocal_over_piano_lu is not None else VOCAL_OVER_PIANO_LU
         piano_gain_db = balance_gain_db(lu_v, lu_p, target)
         ps *= db_to_gain(piano_gain_db)
+        ds, drums_gain_db = drum_stem(ctx, n, reg, lu_v)
         rv = REVERB_V1 if getattr(a, "reverb", "plate") == "freeverb" else REVERB
         vw = reverb_send(vs, rv["vocal_predelay_s"], rv) * 10 ** (rv["vocal_send_db"] / 20)
         pw = reverb_send(ps, rv["piano_predelay_s"], rv) * 10 ** (rv["piano_send_db"] / 20)
         voc_stem, pno_stem = vs + vw, ps + pw
-        mix = voc_stem + pno_stem
+        mix = voc_stem + pno_stem + ds   # drums dry: no reverb send
         mix = pb.Pedalboard([pb.Compressor(threshold_db=-18, ratio=1.5, attack_ms=30, release_ms=250)])(mix, SR)
         # trim: the song ends TAIL_S after the last bar (the final chord rings out), with a FADE_S fade; sfizz
         # renders long release tails (a 29 s verse gave a 49 s file in the spike)
         end = min(n, int((tempo_fn(ctx)(ctx.song.end_q) + TAIL_S) * SR))
-        mix, voc_stem, pno_stem = mix[:, :end], voc_stem[:, :end], pno_stem[:, :end]
+        mix, voc_stem, pno_stem, ds = mix[:, :end], voc_stem[:, :end], pno_stem[:, :end], ds[:, :end]
         fade = int(FADE_S * SR)
         ramp = np.linspace(1, 0, fade) ** 2
-        for x in (mix, voc_stem, pno_stem):
+        for x in (mix, voc_stem, pno_stem, ds):
             x[:, -fade:] *= ramp
         # master: gain to -14 LUFS, then a 4x-oversampled limiter so the true peak stays under -1 dBTP; the gain is
         # re-trimmed after limiting. (ffmpeg loudnorm, used by music_pipeline_shard/postprocess.py, falls back to
@@ -433,7 +448,10 @@ def stage_mix(ctx: Ctx) -> dict:
         sf.write(fin / "stems" / f"{name}_vocal.flac", voc_stem.T, SR, subtype="PCM_24")
         sf.write(fin / "stems" / f"{name}_piano.flac", pno_stem.T, SR, subtype="PCM_24")
         sf.write(fin / "stems" / f"{name}_vocal_dry.flac", v, SR, subtype="PCM_24")
-    data = {"piano_latency": lat, "piano_shift_ms": shift_ms, "sibilance_p95_db": sib_p95, "deesser": deess,
+        if drums_gain_db is not None:
+            sf.write(fin / "stems" / f"{name}_drums.flac", ds.T, SR, subtype="PCM_24")
+    data = {"drums_gain_db": drums_gain_db, "vocal_over_drums_lu": VOCAL_OVER_DRUMS_LU if drums_gain_db is not None
+            else None,"piano_latency": lat, "piano_shift_ms": shift_ms, "sibilance_p95_db": sib_p95, "deesser": deess,
             "vocal_lufs_active": lu_v, "piano_lufs_active_before_gain": lu_p, "vocal_over_piano_lu": target,
             "piano_gain_db": piano_gain_db, "reverb": rv,
             "master": mlog, "length_s": end / SR,

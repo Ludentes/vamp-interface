@@ -196,7 +196,7 @@ def _shift_spec(spec: Spec, semis: int, dt: float, bars_before: int, bars_after:
     notes = [Note(n.onset + dt, n.pitch + semis, n.dur, n.token, n.line) for n in spec.notes]
     chords = sorted([transpose_chord(c, semis, flats, dt) for c in spec.chords] + extra_chords, key=lambda c: c.time)
     out = Spec(spec.name, spec.bpm, key, bars, notes, chords,
-               [(t + dt, lab) for t, lab in spec.sections], spec.lyrics, spec.abc_text)
+               [(t + dt, lab) for t, lab in spec.sections], spec.lyrics, spec.abc_text, spec.style)
     return out
 
 

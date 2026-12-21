@@ -129,14 +129,25 @@ def stage_score(ctx: Ctx) -> dict:
     problems = write_musicxml(song, xml)
     if problems:
         raise RuntimeError(f"MusicXML round trip: {problems}")
-    notes = accomp.accompaniment(song)
-    pedal = accomp.pedal_events(song)
+    texture = accomp.texture_for(song.spec.style)   # the draft's style picks the texture; unknown -> ValueError
+    hits = []
+    if texture == "electro_swing":
+        notes = accomp.electro_swing(song)
+        pedal = []                                     # dry stabs: no pedal
+        hits = accomp.drum_hits(song)
+        rules = accomp.check_rules_electro(song, notes, hits)
+        broken = accomp.rules_broken_electro(rules)
+    else:
+        notes = accomp.accompaniment(song)
+        pedal = accomp.pedal_events(song)
+        rules = accomp.check_rules(song, notes)
+        broken = accomp.rules_broken(rules)
     midi_io.write_score_midi(notes, pedal, song.spec.bpm, ctx.out / "midi" / "piano_score.mid")
-    rules = accomp.check_rules(song, notes)
-    if accomp.rules_broken(rules):
-        raise RuntimeError(f"accompaniment rules broken ({accomp.rules_broken(rules)}): {rules}")
+    if broken:
+        raise RuntimeError(f"accompaniment rules broken ({broken}): {rules}")
     data = {
         "draft": str(ctx.draft), "lang": song.lang, "bpm": song.spec.bpm, "form": song.form,
+        "style": song.spec.style, "texture": texture, "drums": [{"onset_q": q, "kind": k} for q, k in hits],
         "chords": [(c.time, c.symbol) for c in song.chords],
         "vocal": [{"onset_q": v.onset, "dur_q": v.dur, "pitch": v.pitch, "kind": v.kind, "word": v.word,
                    "line": v.line, "syllable": v.syllable, "lyric": v.lyric} for v in song.vocal],
@@ -152,7 +163,19 @@ def stage_score(ctx: Ctx) -> dict:
 
 
 # ---------------------------------------------------------------- stage b: performance
+def texture(ctx: Ctx) -> str:
+    """The accompaniment texture the score stage used (builds made before textures existed: nocturne)."""
+    return ctx.read_log("score").get("texture", "nocturne")
+
+
 def stage_perform(ctx: Ctx) -> dict:
+    if texture(ctx) == "electro_swing":
+        # stabs and bass go straight to MIDI: no Pianist Transformer (it would humanize the grid and add pedal)
+        import shutil
+        shutil.copyfile(ctx.out / "midi" / "piano_score.mid", ctx.out / "midi" / "piano_mapped.mid")
+        data = {"skipped": "electro_swing texture: the score MIDI is the performance (flat tempo, no pedal)"}
+        ctx.log("perform", data)
+        return data
     py = PT_ROOT / ".venv/bin/python"
     run([py, "-I", REPO / "scripts/music_symbolic/pt_perform.py", ctx.out / "midi" / "piano_score.mid",
          ctx.out / "midi", "--seed", str(ctx.args.seed)], ctx.out / "logs" / "perform.stdout.log")
@@ -182,18 +205,25 @@ def stage_tempo(ctx: Ctx) -> dict:
     }
     m = {k: tempo.metrics(v, end_q, bpm, line_ends, final_from_q=final_from) for k, v in variants.items()}
     choice = ctx.args.tempo
+    electro = texture(ctx) == "electro_swing"
+    if electro:
+        choice = "flat"                       # a dance groove keeps a flat tempo; the flag is overridden and logged
     tempos = variants[choice]
     pq = midi_io.pedal_quality(ctx.out / "midi" / "piano_mapped.mid", [c.time for c in song.chords])
     use_pt_pedal = (pq["clean_fraction"] or 0) >= 0.9
     pedal = None
-    if not use_pt_pedal:
+    if electro:
+        pedal = []
+    elif not use_pt_pedal:
         from scripts.music_symbolic.accomp import pedal_events
         pedal = pedal_events(song)
     midi_io.write_piano(ctx.out / "midi" / "piano_mapped.mid", tempos, ctx.out / "midi" / "piano.mid", pedal)
     f = tempo.q_to_sec_fn(tempos)
     data = {"choice": choice, "pt_global_factor": factor, "metrics": m, "line_ends_q": line_ends,
             "final_rit_from_q": final_from, "tempo_map": tempos, "variants": {k: v for k, v in variants.items()},
-            "pt_pedal": pq, "pedal": "pianist-transformer" if use_pt_pedal else "deterministic (chord changes)",
+            "pt_pedal": pq, "pedal": "none (electro_swing)" if electro else
+            "pianist-transformer" if use_pt_pedal else "deterministic (chord changes)",
+            "tempo_flag": ctx.args.tempo,
             "duration_s": f(end_q), "params": {"RUBATO_MAX": tempo.RUBATO_MAX, "LINE_RIT": tempo.LINE_RIT,
                                                "FINAL_RIT": tempo.FINAL_RIT, "SMOOTH_BEATS": tempo.SMOOTH_BEATS}}
     ctx.log("tempo", data)

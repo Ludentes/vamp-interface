@@ -86,3 +86,27 @@ worktree. One entry per build step, appended as each step lands.
   `exp_output/electro_swing/probes/brief_unchanged_for_common_practice.py 4aed027` shows the common-practice
   brief is byte-identical to the pre-refactor one for every stage. 433 passed.
 - Not changed: the default `--song` text still describes the nocturne; an electro-swing run must pass `--song`.
+
+## Step 7: electro texture, drum stem, guide mode
+
+- `accomp.py`: `STYLE_TEXTURE` / `texture_for(style)` (unknown -> ValueError naming the style), `electro_swing(song)`
+  (bass root on 1, fifth on 3, octave root on the and of 4; stabs on the and of 2 and 4 via `voicing()`, raised an
+  octave when that stays under the melody, tones clashing with or reaching above the melody sounding during the
+  stab left out; final chord held), `drum_hits`, `check_rules_electro`, `rules_broken_electro`. `low_pitch()`
+  factored out of `bass_pitch()` (same result).
+- `drums.py`: numpy sine-sweep kick, noise-burst clap, `render`, `onset_count` (an envelope detector; a 5 ms RMS
+  frame flapped on the 45 Hz kick cycle and counted 395 onsets for 80 beats, fixed with a 25 ms envelope and a
+  100 ms refractory gap).
+- `score._shift_spec` keeps `Spec.style`. `build.stage_score` picks the texture from the draft's style and logs
+  `style`, `texture` and `drums`; for electro_swing: no pedal, `stage_perform` copies the score MIDI (no Pianist
+  Transformer), `stage_tempo` forces `flat` (logs the flag it overrode). `stages_audio.stage_mix` adds a dry drum
+  stem 6 LU under the vocal over the sung region and writes `<name>_drums.flac`.
+- `exp_output/final_v3/scripts/render_guides.py` moved to `scripts/music_symbolic/guide.py`; the old path is a
+  wrapper re-exporting it. New `--acc electro`: the build's piano stem + drums from the score log, RMS 6 dB under
+  the vocal over the sung region; refuses a build whose score log is not electro_swing.
+- Probes: `exp_output/electro_swing/probes/nocturne_unchanged.py 1af4768` (38 drafts, nocturne identical),
+  `drum_stem_level.py` (score -> perform -> tempo on an electro copy of en_S2: flat tempo, no pedal, drums 6.0 LU
+  under a stand-in vocal, 80 kicks). Not run: the audio stages that need OpenUtau and sfizz (vocal, piano) and a
+  real guide render; the first real electro draft does that.
+- 465 passed, 1 skipped; snapshot identical. Order note: the texture code was written before its test file in
+  this step (the tests then failed on the onset counter and a test helper, both fixed).

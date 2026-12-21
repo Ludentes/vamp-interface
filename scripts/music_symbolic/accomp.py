@@ -67,7 +67,12 @@ def melody_at(melody, s: float, e: float) -> list[int]:
 
 
 def bass_pitch(c, prev: int | None) -> int:
-    cands = [p for p in range(BASS_LO, BASS_HI + 1) if p % 12 == c.bass]
+    return low_pitch(c.bass, prev)
+
+
+def low_pitch(pc: int, prev: int | None) -> int:
+    """Pitch class `pc` in the bass range BASS_LO..BASS_HI, nearest `prev`; else C2 or above when possible."""
+    cands = [p for p in range(BASS_LO, BASS_HI + 1) if p % 12 == pc]
     if prev is None:
         return cands[0] if cands[0] >= 36 or len(cands) == 1 else cands[-1]
     return min(cands, key=lambda p: (abs(p - prev), p))
@@ -309,3 +314,125 @@ def check_rules(song, notes: list[PNote]) -> dict:
             "lh_spans_without_arp": emptied,
             "chord_spans": len(spans), "spans_with_correct_bass": bass_ok,
             "lowest": min(n.pitch for n in notes), "highest_lh": max(n.pitch for n in notes if n.hand == "LH")}
+
+
+# ---------------------------------------------------------------- textures by style
+# The nocturne texture above is the default; a style profile may name another (design
+# docs/superpowers/specs/2026-12-21-electro-swing-profile-design.md, *Guide accompaniment*). A style with no texture
+# fails the build with its name: there is no silent fallback to the nocturne.
+STYLE_TEXTURE = {"common_practice": "nocturne", "electro_swing": "electro_swing"}
+TEXTURES = ("nocturne", "electro_swing")
+
+ES_BASS_RANGE = (BASS_LO, BASS_HI + 12)  # root A1..G#2 on 1, its fifth on 3, the root an octave up on the and of 4
+ES_STAB_TOP = 72                         # stabs stay under C5 and MELODY_GAP under the melody they sound against
+ES_STAB_DUR = 0.25                       # a sixteenth: short, dry stabs (no pedal)
+ES_STAB_OFFSETS = (1.5, 3.5)             # the "and" of 2 and the "and" of 4 (quarters from the bar start)
+
+
+def texture_for(style: str) -> str:
+    if style not in STYLE_TEXTURE:
+        raise ValueError(f"no accompaniment texture for style {style!r}; textures exist for {sorted(STYLE_TEXTURE)}")
+    return STYLE_TEXTURE[style]
+
+
+def _chord_at(spans, t: float):
+    return next(c for s, e, c in spans if s - 1e-9 <= t < e - 1e-9)
+
+
+def _bars(song):
+    """4/4 bars (start, length) of the song; the electro texture is defined for 4/4 only."""
+    out = []
+    for start, length, meter in song.spec.bars:
+        if tuple(meter) != (4, 4):
+            raise ValueError(f"the electro_swing texture needs 4/4, bar at {start} is {meter}")
+        out.append((start, length))
+    return out
+
+
+def electro_swing(song) -> list[PNote]:
+    """Bass and piano stabs (drums are separate: drum_hits). Per 4/4 bar, on the written chord times (the texture
+    does not anticipate a pushed melody note's chord):
+      bass: the chord root on 1, the fifth on 3, the root an octave up on the "and" of 4;
+      stabs: `voicing()` of the chord sounding at the "and" of 2 and the "and" of 4, raised an octave when that still
+      sits MELODY_GAP under the melody, then any tone that would make a semitone, major seventh or minor ninth with a
+      melody note sounding during the stab is left out (the clash rule of the right hand).
+    The instrumental melody (YuE2 "Ins" voice or the quoted intro) is played as written, as in the nocturne.
+    The last chord of the song: root and a held voicing on its onset."""
+    melody = [(v.onset, v.pitch, v.dur) for v in song.vocal if v.kind != "breath"] + song.rh_melody
+    spans = chord_spans(song.chords, song.end_q)
+    out = [PNote(t, p, d, 58, "RH", "melody") for t, p, d in song.rh_melody]
+    last_s, _, last_c = spans[-1]
+    prev_v, prev_b = None, None
+    for b0, blen in _bars(song):
+        for off, kind in ((0.0, "root"), (2.0, "fifth"), (3.5, "octave")):
+            t = b0 + off
+            if t >= last_s - 1e-9:
+                break
+            c = _chord_at(spans, t)
+            root = low_pitch(c.root, prev_b)
+            if kind == "root":
+                prev_b = root
+            p = {"root": root, "fifth": root + 7, "octave": root + 12}[kind]
+            nxt = min([e for s, e, _ in spans if s - 1e-9 <= t < e - 1e-9] + [b0 + blen])
+            d = min({"root": 1.0, "fifth": 1.0, "octave": 0.5}[kind], nxt - t)
+            out.append(PNote(t, p, d, 70 if kind == "root" else 62, "LH", "bass"))
+        for off in ES_STAB_OFFSETS:
+            t = b0 + off
+            if t >= last_s - 1e-9:
+                break
+            c = _chord_at(spans, t)
+            d = min(ES_STAB_DUR, song.end_q - t)
+            sounding = melody_at(melody, t, t + d)
+            top = min(sounding) - MELODY_GAP if sounding else ES_STAB_TOP
+            b = bass_pitch(c, prev_b)
+            v = voicing(c, b, top, prev_v, n_voices=3)
+            prev_v = v
+            if max(v) + 12 <= min(top, ES_STAB_TOP):
+                v = [p + 12 for p in v]
+            v = [p for p in v if not clashes(p, sounding) and not (sounding and p > min(sounding) - MELODY_GAP)]
+            out += [PNote(t, p, d, 66, "RH", "stab") for p in v]
+    root = low_pitch(last_c.root, prev_b)
+    out.append(PNote(last_s, root, song.end_q - last_s, 70, "LH", "final"))
+    sounding = melody_at(melody, last_s, song.end_q)
+    top = min(sounding) - MELODY_GAP if sounding else ES_STAB_TOP
+    v = [p for p in voicing(last_c, root, top, prev_v, n_voices=4) if not clashes(p, sounding)]
+    out += [PNote(last_s, p, song.end_q - last_s, 56, "RH", "final") for p in v]
+    return sorted(out, key=lambda n: (n.onset, n.pitch))
+
+
+def drum_hits(song) -> list[tuple[float, str]]:
+    """(onset in quarters, "kick" | "clap"): a kick on every beat of every bar, a clap on beats 2 and 4."""
+    out = []
+    for b0, blen in _bars(song):
+        for k in range(int(round(blen))):
+            out.append((b0 + k, "kick"))
+            if k in (1, 3):
+                out.append((b0 + k, "clap"))
+    return out
+
+
+def check_rules_electro(song, notes: list[PNote], hits: list[tuple[float, str]]) -> dict:
+    """The electro_swing texture's rules as numbers (logged per song; build.stage_score raises on any broken)."""
+    bars = _bars(song)
+    beats = {round(b0 + k, 6) for b0, bl in bars for k in range(int(round(bl)))}
+    kicks = {round(t, 6) for t, k in hits if k == "kick"}
+    claps = {round(t, 6) for t, k in hits if k == "clap"}
+    want_claps = {round(b0 + k, 6) for b0, _ in bars for k in (1, 3)}
+    melody = [(v.onset, v.pitch, v.dur) for v in song.vocal if v.kind != "breath"] + song.rh_melody
+    stabs = [n for n in notes if n.role == "stab"]
+    off_grid = [n for n in stabs
+                if not any(abs(n.onset - (b0 + o)) < 1e-9 for b0, _ in bars for o in ES_STAB_OFFSETS)]
+    clash = [n for n in stabs if clashes(n.pitch, melody_at(melody, n.onset, n.onset + n.dur))]
+    bass = [n for n in notes if n.hand == "LH"]
+    out_of_range = [n for n in bass if not ES_BASS_RANGE[0] <= n.pitch <= ES_BASS_RANGE[1]]
+    return {"texture": "electro_swing", "notes": len(notes), "bass_notes": len(bass), "stab_notes": len(stabs),
+            "stab_onsets": len({n.onset for n in stabs}), "kicks": len(kicks), "claps": len(claps),
+            "beats_without_kick": len(beats - kicks), "claps_off_2_4": len(claps - want_claps),
+            "bars_missing_claps": len(want_claps - claps), "stabs_off_grid": len(off_grid), "stab_clashes": len(clash),
+            "bass_out_of_range": len(out_of_range),
+            "lowest": min(n.pitch for n in notes), "highest_stab": max((n.pitch for n in stabs), default=None)}
+
+
+def rules_broken_electro(rules: dict) -> list[str]:
+    return [k for k in ("beats_without_kick", "claps_off_2_4", "bars_missing_claps", "stabs_off_grid", "stab_clashes",
+                        "bass_out_of_range") if rules[k]]
