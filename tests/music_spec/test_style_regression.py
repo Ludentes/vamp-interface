@@ -1,0 +1,38 @@
+"""Regression snapshot for the style refactor: every stage validator on every committed staged-artifact set, and
+score_spec + phrase_check on every committed draft, must give exactly what they gave before the refactor
+(electro-swing design, *Testing*). Regenerate only when a change to common-practice behaviour is intended:
+    python -m scripts.music_spec.style_regression --write
+
+Run: uv run --no-project --with pytest --with pronouncing --with numpy python -I -m pytest tests/music_spec -q
+"""
+import sys
+from pathlib import Path
+
+import pytest
+
+REPO = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(REPO))
+
+from scripts.music_spec import style_regression as R  # noqa: E402
+
+
+@pytest.fixture(scope="module")
+def snap():
+    return R.snapshot()
+
+
+@pytest.mark.parametrize("part", ["validators", "drafts", "feasibility"])
+def test_snapshot_identical(snap, part):
+    want = (R.SNAP_DIR / f"style_regression_{part}.json").read_text(encoding="utf-8")
+    got = R.dump(snap[part])
+    if got != want:
+        import json
+        w, g = json.loads(want), json.loads(got)
+        diff = [k for k in sorted(set(w) | set(g)) if w.get(k) != g.get(k)]
+        pytest.fail(f"{part}: {len(diff)} entries differ, e.g. {diff[:5]}")
+
+
+def test_snapshot_covers_the_committed_sets(snap):
+    assert len(snap["validators"]) >= 30
+    assert any("umka_v3b" in k or "v3b_" in k for k in snap["validators"])
+    assert any("umka_v3/" in k for k in snap["drafts"])
