@@ -16,9 +16,10 @@ from pathlib import Path
 from . import abc_native
 from .lyrics import dictionary_problems, norm
 from .spec import Spec, load_draft, syllable_tokens
+from .styles import COMMON_PRACTICE, get_style
 
 VOICE_RANGE = (57, 81)          # A3–A5, female lyric voice
-MIN_SYLLABLE_S = 0.15
+MIN_SYLLABLE_S = COMMON_PRACTICE.min_syllable_s  # the common-practice floor; G5 reads the spec's style
 MAX_LEAP = 12
 MAX_BREATHLESS_S = 10.0
 IN_KEY_MIN = 0.80
@@ -107,10 +108,11 @@ def gates(spec: Spec) -> dict[str, str | None]:
 
     # G5 singability
     problems = []
+    floor = get_style(spec.style).min_syllable_s
     if lyr is not None and g["G1_lyrics"] is None:
         for text, first, run in syllable_tokens(spec):
-            if spec.seconds(sum(n.dur for n in run)) < MIN_SYLLABLE_S:
-                problems.append(f"syllable '{text}' at q{first.onset:g} shorter than {MIN_SYLLABLE_S}s")
+            if spec.seconds(sum(n.dur for n in run)) < floor:
+                problems.append(f"syllable '{text}' at q{first.onset:g} shorter than {floor}s")
     for a, b in zip(notes, notes[1:]):
         breath = b.onset - (a.onset + a.dur) >= 0.25
         if abs(b.pitch - a.pitch) > MAX_LEAP and (a.line == b.line or not breath):

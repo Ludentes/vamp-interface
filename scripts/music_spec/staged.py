@@ -30,9 +30,10 @@ from pathlib import Path
 
 from .lyrics import load_lyrics, norm
 from .spec import parse_chord, pitch_class
-from .styles import COMMON_PRACTICE, METERS, STYLES, Cadence, Style, style_of  # noqa: F401  (re-exported)
+from .styles import (COMMON_PRACTICE, METERS, STYLES, Cadence, Style, chord_quality, style_of,  # noqa: F401
+                     unknown_style)  # (re-exported: callers import these names from staged)
 
-MIN_SYLLABLE_S = 0.15  # = score_spec.MIN_SYLLABLE_S (gate G5); score_spec imports nothing from here
+MIN_SYLLABLE_S = COMMON_PRACTICE.min_syllable_s  # the common-practice floor; each style has min_syllable_s
 MAX_BREATHLESS_S = 10.0  # = score_spec.MAX_BREATHLESS_S
 
 REPO = Path(__file__).resolve().parents[2]
@@ -150,15 +151,18 @@ def ending(lines: list[Line], i: int) -> str:
 def validate_plan(lines: list[Line], a: dict) -> list[str]:
     p, v = a["plan"], []
     if a.get("style", COMMON_PRACTICE.name) not in STYLES:
-        return [f"unknown style {a.get('style')!r}; known: {sorted(STYLES)}"]
-    if p.get("meter") not in METERS:
-        v.append(f"meter must be one of {sorted(METERS)}")
+        return [unknown_style(a.get("style"))]
+    st = style_of(a)
+    in_style = "" if st.name == COMMON_PRACTICE.name else f" in the {st.name} style"
+    if p.get("meter") not in st.meters:
+        v.append(f"meter must be one of {sorted(st.meters)}{in_style}")
     try:
         key_of(p)
     except Exception:
         v.append(f"key {p.get('key')!r} is not a key name like Eb or Cm")
-    if not isinstance(p.get("bpm"), (int, float)) or not 50 <= p["bpm"] <= 140:
-        v.append("bpm must be 50-140")
+    lo, hi = st.bpm_range
+    if not isinstance(p.get("bpm"), (int, float)) or not lo <= p["bpm"] <= hi:
+        v.append(f"bpm must be {lo:g}-{hi:g}{in_style}")
     L = p.get("lines", [])
     if len(L) != len(lines):
         return v + [f"plan has {len(L)} lines, the lyrics have {len(lines)}"]
@@ -167,18 +171,29 @@ def validate_plan(lines: list[Line], a: dict) -> list[str]:
             v.append(f"line {i + 1}: bars must be a whole number 1-4")
         if not re.fullmatch(r"[A-Z]'*", str(l.get("group", ""))):
             v.append(f"line {i + 1}: group must be a capital letter, optionally primed (A, A', B)")
-        elif p.get("meter") in METERS and isinstance(l.get("bars"), int) and \
+        elif p.get("meter") in st.meters and isinstance(l.get("bars"), int) and \
                 l["bars"] * METERS[p["meter"]] / 4 < min_eighths(len(lines[i].tokens)):
             v.append(f"line {i + 1}: {len(lines[i].tokens)} syllables do not fit in {l['bars']} bar(s) of "
                      f"{p['meter']} (at least {min_eighths(len(lines[i].tokens)):g} eighths with a held line end); "
                      "give it more bars")
-        elif p.get("meter") in METERS and isinstance(l.get("bars"), int) and \
+        elif p.get("meter") in st.meters and isinstance(l.get("bars"), int) and \
                 not rhythm_feasible(tuple(lines[i].stressed), p["meter"], l["bars"], style_of(a).max_equal_run,
                                     style_of(a).stress_on_beat, style_of(a).max_short_share):
             v.append(f"line {i + 1}: no rhythm in {l['bars']} bar(s) of {p['meter']} puts its stresses on beats "
                      "with varied note lengths; give it more bars")
     if v:
         return v
+    if st.section_bars_multiple > 1:
+        sections: list[tuple[str, list[int]]] = []  # consecutive lines of one section form a block
+        for i, ln in enumerate(lines):
+            if not sections or lines[i - 1].section != ln.section:
+                sections.append((ln.section, []))
+            sections[-1][1].append(i)
+        for name, idx in sections:
+            bars = sum(L[i]["bars"] for i in idx)
+            if bars % st.section_bars_multiple:
+                v.append(f"the {name} (lines {idx[0] + 1}-{idx[-1] + 1}) has {bars} bars; in the {st.name} style a "
+                         f"section's bars are a multiple of {st.section_bars_multiple}")
     for i, l in enumerate(L):
         for j in range(i):
             if base(L[j]["group"]) == base(l["group"]):
@@ -249,7 +264,8 @@ def validate_harmony(lines: list[Line], a: dict) -> list[str]:
             continue
         last, prev = roles[-1][1], (roles[-2][1] if len(roles) > 1 else None)
         want = st.cadences[cad]
-        if last != want.last or (want.prev and prev != want.prev):
+        if last != want.last or (want.prev and prev != want.prev) or \
+                (want.last_qualities is not None and chord_quality(roles[-1][2]) not in want.last_qualities):
             v.append(f"line {i + 1}: a {cad} needs {want.needs}; the line ends "
                      f"{roles[-2][0] + ' ' if prev else ''}{roles[-1][0]}")
     if v:
@@ -259,7 +275,7 @@ def validate_harmony(lines: list[Line], a: dict) -> list[str]:
     if not any(l["cadence"] in st.open_ for l in H[:-1]):
         v.append(f"no line ends open ({' or '.join(sorted(st.open_))}): without a question there is no answer, "
                  "every line sounds final")
-    if chord_roles(H[0]["chords"], tonic, st)[0][1] != "T":
+    if st.start_on_tonic and chord_roles(H[0]["chords"], tonic, st)[0][1] != "T":
         v.append("line 1 should start on the home chord (I) to set the key")
     for i, (l, pl) in enumerate(zip(H, p["lines"])):
         if l["cadence"] in st.closing and lines[i].end_punct in (",",) and i not in ends_of_sections(lines):
@@ -511,9 +527,10 @@ def validate_rhythm(lines: list[Line], a: dict) -> list[str]:
                 dur = s_[1]
                 while j < len(row) and row[j][2] == "_":
                     dur, j = dur + row[j][1], j + 1
-                if dur * sec < MIN_SYLLABLE_S - 1e-9:
+                floor = style_of(a).min_syllable_s
+                if dur * sec < floor - 1e-9:
                     v.append(f"line {i + 1}: syllable '{L.tokens[k]}' lasts {dur * sec:.2f} s at {bpm:g} bpm; "
-                             f"a sung syllable needs at least {MIN_SYLLABLE_S} s ({MIN_SYLLABLE_S / sec:.2f} eighths)")
+                             f"a sung syllable needs at least {floor} s ({floor / sec:.2f} eighths)")
             start = 0.0
             for x, y in zip(row, row[1:]):  # G5: no stretch longer than MAX_BREATHLESS_S without a rest
                 if x[2] == "~":

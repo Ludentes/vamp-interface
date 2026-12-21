@@ -173,6 +173,7 @@ class Spec:
     sections: list[tuple[float, str]] = field(default_factory=list)  # (start, label) from "% label"
     lyrics: Lyrics | None = None
     abc_text: str = ""
+    style: str = "common_practice"  # name of a styles.Style profile; set from the sidecar by attach_sidecar
 
     @property
     def tonic(self) -> int:

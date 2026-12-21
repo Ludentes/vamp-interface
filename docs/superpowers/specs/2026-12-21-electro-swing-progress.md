@@ -30,3 +30,13 @@ worktree. One entry per build step, appended as each step lands.
 
 - `Cadence`, `Style`, `COMMON_PRACTICE`, `STYLES`, `style_of` and `METERS` moved to `scripts/music_spec/styles.py`;
   `staged.py` re-imports them (same objects: `tests/music_spec/test_styles.py`). Snapshot identical; 342 passed.
+
+## Step 2: new Style fields
+
+- `meters`, `bpm_range`, `start_on_tonic`, `section_bars_multiple`, `extensions` (by `chord_quality`),
+  `role_needs_quality`, `blue_notes`, `min_syllable_s`; `Cadence.last_qualities` (None = any). Defaults reproduce
+  common practice; snapshot identical. `Spec.style` (default `"common_practice"`) added so G5 can read the floor.
+- `stable_extensions` kept (applies to every quality) because an existing test and probes set it; `extensions`
+  adds per-quality tones on top. Plan messages for common practice are byte-identical; other styles get
+  " in the <style> style" appended.
+- `styles.get_style(name)` raises `unknown style ...; known: ...`. 369 passed.

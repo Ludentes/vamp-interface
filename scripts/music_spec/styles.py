@@ -17,6 +17,7 @@ class Cadence:
     prev: str | None           # role of the chord before it (None: any)
     needs: str                 # plain-language description for violations
     skeleton_degrees: frozenset  # scale degrees the skeleton may end on
+    last_qualities: frozenset | None = None  # chord_quality classes the last chord may have (None: any)
 
 
 @dataclass(frozen=True)
@@ -44,12 +45,60 @@ class Style:
     max_short_share: float = 0.2
     max_equal_run: int = 4  # equal note lengths in a row within a line; rated drafts rarely exceed 4
     handbook: tuple = field(default=("How chords are built", "How chords resolve"))
+    # Fields added for the jazz profiles (electro-swing design, *Components*); each default reproduces the
+    # common-practice behaviour that was hard-coded before.
+    meters: frozenset = frozenset(METERS)        # plan: allowed meters
+    bpm_range: tuple = (50, 140)                 # plan: allowed tempo, inclusive
+    start_on_tonic: bool = True                  # harmony: line 1 starts on the home chord
+    section_bars_multiple: int = 1               # plan: the bars of each lyric section sum to a multiple of this
+    extensions: dict = field(default_factory=dict)  # chord quality (chord_quality) -> intervals above the root
+    #                                                 sung as chord tones besides the chord's own
+    role_needs_quality: bool = False             # D only for dominant-quality chords; ii as PD only as m7, ø7 or m
+    blue_notes: dict = field(default_factory=dict)  # "major"/"minor" -> intervals above the tonic heard as colour
+    min_syllable_s: float = 0.15                 # rhythm and score_spec gate G5: shortest sung syllable
 
     def chord_tones(self, c) -> frozenset:
-        return frozenset(c.pcs) | {(c.root + i) % 12 for i in self.stable_extensions}
+        """The chord's own tones, plus the extensions this style sings as chord tones on that chord quality.
+        `stable_extensions` (the older field, kept for existing callers) applies to every quality."""
+        ext = tuple(self.stable_extensions) + tuple(self.extensions.get(chord_quality(c), ()))
+        return frozenset(c.pcs) | {(c.root + i) % 12 for i in ext}
 
     def role(self, c, tonic: int) -> str:
-        return self.roles.get((c.root - tonic) % 12, "other")
+        r = self.roles.get((c.root - tonic) % 12, "other")
+        if self.role_needs_quality:
+            q = chord_quality(c)
+            if r == "D" and q != "dom":
+                return "other"
+            if r == "PD" and (c.root - tonic) % 12 == 2 and q not in ("m7", "hdim7", "m"):
+                return "other"
+        return r
+
+    def blue_pcs(self, tonic: int, minor: bool) -> frozenset:
+        return frozenset((tonic + i) % 12 for i in self.blue_notes.get("minor" if minor else "major", ()))
+
+
+def chord_quality(c) -> str:
+    """A chord's quality class, read from its intervals so every spelling maps the same way:
+    dom (major 3rd + minor 7th, or a 7sus), maj (major 3rd without a minor 7th: triad, 6, 6/9, maj7, add9),
+    m7, m6, mmaj7, m (minor triad, madd9), hdim7 (ø7), dim7, dim, aug, sus, other."""
+    iv = c.intervals
+    if c.dominant:
+        return "dom"
+    if 4 in iv:
+        return "aug" if 8 in iv and 7 not in iv and not iv & {9, 10, 11} else "maj"
+    if 3 in iv:
+        if 6 in iv and 7 not in iv:
+            return "dim7" if 9 in iv else "hdim7" if 10 in iv else "dim"
+        if 10 in iv:
+            return "m7"
+        if 11 in iv:
+            return "mmaj7"
+        if 9 in iv:
+            return "m6"
+        return "m"
+    if iv & {2, 5}:
+        return "sus"
+    return "other"
 
 
 COMMON_PRACTICE = Style(
@@ -66,3 +115,15 @@ STYLES = {s.name: s for s in (COMMON_PRACTICE,)}
 
 def style_of(a: dict) -> Style:
     return STYLES[a.get("style", COMMON_PRACTICE.name)]
+
+
+def get_style(name: str | None) -> Style:
+    """The profile by name (None = common practice); an unknown name is a clear error, never a silent default."""
+    name = name or COMMON_PRACTICE.name
+    if name not in STYLES:
+        raise ValueError(unknown_style(name))
+    return STYLES[name]
+
+
+def unknown_style(name) -> str:
+    return f"unknown style {name!r}; known: {sorted(STYLES)}"
