@@ -358,3 +358,5 @@ are local-only, git-ignored under `docs/research/sources/`; "reviews as subagent
 CLAUDE.md for now.)
 
 **Composer fundamentals score changes (2026-12-21)** (`2026-12-21-composer-fundamentals-score-changes.md`): the ledger of every style-regression snapshot change while the composer fundamentals are built on music21, with one justification line per change and the spec amendments made during planning. The meter and rhythm slice (Tasks 18–27: `meter.Metre`, grouped and odd meters, triplets, pickups, real time signatures through MIDI and ACE) changed no snapshot entry against `f83a9d5e`.
+
+**Umka product brief for lyrics (2026-12-21)** (`2026-12-21-umka-product-brief-for-lyrics.md`): Kirill — every song is about the product (Umka, the museum control system from umka.maugry.ru), never the cartoon. The brief lists the sung images (one tablet, no flash drive, no-internet resilience, see a frozen kiosk from the desk, scenarios started by visitor/guide/sensor, roles) and the rules (no names, no jargon, no company details).
