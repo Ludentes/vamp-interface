@@ -35,6 +35,13 @@ Non-commercial components are allowed in this spike only.
   ignored for now (candidates: SoulX-Singer-SVC, Seed-VC, Vevo1.5, YingMusic), toward ACE's own plain voice
   (reference: separated vocal of an ACE plain take of this song). Then a normal K=2 cover.
 
+- **A4, natural-sounding non-commercial singer:** the guide vocal sung from the score by a non-commercial singing
+  synthesis model with a natural voice (YingMusic-Singer or Vevo1.5's melody-controlled mode, both rejected earlier
+  only for their non-commercial weights), same notes and timing, then a normal K=2 cover. Answers whether a voice that
+  does not sound synthetic is enough, without removing the voice. JASCO (the non-commercial model named in
+  `2026-12-21-ace-direct-conditioning.md`) is not an arm: it is chord/melody-conditioned text-to-music and does not sing
+  lyrics, so it cannot carry our words; noted here so it is not re-proposed.
+
 ## Control and its arrangement
 
 Revised after a second reader (2026-12-21) found the first arrangement could mislead.
@@ -64,8 +71,9 @@ Revised after a second reader (2026-12-21) found the first arrangement could mis
    stays only as a performance model.
 2. **A1 or A2 less synthetic but fails the melody gate** (octave slips, drift to ACE's tune, recall drop). Direction
    holds; training goes to pitch pinning first (pitch-limited codes, f0 adapter).
-3. **Only A3 less synthetic** (and passes the gate). Timbre is the problem but codes from a voice are needed: next is
-   a commercial SVC (SoulX-Singer-SVC, Apache-2.0) or our own; no mapper/adapter training yet.
+3. **Only A3 or A4 less synthetic** (and passes the gate). Timbre is the problem but codes from a voice are needed: next is
+   for A3 a commercial SVC (SoulX-Singer-SVC, Apache-2.0); for A4 a commercial-clear natural singer (our own trained
+   voicebank or SoulX-Singer score mode); no mapper/adapter training yet.
 4. **A different artefact, not natural:** A1/A2 lose the Awata sound but ACE sings with the sine/flute or a hum
    timbre (seen before: sine at K=0 gave recall 0.00 and was copied "as an instrument line"), or A3 adds its own
    conversion artefacts. The voiceless start needs a voice-like but non-synthetic carrier; next spike on that carrier.
