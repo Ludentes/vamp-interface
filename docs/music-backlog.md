@@ -211,6 +211,10 @@ Workarounds we should not need, kept here so they are ready if the main route st
   3-4 slices; easy quarter-tone extension is a side benefit, not a driver. Decision rule (Kirill): "So if a good fit
   let's do algebra. If not let's just bring in / implement the theory." And: "3-4 is gut feeling. It might be wrong.
   But let's not make every weird Italian name into a slice" — slice by shared mechanism, not by named device.
+  And: "do examine the possibility of building it on top of a good algebraic core. I am not a musician. Not great at
+  music theory. But I do understand algebra." Reviewability by the owner in algebraic terms counts for the core;
+  the comparison sketches it (objects, operations, a glossary from named devices to algebra) and checks prior art
+  (pitch-class set theory, neo-Riemannian PLR, Lewin's transformational theory, Tymoczko, Mazzola).
 - **Other fundamentals to review (Kirill: "Let's review what other fundamentals we are forgetting", 2026-12-21).**
   Candidates, with a quick code check (`scripts/music_spec/`) where done:
   - Scales and modes: only major and minor degree tables; no Dorian, Mixolydian, Phrygian, Lydian, harmonic/melodic

@@ -65,3 +65,6 @@ Spec: docs/research/2026-12-21-spike-no-synthetic-voice.md. Appended after each 
 CPU prep done: guides (recon, sine, flute, f0car), driver, sweep_v2.sh, measure.sh, summarize.py, make_listening.py,
 score_listening.py. Next on GPU: own ComfyUI on 8244 (systemd-run --user --scope -p MemoryMax=32G, --cache-none),
 k_motion with GPU separation, then sweep_v2.sh, score.py, measure.sh, summarize.py, make_listening.py.
+- Carrier check (results/carrier_motion.txt): f0car lead 9.2 c in-note, 0.48 held notes vibrating; A0 vocal lead
+  11.5 c, 0.40. The carrier inherits A0's pitch motion (slightly smoother: pyin on a clean tone, 60 ms bridges).
+- Still waiting for "GPU free" (GPU observed near idle at ~09:20, but no message yet).
