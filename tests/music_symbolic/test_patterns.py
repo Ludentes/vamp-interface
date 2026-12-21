@@ -196,3 +196,66 @@ def test_style_default_riff_is_checked():
     assert check_profile(st) == []
     assert any("riff" in p for p in check_profile(dataclasses.replace(st, default_riff="1 zz")))
     assert STYLES["blues"].default_riff is None
+
+
+# ---------------------------------------------------------------- Task 38: comping, rootless voicings
+def _reading(symbols, key, style, i):
+    from scripts.music_spec.harmony import analyse, parse_key
+    from scripts.music_spec.styles import STYLES
+    return analyse(symbols, parse_key(key), STYLES[style]).readings[i], parse_key(key), STYLES[style]
+
+
+def test_rootless_voicings_sound_the_written_tension():
+    r, k, st = _reading(["Dm7", "G7b9", "Cmaj7"], "C", "jazz_standard", 1)
+    v = patterns.rootless_voicing(r, k, st)
+    assert 8 in {p % 12 for p in v} and all(48 <= p <= 72 for p in v)      # Ab, the flat nine
+    assert 7 not in {p % 12 for p in v}                                       # rootless: no G
+    assert {11, 5} <= {p % 12 for p in v}                                     # third and seventh
+    r, k, st = _reading(["F7#11", "Bb"], "Bb", "jazz_standard", 0)
+    v = patterns.rootless_voicing(r, k, st)
+    assert 11 in {p % 12 for p in v} and 5 not in {p % 12 for p in v}        # B, the sharp eleven; no F
+
+
+def test_rootless_voicing_leads_from_the_previous_one():
+    r, k, st = _reading(["Dm7", "G7", "Cmaj7"], "C", "jazz_standard", 2)
+    a = patterns.rootless_voicing(r, k, st, prev=[50, 53, 55, 59])
+    b = patterns.rootless_voicing(r, k, st, prev=[62, 65, 69, 72])
+    assert sum(a) / len(a) < sum(b) / len(b)
+
+
+def test_comp_sounds_every_written_tension_and_never_clashes(songs):
+    song = songs["two_five"]
+    notes = patterns.play(song, "jazz_swing", "comp", patterns.comp)
+    assert notes and all(48 <= n.pitch <= 72 for n in notes)
+    rules = patterns.check_rules(song, notes, [], "jazz_swing")
+    assert rules["written_tensions_sounded"] == 1.0, rules
+    assert rules["comp_clashes"] == 0 and rules["comp_out_of_range"] == 0, rules
+    assert patterns.rules_broken(rules) == []
+
+
+def test_comp_charleston_rhythm(songs):
+    song = songs["two_five"]
+    notes = [n for n in patterns.play(song, "jazz_swing", "comp", patterns.comp) if n.role == "comp"]
+    for b0, blen, _ in song.spec.bars[:-1]:
+        pos = sorted({round(n.onset - b0, 6) for n in notes if b0 - 1e-9 <= n.onset < b0 + blen - 1e-9})
+        assert 0.0 in pos and 1.5 in pos and set(pos) <= {0.0, 1.5, 2.0}      # 1, the and of 2 (and a change on 3)
+        accents = {round(n.onset - b0, 6): n.vel for n in notes if b0 - 1e-9 <= n.onset < b0 + blen - 1e-9}
+        assert accents[1.5] == 100 and accents[0.0] == 80
+
+
+def test_comp_anticipates_a_change_on_a_weak_bar(songs):
+    song = songs["dorian"]
+    notes = patterns.play(song, "soul_jazz_riff", "comp", lambda c: patterns.comp(c, "anticipate"))
+    ant = [n for n in notes if n.role == "comp_ant"]
+    assert ant
+    at = patterns.readings_by_time(song)
+    from scripts.music_spec.meter import hyper_weight
+    for n in ant:
+        b = song.spec.bar_at(n.onset)
+        i = song.spec.bars.index(b)
+        assert abs(n.onset - (b[0] + b[1] - 0.5)) < 1e-9 and n.onset + n.dur > b[0] + b[1]   # tied over
+        assert hyper_weight(i) < 1 and at(b[0] + b[1]).symbol != at(n.onset).symbol
+        assert n.pitch % 12 in at(b[0] + b[1]).pcs | patterns.scale_tones(at(b[0] + b[1]), song.spec.key_at(0),
+                                                                            patterns.style_of(song))
+    rules = patterns.check_rules(song, notes, [], "soul_jazz_riff")
+    assert patterns.rules_broken(rules) == [], rules

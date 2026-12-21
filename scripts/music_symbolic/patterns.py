@@ -19,7 +19,7 @@ from typing import Callable
 
 from scripts.music_spec.harmony import ChordReading, KeySpec, chord_scale, name_pc
 from scripts.music_spec.meter import Metre, hyper_weight
-from scripts.music_symbolic.accomp import PNote, chord_spans
+from scripts.music_symbolic.accomp import PNote, chord_spans, clashes
 
 WALK_RANGE = (28, 48)          # E1 .. C3
 SUPPORTED_METERS = {"blues_shuffle": ("4/4",), "jazz_swing": ("4/4",), "soul_jazz_riff": ("4/4",)}
@@ -231,12 +231,159 @@ def riff_keys(ctx: Ctx) -> list[PNote]:
             for n in riff_part(ctx, ctx.riff, RIFF_BASS)]
 
 
+# ---------------------------------------------------------------- comping: rootless voicings
+COMP_RANGE = (48, 72)          # C3 .. C5
+COMP_VEL, COMP_ACCENT = 80, 100   # on the beat; the off-beat hits and the anticipations are accented
+CHARLESTON = (0.0, 1.5)        # beat 1 and the and of 2 (bar-relative quarters)
+_TENSION_ORDER = (2, 9, 6, 5, 1, 3, 8)   # fill order of the chord scale's available tensions: 9, 13, #11, 11 ...
+
+
+def _guide_tones(rel: frozenset) -> list[int]:
+    """Third (or the sus tone) and seventh (or the sixth of a 6 chord, the diminished seventh), as intervals."""
+    third = next((x for x in (4, 3, 5, 2) if x in rel), None)
+    seventh = next((x for x in (10, 11, 9) if x in rel and x != third), None)
+    return [x for x in (third, seventh) if x is not None]
+
+
+def _altered_fifth(rel: frozenset) -> int | None:
+    """A diminished or augmented fifth that stands for the fifth (m7b5, dim, aug): no perfect fifth beside it and
+    not a #11 over a chord that has its fifth."""
+    if 7 in rel:
+        return None
+    if 6 in rel and 3 in rel:
+        return 6
+    if 8 in rel and 4 in rel and 10 not in rel:
+        return 8
+    return None
+
+
+def written_tensions(reading: ChordReading) -> frozenset[int]:
+    """The pitch classes the symbol writes beyond root, third, fifth and seventh: b9, 9, #9, 11, #11, b13, 13."""
+    root = name_pc(reading.root)
+    rel = frozenset((pc - root) % 12 for pc in reading.pcs)
+    core = {0, 7, *_guide_tones(rel)}
+    alt5 = _altered_fifth(rel)
+    if alt5 is not None:
+        core.add(alt5)
+    return frozenset((root + x) % 12 for x in rel - core)
+
+
+def _forbidden(p: int, melody_pitches) -> bool:
+    """A comp pitch that clashes with a melody note (accomp.clashes: semitone, major seventh, minor ninth) or
+    doubles its pitch class an octave or less below it."""
+    return clashes(p, melody_pitches) or any(p % 12 == m % 12 and 0 <= m - p <= 12 for m in melody_pitches)
+
+
+def _place(pcs: list[int], lo: int, hi: int, prev, melody: tuple) -> tuple[int, list[int]]:
+    """(level, voicing): the pitch classes placed in [lo, hi], each clear of the melody (a pitch class with no clear
+    place is left out). Level 0: within an octave with no minor second inside; 1: within a tenth; 2: anything.
+    Least total movement from `prev`, else centred on middle C; under the melody when it can be."""
+    import itertools
+    options = [c for c in ([p for p in range(lo, hi + 1) if p % 12 == pc and not _forbidden(p, melody)]
+                           for pc in pcs) if c]
+    if not options:
+        return 0, []
+    top = min(melody) if melody else hi + 1
+    combos = [sorted(c) for c in itertools.product(*options) if len(set(c)) == len(c)]
+    for level, ok in enumerate((lambda v: v[-1] - v[0] <= 12 and all(b - a > 1 for a, b in zip(v, v[1:])),
+                                lambda v: v[-1] - v[0] <= 16, lambda v: True)):
+        pool = [v for v in combos if ok(v)]
+        if pool:
+            break
+    best = None
+    for v in pool:
+        cost = 0.3 * max(0, v[-1] - v[0] - 9) + 3.0 * sum(1 for a, b in zip(v, v[1:]) if b - a == 1)
+        cost += 4.0 * sum(1 for p in v if p > top)
+        if prev:
+            cost += sum(min(abs(p - q) for q in prev) for p in v)
+        else:
+            cost += abs((v[0] + v[-1]) / 2 - 60)
+        if best is None or (cost, v) < best:
+            best = (cost, v)
+    return level, best[1]
+
+
+def rootless_voicing(reading: ChordReading, key: KeySpec, style, lo: int = 48, hi: int = 72,
+                     prev: list[int] | None = None, melody: tuple = ()) -> list[int]:
+    """Third, seventh and every written tension (the altered fifth of a m7b5, dim or aug chord too), then the
+    chord scale's available tensions up to four notes, each only if the voicing stays as close (see _place); no
+    root, no perfect fifth. Placed nearest `prev`, else centred. A pitch class with no place clear of `melody`
+    (pitches sounding with the chord) is left out: the melody carries it when it sings it."""
+    root = name_pc(reading.root)
+    rel = frozenset((pc - root) % 12 for pc in reading.pcs)
+    ivs = _guide_tones(rel)
+    alt5 = _altered_fifth(rel)
+    if alt5 is not None:
+        ivs.append(alt5)
+    ivs += sorted(((pc - root) % 12 for pc in written_tensions(reading)), key=lambda x: _TENSION_ORDER.index(x)
+                  if x in _TENSION_ORDER else 99)
+    prev = sorted(prev) if prev else None
+    level, best = _place([(root + x) % 12 for x in ivs], lo, hi, prev, melody)
+    if len(ivs) < 4 and key is not None:
+        scale = scale_tones(reading, key, style)
+        for x in _TENSION_ORDER:
+            if len(ivs) >= 4:
+                break
+            if (root + x) % 12 not in scale or x in ivs or x in rel:
+                continue
+            lv, v = _place([(root + y) % 12 for y in ivs + [x]], lo, hi, prev, melody)
+            if lv <= level and len(v) > len(best):
+                ivs.append(x)
+                level, best = lv, v
+    return best
+
+
+def style_of(song):
+    from scripts.music_spec.styles import get_style
+    return get_style(song.spec.style)
+
+
+def _sounding(melody: tuple, a: float, b: float) -> list[int]:
+    return [p for t, p, d in melody if t < b - 1e-9 and t + d > a + 1e-9]
+
+
+def comp(ctx: Ctx, rhythm: str = "charleston") -> list[PNote]:
+    """Rootless voicings on the Charleston rhythm (beat 1 and the and of 2, and the start of a chord that changes
+    mid-bar). rhythm "anticipate": the same, and on a weak bar (hypermetric weight under 1) whose last chord moves
+    to another at the barline, the next chord on the and of 4, tied over the barline (role comp_ant). The song's
+    last bar: the chord held. Register C3-C5; clear of the melody (accomp.clashes, no doubling under it)."""
+    if rhythm not in ("charleston", "anticipate"):
+        raise ValueError(f"comp rhythm {rhythm!r}: charleston or anticipate")
+    lo, hi = ctx.lo, ctx.hi
+    prev = list(ctx.prev) or None
+    if ctx.final:
+        v = rootless_voicing(ctx.reading, ctx.key, ctx.style, lo, hi, prev,
+                             tuple(_sounding(ctx.melody, ctx.start_q, ctx.end_q)))
+        return [PNote(ctx.start_q, p, ctx.end_q - ctx.start_q, COMP_VEL, "RH", "comp") for p in v]
+    bar_end = ctx.bar_q + float(ctx.metre.bar_quarters)
+    ant = (rhythm == "anticipate" and ctx.next_reading is not None and ctx.hyper < 1
+           and abs(ctx.end_q - bar_end) < 1e-9 and ctx.next_reading.symbol != ctx.reading.symbol
+           and ctx.end_q - 0.5 > ctx.start_q + 1e-9)
+    hits = sorted({ctx.start_q} | {ctx.bar_q + x for x in CHARLESTON if ctx.start_q - 1e-9 <= ctx.bar_q + x
+                                    < ctx.end_q - 1e-9})
+    stop = ctx.end_q - 0.5 if ant else ctx.end_q
+    hits = [t for t in hits if t < stop - 1e-9]
+    out = []
+    for i, t in enumerate(hits):
+        end = min(hits[i + 1] if i + 1 < len(hits) else stop, t + 1.0, stop)
+        v = rootless_voicing(ctx.reading, ctx.key, ctx.style, lo, hi, prev, tuple(_sounding(ctx.melody, t, end)))
+        vel = COMP_VEL if ctx.metre.is_beat(t - ctx.bar_q) else COMP_ACCENT
+        out += [PNote(t, p, end - t, vel, "RH", "comp") for p in v]
+        prev = v or prev
+    if ant:
+        t = ctx.end_q - 0.5
+        v = rootless_voicing(ctx.next_reading, ctx.key, ctx.style, lo, hi, prev,
+                             tuple(_sounding(ctx.melody, t, t + 1.0)))
+        out += [PNote(t, p, 1.0, COMP_ACCENT, "RH", "comp_ant") for p in v]
+    return out
+
+
 # ---------------------------------------------------------------- textures
 TEXTURES: dict[str, dict[str, Callable[[Ctx], list]]] = {}
 REGISTERS: dict[str, dict[str, tuple[int, int]]] = {   # texture -> part -> (lo, hi) its Ctx carries
-    "blues_shuffle": {"bass": BOOGIE_RANGE},
-    "jazz_swing": {"bass": WALK_RANGE},
-    "soul_jazz_riff": {"bass": RIFF_BASS, "riff_keys": RIFF_BASS},
+    "blues_shuffle": {"bass": BOOGIE_RANGE, "comp": COMP_RANGE},
+    "jazz_swing": {"bass": WALK_RANGE, "comp": COMP_RANGE},
+    "soul_jazz_riff": {"bass": RIFF_BASS, "riff_keys": RIFF_BASS, "comp": COMP_RANGE},
 }
 
 
@@ -330,7 +477,7 @@ def _drop_tied(notes: list[PNote]) -> list[PNote]:
     out: list[PNote] = []
     sounding: dict = {}
     for n in sorted(notes, key=lambda n: (n.onset, n.pitch)):
-        k = (n.role, n.pitch)
+        k = ("comp" if n.role.startswith("comp") else n.role, n.pitch)
         held = sounding.get(k)
         if held is not None and held.onset < n.onset - 1e-9 and n.onset < held.onset + held.dur - 1e-9:
             continue
@@ -396,9 +543,38 @@ def riff_rules(song, notes: list[PNote], figure: str) -> dict:
     return {"riff_pieces": len(pieces), "riff_translation_exact": ok / max(len(pieces), 1)}
 
 
+def comp_rules(song, notes: list[PNote]) -> dict:
+    """written_tensions_sounded: over the chord spans the comp plays in, the share of the symbols' written tensions
+    sounded by the comp (an anticipation counts for the chord it anticipates) or by the melody;
+    comp_clashes: comp notes against the melody (accomp.clashes or a doubling an octave or less under it);
+    comp_out_of_range: outside C3-C5."""
+    melody = melody_of(song)
+    spans = chord_spans(song.chords, song.end_q)
+    body = [n for n in notes if n.role in ("comp", "comp_ant")]
+    by_span: dict = {}
+    for n in body:
+        t = n.onset + 0.5 if n.role == "comp_ant" else n.onset
+        k = next(i for i, (s, e, _) in enumerate(spans) if s - 1e-9 <= t < e - 1e-9 or i == len(spans) - 1)
+        by_span.setdefault(k, set()).add(n.pitch % 12)
+    at = readings_by_time(song)
+    want = got = 0
+    for k, pcs in by_span.items():
+        s, e, _ = spans[k]
+        w = written_tensions(at(s))
+        sung = {p % 12 for p in _sounding(melody, s, e)}
+        want += len(w)
+        got += len(w & (pcs | sung))
+    bad = sum(1 for n in body if _forbidden(n.pitch, _sounding(melody, n.onset, n.onset + n.dur)))
+    return {"comp_notes": len(body), "comp_spans": len(by_span),
+            "written_tensions": want, "written_tensions_sounded": got / want if want else 1.0,
+            "comp_clashes": bad,
+            "comp_out_of_range": sum(1 for n in body if not COMP_RANGE[0] <= n.pitch <= COMP_RANGE[1])}
+
+
 THRESHOLDS = {"bass_on_beat1_share": (">=", 0.90), "beat4_approach_share": (">=", 0.80),
               "bass_out_of_range": ("==", 0), "boogie_pattern_share": ("==", 1.0),
-              "boogie_out_of_range": ("==", 0), "riff_translation_exact": ("==", 1.0)}
+              "boogie_out_of_range": ("==", 0), "riff_translation_exact": ("==", 1.0),
+              "written_tensions_sounded": ("==", 1.0), "comp_clashes": ("==", 0), "comp_out_of_range": ("==", 0)}
 
 
 def check_rules(song, notes: list[PNote], hits: list[DrumHit], texture: str) -> dict:
@@ -407,6 +583,8 @@ def check_rules(song, notes: list[PNote], hits: list[DrumHit], texture: str) -> 
     roles = {n.role for n in notes}
     if "walk" in roles:
         rules.update(walking_rules(song, notes))
+    if roles & {"comp", "comp_ant"}:
+        rules.update(comp_rules(song, notes))
     if "boogie" in roles:
         rules.update(boogie_rules(song, notes))
     if "riff_bass" in roles:

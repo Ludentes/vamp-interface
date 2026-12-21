@@ -41,3 +41,4 @@ One line per finished task: date, task, commit, tests, what was written outside 
 - 2026-12-21 Task 35 feel: d000818f; RED import error, GREEN test_feel+theory_properties 441 passed/117 skipped; outside commits: none
 - 2026-12-21 Task 36 pattern engine + walking bass: (this commit); RED ImportError, GREEN test_patterns 9 passed; found: build_song crashes (max() of empty) when a draft's last two bars are all rests and it needs an intro (pre-existing, score.py:247; fixtures put the rest first); outside commits: scratch/t36_walk_print.py
 - 2026-12-21 Task 37 boogie + riff + riff: line: (this commit); RED 6 failed (no boogie/parse_riff/Spec.riff), GREEN test_patterns 15 passed, styles/briefs/keys_render 94 passed, style_regression/boundary/meter_staged 30 passed; outside commits: none
+- 2026-12-21 Task 38 comping rootless voicings: (this commit); RED 5 failed (no rootless_voicing/comp), GREEN test_patterns 20 passed; outside commits: scratch/t38_comp_print.py
