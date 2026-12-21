@@ -229,6 +229,8 @@ class Spec:
     #                                                 vocal timing (triplets); the notes carry it as floats
     abc_timing: list = field(default_factory=list)  # [(onset, dur)] of the vocal notes as the ABC wrote them, kept
     #                                                 when the sidecar has timing (G0 compares the two)
+    riff: str | None = None   # the lead sheet's `riff:` figure (sidecar "riff"), chord-relative degrees per eighth
+    #                           (patterns.parse_riff); None = the style's default_riff
 
     def key_at(self, t: float) -> KeySpec:
         """The declared key in force at time t (quarters); the ABC's first K: when no keys are known."""
@@ -451,6 +453,8 @@ def load_draft(abc_path: str | Path, sidecar_path: str | Path | None = None) -> 
             spec.keys = [(float(t), parse_key(name)) for t, name in sidecar["keys"]]
         if sidecar.get("meter_groups"):   # beat groupings (the ABC writes plain M:5/4); meter_problems checks them
             spec.meter_groups = [(float(t), g) for t, g in sidecar["meter_groups"]]
+        if sidecar.get("riff"):   # the composer's riff/ostinato figure (patterns.riff_part reads it)
+            spec.riff = sidecar["riff"]
         if sidecar.get("timing"):   # exact triplet timing (the ABC has the nearest 32nds); timing_problems checks
             spec.timing = [(Fraction(o), Fraction(d)) for o, d in sidecar["timing"]]
             spec.abc_timing = [(n.onset, n.dur) for n in spec.notes]

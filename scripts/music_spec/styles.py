@@ -210,6 +210,8 @@ class Style:
     chord_scales: bool = False                   # surface and score: a chord-scale tension counts as stable
     texture: str = "nocturne"                    # renderer: accompaniment texture (accomp)
     feel: str = "straight"                       # renderer: straight, swing or shuffle
+    default_riff: str | None = None              # renderer: the riff/ostinato figure (patterns.parse_riff) a
+    #                                              texture with a riff part plays when the draft has no `riff:`
     menu_in_brief: bool = True                   # the brief prints the chord menu with its explanations
     #                                              (electro: False, its brief names the menu's dominants on the
     #                                              "also dominants" line, kept word for word since Task 8)
@@ -419,6 +421,9 @@ MODAL_SOUL_JAZZ = Style(
     form=Form(templates=frozenset({"free", "vamp_16_aabb"})),
     feel="straight",
     texture="soul_jazz_riff",
+    # our own two-bar Dorian figure (not quoted from any record): root, fifth, octave, down the flat seventh, then
+    # up from the minor third to the octave
+    default_riff="1 - 5 8 - b7 5 4 | b3 - 4 5 - - b7 8",
     handbook=("How chords are built", "How chords resolve", "Modal soul-jazz"),
 )
 
@@ -459,6 +464,12 @@ def check_profile(st: Style) -> list[str]:
     for e in st.chord_menu:
         if e.kind not in st.allowed_kinds:
             out.append(f"{st.name}: chord menu entry {e.figure} reads as {e.kind!r}, outside its allowed_kinds")
+    if st.default_riff is not None:
+        from scripts.music_symbolic.patterns import parse_riff
+        try:
+            parse_riff(st.default_riff)
+        except ValueError as e:
+            out.append(f"{st.name}: default_riff does not parse ({e})")
     if st.meter_groups:
         from .meter import Metre
         for ts, groups in sorted(st.meter_groups.items()):

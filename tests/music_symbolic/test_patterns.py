@@ -110,3 +110,89 @@ def test_drum_hit_unpacks_as_a_triple():
     q, kind, vel = patterns.DrumHit(1.0, "snare", 30)
     assert (q, kind, vel) == (1.0, "snare", 30)
     assert tuple(patterns.DrumHit(0.0, "kick")) == (0.0, "kick", 100)
+
+
+# ---------------------------------------------------------------- Task 37: boogie bass and riff/ostinato parts
+def _root(r):
+    return name_pc(r.root)
+
+
+def test_boogie_bass_plays_root_fifth_sixth_flat_seventh(songs):
+    song = songs["blues"]
+    notes = patterns.play(song, "blues_shuffle", "bass", patterns.boogie_bass)
+    at = patterns.readings_by_time(song)
+    body = [n for n in notes if n.role == "boogie"]
+    assert body and all(abs(n.dur - 0.5) < 1e-9 for n in body)
+    for b0, blen, _ in song.spec.bars[:-1]:
+        bar = [n for n in body if b0 - 1e-9 <= n.onset < b0 + blen - 1e-9]
+        r = at(b0)
+        assert {(n.pitch - _root(r)) % 12 for n in bar} == {0, 7, 9, 10}, (b0, r.symbol)
+    rules = patterns.check_rules(song, notes, [], "blues_shuffle")
+    assert rules["boogie_pattern_share"] == 1.0 and patterns.rules_broken(rules) == []
+
+
+def test_parse_riff():
+    assert patterns.parse_riff("1 b3 4 5 | b7 5 4 b3") == [[(1, 0), (3, -1), (4, 0), (5, 0)],
+                                                            [(7, -1), (5, 0), (4, 0), (3, -1)]]
+    assert patterns.parse_riff("1 - #4 8") == [[(1, 0), None, (4, 1), (8, 0)]]
+    for bad in ("", "1 x", "0 1", "1 2 3 4 5 6 7 8 9"):
+        with pytest.raises(ValueError, match="riff"):
+            patterns.parse_riff(bad)
+
+
+def _riff_bars(notes, song):
+    out = {}
+    for n in notes:
+        if n.role == "riff_bass":
+            out.setdefault(song.spec.bars.index(song.spec.bar_at(n.onset)), []).append(n)
+    return {k: sorted(v, key=lambda n: n.onset) for k, v in out.items()}
+
+
+def test_riff_is_translated_onto_each_chord_root(songs):
+    from scripts.music_spec.styles import STYLES
+    song = songs["dorian"]
+    fig = STYLES["modal_soul_jazz"].default_riff
+    assert fig and patterns.parse_riff(fig)
+    notes = patterns.play(song, "soul_jazz_riff", "bass", patterns.riff_bass)
+    bars = _riff_bars(notes, song)
+    at = patterns.readings_by_time(song)
+    period = len(patterns.parse_riff(fig))
+    for k, ns in bars.items():
+        k0 = k % period                     # the same bar of the figure, first time it sounds
+        base = bars[k0]
+        b0, b0k = song.spec.bars[k0][0], song.spec.bars[k][0]
+        assert [round(n.onset - b0k, 6) for n in ns] == [round(n.onset - b0, 6) for n in base]
+        shift = {p.pitch - q.pitch for p, q in zip(ns, base)}
+        assert len(shift) == 1                                          # translation: one shift for the bar
+        assert shift.pop() % 12 == (_root(at(b0k)) - _root(at(b0))) % 12   # by the chord roots' difference
+    rules = patterns.check_rules(song, notes, [], "soul_jazz_riff")
+    assert rules["riff_translation_exact"] == 1.0 and patterns.rules_broken(rules) == []
+
+
+def test_riff_line_overrides_the_default_and_round_trips(tmp_path):
+    fig = "1 b3 4 5 | b7 5 4 b3"
+    spec = lead(tmp_path, "rf", riff=fig, **FIXTURES["dorian"])
+    side = json.loads((tmp_path / "rf.lyrics.json").read_text())
+    assert side["riff"] == fig and spec.riff == fig
+    song = build_song(spec)
+    assert song.spec.riff == spec.riff == fig          # F5: _shift_spec carries it through dataclasses.replace
+    notes = patterns.play(song, "soul_jazz_riff", "bass", patterns.riff_bass)
+    first = _riff_bars(notes, song)[0]
+    root = song.spec.bars[0]
+    assert [(n.pitch - first[0].pitch) for n in first] == [0, 3, 5, 7]
+    assert [round(n.onset - root[0], 6) for n in first] == [0.0, 0.5, 1.0, 1.5]
+    with pytest.raises(ValueError, match="riff"):
+        compose.build((tmp_path / "rf.lead").read_text().replace(fig, "1 q 5"))
+
+
+def test_draft_without_riff_reads_none(songs):
+    assert songs["blues"].spec.riff is None
+
+
+def test_style_default_riff_is_checked():
+    import dataclasses
+    from scripts.music_spec.styles import STYLES, check_profile
+    st = STYLES["modal_soul_jazz"]
+    assert check_profile(st) == []
+    assert any("riff" in p for p in check_profile(dataclasses.replace(st, default_riff="1 zz")))
+    assert STYLES["blues"].default_riff is None

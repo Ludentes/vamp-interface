@@ -9,6 +9,8 @@ ties, accidental spelling, chord placement inside held notes). Source format (*.
     bpm: 66
     lyrics: data/song_spec/lyrics/umka.ru.txt
     style: common_practice   # optional: a styles.py profile, copied into the sidecar (absent = common practice)
+    riff: 1 b3 4 5 | b7 5 4 b3   # optional: a one- or two-bar riff/ostinato in chord-relative degrees, one per
+                                 # eighth ("-" a rest), into the sidecar (absent = the style's default_riff)
     % intro                                # an instrumental section: chords and rests only
     chords: Eb | Bb7
     ~:16
@@ -105,7 +107,7 @@ def parse_lead(text: str):
             chords += chords[c0:c1]
             line_i += len(lines_used)
             continue
-        m = re.fullmatch(r"(meter|groups|key|bpm|lyrics|title|style):\s*(.+)", line)
+        m = re.fullmatch(r"(meter|groups|key|bpm|lyrics|title|style|riff):\s*(.+)", line)
         if m:
             if m.group(1) == "key" and events:   # a key change (after the first note or rest)
                 keys.append((sum(e[0] for e in events), m.group(2).strip()))
@@ -231,6 +233,10 @@ def build(text: str) -> tuple[str, dict]:
     if "style" in head:  # the style travels with the draft (the ABC is unchanged)
         get_style(head["style"])  # an unknown style fails here, with the known names
         side["style"] = head["style"]
+    if "riff" in head:   # the composer's figure; a figure that does not parse fails here, saying why
+        from scripts.music_symbolic.patterns import parse_riff
+        parse_riff(head["riff"])
+        side["riff"] = head["riff"]
     if "groups" in head:
         side["meter_groups"] = [[0.0, head["groups"]]]
     if timing:   # triplets: the exact onset and duration of every vocal note, in quarters

@@ -140,9 +140,104 @@ def walking_bass(ctx: Ctx) -> list[PNote]:
     return out
 
 
+# ---------------------------------------------------------------- boogie bass
+BOOGIE_RANGE = (28, 52)        # the root E1..E2, its octave at most E3
+BOOGIE_FIGURE = (0, 7, 9, 10, 12, 10, 9, 7)   # root, 5, 6, b7, octave, b7, 6, 5 in eighths, from the chord's start
+BOOGIE_PCS = frozenset({0, 7, 9, 10})
+
+
+def boogie_bass(ctx: Ctx) -> list[PNote]:
+    """The root-5-6-b7 figure per chord in (straight-written) eighths, started again at every chord; the swing is
+    the feel's. The song's last bar: the root held."""
+    lo, hi = ctx.lo, ctx.hi
+    root = _near(name_pc(ctx.reading.root), None, lo, hi - 12, home=lo + 5)
+    if ctx.final:
+        return [PNote(ctx.start_q, root, ctx.end_q - ctx.start_q, BASS_VEL, "LH", "final")]
+    out = []
+    j, t = 0, ctx.start_q
+    while t < ctx.end_q - 1e-9:
+        d = min(0.5, ctx.end_q - t)
+        out.append(PNote(t, root + BOOGIE_FIGURE[j % len(BOOGIE_FIGURE)], d, BASS_VEL, "LH", "boogie"))
+        j += 1
+        t = ctx.start_q + 0.5 * j
+    return out
+
+
+# ---------------------------------------------------------------- riff / ostinato
+RIFF_BASS = (28, 52)
+_DEGREE = {1: 0, 2: 2, 3: 4, 4: 5, 5: 7, 6: 9, 7: 11}
+RIFF_MAX_SLOTS = 8             # eighths in a 4/4 bar (the textures with riffs are 4/4)
+
+
+def parse_riff(text: str) -> list[list[tuple[int, int] | None]]:
+    """"1 b3 4 5 | b7 5 4 b3" -> one list per bar of (degree, alteration) per eighth slot, None for a rest ("-").
+    Degrees 1-13 above the chord root (8 the octave, 9 = 2 an octave up), any number of b or # before. One or two
+    bars, at most RIFF_MAX_SLOTS slots a bar; a bar with fewer slots rests for the rest of the bar."""
+    import re
+    bars = [b.split() for b in str(text).split("|")]
+    if not 1 <= len(bars) <= 2 or any(not b for b in bars):
+        raise ValueError(f"riff {text!r}: one or two bars of slots separated by |, e.g. '1 b3 4 5 | b7 5 4 b3'")
+    out = []
+    for b in bars:
+        if len(b) > RIFF_MAX_SLOTS:
+            raise ValueError(f"riff {text!r}: {len(b)} slots in a bar, at most {RIFF_MAX_SLOTS} (eighths of 4/4)")
+        row = []
+        for tok in b:
+            if tok == "-":
+                row.append(None)
+                continue
+            m = re.fullmatch(r"([b#]*)(\d{1,2})", tok)
+            if not m or not 1 <= int(m.group(2)) <= 13:
+                raise ValueError(f"riff {text!r}: slot {tok!r} is not a degree 1-13 with optional b/# or '-'")
+            row.append((int(m.group(2)), m.group(1).count("#") - m.group(1).count("b")))
+        out.append(row)
+    return out
+
+
+def riff_interval(slot: tuple[int, int]) -> int:
+    d, alt = slot
+    return _DEGREE[(d - 1) % 7 + 1] + 12 * ((d - 1) // 7) + alt
+
+
+def riff_part(ctx: Ctx, figure: str, register: tuple[int, int], role: str = "riff_bass", hand: str = "LH",
+              vel: int = BASS_VEL) -> list[PNote]:
+    """The figure's bar (bar index modulo the figure's length) on the eighths of this piece, translated onto the
+    chord's root: the same intervals over every root (transposition is translation). The root sits where the whole
+    figure fits the register, nearest its middle. The song's last bar: the root held."""
+    bars = parse_riff(figure)
+    ivs = [riff_interval(x) for b in bars for x in b if x is not None]
+    lo, hi = register
+    home = (lo + hi - max(ivs) - min(ivs)) // 2
+    root = _near(name_pc(ctx.reading.root), None, lo - min(ivs), hi - max(ivs), home=home)
+    if ctx.final:
+        return [PNote(ctx.start_q, root, ctx.end_q - ctx.start_q, vel, hand, "final")]
+    row = bars[ctx.bar_index % len(bars)]
+    out = []
+    for j, slot in enumerate(row):
+        t = ctx.bar_q + 0.5 * j
+        if slot is None or not ctx.start_q - 1e-9 <= t < ctx.end_q - 1e-9:
+            continue
+        out.append(PNote(t, root + riff_interval(slot), min(0.5, ctx.end_q - t), vel, hand, role))
+    return out
+
+
+def riff_bass(ctx: Ctx) -> list[PNote]:
+    return riff_part(ctx, ctx.riff, RIFF_BASS)
+
+
+def riff_keys(ctx: Ctx) -> list[PNote]:
+    """The piano doubles the riff an octave above the bass."""
+    return [PNote(n.onset, n.pitch + 12, n.dur, 72, "RH", "riff_keys" if n.role == "riff_bass" else n.role)
+            for n in riff_part(ctx, ctx.riff, RIFF_BASS)]
+
+
 # ---------------------------------------------------------------- textures
 TEXTURES: dict[str, dict[str, Callable[[Ctx], list]]] = {}
-REGISTERS: dict[str, dict[str, tuple[int, int]]] = {}
+REGISTERS: dict[str, dict[str, tuple[int, int]]] = {   # texture -> part -> (lo, hi) its Ctx carries
+    "blues_shuffle": {"bass": BOOGIE_RANGE},
+    "jazz_swing": {"bass": WALK_RANGE},
+    "soul_jazz_riff": {"bass": RIFF_BASS, "riff_keys": RIFF_BASS},
+}
 
 
 def readings_by_time(song) -> Callable[[float], ChordReading]:
@@ -268,8 +363,42 @@ def walking_rules(song, notes: list[PNote]) -> dict:
             "bass_out_of_range": sum(1 for n in walk if not lo <= n.pitch <= hi)}
 
 
+def boogie_rules(song, notes: list[PNote]) -> dict:
+    """boogie_pattern_share: boogie notes that are the root, fifth, sixth or flat seventh of their chord."""
+    at = readings_by_time(song)
+    body = [n for n in notes if n.role == "boogie"]
+    ok = sum(1 for n in body if (n.pitch - name_pc(at(n.onset).root)) % 12 in BOOGIE_PCS)
+    return {"boogie_notes": len(body), "boogie_pattern_share": ok / max(len(body), 1),
+            "boogie_out_of_range": sum(1 for n in body if not BOOGIE_RANGE[0] <= n.pitch <= BOOGIE_RANGE[1])}
+
+
+def riff_rules(song, notes: list[PNote], figure: str) -> dict:
+    """riff_translation_exact: the share of riff pieces (one chord in one bar) whose notes are the figure's slots in
+    that piece, at the figure's intervals above one pitch of the chord's root."""
+    at = readings_by_time(song)
+    bars = parse_riff(figure)
+    body = [n for n in notes if n.role == "riff_bass"]
+    pieces: dict = {}
+    for n in body:
+        b = song.spec.bar_at(n.onset)
+        pieces.setdefault((b[0], name_pc(at(n.onset).root), at(n.onset).symbol), []).append(n)
+    ok = 0
+    for (b0, root_pc, _), ns in pieces.items():
+        k = song.spec.bars.index(song.spec.bar_at(b0))
+        row = bars[k % len(bars)]
+        want = {}
+        for n in ns:
+            j = round((n.onset - b0) / 0.5)
+            slot = row[j] if 0 <= j < len(row) and abs(n.onset - b0 - 0.5 * j) < 1e-9 else None
+            want[id(n)] = None if slot is None else riff_interval(slot)
+        roots = {n.pitch - want[id(n)] for n in ns if want[id(n)] is not None}
+        ok += all(v is not None for v in want.values()) and len(roots) == 1 and roots.pop() % 12 == root_pc
+    return {"riff_pieces": len(pieces), "riff_translation_exact": ok / max(len(pieces), 1)}
+
+
 THRESHOLDS = {"bass_on_beat1_share": (">=", 0.90), "beat4_approach_share": (">=", 0.80),
-              "bass_out_of_range": ("==", 0)}
+              "bass_out_of_range": ("==", 0), "boogie_pattern_share": ("==", 1.0),
+              "boogie_out_of_range": ("==", 0), "riff_translation_exact": ("==", 1.0)}
 
 
 def check_rules(song, notes: list[PNote], hits: list[DrumHit], texture: str) -> dict:
@@ -278,6 +407,11 @@ def check_rules(song, notes: list[PNote], hits: list[DrumHit], texture: str) -> 
     roles = {n.role for n in notes}
     if "walk" in roles:
         rules.update(walking_rules(song, notes))
+    if "boogie" in roles:
+        rules.update(boogie_rules(song, notes))
+    if "riff_bass" in roles:
+        from scripts.music_spec.styles import get_style
+        rules.update(riff_rules(song, notes, song.spec.riff or get_style(song.spec.style).default_riff))
     return rules
 
 
