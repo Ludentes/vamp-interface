@@ -252,6 +252,20 @@ class Spec:
                 out[id(first)] = f
         return out
 
+    def felt_pitch_onsets(self) -> dict[int, float]:
+        """felt_onsets restricted to the pushes whose first note itself (with any rest after it) reaches the felt
+        beat: only then is its pitch judged against the chord there. When a melisma note takes the beat, the first
+        note sounds only under its onset chord (review of the electro-swing branch, Medium)."""
+        felt = self.felt_onsets()
+        if not felt:
+            return {}
+        out = {}
+        for n, nxt in zip(self.notes, self.notes[1:] + [None]):
+            f = felt.get(id(n))
+            if f is not None and (nxt is None or nxt.onset > f + 1e-9):
+                out[id(n)] = f
+        return out
+
     def line_notes(self) -> dict[int, list[Note]]:
         out: dict[int, list[Note]] = {}
         for n in self.notes:

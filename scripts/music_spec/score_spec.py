@@ -288,7 +288,7 @@ def rhythm_scores(spec: Spec) -> dict[str, float]:
 
 
 def harmony_scores(spec: Spec) -> dict[str, float]:
-    felt = spec.felt_onsets()
+    felt = spec.felt_pitch_onsets()  # a push counts for the pitch only when the note itself reaches the beat
     strong = [n for n in spec.notes if spec.metric_weight(felt.get(id(n), n.onset)) >= 0.5]
     tot = sum(n.dur for n in strong)
     good = 0.0

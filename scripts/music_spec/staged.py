@@ -658,11 +658,15 @@ def validate_surface(lines: list[Line], a: dict) -> list[str]:
         syl_on = [x[0] for x in slots if x[3] == "n"]
         nxt_line = next((x[0] for x in notes[i + 1][0] if x[3] == "n"), None) if i + 1 < len(notes) else None
         fpos = []
-        for x in slots:
+        for k, x in enumerate(slots):
             if x[3] == "n" and lines[i].stressed[x[4]]:
                 later = [o for o in syl_on if o > x[0] + 1e-9]
                 after = later[0] if later else (None if nxt_line is None else line_len + nxt_line)
-                fpos.append(felt_position(x[0], after, p["meter"], st))
+                f = felt_position(x[0], after, p["meter"], st)
+                # the felt chord only when this note itself (with any rest after it) reaches the felt beat: a
+                # melisma note that takes the beat leaves the first note under its onset chord (review, Medium)
+                nxt_note = slots[k + 1][0] if k + 1 < len(slots) else None
+                fpos.append(f if nxt_note is None or nxt_note > f + 1e-9 else x[0])
             else:
                 fpos.append(x[0])
 
