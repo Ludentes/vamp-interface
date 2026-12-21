@@ -56,6 +56,9 @@ class Style:
     role_needs_quality: bool = False             # D only for dominant-quality chords; ii as PD only as m7, ø7 or m
     blue_notes: dict = field(default_factory=dict)  # "major"/"minor" -> intervals above the tonic heard as colour
     min_syllable_s: float = 0.15                 # rhythm and score_spec gate G5: shortest sung syllable
+    push_offsets: tuple = ()                     # eighths: a stressed syllable this far before a beat may be
+    #                                              felt on it (felt_position); () = no pushes
+    max_push_share: float = 0.0                  # per song: pushed stressed syllables / all stressed syllables
 
     def chord_tones(self, c) -> frozenset:
         """The chord's own tones, plus the extensions this style sings as chord tones on that chord quality.
@@ -99,6 +102,41 @@ def chord_quality(c) -> str:
     if iv & {2, 5}:
         return "sus"
     return "other"
+
+
+def weight(pos: float, meter: str) -> float:
+    """Metric weight of a position in eighths from the bar start: 1 downbeat, 0.75 mid-bar, 0.5 beat.
+    (Moved here from staged.py unchanged, so the push rule and the stage validators read the same grid.)"""
+    bar = METERS[meter] / 4
+    pos %= bar
+    beat = 3.0 if meter.endswith("/8") else 8 / int(meter.split("/")[1])
+    if abs(pos) < 1e-6:
+        return 1.0
+    nb = round(bar / beat)
+    if nb % 2 == 0 and nb >= 2 and abs(pos - bar / 2) < 1e-6:
+        return 0.75
+    if abs(pos / beat - round(pos / beat)) < 1e-6:
+        return 0.5
+    return 0.25
+
+
+def felt(p: float, next_onset: float | None, offsets, weight_at) -> float:
+    """The push rule on any time unit: a stressed syllable at p, between beats (weight_at(p) < 0.5), is felt at
+    p + d for the first offset d whose position has weight >= 0.5 when no next syllable starts at or before p + d
+    (the syllable is held, or a rest runs through it). Otherwise it is felt where it is sung."""
+    if not offsets or weight_at(p) >= 0.5:
+        return p
+    for d in offsets:
+        if weight_at(p + d) >= 0.5 and (next_onset is None or next_onset > p + d + 1e-9):
+            return p + d
+    return p
+
+
+def felt_position(onset: float, next_onset: float | None, meter: str, style: "Style") -> float:
+    """The push rule in eighths (the stage validators' unit): `onset` and `next_onset` (the next syllable's onset,
+    None if none follows) from the same origin, which must be a bar start. A style without pushes (common
+    practice) gives back `onset` unchanged."""
+    return felt(onset, next_onset, style.push_offsets, lambda x: weight(x, meter))
 
 
 COMMON_PRACTICE = Style(

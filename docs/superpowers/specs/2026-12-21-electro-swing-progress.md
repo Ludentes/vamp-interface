@@ -40,3 +40,20 @@ worktree. One entry per build step, appended as each step lands.
   adds per-quality tones on top. Plan messages for common practice are byte-identical; other styles get
   " in the <style> style" appended.
 - `styles.get_style(name)` raises `unknown style ...; known: ...`. 369 passed.
+
+## Step 3: push rule and blue notes
+
+- `styles.felt(p, next, offsets, weight_at)` is the one rule; `felt_position` applies it in eighths (stage
+  validators), `Spec.felt_onsets()` in quarters with `metric_weight` (score_spec, phrase_check), `align` per
+  candidate alignment. `weight()` moved to styles.py unchanged (staged re-exports it).
+- Calls made: the rule only moves a syllable that is between beats (weight < 0.5); "no next syllable starts
+  before p + d" is read strictly (a next syllable exactly on p + d blocks the push, as the design's test asks).
+- `validate_rhythm`: stress-on-beat on felt positions, message names pushed syllables; the line's last syllable
+  looks at the next line's first syllable; song-level cap after all lines pass (ruling), naming lines and
+  syllables. The downbeat test needed no change (a held push leaves no onset on the downbeat).
+- `rhythm_feasible(..., push_offsets=())`: a stressed syllable between beats counts as on the beat if it lasts
+  (with its rest) past the beat; the last syllable may push only inside the line.
+- `validate_surface`: chord at the felt position (next line's first chord across a line end) for the chord-tone,
+  downbeat-dissonance and tendency-tone rules; blue notes over T or D roles are stable.
+- score_spec: G3 counts blue notes in key; text, rhythm (no syncopation for pushes) and harmony (felt chord) use
+  felt onsets. phrase_check: felt weight. Snapshot identical; 400 passed (tests in `test_push_rule.py`).

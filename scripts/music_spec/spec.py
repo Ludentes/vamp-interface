@@ -16,6 +16,7 @@ from pathlib import Path
 
 from . import abc_native
 from .lyrics import Lyrics, load_lyrics, norm
+from .styles import felt, get_style
 
 REPO = Path(__file__).resolve().parents[2]
 
@@ -229,6 +230,26 @@ class Spec:
         if abs(pos / sub - round(pos / sub)) < 1e-6:
             return 0.25
         return 0.125
+
+    def felt_onsets(self) -> dict[int, float]:
+        """The push rule (styles.felt) on this draft: id(first note of a pushed stressed syllable) -> the onset (in
+        quarters) where it is felt. Empty for a style without pushes, or when the lyrics are not aligned."""
+        st = get_style(self.style)
+        if not st.push_offsets or self.lyrics is None:
+            return {}
+        toks = syllable_tokens(self)
+        if len(toks) != len(self.lyrics.syllables):
+            return {}
+        offs = tuple(d / 2 for d in st.push_offsets)  # eighths -> quarters
+        out = {}
+        for i, ((_, first, _), syl) in enumerate(zip(toks, self.lyrics.syllables)):
+            if not syl.stressed:
+                continue
+            nxt = toks[i + 1][1].onset if i + 1 < len(toks) else None
+            f = felt(first.onset, nxt, offs, self.metric_weight)
+            if f != first.onset:
+                out[id(first)] = f
+        return out
 
     def line_notes(self) -> dict[int, list[Note]]:
         out: dict[int, list[Note]] = {}

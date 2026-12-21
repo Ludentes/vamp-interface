@@ -30,8 +30,8 @@ from pathlib import Path
 
 from .lyrics import load_lyrics, norm
 from .spec import parse_chord, pitch_class
-from .styles import (COMMON_PRACTICE, METERS, STYLES, Cadence, Style, chord_quality, style_of,  # noqa: F401
-                     unknown_style)  # (re-exported: callers import these names from staged)
+from .styles import (COMMON_PRACTICE, METERS, STYLES, Cadence, Style, chord_quality, felt_position,  # noqa: F401
+                     style_of, unknown_style, weight)  # (re-exported: callers import these names from staged)
 
 MIN_SYLLABLE_S = COMMON_PRACTICE.min_syllable_s  # the common-practice floor; each style has min_syllable_s
 MAX_BREATHLESS_S = 10.0  # = score_spec.MAX_BREATHLESS_S
@@ -177,8 +177,8 @@ def validate_plan(lines: list[Line], a: dict) -> list[str]:
                      f"{p['meter']} (at least {min_eighths(len(lines[i].tokens)):g} eighths with a held line end); "
                      "give it more bars")
         elif p.get("meter") in st.meters and isinstance(l.get("bars"), int) and \
-                not rhythm_feasible(tuple(lines[i].stressed), p["meter"], l["bars"], style_of(a).max_equal_run,
-                                    style_of(a).stress_on_beat, style_of(a).max_short_share):
+                not rhythm_feasible(tuple(lines[i].stressed), p["meter"], l["bars"], st.max_equal_run,
+                                    st.stress_on_beat, st.max_short_share, tuple(st.push_offsets)):
             v.append(f"line {i + 1}: no rhythm in {l['bars']} bar(s) of {p['meter']} puts its stresses on beats "
                      "with varied note lengths; give it more bars")
     if v:
@@ -363,21 +363,6 @@ def parse_rhythm(text: str):
     return out
 
 
-def weight(pos: float, meter: str) -> float:
-    """Metric weight of a position in eighths from the bar start: 1 downbeat, 0.75 mid-bar, 0.5 beat."""
-    bar = METERS[meter] / 4
-    pos %= bar
-    beat = 3.0 if meter.endswith("/8") else 8 / int(meter.split("/")[1])
-    if abs(pos) < 1e-6:
-        return 1.0
-    nb = round(bar / beat)
-    if nb % 2 == 0 and nb >= 2 and abs(pos - bar / 2) < 1e-6:
-        return 0.75
-    if abs(pos / beat - round(pos / beat)) < 1e-6:
-        return 0.5
-    return 0.25
-
-
 def rhythm_slots(lines: list[Line], a: dict):
     """Per line: [(onset in eighths from the line start, dur, kind, syllable index or None)]."""
     out = []
@@ -392,25 +377,37 @@ def rhythm_slots(lines: list[Line], a: dict):
 
 
 @functools.lru_cache(maxsize=None)
-def rhythm_feasible(stressed: tuple, meter: str, bars: int, max_run: int, on_beat: float, max_short: float) -> bool:
+def rhythm_feasible(stressed: tuple, meter: str, bars: int, max_run: int, on_beat: float, max_short: float,
+                    push_offsets: tuple = ()) -> bool:
     """Whether some rhythm passes validate_rhythm's word-independent rules for a line with this stress pattern:
     stresses on beats, nothing unstressed on a downbeat, few short notes, a held end, at most max_run equal
     lengths in a row (a rest ends a run). Half-eighth grid, no melismas: a sufficient search, not exhaustive
-    (from the rhythm review's probe p4, exp_output/song_spec/review/repro-rhythm/)."""
+    (from the rhythm review's probe p4, exp_output/song_spec/review/repro-rhythm/).
+    push_offsets (eighths, the style's): a stressed syllable between beats counts as on the beat when a beat lies
+    that far after it and the syllable (with any rest after it) lasts past that beat (styles.felt_position); the
+    line's last syllable may push only onto a beat inside the line, since the next line is not known here."""
     total = int(round(2 * bars * METERS[meter] / 4))  # in half-eighths
     n, S = len(stressed), sum(stressed)
     max_off = max(k for k in range(S + 1) if (S - k) / S >= on_beat) if S else 0
     max_sh = max(k for k in range(n + 1) if k / n <= max_short)
+    push_units = tuple(int(round(2 * d)) for d in push_offsets)
 
     @functools.lru_cache(maxsize=None)
     def go(k, pos, short, off, last, run):
         w = weight(pos / 2, meter)
+        push = None  # half-eighths to the nearest beat this syllable may be pushed onto
         if stressed[k]:
-            off += w < 0.5
-            if off > max_off:
-                return False
+            if w < 0.5:
+                ups = [u for u in push_units if weight((pos + u) / 2, meter) >= 0.5]
+                push = min(ups) if ups else None
+                if push is None:
+                    off += 1
+                    if off > max_off:
+                        return False
         elif w == 1.0:
             return False
+        if k == n - 1 and push is not None and pos + push >= total and off + 1 > max_off:
+            return False  # the last syllable's beat would be in the next line: not a push, and no room for one more
         for d in range(1, 17):
             if pos + d > total:
                 break
@@ -425,7 +422,10 @@ def rhythm_feasible(stressed: tuple, meter: str, bars: int, max_run: int, on_bea
             for rest in range(0, 9):
                 if pos + d + rest >= total:
                     break
-                if go(k + 1, pos + d + rest, sh, off, d if rest == 0 else 0, r if rest == 0 else 0):
+                o = off + (push is not None and d + rest <= push)  # the next syllable comes too soon: not pushed
+                if o > max_off:
+                    continue
+                if go(k + 1, pos + d + rest, sh, o, d if rest == 0 else 0, r if rest == 0 else 0):
                     return True
         return False
     return n > 0 and any(go(0, start, 0, 0, 0, 0) for start in range(0, 9) if start < total)
@@ -482,6 +482,9 @@ def validate_rhythm(lines: list[Line], a: dict) -> list[str]:
         slots = rhythm_slots(lines, a)
     except ValueError as e:
         return [str(e)]
+    st = style_of(a)
+    pushes: list[tuple[int, str]] = []   # (line index, syllable) of every pushed stressed syllable
+    n_stressed = 0
     for i, (row, L, pl) in enumerate(zip(slots, lines, p["lines"])):
         n_syl = sum(s[2] == "n" for s in row)
         if n_syl != len(L.tokens):
@@ -495,11 +498,23 @@ def validate_rhythm(lines: list[Line], a: dict) -> list[str]:
         if row[0][2] == "_" or any(x[2] == "_" and y[2] == "~" for y, x in zip(row, row[1:])):
             v.append(f"line {i + 1}: a melisma slot must follow a sung note, not open the line or follow a rest")
         syl = [s for s in row if s[2] == "n"]
-        on_beat = [weight(s[0], p["meter"]) >= 0.5 for s in syl]
-        st = [on_beat[k] for k in range(len(syl)) if L.stressed[k]]
-        if st and sum(st) / len(st) < style_of(a).stress_on_beat:
+        # the push rule (styles.felt_position): a stressed syllable just before a beat, held over it, is felt on
+        # it. The next syllable after the line's last one is the next line's first (lines start on barlines).
+        nxt_first = next((s_[0] for s_ in slots[i + 1] if s_[2] == "n"), None) if i + 1 < len(slots) else None
+        after = [syl[k + 1][0] for k in range(len(syl) - 1)] + [None if nxt_first is None else total + nxt_first]
+        felt = [felt_position(s[0], after[k], p["meter"], st) if L.stressed[k] else s[0] for k, s in enumerate(syl)]
+        pushed = [k for k in range(len(syl)) if felt[k] != syl[k][0]]
+        n_stressed += sum(L.stressed)
+        pushes += [(i, L.tokens[k]) for k in pushed]
+        on_beat = [weight(f, p["meter"]) >= 0.5 for f in felt]
+        stb = [on_beat[k] for k in range(len(syl)) if L.stressed[k]]
+        if stb and sum(stb) / len(stb) < st.stress_on_beat:
             off = [L.tokens[k] for k in range(len(syl)) if L.stressed[k] and not on_beat[k]]
-            v.append(f"line {i + 1}: stressed syllables between beats ({', '.join(off)}); stresses go on beats")
+            v.append(f"line {i + 1}: stressed syllables between beats ({', '.join(off)}); stresses go on beats"
+                     + (f" (pushed onto a beat, counted as on it: {', '.join(L.tokens[k] for k in pushed)})"
+                        if pushed else ""))
+        # an unstressed syllable must not start on a downbeat; a pushed stressed syllable held over the downbeat
+        # leaves no onset there, so it meets this test
         for k, s in enumerate(syl):
             if weight(s[0], p["meter"]) == 1.0 and not L.stressed[k]:
                 what = "function word" if L.function_word[k] else "unstressed syllable"
@@ -527,7 +542,7 @@ def validate_rhythm(lines: list[Line], a: dict) -> list[str]:
                 dur = s_[1]
                 while j < len(row) and row[j][2] == "_":
                     dur, j = dur + row[j][1], j + 1
-                floor = style_of(a).min_syllable_s
+                floor = st.min_syllable_s
                 if dur * sec < floor - 1e-9:
                     v.append(f"line {i + 1}: syllable '{L.tokens[k]}' lasts {dur * sec:.2f} s at {bpm:g} bpm; "
                              f"a sung syllable needs at least {floor} s ({floor / sec:.2f} eighths)")
@@ -539,7 +554,7 @@ def validate_rhythm(lines: list[Line], a: dict) -> list[str]:
                     v.append(f"line {i + 1}: more than {MAX_BREATHLESS_S:g} s without a breath; add a rest")
                     break
         short = sum(s[1] < 1 for s in row if s[2] != "~") / max(1, sum(s[2] != "~" for s in row))
-        if short > style_of(a).max_short_share:
+        if short > st.max_short_share:
             v.append(f"line {i + 1}: {100 * short:.0f} % of notes shorter than an eighth; real songs have few")
         run = best = 0
         prev = None
@@ -549,9 +564,9 @@ def validate_rhythm(lines: list[Line], a: dict) -> list[str]:
                 continue
             run = run + 1 if prev is not None and abs(prev - s_[1]) < 1e-6 else 1
             prev, best = s_[1], max(best, run)
-        if best > style_of(a).max_equal_run:
+        if best > st.max_equal_run:
             v.append(f"line {i + 1}: {best} notes of the same length in a row; vary it (at most "
-                     f"{style_of(a).max_equal_run}): lengthen stressed syllables, shorten the ones before them, "
+                     f"{st.max_equal_run}): lengthen stressed syllables, shorten the ones before them, "
                      "use a dotted figure or an anticipation")
         if "skeleton" in a and "harmony" in a:
             pts = chord_points(p["meter"], a["harmony"]["lines"][i]["chords"], a["skeleton"]["lines"][i]["notes"])
@@ -568,6 +583,15 @@ def validate_rhythm(lines: list[Line], a: dict) -> list[str]:
                     and parse_rhythm(R[j]["rhythm"]) != parse_rhythm(R[i]["rhythm"]):
                 v.append(f"lines {j + 1} and {i + 1} share melody {pl['group']} and the same stress pattern: "
                          "same rhythm")
+    # the push cap is per song (builder-check ruling): lines are free, the song keeps pushes a minority
+    if not v and st.push_offsets and n_stressed and len(pushes) / n_stressed > st.max_push_share + 1e-9:
+        where: dict[int, list[str]] = {}
+        for li, tok in pushes:
+            where.setdefault(li, []).append(tok)
+        v.append(f"{len(pushes)} of {n_stressed} stressed syllables are pushed ({100 * len(pushes) / n_stressed:.0f} %); "
+                 f"the {st.name} style allows at most {100 * st.max_push_share:.0f} %. Pushed: "
+                 + "; ".join(f"line {li + 1} ({', '.join(t)})" for li, t in sorted(where.items()))
+                 + ". Put some of them on the beat")
     return v
 
 
@@ -628,19 +652,40 @@ def validate_surface(lines: list[Line], a: dict) -> list[str]:
                      "not sung at or within a beat of their chord)")
         if slots[-1][2] != skel[-1]:
             v.append(f"line {i + 1}: the line must end on its skeleton's last note")
+        # a pushed stressed syllable is judged against the chord at its felt position, the next chord (builder-
+        # check ruling); across the line end that is the next line's first chord
+        line_len = sum(x[1] for x in line)
+        syl_on = [x[0] for x in slots if x[3] == "n"]
+        nxt_line = next((x[0] for x in notes[i + 1][0] if x[3] == "n"), None) if i + 1 < len(notes) else None
+        fpos = []
+        for x in slots:
+            if x[3] == "n" and lines[i].stressed[x[4]]:
+                later = [o for o in syl_on if o > x[0] + 1e-9]
+                after = later[0] if later else (None if nxt_line is None else line_len + nxt_line)
+                fpos.append(felt_position(x[0], after, p["meter"], st))
+            else:
+                fpos.append(x[0])
+
+        def chord_for(k):
+            if fpos[k] >= line_len - 1e-6 and i + 1 < len(h["lines"]):
+                return parse_chord(0.0, bars_of(h["lines"][i + 1]["chords"])[0][0])
+            return chord_at(fpos[k])
+        blue = st.blue_pcs(tonic, minor)
         for k, x in enumerate(slots):
-            c = chord_at(x[0])
+            c = chord_for(k)
             if x[2] % 12 in st.chord_tones(c):
                 continue
+            if x[2] % 12 in blue and st.role(c, tonic) in ("T", "D"):
+                continue  # a blue note over a tonic or dominant chord is colour, stable like an extension
             prev = slots[k - 1][2] if k else None
             nxt = slots[k + 1][2] if k + 1 < len(slots) else None
             if not ((prev is not None and abs(x[2] - prev) <= 2) or (nxt is not None and abs(nxt - x[2]) <= 2)):
                 v.append(f"line {i + 1}, note {k + 1}: a note outside the chord must be reached or left by step")
-            if weight(x[0], p["meter"]) == 1.0 and x[1] >= bar / 2 and (nxt is None or abs(nxt - x[2]) > 2):
+            if weight(fpos[k], p["meter"]) == 1.0 and x[1] >= bar / 2 and (nxt is None or abs(nxt - x[2]) > 2):
                 v.append(f"line {i + 1}, note {k + 1}: a long dissonance on the downbeat that does not resolve by step")
         for k, x in enumerate(slots[:-1]):  # tendency tones resolve (handbook, *How chords resolve*)
-            nxt, c = slots[k + 1][2], chord_at(x[0])
-            into_tonic = st.role(chord_at(slots[k + 1][0]), tonic) == "T" and st.role(c, tonic) != "T"
+            nxt, c = slots[k + 1][2], chord_for(k)
+            into_tonic = st.role(chord_for(k + 1), tonic) == "T" and st.role(c, tonic) != "T"
             if st.leading_tone_rises and into_tonic and (x[2] - tonic) % 12 == 11 and nxt != x[2] \
                     and not (nxt - x[2] == 1 or -2 <= nxt - x[2] < 0):
                 v.append(f"line {i + 1}, note {k + 1}: the leading tone must rise to the tonic "

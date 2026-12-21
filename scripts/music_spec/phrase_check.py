@@ -114,6 +114,7 @@ def from_spec(spec, name: str) -> Song:
     song = Song(name, spec.tonic, spec.minor)
     lines = spec.line_notes()
     onsets = sorted(n.onset for n in spec.notes)
+    felt = spec.felt_onsets()  # pushed stressed syllables weigh what the beat they are felt on weighs
     for k in sorted(lines):
         ns = lines[k]
         pn = []
@@ -122,7 +123,7 @@ def from_spec(spec, name: str) -> Song:
             c = spec.chord_at(n.onset)
             rel = (c.bass - spec.tonic) % 12 if c else None  # the bass note, as for the chorales
             func = None if c is None else "T" if rel == 0 else "D" if rel == 7 else "other"
-            pn.append(PNote(n.dur / beat, n.pitch, spec.metric_weight(n.onset), func))
+            pn.append(PNote(n.dur / beat, n.pitch, spec.metric_weight(felt.get(id(n), n.onset)), func))
         last = ns[-1]
         end = last.onset + last.dur
         later = [o for o in onsets if o >= end - 1e-9]

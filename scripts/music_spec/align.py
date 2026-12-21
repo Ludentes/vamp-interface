@@ -16,17 +16,28 @@ from pathlib import Path
 
 from .lyrics import Lyrics, load_lyrics
 from .spec import Spec, from_abc
+from .styles import felt, get_style
 
 K = 8
 REPO = Path(__file__).resolve().parents[2]
 
 
-def align(spec: Spec, lyr: Lyrics) -> list[str] | None:
+def align(spec: Spec, lyr: Lyrics, style: str | None = None) -> list[str] | None:
+    """style: a styles profile name (default spec.style); its push rule decides the weight a stressed syllable
+    gets, from where the next syllable would start in this alignment."""
     notes, syl = spec.notes, lyr.syllables
     N, S = len(notes), len(syl)
     if N < S or N > S * K:
         return None
     w = [spec.metric_weight(n.onset) for n in notes]
+    offs = tuple(d / 2 for d in get_style(style or spec.style).push_offsets)  # eighths -> quarters
+
+    def stress_w(j: int, k: int) -> float:
+        """Weight of a stressed syllable on notes j..j+k-1: felt where the push rule puts it."""
+        if not offs:
+            return w[j]
+        return spec.metric_weight(felt(notes[j].onset, notes[j + k].onset if j + k < N else None, offs,
+                                       spec.metric_weight))
     gap_after = [(notes[i + 1].onset - n.onset - n.dur) if i + 1 < N else 4.0 for i, n in enumerate(notes)]
     beat = [spec.beat_length(spec.bar_at(n.onset)[2]) for n in notes]
 
@@ -34,9 +45,9 @@ def align(spec: Spec, lyr: Lyrics) -> list[str] | None:
         s = syl[si]
         g = 0.0
         if s.poly:
-            g += w[j] if s.stressed else -0.5 * w[j]
+            g += stress_w(j, k) if s.stressed else -0.5 * w[j]
         elif s.stressed:
-            g += 0.3 * w[j]
+            g += 0.3 * stress_w(j, k)
         g -= 0.15 * (k - 1)
         last = j + k - 1
         run_dur = sum(notes[x].dur for x in range(j, j + k))

@@ -98,7 +98,8 @@ def gates(spec: Spec) -> dict[str, str | None]:
 
     # G3 key
     total = sum(n.dur for n in notes)
-    inkey = sum(n.dur for n in notes if n.pitch % 12 in spec.scale) / total
+    keyed = spec.scale | get_style(spec.style).blue_pcs(spec.tonic, spec.minor)  # blue notes count as in key
+    inkey = sum(n.dur for n in notes if n.pitch % 12 in keyed) / total
     g["G3_key"] = None if inkey >= IN_KEY_MIN else f"only {inkey:.0%} of vocal duration in {spec.key}"
 
     # G4 chords on every sung bar
@@ -145,12 +146,16 @@ def _words(spec: Spec):
 
 def text_scores(spec: Spec) -> dict[str, float]:
     words = _words(spec)
+    felt = spec.felt_onsets()  # pushed stressed syllables are weighed where they are felt (styles.felt)
+
+    def fw(f):
+        return spec.metric_weight(felt.get(id(f), f.onset))
     fit, n = 0.0, 0
     for w in words:
         if len(w) < 2:
             continue
         n += 1
-        key = [(spec.metric_weight(f.onset), sum(x.dur for x in run)) for _, f, run in w]
+        key = [(fw(f), sum(x.dur for x in run)) for _, f, run in w]
         si = next((i for i, (syl, _, _) in enumerate(w) if syl.stressed), None)
         if si is None:  # unmarked word; G1 already fails such a lyric file
             continue
@@ -164,7 +169,7 @@ def text_scores(spec: Spec) -> dict[str, float]:
     down, bad = 0, 0
     for w in words:
         for syl, f, _ in w:
-            if spec.metric_weight(f.onset) == 1.0:
+            if fw(f) == 1.0:
                 down += 1
                 bad += syl.poly and not syl.stressed
     downbeat = 1 - bad / down if down else 1.0
@@ -269,7 +274,10 @@ def rhythm_scores(spec: Spec) -> dict[str, float]:
             best = max(best, cur)
         runs.append(best / len(ph))
     sync = 0
+    felt = spec.felt_onsets()
     for n in spec.notes:
+        if id(n) in felt:
+            continue  # a pushed stressed syllable belongs to the next beat: not a syncopation
         bstart, _, meter = spec.bar_at(n.onset)
         beat = spec.beat_length(meter)
         nxt = bstart + (math.floor((n.onset - bstart) / beat + 1e-9) + 1) * beat
@@ -280,13 +288,15 @@ def rhythm_scores(spec: Spec) -> dict[str, float]:
 
 
 def harmony_scores(spec: Spec) -> dict[str, float]:
-    strong = [n for n in spec.notes if spec.metric_weight(n.onset) >= 0.5]
+    felt = spec.felt_onsets()
+    strong = [n for n in spec.notes if spec.metric_weight(felt.get(id(n), n.onset)) >= 0.5]
     tot = sum(n.dur for n in strong)
     good = 0.0
     for n in strong:  # a held note is judged against each chord it sounds under
-        cuts = [n.onset] + [c.time for c in spec.chords if n.onset < c.time < n.onset + n.dur] + [n.onset + n.dur]
+        f = felt.get(id(n), n.onset)  # a pushed note belongs to the chord at its felt position until then
+        cuts = [n.onset] + [c.time for c in spec.chords if f < c.time < n.onset + n.dur] + [n.onset + n.dur]
         for t0, t1 in zip(cuts, cuts[1:]):
-            c = spec.chord_at(t0)
+            c = spec.chord_at(max(t0, f))
             good += (t1 - t0) if c and n.pitch % 12 in c.pcs else 0.0
     fit = good / tot if tot else 0.0
 
