@@ -378,10 +378,65 @@ def comp(ctx: Ctx, rhythm: str = "charleston") -> list[PNote]:
     return out
 
 
+# ---------------------------------------------------------------- drum kits
+# Bar-relative positions (quarters) and velocities per voice, 4/4. Accents are velocities only: the backbeat snare
+# 110, a ghost snare 30, everything else as listed (design, *Patterns*, Accents).
+BACKBEAT_SNARE, GHOST = 110, 30
+_EIGHTHS = tuple(x / 2 for x in range(8))
+KIT_PATTERNS = {
+    "backbeat": {"kick": {0.0: 100, 2.0: 100}, "snare": {1.0: BACKBEAT_SNARE, 3.0: BACKBEAT_SNARE},
+                 "hat": dict.fromkeys(_EIGHTHS, 70)},
+    # the shuffle's hats are written as straight eighths: the feel swings them
+    "shuffle": {"kick": {0.0: 100, 2.0: 100}, "snare": {1.0: BACKBEAT_SNARE, 3.0: BACKBEAT_SNARE},
+                "hat": dict.fromkeys(_EIGHTHS, 70)},
+    # spang-a-lang: ride on 1, 2, the and of 2, 3, 4, the and of 4 (the skip notes softer); pedal hat on 2 and 4
+    "jazz_ride": {"ride": {0.0: 90, 1.0: 90, 1.5: 70, 2.0: 90, 3.0: 90, 3.5: 70}, "hat": {1.0: 80, 3.0: 80}},
+    # straight eighths, kick on 1 and the and of 3, backbeat with ghost snares on the ands of 2 and 4
+    "soul_jazz": {"kick": {0.0: 100, 2.5: 100}, "snare": {1.0: BACKBEAT_SNARE, 3.0: BACKBEAT_SNARE, 1.5: GHOST,
+                                                          3.5: GHOST},
+                  "hat": dict.fromkeys(_EIGHTHS, 70)},
+}
+RIDE_POSITIONS = tuple(KIT_PATTERNS["jazz_ride"]["ride"])
+
+
+def _kit(ctx: Ctx, name: str) -> list[DrumHit]:
+    """The kit's hits inside this piece of the bar; the song's last bar: one kick and cymbal (ride or hat) on the
+    downbeat."""
+    pat = KIT_PATTERNS[name]
+    if ctx.final:
+        if abs(ctx.start_q - ctx.bar_q) > 1e-9:
+            return []
+        cym = "ride" if "ride" in pat else "hat"
+        return [DrumHit(ctx.bar_q, "kick", 100), DrumHit(ctx.bar_q, cym, 90)]
+    out = []
+    for kind, where in pat.items():
+        for pos, vel in where.items():
+            t = ctx.bar_q + pos
+            if ctx.start_q - 1e-9 <= t < ctx.end_q - 1e-9:
+                out.append(DrumHit(t, kind, vel))
+    return out
+
+
+def kit_backbeat(ctx: Ctx) -> list[DrumHit]:
+    return _kit(ctx, "backbeat")
+
+
+def kit_shuffle(ctx: Ctx) -> list[DrumHit]:
+    return _kit(ctx, "shuffle")
+
+
+def kit_jazz_ride(ctx: Ctx) -> list[DrumHit]:
+    return _kit(ctx, "jazz_ride")
+
+
+def kit_soul_jazz(ctx: Ctx) -> list[DrumHit]:
+    return _kit(ctx, "soul_jazz")
+
+
 # ---------------------------------------------------------------- textures
 TEXTURES: dict[str, dict[str, Callable[[Ctx], list]]] = {}
 REGISTERS: dict[str, dict[str, tuple[int, int]]] = {   # texture -> part -> (lo, hi) its Ctx carries
-    "blues_shuffle": {"bass": BOOGIE_RANGE, "comp": COMP_RANGE},
+    "blues_shuffle": {"bass": BOOGIE_RANGE, "comp": COMP_RANGE},  # drums need no register
     "jazz_swing": {"bass": WALK_RANGE, "comp": COMP_RANGE},
     "soul_jazz_riff": {"bass": RIFF_BASS, "riff_keys": RIFF_BASS, "comp": COMP_RANGE},
 }
@@ -571,10 +626,28 @@ def comp_rules(song, notes: list[PNote]) -> dict:
             "comp_out_of_range": sum(1 for n in body if not COMP_RANGE[0] <= n.pitch <= COMP_RANGE[1])}
 
 
+def kit_rules(song, hits: list[DrumHit]) -> dict:
+    """snare_on_2_4_share: beats 2 and 4 of every bar but the last that have a backbeat snare (velocity >= 100);
+    ride_pattern_share: the spang-a-lang positions of every bar but the last that have a ride hit. Each is reported
+    only for a kit that has that voice."""
+    bars = song.spec.bars[:-1]
+    out: dict = {"drum_hits": len(hits)}
+    snares = {round(h.onset_q, 6) for h in hits if h.kind == "snare" and h.vel >= 100}
+    rides = {round(h.onset_q, 6) for h in hits if h.kind == "ride"}
+    if any(h.kind == "snare" for h in hits):
+        want = [round(b0 + x, 6) for b0, _, _ in bars for x in (1.0, 3.0)]
+        out["snare_on_2_4_share"] = sum(t in snares for t in want) / max(len(want), 1)
+    if rides:
+        want = [round(b0 + x, 6) for b0, _, _ in bars for x in RIDE_POSITIONS]
+        out["ride_pattern_share"] = sum(t in rides for t in want) / max(len(want), 1)
+    return out
+
+
 THRESHOLDS = {"bass_on_beat1_share": (">=", 0.90), "beat4_approach_share": (">=", 0.80),
               "bass_out_of_range": ("==", 0), "boogie_pattern_share": ("==", 1.0),
               "boogie_out_of_range": ("==", 0), "riff_translation_exact": ("==", 1.0),
-              "written_tensions_sounded": ("==", 1.0), "comp_clashes": ("==", 0), "comp_out_of_range": ("==", 0)}
+              "written_tensions_sounded": ("==", 1.0), "comp_clashes": ("==", 0), "comp_out_of_range": ("==", 0),
+              "snare_on_2_4_share": ("==", 1.0), "ride_pattern_share": (">=", 0.95)}
 
 
 def check_rules(song, notes: list[PNote], hits: list[DrumHit], texture: str) -> dict:
@@ -585,6 +658,8 @@ def check_rules(song, notes: list[PNote], hits: list[DrumHit], texture: str) -> 
         rules.update(walking_rules(song, notes))
     if roles & {"comp", "comp_ant"}:
         rules.update(comp_rules(song, notes))
+    if hits:
+        rules.update(kit_rules(song, hits))
     if "boogie" in roles:
         rules.update(boogie_rules(song, notes))
     if "riff_bass" in roles:

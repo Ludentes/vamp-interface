@@ -259,3 +259,67 @@ def test_comp_anticipates_a_change_on_a_weak_bar(songs):
                                                                             patterns.style_of(song))
     rules = patterns.check_rules(song, notes, [], "soul_jazz_riff")
     assert patterns.rules_broken(rules) == [], rules
+
+
+# ---------------------------------------------------------------- Task 39: drum kits and the synthetic voices
+KITS = {
+    "kit_backbeat": {"kick": {0.0: 100, 2.0: 100}, "snare": {1.0: 110, 3.0: 110},
+                     "hat": {x / 2: 70 for x in range(8)}},
+    "kit_shuffle": {"kick": {0.0: 100, 2.0: 100}, "snare": {1.0: 110, 3.0: 110},
+                    "hat": {x / 2: 70 for x in range(8)}},
+    "kit_jazz_ride": {"ride": {0.0: 90, 1.0: 90, 1.5: 70, 2.0: 90, 3.0: 90, 3.5: 70}, "hat": {1.0: 80, 3.0: 80}},
+    "kit_soul_jazz": {"kick": {0.0: 100, 2.5: 100}, "snare": {1.0: 110, 3.0: 110, 1.5: 30, 3.5: 30},
+                      "hat": {x / 2: 70 for x in range(8)}},
+}
+
+
+@pytest.mark.parametrize("kit", sorted(KITS))
+def test_kit_positions_per_bar(songs, kit):
+    song = songs["two_five"]           # its bars split between two chords: the kit must not care
+    hits = patterns.play(song, "jazz_swing", "drums", getattr(patterns, kit))
+    assert all(isinstance(h, patterns.DrumHit) for h in hits)
+    for b0, blen, _ in song.spec.bars[:-1]:
+        bar = [h for h in hits if b0 - 1e-9 <= h.onset_q < b0 + blen - 1e-9]
+        got = {}
+        for h in bar:
+            got.setdefault(h.kind, {})[round(h.onset_q - b0, 6)] = h.vel
+        assert got == KITS[kit], (kit, b0)
+    last = song.spec.bars[-1][0]
+    assert {round(h.onset_q - last, 6) for h in hits if h.onset_q >= last - 1e-9} == {0.0}   # the final downbeat
+
+
+def test_kit_rules(songs):
+    song = songs["blues"]
+    hits = patterns.play(song, "blues_shuffle", "drums", patterns.kit_shuffle)
+    r = patterns.check_rules(song, [], hits, "blues_shuffle")
+    assert r["snare_on_2_4_share"] == 1.0 and patterns.rules_broken(r) == []
+    r = patterns.check_rules(song, [], [h for h in hits if not (h.kind == "snare" and h.onset_q == 5.0)],
+                             "blues_shuffle")
+    assert r["snare_on_2_4_share"] < 1.0 and "snare_on_2_4_share" in patterns.rules_broken(r)
+    hits = patterns.play(song, "jazz_swing", "drums", patterns.kit_jazz_ride)
+    r = patterns.check_rules(song, [], hits, "jazz_swing")
+    assert r["ride_pattern_share"] == 1.0 and patterns.rules_broken(r) == []
+
+
+def test_electro_drum_render_byte_identical():
+    """The electro stem through the new render (two-field hits) is the stem rendered before velocities existed:
+    hash captured at b5bb0b52 by exp_output/composer_fundamentals_build/scratch/t39_drum_hash.py."""
+    import hashlib
+    from scripts.music_symbolic import drums
+    hits = [(float(q), "kick") for q in range(16)] + [(float(q), "clap") for q in range(1, 16, 2)]
+    y = drums.render(hits, lambda q: q * 0.48, 22050, int(8.5 * 22050), t0=0.1)
+    assert hashlib.sha256(y.tobytes()).hexdigest() == \
+        "16db65c7efbb23322468d49e2cb6a9c11f18f1948a6630fffc99cfa1c1676124"
+
+
+def test_drum_velocity_scales_the_amplitude():
+    import numpy as np
+    from scripts.music_symbolic import drums
+    sr = 22050
+    for kind in ("snare", "hat", "ride", "kick"):
+        soft = drums.render([(0.0, kind, 30)], lambda q: q * 0.5, sr, sr)
+        loud = drums.render([(0.0, kind, 100)], lambda q: q * 0.5, sr, sr)
+        assert np.max(np.abs(soft)) == pytest.approx(0.3 * np.max(np.abs(loud)), rel=1e-6)
+        assert np.max(np.abs(loud)) > 0.05
+    a = drums.render([patterns.DrumHit(0.0, "ride", 90)], lambda q: q * 0.5, sr, sr)
+    assert np.array_equal(a, drums.render([(0.0, "ride", 90)], lambda q: q * 0.5, sr, sr))   # a DrumHit unpacks
