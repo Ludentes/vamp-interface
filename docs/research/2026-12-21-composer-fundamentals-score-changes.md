@@ -338,3 +338,12 @@ Test changes:
 - `tests/music_spec/test_scorer.py::test_staged_review_regressions` (M5): the plan key accepts every
   `harmony.parse_key` form, so "A minor" and "C dorian" move from the rejected list to an accepted list; "Ebmin" and
   "Gx" stay rejected.
+
+### Task 14 (corpus)
+
+When in Rome subset, six Schubert songs (`tests/fixtures/when_in_rome/`, CC BY-SA 4.0; `SOURCE.md` lists the 14
+fetched analyses left out for their licences). Agreement on the analyst's labelled chords: applied 26/56 = 0.464
+(kind and target), mixture 26/32 = 0.812, aug6 3/10 = 0.300, all 55/98 = 0.561. `FLOOR = 0.56`. Applied is below
+0.7, so the disagreeing chords are listed for the slice reviewer in
+`exp_output/composer_fundamentals_build/corpus_disagreements.md`; no rule was tuned to the corpus. No scorer output
+changes.
