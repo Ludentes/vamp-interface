@@ -19,15 +19,16 @@ from __future__ import annotations
 import argparse
 import json
 from dataclasses import dataclass, field
+from functools import lru_cache
 from pathlib import Path
 
 import numpy as np
 
+from .harmony import KeySpec, name_pc
+
 REPO = Path(__file__).resolve().parents[2]
 CORPUS = REPO / "data/song_spec/phrase_corpus.json"            # full measurements, 14 MB, not in git
 CALIBRATION = REPO / "data/song_spec/phrase_calibration.json"   # what the checker needs, in git
-MAJ = {0: 1, 2: 2, 4: 3, 5: 4, 7: 5, 9: 6, 11: 7}
-MIN = {0: 1, 2: 2, 3: 3, 5: 4, 7: 5, 8: 6, 10: 7, 11: 7}
 
 
 @dataclass
@@ -48,13 +49,22 @@ class Phrase:
 @dataclass
 class Song:
     name: str
-    tonic: int
-    minor: bool
+    key: KeySpec
     phrases: list[Phrase] = field(default_factory=list)
 
 
-def degree(song: Song, midi: int):
-    return (MIN if song.minor else MAJ).get((midi - song.tonic) % 12)
+def degree(song: Song, midi: int) -> int | None:
+    """The scale degree of a pitch in the song's key (harmony.KeySpec.degree): d when unaltered, 7 for a minor
+    key's raised leading tone; None for any other chromatic note."""
+    return _degree(song.key, midi % 12)
+
+
+@lru_cache(maxsize=None)
+def _degree(key: KeySpec, pc: int) -> int | None:
+    d, alt = key.degree(60 + pc)
+    if alt == 0 or (key.is_minor_third and d == 7 and alt == 1):
+        return d
+    return None
 
 
 def phrase_features(song: Song, p: Phrase) -> dict:
@@ -111,7 +121,7 @@ def song_features(song: Song) -> dict:
 
 def from_spec(spec, name: str) -> Song:
     """A song-spec draft: one phrase per lyric line."""
-    song = Song(name, spec.tonic, spec.minor)
+    song = Song(name, spec.key_at(0))
     lines = spec.line_notes()
     onsets = sorted(n.onset for n in spec.notes)
     felt = spec.felt_onsets()  # pushed stressed syllables weigh what the beat they are felt on weighs
@@ -122,7 +132,7 @@ def from_spec(spec, name: str) -> Song:
             beat = spec.beat_length(spec.bar_at(n.onset)[2])
             at = felt.get(id(n), n.onset)  # weight and harmonic function are read at the same (felt) position
             c = spec.chord_at(at)
-            rel = (c.bass - spec.tonic) % 12 if c else None  # the bass note, as for the chorales
+            rel = (c.bass - name_pc(spec.key_at(at).tonic)) % 12 if c else None  # the bass note, as for the chorales
             func = None if c is None else "T" if rel == 0 else "D" if rel == 7 else "other"
             pn.append(PNote(n.dur / beat, n.pitch, spec.metric_weight(at), func))
         last = ns[-1]

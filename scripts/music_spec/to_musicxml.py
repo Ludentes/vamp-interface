@@ -39,8 +39,9 @@ def to_score(spec):
     part = stream.Part(id="Vocal")
     part.partName = "Vocal"
     lyr = syllables_by_note(spec)
-    tonic = spec.key.rstrip("m")
-    k = key.Key(tonic.replace("b", "-") if len(tonic) > 1 else tonic, "minor" if spec.minor else "major")
+    k0 = spec.key_at(0)   # Task 12 adds the mode; here the tonic and the third, as before
+    tonic = k0.tonic
+    k = key.Key(tonic.replace("b", "-") if len(tonic) > 1 else tonic, "minor" if k0.is_minor_third else "major")
     last_meter = None
     for bi, (start, length, mtr) in enumerate(spec.bars):
         m = stream.Measure(number=bi + 1)

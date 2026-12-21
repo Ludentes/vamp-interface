@@ -127,10 +127,6 @@ def quality_spelling(quality: str) -> tuple[str, ...]:
     return tuple(sorted(names, key=lambda n: int(n[1:])))
 
 
-MAJOR = (0, 2, 4, 5, 7, 9, 11)
-MINOR = (0, 2, 3, 5, 7, 8, 10, 11)  # natural minor plus the raised leading tone
-
-
 def pitch_class(name: str) -> int:
     pc = NOTE_PC[name[0]]
     for ch in name[1:]:
@@ -235,17 +231,24 @@ class Spec:
                 active = k
         return active if active is not None else parse_key(self.key)
 
-    @property
-    def tonic(self) -> int:
-        return pitch_class(self.key.rstrip("m"))
+    def progressions(self) -> list:
+        """[(index of its first chord in `chords`, harmony.Progression)]: one progression per run of chords in the
+        same declared key, the next run's first chord as the run's `next_symbol`."""
+        st = get_style(self.style)
+        out, i = [], 0
+        while i < len(self.chords):
+            key = self.key_at(self.chords[i].time)
+            j = i
+            while j < len(self.chords) and self.key_at(self.chords[j].time) == key:
+                j += 1
+            nxt = self.chords[j].symbol if j < len(self.chords) else None
+            out.append((i, analyse([c.symbol for c in self.chords[i:j]], key, st, nxt)))
+            i = j
+        return out
 
-    @property
-    def minor(self) -> bool:
-        return self.key.endswith("m")
-
-    @property
-    def scale(self) -> set[int]:
-        return {(self.tonic + i) % 12 for i in (MINOR if self.minor else MAJOR)}
+    def readings(self) -> list:
+        """harmony's reading of every chord in `chords`, in the key in force at its time."""
+        return [r for _, prog in self.progressions() for r in prog.readings]
 
     @property
     def end(self) -> float:

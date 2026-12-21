@@ -514,15 +514,16 @@ def test_phrase_check_review_regressions():
     """Review 2026-12-20: song shares that sit at 0 % still flag (M2); repetition and leaps stay inside a
     line (M3); the sung preview never leaves unwritten pitch samples (L2)."""
     import numpy as np
+    from scripts.music_spec.harmony import parse_key
     from scripts.music_spec.phrase_check import Phrase, PNote, Song, check, load_calibration, song_features
     from scripts.music_spec.render_preview import render
     cal = load_calibration()
     line = [PNote(1, 60, 1.0), PNote(1, 62, 0.5), PNote(1, 64, 0.5), PNote(0.5, 62, 0.25)]
-    off = Song("off", 0, False, [Phrase(list(line), 0.0, 1.0) for _ in range(4)])
+    off = Song("off", parse_key("C"), [Phrase(list(line), 0.0, 1.0) for _ in range(4)])
     r = check(off, cal)
     assert any("end on a beat" in x for x in r["findings"])        # every line ending between beats is noticed
     assert song_features(off)["repetition"] > 0.5                  # four identical lines repeat
-    jump = Song("j", 0, False, [Phrase([PNote(1, 60, 1), PNote(1, 67, 1)], 0, 1),
+    jump = Song("j", parse_key("C"), [Phrase([PNote(1, 60, 1), PNote(1, 67, 1)], 0, 1),
                                 Phrase([PNote(1, 60, 1), PNote(1, 62, 1)], 0, 1)])
     assert song_features(jump)["leap_recovery"] == 1.0             # no leap pairs across the line break
     s = _lead_spec("% verse\nchords: C\na:C4:2 b:D4:2 c:E4:2 d:F4:2\n")

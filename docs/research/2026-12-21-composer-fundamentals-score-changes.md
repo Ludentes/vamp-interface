@@ -96,3 +96,194 @@ Test changes:
 - `tests/music_spec/test_scorer.py::test_g0_rejects_key_change`: the old fixture's `K:G` lands at a line start after a
   `C` chord, a pivot in both C and G, so it now passes G0. The test now checks both sides: the same splice to `K:Gb`
   (C is no chord of Gb) fails with the pivot text, and `K:G` passes.
+
+### Task 11
+
+`python -m scripts.music_spec.style_regression --diff` (saved as
+`exp_output/composer_fundamentals_build/task11_diff.txt`): 85 lines, every one the new held-out key
+`scores.harmony.outer_parallels` appearing on a draft. No G3 share, `chord_tone_fit`, cadence, `key_drift`, mean or
+verdict changed: the committed drafts sing no applied-chord tone off the key on a strong beat, and every draft is
+major or minor. `HELD_OUT` now lists `outer_parallels`, and `means` skip held-out keys, so every harmony mean is as
+before.
+
+```
+drafts data/song_spec/drafts/claude/en_A.abc score_spec scores harmony outer_parallels: '<absent>' -> 0.1304
+drafts data/song_spec/drafts/claude/en_B.abc score_spec scores harmony outer_parallels: '<absent>' -> 0.1154
+drafts data/song_spec/drafts/claude/en_C.abc score_spec scores harmony outer_parallels: '<absent>' -> 0.125
+drafts data/song_spec/drafts/claude/ru_A.abc score_spec scores harmony outer_parallels: '<absent>' -> 0.0909
+drafts data/song_spec/drafts/claude/ru_B.abc score_spec scores harmony outer_parallels: '<absent>' -> 0.2857
+drafts data/song_spec/drafts/claude/ru_C.abc score_spec scores harmony outer_parallels: '<absent>' -> 0.1667
+drafts data/song_spec/drafts/kimi/en_A.abc score_spec scores harmony outer_parallels: '<absent>' -> 0.2857
+drafts data/song_spec/drafts/kimi/en_B.abc score_spec scores harmony outer_parallels: '<absent>' -> 0.36
+drafts data/song_spec/drafts/kimi/en_C.abc score_spec scores harmony outer_parallels: '<absent>' -> 0.5172
+drafts data/song_spec/drafts/kimi/ru_A.abc score_spec scores harmony outer_parallels: '<absent>' -> 0.25
+drafts data/song_spec/drafts/kimi/ru_B.abc score_spec scores harmony outer_parallels: '<absent>' -> 0.0667
+drafts data/song_spec/drafts/kimi/ru_C.abc score_spec scores harmony outer_parallels: '<absent>' -> 0.0625
+drafts data/song_spec/drafts/staged/en_S1.abc score_spec scores harmony outer_parallels: '<absent>' -> 0.0
+drafts data/song_spec/drafts/staged/en_S2.abc score_spec scores harmony outer_parallels: '<absent>' -> 0.2069
+drafts data/song_spec/drafts/staged/ru_S1.abc score_spec scores harmony outer_parallels: '<absent>' -> 0.4615
+drafts data/song_spec/drafts/staged/ru_S2.abc score_spec scores harmony outer_parallels: '<absent>' -> 0.2963
+drafts data/song_spec/drafts/staged/ru_S3.abc score_spec scores harmony outer_parallels: '<absent>' -> 0.0
+drafts data/song_spec/drafts/telemelody/en_T1.abc score_spec scores harmony outer_parallels: '<absent>' -> 0.0
+drafts data/song_spec/drafts/telemelody/en_T2.abc score_spec scores harmony outer_parallels: '<absent>' -> 0.25
+drafts data/song_spec/drafts/telemelody/en_T3.abc score_spec scores harmony outer_parallels: '<absent>' -> 0.0
+drafts data/song_spec/drafts/telemelody/ru_T1.abc score_spec scores harmony outer_parallels: '<absent>' -> 0.125
+drafts data/song_spec/drafts/telemelody/ru_T1g.abc score_spec scores harmony outer_parallels: '<absent>' -> 0.25
+drafts data/song_spec/drafts/telemelody/ru_T2.abc score_spec scores harmony outer_parallels: '<absent>' -> 0.0
+drafts data/song_spec/drafts/telemelody/ru_T2g.abc score_spec scores harmony outer_parallels: '<absent>' -> 0.0
+drafts data/song_spec/drafts/telemelody/ru_T3.abc score_spec scores harmony outer_parallels: '<absent>' -> 0.625
+drafts data/song_spec/drafts/telemelody/ru_T3g.abc score_spec scores harmony outer_parallels: '<absent>' -> 0.25
+drafts data/song_spec/drafts/umka_v2/en_S2.abc score_spec scores harmony outer_parallels: '<absent>' -> 0.2069
+drafts data/song_spec/drafts/umka_v2/en_s5.abc score_spec scores harmony outer_parallels: '<absent>' -> 0.0
+drafts data/song_spec/drafts/umka_v2/ru_S3.abc score_spec scores harmony outer_parallels: '<absent>' -> 0.0
+drafts data/song_spec/drafts/umka_v2/ru_s5.abc score_spec scores harmony outer_parallels: '<absent>' -> 0.0
+drafts data/song_spec/drafts/umka_v3/v3_en_c1.abc score_spec scores harmony outer_parallels: '<absent>' -> 0.0137
+drafts data/song_spec/drafts/umka_v3/v3_en_c1f.abc score_spec scores harmony outer_parallels: '<absent>' -> 0.0137
+drafts data/song_spec/drafts/umka_v3/v3_en_c2.abc score_spec scores harmony outer_parallels: '<absent>' -> 0.0238
+drafts data/song_spec/drafts/umka_v3/v3_en_c2f.abc score_spec scores harmony outer_parallels: '<absent>' -> 0.0
+drafts data/song_spec/drafts/umka_v3/v3_en_c3.abc score_spec scores harmony outer_parallels: '<absent>' -> 0.0411
+drafts data/song_spec/drafts/umka_v3/v3_en_c3f.abc score_spec scores harmony outer_parallels: '<absent>' -> 0.0411
+drafts data/song_spec/drafts/umka_v3/v3_ru_c1.abc score_spec scores harmony outer_parallels: '<absent>' -> 0.0
+drafts data/song_spec/drafts/umka_v3/v3_ru_c1f.abc score_spec scores harmony outer_parallels: '<absent>' -> 0.0
+drafts data/song_spec/drafts/umka_v3/v3_ru_s1.abc score_spec scores harmony outer_parallels: '<absent>' -> 0.0137
+drafts data/song_spec/drafts/umka_v3/v3_ru_s2.abc score_spec scores harmony outer_parallels: '<absent>' -> 0.0
+drafts data/song_spec/drafts/umka_v3b/v3b_en_c2.abc score_spec scores harmony outer_parallels: '<absent>' -> 0.0638
+drafts data/song_spec/drafts/umka_v3b/v3b_en_c2f.abc score_spec scores harmony outer_parallels: '<absent>' -> 0.0638
+drafts data/song_spec/drafts/umka_v3b/v3b_en_c3.abc score_spec scores harmony outer_parallels: '<absent>' -> 0.0676
+drafts data/song_spec/drafts/umka_v3b/v3b_en_r1.abc score_spec scores harmony outer_parallels: '<absent>' -> 0.1379
+drafts data/song_spec/drafts/umka_v3b/v3b_en_r1f.abc score_spec scores harmony outer_parallels: '<absent>' -> 0.1379
+drafts data/song_spec/drafts/umka_v3b/v3b_en_s1.abc score_spec scores harmony outer_parallels: '<absent>' -> 0.0638
+drafts data/song_spec/drafts/umka_v3b/v3b_ru_c1.abc score_spec scores harmony outer_parallels: '<absent>' -> 0.1034
+drafts data/song_spec/drafts/umka_v3b/v3b_ru_c1f.abc score_spec scores harmony outer_parallels: '<absent>' -> 0.1034
+drafts data/song_spec/drafts/umka_v3b/v3b_ru_r1.abc score_spec scores harmony outer_parallels: '<absent>' -> 0.0816
+drafts data/song_spec/drafts/umka_v3b/v3b_ru_r1f.abc score_spec scores harmony outer_parallels: '<absent>' -> 0.0816
+drafts data/song_spec/drafts/yue2/en_s1.abc score_spec scores harmony outer_parallels: '<absent>' -> 0.0
+drafts data/song_spec/drafts/yue2/en_s10.abc score_spec scores harmony outer_parallels: '<absent>' -> 0.1053
+drafts data/song_spec/drafts/yue2/en_s11.abc score_spec scores harmony outer_parallels: '<absent>' -> 0.0909
+drafts data/song_spec/drafts/yue2/en_s12.abc score_spec scores harmony outer_parallels: '<absent>' -> 0.2083
+drafts data/song_spec/drafts/yue2/en_s13.abc score_spec scores harmony outer_parallels: '<absent>' -> 0.0
+drafts data/song_spec/drafts/yue2/en_s14.abc score_spec scores harmony outer_parallels: '<absent>' -> 0.2
+drafts data/song_spec/drafts/yue2/en_s15.abc score_spec scores harmony outer_parallels: '<absent>' -> 0.0
+drafts data/song_spec/drafts/yue2/en_s16.abc score_spec scores harmony outer_parallels: '<absent>' -> 0.0333
+drafts data/song_spec/drafts/yue2/en_s2.abc score_spec scores harmony outer_parallels: '<absent>' -> 0.0
+drafts data/song_spec/drafts/yue2/en_s3.abc score_spec scores harmony outer_parallels: '<absent>' -> 0.1333
+drafts data/song_spec/drafts/yue2/en_s4.abc score_spec scores harmony outer_parallels: '<absent>' -> 0.0476
+drafts data/song_spec/drafts/yue2/en_s5.abc score_spec scores harmony outer_parallels: '<absent>' -> 0.0
+drafts data/song_spec/drafts/yue2/en_s6.abc score_spec scores harmony outer_parallels: '<absent>' -> 0.1333
+drafts data/song_spec/drafts/yue2/en_s7.abc score_spec scores harmony outer_parallels: '<absent>' -> 0.1111
+drafts data/song_spec/drafts/yue2/en_s8.abc score_spec scores harmony outer_parallels: '<absent>' -> 0.0
+drafts data/song_spec/drafts/yue2/en_s9.abc score_spec scores harmony outer_parallels: '<absent>' -> 0.0
+drafts data/song_spec/drafts/yue2/ru_s1.abc score_spec scores harmony outer_parallels: '<absent>' -> 0.0
+drafts data/song_spec/drafts/yue2/ru_s10.abc score_spec scores harmony outer_parallels: '<absent>' -> 0.0667
+drafts data/song_spec/drafts/yue2/ru_s11.abc score_spec scores harmony outer_parallels: '<absent>' -> 0.0
+drafts data/song_spec/drafts/yue2/ru_s12.abc score_spec scores harmony outer_parallels: '<absent>' -> 0.0526
+drafts data/song_spec/drafts/yue2/ru_s13.abc score_spec scores harmony outer_parallels: '<absent>' -> 0.05
+drafts data/song_spec/drafts/yue2/ru_s14.abc score_spec scores harmony outer_parallels: '<absent>' -> 0.0385
+drafts data/song_spec/drafts/yue2/ru_s15.abc score_spec scores harmony outer_parallels: '<absent>' -> 0.0667
+drafts data/song_spec/drafts/yue2/ru_s16.abc score_spec scores harmony outer_parallels: '<absent>' -> 0.05
+drafts data/song_spec/drafts/yue2/ru_s2.abc score_spec scores harmony outer_parallels: '<absent>' -> 0.0625
+drafts data/song_spec/drafts/yue2/ru_s3.abc score_spec scores harmony outer_parallels: '<absent>' -> 0.0
+drafts data/song_spec/drafts/yue2/ru_s4.abc score_spec scores harmony outer_parallels: '<absent>' -> 0.0
+drafts data/song_spec/drafts/yue2/ru_s5.abc score_spec scores harmony outer_parallels: '<absent>' -> 0.0
+drafts data/song_spec/drafts/yue2/ru_s6.abc score_spec scores harmony outer_parallels: '<absent>' -> 0.2667
+drafts data/song_spec/drafts/yue2/ru_s7.abc score_spec scores harmony outer_parallels: '<absent>' -> 0.0
+drafts data/song_spec/drafts/yue2/ru_s8.abc score_spec scores harmony outer_parallels: '<absent>' -> 0.0
+drafts data/song_spec/drafts/yue2/ru_s9.abc score_spec scores harmony outer_parallels: '<absent>' -> 0.1429
+drafts exp_output/electro_swing/acceptance/drafts/es_en_a1.abc score_spec scores harmony outer_parallels: '<absent>' -> 0.3662
+drafts exp_output/electro_swing/acceptance/drafts/es_en_a2.abc score_spec scores harmony outer_parallels: '<absent>' -> 0.0923
+drafts exp_output/electro_swing/acceptance/drafts/es_ru_a1.abc score_spec scores harmony outer_parallels: '<absent>' -> 0.2881
+```
+
+Per entry (each: a new held-out report key, value = parallel fifths/octaves of melody against chord bass per chord change; not in any mean):
+
+- `data/song_spec/drafts/claude/en_A.abc` outer_parallels 0.1304: new reported key, held out.
+- `data/song_spec/drafts/claude/en_B.abc` outer_parallels 0.1154: new reported key, held out.
+- `data/song_spec/drafts/claude/en_C.abc` outer_parallels 0.125: new reported key, held out.
+- `data/song_spec/drafts/claude/ru_A.abc` outer_parallels 0.0909: new reported key, held out.
+- `data/song_spec/drafts/claude/ru_B.abc` outer_parallels 0.2857: new reported key, held out.
+- `data/song_spec/drafts/claude/ru_C.abc` outer_parallels 0.1667: new reported key, held out.
+- `data/song_spec/drafts/kimi/en_A.abc` outer_parallels 0.2857: new reported key, held out.
+- `data/song_spec/drafts/kimi/en_B.abc` outer_parallels 0.36: new reported key, held out.
+- `data/song_spec/drafts/kimi/en_C.abc` outer_parallels 0.5172: new reported key, held out.
+- `data/song_spec/drafts/kimi/ru_A.abc` outer_parallels 0.25: new reported key, held out.
+- `data/song_spec/drafts/kimi/ru_B.abc` outer_parallels 0.0667: new reported key, held out.
+- `data/song_spec/drafts/kimi/ru_C.abc` outer_parallels 0.0625: new reported key, held out.
+- `data/song_spec/drafts/staged/en_S1.abc` outer_parallels 0.0: new reported key, held out.
+- `data/song_spec/drafts/staged/en_S2.abc` outer_parallels 0.2069: new reported key, held out.
+- `data/song_spec/drafts/staged/ru_S1.abc` outer_parallels 0.4615: new reported key, held out.
+- `data/song_spec/drafts/staged/ru_S2.abc` outer_parallels 0.2963: new reported key, held out.
+- `data/song_spec/drafts/staged/ru_S3.abc` outer_parallels 0.0: new reported key, held out.
+- `data/song_spec/drafts/telemelody/en_T1.abc` outer_parallels 0.0: new reported key, held out.
+- `data/song_spec/drafts/telemelody/en_T2.abc` outer_parallels 0.25: new reported key, held out.
+- `data/song_spec/drafts/telemelody/en_T3.abc` outer_parallels 0.0: new reported key, held out.
+- `data/song_spec/drafts/telemelody/ru_T1.abc` outer_parallels 0.125: new reported key, held out.
+- `data/song_spec/drafts/telemelody/ru_T1g.abc` outer_parallels 0.25: new reported key, held out.
+- `data/song_spec/drafts/telemelody/ru_T2.abc` outer_parallels 0.0: new reported key, held out.
+- `data/song_spec/drafts/telemelody/ru_T2g.abc` outer_parallels 0.0: new reported key, held out.
+- `data/song_spec/drafts/telemelody/ru_T3.abc` outer_parallels 0.625: new reported key, held out.
+- `data/song_spec/drafts/telemelody/ru_T3g.abc` outer_parallels 0.25: new reported key, held out.
+- `data/song_spec/drafts/umka_v2/en_S2.abc` outer_parallels 0.2069: new reported key, held out.
+- `data/song_spec/drafts/umka_v2/en_s5.abc` outer_parallels 0.0: new reported key, held out.
+- `data/song_spec/drafts/umka_v2/ru_S3.abc` outer_parallels 0.0: new reported key, held out.
+- `data/song_spec/drafts/umka_v2/ru_s5.abc` outer_parallels 0.0: new reported key, held out.
+- `data/song_spec/drafts/umka_v3/v3_en_c1.abc` outer_parallels 0.0137: new reported key, held out.
+- `data/song_spec/drafts/umka_v3/v3_en_c1f.abc` outer_parallels 0.0137: new reported key, held out.
+- `data/song_spec/drafts/umka_v3/v3_en_c2.abc` outer_parallels 0.0238: new reported key, held out.
+- `data/song_spec/drafts/umka_v3/v3_en_c2f.abc` outer_parallels 0.0: new reported key, held out.
+- `data/song_spec/drafts/umka_v3/v3_en_c3.abc` outer_parallels 0.0411: new reported key, held out.
+- `data/song_spec/drafts/umka_v3/v3_en_c3f.abc` outer_parallels 0.0411: new reported key, held out.
+- `data/song_spec/drafts/umka_v3/v3_ru_c1.abc` outer_parallels 0.0: new reported key, held out.
+- `data/song_spec/drafts/umka_v3/v3_ru_c1f.abc` outer_parallels 0.0: new reported key, held out.
+- `data/song_spec/drafts/umka_v3/v3_ru_s1.abc` outer_parallels 0.0137: new reported key, held out.
+- `data/song_spec/drafts/umka_v3/v3_ru_s2.abc` outer_parallels 0.0: new reported key, held out.
+- `data/song_spec/drafts/umka_v3b/v3b_en_c2.abc` outer_parallels 0.0638: new reported key, held out.
+- `data/song_spec/drafts/umka_v3b/v3b_en_c2f.abc` outer_parallels 0.0638: new reported key, held out.
+- `data/song_spec/drafts/umka_v3b/v3b_en_c3.abc` outer_parallels 0.0676: new reported key, held out.
+- `data/song_spec/drafts/umka_v3b/v3b_en_r1.abc` outer_parallels 0.1379: new reported key, held out.
+- `data/song_spec/drafts/umka_v3b/v3b_en_r1f.abc` outer_parallels 0.1379: new reported key, held out.
+- `data/song_spec/drafts/umka_v3b/v3b_en_s1.abc` outer_parallels 0.0638: new reported key, held out.
+- `data/song_spec/drafts/umka_v3b/v3b_ru_c1.abc` outer_parallels 0.1034: new reported key, held out.
+- `data/song_spec/drafts/umka_v3b/v3b_ru_c1f.abc` outer_parallels 0.1034: new reported key, held out.
+- `data/song_spec/drafts/umka_v3b/v3b_ru_r1.abc` outer_parallels 0.0816: new reported key, held out.
+- `data/song_spec/drafts/umka_v3b/v3b_ru_r1f.abc` outer_parallels 0.0816: new reported key, held out.
+- `data/song_spec/drafts/yue2/en_s1.abc` outer_parallels 0.0: new reported key, held out.
+- `data/song_spec/drafts/yue2/en_s10.abc` outer_parallels 0.1053: new reported key, held out.
+- `data/song_spec/drafts/yue2/en_s11.abc` outer_parallels 0.0909: new reported key, held out.
+- `data/song_spec/drafts/yue2/en_s12.abc` outer_parallels 0.2083: new reported key, held out.
+- `data/song_spec/drafts/yue2/en_s13.abc` outer_parallels 0.0: new reported key, held out.
+- `data/song_spec/drafts/yue2/en_s14.abc` outer_parallels 0.2: new reported key, held out.
+- `data/song_spec/drafts/yue2/en_s15.abc` outer_parallels 0.0: new reported key, held out.
+- `data/song_spec/drafts/yue2/en_s16.abc` outer_parallels 0.0333: new reported key, held out.
+- `data/song_spec/drafts/yue2/en_s2.abc` outer_parallels 0.0: new reported key, held out.
+- `data/song_spec/drafts/yue2/en_s3.abc` outer_parallels 0.1333: new reported key, held out.
+- `data/song_spec/drafts/yue2/en_s4.abc` outer_parallels 0.0476: new reported key, held out.
+- `data/song_spec/drafts/yue2/en_s5.abc` outer_parallels 0.0: new reported key, held out.
+- `data/song_spec/drafts/yue2/en_s6.abc` outer_parallels 0.1333: new reported key, held out.
+- `data/song_spec/drafts/yue2/en_s7.abc` outer_parallels 0.1111: new reported key, held out.
+- `data/song_spec/drafts/yue2/en_s8.abc` outer_parallels 0.0: new reported key, held out.
+- `data/song_spec/drafts/yue2/en_s9.abc` outer_parallels 0.0: new reported key, held out.
+- `data/song_spec/drafts/yue2/ru_s1.abc` outer_parallels 0.0: new reported key, held out.
+- `data/song_spec/drafts/yue2/ru_s10.abc` outer_parallels 0.0667: new reported key, held out.
+- `data/song_spec/drafts/yue2/ru_s11.abc` outer_parallels 0.0: new reported key, held out.
+- `data/song_spec/drafts/yue2/ru_s12.abc` outer_parallels 0.0526: new reported key, held out.
+- `data/song_spec/drafts/yue2/ru_s13.abc` outer_parallels 0.05: new reported key, held out.
+- `data/song_spec/drafts/yue2/ru_s14.abc` outer_parallels 0.0385: new reported key, held out.
+- `data/song_spec/drafts/yue2/ru_s15.abc` outer_parallels 0.0667: new reported key, held out.
+- `data/song_spec/drafts/yue2/ru_s16.abc` outer_parallels 0.05: new reported key, held out.
+- `data/song_spec/drafts/yue2/ru_s2.abc` outer_parallels 0.0625: new reported key, held out.
+- `data/song_spec/drafts/yue2/ru_s3.abc` outer_parallels 0.0: new reported key, held out.
+- `data/song_spec/drafts/yue2/ru_s4.abc` outer_parallels 0.0: new reported key, held out.
+- `data/song_spec/drafts/yue2/ru_s5.abc` outer_parallels 0.0: new reported key, held out.
+- `data/song_spec/drafts/yue2/ru_s6.abc` outer_parallels 0.2667: new reported key, held out.
+- `data/song_spec/drafts/yue2/ru_s7.abc` outer_parallels 0.0: new reported key, held out.
+- `data/song_spec/drafts/yue2/ru_s8.abc` outer_parallels 0.0: new reported key, held out.
+- `data/song_spec/drafts/yue2/ru_s9.abc` outer_parallels 0.1429: new reported key, held out.
+- `exp_output/electro_swing/acceptance/drafts/es_en_a1.abc` outer_parallels 0.3662: new reported key, held out.
+- `exp_output/electro_swing/acceptance/drafts/es_en_a2.abc` outer_parallels 0.0923: new reported key, held out.
+- `exp_output/electro_swing/acceptance/drafts/es_ru_a1.abc` outer_parallels 0.2881: new reported key, held out.
+
+Test changes:
+
+- `tests/music_spec/test_scorer.py::test_phrase_check_review_regressions`: `Song("off", 0, False, …)` and
+  `Song("j", 0, False, …)` become `Song("off", parse_key("C"), …)` and `Song("j", parse_key("C"), …)`
+  (`phrase_check.Song` now carries a `KeySpec`); same expectations.

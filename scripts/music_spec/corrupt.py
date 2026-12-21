@@ -24,9 +24,9 @@ def perturb_pitches(spec: Spec, seed: int = 0, prob: float = 0.6) -> Spec:
     """Move notes 2–5 scale steps up or down: shape and chord fit should suffer."""
     rng = random.Random(seed)
     s = spec.copy()
-    scale = sorted(s.scale)
     for n in s.notes:
         if rng.random() < prob:
+            scale = sorted(s.key_at(n.onset).pcs)
             octave, pc = divmod(n.pitch, 12)
             idx = min(range(len(scale)), key=lambda i: abs(scale[i] - pc))
             step = rng.choice([-5, -4, -3, -2, 2, 3, 4, 5])

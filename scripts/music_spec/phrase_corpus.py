@@ -21,6 +21,7 @@ import json
 import re
 from pathlib import Path
 
+from .harmony import our_name, parse_key
 from .phrase_check import CALIBRATION, CORPUS, Phrase, PNote, Song, calibrate, phrase_features, song_features
 
 
@@ -57,7 +58,7 @@ def merge_ties(stream):
 
 
 def to_song(name, key, phrases_items) -> Song:
-    song = Song(name, key.tonic.pitchClass, key.mode == "minor")
+    song = Song(name, parse_key(our_name(key.tonic.name) + ("m" if key.mode == "minor" else "")))
     for items, rest_after, func in phrases_items:
         notes = [it for it in items if it[2] is not None]
         if len(notes) < 2:

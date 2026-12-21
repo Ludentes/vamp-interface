@@ -18,6 +18,7 @@ import json
 import statistics
 from pathlib import Path
 
+from .harmony import name_pc
 from .score_spec import edit_sim
 from .spec import load_draft
 
@@ -35,7 +36,7 @@ def chord_labels(spec) -> list[str]:
     scores a transcription against its own source in the same key."""
     out = []
     for c in spec.chords:
-        lab = f"{(c.root - spec.tonic) % 12}{c.triad.lstrip('0123456789')}"
+        lab = f"{(c.root - name_pc(spec.key_at(c.time).tonic)) % 12}{c.triad.lstrip('0123456789')}"
         if not out or out[-1] != lab:
             out.append(lab)
     return out

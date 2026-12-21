@@ -14,7 +14,7 @@ from collections import Counter
 from pathlib import Path
 
 from . import abc_native
-from .harmony import analyse, parse_key
+from .harmony import blue_pcs, name_pc, note_role, outer_voice_motion
 from .lyrics import dictionary_problems, norm
 from .spec import Spec, key_problems, load_draft, syllable_tokens
 from .styles import COMMON_PRACTICE, chord_quality, get_style
@@ -25,7 +25,7 @@ MAX_LEAP = 12
 MAX_BREATHLESS_S = 10.0
 IN_KEY_MIN = 0.80
 GROUPS = ("text", "melody", "rhythm", "harmony")
-HELD_OUT = ("key_drift",)
+HELD_OUT = ("key_drift", "outer_parallels")   # reported, never in a mean or total
 BAND = 0.05
 
 
@@ -37,6 +37,26 @@ def band(x: float, lo: float, hi: float, falloff: float) -> float:
 
 
 # ---------------------------------------------------------------- gates
+
+def _reading_at(spec: Spec, t: float):
+    """The reading of the chord sounding at t (None where no chord sounds)."""
+    c = spec.chord_at(t)
+    if c is None:
+        return None
+    return spec.readings()[next(i for i, x in enumerate(spec.chords) if x is c)]
+
+
+def in_context(spec: Spec, n) -> bool:
+    """G3's test for a sung note (spec *Melody rules and the fair in-key share*): not `outside` against the sounding
+    chord's reading, or in the key's collection, or one of the style's blue notes in that key (the blue allowance
+    over every chord, as before, where note_role grants `blue` only over T and D readings)."""
+    key, st = spec.key_at(n.onset), get_style(spec.style)
+    pc = n.pitch % 12
+    if pc in key.pcs or pc in blue_pcs(key, st):
+        return True
+    r = _reading_at(spec, n.onset)
+    return r is not None and note_role(n.pitch, r, key, st) != "outside"
+
 
 def gates(spec: Spec) -> dict[str, str | None]:
     """Each gate maps to None (pass) or a failure reason."""
@@ -98,8 +118,7 @@ def gates(spec: Spec) -> dict[str, str | None]:
 
     # G3 key
     total = sum(n.dur for n in notes)
-    keyed = spec.scale | get_style(spec.style).blue_pcs(spec.tonic, spec.minor)  # blue notes count as in key
-    inkey = sum(n.dur for n in notes if n.pitch % 12 in keyed) / total
+    inkey = sum(n.dur for n in notes if in_context(spec, n)) / total
     g["G3_key"] = None if inkey >= IN_KEY_MIN else f"only {inkey:.0%} of vocal duration in {spec.key}"
 
     # G4 chords on every sung bar
@@ -299,13 +318,12 @@ def rhythm_scores(spec: Spec) -> dict[str, float]:
 
 def harmony_scores(spec: Spec) -> dict[str, float]:
     st = get_style(spec.style)
-    blue = st.blue_pcs(spec.tonic, spec.minor)
+    readings = spec.readings()
+    index = {id(c): i for i, c in enumerate(spec.chords)}
 
-    def fits(pitch: int, c) -> bool:
-        """A chord tone, an extension the style sings as one, or a blue note over a tonic or dominant chord (the
-        stage validator's rule); for common practice exactly c.pcs."""
-        pc = pitch % 12
-        return pc in st.chord_tones(c) or (pc in blue and st.role(c, spec.tonic) in ("T", "D"))
+    def fits(pitch: int, c, t: float) -> bool:
+        """A chord tone, an extension the style sings as one, or a blue note over a T or D reading (note_role)."""
+        return note_role(pitch, readings[index[id(c)]], spec.key_at(t), st) in ("chord_tone", "extension", "blue")
     felt = spec.felt_pitch_onsets()  # a push counts for the pitch only when the note itself reaches the beat
     strong = [n for n in spec.notes if spec.metric_weight(felt.get(id(n), n.onset)) >= 0.5]
     tot = sum(n.dur for n in strong)
@@ -315,7 +333,7 @@ def harmony_scores(spec: Spec) -> dict[str, float]:
         cuts = [n.onset] + [c.time for c in spec.chords if f < c.time < n.onset + n.dur] + [n.onset + n.dur]
         for t0, t1 in zip(cuts, cuts[1:]):
             c = spec.chord_at(max(t0, f))
-            good += (t1 - t0) if c and fits(n.pitch, c) else 0.0
+            good += (t1 - t0) if c and fits(n.pitch, c, max(t0, f)) else 0.0
     fit = good / tot if tot else 0.0
 
     sung_bars = [b for b in spec.bars if any(b[0] <= n.onset < b[0] + b[1] for n in spec.notes)]
@@ -343,8 +361,7 @@ def harmony_scores(spec: Spec) -> dict[str, float]:
     bounds = [t for t, _ in spec.sections[1:]] + [spec.bars[-1][0] + spec.bars[-1][1]]
     starts = [0.0] + bounds[:-1]
     line_ends = {id(v[-1]) for v in spec.line_notes().values()}
-    key = parse_key(spec.key)
-    prog = analyse([c.symbol for c in spec.chords], key, st) if spec.chords else None
+    progs = spec.progressions()
     closing = [st.cadences[n] for n in sorted(st.closing) if n in st.cadences]
     to_tonic = [c for c in st.cadences.values() if c.arrival.get("degree") == 1]
     half = st.cadences.get("HC")
@@ -359,14 +376,36 @@ def harmony_scores(spec: Spec) -> dict[str, float]:
         if final is None:
             ends.append(0.0)
             continue
-        approach, arrival = prog.arrival(next(j for j, c in enumerate(spec.chords) if c is final))
+        j = index[id(final)]
+        i0, prog = next((i0, p) for i0, p in reversed(progs) if i0 <= j)
+        key = prog.key
+        approach, arrival = prog.arrival(j - i0)
         tonic = any(c.arrives(arrival, key) for c in closing)
         dom = half is not None and half.arrives(arrival, key)
         close = tonic and any(c.matches(approach, arrival, key) for c in to_tonic)
         is_last = i == len(bounds) - 1
         ends.append(0.7 * tonic + 0.3 * close + (0.5 * dom if (dom and not is_last) else 0))
     cad = sum(min(1.0, e) for e in ends) / len(ends) if ends else 0.0
-    return {"chord_tone_fit": fit, "harmonic_rhythm": hr, "bass_motion": bass, "cadence": cad}
+    return {"chord_tone_fit": fit, "harmonic_rhythm": hr, "bass_motion": bass, "cadence": cad,
+            "outer_parallels": outer_parallels(spec)}
+
+
+def outer_parallels(spec: Spec) -> float:
+    """Parallel fifths and octaves of the melody against the chord bass at chord changes, per chord change
+    (reported, held out of the means: spec *Testing*). The melody note is the one sounding at the change."""
+    pairs = []
+    for c in spec.chords:
+        n = next((n for n in spec.notes if n.onset - 1e-9 <= c.time < n.onset + n.dur - 1e-9), None)
+        if pairs and pairs[-1][2] == c.symbol:
+            continue
+        pairs.append((n.pitch if n else None, 48 + c.bass, c.symbol))
+    count = changes = 0
+    for a, b in zip(pairs, pairs[1:]):
+        if a[0] is None or b[0] is None:
+            continue
+        changes += 1
+        count += any(m.kind in ("parallel5", "parallel8") for m in outer_voice_motion([a[0], b[0]], [a[1], b[1]]))
+    return count / changes if changes else 0.0
 
 
 KS_MAJOR = (6.35, 2.23, 3.48, 2.33, 4.38, 4.09, 2.52, 5.19, 2.39, 3.66, 2.29, 2.88)
@@ -413,7 +452,12 @@ def held_out_scores(spec: Spec) -> dict[str, float]:
                     hist[pc] += 0.5
         if sum(hist) > 0:
             t, m = ks_key(hist)
-            ws.append(key_weight(t, m, spec.tonic, spec.minor))
+            ref = spec.key_at(s)
+            if ref.mode in ("major", "minor"):
+                ws.append(key_weight(t, m, name_pc(ref.tonic), ref.mode == "minor"))
+            else:   # a mode: the estimate is right when its diatonic collection is the mode's
+                est = {(t + i) % 12 for i in ((0, 2, 3, 5, 7, 8, 10) if m else (0, 2, 4, 5, 7, 9, 11))}
+                ws.append(1.0 if est == set(ref.pcs) else key_weight(t, m, name_pc(ref.tonic), ref.is_minor_third))
     return {"key_drift": sum(ws) / len(ws) if ws else 0.0}
 
 
@@ -435,7 +479,8 @@ def score(spec: Spec) -> dict:
         groups.update(melody=melody_scores(spec), rhythm=rhythm_scores(spec), harmony=harmony_scores(spec))
         out["held_out"] = held_out_scores(spec)
     out["scores"] = {k: {m: round(v, 4) for m, v in d.items()} for k, d in groups.items()}
-    out["means"] = {k: round(sum(d.values()) / len(d), 4) for k, d in groups.items()}
+    out["means"] = {k: round(sum(v for m, v in d.items() if m not in HELD_OUT) / sum(m not in HELD_OUT for m in d), 4)
+                    for k, d in groups.items()}
     return out
 
 
