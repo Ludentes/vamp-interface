@@ -1,0 +1,172 @@
+"""The electro_swing profile: the design's *Testing* cases on the real profile
+(docs/superpowers/specs/2026-12-21-electro-swing-profile-design.md). The rule mechanics are also tested on a
+neutral push profile in test_push_rule.py; this file pins the profile's own numbers.
+
+Run: uv run --no-project --with pytest --with pronouncing --with numpy python -I -m pytest tests/music_spec -q
+"""
+import copy
+import sys
+from pathlib import Path
+
+import pytest
+
+HERE = Path(__file__).resolve().parent
+REPO = HERE.parents[1]
+sys.path.insert(0, str(REPO))
+sys.path.insert(0, str(HERE))
+
+import test_push_rule as T  # noqa: E402
+from scripts.music_spec import score_spec, staged, styles  # noqa: E402
+from scripts.music_spec.spec import parse_chord  # noqa: E402
+
+ES = styles.STYLES["electro_swing"]
+CP = styles.COMMON_PRACTICE
+
+
+def test_profile_numbers():
+    assert ES.meters == {"4/4"} and ES.bpm_range == (115, 130) and ES.section_bars_multiple == 8
+    assert ES.push_offsets == (1.0, 0.5) and ES.max_push_share == 0.3 and ES.min_syllable_s == 0.11
+    assert ES.stress_on_beat == 0.8 and not ES.leading_tone_rises and ES.seventh_falls and ES.start_on_tonic
+    assert ES.blue_notes == {"major": (3, 6, 10), "minor": (6,)}
+    assert ES.extensions == {"maj": (2, 9, 6), "dom": (2, 9), "m7": (2, 5), "m6": (2,)}
+
+
+# ---- push rule ----------------------------------------------------------------------------------------------
+
+@pytest.mark.parametrize("p,nxt,want", [(7.0, None, 8.0), (7.5, None, 8.0), (3.0, 5.0, 4.0), (3.5, 4.5, 4.0),
+                                        (7.0, 8.0, 7.0), (0.5, None, 0.5)])
+def test_felt_position(p, nxt, want):
+    assert styles.felt_position(p, nxt, "4/4", ES) == want
+    assert styles.felt_position(p, nxt, "4/4", CP) == p
+
+
+def test_song_with_pushes_under_the_cap_passes_and_over_it_fails(tmp_path):
+    L, a = T.four_lines(tmp_path, [T.PUSH_LIGHT, T.STRAIGHT, T.PUSH_LOW, T.STRAIGHT], style="electro_swing", bpm=122)
+    assert staged.validate_rhythm(L, a) == []
+    L, a = T.four_lines(tmp_path, [T.PUSH_BOTH, T.STRAIGHT, T.PUSH_LOW, T.STRAIGHT], style="electro_swing", bpm=122)
+    v = staged.validate_rhythm(L, a)
+    assert len(v) == 1 and "line 1 (light, low); line 3 (cold)" in v[0] and "38 %" in v[0], v
+    a["style"] = "common_practice"
+    assert any("stressed syllables between beats (light, low)" in x for x in staged.validate_rhythm(L, a))
+
+
+def test_rhythm_feasible_push_only_pattern_via_the_plan(tmp_path):
+    lyr = tmp_path / "short.en.txt"
+    lyr.write_text("lang: en\n[verse]\nand a l+ong d+ay,\nand a gr+ey w+ay,\nand a c+old n+ight,\n"
+                   "and a sh+ort l+ight.\n", encoding="utf-8")
+    L = staged.facts(lyr)
+    a = {"plan": {"meter": "4/4", "key": "Cm", "bpm": 122, "climax_line": 1,
+                  "lines": [{"bars": 2, "group": "A"}, {"bars": 2, "group": "A"},
+                            {"bars": 2, "group": "A"}, {"bars": 2, "group": "A'"}]}}
+    # 2-bar lines are feasible either way; a 1-bar plan is push-only
+    for l in a["plan"]["lines"]:
+        l["bars"] = 1
+    a["style"] = "common_practice"
+    assert any("no rhythm in 1 bar(s)" in x for x in staged.validate_plan(L, a))
+    a["style"] = "electro_swing"
+    v = staged.validate_plan(L, a)
+    assert not any("no rhythm" in x for x in v)
+    assert any("has 4 bars; in the electro_swing style a section's bars are a multiple of 8" in x for x in v), v
+
+
+# ---- plan --------------------------------------------------------------------------------------------------
+
+def test_plan_limits_name_the_allowed_range(tmp_path):
+    L, a = T.four_lines(tmp_path, [T.STRAIGHT] * 4, style="electro_swing", bpm=100)
+    v = staged.validate_plan(L, a)
+    assert "bpm must be 115-130 in the electro_swing style" in v
+    a["plan"]["bpm"], a["plan"]["meter"] = 122, "3/4"
+    assert any("meter must be one of ['4/4'] in the electro_swing style" in x for x in staged.validate_plan(L, a))
+
+
+def test_v3_verse_of_four_two_bar_lines_passes_the_section_rule():
+    lines = staged.facts(REPO / "data/song_spec/lyrics/umka.v3.en.txt")
+    a = {"plan": {"meter": "4/4", "key": "Cm", "bpm": 122, "climax_line": 1,
+                  "lines": [{"bars": 2, "group": "A"} for _ in lines]}, "style": "electro_swing"}
+    assert not any("multiple of 8" in x for x in staged.validate_plan(lines, a))
+
+
+# ---- harmony -----------------------------------------------------------------------------------------------
+
+def test_tritone_sub_is_a_dominant_only_in_electro_swing():
+    db7 = parse_chord(0.0, "Db7")
+    assert ES.role(db7, 0) == "D" and CP.role(db7, 0) == "other"
+    assert ES.role(parse_chord(0.0, "Bb7"), 0) == "D"          # backdoor bVII7
+    assert ES.role(parse_chord(0.0, "G"), 0) == "other"        # V without the 7th is not dominant quality
+    assert CP.role(parse_chord(0.0, "G"), 0) == "D"
+
+
+@pytest.mark.parametrize("sym,role", [("Dm7", "PD"), ("Dm7b5", "PD"), ("Dm", "PD"), ("D", "other"), ("D7", "other"),
+                                      ("Dmaj7", "other")])
+def test_ii_is_predominant_only_as_m7_half_diminished_or_minor(sym, role):
+    assert ES.role(parse_chord(0.0, sym), 0) == role
+    assert CP.role(parse_chord(0.0, sym), 0) == "PD"
+
+
+def harmony_case(tmp_path, last_chords):
+    L, a = T.four_lines(tmp_path, [T.STRAIGHT] * 4, style="electro_swing", bpm=122)
+    a["harmony"] = {"lines": [{"chords": "C Am7 | Dm7 G7", "cadence": "HC"}, {"chords": "C | G7 Am7", "cadence": "DC"},
+                              {"chords": "C Am7 | Dm7 G7", "cadence": "HC"}, {"chords": last_chords, "cadence": "PAC"}]}
+    a["plan"]["lines"] = [{"bars": 2, "group": g} for g in "ABAC"]
+    return L, a
+
+
+@pytest.mark.parametrize("final", ["C6", "C6/9", "C", "Cmaj7"])
+def test_sixth_chords_are_accepted_as_the_final_tonic(tmp_path, final):
+    L, a = harmony_case(tmp_path, f"C | G7 {final}")
+    assert staged.validate_harmony(L, a) == []
+
+
+def test_final_needs_a_dominant_seventh_and_a_stable_tonic(tmp_path):
+    L, a = harmony_case(tmp_path, "C | G C")             # plain V: not a dominant in this style
+    assert any("a PAC needs V7" in x for x in staged.validate_harmony(L, a))
+    L, a = harmony_case(tmp_path, "C | Db7 C6")          # tritone substitute
+    assert staged.validate_harmony(L, a) == []
+    L, a = harmony_case(tmp_path, "Cm | G7 Cm(maj7)")    # minor-major seventh is not a final tonic
+    assert any("a PAC needs" in x for x in staged.validate_harmony(L, a))
+    L, a = harmony_case(tmp_path, "C | G7 C")
+    a["style"] = "common_practice"
+    assert staged.validate_harmony(L, a) == []
+
+
+def test_extensions_are_chord_tones_by_quality():
+    assert {2, 9, 6} <= {(pc - 0) % 12 for pc in ES.chord_tones(parse_chord(0.0, "C6"))}
+    assert {9, 11} <= ES.chord_tones(parse_chord(0.0, "G7"))       # A (9th) and E (13th) over G7
+    assert {4, 7} <= ES.chord_tones(parse_chord(0.0, "Dm7"))       # E (9th) and G (11th) over Dm7
+    assert not {4, 7} & CP.chord_tones(parse_chord(0.0, "Dm7"))
+    assert ES.chord_tones(parse_chord(0.0, "Bdim7")) == parse_chord(0.0, "Bdim7").pcs
+
+
+# ---- blue notes ---------------------------------------------------------------------------------------------
+
+def test_held_blue_third_passes_for_electro_swing_and_fails_for_common_practice(tmp_path):
+    L, a = T.two_line_surface(tmp_path, style="electro_swing")
+    a["harmony"]["lines"][0]["chords"] = "C | G7"
+    assert staged.validate_surface(L, a) == []
+    a["style"] = "common_practice"
+    assert "line 1, note 2: a note outside the chord must be reached or left by step" in staged.validate_surface(L, a)
+
+
+def test_blue_note_over_a_predominant_chord_must_move_by_step(tmp_path):
+    L, a = T.two_line_surface(tmp_path, line1_chords="F | G7", line1_pitches="A4 Eb4 A4 D4", style="electro_swing")
+    assert "line 1, note 2: a note outside the chord must be reached or left by step" in staged.validate_surface(L, a)
+
+
+def test_in_key_share_counts_blue_notes_only_under_electro_swing(tmp_path):
+    body = "chords: C | C\nthe:Eb4:2 light:Eb4:2 is:Eb4:2 low:C4:10"
+    assert score_spec.gates(T.spec_from_lead(tmp_path, body))["G3_key"]
+    assert score_spec.gates(T.spec_from_lead(tmp_path, body, style="electro_swing"))["G3_key"] is None
+
+
+# ---- syllable floor -----------------------------------------------------------------------------------------
+
+def test_sixteenth_syllable_passes_rhythm_and_g5_under_electro_swing(tmp_path):
+    """A sixteenth at 125 bpm is 0.12 s."""
+    body = "chords: C | C\n~:2 the:E4:0.5 light:G4:1.5 is:E4:2 low:C4:10"
+    assert "shorter than 0.15s" in score_spec.gates(T.spec_from_lead(tmp_path, body, bpm=125))["G5_singable"]
+    assert score_spec.gates(T.spec_from_lead(tmp_path, body, bpm=125, style="electro_swing"))["G5_singable"] is None
+    L, a = T.four_lines(tmp_path, ["~1.5 0.5 2 2 | 8 ~2"] + [T.STRAIGHT] * 3, style="electro_swing", bpm=125)
+    assert not any("lasts" in x for x in staged.validate_rhythm(L, a))
+    b = copy.deepcopy(a)
+    b["style"] = "common_practice"
+    assert any("lasts 0.12 s at 125 bpm" in x for x in staged.validate_rhythm(L, b))

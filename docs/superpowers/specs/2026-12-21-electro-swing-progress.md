@@ -64,3 +64,14 @@ worktree. One entry per build step, appended as each step lands.
   checks the name, and copies it into the `.lyrics.json` sidecar; `attach_sidecar` sets `Spec.style` (absent key
   = common practice; unknown = `ValueError` with the known names, not swallowed as a G1 mismatch). The ABC is
   unchanged. 404 passed; snapshot identical.
+
+## Step 5: electro_swing profile
+
+- `styles.ELECTRO_SWING` per the design table: 4/4, 115-130 bpm, sections in multiples of 8 bars, pushes
+  (1.0, 0.5) capped at 0.3 per song, extensions by quality (maj +9, 6, #11; dom +9, 13; m7 +9, 11; m6 +9; dim7
+  none), roles plus bII7 and bVII7 as D with `role_needs_quality`, leading tone free, seventh falls, blue notes
+  (major b3 b5 b7, minor b5), syllable floor 0.11 s.
+- Calls made: PAC and IAC require the last chord to be a stable tonic form (`Cadence.last_qualities` =
+  maj, m, m6, m7: I, I6, I6/9, Imaj7, i, im6, im7; im(maj7) refused, as the research's final-chord rule says). A
+  plain V triad is not a dominant here (dominant quality = a 7th chord), so a PAC needs V7. No extension entry for
+  the plain minor triad (the table lists none). 432 passed; snapshot identical (`test_electro_swing.py`).

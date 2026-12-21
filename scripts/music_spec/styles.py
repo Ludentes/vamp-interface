@@ -148,7 +148,38 @@ COMMON_PRACTICE = Style(
               "PC": Cadence("T", "PD", "IV then I", frozenset({1, 3, 5})),
               "DC": Cadence("TS", "D", "V then vi (VI in minor)", frozenset({1, 3, 6}))},
     final="PAC", closing=frozenset({"PAC"}), open_=frozenset({"HC", "DC"}))
-STYLES = {s.name: s for s in (COMMON_PRACTICE,)}
+# Electro-swing (Kirill's first jazz target, 2026-12-21): design docs/superpowers/specs/
+# 2026-12-21-electro-swing-profile-design.md, *Components*; numbers from the research report
+# docs/research/sources/2026-12-21-jazz-style/report.md, *Rules for our jazz profile*, electro_swing table.
+_ES_TONIC = frozenset({"maj", "m", "m6", "m7"})  # I, I6, I6/9, Imaj7; i, im6, im7 (not im(maj7))
+ELECTRO_SWING = Style(
+    name="electro_swing",
+    # bII7 (tritone substitute) and bVII7 (backdoor) are dominants too; role_needs_quality keeps D for
+    # dominant-quality chords and the ii as PD for m7, ø7 or m
+    roles={0: "T", 7: "D", 1: "D", 10: "D", 5: "PD", 2: "PD", 9: "TS", 8: "TS"},
+    cadences={"PAC": Cadence("T", "D", "V7 (or another dominant seventh: bII7, bVII7) then the tonic (i, im6, im7, "
+                                       "I, I6 or I6/9) at the end of the line", frozenset({1}), _ES_TONIC),
+              "IAC": Cadence("T", "D", "V7 then I", frozenset({3, 5}), _ES_TONIC),
+              "HC": Cadence("D", None, "the line to end on V7 (a dominant seventh)", frozenset({2, 5, 7})),
+              "PC": Cadence("T", "PD", "IV then I", frozenset({1, 3, 5})),
+              "DC": Cadence("TS", "D", "V7 then vi (VI in minor)", frozenset({1, 3, 6}))},
+    final="PAC", closing=frozenset({"PAC"}), open_=frozenset({"HC", "DC"}),
+    leading_tone_rises=False,            # the leading tone may stay, as the 7th of Imaj7
+    seventh_falls=True,
+    stress_on_beat=0.8,                  # pushes count as on the beat
+    meters=frozenset({"4/4"}),
+    bpm_range=(115, 130),                # house tempo; default 122 in the brief
+    start_on_tonic=True,                 # vamps start on i
+    section_bars_multiple=8,
+    extensions={"maj": (2, 9, 6), "dom": (2, 9), "m7": (2, 5), "m6": (2,)},  # dim7: none
+    role_needs_quality=True,
+    blue_notes={"major": (3, 6, 10), "minor": (6,)},  # b3, b5, b7 over a major key; b5 in minor
+    min_syllable_s=0.11,                 # a sixteenth at 130 bpm is 0.115 s: swing patter fits
+    push_offsets=(1.0, 0.5),             # an eighth or a sixteenth before a beat
+    max_push_share=0.3,                  # per song; rock corpus 0.228, with margin
+    handbook=("How chords are built", "How chords resolve", "Electro-swing"),
+)
+STYLES = {s.name: s for s in (COMMON_PRACTICE, ELECTRO_SWING)}
 
 
 def style_of(a: dict) -> Style:
