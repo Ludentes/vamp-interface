@@ -18,6 +18,10 @@ when it is done.
 
 - **Listen to the English cover fix** (`exp_output/music_symbolic/finals/mp3_en_fix/`): ringing, the alt hook words,
   guide leakage (esp. `umka_v3b_en_cover_fix_3`), the quiet main-song opening. Done: `docs/research/2026-12-21-ace-en-cover-noised-start.md`.
+- **Synthetic-sounding voice in K=2 covers** (listener, 2026-12-21): worst in `umka_v3b_en_cover_fix_3` (the take closest
+  to the guide voice by the copy check), still audible in `umka_v3b_en_cover_fix_1`. Not reverb or ringing. Suspects: ACE copies
+  the synthetic guide singer's timbre and its flat, stepwise pitch line. Next: measure in-note pitch movement and vibrato
+  (guide vs K=0 vs K=2), then try a humanised guide (vibrato, slides, drift), K=1-1.5, and a copy-check gate in picks.
 - **Russian main song on the G4 guide with K=2** (4 seeds): if it works, one guide height serves both languages.
 - **Buzz** (provisional gate) fails in most K=2 takes; not investigated.
 - **Old nocturne captions name a composer** (`exp_output/final_v3/scripts/ace_common.py`); rewrite as a style description.
