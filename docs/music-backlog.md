@@ -208,7 +208,8 @@ Workarounds we should not need, kept here so they are ready if the main route st
   foundational project … this is just group math with weird names. I'd expect 3-4 slices." Then: "I don't want to
   force algebra here (though the move to quarter-tones will be easy if we do), it was more a comment on the
   estimate." So: adopt a foundation library (probe it on the audit's failing cases), build only what it lacks,
-  3-4 slices; easy quarter-tone extension is a side benefit, not a driver.
+  3-4 slices; easy quarter-tone extension is a side benefit, not a driver. Decision rule (Kirill): "So if a good fit
+  let's do algebra. If not let's just bring in / implement the theory."
 - **Other fundamentals to review (Kirill: "Let's review what other fundamentals we are forgetting", 2026-12-21).**
   Candidates, with a quick code check (`scripts/music_spec/`) where done:
   - Scales and modes: only major and minor degree tables; no Dorian, Mixolydian, Phrygian, Lydian, harmonic/melodic
