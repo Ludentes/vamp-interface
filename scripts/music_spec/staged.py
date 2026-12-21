@@ -458,11 +458,63 @@ def min_pushes(stressed: tuple, meter: str, bars: int, max_run: int, on_beat: fl
                push_offsets: tuple) -> int | None:
     """The fewest pushed syllables any rhythm rhythm_feasible finds for the line needs (None: no rhythm at all).
     The plan stage sums it over the song against the style's max_push_share (review of the electro-swing branch:
-    the plan passed lines that each relied on a push, and every rhythm then failed the song cap)."""
-    args = (stressed, meter, bars, max_run, on_beat, max_short, tuple(push_offsets))
-    if not rhythm_feasible(*args):
+    the plan passed lines that each relied on a push, and every rhythm then failed the song cap).
+    One search over rhythm_feasible's states and moves that returns the fewest pushes instead of yes/no; equal to
+    the smallest max_pushes for which rhythm_feasible holds (second review: one capped search per cap was up to
+    10x slower on long, dense lines; tests/music_spec/test_electro_review2.py checks the two agree)."""
+    total = int(round(2 * bars * METERS[meter] / 4))  # in half-eighths
+    n, S = len(stressed), sum(stressed)
+    if not n:
         return None
-    return next(m for m in range(sum(stressed) + 1) if rhythm_feasible(*args, m))
+    max_off = max(k for k in range(S + 1) if (S - k) / S >= on_beat) if S else 0
+    max_sh = max(k for k in range(n + 1) if k / n <= max_short)
+    push_units = tuple(int(round(2 * d)) for d in push_offsets)
+    INF = float("inf")
+
+    @functools.lru_cache(maxsize=None)
+    def go(k, pos, short, off, last, run):
+        w = weight(pos / 2, meter)
+        push = None
+        if stressed[k]:
+            if w < 0.5:
+                ups = [u for u in push_units if weight((pos + u) / 2, meter) >= 0.5]
+                push = min(ups) if ups else None
+                if push is None:
+                    off += 1
+                    if off > max_off:
+                        return INF
+        elif w == 1.0:
+            return INF
+        if k == n - 1 and push is not None and pos + push >= total and off + 1 > max_off:
+            return INF
+        here = int(k == n - 1 and push is not None and pos + push < total)  # the last syllable pushed in the line
+        best = INF
+        for d in range(1, 17):
+            if pos + d > total:
+                break
+            r = run + 1 if d == last else 1
+            sh = short + (d < 2)
+            if r > max_run or sh > max_sh:
+                continue
+            if k == n - 1:
+                if d / 2 + min((total - pos - d) / 2, 2) >= 3:
+                    return here
+                continue
+            for rest in range(0, 9):
+                if pos + d + rest >= total:
+                    break
+                o = off + (push is not None and d + rest <= push)
+                if o > max_off:
+                    continue
+                add = int(push is not None and d + rest > push)
+                if add >= best:
+                    continue
+                best = min(best, add + go(k + 1, pos + d + rest, sh, o, d if rest == 0 else 0, r if rest == 0 else 0))
+                if best == 0:
+                    return 0
+        return best
+    m = min(go(0, start, 0, 0, 0, 0) for start in range(0, 9) if start < total)
+    return None if m == INF else int(m)
 
 
 def chord_points(meter: str, chords: str, skeleton: str):

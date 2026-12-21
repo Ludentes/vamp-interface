@@ -354,7 +354,10 @@ def harmony_scores(spec: Spec) -> dict[str, float]:
         if final is None:
             ends.append(0.0)
             continue
-        tonic = final.root == spec.tonic and final.triad.endswith("m") == spec.minor
+        # the style may let a minor key close on a major tonic (electro_swing: I6, I6/9, Imaj7), as validate_harmony does
+        pac_q = st.cadences["PAC"].qualities(spec.minor) if "PAC" in st.cadences else None
+        tonic = final.root == spec.tonic and (final.triad.endswith("m") == spec.minor
+                                              or (spec.minor and pac_q is not None and chord_quality(final) in pac_q))
         dom = final.root == (spec.tonic + 7) % 12
         approach = bool(before) and (before[-1].root in ((spec.tonic + 7) % 12, (spec.tonic + 5) % 12)
                                      or (before[-1].root - spec.tonic) % 12 in other_dominants
