@@ -25,3 +25,8 @@ worktree. One entry per build step, appended as each step lands.
 - Snapshots in `tests/music_spec/snapshots/style_regression_{validators,drafts,feasibility}.json`; test
   `tests/music_spec/test_style_regression.py` compares byte for byte.
 - `ru_S1_prereview` has no `log.json`; its lyrics are taken as the default for its language.
+
+## Step 1: styles.py
+
+- `Cadence`, `Style`, `COMMON_PRACTICE`, `STYLES`, `style_of` and `METERS` moved to `scripts/music_spec/styles.py`;
+  `staged.py` re-imports them (same objects: `tests/music_spec/test_styles.py`). Snapshot identical; 342 passed.
