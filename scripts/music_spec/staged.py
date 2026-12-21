@@ -727,7 +727,8 @@ def assemble(lines: list[Line], a: dict, lyrics_rel: str, title: str = "") -> st
     """The lead sheet (compose.py format) from the five artifacts."""
     p = a["plan"]
     out = [f"# Staged draft {title}: plan -> harmony -> skeleton -> rhythm -> surface (scripts/music_spec/staged.py)",
-           f"meter: {p['meter']}", f"key: {p['key']}", f"bpm: {p['bpm']}", f"lyrics: {lyrics_rel}"]
+           f"meter: {p['meter']}", f"key: {p['key']}", f"bpm: {p['bpm']}", f"lyrics: {lyrics_rel}",
+           f"style: {style_of(a).name}"]  # compose.py copies it into the sidecar; Spec.style reads it there
     notes = surface_notes(lines, a)
     section = None
     for i, L in enumerate(lines):

@@ -2,7 +2,8 @@
 
 Sidecar `<draft>.lyrics.json`:
     {"lyrics": "data/song_spec/lyrics/umka.ru.txt",
-     "lines": ["В тём ных за лах ...", ...]}
+     "lines": ["В тём ных за лах ...", ...],
+     "style": "electro_swing"}          # optional: a styles.py profile; absent = common practice
 One string per lyric line; whitespace-separated tokens, one per sounding vocal note
 (ties merged): a syllable, or "_" for a melisma continuation. Lines are consecutive.
 """
@@ -309,7 +310,9 @@ class SidecarError(ValueError):
 
 
 def attach_sidecar(spec: Spec, sidecar: dict, lyrics: Lyrics) -> Spec:
-    """Assign tokens and line indices to notes. Raises SidecarError on count mismatch (gate G1)."""
+    """Assign tokens and line indices to notes, and the style. Raises SidecarError on count mismatch (gate G1);
+    an unknown style raises ValueError (not swallowed: the scorers would apply the wrong rules)."""
+    spec.style = get_style(sidecar.get("style")).name
     if sidecar.get("chords"):  # full chord symbols; the ABC holds their nearest YuE2-native forms
         full = [parse_chord(float(t), sym) for t, sym in sidecar["chords"]]
         if len(full) != len(spec.chords) or any(abs(f.time - c.time) > 1e-6 or native_symbol(f.symbol) != c.symbol

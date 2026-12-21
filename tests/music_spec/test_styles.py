@@ -122,3 +122,46 @@ def test_unknown_style_is_a_clear_error():
     with pytest.raises(ValueError, match="unknown style 'bebop'; known:"):
         styles.get_style("bebop")
     assert styles.get_style(None) is styles.COMMON_PRACTICE
+
+
+# ---- step 4: the style travels with the draft ---------------------------------------------------------------
+
+from scripts.music_spec.compose import build  # noqa: E402
+from scripts.music_spec.lyrics import load_lyrics  # noqa: E402
+from scripts.music_spec.spec import attach_sidecar, from_abc  # noqa: E402
+
+
+def test_style_survives_lead_sheet_sidecar_and_spec(tmp_path):
+    L, a = period(tmp_path)
+    with custom_style():
+        a["style"] = "test_custom"
+        lead = staged.assemble(L, a, str(tmp_path / "period.en.txt"))
+        assert "\nstyle: test_custom\n" in lead
+        abc, side = build(lead)
+        assert side["style"] == "test_custom" and "style" not in abc
+        s = attach_sidecar(from_abc(abc), side, load_lyrics(tmp_path / "period.en.txt"))
+        assert s.style == "test_custom"
+
+
+def test_sidecar_without_style_is_common_practice(tmp_path):
+    L, a = period(tmp_path)
+    abc, side = build(staged.assemble(L, a, str(tmp_path / "period.en.txt")).replace("style: common_practice\n", ""))
+    assert "style" not in side
+    s = attach_sidecar(from_abc(abc), side, load_lyrics(tmp_path / "period.en.txt"))
+    assert s.style == "common_practice"
+
+
+def test_unknown_style_in_lead_or_sidecar_is_refused(tmp_path):
+    L, a = period(tmp_path)
+    lead = staged.assemble(L, a, str(tmp_path / "period.en.txt")).replace("style: common_practice", "style: bebop")
+    with pytest.raises(ValueError, match="unknown style 'bebop'; known:"):
+        build(lead)
+    abc, side = build(lead.replace("style: bebop\n", ""))
+    side["style"] = "bebop"
+    with pytest.raises(ValueError, match="unknown style 'bebop'; known:"):
+        attach_sidecar(from_abc(abc), side, load_lyrics(tmp_path / "period.en.txt"))
+
+
+def test_committed_drafts_load_as_common_practice():
+    from scripts.music_spec.spec import load_draft
+    assert load_draft(REPO / "data/song_spec/drafts/umka_v3/v3_en_c1.abc").style == "common_practice"

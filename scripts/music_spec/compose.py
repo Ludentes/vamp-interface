@@ -7,6 +7,7 @@ ties, accidental spelling, chord placement inside held notes). Source format (*.
     key: Eb            # ABC key: Eb, Cm, F#m ...
     bpm: 66
     lyrics: data/song_spec/lyrics/umka.ru.txt
+    style: common_practice   # optional: a styles.py profile, copied into the sidecar (absent = common practice)
     % intro                                # an instrumental section: chords and rests only
     chords: Eb | Bb7
     ~:16
@@ -28,6 +29,7 @@ from fractions import Fraction
 from pathlib import Path
 
 from .spec import native_symbol
+from .styles import get_style
 
 ALLOWED = (48, 32, 24, 16, 12, 8, 6, 4, 3, 2, 1)
 LETTER_PC = {"C": 0, "D": 2, "E": 4, "F": 5, "G": 7, "A": 9, "B": 11}
@@ -89,7 +91,7 @@ def parse_lead(text: str):
             chords += chords[c0:c1]
             line_i += len(lines_used)
             continue
-        m = re.fullmatch(r"(meter|key|bpm|lyrics|title):\s*(.+)", line)
+        m = re.fullmatch(r"(meter|key|bpm|lyrics|title|style):\s*(.+)", line)
         if m:
             head[m.group(1)] = m.group(2).strip()
             continue
@@ -170,6 +172,9 @@ def build(text: str) -> tuple[str, dict]:
         b = group[-1] + 1
     side = {"lyrics": head["lyrics"], "written_by": "Claude (author draft, scripts/music_spec/compose.py format)",
             "lines": [" ".join(tokens[i]) for i in sorted(tokens)]}
+    if "style" in head:  # the style travels with the draft (the ABC is unchanged)
+        get_style(head["style"])  # an unknown style fails here, with the known names
+        side["style"] = head["style"]
     if any(native_symbol(sym) != sym for sym in chord_at.values()):  # extended chords: keep the full symbols
         side["chords"] = [[a / 8, chord_at[a]] for a in sorted(chord_at)]
     return "\n".join(out) + "\n", side

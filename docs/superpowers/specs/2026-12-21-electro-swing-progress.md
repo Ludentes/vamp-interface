@@ -57,3 +57,10 @@ worktree. One entry per build step, appended as each step lands.
   downbeat-dissonance and tendency-tone rules; blue notes over T or D roles are stable.
 - score_spec: G3 counts blue notes in key; text, rhythm (no syncopation for pushes) and harmony (felt chord) use
   felt onsets. phrase_check: felt weight. Snapshot identical; 400 passed (tests in `test_push_rule.py`).
+
+## Step 4: style plumbing
+
+- `assemble()` writes `style: <name>` (always, common practice included); `compose.py` accepts the header,
+  checks the name, and copies it into the `.lyrics.json` sidecar; `attach_sidecar` sets `Spec.style` (absent key
+  = common practice; unknown = `ValueError` with the known names, not swallowed as a G1 mismatch). The ABC is
+  unchanged. 404 passed; snapshot identical.
