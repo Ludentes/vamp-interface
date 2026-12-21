@@ -18,6 +18,9 @@ when it is done.
 
 - **Listen to the English cover fix** (`exp_output/music_symbolic/finals/mp3_en_fix/`): ringing, the alt hook words,
   guide leakage (esp. `umka_v3b_en_cover_fix_3`), the quiet main-song opening. Done: `docs/research/2026-12-21-ace-en-cover-noised-start.md`.
+- **P1 next: load Awata's pitch model in the headless renderer** (`ou_headless/Program.cs`, `LoadRenderedPitch`, pexp
+  100/60) and run the P1 probe; then P2 vibrato, P3 SoulX-Singer-SVC into ACE's own voice, P4 Oktyabrina for RU.
+  See `docs/research/2026-12-21-guide-voice-humanising.md`.
 - **Synthetic-sounding voice in K=2 covers** (listener, 2026-12-21): worst in `umka_v3b_en_cover_fix_3` (the take closest
   to the guide voice by the copy check), still audible in `umka_v3b_en_cover_fix_1`. Not reverb or ringing. Suspects: ACE copies
   the synthetic guide singer's timbre and its flat, stepwise pitch line. Next: measure in-note pitch movement and vibrato

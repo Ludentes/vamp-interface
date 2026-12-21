@@ -8,6 +8,10 @@ Major documentation changes, newest first. Research docs are append-only evidenc
 
 
 
+## 2026-12-21 — Guide voice humanising
+
+- New `docs/research/2026-12-21-guide-voice-humanising.md` and archive `docs/research/sources/2026-12-21-guide-voice/`: our renderer never loads the voicebank's pitch model; ranked fix plan and probe design. Topic index and backlog updated.
+
 ## 2026-12-21 — ACE LoRA survey
 
 - New `docs/research/2026-12-21-ace-lora-survey.md` and source archive `docs/research/sources/2026-12-21-ace-lora/`. Topic index and backlog updated.

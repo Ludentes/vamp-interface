@@ -272,6 +272,8 @@ Every research thread, its report, what it decided, and where its follow-ups liv
 
 **Listener feedback (2026-12-21):** Russian MP3 set for outside graders in `exp_output/music_symbolic/finals/mp3_ru/` (README in Russian, EN version in `mp3/README.txt`); first verdict in `mp3_ru/feedback.md`: a piano player liked `umka_v3b_ru_cover` (our melody) and `umka_v3_ru_plain` (ACE's own).
 
+**Guide voice humanising (2026-12-21)** (`2026-12-21-guide-voice-humanising.md`): the flat guide pitch line is our harness's — the headless OpenUtau renderer never loads Awata's DiffSinger pitch model. Guide 1.4 cents in-note movement / 0% vibrato, ACE plain 13-17 / ~40%, K=2 cover 4.4 / 16%. Plan: P1 load rendered pitch (pexp), P2 vibrato, P3 SVC into ACE's own voice (SoulX-Singer-SVC), P4 Oktyabrina for RU.
+
 **ACE LoRAs (2026-12-21)** (`2026-12-21-ace-lora-survey.md`): no ready natural-voice LoRA for 1.5; ComfyUI loads 1.5 LoRAs (alpha half-strength gotcha); Side-Step is the trainer to use. Not first for the synthetic-voice problem; optional VocalSet-adapter probe; if needed, a self-distilled LoRA from our best plain ACE takes (<1 h on the 5090).
 
 **RU main song on G4 (2026-12-21)** (`2026-12-21-ace-ru-main-g4-guide.md`, archive `exp_output/ace_ru_g4/`): K=2 on G4 gives kappa 0.81, recall 0.80, ringing 10.95, 3 takes passing every validated gate (E4: 2); costs: opening words lost in 3 of 8 seeds, buzz fails 7 of 8 (as EN on G4). Main song G4 / alt E4 can serve both languages if the buzz is inaudible. G4 voice is further from the guide voice (48 vs 40).
