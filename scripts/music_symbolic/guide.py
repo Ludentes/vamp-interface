@@ -28,6 +28,7 @@ import soundfile as sf
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO))
 from scripts.music_spec.harmony import parse_key  # noqa: E402
+from scripts.music_spec.meter import Metre  # noqa: E402
 from scripts.music_spec.spec import parse_chord  # noqa: E402
 
 SR = 48000
@@ -180,6 +181,24 @@ def ace_keyscale(key: str) -> str:
     return f"{k.tonic} {'minor' if k.is_minor_third else 'major'}"
 
 
+def score_metre(score: dict) -> Metre:
+    """The song's meter from score.json "meter" (its first entry: ACE takes one time signature for the whole song);
+    a score.json from before the meter slice has none and is 4/4."""
+    ts, groups = (score.get("meter") or [[0.0, "4/4", None]])[0][1:]
+    return Metre(ts, groups)
+
+
+def meta_for(score: dict, **fields) -> dict:
+    """The guide JSON's score-derived fields (bpm, key, ACE keyscale, meter, ACE time signature, bar length, chords)
+    plus `fields` (name, build, paths and measurements from main)."""
+    m = score_metre(score)
+    bpm = score["bpm"]
+    return {**fields, "bpm": bpm, "key": score["form"]["key"], "keyscale": ace_keyscale(score["form"]["key"]),
+            "transpose_semitones": score["form"]["transpose_semitones"], "meter": m.ts, "meter_groups": m.groups,
+            "ace_timesignature": m.ace_timesignature()[0], "bar_s": float(m.bar_quarters) * 60.0 / bpm,
+            "chords": score["chords"]}
+
+
 def main():
     build, name, out = Path(sys.argv[1]).resolve(), sys.argv[2], Path(sys.argv[3]).resolve()
     acc_kind = sys.argv[sys.argv.index("--acc") + 1] if "--acc" in sys.argv else "steady"
@@ -196,7 +215,7 @@ def main():
     score = json.loads((build / "logs/score.json").read_text())
     notes = sung_notes(midi_notes(build / "midi/vocal_plain.mid"), score)
     bpm = score["bpm"]
-    beat_s, bar_s = 60.0 / bpm, 240.0 / bpm
+    beat_s, bar_s = 60.0 / bpm, meta_for(score)["bar_s"]   # the first meter's bar (4/4 when score.json has none)
     shift_bars = max(0, math.floor(notes[0][0] / bar_s + 1e-6) - 1)   # one bar (+ pickup) before the voice
     t_from = shift_bars * bar_s
     t_end = (math.ceil(notes[-1][1] / bar_s - 1e-6) + 2) * bar_s      # two bars after the last note
@@ -226,9 +245,9 @@ def main():
     sf.write(audio, np.stack([mix, mix], 1).astype(np.float32), SR)
     write_midi(notes, t_from, bpm, out / f"{name}_score.mid")
     pitches = [p for _, _, p in notes]
-    meta = {"name": name, "build": str(build), "bpm": bpm, "key": score["form"]["key"],
-            "keyscale": ace_keyscale(score["form"]["key"]), "transpose_semitones": score["form"]["transpose_semitones"],
-            "shift_bars": shift_bars, "shift_s": t_from, "seconds": total / SR, "audio": str(audio),
+    meta = meta_for(score, **{
+            "name": name, "build": str(build), "shift_bars": shift_bars, "shift_s": t_from, "seconds": total / SR,
+            "audio": str(audio),
             "score_midi": str(out / f"{name}_score.mid"), "vocal_stem": str(stem),
             "vocal_range": [min(pitches), max(pitches)], "vocal_median": float(np.median(pitches)),
             "first_note_s": notes[0][0] - t_from, "last_note_off_s": notes[-1][1] - t_from, "n_notes": len(notes),
@@ -236,8 +255,7 @@ def main():
                               "build": "the build's Salamander piano stem",
                               "electro": "electro: the build's piano stem (bass, stabs) + synthetic kick and clap, "
                                          f"drums {ELECTRO_DRUMS_DB:g} dB under the vocal",
-                              "none": "none (dry vocal only)"}[acc_kind],
-            "chords": score["chords"]}
+                              "none": "none (dry vocal only)"}[acc_kind]})
     (out / f"{name}.json").write_text(json.dumps(meta, indent=1))
     print(json.dumps({k: meta[k] for k in ("name", "bpm", "keyscale", "seconds", "first_note_s", "vocal_median")}))
 

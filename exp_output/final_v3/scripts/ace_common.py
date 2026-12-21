@@ -47,9 +47,12 @@ CAPTIONS["electro_swing"] = ("electro swing, swing house, brass section, horn st
                              "four on the floor, sidechain, 1920s jazz vocal, {bpm} bpm")
 
 
-def caption(name: str, bpm: float) -> str:
-    """The caption with the guide's bpm: a "{bpm}" placeholder, or the "66 bpm" of the nocturne-era captions."""
-    return CAPTIONS[name].replace("{bpm}", f"{bpm:g}").replace("66 bpm", f"{bpm:g} bpm")
+def caption(name: str, bpm: float, meter: str | None = None) -> str:
+    """The caption with the guide's bpm: a "{bpm}" placeholder, or the "66 bpm" of the nocturne-era captions; a meter
+    other than 4/4 (the guide meta's "meter") appends its words, ", in 6/8" (ACE's time-signature field takes only
+    2, 3, 4 or 6, so the words name the real meter)."""
+    text = CAPTIONS[name].replace("{bpm}", f"{bpm:g}").replace("66 bpm", f"{bpm:g} bpm")
+    return text if meter in (None, "4/4") else f"{text}, in {meter}"
 
 
 def ace_lyrics_text(song: str, mode: str = "plain") -> str:

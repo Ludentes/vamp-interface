@@ -49,11 +49,12 @@ def workflow(a, seed, tag):
     g = json.loads(Path(a.guide).read_text())
     lyr = lyric_text(a.lyrics, a.lyric_mode)
     bpm, seconds, keyscale = g["bpm"], round(g["seconds"], 2), g["keyscale"]
-    tags = C.caption(a.caption, bpm)
+    tags = C.caption(a.caption, bpm, g.get("meter"))   # a guide from before the meter slice: 4/4, caption unchanged
     wf = {"1": {"class_type": "CheckpointLoaderSimple", "inputs": {"ckpt_name": "ace_step_1.5_turbo_aio.safetensors"}},
           "2": {"class_type": "TextEncodeAceStepAudio1.5", "inputs": {
               "clip": ["1", 1], "tags": tags, "lyrics": lyr, "seed": seed, "bpm": bpm, "duration": seconds,
-              "timesignature": "4", "language": a.ace_lang or a.lang, "keyscale": keyscale, "generate_audio_codes": False,
+              "timesignature": g.get("ace_timesignature", "4"), "language": a.ace_lang or a.lang, "keyscale": keyscale,
+              "generate_audio_codes": False,
               "cfg_scale": 2.0, "temperature": 0.85, "top_p": 0.9, "top_k": 0, "min_p": 0.0}},
           "3": {"class_type": "ConditioningZeroOut", "inputs": {"conditioning": ["2", 0]}},
           "5": {"class_type": "ModelSamplingAuraFlow", "inputs": {"model": ["1", 0], "shift": RA.SHIFT}},
@@ -92,6 +93,7 @@ def workflow(a, seed, tag):
             "lyric_mode": a.lyric_mode, "strength": a.strength, "caption": a.caption, "caption_text": tags,
             "timbre_ref": a.timbre_ref, "source": a.source,
             "noise_start": a.noise_start, "bpm": bpm, "seconds": seconds, "keyscale": keyscale,
+            "meter": g.get("meter", "4/4"), "timesignature": g.get("ace_timesignature", "4"),
             "lyrics": lyr}
     return wf, meta
 

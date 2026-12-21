@@ -39,10 +39,12 @@ def stage_input(src: Path) -> str:
     return f"final_v3/{dst.name}"
 
 
-def encoder(a, seed, lyr, bpm, seconds, keyscale, codes: bool) -> dict:
+def encoder(a, seed, lyr, bpm, seconds, keyscale, codes: bool, meter=None, timesignature="4") -> dict:
+    """meter/timesignature: the guide meta's "meter" and "ace_timesignature" (scripts/music_symbolic/guide.py); a
+    plain render or an older guide sends 4 and the caption unchanged."""
     return {"class_type": "TextEncodeAceStepAudio1.5", "inputs": {
-        "clip": ["1", 1], "tags": C.caption(a.caption, bpm), "lyrics": lyr, "seed": seed, "bpm": bpm,
-        "duration": seconds, "timesignature": "4", "language": C.SONGS[a.song]["lang"], "keyscale": keyscale,
+        "clip": ["1", 1], "tags": C.caption(a.caption, bpm, meter), "lyrics": lyr, "seed": seed, "bpm": bpm,
+        "duration": seconds, "timesignature": timesignature, "language": C.SONGS[a.song]["lang"], "keyscale": keyscale,
         "generate_audio_codes": codes, "cfg_scale": 2.0, "temperature": 0.85, "top_p": 0.9, "top_k": 0, "min_p": 0.0}}
 
 
@@ -90,7 +92,7 @@ def workflow(a, seed: int, tag: str):
     else:
         g = json.loads(Path(a.guide).read_text())
         bpm, seconds, keyscale = g["bpm"], round(g["seconds"], 2), g["keyscale"]
-        wf["2"] = encoder(a, seed, lyr, bpm, seconds, keyscale, False)
+        wf["2"] = encoder(a, seed, lyr, bpm, seconds, keyscale, False, g.get("meter"), g.get("ace_timesignature", "4"))
         wf["10"] = {"class_type": "LoadAudio", "inputs": {"audio": stage_input(guide_path(a.guide, g["audio"]))}}
         wf["11"] = {"class_type": "VAEEncodeAudio", "inputs": {"audio": ["10", 0], "vae": ["1", 2]}}
         inp = {"model": ["5", 0], "guide": ["11", 0], "cover_strength": a.strength,
