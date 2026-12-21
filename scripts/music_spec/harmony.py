@@ -721,6 +721,13 @@ class Progression:
                 return name
         return None
 
+    def tendencies(self, i: int) -> list["Tendency"]:
+        """The pitch classes that must resolve after chord i, with direction and reason: the leading tone rises into
+        a tonic arrival (style switch), an applied chord's third rises to its target's root, the seventh of every
+        dominant-quality chord of dominant function falls (9, 13, 7alt too: handbook gap L6), an augmented sixth
+        resolves outward, b6 falls to 5 under mixture, b2 falls to the leading tone after a Neapolitan."""
+        return _tendencies(self, i)
+
     def six_four_violations(self) -> list[int]:
         """Indices of second-inversion triads that are not cadential (I6/4 before V), passing (the bass moves by
         step through it in one direction) or over a pedal (the same bass before and after)."""
@@ -776,3 +783,159 @@ def _analyse(symbols: tuple, key: KeySpec, next_symbol: str | None, style_key: _
     prog = Progression(ctx.readings, key, style, next_symbol)
     prog._next_plain = plain[len(symbols)] if next_symbol else None
     return prog
+
+
+# ---- melody rules over readings (Task 9) ------------------------------------------------------------------------
+
+def blue_pcs(key: KeySpec, style) -> frozenset[int]:
+    """The style's blue notes in this key: `style.blue_notes["minor" if the key has a minor third else "major"]`
+    as intervals above the tonic (the same data and lookup as the old Style.blue_pcs)."""
+    t = name_pc(key.tonic)
+    ivs = getattr(style, "blue_notes", {}).get("minor" if key.is_minor_third else "major", ())
+    return frozenset((t + i) % 12 for i in ivs)
+
+
+def _reading_chord(r: ChordReading):
+    return _parse(r.symbol)
+
+
+def _extensions(r: ChordReading, key: KeySpec, style) -> frozenset[int]:
+    """Tones sung as chord tones besides the chord's own: the style's table for the reading's quality (and the
+    older `stable_extensions` on every quality), or the chord scale's available tensions when chord scales are on."""
+    root = name_pc(r.root)
+    ivs = tuple(getattr(style, "stable_extensions", ())) + tuple(getattr(style, "extensions", {}).get(r.quality, ()))
+    out = {(root + i) % 12 for i in ivs}
+    if getattr(style, "chord_scales", False):
+        avail, avoid = chord_scale(r, key, style)
+        out |= avail - avoid - r.pcs
+    return frozenset(out)
+
+
+def note_role(pitch: int, reading: ChordReading, key: KeySpec, style) -> str:
+    """chord_tone | extension | blue | scale | outside, for a sung pitch over a chord reading. A blue note counts as
+    colour only over a reading of function T or D (elsewhere it is a passing note, judged like any other)."""
+    pc = pitch % 12
+    if pc in reading.pcs:
+        return "chord_tone"
+    if pc in _extensions(reading, key, style):
+        return "extension"
+    if pc in blue_pcs(key, style) and reading.function in ("T", "D"):
+        return "blue"
+    if pc in key.pcs:
+        return "scale"
+    return "outside"
+
+
+_LYDIAN_DOMINANT = (0, 2, 4, 6, 7, 9, 10)
+_IONIAN = (0, 2, 4, 5, 7, 9, 11)
+_LYDIAN = (0, 2, 4, 6, 7, 9, 11)
+
+
+def chord_scale(reading: ChordReading, key: KeySpec, style) -> tuple[frozenset[int], frozenset[int]]:
+    """(available tones, avoid notes) of a reading's chord scale. The chord's own tones plus the key's collection on
+    the letters the chord leaves free: ii7 Dorian, V7 Mixolydian, V7/ii Mixolydian b13, V7/iii and V7/vi Phrygian
+    dominant, Imaj7 Ionian (Lydian when the style's menu entry for it says Lydian); subV7 is Lydian dominant. Avoid
+    notes: scale tones a minor ninth above a chord tone."""
+    root = name_pc(reading.root)
+    if reading.kind == "tritone_sub":
+        scale = frozenset((root + i) % 12 for i in _LYDIAN_DOMINANT)
+    else:
+        entry = _menu_entry(style, reading.figure)
+        if entry is not None and "lydian" in entry.explain.lower() and reading.quality == "maj":
+            scale = frozenset((root + i) % 12 for i in _LYDIAN)
+        else:
+            ch = m21_chord(_reading_chord(reading))
+            used = {p.step for p in ch.pitches}
+            scale = frozenset(reading.pcs) | {name_pc(n) for pc, n in key.names.items() if n[0] not in used}
+    avoid = frozenset(t for t in scale if t not in reading.pcs and (t - 1) % 12 in reading.pcs)
+    return scale, avoid
+
+
+@dataclass(frozen=True)
+class Tendency:
+    """A pitch class in the melody that must resolve: direction +1 rises, -1 falls; reason is the sentence the
+    validators quote (`"the third of V7/V rises to G"`)."""
+    pc: int
+    direction: int
+    reason: str
+
+
+def _tendencies(prog: "Progression", i: int) -> list[Tendency]:
+    r, nxt, key, st = prog.readings[i], prog._at(i + 1), prog.key, prog.style
+    tonic, root = name_pc(key.tonic), name_pc(r.root)
+    out = []
+    if getattr(st, "leading_tone_rises", True) and r.function != "T" and nxt is not None \
+            and nxt.function == "T" and nxt.degree == 1:
+        out.append(Tendency((tonic + 11) % 12, +1, "the leading tone rises to the tonic"))
+    if r.kind == "applied":
+        if r.quality in ("dim", "dim7", "hdim7"):
+            goal = (root + 1) % 12
+            out.append(Tendency(root, +1, f"the root of {r.figure} rises to {_pc_name(goal, key)}"))
+        else:
+            goal = (root + 5) % 12
+            out.append(Tendency((root + 4) % 12, +1, f"the third of {r.figure} rises to {_pc_name(goal, key)}"))
+    if r.kind == "aug6":
+        out.append(Tendency(root, -1, "the augmented sixth resolves outward"))
+        out.append(Tendency((root + 10) % 12, +1, "the augmented sixth resolves outward"))
+    elif getattr(st, "seventh_falls", True) and r.quality == "dom" and r.function != "T":
+        out.append(Tendency((root + 10) % 12, -1, f"the seventh of {r.symbol} falls"))
+    if r.kind == "mixture" and (tonic + 8) % 12 in r.pcs:
+        out.append(Tendency((tonic + 8) % 12, -1, "b6 falls to 5"))
+    if r.kind == "neapolitan":
+        out.append(Tendency((tonic + 1) % 12, -1, "b2 falls to the leading tone"))
+    return out
+
+
+
+def nonchord_type(prev: int | None, pitch: int, nxt: int | None, held_from_previous_chord: bool) -> str:
+    """The type of a non-chord tone from its neighbours (a step is 1 or 2 semitones; None: no note there):
+
+    | held over, left by step     | suspension   |
+    | the next note repeats it    | anticipation (the caller passes the next chord's tone as nxt) |
+    | step in, step on            | passing      |
+    | step in, step back          | neighbour    |
+    | leap (or nothing) in, step out | appoggiatura |
+    | step in, leap (or nothing) out | escape       |
+    | neither side by step        | unprepared   |
+    """
+    def step(a, b):
+        return a is not None and b is not None and 1 <= abs(a - b) <= 2
+    if held_from_previous_chord and step(pitch, nxt):
+        return "suspension"
+    if nxt is not None and nxt == pitch:
+        return "anticipation"
+    s_in, s_out = step(prev, pitch), step(pitch, nxt)
+    if s_in and s_out:
+        return "passing" if (pitch - prev) * (nxt - pitch) > 0 else "neighbour"
+    if s_out:
+        return "appoggiatura"
+    if s_in:
+        return "escape"
+    return "unprepared"
+
+
+@dataclass(frozen=True)
+class Motion:
+    """Outer-voice motion between note pairs index and index + 1."""
+    index: int
+    kind: str   # parallel5 | parallel8 | hidden5 | hidden8 | outward
+
+
+def outer_voice_motion(melody: list[int], bass: list[int]) -> list[Motion]:
+    """Parallel and hidden fifths and octaves, and outward contrary motion, of the melody against the bass, by
+    music21's VoiceLeadingQuartet over consecutive pairs."""
+    m = _m21()
+    out = []
+    for i in range(min(len(melody), len(bass)) - 1):
+        try:
+            q = m.voiceLeading.VoiceLeadingQuartet(
+                m.pitch.Pitch(midi=melody[i]), m.pitch.Pitch(midi=melody[i + 1]),
+                m.pitch.Pitch(midi=bass[i]), m.pitch.Pitch(midi=bass[i + 1]))
+            checks = (("parallel5", q.parallelFifth), ("parallel8", q.parallelUnisonOrOctave),
+                      ("hidden5", q.hiddenFifth), ("hidden8", q.hiddenOctave), ("outward", q.outwardContraryMotion))
+            kind = next((k for k, f in checks if f()), None)
+        except Exception as e:  # noqa: BLE001
+            raise ValueError(f"cannot compare outer voices at {i}: {melody[i:i + 2]} over {bass[i:i + 2]}: {e}") from e
+        if kind:
+            out.append(Motion(i, kind))
+    return out
