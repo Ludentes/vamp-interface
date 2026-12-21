@@ -120,10 +120,11 @@ def from_spec(spec, name: str) -> Song:
         pn = []
         for n in ns:
             beat = spec.beat_length(spec.bar_at(n.onset)[2])
-            c = spec.chord_at(n.onset)
+            at = felt.get(id(n), n.onset)  # weight and harmonic function are read at the same (felt) position
+            c = spec.chord_at(at)
             rel = (c.bass - spec.tonic) % 12 if c else None  # the bass note, as for the chorales
             func = None if c is None else "T" if rel == 0 else "D" if rel == 7 else "other"
-            pn.append(PNote(n.dur / beat, n.pitch, spec.metric_weight(felt.get(id(n), n.onset)), func))
+            pn.append(PNote(n.dur / beat, n.pitch, spec.metric_weight(at), func))
         last = ns[-1]
         end = last.onset + last.dur
         later = [o for o in onsets if o >= end - 1e-9]

@@ -183,7 +183,9 @@ STYLES = {s.name: s for s in (COMMON_PRACTICE, ELECTRO_SWING)}
 
 
 def style_of(a: dict) -> Style:
-    return STYLES[a.get("style", COMMON_PRACTICE.name)]
+    """The artifacts' style; an unknown name raises ValueError naming the known styles (get_style), in every
+    validator, not a KeyError (validate_plan reports the same text as a violation)."""
+    return get_style(a.get("style", COMMON_PRACTICE.name))
 
 
 def get_style(name: str | None) -> Style:

@@ -155,3 +155,108 @@ def test_plan_with_few_push_only_lines_passes_the_cap(tmp_path):
     assert [l.pattern for l in L[:3]] == ["xx//", "xx//", "/xx/"]
     v = staged.validate_plan(L, es_plan())
     assert not any("pushed" in x for x in v), v
+
+
+# ---- Low: phrase_check reads a pushed line ending's function where its weight comes from -------------------
+
+def test_phrase_check_reads_the_final_function_at_the_felt_position(tmp_path):
+    """Line 1 ends 'low' at eighth 7 over G7; a rest runs over the barline, where C arrives. Pushed: weighed as the
+    downbeat (1.0), so its function is read there too (T), not at the onset (D)."""
+    from scripts.music_spec import phrase_check
+    lyric = "lang: en\n[verse]\nThe l+ight is l+ow,\nThe n+ight is l+ong.\n"
+    body = ("chords: C G7 | C | C\n~:1 the:E4:1 light:G4:2 is:F4:3 low:D4:1\n"
+            "~:2 the:E4:2 night:G4:2 is:E4:2 long:C4:8")
+    s = spec_from_lead(tmp_path, body, lyric=lyric)
+    last = phrase_check.from_spec(s, "c").phrases[0].notes[-1]
+    assert (last.weight, last.func) == (0.25, "D")   # common practice: unchanged
+    with es_like():
+        s.style = "review_push"
+        assert s.felt_onsets()
+        last = phrase_check.from_spec(s, "p").phrases[0].notes[-1]
+        assert (last.weight, last.func) == (1.0, "T"), last
+
+
+# ---- Low: an unknown style in every validator --------------------------------------------------------------
+
+def test_unknown_style_in_later_validators_is_a_plain_language_error(tmp_path):
+    """validate_plan reports an unknown style as a violation; the later validators used to raise KeyError from
+    style_of. Now they raise ValueError with the same text (the known names), like attach_sidecar."""
+    L, a = melisma_artifacts(tmp_path, "electro-swing")
+    assert staged.validate_plan(L, a) == ["unknown style 'electro-swing'; known: ['common_practice', 'electro_swing']"]
+    for stage in ("harmony", "skeleton", "rhythm", "surface"):
+        with pytest.raises(ValueError, match=r"unknown style 'electro-swing'; known: \['common_practice'"):
+            staged.VALIDATORS[stage](L, a)
+    with pytest.raises(ValueError, match="unknown style"):
+        staged.assemble(L, a, "x.txt")
+
+
+# ---- Low: the align CLI keeps and applies the draft's style ------------------------------------------------
+
+DRAFT = REPO / "data/song_spec/drafts/staged/en_S2.abc"
+
+
+def copy_draft(tmp_path, style=None, lead_style=None):
+    import json
+    abc = tmp_path / "d.abc"
+    abc.write_text(DRAFT.read_text(encoding="utf-8"), encoding="utf-8")
+    side = json.loads(DRAFT.with_suffix(".lyrics.json").read_text(encoding="utf-8"))
+    side.pop("style", None)
+    if style:
+        side["style"] = style
+    abc.with_suffix(".lyrics.json").write_text(json.dumps(side, ensure_ascii=False), encoding="utf-8")
+    if lead_style:
+        abc.with_suffix(".lead").write_text(f"meter: 4/4\nstyle: {lead_style}\n", encoding="utf-8")
+    return abc, REPO / side["lyrics"]
+
+
+def run_align(monkeypatch, argv):
+    import json
+    from scripts.music_spec import align as align_mod
+    seen = []
+    real = align_mod.align
+    monkeypatch.setattr(align_mod, "align", lambda spec, lyr, style=None: seen.append(style) or real(spec, lyr, style))
+    align_mod.main([str(x) for x in argv])
+    return seen, json.loads(Path(argv[0]).with_suffix(".lyrics.json").read_text(encoding="utf-8"))
+
+
+def test_align_cli_keeps_the_sidecars_style(tmp_path, monkeypatch):
+    abc, lyr = copy_draft(tmp_path, style="electro_swing")
+    seen, after = run_align(monkeypatch, [abc, lyr])
+    assert seen == ["electro_swing"] and after.get("style") == "electro_swing", (seen, after.keys())
+
+
+def test_align_cli_reads_the_lead_sheets_style_and_takes_style_option(tmp_path, monkeypatch):
+    abc, lyr = copy_draft(tmp_path, lead_style="electro_swing")
+    seen, after = run_align(monkeypatch, [abc, lyr])
+    assert seen == ["electro_swing"] and after["style"] == "electro_swing"
+    seen, after = run_align(monkeypatch, [abc, lyr, "--style", "common_practice"])
+    assert seen == ["common_practice"] and after["style"] == "common_practice"
+    with pytest.raises(ValueError, match="unknown style"):
+        run_align(monkeypatch, [abc, lyr, "--style", "electro-swing"])
+
+
+def test_align_cli_on_a_plain_draft_writes_no_style(tmp_path, monkeypatch):
+    """No sidecar style, no lead sheet: common practice, and the sidecar keeps its old shape (no style key)."""
+    abc, lyr = copy_draft(tmp_path)
+    seen, after = run_align(monkeypatch, [abc, lyr])
+    assert seen == ["common_practice"] and "style" not in after
+
+
+# ---- Low: the staged brief's song description follows the style --------------------------------------------
+
+def test_electro_brief_does_not_describe_a_nocturne():
+    from scripts.music_spec import staged_run
+    lines = staged.facts(REPO / "data/song_spec/lyrics/umka.v3.en.txt")
+    p = staged_run.prompt("plan", lines, {"style": "electro_swing"}, "en", "", None)
+    assert "Electro-swing" in p
+    assert "nocturne" not in p.lower() and "solo piano" not in p.lower()
+    assert "electro-swing" in staged_run.song_for("electro_swing").lower()
+
+
+def test_common_practice_brief_keeps_the_nocturne_description():
+    from scripts.music_spec import staged_run
+    lines = staged.facts(REPO / "data/song_spec/lyrics/umka.v3.en.txt")
+    p = staged_run.prompt("plan", lines, {}, "en", "", None)
+    assert f"The song: {staged_run.SONG} Language" in p
+    assert staged_run.song_for("common_practice") == staged_run.SONG
+    assert staged_run.prompt("plan", lines, {}, "en", "", None, song="Custom.").count("The song: Custom.") == 1

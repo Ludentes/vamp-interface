@@ -39,6 +39,20 @@ KD = Path(os.environ.get("KIMI_DELEGATE_DIR", Path.home() / ".claude/plugins/cac
 MODEL = "kimi-for-coding/k3.1-pro"  # the office key first (spend order); override with KIMI_DELEGATE_MODEL
 SONG = ("Verse 1 and chorus of a New Year song about Dasha, a CMS developer, in the style of a Chopin nocturne for "
         "intimate female voice and solo piano.")
+# the default one-sentence song description per style (--song replaces it); common practice keeps SONG
+SONGS = {"common_practice": SONG,
+         "electro_swing": ("Verse 1 and chorus of a New Year song about Dasha, a CMS developer, as an electro-swing "
+                           "dance track: a swing-era female jazz vocal over a four-on-the-floor beat, "
+                           "a house bass line, brass and piano stabs.")}
+
+
+def song_for(style: str) -> str:
+    """The default song description for a style: an electro-swing brief must not describe a nocturne (review,
+    Low). A style without its own entry gets a neutral one that names the style instead of the nocturne."""
+    if style in SONGS:
+        return SONGS[style]
+    return ("Verse 1 and chorus of a New Year song about Dasha, a CMS developer, in the "
+            f"{style.replace('_', ' ')} style, for female voice.")
 FORMATS = {
     "plan": '{"meter": <meter>, "key": <key>, "bpm": <{bpm}>, "climax_line": <line number from 1>, '
             '"lines": [{"bars": <1-4>, "group": <letter>}, ...]}  (one entry per lyric line; meter one of {meters}; '
@@ -151,10 +165,11 @@ def style_limits(st: staged.Style) -> str:
 
 
 def prompt(stage: str, lines, artifacts: dict, lang: str, idea: str, retry: tuple[str, list[str]] | None,
-           stalled: str = "", song: str = SONG) -> str:
+           stalled: str = "", song: str | None = None) -> str:
     earlier = staged.STAGES[:staged.STAGES.index(stage)]
     done = {k: artifacts[k] for k in earlier if k in artifacts}
     st = staged.style_of(artifacts)
+    song = song if song is not None else song_for(st.name)
     p = [f"You are a composer working stage by stage. Stage now: {stage.upper()}. Do only this stage.",
          f"The song: {song} Language of the lyrics: {lang}. {('Character for this draft: ' + idea) if idea else ''}",
          "Everything you need is in this message; do not read files.",
@@ -221,7 +236,7 @@ def lyrics_ref(lyrics: str | Path | None, lang: str) -> str:
 
 
 def run(lang: str, name: str, idea: str, rounds: int, ask=ask_kimi, style: str = "common_practice",
-        restarts: int = 1, lyrics: str | Path | None = None, song: str = SONG, drafts_dir: Path | None = None,
+        restarts: int = 1, lyrics: str | Path | None = None, song: str | None = None, drafts_dir: Path | None = None,
         out_dir: Path | None = None, reuse: dict | None = None) -> dict:
     """Stage by stage with repair rounds; if a later stage stalls, start again from the plan (at most
     `restarts` times) with the stall's violations, since the cause is usually an earlier choice.
@@ -315,7 +330,8 @@ def main(argv=None) -> int:
     ap.add_argument("--rounds", type=int, default=3)
     ap.add_argument("--style", default="common_practice", choices=sorted(staged.STYLES))
     ap.add_argument("--lyrics", default=None, help="lyric file (default data/song_spec/lyrics/umka.<lang>.txt)")
-    ap.add_argument("--song", default=SONG, help="one-sentence description of the song for the prompt")
+    ap.add_argument("--song", default=None, help="one-sentence description of the song for the prompt "
+                                                "(default: the style's own, see SONGS)")
     ap.add_argument("--drafts-dir", type=Path, default=None, help=f"where the lead goes (default {DRAFTS})")
     ap.add_argument("--out-dir", type=Path, default=None, help=f"prompt/answer log root (default {OUT})")
     ap.add_argument("--reuse", type=Path, default=None, help="artifacts.json of another draft to start from")

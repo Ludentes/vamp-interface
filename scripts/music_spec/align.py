@@ -6,11 +6,13 @@ strong positions, line ends before rests or on long notes) so YuE2 gets its best
 setting. If the melody has fewer notes than syllables, or more than K per syllable, no alignment
 exists: that is a real G1 failure.
 
-Usage: python -m scripts.music_spec.align DRAFT.abc LYRICS.txt  -> writes DRAFT.lyrics.json
+Usage: python -m scripts.music_spec.align DRAFT.abc LYRICS.txt [--style NAME]  -> writes DRAFT.lyrics.json
 """
 from __future__ import annotations
 
+import argparse
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -91,13 +93,40 @@ def align(spec: Spec, lyr: Lyrics, style: str | None = None) -> list[str] | None
     return [" ".join(lines[i]) for i in sorted(lines)]
 
 
+def draft_style(abc: Path) -> str | None:
+    """The style a draft was composed in: its sidecar's `style`, else its lead sheet's `style:` header, else None."""
+    side = abc.with_suffix(".lyrics.json")
+    if side.is_file():
+        try:
+            st = json.loads(side.read_text(encoding="utf-8")).get("style")
+        except (ValueError, AttributeError):
+            st = None
+        if st:
+            return st
+    lead = abc.with_suffix(".lead")
+    if lead.is_file():
+        m = re.search(r"^style:\s*(\S+)", lead.read_text(encoding="utf-8"), re.M)
+        if m:
+            return m.group(1)
+    return None
+
+
 def main(argv=None) -> int:
-    argv = argv or sys.argv[1:]
-    abc, lyr_path = Path(argv[0]), Path(argv[1])
+    ap = argparse.ArgumentParser(description="best-case lyric alignment; writes DRAFT.lyrics.json")
+    ap.add_argument("abc", type=Path)
+    ap.add_argument("lyrics", type=Path)
+    ap.add_argument("--style", default=None, help="a styles.py profile (default: the draft's sidecar or lead sheet "
+                                                 "style, else common_practice); kept in the rewritten sidecar")
+    a = ap.parse_args(argv if argv is not None else sys.argv[1:])
+    abc, lyr_path = a.abc, a.lyrics
+    chosen = a.style or draft_style(abc)  # read before the sidecar is rewritten
+    style = get_style(chosen).name        # an unknown name fails here, with the known names
     spec = from_abc(abc.read_text(encoding="utf-8"), abc.stem)
-    lines = align(spec, load_lyrics(lyr_path))
+    lines = align(spec, load_lyrics(lyr_path), style)
     rel = lyr_path.resolve().relative_to(REPO)
     side = {"lyrics": str(rel), "aligned_by": "scripts/music_spec/align.py (best-case DP)", "lines": lines or []}
+    if chosen:  # the style travels with the draft (a plain draft's sidecar keeps its old shape)
+        side["style"] = style
     if lines is None:
         side["error"] = f"no alignment: {len(spec.notes)} notes for {len(load_lyrics(lyr_path).syllables)} syllables (1..{K} notes each)"
     abc.with_suffix(".lyrics.json").write_text(json.dumps(side, ensure_ascii=False, indent=1), encoding="utf-8")
