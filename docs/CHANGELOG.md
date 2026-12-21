@@ -8,6 +8,11 @@ Major documentation changes, newest first. Research docs are append-only evidenc
 
 
 
+## 2026-12-21 — Russian guide pitch fix
+
+- `docs/research/2026-12-21-guide-pitch-ru-vowel-fix.md`: cause of the Russian pitch-model errors (vowel types in the
+  voicebank's pitch dictionary), the opt-in `pitch_vowels` fix, guide-gate table; archive `exp_output/guide_pitch_ru/`.
+
 ## 2026-12-21 — Guide voice humanising
 
 - New `docs/research/2026-12-21-guide-voice-humanising.md` and archive `docs/research/sources/2026-12-21-guide-voice/`: our renderer never loads the voicebank's pitch model; ranked fix plan and probe design. Topic index and backlog updated.
