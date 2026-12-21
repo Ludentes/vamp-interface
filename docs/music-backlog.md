@@ -16,12 +16,59 @@ when it is done.
 
 ## Next for covers
 
-- **English with the noised start** (E4 guide, K=2, 4–8 seeds, both songs): EN on E4 guides had the same low kappa.
+- **Listen to the English cover fix** (`exp_output/music_symbolic/finals/mp3_en_fix/`): ringing, the alt hook words,
+  guide leakage (esp. `umka_v3b_en_cover_fix_3`), the quiet main-song opening. Done: `docs/research/2026-12-21-ace-en-cover-noised-start.md`.
+- **P1 next: load Awata's pitch model in the headless renderer** (`ou_headless/Program.cs`, `LoadRenderedPitch`, pexp
+  100/60) and run the P1 probe; then P2 vibrato, P3 SoulX-Singer-SVC into ACE's own voice, P4 Oktyabrina for RU.
+  See `docs/research/2026-12-21-guide-voice-humanising.md`.
+- **Synthetic-sounding voice in K=2 covers** (listener, 2026-12-21): worst in `umka_v3b_en_cover_fix_3` (the take closest
+  to the guide voice by the copy check), still audible in `umka_v3b_en_cover_fix_1`. Not reverb or ringing. Suspects: ACE copies
+  the synthetic guide singer's timbre and its flat, stepwise pitch line. Next: measure in-note pitch movement and vibrato
+  (guide vs K=0 vs K=2), then try a humanised guide (vibrato, slides, drift), K=1-1.5, and a copy-check gate in picks.
+  Principle (2026-12-21): the guide may pass ACE only what we control: notes, rhythm, word timing. Its voice timbre,
+  pitch micro-contour, room and accompaniment sound must not survive. The FSQ melody codes carry little of these; the
+  noised-start latent (K=2 keeps about 10% of the guide signal) carries all of them. So test start latents that hold
+  our melody without the synthetic singer: a humanised or different guide voice, a plain-tone guide, or a smoothed latent.
+  First to try: K=2 with `--timbre-ref` set to the separated vocal of ACE's own plain take (a natural ACE voice). In the RU
+  spike (H3) it was scored on melody only, at K=0; its effect on how natural the voice sounds was never measured. Also a
+  voice description in the caption. Heavier: a voice LoRA for ACE.
+  LoRA survey done (`docs/research/2026-12-21-ace-lora-survey.md`): no ready one; optional 30-min probe with the CC-BY
+  VocalSet turbo adapter inside the cover path; if needed, self-distil a LoRA from 15-30 natural plain ACE takes (Side-Step).
+  Also: a more human guide singer from a better synthesis model, any language (research running 2026-12-21,
+  `docs/research/sources/2026-12-21-guide-voice/`). Retest at K=2 on full songs what K=0 excerpts rejected: the EN guide
+  with RU lyrics (kappa 0.36 vs 0.455) and a scat guide whose syllables start where ours do ("la", hum and flute lost
+  the words because ACE takes its syllable plan from the guide).
+- **Listen to the RU main song on G4** (`exp_output/music_symbolic/finals/mp3_ru_g4/`): buzz, opening words, top C5,
+  guide leak. If buzz is inaudible, main song on G4 in both languages. Done: `docs/research/2026-12-21-ace-ru-main-g4-guide.md`.
+- **Low start level on G4 guides** (both languages): try a G4 guide with a 1-bar piano intro.
+- **Buzz** (provisional gate) fails in most K=2 takes; not investigated.
+- **Old nocturne captions name a composer** (`exp_output/final_v3/scripts/ace_common.py`); rewrite as a style description.
 - **Alternative bridge words:** sung on our tune but without words in most seeds; try the 2-bar hook draft
   `v3b_en_c3`, "lengthen" on the bridge only, K=2 with cover strength below 1.0.
 - **Line-final «-ит» verbs lose the «т»** (ACE diction, also in plain takes): seed selection with
   `exp_output/ace_ru_cover/probes/endings.py` now; rewrite those line ends to open vowels later.
 - **Upstream `cover-nofsq`** (raw latent as cover source) is untried.
+
+## Held in reserve
+
+Workarounds we should not need, kept here so they are ready if the main route stalls.
+
+- **A real singer's fragment as a reference** (idea, 2026-12-21). If the synthetic guide keeps leaking a synthetic
+  sound into noised-start covers and the guide-side fixes (humanised guide, different guide voice, smoothed start
+  latent, K=1-1.5) fail, a human recording can supply what the synthetic singer lacks: natural vibrato, slides, drift
+  and a human timbre. The main route stays fully synthetic; this is a fallback.
+  - **Test (about 30 s):** one person sings two or three lines a cappella to a click, at the song's tempo and guide
+    height (E4 or G4), in the song's language, dry and close to the mic. Cover that excerpt from the human guide and
+    from the synthetic guide with the same seeds and compare by ear plus guide-voice distance and in-note pitch
+    movement. An excerpt does not judge melody reliably; here it only compares two guides on the same lines.
+  - **Use 1, preferred: carry the singer's expression into the synthetic guide.** Measure vibrato rate and depth,
+    note-to-note transition time and pitch drift from the fragment, and set the synthetic singer's expression
+    parameters to match. One recording improves every song, needs no new sessions and copies nobody's voice.
+  - **Use 2, heavier: convert the synthetic guide into the singer's voice** with a voice-conversion model. Needs
+    several minutes of singing and the singer's explicit consent.
+  - **Cautions:** ACE copies everything in the guide, so it also copies the singer's pitch and timing mistakes and the
+    room (record dry). Takes may come to sound like the singer, which needs their agreement. The singer is never named
+    in files, filenames or the repo, and the audio stays out of git.
 
 ## Styles and meter
 

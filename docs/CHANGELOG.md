@@ -8,6 +8,26 @@ Major documentation changes, newest first. Research docs are append-only evidenc
 
 
 
+## 2026-12-21 — Guide voice humanising
+
+- New `docs/research/2026-12-21-guide-voice-humanising.md` and archive `docs/research/sources/2026-12-21-guide-voice/`: our renderer never loads the voicebank's pitch model; ranked fix plan and probe design. Topic index and backlog updated.
+
+## 2026-12-21 — ACE LoRA survey
+
+- New `docs/research/2026-12-21-ace-lora-survey.md` and source archive `docs/research/sources/2026-12-21-ace-lora/`. Topic index and backlog updated.
+
+## 2026-12-21 — RU main song on G4
+
+- New `docs/research/2026-12-21-ace-ru-main-g4-guide.md`: one G4 guide can serve the main song in both languages, pending a buzz check by ear. Topic index and backlog updated.
+
+## 2026-12-21 — Synthetic voice in covers
+
+- New `docs/research/2026-12-21-synthetic-voice-in-covers.md`: diagnosis, ACE control inventory, studio chain for the guide, ranked ideas. Topic index updated.
+
+## 2026-12-21 — English cover fix
+
+- New `docs/research/2026-12-21-ace-en-cover-noised-start.md`: the noised-guide start fixes English covers too; the main song needs the G4 guide against ringing. Topic index and backlog updated.
+
 ## 2026-12-21 — Russian cover fix
 
 - New `docs/research/2026-12-21-ace-ru-cover-noised-start.md`: starting from the noised guide makes ACE keep our melody in Russian; cause was the voice's register floor. Topic index and backlog updated.

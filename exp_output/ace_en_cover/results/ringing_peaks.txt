@@ -1,0 +1,20 @@
+v3b_en_r1f_full_en_plain_capA_dry_cs1.00_ns2_s3_00001.flac 2961Hz:13.4 2595Hz:13.3 2218Hz:12.7 2358Hz:11.4 4705Hz:9.2
+v3b_en_r1f_full_en_plain_capA_dry_cs1.00_ns2_s7_00001.flac 2961Hz:14.1 2595Hz:12.9 2218Hz:10.8 2358Hz:10.6 4307Hz:9.0
+v3b_en_r1f_acc-build_en_plain_capA_dry_cs1.00_ns2_s3_00001.f 2595Hz:12.2 2745Hz:12.0 2961Hz:11.8 2358Hz:10.6 2218Hz:10.2
+v3_en_c1f_t67_full_en_plain_capA_dry_cs1.00_ns2_s8_00001.fla 3919Hz:11.1 4317Hz:10.4 3531Hz:9.1 2099Hz:9.0 2907Hz:8.9
+Traceback (most recent call last):
+  File "/home/newub/w/vamp-interface/exp_output/ace_en_cover/probes/ringing_peaks.py", line 9, in <module>
+    y, sr = librosa.load(p, sr=44100, mono=True)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/newub/.cache/uv/archive-v0/mtvqgxOMDSa9mcWM/lib/python3.12/site-packages/librosa/core/audio.py", line 156, in load
+    y, sr_native = __soundfile_load(path, offset, duration, dtype)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/newub/.cache/uv/archive-v0/mtvqgxOMDSa9mcWM/lib/python3.12/site-packages/librosa/core/audio.py", line 179, in __soundfile_load
+    context = sf.SoundFile(path)
+              ^^^^^^^^^^^^^^^^^^
+  File "/home/newub/.cache/uv/archive-v0/mtvqgxOMDSa9mcWM/lib/python3.12/site-packages/soundfile.py", line 708, in __init__
+    self._file = self._open(file, mode_int, closefd)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/newub/.cache/uv/archive-v0/mtvqgxOMDSa9mcWM/lib/python3.12/site-packages/soundfile.py", line 1296, in _open
+    raise LibsndfileError(err, prefix=f"Error opening {self.name!r}: ")
+soundfile.LibsndfileError: Error opening 'exp_output/ace_en_cover/audio/cover/v3_en_c1f_full_en_plain_capA_dry_cs1.00_ns2_s1_00001.flac': System error.

@@ -1,0 +1,10 @@
+# ACE-Step LoRA research — progress
+
+- 2026-12-21 08:30 UTC: saved official 1.5 LoRA tutorial, 1.5 README, Side-Step docs (training guide, dataset prep, adapter use, shift/timestep, VRAM, model mgmt), TTS-AGI vocals LoRA card, ryanontheinside rap card, DisturbingTheField guitar card, RunComfy guide, rentry Side-Step guide (raw endpoint refused, HTML page saved), HF discussion #25, ACE 1.0 README + RapMachine card.
+- Checked local ComfyUI (eee59185f): comfy/lora.py maps ACEStep15 PEFT keys `base_model.model.*` -> `diffusion_model.decoder.*` and LyCORIS `lycoris_*` (commit ab1050bec, 2026-02-03). So stock LoraLoaderModelOnly loads official-format 1.5 LoRAs/LoKr on our AIO checkpoint.
+- HF Hub API search (acestep / ace-step): ~100 LoRA repos; mostly genre LoRAs (ryanontheinside x ~70, std + XL); vocal-relevant: TTS-AGI vocals LoRA, DisturbingTheField raspy vocal. Raw JSON saved as hfapi-search-*.
+- 08:32 UTC: saved cards for vocal-relevant LoRAs (DanielMarius VocalSet/GTSinger single-singer, DisturbingTheField raspy, artificialguybr Refine Redmond DPO, ACE official CNY female, kemendev russian-pop, ruslanmusinrusmus russianrap), Civitai API search (genre LoRAs dominate), HF API by-adapter filters.
+- 08:33 UTC: GitHub issue search — repo moved to ACE-Music/ACE-Step-1.5 (first API attempts on old name logged as 422). Saved issues #66, #642, #728, #776, #805, #1115, #1326, #434 with comments.
+- 08:34 UTC: read safetensors headers only (HTTP range, no weights) for TTS-AGI, DanielMarius, Refine Redmond: PEFT keys `base_model.model.layers.N.{self,cross}_attn.{q,k,v,o}_proj.lora_{A,B}.weight`, no alpha tensors. ComfyUI weight_adapter/lora.py: missing alpha -> scale 1.0, so a PEFT r128/a256 adapter runs at half its trained strength in ComfyUI unless exported with alpha (Side-Step `export`) or strength doubled. Inference from code, not run.
+- 08:34 UTC: saved VocalSet (CC-BY-4.0, 10.1 h, vowels/scales/excerpts) and GTSinger (CC BY-NC-SA) license records. Writing report.
+- 08:36 UTC: report.md written. Done.

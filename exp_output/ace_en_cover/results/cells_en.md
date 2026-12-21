@@ -1,0 +1,14 @@
+| cell | n | kappa (min-max) | recall | skipped per take | ring dB | first s | gap s | start dB | f0 | SongEval | PQ | failed gates (takes) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| f3base_v3_en_cover_capA_dry_g-v3_en_c1_cs1.00_t-none | 4 | 0.464 (0.36-0.57) | 0.905 | 0,0,0,0 | 14.06 | 7.475 | 2.765 | -3.89 | 66.01 | 4.149 | 8.18 | metallic_ringing 4, start_level 2, clicks 2, melody_shape 2 |
+| f3base_v3b_en_cover_capA_dry_g-v3b_en_r1f_cs1.00_t-none | 4 | 0.597 (0.52-0.67) | 0.801 | 4,0,0,4 | 13.79 | 5.09 | 2.955 | -3.55 | 64.14 | 4.267 | 8.194 | metallic_ringing 3, no_skipped_line 2, clicks 2, longest_vocal_gap 1, metallic_buzz 1, start_level 1 |
+| v3_en_c1_acc-build_en_plain_capA_dry_cs1.00_ns1 | 4 | 0.885 (0.83-0.90) | 0.933 | 0,0,0,0 | 15.245 | 3.855 | 1.315 | -4.095 | 63.815 | 4.13 | 8.088 | start_level 4, metallic_ringing 4, trailing_silence 1 |
+| v3_en_c1_acc-build_en_plain_capA_dry_cs1.00_ns2 | 8 | 0.86 (0.82-0.89) | 0.952 | 0,0,0,0,0,0,0,0 | 13.965 | 3.85 | 0.52 | -4.365 | 63.93 | 4.176 | 8.107 | metallic_ringing 8, trailing_silence 6, start_level 6, metallic_buzz 5, clicks 1, reverb_decay 1, reverb_late 1, dead_air 1 |
+| v3_en_c1_acc-build_en_plain_capA_dry_cs1.00_ns3 | 4 | 0.871 (0.85-0.88) | 0.94 | 0,0,0,0 | 13.76 | 3.835 | 0.71 | -3.995 | 63.95 | 4.172 | 8.101 | trailing_silence 4, metallic_buzz 4, metallic_ringing 3, start_level 2 |
+| v3_en_c1_full_en_plain_capA_dry_cs1.00_ns1 | 4 | 0.752 (0.73-0.77) | 0.924 | 0,0,0,0 | 13.405 | 7.48 | 1.315 | -4.105 | 64.03 | 4.155 | 8.104 | metallic_ringing 4, start_level 2 |
+| v3_en_c1_full_en_plain_capA_dry_cs1.00_ns2 | 8 | 0.818 (0.77-0.85) | 0.946 | 0,0,0,0,0,0,0,0 | 13.555 | 7.48 | 0.66 | -4.23 | 63.89 | 4.189 | 8.076 | metallic_ringing 8, start_level 6, metallic_buzz 6 |
+| v3_en_c1_full_en_plain_capA_dry_cs1.00_ns3 | 4 | 0.843 (0.83-0.87) | 0.952 | 0,0,0,0 | 12.565 | 7.475 | 0.175 | -4.045 | 63.825 | 4.208 | 8.111 | metallic_ringing 4, metallic_buzz 4, start_level 2 |
+| v3_en_c1f_t67_full_en_plain_capA_dry_cs1.00_ns2 | 8 | 0.831 (0.78-0.87) | 0.927 | 0,0,0,0,1,0,0,0 | 9.845 | 7.46 | 0.5 | -5.26 | 66.93 | 4.29 | 8.184 | start_level 8, metallic_buzz 7, no_skipped_line 1 |
+| v3b_en_r1f_acc-build_en_plain_capA_dry_cs1.00_ns2 | 8 | 0.855 (0.84-0.91) | 0.838 | 7,4,0,0,8,0,4,6 | 10.795 | 4.06 | 1.34 | -4.235 | 63.945 | 4.265 | 8.14 | trailing_silence 8, metallic_buzz 8, no_skipped_line 5, start_level 5, no_repeated_line 1, metallic_ringing 1 |
+| v3b_en_r1f_full_en_plain_capA_dry_cs1.00_ns2 | 8 | 0.847 (0.82-0.86) | 0.946 | 3,0,0,0,1,0,0,1 | 12.18 | 4.06 | 0.475 | -3.68 | 63.865 | 4.283 | 8.136 | metallic_buzz 8, metallic_ringing 5, no_skipped_line 3, start_level 2, clicks 1 |
+| v3b_en_r1f_t67_full_en_plain_capA_dry_cs1.00_ns2 | 8 | 0.784 (0.75-0.89) | 0.915 | 2,3,3,1,0,5,2,6 | 15.645 | 4.07 | 0.195 | -4.02 | 66.83 | 4.293 | 8.143 | metallic_ringing 8, metallic_buzz 8, no_skipped_line 7, reverb_late 4, start_level 4, reverb_decay 3 |
