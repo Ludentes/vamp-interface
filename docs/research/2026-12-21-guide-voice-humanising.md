@@ -99,3 +99,16 @@ Sources saved in `docs/research/sources/2026-12-21-awata-variance/` (raw HTML gi
 - OpenUtau shows the BREC, TENC, VOIC and ENE curves only when the voicebank supports them.
 - So for Awata Weak v3 the author (HHS_kt) chose them off when training on six mixed third-party datasets. Whether a
   later Awata release has them is unknown: the Awata Weak fandom page answered 403.
+
+### Installed voicebanks trained with the expression inputs (checked 2026-12-21)
+
+| Voicebank | Breathiness | Tension | Voicing | Energy | Variance model | Russian | Commercial use |
+|---|---|---|---|---|---|---|---|
+| Awata Weak v3 | no | no | no | no | no | yes (hhskt phonemizer) | allowed |
+| CHiAKi | yes | yes | no | no | yes | yes (dictionary-ru) | allowed; terms explicitly allow use as a guide vocal and conversion |
+| Oktyabrina v1.1 | no | yes | yes | no | yes | native | needs the author's permission (Telegram); "porting into another vocal engine (SVS or voice cloning such as RVC)" prohibited |
+| Daisuke v114.1 | no | yes | yes | no | yes | ? | needs permission; same porting ban |
+
+Correction to P4 above: Oktyabrina is **not** cleared for commercial use; she is fine for our private tests, but
+not for songfirst's default unless the author grants permission. CHiAKi is the only installed bank with expression
+inputs that is commercial-clear.

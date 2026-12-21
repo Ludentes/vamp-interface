@@ -70,6 +70,9 @@ when it is done.
   (b) pexp60 with stronger or wider vibrato and scoops/overshoot on note starts; (c) one syllable per note in RU layouts.
   (a) is cheapest: a post-load pitch-curve correction in the same place vibrato is added.
 
+- Expression-capable guide singers (2026-12-21, Kirill: Oktyabrina "is a go", electro-swing stays priority): Oktyabrina
+  (tension, voicing; commercial needs permission) and CHiAKi (breathiness, tension; commercial-clear) as RU guide arms.
+
 ## Melody gate for humanised guides
 
 - DTW kappa reads natural in-note pitch movement as melody error (pitched EN guide 0.70 with every note on pitch).
