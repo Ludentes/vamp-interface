@@ -17,6 +17,9 @@ score onset in that window are used. Control: on-beat syllables on beat 1 or 3 b
 no other score onset in the same-shaped window; a control read as "pushed" is a false push. push_kept = kept /
 usable pushes; control_false = false pushes / controls.
 
+A score-swung guide (build tempo.json has "swing") has swung score MIDI times; they are mapped back to straight
+before the usable-window checks (push times are straight and warped per row by the label's ratio).
+
 Usage (harness env, scripts/music_eval/uvrun.sh): python timing_probe.py OUT.json DRAFT GUIDE_JSON label=AUDIO[=swing] ...
   the label's audio is a take (or a guide); "=1.5" after the audio warps the push/beat times by that swing ratio.
 """
@@ -102,7 +105,13 @@ def main():
     bpm = g["bpm"]
     pl = json.loads((A / "probes/out" / f"push_landing_{draft}.json").read_text())
     straight_mid = base["score_midi"].replace("_score.mid", "_score_sung.mid")
-    ons = midi_onsets(straight_mid)                     # straight score onsets, guide timeline
+    ons = midi_onsets(straight_mid)                     # score onsets, guide timeline
+    tl = json.loads((Path(base["build"]) / "logs/tempo.json").read_text())
+    if "swing" in tl:                                   # a score-swung guide: its MIDI is swung, map back to straight
+        r0 = tl["swing"]["ratio"]
+        first, beat0 = r0 / (1 + r0), 60.0 / bpm
+        k, q = np.floor(ons / beat0), (ons / beat0) % 1.0
+        ons = (k + np.where(q < first, q / (2 * first), 0.5 + (q - first) / (2 * (1 - first)))) * beat0
     pushes = [(p["onset_s"] - shift, p["felt_s"] - shift, p["text"]) for p in pl["pushes"]]
     beat = 60.0 / bpm
     lo_t, hi_t = min(p[0] for p in pushes), max(p[1] for p in pushes)

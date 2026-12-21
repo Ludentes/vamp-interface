@@ -8,6 +8,7 @@
 #   3. scripts/music_symbolic/guide.py --acc electro (straight timing) -> guides/<draft>_<tag>_<cfgname>vib_acc-electro*
 #      plus the full-length "orig" copy with a score_sung MIDI (make_guides.py), as the P1 / RU guides were made.
 # Usage: build_guide.sh DRAFT CFG_JSON TESS [SWING]   e.g. build_guide.sh es_en_a1 scripts/cfg_en_pexp100.json 67 1.5
+# NOPUSH=1 (env): the no-push twin (scripts/build_nopush.py wraps build.py; builds get an _np tag).
 # SWING: score-level swing (scripts/swing_tempo.py between the tempo and vocal stages); builds get a _sw<r*10> tag.
 set -euo pipefail
 REPO=/home/newub/w/vamp-interface; cd "$REPO"
@@ -20,15 +21,17 @@ b=${d}_t${tess}_${cname}
 out=$A/builds/$b vout=$A/builds/${b}vib
 mkdir -p $A/logs $A/guides "$out"
 U="bash exp_output/music_symbolic/probes/uvrun.sh python"
+BLD="-m scripts.music_symbolic.build"
+if [ -n "${NOPUSH:-}" ]; then b=${b/_t${tess}_/_t${tess}_np_}; out=$A/builds/$b vout=$A/builds/${b}vib; mkdir -p "$out"; BLD="$A/scripts/build_nopush.py $d"; fi
 log=$A/logs/build_${b}.log
 if [ -n "$swing" ]; then
-  $U -m scripts.music_symbolic.build $A/drafts/$d.abc --out "$out" --voice-config "$cfg" --tempo flat --tessitura "$tess" \
+  $U $BLD $A/drafts/$d.abc --out "$out" --voice-config "$cfg" --tempo flat --tessitura "$tess" \
     --from score --to tempo > "$log" 2>&1
   $U $A/scripts/swing_tempo.py "$out" --ratio "$swing" >> "$log" 2>&1
-  $U -m scripts.music_symbolic.build $A/drafts/$d.abc --out "$out" --voice-config "$cfg" --tempo flat --tessitura "$tess" \
+  $U $BLD $A/drafts/$d.abc --out "$out" --voice-config "$cfg" --tempo flat --tessitura "$tess" \
     --from vocal --to mix >> "$log" 2>&1
 else
-  $U -m scripts.music_symbolic.build $A/drafts/$d.abc --out "$out" --voice-config "$cfg" --tempo flat --tessitura "$tess" \
+  $U $BLD $A/drafts/$d.abc --out "$out" --voice-config "$cfg" --tempo flat --tessitura "$tess" \
     --from score --to mix > "$log" 2>&1
 fi
 # vibrato arm
@@ -42,7 +45,7 @@ dotnet /home/newub/w/openutau/harness-artifacts-symbolic/bin/OuHeadless/release/
   --out-dir "$vout/openutau" --name vocal_vib --phonemizer $phon --edits "$vout/openutau/edits_vib.json" --singer "Awata Weak v3" \
   > "$vout/openutau/vocal_vib.log" 2>&1
 mv "$vout/openutau/vocal_vib.wav" "$vout/audio/vocal_dry.wav"
-$U -m scripts.music_symbolic.build $A/drafts/$d.abc --out "$vout" --voice-config "$cfg" --tempo flat --tessitura "$tess" \
+$U $BLD $A/drafts/$d.abc --out "$vout" --voice-config "$cfg" --tempo flat --tessitura "$tess" \
   --from mix --to mix >> "$log" 2>&1
 for bb in $b ${b}vib; do
   if [ -n "$swing" ]; then $U $A/scripts/guide_swing.py $A/builds/$bb $bb $A/guides --acc electro >> "$log" 2>&1

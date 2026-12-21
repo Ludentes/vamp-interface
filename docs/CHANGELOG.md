@@ -8,6 +8,10 @@ Major documentation changes, newest first. Research docs are append-only evidenc
 
 
 
+## 2026-12-21 — Electro-swing acceptance run (render, covers, no-push twin)
+
+- `docs/research/2026-12-21-electro-swing-acceptance.md`: the tessitura ruling, the timing spike (score-level swing in the guide), K=2 vs K=3 covers, the kappa ceiling with note hits as the melody measure, picks, the no-push twin (pushes survive ACE) and the blind weak-beat pairs; archive `exp_output/electro_swing/acceptance/` (`report_render.md`); listening set README `exp_output/music_symbolic/finals/mp3_electro_swing/README.md`; topic index and backlog updated.
+
 ## 2026-12-21 — Music frameworks comparison
 
 - `docs/research/2026-12-21-music-frameworks-comparison.md`: our composer against music21, Tonal, partitura, accompaniment engines, DAW theory tools, formal models, ML symbolic composers and lyric-to-melody systems; master table, music21 probed on the audit's cases (28/29), cost and context quirks, algebraic core examined (verdict: design and test language over music21), adoption with licences, four slices by mechanism, process gap, twelve further fundamentals; sources in `docs/research/sources/2026-12-21-music-frameworks/`, probes in `exp_output/music_frameworks/`; topic index and backlog updated.

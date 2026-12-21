@@ -53,3 +53,17 @@ One entry per milestone, appended as each lands. Plan: `docs/superpowers/plans/2
 - Arm 3b (added): score-level swing, `scripts/swing_tempo.py` (alternating eighth tempos, beats unchanged, OpenUtau and the bass/stab piano render swung natively; `scripts/guide_swing.py` fixes guide.py's flat-time breath filter). K=2 covers swing 1.55-1.74, pushes kept 0.81-1.0 (median 0.91), recall 0.90-0.95, kappa 0.33-0.39, note hits 0.70-0.76.
 - Ruling: ACE copies the guide's timing and does not swing from the caption, so swing is rendered into the guide, at score level. Covers use the score-swung guides (EN es_en_a1_t67_sw15_pexp100vib, RU es_ru_a1_t67_sw15_pexp60fixvib).
 - Diagnostic cells on the straight guide (`scripts/diag_takes.sh`): capA_dry caption at K=2 is no better (note hits 0.68-0.79), so the caption is not why K=2 loses notes; K=3 holds the melody (note hits 0.89-0.94, kappa 0.40-0.52, recall 0.86-0.94, ringing 7-8 dB). Covers therefore run at the plan's K=2 and also at K=3; the guide-copy probe decides whether K=3 copies the guide voice.
+
+## 2026-12-21: covers scored, picks, twin, delivery
+
+- Timing probe fixed (swung score MIDI unwarped before the window checks). Pushes kept on covers are EN 0.75 to 1.0
+  and RU 0.58 to 0.83; plain ACE is 0 to 0.5. The picks are in `results/picks.md`.
+- MP3 set in `finals/mp3_electro_swing/` (EN/RU 1 to 3 plus plain). README written.
+- No-push twin: `build_nopush.py` holds the previous note on word-internal pushes. The accompaniment is computed on the
+  pushed song, because the stab voicing depends on the melody (the first twin had 4 more stab notes). Verified with
+  `verify_twin.py`: 0 pushes left, only the pushed syllables plus the held notes differ.
+- Twin covers for the top 4 per language, same cell and seed, scored (`results/twin_vs_pushed.md`).
+- 8 blind A/B trials, pushed take on side A 4 times and side B 4 times, in `weak_beat_ab/`. The key is in
+  `results/weak_beat_ab_key.md`.
+- ComfyUI on 8243 (`es-accept-comfy` scope) stopped.
+- Superseded, kept for the record: `results/timing_covers_{en,ru}.txt` and `probes/out/timing_covers_{en,ru}.json` are from before the probe fix (push-kept invalid, 0.0). Use `timing_cov_plain_spike1_plain_*`.

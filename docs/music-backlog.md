@@ -111,20 +111,33 @@ when it is done.
     copying synthetic artefacts.
   - Oktyabrina/Daisuke: every lever, including vocoder swap, stays private until the author grants commercial permission.
 
-## Is the electro-swing run a fair weak-beat test? (Kirill asked, 2026-12-21)
+## Is the electro-swing run a fair weak-beat test? (Kirill asked, 2026-12-21; twin built same day)
 
-Partly. It is a fair test that the pushes **survive** ACE: `probes/timing_probe.py` finds each pushed syllable in the
-take after one global alignment, warps push times by the swing map, keeps a push if its onset is within 80 ms, and uses
-on-beat syllables as controls (guides themselves: EN 15/16, RU 10/12; score-swung K=2 covers kept 0.81-1.0, median
-0.91). It is not a fair test of whether the weak-beat writing **sounds** right:
-- No no-push twin: nothing to compare the pushed song against blind, so the ear cannot isolate what pushes add.
-- Swing and pushes both move syllables off the straight grid, so the feel mixes the two.
-- One device only: an eighth anticipation onto beats 1 and 3, verses only, 17 % of stressed syllables (EN 16/92,
-  RU 12/81). No offbeat phrase starts, upbeat pickups, or chorus pushes.
-- At K=2/3 ACE copies the guide's timing, so this tests our score and guide, not ACE's own groove.
-Fix: render a no-push twin (same melody, pushed syllables moved back onto the beat, same swing, same seeds) and
-listen blind to pairs; report push-kept on every final cover; later widen the device set (pickups, offbeat starts,
-chorus pushes) in the electro_swing profile.
+The run now tests both halves (`docs/research/2026-12-21-electro-swing-acceptance.md`, *Pushes survive versus pushes
+sound right*):
+- **Survive: answered.** The no-push twin (`exp_output/electro_swing/acceptance/scripts/build_nopush.py`, verified by
+  `probes/verify_twin.py`: 0 pushes left, only the pushed syllables and the held notes differ, accompaniment identical).
+  Seed-matched twin covers for the top 4 picks per language: the pushed takes land 0.58-0.88 at the push onset, the twins
+  0.12-0.25 there and 0.67-0.88 on the beat. Push-kept is reported on every final cover.
+- **Sound: waiting on Kirill.** 8 blind forced-choice pairs (pushed vs twin, same seed, same 40 s, -16 LUFS):
+  `exp_output/music_symbolic/finals/mp3_electro_swing/weak_beat_ab/`, key in `exp_output/electro_swing/acceptance/results/weak_beat_ab_key.md`.
+- Still open: one device only (eighth anticipation onto beats 1 and 3, verses only); swing and pushes still both move
+  syllables (the twin keeps the swing, so the pair isolates the pushes); widen the device set (pickups, offbeat starts,
+  chorus pushes) in the fundamentals slices.
+
+## Electro-swing render follow-ups (2026-12-21 acceptance run)
+
+- **Score-level swing into `scripts/music_symbolic/build.py`.** Today it is `exp_output/electro_swing/acceptance/scripts/swing_tempo.py`
+  (the alternating eighth tempo map; beats fixed) plus the `guide_swing.py` wrapper (guide.py's breath filter uses flat time).
+  Make swing a tempo stage option and fix guide.py's breath filter to use the build's tempo map.
+- **The cover K for fast melodies.** K=2 loses notes at 122 bpm, and K=3 holds them but copies more of the guide's
+  accompaniment. Options: a lighter guide accompaniment at K=3, or a per-tempo K rule.
+- **K=3 synthetic-accompaniment check.** Listen for the guide's bass and stabs in the K=3 picks.
+- **RU twins ring more** than their pushed takes (+1.6 to +4.5 dB; the EN twins ring less): more seeds per twin to tell
+  seed noise from effect.
+- **Note fidelity at 15 c fails on fast guides** (0.87 EN): short notes never settle; use note hits at 50 c or a
+  duration-weighted gate.
+- **Build quirk:** the swung build's last note-off sits 1e-4 s past a bar line, so one extra tail bar (104.3 s vs 102.3 s).
 
 ## Melody gate for humanised guides
 
@@ -287,7 +300,8 @@ Workarounds we should not need, kept here so they are ready if the main route st
     `docs/research/2026-12-20-composing-process-handbook.md`, *Known gaps*): step sizes, gap-fill return,
     held line end, beat window, "start on I", the major/minor degree tables, `similar_lines` thresholds; and a
     jazz handbook section (how its chords are built and resolve; `stable_extensions` 9th and 13th).
-  - ACE swings when the caption asks, but in cover mode it follows the guide's timing, so the guide must swing.
+  - ACE does not swing from the caption alone (plain ACE 0.98-1.07, acceptance run 2026-12-21); in cover mode it
+    follows the guide's timing, so the guide must swing (score-level swing, see *Electro-swing render follow-ups*).
   - Estimate: about a day with tests. Do it when a jazz song is actually wanted.
 - **Wyschnegradsky quarter-tone branch.** Research: `docs/research/sources/2026-12-20-music-theory/report.md`,
   design table in `docs/research/2026-12-20-music-studio-pipeline-design-v2.md` (*The microtonal branch*).
