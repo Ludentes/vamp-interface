@@ -1,0 +1,166 @@
+---
+status: live
+topic: music-generation
+---
+
+# Publishing the score-first song pipeline as its own repository
+
+Classification: **architectural**. It creates a new project and moves the music code out of vamp-interface, so there
+is no existing flow to change.
+
+## Decisions from Kirill (2026-12-21)
+
+- **Audience: makers who run it end to end.** Someone with a suitable GPU follows a step-by-step guide and turns
+  their own lyrics into a finished song. Every step must work on a machine that is not ours.
+- **Hosting: GitHub, private until ready.** It goes public only after the guide has been run end to end on a clean
+  machine.
+- **LLM: any OpenAI-compatible API.** The composer's planning stages take a base URL, key and model. Kimi,
+  OpenRouter or a local Ollama model all fit. The guide names one tested default.
+
+## What the pipeline is, for a maker
+
+Lyrics and an idea go in, and a finished song comes out. The song follows a melody we wrote, not one the generator
+invented.
+
+1. **Compose:** an LLM drafts the song in stages (plan, harmony, skeleton, rhythm, surface), and our validators
+   check every stage against a style profile. The output is a lead sheet and MIDI.
+2. **Render the guide:** OpenUtau sings the melody with a DiffSinger voicebank over a simple accompaniment. This is
+   the *guide*.
+3. **Cover:** ACE-Step 1.5 in ComfyUI makes the final song from the guide. Our cover node passes it the melody codes,
+   and the noised-guide start keeps our tune. The caption sets the sound, and the lyrics set the words.
+4. **Measure and pick:** the harness scores every take: melody kept, words heard, metallic ring, echo, closeness to
+   the guide voice. It then ranks the takes. You listen to the top picks.
+5. **Export:** MP3s plus a short sheet saying how each one was made.
+
+## Approaches considered
+
+- **A fresh repository with curated code** (chosen). Copy the maintained code, restructure it into one package, and
+  make one clean first commit. The README links to vamp-interface for the research history. The history is clean
+  from day one, so making it public later is safe.
+- **Extracting with history** (`git filter-repo` on the music paths). This keeps the git history, but it also
+  carries every experiment path, listener note and machine-specific path ever committed. All of that would need
+  auditing before the repository goes public. Rejected.
+- **Keeping it in vamp-interface** and publishing a subtree. Makers would land in a face-generation research repo.
+  Rejected.
+
+## Repository layout
+
+Working name `songfirst` (my call; renaming it is cheap until it goes public).
+
+```
+songfirst/
+  README.md              what it is, listen first, how it works in one picture, quickstart, links
+  GUIDE.md               step by step: install, first song, your own song
+  docs/
+    concepts.md          score first, guide, cover controls, noised start, what the gates mean
+    styles.md            style profiles (common practice, electro-swing) and how to add one
+    troubleshooting.md   known failures and fixes (ringing, lost lines, synthetic voice, low notes)
+    hardware.md          GPU/VRAM, disk, timings per step
+    decisions.md         curated why-we-did-it, linking to vamp-interface research docs
+  THIRD_PARTY.md         every external model, tool and asset: licence, source, what we use it for
+  LICENSE                Apache-2.0 (my call; it fits the vendored YuE ABC tools)
+  pyproject.toml         uv project, Python 3.12, one locked environment
+  src/songfirst/
+    compose/             from scripts/music_spec (staged composer, validators, styles, spec, scoring)
+    render/              from scripts/music_symbolic (OpenUtau, accompaniment, drums, sfizz, mix, guide)
+    render/ou_headless/  the C# headless OpenUtau driver
+    cover/               the cover runner, from exp_output/*/scripts/run_cover.py, as a module
+    measure/             from scripts/music_eval (harness, gates, probes: pitch motion, guide leak, register)
+    pick.py              ranking (picks.py)
+    llm.py               OpenAI-compatible client
+    cli.py               the `songfirst` command
+  comfyui/
+    ace_cover_control/   our cover node
+    ace_lyric_coverage/  the AAS node
+    workflows/           the exact workflow the cover runner sends, for reading in the UI
+  setup/                 install scripts and `songfirst doctor`
+  examples/umka/         lyrics, lead sheets, a song.toml; audio as GitHub Release assets
+  tests/                 ported unit tests (CPU only)
+```
+
+## The command line
+
+One command with subcommands, driven by a per-song `song.toml`. The file holds the lyrics file, language, style, the
+voice, the guide height, the caption, seeds and K.
+
+- `songfirst doctor`: checks every dependency and model, and says exactly what is missing and how to get it.
+- `songfirst compose song.toml`
+- `songfirst render song.toml`: builds the guide.
+- `songfirst cover song.toml`: needs ComfyUI running. Starts it if `--start-comfy` is given.
+- `songfirst score song.toml`, then `songfirst pick song.toml`.
+- `songfirst export song.toml`: writes the MP3s and the how-it-was-made sheet.
+- `songfirst all song.toml`: runs the steps in order and resumes where it stopped.
+
+Every step writes into `songs/<name>/<step>/` and skips work that is already done. A crash or a stopped run resumes
+from there.
+
+## Dependencies and setup
+
+Each one is downloaded by a setup script or the maker, never vendored. Licences are checked and recorded in
+`THIRD_PARTY.md` before the repository goes public.
+
+- **ComfyUI** with the ACE-Step 1.5 turbo checkpoint, and our two nodes copied or symlinked into `custom_nodes`.
+- **OpenUtau**, built headless (needs the .NET SDK), plus one DiffSinger voicebank.
+  - The voicebank's terms decide whether it can be the default. CHiAKi's terms allow making and selling works.
+    Awata's and Oktyabrina's terms are to be checked.
+  - The maker downloads the voicebank and accepts its terms. A setup script places it.
+- **sfizz** and a piano SFZ with a licence that allows this use.
+- **Accompaniment models:** Pianist Transformer.
+- **Scoring models:** Whisper, GigaAM (Russian), the vocal separation model, SongEval, Audiobox Aesthetics. Each is
+  optional for a minimal run: `doctor` marks which gates switch off without it.
+- **LLM:** set `SONGFIRST_LLM_BASE_URL`, `SONGFIRST_LLM_API_KEY` and `SONGFIRST_LLM_MODEL`. The guide gives the
+  tested default and one free local option.
+
+Linux with an NVIDIA GPU is the supported platform for the first release. Windows and macOS are out of scope until
+asked for.
+
+## Guide (GUIDE.md) outline
+
+1. What you need: GPU and VRAM, disk, time per song, accounts.
+2. Install, step by step with copy-paste commands. `songfirst doctor` is green at the end.
+3. Your first song: the bundled Umka example, end to end, with what each step prints and how long it takes.
+4. Listening and picking: what the gate table means, and which failures to trust.
+5. Your own song: writing lyrics, choosing a style, guide height and voice, the caption.
+6. When it goes wrong: links into troubleshooting.
+
+Every command in the guide is run on the clean-machine test before release.
+
+## Development home
+
+Ruling: the new repository becomes the home of the music code. vamp-interface keeps its research docs and
+experiment archives, and installs `songfirst` in editable mode for new experiments. The scripts under
+`scripts/music_*` are deleted there, with a pointer to the new repository.
+- Why: one copy of the code; experiments use the same code makers get.
+- Cost if wrong: if research needs fast hacks, they go into a branch of the new repository instead of a local
+  script.
+
+## Publication gate (private → public)
+
+- The clean-machine run passes: a fresh Linux user or container, following GUIDE.md word for word, makes the
+  example song.
+- `THIRD_PARTY.md` is complete, and every default model and asset allows this use.
+- A scan finds no personal names, emails, absolute home paths, listener notes or keys. No real person is named in
+  songs or files.
+- CI is green: unit tests on CPU through GitHub Actions.
+- No audio in git. Example audio is attached to a GitHub Release.
+
+## Testing
+
+- The ported unit tests run on CPU in CI.
+- `songfirst doctor` has its own tests, with missing tools faked.
+- An end-to-end smoke test (`songfirst all examples/umka/song.toml --quick`: 1 seed, short excerpt) is run by hand
+  on a GPU before each release. It is not in CI.
+- The common-practice regression snapshot moves with the composer and must stay identical through the port.
+
+## Error handling
+
+- Every step checks its inputs and the tools it needs first, and fails with a plain sentence naming the missing
+  piece and the fix.
+- A long step (renders, ACE takes, harness) is resumable. Partial outputs are written under a temporary name and
+  renamed when done.
+- An LLM call that fails or is rate-limited retries with backoff, then stops with the stage name, so `compose`
+  resumes from that stage.
+
+## Out of scope for the first release
+
+Training (LoRAs), voice conversion, the symbolic-only production route, Windows/macOS, a GUI, hosted inference.
