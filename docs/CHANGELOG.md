@@ -8,6 +8,10 @@ Major documentation changes, newest first. Research docs are append-only evidenc
 
 
 
+## 2026-12-21 — Handbook: theory as algebra
+
+- `docs/research/2026-12-20-composing-process-handbook.md`: new section *Theory as algebra* after *How chords resolve*: the comparison's device glossary plus the design's vocabulary, each term with its formula on the line of fifths (or the beat-group tree) and the property test that holds the code to it (`tests/music_spec/test_theory_properties.py`, all 15 spelled major keys and their minors). Formulas for Kirill's review.
+
 ## 2026-12-21 — Handbook: reference models and the theory review brief
 
 - `docs/research/2026-12-20-composing-process-handbook.md`: new section *Reference models and review* (name the library that models a theory concept, test rules against it and the annotated corpus, never hand-roll a "use X" concept) with the review brief every theory reviewer quotes; *Stage 6* gains its checklist line. Process fix from the composer-fundamentals design.

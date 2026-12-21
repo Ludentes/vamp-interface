@@ -62,6 +62,36 @@ predominant before it", and that is a habit for writing too (notes-motion, *The 
   ii–V–I. "An opening phrase I–IV–V–V, which ends on an unresolved dominant, may be answered by a similar
   phrase that resolves back onto the tonic": the period, in chords (wiki-chord-progression).
 
+## Theory as algebra
+
+Every device the validators name is a formula on the **line of fifths** (C = 0, G = +1, F = −1, F# = +6, Bb = −2;
+a note's place is its letter's place plus 7 per sharp) or on the bar's tree of beat groups. Semitones are the
+fifths mod 12 (×7), so two spellings 12 fifths apart (B and Cb) sound the same and read differently. The code calls
+music21 and `scripts/music_spec/harmony.py`; the formulas say what they compute, and each row names the property
+test that holds the code to it (`tests/music_spec/test_theory_properties.py`, run over all 15 spelled major keys and their 15 relative minors; source: the
+*Glossary: device names as algebra* in `2026-12-21-music-frameworks-comparison.md`). The formulas are for Kirill's
+review.
+
+| Name | Algebra | Property test |
+|---|---|---|
+| Key, mode (Dorian, Mixolydian, …) | seven adjacent fifths around the tonic t: Ionian [t−1, t+5]; each mode translates the window: Lydian [t, t+6], Mixolydian [t−2, t+4], Dorian [t−3, t+3], Aeolian [t−4, t+2], Phrygian [t−5, t+1], Locrian [t−6, t] | `test_modes_are_windows_on_the_line_of_fifths` |
+| Secondary (applied) dominant V/x | dominant-quality chord whose root = root(x) + 1 fifth; reads V in x's key; confirmed when x comes next | `test_applied_dominant_is_a_fifth_above_its_target` |
+| Borrowed chord (modal mixture) | a root or chord tone inside the parallel minor's window [t−4, t+2] but outside the key's own | (rule tests in `test_harmony.py`; corpus agreement in `test_harmony_corpus.py`) |
+| Picardy third | the song's last tonic with the major third (t+4) where the minor window holds the minor third (t−3) | `test_picardy_third_is_four_fifths_up_where_the_minor_window_holds_minus_three` |
+| Neapolitan (bII6) | major triad on t−5, its third (t−1) in the bass; subdominant | `test_neapolitan_root_five_fifths_below_the_tonic_third_in_the_bass` |
+| Augmented sixth (It/Fr/Ger) | chord on b6 (t−4) holding the A6 (+10 fifths above the bass); equal to the dominant seventh on b6 (m7 = −2) mod 12 because 10 ≡ −2 (mod 12), distinct on the line; read when T or S comes before and V after | `test_augmented_sixth_is_a_dominant_seventh_mod_12_spelled_apart` |
+| Tritone substitution (subV7) | dominant seventh on root(V) − 6 fifths; its third and seventh are V7's seventh and third mod 12 | `test_tritone_sub_swaps_third_and_seventh` |
+| Chromatic mediant | root ± 4 fifths (major third) or ∓ 3 (minor third) with a quality change, outside the window | (rule test in `test_harmony.py`) |
+| Pentatonic, blues scale | minor pentatonic the 5-fifth window [t−3, t+1]; the blues scale adds t−6 (the blue fifth) | (blue-note role tests in `test_harmony_melody.py`) |
+| Transposition, respelling | moving every root, bass and the key by the same number of fifths leaves every figure, kind and target unchanged, also across enharmonic keys (Gb and F#) | `test_analyse_is_invariant_under_transposition_and_respelling` |
+| Declared key, local key | the key the plan, lead sheet or sidecar states (tonic + mode); the local key is the declared key in force at a time, changing only at a declared change. Never estimated | (`test_keys.py`) |
+| Chord reading | (degree, alteration, quality, inversion, kind, function, target, confirmed) of a symbol in its local key and context | (`test_harmony.py`) |
+| Metre | a bar's time signature as an ordered partition into beat groups (5/4 = 3+2, 7/8 = 2+2+3); position weights by depth: downbeat 1, group start 0.75, beat 0.5, division 0.25, subdivision 0.125 | added with the meter slice (plan Task 26) |
+| Hemiola | a regrouping of the same span (3×2 against 2×3) | meter slice (Task 26) |
+| Syncopation, push | a sung onset at a weaker position held across a stronger one; its size is the weight difference; a push is one of at most an eighth onto a beat | meter slice (Task 26) |
+| Feel (swing, laid-back) | the timing map applied at render time: a beat-local map (swing ratio, shuffle) plus a constant shift | performance slice (Task 35) |
+| Motif transposition, inversion, retrograde | translation, negation and time reversal on the pitch line | (not yet tested) |
+
 ## Styles
 
 The stage order is the same in every tonal style; the rules inside a stage are not. Everything stylistic the
