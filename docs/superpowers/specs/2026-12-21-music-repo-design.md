@@ -47,6 +47,17 @@ Settled as my call:
   is the English/Russian `run_cover.py`, with the port and input folder made settings. The ranking rule is the shared
   `picks.py`.
 
+## Licensing (Kirill, 2026-12-21)
+
+- **The ComfyUI nodes live apart from the main product.** `ace_cover_control` and `ace_lyric_coverage` run inside
+  ComfyUI (GPL-3.0), so they ship as their own repository, `songfirst-comfyui`, under GPL-3.0. The main `songfirst`
+  repository talks to ComfyUI only over its HTTP API and stays Apache-2.0. The `comfyui/` folder in the layout
+  below becomes a pointer plus the workflow JSON.
+- **Allow commercial use wherever we can.** Our own code is Apache-2.0 (main) and GPL-3.0 (nodes); both allow
+  commercial use. Every default third-party part must allow selling the songs. A part that doesn't stays opt-in and
+  labelled. A part whose terms are unclear (e.g. SongEval: README says CC BY-NC-SA, LICENSE file says Apache-2.0)
+  stays opt-in until its authors confirm.
+
 ## What the pipeline is, for a maker
 
 Lyrics and an idea go in, and a finished song comes out. The song follows a melody we wrote, not one the generator
