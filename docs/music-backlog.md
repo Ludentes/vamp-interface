@@ -16,7 +16,11 @@ when it is done.
 
 ## Next for covers
 
-- **English with the noised start** (E4 guide, K=2, 4–8 seeds, both songs): EN on E4 guides had the same low kappa.
+- **Listen to the English cover fix** (`exp_output/music_symbolic/finals/mp3_en_fix/`): ringing, the alt hook words,
+  guide leakage (esp. `umka_v3b_en_cover_fix_3`), the quiet main-song opening. Done: `docs/research/2026-12-21-ace-en-cover-noised-start.md`.
+- **Russian main song on the G4 guide with K=2** (4 seeds): if it works, one guide height serves both languages.
+- **Buzz** (provisional gate) fails in most K=2 takes; not investigated.
+- **Old nocturne captions name a composer** (`exp_output/final_v3/scripts/ace_common.py`); rewrite as a style description.
 - **Alternative bridge words:** sung on our tune but without words in most seeds; try the 2-bar hook draft
   `v3b_en_c3`, "lengthen" on the bridge only, K=2 with cover strength below 1.0.
 - **Line-final «-ит» verbs lose the «т»** (ACE diction, also in plain takes): seed selection with

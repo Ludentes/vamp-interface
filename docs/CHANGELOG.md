@@ -8,6 +8,10 @@ Major documentation changes, newest first. Research docs are append-only evidenc
 
 
 
+## 2026-12-21 — English cover fix
+
+- New `docs/research/2026-12-21-ace-en-cover-noised-start.md`: the noised-guide start fixes English covers too; the main song needs the G4 guide against ringing. Topic index and backlog updated.
+
 ## 2026-12-21 — Russian cover fix
 
 - New `docs/research/2026-12-21-ace-ru-cover-noised-start.md`: starting from the noised guide makes ACE keep our melody in Russian; cause was the voice's register floor. Topic index and backlog updated.
