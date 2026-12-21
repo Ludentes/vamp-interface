@@ -20,3 +20,13 @@ One line per finished task: date, task, commit, tests, what was written outside 
 - 2026-12-21 Task 16 MusicXML keys + readings round trip: 1c4871c2; test_roundtrip 3 passed, music_symbolic 230 passed; roundtrip_readings count on 10 v3 + 3 electro drafts = 0 (switching to raising is a later decision)
 - 2026-12-21 Task 17 harmony slice score-change report + SLICE GATE: full suite (music_spec, music_symbolic, ace_cover) 1052 passed, 34 skipped (theory-property double-accidental cases) in 36.9 s; --table/--diff against 41308488 written to the ledger (98 diff lines, all justified); outside commits: scratch/slice1_table.md, scratch/slice1_diff.txt
 - 2026-12-21 Review fix round 1 (Important 1-4, T3, T13): see commit; covering tests RED 29 failed on bc6bd5a3, GREEN; full suite 1197 passed, 117 skipped; snapshot no differences; corpus 0.694, FLOOR 0.69; outside commits: scratch/fix1_diff.txt, scratch/corpus_run_fix1.txt
+- 2026-12-21 Task 18 meter.Metre: 63d88c0f; test_meter 58 passed; outside commits: scratch/t18_old_grids.py (generator of OLD_GRIDS from the pre-Task-19 Spec.metric_weight)
+- 2026-12-21 Task 19 callers moved to meter: 40ba459d; music_spec 990 passed; --diff no differences; also fixed exp_output/final_v3/scripts/stress_check.py (staged.weight caller); outside commits: none
+- 2026-12-21 Task 20 syncopation: 99316ec5; test_syncopation 10 passed; --diff no differences; also exp_output/final_v3/scripts/probe_facts.py moved to st.syncopation.*; outside commits: none
+- 2026-12-21 Task 21 grouped meters through plan/lead/sidecar: 15dac343; test_meter_staged 7 passed; --diff no differences; build_song end-to-end groups test deferred to Task 24 (renderer still 4/4-only here), _shift_spec tested now; outside commits: none
+- 2026-12-21 Task 22 triplets: 8abafc62; test_meter_staged 15 passed; --diff no differences; midi_io unchanged (round(float*480) already exact); outside commits: none
+- 2026-12-21 Task 23 pickups + Style.form: 38395877; test_meter_staged 22 passed; --diff no differences; outside commits: none
+- 2026-12-21 Task 24 renderer any meter + MIDI time signatures: e158937c; test_meter_render 9 passed; stages_audio.py passes bars to write_vocal_midi (code only, no runs); outside commits: scratch/t24_midi_hashes.py (hash capture at 38395877)
+- 2026-12-21 Task 25 meter through guide/caption/ACE drivers: 7181a07e; tests/ace_cover 41 passed; no ACE run
+- 2026-12-21 Task 26 meter properties + round trip groups + handbook rows: c15ed4d8; music_spec+music_symbolic 1294 passed
+- 2026-12-21 Task 27 meter score-change report + slice gate: --diff --against f83a9d5e no differences; gate 1335 passed, 117 skipped in 38.4s

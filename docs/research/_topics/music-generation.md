@@ -353,4 +353,4 @@ Chopin left-hand voicing; VirtuosoNet fallback; the microtone route (DiffSinger 
 are local-only, git-ignored under `docs/research/sources/`; "reviews as subagents" stays out of the global
 CLAUDE.md for now.)
 
-**Composer fundamentals score changes (2026-12-21)** (`2026-12-21-composer-fundamentals-score-changes.md`): the ledger of every style-regression snapshot change while the composer fundamentals are built on music21, with one justification line per change and the spec amendments made during planning.
+**Composer fundamentals score changes (2026-12-21)** (`2026-12-21-composer-fundamentals-score-changes.md`): the ledger of every style-regression snapshot change while the composer fundamentals are built on music21, with one justification line per change and the spec amendments made during planning. The meter and rhythm slice (Tasks 18–27: `meter.Metre`, grouped and odd meters, triplets, pickups, real time signatures through MIDI and ACE) changed no snapshot entry against `f83a9d5e`.

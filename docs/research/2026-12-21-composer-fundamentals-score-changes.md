@@ -415,3 +415,56 @@ Behaviour changes (tests in `test_harmony.py`, `test_theory_properties.py`, `tes
 
 Corpus re-measured: applied 39/56 = 0.696 (was 0.464), mixture 0.812, aug6 0.300, all 68/98 = 0.694 (was 0.561);
 `FLOOR = 0.69`. Remaining disagreements in `exp_output/composer_fundamentals_build/corpus_disagreements.md`.
+
+## Meter and rhythm slice
+
+Tasks 18–27: `scripts/music_spec/meter.py` (`Metre`, `felt_position`, syncopation), style `syncopation` and `form`
+rules, grouped and odd meters, triplets, pickups and longer lines, rendering in any meter, the real time signature
+through MIDI, the guide and the ACE drivers. Measured against the slice-start revision `f83a9d5e`.
+
+`python -m scripts.music_spec.style_regression --diff --against f83a9d5e`
+(`exp_output/composer_fundamentals_build/scratch/t27_diff.txt`):
+
+```
+no differences
+```
+
+No entry changed, so there are no justification lines. The five old meters reproduce the old `Spec.metric_weight`
+and `beat_length` grid exactly (pinned in `tests/music_spec/test_meter.py`). The score's syncopation count keeps
+today's rule (`meter.offbeat_held`); the Longuet-Higgins and Lee measure is reported only, and no style in the guard
+set names a pattern, so Task 20 changes nothing either. The `--write` snapshot was not rewritten.
+
+`python -m scripts.music_spec.style_regression --table --against f83a9d5e`
+(`exp_output/composer_fundamentals_build/scratch/t27_table.md`):
+
+| draft | pass | failing gates | group means | changed scores |
+|---|---|---|---|---|
+| v3_en_c1 | yes | none | harmony 0.88; melody 0.96; rhythm 0.77; text 1.00 | none |
+| v3_en_c1f | yes | none | harmony 0.88; melody 0.96; rhythm 0.77; text 1.00 | none |
+| v3_en_c2 | yes | none | harmony 0.80; melody 0.94; rhythm 0.67; text 1.00 | none |
+| v3_en_c2f | yes | none | harmony 0.76; melody 0.92; rhythm 0.67; text 1.00 | none |
+| v3_en_c3 | yes | none | harmony 0.93; melody 0.95; rhythm 0.64; text 1.00 | none |
+| v3_en_c3f | yes | none | harmony 0.93; melody 0.95; rhythm 0.64; text 1.00 | none |
+| v3_ru_c1 | yes | none | harmony 0.86; melody 0.95; rhythm 0.77; text 1.00 | none |
+| v3_ru_c1f | yes | none | harmony 0.87; melody 0.96; rhythm 0.77; text 1.00 | none |
+| v3_ru_s1 | yes | none | harmony 0.87; melody 0.96; rhythm 0.92; text 1.00 | none |
+| v3_ru_s2 | yes | none | harmony 0.76; melody 0.92; rhythm 0.81; text 0.99 | none |
+| es_en_a1 | yes | none | harmony 0.86; melody 0.96; rhythm 0.60; text 1.00 | none |
+| es_en_a2 | yes | none | harmony 0.94; melody 0.93; rhythm 0.90; text 0.95 | none |
+| es_ru_a1 | yes | none | harmony 0.87; melody 0.96; rhythm 0.74; text 1.00 | none |
+
+A 4/4 build's MIDI bytes are unchanged: `tests/music_symbolic/test_meter_render.py` pins the sha256 of the
+`v3_en_c1` score and vocal MIDI, captured from the pre-change code.
+
+Test changes (old tests whose expectations or imports moved; no expectation loosened):
+
+- `test_push_rule.py`, `test_electro_swing.py`, `test_electro_review.py`, `test_electro_review2.py`: the push and
+  syncopation fields moved from `Style` to `Style.syncopation` (`SyncopationRules`); `felt_position` moved to
+  `meter.py` and takes quarters (staged callers divide eighths by 2). Same values asserted.
+- `test_styles.py`: `styles.METERS`, `weight`, `felt` and `felt_position` are gone (their code lives in `meter.py`);
+  the test checks the re-export `staged.felt_position is meter.felt_position` and the default meter set.
+- `test_scorer.py`: `Spec.beat_length` became `Spec.beat_at` (backed by `Metre`); same beat lengths.
+- `test_meter.py`: the music21 rank and inversion tests moved to `test_theory_properties.py` (Task 26).
+
+Slice gate: `.venv-music/bin/python -I -m pytest tests/music_spec tests/music_symbolic tests/ace_cover -q` →
+**1335 passed, 117 skipped in 38.4 s** (`exp_output/composer_fundamentals_build/scratch/t27_gate.txt`).
