@@ -37,3 +37,4 @@ One line per finished task: date, task, commit, tests, what was written outside 
 - 2026-12-21 Task 32 briefs + handbook: e56a22bb; test_briefs 8 passed; --diff no differences; nothing fetched (URLs in commit body)
 - 2026-12-21 Task 33 (partitura tension curve): DEFERRED per the slice-3 brief; not run
 - 2026-12-21 Task 34 score-change doc (Style and form slice): --diff/--table vs c8f97bdd no differences; gate 1396 passed, 117 skipped (scratch/t34_gate.txt)
+- 2026-12-21 Slice 3 fix round 1: 922d7d9e; covering 209 passed; gate 1409 passed, 117 skipped; --diff no differences; outside commits: scratch/fix1_iterate.py
