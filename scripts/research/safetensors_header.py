@@ -1,5 +1,5 @@
-import sys,struct,json,subprocess
 """Read a safetensors file's header (tensor names, shapes, metadata such as LoRA alpha) over HTTP range requests, without downloading weights. Usage: safetensors_header.py <url>"""
+import sys,struct,json,subprocess
 url=sys.argv[1]
 b=subprocess.run(["curl","-sL","-r","0-7",url],capture_output=True).stdout
 n=struct.unpack("<Q",b[:8])[0]
