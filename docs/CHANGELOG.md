@@ -8,6 +8,10 @@ Major documentation changes, newest first. Research docs are append-only evidenc
 
 
 
+## 2026-12-21 — Composer fundamentals audit
+
+- `docs/research/2026-12-21-composer-fundamentals-audit.md`: chromatic harmony, weak-beat rhythm, meters and other fundamentals audited against the composer and renderer with probes (`exp_output/composer_fundamentals/`); master table ranked by styles; design direction and 15 slices ending in blues, jazz_standard and modal soul-jazz acceptance songs; sources in `docs/research/sources/2026-12-21-composer-fundamentals/`; topic index and backlog updated.
+
 ## 2026-12-21 — Score straight into ACE
 
 - `docs/research/2026-12-21-ace-direct-conditioning.md`: ACE-Step 1.5 conditioning path from the code, a CPU probe of

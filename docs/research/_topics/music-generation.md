@@ -270,6 +270,8 @@ Every research thread, its report, what it decided, and where its follow-ups liv
 
 ## Open work (2026-12-21)
 
+**Composer fundamentals audit (2026-12-21)** (`2026-12-21-composer-fundamentals-audit.md`, probes `exp_output/composer_fundamentals/`): notation is ahead of theory. Chromatic chords parse and voice, but function is read from the root only; G3 in-key share fails chromatic and modal melodies; aug6 flagged wrongly, Picardy scores 0, held tonic breaks cadences; no modes; pushes only in electro_swing; no triplets, pickups or dense 16ths; blues AAB blocked; renderer 4/4 only with two textures; ACE time signature fixed at 4. Master table ranks 20 fundamentals by styles needing them; 15 slices (~33 d) end with blues, jazz_standard, then the modal soul-jazz Umka song.
+
 **Listener feedback (2026-12-21):** Russian MP3 set for outside graders in `exp_output/music_symbolic/finals/mp3_ru/` (README in Russian, EN version in `mp3/README.txt`); first verdict in `mp3_ru/feedback.md`: a piano player liked `umka_v3b_ru_cover` (our melody) and `umka_v3_ru_plain` (ACE's own).
 
 **Guide voice humanising (2026-12-21)** (`2026-12-21-guide-voice-humanising.md`): the flat guide pitch line is our harness's — the headless OpenUtau renderer never loads Awata's DiffSinger pitch model. Guide 1.4 cents in-note movement / 0% vibrato, ACE plain 13-17 / ~40%, K=2 cover 4.4 / 16%. Plan: P1 load rendered pitch (pexp), P2 vibrato, P3 SVC into ACE's own voice (SoulX-Singer-SVC), P4 Oktyabrina for RU.

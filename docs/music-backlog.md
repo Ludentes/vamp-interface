@@ -175,6 +175,18 @@ Workarounds we should not need, kept here so they are ready if the main route st
   and probe (pushes, swing, the no-push twin), not as the finished genre; electro-swing is rebuilt on the fundamentals
   together with blues and jazz_standard. Step 1: research and audit of current support,
   `docs/research/2026-12-21-composer-fundamentals-audit.md`; then design (brainstorming), plan, build.
+  - **Audit done (2026-12-21)**, probes `exp_output/composer_fundamentals/probes/`. Biggest gaps: chord function read
+    from the root only (V/V = predominant, aug6 = tonic substitute, no applied-chord target); G3 in-key share fails
+    chromatic and modal melodies (secondary dominants 50 %, mixture 40 %, blues 75 %, Dorian 75 %); German sixth
+    flagged wrongly; Picardy scores cadence 0; held tonic after V–I breaks the cadence check; no modes (`key: F dorian`
+    rejected); pushes only in electro_swing; dense 16ths, triplets and pickups across lines cannot be written; blues
+    AAB blocked by the group and open-line rules; renderer 4/4 only, two textures, no swing/backbeat/walking/comping;
+    ACE time signature fixed at 4 (accepts 2/3/4/6).
+  - **Slices (about 33 days)**: meter and beat weights (2.5 d), Roman-numeral analysis and cadence reading (3),
+    chromatic melody rules and a fair in-key share (2), modes and scales (2.5), syncopation as style data (2),
+    triplets and pickups (2), form templates and non-functional harmony (2.5), texture library and feel (4),
+    syncopated text setting (1.5), modulation (2), odd and mixed meters (2), dynamics/articulation/voice types (1.5),
+    then acceptance: blues (2), jazz_standard (2), modal soul-jazz Umka last (2). Next: design (brainstorming).
 
 - **Goal set (Kirill, 2026-12-21): "We need to build all of those and then try again for Hancock version (let's say
   Cantaloupe island) of Umka."** Build every fundamental in the audit; the acceptance song is the Umka song as modal
