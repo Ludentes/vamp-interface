@@ -13,8 +13,8 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
-from .harmony import m21_name
-from .spec import load_draft, syllable_tokens
+from .harmony import KeySpec, analyse, m21_name, our_name
+from .spec import QUALITY_INTERVALS, load_draft, syllable_tokens
 
 
 def syllables_by_note(spec) -> dict[int, tuple[str, str]]:
@@ -40,13 +40,14 @@ def to_score(spec):
     part = stream.Part(id="Vocal")
     part.partName = "Vocal"
     lyr = syllables_by_note(spec)
-    k0 = spec.key_at(0)   # the declared key with its mode; harmonic and melodic minor are written as minor
-    k = key.Key(m21_name(k0.tonic), "minor" if k0.mode in ("harmonic_minor", "melodic_minor") else k0.mode)
+    keys = declared_keys(spec)
     last_meter = None
     for bi, (start, length, mtr) in enumerate(spec.bars):
         m = stream.Measure(number=bi + 1)
+        for t0, k0 in keys:   # a key signature with its mode wherever a declared key starts in this bar
+            if start - 1e-9 <= t0 < start + length - 1e-9:
+                m.insert(t0 - start, key.Key(m21_name(k0.tonic), written_mode(k0)))
         if bi == 0:
-            m.insert(0, k)
             m.insert(0, tempo.MetronomeMark(number=spec.bpm, referent=note.Note(type="quarter")))
         if mtr != last_meter:
             m.insert(0, meter.TimeSignature(f"{mtr[0]}/{mtr[1]}"))
@@ -77,6 +78,19 @@ def to_score(spec):
         part.append(m)
     sc.insert(0, part)
     return sc
+
+
+def written_mode(k: KeySpec) -> str:
+    """The mode MusicXML carries: harmonic and melodic minor are written as minor."""
+    return "minor" if k.mode in ("harmonic_minor", "melodic_minor") else k.mode
+
+
+def declared_keys(spec) -> list[tuple[float, KeySpec]]:
+    """[(start in quarters, KeySpec)]: the draft's declared keys, the first at 0."""
+    keys = [(float(t), k) for t, k in spec.keys]
+    if not keys or keys[0][0] > 1e-9:
+        keys.insert(0, (0.0, spec.key_at(0)))
+    return keys
 
 
 def musicxml_kind(c) -> str:
@@ -129,7 +143,8 @@ def chord_symbol(c):
 
 
 def check_roundtrip(spec, path: Path) -> list[str]:
-    """Read the file back: same pitches, same total sounding length, same syllables in order."""
+    """Read the file back: same pitches, same total sounding length, same syllables in order, and every declared
+    key (tonic and mode) at its start."""
     from music21 import converter
     back = converter.parse(str(path))
     notes = [n for n in back.parts[0].recurse().notes if n.isNote]
@@ -147,7 +162,70 @@ def check_roundtrip(spec, path: Path) -> list[str]:
     got = [x for j in joined for x in j[2]]
     if got != want:
         problems.append(f"syllables differ after the round trip ({len(got)} vs {len(want)})")
+    problems += key_problems(spec, back)
     return problems
+
+
+def _read_keys(back) -> list[tuple[float, str]]:
+    """[(offset in quarters, "tonic mode")] of the key signatures in the re-imported first part."""
+    from music21 import key
+    out = []
+    for ks in back.parts[0].recurse().getElementsByClass(key.KeySignature):
+        mode = getattr(ks, "mode", None)
+        name = f"{our_name(ks.tonic.name)} {mode}" if isinstance(ks, key.Key) else f"{ks.sharps} sharps, no mode"
+        out.append((float(ks.getOffsetInHierarchy(back.parts[0])), name))
+    return out
+
+
+def key_problems(spec, back) -> list[str]:
+    """"key at q{t}: declared {k}, read {k2}" for each declared key the file does not carry at its start."""
+    read = _read_keys(back)
+    problems = []
+    for t, k in declared_keys(spec):
+        want = f"{k.tonic} {written_mode(k)}"
+        got = next((name for off, name in read if abs(off - t) < 1e-6), "none")
+        if got != want:
+            problems.append(f"key at q{t:g}: declared {k}, read {got}")
+    return problems
+
+
+def rebuilt_symbol(cs) -> str | None:
+    """Our chord symbol rebuilt from a re-imported music21 ChordSymbol's pitches: its root and the quality whose
+    interval set the pitch classes make exactly, "/bass" when the bass is not the root; None when none fits."""
+    pcs = {p.pitchClass for p in cs.pitches}
+    root = cs.root()
+    rel = frozenset((pc - root.pitchClass) % 12 for pc in pcs)
+    q = next((q for q, iv in QUALITY_INTERVALS.items() if frozenset(iv) == rel), None)
+    if q is None:
+        return None
+    bass = cs.bass()
+    return our_name(root.name) + q + ("" if bass is None or bass.name == root.name else "/" + our_name(bass.name))
+
+
+def roundtrip_readings(spec, path: Path) -> list[str]:
+    """Re-import the file, rebuild each chord from its exported pitches and read it with `analyse` under the
+    declared key: "chord {i}: declared {figure}, read {figure2}" where the readings differ. Reported, not raised:
+    the symbols travel in the sidecar, and MusicXML may drop a 13th's tensions."""
+    from music21 import converter, harmony
+    back = converter.parse(str(path))
+    part = back.parts[0]
+    css = [(float(cs.getOffsetInHierarchy(part)), cs) for cs in part.recurse().getElementsByClass(harmony.ChordSymbol)]
+    declared = spec.readings()
+    if len(css) != len(declared):
+        return [f"chords: declared {len(declared)}, read {len(css)}"]
+    out = []
+    for first, prog in spec.progressions():
+        n = len(prog.readings)
+        syms = [rebuilt_symbol(cs) for _, cs in css[first:first + n]]
+        if None in syms:
+            out += [f"chord {first + j}: declared {prog.readings[j].figure}, read no chord symbol we spell"
+                    for j, s in enumerate(syms) if s is None]
+            continue
+        back_prog = analyse(syms, prog.key, prog.style, prog.next_symbol)
+        for j, (a, b) in enumerate(zip(prog.readings, back_prog.readings)):
+            if a.figure != b.figure:
+                out.append(f"chord {first + j}: declared {a.figure}, read {b.figure}")
+    return out
 
 
 def main(argv=None) -> int:

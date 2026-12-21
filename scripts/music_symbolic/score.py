@@ -272,11 +272,12 @@ def build_song(spec: Spec, breaths: bool = True, transpose: int | None = None,
                 song_spec.chords, sorted(rh), [spans[k] for k in sorted(spans)], form)
 
 
-def write_musicxml(song: Song, path) -> list[str]:
-    """MusicXML of the rendered form (notation artifact; the renders use MIDI). Returns round-trip problems."""
-    from scripts.music_spec.to_musicxml import check_roundtrip, to_score
+def write_musicxml(song: Song, path) -> tuple[list[str], list[str]]:
+    """MusicXML of the rendered form (notation artifact; the renders use MIDI). Returns (round-trip problems, which
+    the score stage raises on; chord-reading differences, which it only reports in score.json)."""
+    from scripts.music_spec.to_musicxml import check_roundtrip, roundtrip_readings, to_score
     to_score(song.spec).write("musicxml", fp=str(path))
-    return check_roundtrip(song.spec, path)
+    return check_roundtrip(song.spec, path), roundtrip_readings(song.spec, path)
 
 
 def ru_vowel_letters(syllable: str) -> list[str]:

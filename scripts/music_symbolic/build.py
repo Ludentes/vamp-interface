@@ -126,7 +126,7 @@ def stage_score(ctx: Ctx) -> dict:
     from scripts.music_symbolic.score import write_musicxml
     song = ctx.song
     xml = ctx.out / "score" / f"{ctx.draft.stem}.musicxml"
-    problems = write_musicxml(song, xml)
+    problems, readings = write_musicxml(song, xml)
     if problems:
         raise RuntimeError(f"MusicXML round trip: {problems}")
     texture = accomp.texture_for(song.spec.style)   # the draft's style picks the texture; unknown -> ValueError
@@ -157,6 +157,7 @@ def stage_score(ctx: Ctx) -> dict:
         "accompaniment": [{"onset_q": n.onset, "pitch": n.pitch, "dur_q": n.dur, "vel": n.vel, "hand": n.hand,
                            "role": n.role} for n in notes],
         "accompaniment_rules": rules, "musicxml": str(xml), "musicxml_roundtrip_problems": problems,
+        "roundtrip_readings": readings,
     }
     ctx.log("score", data)
     return {"form": song.form, "rules": rules}
