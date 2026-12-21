@@ -48,7 +48,9 @@ not empty melisma notes (see `2026-12-21-guide-pitch-ru-vowel-fix.md`).
 ## Listening verdict (Kirill, 2026-12-21)
 
 - All three baseline takes sound synthetic.
-- `pexp100vib_s1` is good. The other two pitched takes (`pexp100_s4`, `pexp60_s3`) got no comment.
+- `pexp100vib_s1` is good. `pexp100_s4` (no added vibrato) is also good. `pexp60_s3` got no comment.
+- So pexp 100 is what matters; the added vibrato is not needed for the listener. Default stays pexp 100 + vibrato
+  (the only arm passing every guide gate); plain pexp 100 is an accepted alternative.
 - Adopted: English guides use pexp 100 + vibrato (`load_rendered_pitch`, pexp 100, vibrato added after the load).
   The guide-copy shift toward the guide voice did not read as "more Awata" to the listener.
 - Consequence: DTW kappa cannot gate humanised guides; the note-level melody gate is now needed.
