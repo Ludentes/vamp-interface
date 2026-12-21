@@ -17,6 +17,7 @@ sys.path.insert(0, str(HERE))
 
 import test_push_rule as T  # noqa: E402
 from scripts.music_spec import score_spec, staged, styles  # noqa: E402
+from scripts.music_spec.harmony import analyse, parse_key  # noqa: E402
 from scripts.music_spec.spec import parse_chord  # noqa: E402
 
 ES = styles.STYLES["electro_swing"]
@@ -90,19 +91,25 @@ def test_v3_verse_of_four_two_bar_lines_passes_the_section_rule():
 
 # ---- harmony -----------------------------------------------------------------------------------------------
 
-def test_tritone_sub_is_a_dominant_only_in_electro_swing():
-    db7 = parse_chord(0.0, "Db7")
-    assert ES.role(db7, 0) == "D" and CP.role(db7, 0) == "other"
-    assert ES.role(parse_chord(0.0, "Bb7"), 0) == "D"          # backdoor bVII7
-    assert ES.role(parse_chord(0.0, "G"), 0) == "other"        # V without the 7th is not dominant quality
-    assert CP.role(parse_chord(0.0, "G"), 0) == "D"
+def reading(st, sym, key="C"):
+    return analyse([sym], parse_key(key), st).readings[0]
 
 
-@pytest.mark.parametrize("sym,role", [("Dm7", "PD"), ("Dm7b5", "PD"), ("Dm", "PD"), ("D", "other"), ("D7", "other"),
-                                      ("Dmaj7", "other")])
-def test_ii_is_predominant_only_as_m7_half_diminished_or_minor(sym, role):
-    assert ES.role(parse_chord(0.0, sym), 0) == role
-    assert CP.role(parse_chord(0.0, sym), 0) == "PD"
+def test_tritone_sub_is_a_dominant_only_in_electro_swing():   # Task 13: readings, not Style.role
+    assert (reading(ES, "Db7").kind, reading(ES, "Db7").function) == ("tritone_sub", "D")   # chord_menu bII7
+    assert reading(CP, "Db7").function != "D"                  # alone, no target: chromatic colour
+    assert (reading(ES, "Bb7").kind, reading(ES, "Bb7").function) == ("backdoor", "D")      # backdoor bVII7
+    assert reading(ES, "G").function != "D"        # V without the 7th is not dominant (dominant_needs_seventh)
+    assert reading(CP, "G").function == "D"
+
+
+@pytest.mark.parametrize("sym,fn", [("Dm7", "S"), ("Dm7b5", "S"), ("Dm", "S"), ("D", "other"), ("D7", "other"),
+                                    ("Dmaj7", "other")])
+def test_ii_is_predominant_only_as_m7_half_diminished_or_minor(sym, fn):
+    """Task 13: the ii reads S (predominant) as m7, ø7 or minor in both styles; D, D7, Dmaj7 read as applied or
+    chromatic chords now, in common practice too (they were PD by their root before)."""
+    assert (reading(ES, sym).function == "S") == (fn == "S")
+    assert (reading(CP, sym).function == "S") == (fn == "S")
 
 
 def harmony_case(tmp_path, last_chords):
@@ -131,12 +138,13 @@ def test_final_needs_a_dominant_seventh_and_a_stable_tonic(tmp_path):
     assert staged.validate_harmony(L, a) == []
 
 
-def test_extensions_are_chord_tones_by_quality():
-    assert {2, 9, 6} <= {(pc - 0) % 12 for pc in ES.chord_tones(parse_chord(0.0, "C6"))}
-    assert {9, 11} <= ES.chord_tones(parse_chord(0.0, "G7"))       # A (9th) and E (13th) over G7
-    assert {4, 7} <= ES.chord_tones(parse_chord(0.0, "Dm7"))       # E (9th) and G (11th) over Dm7
-    assert not {4, 7} & CP.chord_tones(parse_chord(0.0, "Dm7"))
-    assert ES.chord_tones(parse_chord(0.0, "Bdim7")) == parse_chord(0.0, "Bdim7").pcs
+def test_extensions_are_chord_tones_by_quality():   # Task 13: harmony.note_role, not Style.chord_tones
+    from test_styles import tones
+    assert {2, 9, 6} <= tones(ES, "C6")
+    assert {9, 11} <= tones(ES, "G7")       # A (9th) and E (13th) over G7
+    assert {4, 7} <= tones(ES, "Dm7")       # E (9th) and G (11th) over Dm7
+    assert not {4, 7} & tones(CP, "Dm7")
+    assert tones(ES, "Bdim7") == parse_chord(0.0, "Bdim7").pcs
 
 
 # ---- blue notes ---------------------------------------------------------------------------------------------

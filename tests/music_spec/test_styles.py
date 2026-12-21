@@ -27,6 +27,7 @@ import dataclasses  # noqa: E402
 
 import pytest  # noqa: E402
 
+from scripts.music_spec.harmony import analyse, note_role, parse_key  # noqa: E402
 from scripts.music_spec.spec import parse_chord  # noqa: E402
 
 
@@ -56,7 +57,7 @@ def period(tmp_path):
 def test_common_practice_defaults_reproduce_the_old_constants():
     cp = styles.COMMON_PRACTICE
     assert cp.meters == frozenset(styles.METERS) and cp.bpm_range == (50, 140) and cp.start_on_tonic
-    assert cp.section_bars_multiple == 1 and cp.extensions == {} and not cp.role_needs_quality
+    assert cp.section_bars_multiple == 1 and cp.extensions == {} and not cp.dominant_needs_seventh
     assert cp.blue_notes == {} and cp.min_syllable_s == 0.15 == staged.MIN_SYLLABLE_S
 
 
@@ -69,13 +70,20 @@ def test_chord_quality(sym, q):
     assert styles.chord_quality(parse_chord(0.0, sym)) == q
 
 
-def test_extensions_by_chord_quality():
+def tones(st, sym, key="C"):
+    """The pitch classes harmony.note_role sings as chord tones over a chord (its own tones and extensions)."""
+    k = parse_key(key)
+    r = analyse([sym], k, st).readings[0]
+    return frozenset(pc for pc in range(12) if note_role(60 + pc, r, k, st) in ("chord_tone", "extension"))
+
+
+def test_extensions_by_chord_quality():   # Task 13: Style.chord_tones moved into harmony.note_role
     with custom_style(extensions={"maj": (2, 9, 6), "dom": (2, 9)}) as st:
-        assert 2 in {(pc - 0) % 12 for pc in st.chord_tones(parse_chord(0.0, "C"))}       # D over C
-        assert 6 in st.chord_tones(parse_chord(0.0, "C"))                                 # F# (#11) over C
-        assert 9 in st.chord_tones(parse_chord(0.0, "G7")) and 4 in st.chord_tones(parse_chord(0.0, "G7"))
-        assert 2 not in st.chord_tones(parse_chord(0.0, "Cm"))                            # m: none here
-    assert styles.COMMON_PRACTICE.chord_tones(parse_chord(0.0, "C")) == frozenset({0, 4, 7})
+        assert 2 in tones(st, "C")                                                        # D over C
+        assert 6 in tones(st, "C")                                                        # F# (#11) over C
+        assert 9 in tones(st, "G7") and 4 in tones(st, "G7")
+        assert 2 not in tones(st, "Cm")                                                   # m: none here
+    assert tones(styles.COMMON_PRACTICE, "C") == frozenset({0, 4, 7})
 
 
 def test_bpm_range_meters_and_section_multiple_reach_the_plan(tmp_path):

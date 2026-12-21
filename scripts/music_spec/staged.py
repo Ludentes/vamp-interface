@@ -8,12 +8,13 @@ work the same way. Rules come from docs/research/sources/2026-12-20-music-theory
 the lyric-melody prior art (ReLyMe, ROC, Pattison, Nichols 2009).
 
 Stages (JSON, one entry per lyric line):
-    plan      {"meter", "key", "bpm", "climax_line", "lines": [{"bars", "group"}]}
+    plan      {"meter", "key", "bpm", "climax_line", "lines": [{"bars", "group", "key"?}]}   key: any
+              harmony.parse_key form (Eb, Cm, F dorian); a line's "key" (first line of a section only) changes key
     harmony   {"lines": [{"chords": "Eb Cm | Bb7 Eb", "cadence": "PAC|IAC|HC|DC|PC"}]}
     skeleton  {"lines": [{"notes": "G4 F4 | Eb4 D4"}]}        one structural note per chord symbol
     rhythm    {"lines": [{"rhythm": "3 1 2 2 | 1.5 0.5 4 ~2"}]}  eighths; "~n" rest; "_n" melisma slot
     surface   {"lines": [{"pitches": "G4 F4 Eb4 ..."}]}       one pitch per note slot (syllables and melismas)
-    style     optional top-level name of a Style profile (default "common_practice"): chord roles, cadences,
+    style     optional top-level name of a Style profile (default "common_practice"): chord menu, cadences,
               which notes count as chord tones, tendency-tone rules and numeric limits all come from it.
 Groups: lines with the same letter share a melody ("A"); a primed letter ("A'") is the same melody with a
 different last bar (a period: same start, the first phrase ends open, the second ends home).
@@ -28,9 +29,9 @@ import re
 from dataclasses import dataclass
 from pathlib import Path
 
-from .harmony import analyse, parse_key
+from .harmony import KeySpec, analyse, nonchord_type, note_role, parse_key, unconfirmed_message
 from .lyrics import load_lyrics, norm
-from .spec import parse_chord, pitch_class
+from .spec import parse_chord
 from .styles import (COMMON_PRACTICE, METERS, STYLES, Cadence, Style, chord_quality, felt_position,  # noqa: F401
                      style_of, unknown_style, weight)  # (re-exported: callers import these names from staged)
 
@@ -99,11 +100,21 @@ def base(group: str) -> str:
     return group.rstrip("'")
 
 
-def key_of(plan: dict) -> tuple[int, bool]:
-    k = str(plan["key"])
-    if not re.fullmatch(r"[A-G][#b]?m?", k):
-        raise ValueError(f"key {k!r}: write a key like Eb, F#, Cm or Bbm")
-    return pitch_class(k.rstrip("m")), k.endswith("m")
+def line_key(a: dict, i: int) -> KeySpec:
+    """The declared key of line i (0-based): the plan's key, changed by the last line up to i that carries one."""
+    p = a["plan"]
+    k = p["key"]
+    for l in p.get("lines", [])[: i + 1]:
+        if l.get("key") is not None:
+            k = l["key"]
+    return parse_key(str(k))
+
+
+def scale_degree(key: KeySpec, midi_pitch: int) -> int | None:
+    """The scale degree of a pitch for the skeleton's cadence check (harmony.KeySpec.degree): d when unaltered, 7
+    for a minor key's raised leading tone; None for any other chromatic note (the old table's rule)."""
+    d, alt = key.degree(midi_pitch)
+    return d if alt == 0 or (key.is_minor_third and d == 7 and alt == 1) else None
 
 
 def climax(p: dict) -> int:
@@ -120,16 +131,6 @@ def min_eighths(n_syllables: int) -> float:
     the rest at least an eighth, and the last syllable held with its breath for 3 eighths."""
     n = max(0, n_syllables - 1)
     return 0.8 * n + 0.2 * n * 0.5 + 3
-
-
-def degree(pc: int, tonic: int, minor: bool):
-    rel = (pc - tonic) % 12
-    table = {0: 1, 2: 2, 3: 3, 4: 3, 5: 4, 7: 5, 8: 6, 9: 6, 10: 7, 11: 7}
-    if minor and rel in (4, 9):
-        return None
-    if not minor and rel in (3, 8, 10):
-        return None
-    return table.get(rel)
 
 
 def bars_of(text: str) -> list[list[str]]:
@@ -158,9 +159,19 @@ def validate_plan(lines: list[Line], a: dict) -> list[str]:
     if p.get("meter") not in st.meters:
         v.append(f"meter must be one of {sorted(st.meters)}{in_style}")
     try:
-        key_of(p)
+        parse_key(str(p.get("key")))
     except Exception:
         v.append(f"key {p.get('key')!r} is not a key name like Eb or Cm")
+    for i, l in enumerate(p.get("lines", [])):
+        if l.get("key") is None:
+            continue
+        try:
+            parse_key(str(l["key"]))
+        except Exception:
+            v.append(f"line {i + 1}: key {l['key']!r} is not a key name like Eb, Cm or F dorian")
+        if 0 < i < len(lines) and lines[i - 1].section == lines[i].section:
+            v.append(f"line {i + 1}: a key change goes at a section start (the first line of a section), not "
+                     f"inside the {lines[i].section}")
     lo, hi = st.bpm_range
     if not isinstance(p.get("bpm"), (int, float)) or not lo <= p["bpm"] <= hi:
         v.append(f"bpm must be {lo:g}-{hi:g}{in_style}")
@@ -242,22 +253,20 @@ def validate_plan(lines: list[Line], a: dict) -> list[str]:
     return v
 
 
-def chord_roles(chords: str, tonic: int, style: Style = COMMON_PRACTICE):
-    out = []
-    for bar in bars_of(chords):
-        for sym in bar:
-            c = parse_chord(0.0, sym)
-            out.append((sym, style.role(c, tonic), c))
-    return out
+def line_progression(a: dict, i: int):
+    """harmony's reading of line i's chords in the line's key, the next line's first chord confirming the last."""
+    H = a["harmony"]["lines"]
+    syms = [s for b in bars_of(H[i]["chords"]) for s in b]
+    return analyse(syms, line_key(a, i), style_of(a), _next_symbol(H, i))
 
 
 def validate_harmony(lines: list[Line], a: dict) -> list[str]:
     p, h, v = a["plan"], a["harmony"], []
-    tonic, minor = key_of(p)
     st = style_of(a)
     H = h.get("lines", [])
     if len(H) != len(lines):
         return [f"harmony has {len(H)} lines, the lyrics have {len(lines)}"]
+    first = None
     for i, (l, pl) in enumerate(zip(H, p["lines"])):
         bars = bars_of(l.get("chords", ""))
         if len(bars) != pl["bars"]:
@@ -266,11 +275,17 @@ def validate_harmony(lines: list[Line], a: dict) -> list[str]:
         if any(not 1 <= len(b) <= 2 for b in bars):
             v.append(f"line {i + 1}: one or two chords per bar")
             continue
+        syms = [s for b in bars for s in b]
+        key = line_key(a, i)
         try:
-            roles = chord_roles(l["chords"], tonic, st)
+            for sym in syms:
+                parse_chord(0.0, sym)   # the grammar's own message, as before
+            prog = analyse(syms, key, st, _next_symbol(H, i))
         except Exception as e:
             v.append(f"line {i + 1}: cannot read a chord symbol ({e})")
             continue
+        if i == 0:
+            first = prog.readings[0]
         cad = l.get("cadence")
         if cad not in st.cadences:
             v.append(f"line {i + 1}: cadence must be one of {sorted(st.cadences)}")
@@ -278,11 +293,15 @@ def validate_harmony(lines: list[Line], a: dict) -> list[str]:
         # the declared cadence on harmonic arrival (Task 8, F4): Cadence.matches, never cadence_at (which would
         # read every declared IAC as a PAC); the next line's first chord confirms an applied chord at the line end
         want = st.cadences[cad]
-        key = parse_key(p["key"])
-        approach, arrival = analyse([r[0] for r in roles], key, st, _next_symbol(H, i)).arrival(len(roles) - 1)
+        approach, arrival = prog.arrival(len(syms) - 1)
         if not want.matches(approach, arrival, key):
             v.append(f"line {i + 1}: a {cad} needs {want.needs}; the line ends "
-                     f"{roles[-2][0] + ' ' if len(roles) > 1 else ''}{roles[-1][0]}")
+                     f"{syms[-2] + ' ' if len(syms) > 1 else ''}{syms[-1]}")
+        for j in prog.unconfirmed():
+            v.append(f"line {i + 1}: " + unconfirmed_message(prog.readings[j], key))
+        if st.name == COMMON_PRACTICE.name and prog.six_four_violations():
+            v.append(f"line {i + 1}: a second-inversion chord must be cadential (I6/4 before V), passing or over a "
+                     "pedal")
     if v:
         return v
     if H[-1]["cadence"] != st.final:
@@ -290,7 +309,7 @@ def validate_harmony(lines: list[Line], a: dict) -> list[str]:
     if not any(l["cadence"] in st.open_ for l in H[:-1]):
         v.append(f"no line ends open ({' or '.join(sorted(st.open_))}): without a question there is no answer, "
                  "every line sounds final")
-    if st.start_on_tonic and chord_roles(H[0]["chords"], tonic, st)[0][1] != "T":
+    if st.start_on_tonic and not (first.function == "T" and first.degree == 1):
         v.append("line 1 should start on the home chord (I) to set the key")
     for i, (l, pl) in enumerate(zip(H, p["lines"])):
         if l["cadence"] in st.closing and lines[i].end_punct in (",",) and i not in ends_of_sections(lines):
@@ -330,13 +349,12 @@ def ends_of_sections(lines: list[Line]) -> set[int]:
 
 def validate_skeleton(lines: list[Line], a: dict) -> list[str]:
     p, h, s, v = a["plan"], a["harmony"], a["skeleton"], []
-    tonic, minor = key_of(p)
     st = style_of(a)
     S = s.get("lines", [])
     if len(S) != len(lines):
         return [f"skeleton has {len(S)} lines, the lyrics have {len(lines)}"]
     for i, (sl, hl) in enumerate(zip(S, h["lines"])):
-        chords = chord_roles(hl["chords"], tonic, st)
+        key, readings = line_key(a, i), line_progression(a, i).readings
         sk_bars, ch_bars = bars_of(sl.get("notes", "")), bars_of(hl["chords"])
         if [len(b) for b in sk_bars] != [len(b) for b in ch_bars]:
             v.append(f"line {i + 1}: one skeleton note per chord, bar by bar ({[len(b) for b in ch_bars]} chords per bar)")
@@ -346,17 +364,17 @@ def validate_skeleton(lines: list[Line], a: dict) -> list[str]:
         except ValueError as e:
             v.append(f"line {i + 1}: {e}")
             continue
-        for k, (n, (sym, _, c)) in enumerate(zip(notes, chords)):
-            if n % 12 not in st.chord_tones(c):
+        for k, (n, r) in enumerate(zip(notes, readings)):
+            if note_role(n, r, key, st) not in ("chord_tone", "extension"):
                 v.append(f"line {i + 1}, skeleton note {k + 1}: {sk_bars and [x for b in sk_bars for x in b][k]} "
-                         f"is not in the chord {sym}; structural notes are chord tones")
+                         f"is not in the chord {r.symbol}; structural notes are chord tones")
         steps = [abs(b - a_) for a_, b in zip(notes, notes[1:])]
         if steps and sum(x <= 4 for x in steps) / len(steps) < st.skeleton_step_share:
             v.append(f"line {i + 1}: the skeleton jumps; structural notes move mostly by step or third "
                      f"(intervals {steps})")
         if any(x > st.skeleton_max_leap for x in steps):
             v.append(f"line {i + 1}: a skeleton leap of {max(steps)} semitones (at most {st.skeleton_max_leap})")
-        cad, d = hl["cadence"], degree(notes[-1] % 12, tonic, minor)
+        cad, d = hl["cadence"], scale_degree(key, notes[-1])
         want = st.cadences[cad].skeleton_degrees
         if d not in want:
             v.append(f"line {i + 1}: a {cad} line ends its skeleton on scale degree {sorted(want)}, not {d}")
@@ -701,6 +719,9 @@ def validate_rhythm(lines: list[Line], a: dict) -> list[str]:
     return v
 
 
+UNPREPARED = ("unprepared",)   # common practice: every other non-chord type (harmony.nonchord_type) is allowed
+
+
 def surface_notes(lines: list[Line], a: dict):
     """Per line: [(onset eighths in line, dur, pitch or None for a rest, kind, syllable index)]."""
     out = []
@@ -719,7 +740,6 @@ def surface_notes(lines: list[Line], a: dict):
 
 def validate_surface(lines: list[Line], a: dict) -> list[str]:
     p, h, v = a["plan"], a["harmony"], []
-    tonic, minor = key_of(p)
     st = style_of(a)
     bar = METERS[p["meter"]] / 4
     S = a["surface"].get("lines", [])
@@ -729,16 +749,17 @@ def validate_surface(lines: list[Line], a: dict) -> list[str]:
         notes = surface_notes(lines, a)
     except ValueError as e:
         return [str(e)]
+    progs = [line_progression(a, j) for j in range(len(h["lines"]))]
     for i, ((line, n_given), hl, sk) in enumerate(zip(notes, h["lines"], a["skeleton"]["lines"])):
         slots = [x for x in line if x[3] != "~"]
         if n_given != len(slots):
             v.append(f"line {i + 1}: {n_given} pitches for {len(slots)} note slots (syllables and melismas)")
             continue
         # chord and skeleton note at each chord onset
-        chord_times, t = [], 0.0
+        chord_times, t = [], 0.0   # (onset in the line, index of the chord in the line's readings)
         for b in bars_of(hl["chords"]):
             for k, sym in enumerate(b):
-                chord_times.append((t + k * bar / len(b), parse_chord(0.0, sym)))
+                chord_times.append((t + k * bar / len(b), len(chord_times)))
             t += bar
         skel = [midi(x) for b in bars_of(sk["notes"]) for x in b]
 
@@ -777,32 +798,48 @@ def validate_surface(lines: list[Line], a: dict) -> list[str]:
             else:
                 fpos.append(x[0])
 
-        def chord_for(k):
+        def chord_for(k) -> tuple[int, int]:
+            """(line, chord index) of the chord a note is judged against: across the line end, the next line's
+            first chord."""
             if fpos[k] >= line_len - 1e-6 and i + 1 < len(h["lines"]):
-                return parse_chord(0.0, bars_of(h["lines"][i + 1]["chords"])[0][0])
-            return chord_at(fpos[k])
-        blue = st.blue_pcs(tonic, minor)
+                return i + 1, 0
+            return i, chord_at(fpos[k])
+
         for k, x in enumerate(slots):
-            c = chord_for(k)
-            if x[2] % 12 in st.chord_tones(c):
+            li, ci = chord_for(k)
+            # a chord tone, an extension the style sings as one, or a blue note over a T or D reading (colour)
+            if note_role(x[2], progs[li].readings[ci], progs[li].key, st) in ("chord_tone", "extension", "blue"):
                 continue
-            if x[2] % 12 in blue and st.role(c, tonic) in ("T", "D"):
-                continue  # a blue note over a tonic or dominant chord is colour, stable like an extension
             prev = slots[k - 1][2] if k else None
             nxt = slots[k + 1][2] if k + 1 < len(slots) else None
-            if not ((prev is not None and abs(x[2] - prev) <= 2) or (nxt is not None and abs(nxt - x[2]) <= 2)):
+            # a repeated tone was prepared by the note before it (judged there), as before
+            if prev != x[2] and nonchord_type(prev, x[2], nxt, False) in UNPREPARED:
+                # an unprepared non-chord tone (leapt into and out of): today's wording, kept
                 v.append(f"line {i + 1}, note {k + 1}: a note outside the chord must be reached or left by step")
             if weight(fpos[k], p["meter"]) == 1.0 and x[1] >= bar / 2 and (nxt is None or abs(nxt - x[2]) > 2):
                 v.append(f"line {i + 1}, note {k + 1}: a long dissonance on the downbeat that does not resolve by step")
         for k, x in enumerate(slots[:-1]):  # tendency tones resolve (handbook, *How chords resolve*)
-            nxt, c = slots[k + 1][2], chord_for(k)
-            into_tonic = st.role(chord_for(k + 1), tonic) == "T" and st.role(c, tonic) != "T"
-            if st.leading_tone_rises and into_tonic and (x[2] - tonic) % 12 == 11 and nxt != x[2] \
-                    and not (nxt - x[2] == 1 or -2 <= nxt - x[2] < 0):
-                v.append(f"line {i + 1}, note {k + 1}: the leading tone must rise to the tonic "
-                         "(or step down in a falling line), not leap away")
-            if st.seventh_falls and c.dominant and x[2] % 12 == (c.root + 10) % 12 and nxt != x[2] and not -2 <= nxt - x[2] < 0:
-                v.append(f"line {i + 1}, note {k + 1}: the seventh of {c.symbol} in the melody must fall by step")
+            nxt = slots[k + 1][2]
+            if nxt == x[2]:
+                continue  # a held or repeated tendency tone resolves later
+            li, ci = chord_for(k)
+            r, change = progs[li].readings[ci], chord_for(k + 1) != (li, ci)
+            for tend in progs[li].tendencies(ci):
+                if x[2] % 12 != tend.pc:
+                    continue
+                step = nxt - x[2]
+                if tend.reason.startswith("the seventh of"):   # on every note under the chord, as before
+                    if not -2 <= step < 0:
+                        v.append(f"line {i + 1}, note {k + 1}: the seventh of {r.symbol} in the melody must fall "
+                                 "by step")
+                elif not change:
+                    continue   # the other tendencies resolve where the chord changes
+                elif tend.reason.startswith("the leading tone"):
+                    if not (step == 1 or -2 <= step < 0):
+                        v.append(f"line {i + 1}, note {k + 1}: the leading tone must rise to the tonic "
+                                 "(or step down in a falling line), not leap away")
+                elif not 0 < step * tend.direction <= 2:
+                    v.append(f"line {i + 1}, note {k + 1}: {tend.reason} (by step)")
         ints = [b[2] - a_[2] for a_, b in zip(slots, slots[1:])]
         for k in range(len(ints) - 1):
             if abs(ints[k]) >= st.gap_fill_from and not (ints[k] * ints[k + 1] < 0 and abs(ints[k + 1]) <= 4):
@@ -849,20 +886,15 @@ def assemble(lines: list[Line], a: dict, lyrics_rel: str, title: str = "") -> st
             while idx[-1] + 1 < len(lines) and lines[idx[-1] + 1].section == section:
                 idx.append(idx[-1] + 1)
             out.append(f"% {section}")
+            if p["lines"][i].get("key") is not None:   # a section key: compose.py reads it as a key change
+                out.append(f"key: {p['lines'][i]['key']}")
             out.append("chords: " + " | ".join(a["harmony"]["lines"][j]["chords"] for j in idx))
         toks = []
+        key = line_key(a, i)
         for t, d, pitch, kind, si in notes[i][0]:
-            name = None if pitch is None else pitch_name(pitch, p["key"])
+            name = None if pitch is None else key.spell(pitch)
             toks.append(f"~:{d:g}" if kind == "~" else f"_:{name}:{d:g}" if kind == "_" else
                         f"{L.tokens[si]}:{name}:{d:g}")
         out.append(" ".join(toks))
     return "\n".join(out) + "\n"
 
-
-FLAT_KEYS = {"F", "Bb", "Eb", "Ab", "Db", "Gb", "Dm", "Gm", "Cm", "Fm", "Bbm", "Ebm"}
-
-
-def pitch_name(m: int, key: str) -> str:
-    names = (["C", "Db", "D", "Eb", "E", "F", "Gb", "G", "Ab", "A", "Bb", "B"] if key in FLAT_KEYS else
-             ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"])
-    return f"{names[m % 12]}{m // 12 - 1}"

@@ -133,14 +133,12 @@ def style_limits(st: staged.Style) -> str:
         out.append(f"plan: the bars of each lyric section add up to a multiple of {st.section_bars_multiple}")
     if not st.start_on_tonic:
         out.append("harmony: line 1 may start away from the home chord")
-    if st.role_needs_quality:
+    if st.dominant_needs_seventh:
         out.append("harmony: a dominant is a seventh chord (V7, not V); the ii is a predominant only as m7, ø7 "
                    "or a minor triad")
-    extra = {k: v for k, v in st.roles.items() if cp.roles.get(k) != v}
+    extra = [e.figure for e in st.chord_menu if e.function == "D" and e not in cp.chord_menu]
     if extra:
-        names = {1: "bII7", 10: "bVII7"}
-        out.append("harmony: also dominants: " + ", ".join(names.get(k, f"the chord on {k} semitones above the "
-                                                                          "tonic") for k in sorted(extra)))
+        out.append("harmony: also dominants: " + ", ".join(extra))
     tonic_arrivals = [c for c in st.cadences.values() if c.arrival.get("degree") == 1]
     if any(c.arrival.get("quality") for c in tonic_arrivals):
         def qualities(c, minor):

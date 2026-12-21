@@ -438,6 +438,13 @@ def _menu_entry(style, figure: str):
 
 
 def _read(i: int, ctx: _Ctx) -> ChordReading:
+    r = _read_rules(i, ctx)
+    if getattr(ctx.style, "dominant_needs_seventh", False) and r.function == "D" and r.quality != "dom":
+        return replace(r, function="colour")   # the style's dominant is a seventh chord: V, vii° are no dominants
+    return r
+
+
+def _read_rules(i: int, ctx: _Ctx) -> ChordReading:
     p = ctx.plain[i]
     e = _menu_entry(ctx.style, p.figure)
     if e is not None:   # the style's menu first: the entry decides kind and function
@@ -467,7 +474,7 @@ def _target_numeral(pc: int, key: KeySpec) -> str:
     return _numeral(deg, 0, False) + ("°" if dim else "")
 
 
-def _key_of_chord(c) -> KeySpec:
+def _chord_key(c) -> KeySpec:
     """The key a chord would be the tonic of: tonic = its root as written, mode from its third (d4)."""
     return KeySpec(c.root_name, "minor" if 3 in c.intervals and 4 not in c.intervals else "major")
 
@@ -509,7 +516,7 @@ def _rule_applied(i: int, ctx: _Ctx) -> ChordReading | None:
     c, p, n, key = ctx.chords[i], ctx.plain[i], ctx.chords[i + 1], ctx.key
     if not _is_candidate(c, p, key) or n.root == name_pc(key.tonic):
         return None
-    hit = _applied_figure(c, p.quality, p.inversion, p.seventh, _key_of_chord(n))
+    hit = _applied_figure(c, p.quality, p.inversion, p.seventh, _chord_key(n))
     if hit is not None:
         return replace(p, kind="applied", function="D", target=_target_numeral(n.root, key), confirmed=True,
                        figure=f"{hit[1]}/{_target_numeral(n.root, key)}")
@@ -720,6 +727,13 @@ class Progression:
             if cad.matches(approach, arrival, self.key):
                 return name
         return None
+
+    def unconfirmed(self) -> list[int]:
+        """Indices of applied candidates (a dominant seventh, a diminished or half-diminished seventh, a non-diatonic
+        diminished or major triad) that no rule read: they did not reach the chord they lean to
+        (`unconfirmed_message` says which). The menu's and the rules' readings are never listed."""
+        return [i for i, r in enumerate(self.readings)
+                if r.kind == "chromatic" and _is_candidate(_parse(r.symbol), r, self.key)]
 
     def tendencies(self, i: int) -> list["Tendency"]:
         """The pitch classes that must resolve after chord i, with direction and reason: the leading tone rises into

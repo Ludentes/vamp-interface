@@ -27,7 +27,7 @@ def es_like(name="review_push", **extra):
     """electro_swing's pitch and push rules with common practice's plan limits and cadences, so short two-line
     test songs pass the earlier stages."""
     st = dataclasses.replace(ES, name=name, meters=styles.COMMON_PRACTICE.meters, bpm_range=(50, 140),
-                             section_bars_multiple=1, role_needs_quality=False,
+                             section_bars_multiple=1, dominant_needs_seventh=False,
                              cadences=styles.COMMON_PRACTICE.cadences, **extra)
     styles.STYLES[name] = st
     try:
@@ -339,10 +339,9 @@ def test_minor_tonics_close_a_minor_key(tmp_path, final):
 
 def test_half_diminished_extensions_from_the_research_table():
     """docs/research/sources/2026-12-21-jazz-style/report.md, chord tones by quality: ø7 +11, b13."""
-    from scripts.music_spec.spec import parse_chord
-    tones = ES.chord_tones(parse_chord(0.0, "Dm7b5"))      # D F Ab C, + G (11) and Bb (b13)
-    assert {7, 10} <= tones
-    assert styles.COMMON_PRACTICE.chord_tones(parse_chord(0.0, "Dm7b5")) == frozenset({2, 5, 8, 0})
+    from test_styles import tones                          # Task 13: harmony.note_role, not Style.chord_tones
+    assert {7, 10} <= tones(ES, "Dm7b5")                   # D F Ab C, + G (11) and Bb (b13)
+    assert tones(styles.COMMON_PRACTICE, "Dm7b5") == frozenset({2, 5, 8, 0})
 
 
 # ---- missing test: a push on the song's final syllable -------------------------------------------------------

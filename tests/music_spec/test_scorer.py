@@ -744,10 +744,13 @@ def test_staged_review_regressions(tmp_path):
     L = staged.facts(lyr)
     # M7: the octave follows the letter
     assert staged.midi("Cb4") == 59 and staged.midi("B#3") == 60
-    # M5: only plain major/minor key names
-    for k in ("A minor", "Ebmin", "C dorian", "Gx"):
+    # M5: only key names harmony.parse_key reads (Task 13: "A minor" and "C dorian" are now keys)
+    for k in ("Ebmin", "Gx"):
         a = copy.deepcopy(good); a["plan"]["key"] = k
         assert any("not a key name" in x for x in staged.validate_plan(L, a)), k
+    for k in ("A minor", "C dorian"):
+        a = copy.deepcopy(good); a["plan"]["key"] = k
+        assert not any("not a key name" in x for x in staged.validate_plan(L, a)), k
     # H3: bars too short for the syllables are refused at the plan
     a = copy.deepcopy(good); a["plan"]["meter"] = "2/4"; a["plan"]["lines"][0]["bars"] = 1
     assert any("do not fit" in x for x in staged.validate_plan(L, a))

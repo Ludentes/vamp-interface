@@ -302,3 +302,39 @@ Test changes:
 - `tests/music_symbolic/test_symbolic.py::test_transpose_key_and_chord_spelling`: moved to the `KeySpec` API
   (`str(transpose_key(parse_key("Am"), -7)) == "Dm"`, `transpose_chord(c, -7, parse_key("Dm"), 0.0)`,
   `transpose_chord(c, -5, parse_key("C"), 8.0)`); same expected chords (F5).
+
+### Task 13
+
+`python -m scripts.music_spec.style_regression --diff`: no differences. No stage verdict or message of any artifact
+set changed (the "f" sets, the pre-fix v3 sets and the electro sets read as before), and the drafts and feasibility
+grid are unchanged.
+
+Message wording: an unprepared non-chord tone keeps today's text ("a note outside the chord must be reached or left
+by step"); the leading-tone and seventh messages keep theirs. New messages appear only for devices the old code did
+not know: an unconfirmed applied chord (`unconfirmed_message`), a non-cadential second inversion (common practice),
+and the tendencies "the augmented sixth resolves outward", "b6 falls to 5", "b2 falls to the leading tone", "the
+third of V7/x rises to x" (each with "(by step)"). None fires on a committed artifact.
+
+Test changes:
+
+- `tests/music_spec/test_styles.py::test_common_practice_defaults_reproduce_the_old_constants`:
+  `not cp.role_needs_quality` becomes `not cp.dominant_needs_seventh` (the field is renamed and narrowed to its
+  remaining use).
+- `tests/music_spec/test_styles.py::test_extensions_by_chord_quality`: `Style.chord_tones` assertions become the
+  same sets through `harmony.note_role` (helper `tones`); same expected sets.
+- `tests/music_spec/test_electro_review.py::es_like`: `role_needs_quality=False` becomes
+  `dominant_needs_seventh=False`.
+- `tests/music_spec/test_electro_review.py::test_half_diminished_extensions_from_the_research_table`: through
+  `note_role`; same sets.
+- `tests/music_spec/test_electro_swing.py::test_tritone_sub_is_a_dominant_only_in_electro_swing`: `Style.role`
+  becomes readings: electro's Db7 reads `tritone_sub`/D and Bb7 `backdoor`/D (chord_menu `bII7`, `bVII7`), electro's
+  G triad is not D (`dominant_needs_seventh`), common practice's G is D and its lone Db7 is not.
+- `tests/music_spec/test_electro_swing.py::test_ii_is_predominant_only_as_m7_half_diminished_or_minor`: the ii reads
+  S as Dm7, Dm7b5 or Dm in both styles; D, D7 and Dmaj7 read as applied or chromatic chords in both. Changed
+  expectation for common practice: these three were PD by their root before; a reading by root and quality is the
+  point of the slice.
+- `tests/music_spec/test_electro_swing.py::test_extensions_are_chord_tones_by_quality`: through `note_role`; same
+  sets.
+- `tests/music_spec/test_scorer.py::test_staged_review_regressions` (M5): the plan key accepts every
+  `harmony.parse_key` form, so "A minor" and "C dorian" move from the rejected list to an accepted list; "Ebmin" and
+  "Gx" stay rejected.

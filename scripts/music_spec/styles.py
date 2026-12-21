@@ -72,7 +72,6 @@ class Style:
     which is deliberately out of scope (docs/research/2026-12-20-composing-process-handbook.md, *Styles*).
     """
     name: str
-    roles: dict                # root interval above the tonic -> role; anything else is "other"
     cadences: dict             # name -> Cadence
     final: str                 # the cadence the song must end with
     closing: frozenset         # cadences that sound final (a comma mid-section must not get one)
@@ -97,32 +96,14 @@ class Style:
     section_bars_multiple: int = 1               # plan: the bars of each lyric section sum to a multiple of this
     extensions: dict = field(default_factory=dict)  # chord quality (chord_quality) -> intervals above the root
     #                                                 sung as chord tones besides the chord's own
-    role_needs_quality: bool = False             # D only for dominant-quality chords; ii as PD only as m7, ø7 or m
+    dominant_needs_seventh: bool = False         # harmony: a reading of dominant function must be a dominant seventh
+    #                                              (V, vii° and other non-seventh dominants read as colour)
     blue_notes: dict = field(default_factory=dict)  # "major"/"minor" -> intervals above the tonic heard as colour
     min_syllable_s: float = 0.15                 # rhythm and score_spec gate G5: shortest sung syllable
     push_offsets: tuple = ()                     # eighths: a stressed syllable this far before a beat may be
     #                                              felt on it (felt_position); () = no pushes
     max_push_share: float = 0.0                  # per song: pushed stressed syllables / all stressed syllables
     chord_menu: tuple = ()                       # MenuEntry overrides: these figures read as listed (harmony)
-
-    def chord_tones(self, c) -> frozenset:
-        """The chord's own tones, plus the extensions this style sings as chord tones on that chord quality.
-        `stable_extensions` (the older field, kept for existing callers) applies to every quality."""
-        ext = tuple(self.stable_extensions) + tuple(self.extensions.get(chord_quality(c), ()))
-        return frozenset(c.pcs) | {(c.root + i) % 12 for i in ext}
-
-    def role(self, c, tonic: int) -> str:
-        r = self.roles.get((c.root - tonic) % 12, "other")
-        if self.role_needs_quality:
-            q = chord_quality(c)
-            if r == "D" and q != "dom":
-                return "other"
-            if r == "PD" and (c.root - tonic) % 12 == 2 and q not in ("m7", "hdim7", "m"):
-                return "other"
-        return r
-
-    def blue_pcs(self, tonic: int, minor: bool) -> frozenset:
-        return frozenset((tonic + i) % 12 for i in self.blue_notes.get("minor" if minor else "major", ()))
 
 
 def chord_quality(c) -> str:
@@ -190,7 +171,6 @@ _CP_DOMINANT = {"function": "D", "degree": 5}
 _TONIC = {"degree": 1, "function": "T"}            # a Picardy third is a tonic arrival too (kind picardy, function T)
 COMMON_PRACTICE = Style(
     name="common_practice",
-    roles={0: "T", 7: "D", 5: "PD", 2: "PD", 9: "TS", 8: "TS"},  # TS: tonic substitute (vi, or VI in minor)
     cadences={"PAC": Cadence("PAC", _CP_DOMINANT, _TONIC, frozenset({1}), "V (or V7) then I at the end of the line"),
               "IAC": Cadence("IAC", _CP_DOMINANT, _TONIC, frozenset({3, 5}), "V then I"),
               "HC": Cadence("HC", None, _CP_DOMINANT, frozenset({2, 5, 7}), "the line to end on V"),
@@ -202,16 +182,13 @@ COMMON_PRACTICE = Style(
 # docs/research/sources/2026-12-21-jazz-style/report.md, *Rules for our jazz profile*, electro_swing table.
 _ES_TONIC = frozenset({"maj", "m", "m6", "m7"})  # I, I6, I6/9, Imaj7; i, im6, im7 (not im(maj7))
 _ES_TONIC_MAJOR = frozenset({"maj"})             # in a major key only I, I6, I6/9, Imaj7: no minor tonic (review)
-# a dominant is a seventh chord: V7, the tritone substitute bII7 or the backdoor bVII7 (today's roles 7, 1, 10 with
-# role_needs_quality)
+# a dominant is a seventh chord: V7, the tritone substitute bII7 or the backdoor bVII7 (chord_menu entries and
+# dominant_needs_seventh)
 _ES_DOMINANT = {"function": "D", "quality": frozenset({"dom"}),
                 "kind": frozenset({"diatonic", "tritone_sub", "backdoor"})}
 _ES_CLOSE = {"degree": 1, "function": "T", "quality": _ES_TONIC, "quality_major": _ES_TONIC_MAJOR}
 ELECTRO_SWING = Style(
     name="electro_swing",
-    # bII7 (tritone substitute) and bVII7 (backdoor) are dominants too; role_needs_quality keeps D for
-    # dominant-quality chords and the ii as PD for m7, ø7 or m
-    roles={0: "T", 7: "D", 1: "D", 10: "D", 5: "PD", 2: "PD", 9: "TS", 8: "TS"},
     cadences={"PAC": Cadence("PAC", _ES_DOMINANT, _ES_CLOSE, frozenset({1}),
                              "V7 (or another dominant seventh: bII7, bVII7) then the tonic (i, im6, im7, "
                              "I, I6 or I6/9) at the end of the line"),
@@ -222,8 +199,15 @@ ELECTRO_SWING = Style(
               "DC": Cadence("DC", _ES_DOMINANT, {"degree": 6}, frozenset({1, 3, 6}), "V7 then vi (VI in minor)")},
     final="PAC", closing=frozenset({"PAC"}), open_=frozenset({"HC", "DC"}),
     # F10: today's roles read a tonic-rooted dominant seventh as T by its root; the menu keeps that reading
+    # F10: the tonic-rooted dominant seventh is a stable tonic; bII7 (the tritone substitute) and bVII7 (the
+    # backdoor dominant) are dominants wherever they go (F7: overrides, not a limit on which chords electro uses)
     chord_menu=(MenuEntry("I7", "diatonic", "T", "blues-tonic seventh: the tonic with a flat seventh, stable",
-                          "Electro swing"),),
+                          "Electro swing"),
+                MenuEntry("bII7", "tritone_sub", "D", "the tritone substitute (subV7): a dominant a semitone above "
+                          "the tonic", "Electro swing"),
+                MenuEntry("bVII7", "backdoor", "D", "the backdoor dominant: a dominant seventh on the flat seventh "
+                          "degree", "Electro swing")),
+    dominant_needs_seventh=True,         # V7, not V
     leading_tone_rises=False,            # the leading tone may stay, as the 7th of Imaj7
     seventh_falls=True,
     stress_on_beat=0.8,                  # pushes count as on the beat
@@ -233,7 +217,6 @@ ELECTRO_SWING = Style(
     section_bars_multiple=8,
     # ø7 (hdim7): +11, b13 from the research table (chord tones by quality); dim7: none
     extensions={"maj": (2, 9, 6), "dom": (2, 9), "m7": (2, 5), "m6": (2,), "hdim7": (5, 8)},
-    role_needs_quality=True,
     blue_notes={"major": (3, 6, 10), "minor": (6,)},  # b3, b5, b7 over a major key; b5 in minor
     min_syllable_s=0.11,                 # a sixteenth at 130 bpm is 0.115 s: swing patter fits
     push_offsets=(1.0, 0.5),             # an eighth or a sixteenth before a beat
