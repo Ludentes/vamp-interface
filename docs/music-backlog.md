@@ -176,6 +176,27 @@ Workarounds we should not need, kept here so they are ready if the main route st
   together with blues and jazz_standard. Step 1: research and audit of current support,
   `docs/research/2026-12-21-composer-fundamentals-audit.md`; then design (brainstorming), plan, build.
 
+- **Other fundamentals to review (Kirill: "Let's review what other fundamentals we are forgetting", 2026-12-21).**
+  Candidates, with a quick code check (`scripts/music_spec/`) where done:
+  - Scales and modes: only major and minor degree tables; no Dorian, Mixolydian, Phrygian, Lydian, harmonic/melodic
+    minor handling, pentatonic, blues scale (grep finds none). Modal and riff-based songs (rock, folk, funk) need them.
+  - Non-functional harmony: pedal points, ostinato/riff songs with no progression, power chords, quartal voicings,
+    harmonic rhythm that varies by section.
+  - Rhythm beyond the grid: triplets and tuplets inside simple meter, fermatas, ritardando/rubato, tempo changes by
+    section, pickup bars (none found in spec/staged).
+  - Form: sections exist per lyric line (verse/chorus), but intro/outro, pre-chorus, bridge, instrumental breaks,
+    AABA, 12-bar, key change for a last chorus, and endings (final cadence vs fade) are not first-class.
+  - Melody craft: motif and its development (repetition, sequence, variation), hook placement, phrase lengths other
+    than 2/4 bars (3- and 5-bar phrases), range and tessitura per voice type.
+  - Text setting: melisma vs syllabic as a style choice, repeated lines and words, rhyme placement, RU/EN stress
+    rules under syncopation.
+  - Texture and arrangement: second voice and harmonies, call and response, countermelody, bass line types (walking,
+    pedal, riff), instrumentation per style, section contrast and build.
+  - Dynamics and articulation: no dynamics, accents, staccato in the spec; the guide has one legato rule.
+  - Feel: groove microtiming templates (laid-back, ahead), humanised velocities.
+  - Voices: male/female ranges, duets.
+  - Scales beyond 12-TET: the quarter-tone branch exists as research; maqam and others not covered.
+  Folded into the fundamentals audit.
 - **Meters (Kirill asked 2026-12-21: how are other meters, e.g. 5/4, supported?)** Checked in code the same day:
   - Composer plan: `styles.METERS` allows 2/4, 3/4, 4/4, 6/8, 12/8 (common practice); electro-swing allows 4/4 only.
     5/4, 7/8 and other odd meters are rejected by `validate_plan` ("meter must be one of …").
