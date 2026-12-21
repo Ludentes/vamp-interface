@@ -31,7 +31,8 @@ from dataclasses import dataclass
 from fractions import Fraction
 from pathlib import Path
 
-from .harmony import KeySpec, analyse, nonchord_type, note_role, parse_key, unconfirmed_message
+from .harmony import (KeySpec, analyse, name_pc, nonchord_type, note_role, outer_voice_motion, parse_key,
+                      unconfirmed_message)
 from .lyrics import load_lyrics, norm
 from .spec import parse_chord
 from .meter import Metre, felt_position  # noqa: F401  (felt_position re-exported: callers import it from staged)
@@ -182,14 +183,18 @@ def validate_plan(lines: list[Line], a: dict) -> list[str]:
         v.append(f"meter must be one of {sorted(st.meters)}" + (f" (groupings: {listed})" if listed else "")
                  + in_style)
     try:
-        parse_key(str(p.get("key")))
+        k = parse_key(str(p.get("key")))
+        if k.mode not in st.modes:
+            v.append(f"key {p.get('key')!r}: {_mode_message(k, st)}")
     except Exception:
         v.append(f"key {p.get('key')!r} is not a key name like Eb or Cm")
     for i, l in enumerate(p.get("lines", [])):
         if l.get("key") is None:
             continue
         try:
-            parse_key(str(l["key"]))
+            k = parse_key(str(l["key"]))
+            if k.mode not in st.modes:
+                v.append(f"line {i + 1}: key {l['key']!r}: {_mode_message(k, st)}")
         except Exception:
             v.append(f"line {i + 1}: key {l['key']!r} is not a key name like Eb, Cm or F dorian")
         if 0 < i < len(lines) and lines[i - 1].section == lines[i].section:
@@ -279,6 +284,30 @@ def validate_plan(lines: list[Line], a: dict) -> list[str]:
     return v
 
 
+def _mode_message(k: KeySpec, st: Style) -> str:
+    return f"mode {k.mode} is not among the {st.name} style's modes {sorted(st.modes)}"
+
+
+_COUNT = {0: "no", 1: "one", 2: "two", 3: "three", 4: "four", 5: "five", 6: "six"}
+
+
+def _per_bar_message(st: Style) -> str:
+    """Today's "one or two chords per bar" for (1, 2); other ranges in the same words."""
+    lo, hi = st.harmonic_rhythm.per_bar
+    w = lambda n: _COUNT.get(n, str(n))  # noqa: E731
+    if lo == 0:
+        return f"at most {w(hi)} chords per bar (an empty bar holds the chord before it)"
+    return f"{w(lo)} or {w(hi)} chords per bar" if hi == lo + 1 else f"{w(lo)} to {w(hi)} chords per bar"
+
+
+def off_beat_changes(bars: list[list[str]], p: dict) -> list[int]:
+    """Bars (0-based) whose chords split the bar off its beats: a bar's chords divide it evenly; two chords split it
+    in halves (today's format, always allowed); more must each fall where the plan's meter has a beat (weight 0.5+)."""
+    metre, bar = plan_metre(p), bar_8ths(p["meter"])
+    return [b for b, chords in enumerate(bars) if len(chords) > 2
+            and any(metre.weight(k * bar / len(chords) / 2) < 0.5 for k in range(len(chords)))]
+
+
 def line_progression(a: dict, i: int):
     """harmony's reading of line i's chords in the line's key, the next line's first chord confirming the last."""
     H = a["harmony"]["lines"]
@@ -298,8 +327,17 @@ def validate_harmony(lines: list[Line], a: dict) -> list[str]:
         if len(bars) != pl["bars"]:
             v.append(f"line {i + 1}: {len(bars)} bars of chords, the plan says {pl['bars']}")
             continue
-        if any(not 1 <= len(b) <= 2 for b in bars):
-            v.append(f"line {i + 1}: one or two chords per bar")
+        lo, hi = st.harmonic_rhythm.per_bar
+        if any(not lo <= len(b) <= hi for b in bars):
+            v.append(f"line {i + 1}: {_per_bar_message(st)}")
+            continue
+        if not bars[0]:
+            v.append(f"line {i + 1}: the first bar of a line names its chord (a held bar may follow)")
+            continue
+        if st.harmonic_rhythm.on_beats_only and off_beat_changes(bars, p):
+            v.append(f"line {i + 1}: chords change on beats; bar(s) "
+                     f"{', '.join(str(b + 1) for b in off_beat_changes(bars, p))} split a bar of {p['meter']} "
+                     "off its beats")
             continue
         syms = [s for b in bars for s in b]
         key = line_key(a, i)
@@ -323,8 +361,14 @@ def validate_harmony(lines: list[Line], a: dict) -> list[str]:
         if not want.matches(approach, arrival, key):
             v.append(f"line {i + 1}: a {cad} needs {want.needs}; the line ends "
                      f"{syms[-2] + ' ' if len(syms) > 1 else ''}{syms[-1]}")
-        for j in prog.unconfirmed():
+        unconfirmed = prog.unconfirmed()
+        for j in unconfirmed:
             v.append(f"line {i + 1}: " + unconfirmed_message(prog.readings[j], key))
+        # the style's allow-list is allowed_kinds, never chord_menu (F7); an unconfirmed applied chord is named above
+        for j, r in enumerate(prog.readings):
+            if r.kind not in st.allowed_kinds and j not in unconfirmed:
+                v.append(f"line {i + 1}: {r.symbol} ({r.figure}, {r.kind}) is not among the {st.name} style's "
+                         "chord kinds")
         if st.voice_leading.six_four_check and prog.six_four_violations():
             v.append(f"line {i + 1}: a second-inversion chord must be cadential (I6/4 before V), passing or over a "
                      "pedal")
@@ -332,7 +376,7 @@ def validate_harmony(lines: list[Line], a: dict) -> list[str]:
         return v
     if H[-1]["cadence"] != st.final:
         v.append(f"the last line must end with a {st.final}: the song's full stop")
-    if not any(l["cadence"] in st.open_ for l in H[:-1]):
+    if st.open_line_required and not any(l["cadence"] in st.open_ for l in H[:-1]):
         v.append(f"no line ends open ({' or '.join(sorted(st.open_))}): without a question there is no answer, "
                  "every line sounds final")
     if st.start_on_tonic and not (first.function == "T" and first.degree == 1):
@@ -920,9 +964,15 @@ def validate_surface(lines: list[Line], a: dict) -> list[str]:
                 # the message names the non-chord type (brief, Task 13), then today's instruction
                 v.append(f"line {i + 1}, note {k + 1}: an {kind} non-chord tone (leapt into and out of); "
                          f"a note outside the chord must be reached or left by step")
+            elif prev != x[2] and kind not in st.voice_leading.nonchord_types:
+                v.append(f"line {i + 1}, note {k + 1}: a {kind} non-chord tone is not among the {st.name} style's "
+                         f"non-chord types ({', '.join(sorted(st.voice_leading.nonchord_types))})")
             if plan_metre(p).weight(fpos[k] / 2) == 1.0 and x[1] >= bar / 2 \
                     and (nxt is None or abs(nxt - x[2]) > 2):
                 v.append(f"line {i + 1}, note {k + 1}: a long dissonance on the downbeat that does not resolve by step")
+        if st.voice_leading.parallels == "forbid":
+            for k in parallel_chords(progs[i].readings, chord_times, sounding):
+                v.append(f"line {i + 1}: parallel fifths/octaves between melody and bass at chord {k + 1}")
         for k, x in enumerate(slots[:-1]):  # tendency tones resolve (handbook, *How chords resolve*)
             nxt = slots[k + 1][2]
             if nxt == x[2]:
@@ -969,6 +1019,19 @@ def validate_surface(lines: list[Line], a: dict) -> list[str]:
             v.append(f"the highest note is in line {peaks.index(max(peaks)) + 1}; the plan puts the climax in "
                      f"line {c + 1}")
     return v
+
+
+def parallel_chords(readings, chord_times, sounding) -> list[int]:
+    """Chord indices (0-based) reached in parallel fifths or octaves: the melody note sounding at each chord change
+    against the chord's bass (in the octave below middle C), as score_spec.outer_parallels measures it."""
+    pairs = [(sounding(ct), 48 + name_pc(readings[c].bass), c) for ct, c in chord_times]
+    out = []
+    for a_, b in zip(pairs, pairs[1:]):
+        if a_[0] is None or b[0] is None:
+            continue
+        if any(m.kind in ("parallel5", "parallel8") for m in outer_voice_motion([a_[0], b[0]], [a_[1], b[1]])):
+            out.append(b[2])
+    return out
 
 
 VALIDATORS = {"plan": validate_plan, "harmony": validate_harmony, "skeleton": validate_skeleton,

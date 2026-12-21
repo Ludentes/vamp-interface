@@ -26,7 +26,8 @@ MAX_LEAP = 12
 MAX_BREATHLESS_S = 10.0
 IN_KEY_MIN = 0.80
 GROUPS = ("text", "melody", "rhythm", "harmony")
-HELD_OUT = ("key_drift", "outer_parallels")   # reported, never in a mean or total
+HELD_OUT = ("key_drift", "outer_parallels", "sixteenth_density", "hypermeter_fit")   # reported, never in a mean
+#                                                                                       or total
 BAND = 0.05
 
 
@@ -315,8 +316,19 @@ def rhythm_scores(spec: Spec) -> dict[str, float]:
             continue  # a pushed stressed syllable belongs to the next beat; a named pattern is the style's own
         sync += offbeat_held(n.onset, n.dur, spec.bar_at(n.onset)[0], spec.metre_at(n.onset))
     sync_share = sync / len(spec.notes)
-    return {"duration_entropy": min(1.0, ent / math.log2(6)), "monotony": 1 - sum(runs) / len(runs),
-            "syncopation": 0.5 if sync_share == 0 else 0.5 + 0.5 * band(sync_share, *sr.band, 0.2)}
+    out = {"duration_entropy": min(1.0, ent / math.log2(6)), "monotony": 1 - sum(runs) / len(runs),
+           "syncopation": 0.5 if sync_share == 0 else 0.5 + 0.5 * band(sync_share, *sr.band, 0.2)}
+    if sr.sixteenth_density is not None:   # reported (held out) only for a style that names a band
+        out["sixteenth_density"] = band(sixteenth_share(spec), *sr.sixteenth_density, 0.2)
+    return out
+
+
+def sixteenth_share(spec: Spec) -> float:
+    """The share of notes that start on a sixteenth between eighths (an onset a sixteenth off the eighth grid): how
+    much of the line moves at the sixteenth level (sixteenth anticipations, patter)."""
+    if not spec.notes:
+        return 0.0
+    return sum(abs((n.onset * 4) % 2 - 1) < 1e-6 for n in spec.notes) / len(spec.notes)
 
 
 def harmony_scores(spec: Spec) -> dict[str, float]:
@@ -347,7 +359,7 @@ def harmony_scores(spec: Spec) -> dict[str, float]:
             changes += 1
         prev = c
     changes += 1  # the first chord of the song counts once, so a one-chord bar scores 1 change per bar
-    hr = band(changes / max(1, len(sung_bars)), 0.5, 2.0, 1.0)
+    hr = band(changes / max(1, len(sung_bars)), *st.harmonic_rhythm.band, 1.0)   # the style's band (0.5-2.0 default)
 
     roots = []
     for c in spec.chords:

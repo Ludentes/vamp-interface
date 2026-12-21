@@ -131,9 +131,18 @@ def test_line_key(lines8):
     assert staged.line_key(a, 3) == KeySpec("C", "major") and staged.line_key(a, 7) == KeySpec("G", "major")
 
 
-def test_plan_accepts_a_mode(lines8):
+def test_plan_accepts_a_mode(lines8, monkeypatch):
+    """A mode parses as a key (Task 13); since Task 29 the style's `modes` decides whether the plan may use it:
+    common practice keeps major and minor (spec *Style as data*), a style listing dorian accepts it."""
+    import dataclasses
+    from scripts.music_spec import styles
     a = plan_with_key_on_line(5)
     a["plan"]["key"] = "D dorian"
+    assert [v for v in validate_plan(lines8, a) if "key" in v] == \
+        ["key 'D dorian': mode dorian is not among the common_practice style's modes ['major', 'minor']"]
+    monkeypatch.setitem(styles.STYLES, "with_dorian", dataclasses.replace(
+        styles.COMMON_PRACTICE, name="with_dorian", modes=frozenset({"major", "minor", "dorian"})))
+    a["style"] = "with_dorian"
     assert not any("key" in v for v in validate_plan(lines8, a))
 
 
