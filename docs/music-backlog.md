@@ -215,6 +215,17 @@ Workarounds we should not need, kept here so they are ready if the main route st
   music theory. But I do understand algebra." Reviewability by the owner in algebraic terms counts for the core;
   the comparison sketches it (objects, operations, a glossary from named devices to algebra) and checks prior art
   (pitch-class set theory, neo-Riemannian PLR, Lewin's transformational theory, Tymoczko, Mazzola).
+- **Why we are not using all of music21 (Kirill asked, 2026-12-21).** Checked in the repo the same day: music21 is used
+  only at the edges — MusicXML export and read-back (`to_musicxml.py`), the phrase corpus and its key estimate
+  (`phrase_corpus.py`), score parsing in the harness (`music_eval/evaluate.py`), the build env. The v2 design
+  (`2026-12-20-music-studio-pipeline-design-v2.md`, *The theory layer*) planned music21 for the theory itself: Roman
+  numerals and key estimation, `voiceLeading` checks, neo-Riemannian transforms. But the song-spec scorer (3235ec39) and
+  the staged composer (28d9de6d), both built 2026-12-20, wrote their own chord parser, function-from-root rule, beat
+  weights and scale tables, and nobody went back to the plan. That is the process gap: a design said "use the
+  library", the implementation hand-rolled it under time pressure, and no review compared code to design. Whether
+  music21 really has everything is not yet established: it is a representation and analysis library, so it should
+  cover keys and modes, Roman numerals incl. applied chords, meters with groupings, tuplets; it does not generate songs,
+  play accompaniment, swing, or set text. The comparison is probing it on the audit's failing cases.
 - **Other fundamentals to review (Kirill: "Let's review what other fundamentals we are forgetting", 2026-12-21).**
   Candidates, with a quick code check (`scripts/music_spec/`) where done:
   - Scales and modes: only major and minor degree tables; no Dorian, Mixolydian, Phrygian, Lydian, harmonic/melodic
