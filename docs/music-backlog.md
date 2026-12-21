@@ -81,13 +81,21 @@ when it is done.
 - Expression-capable guide singers (2026-12-21, Kirill: Oktyabrina "is a go", electro-swing stays priority): Oktyabrina
   (tension, voicing; commercial needs permission) and CHiAKi (breathiness, tension; commercial-clear) as RU guide arms.
 
-- Voicebank internals and "Frankensteins" (Kirill, 2026-12-21): understand embeddings, layers and networks of the
-  DiffSinger banks; combine parts across banks the way StyleGAN mixes W/style vectors (voice-colour embeds across banks,
-  swapped vocoders/variance/pitch models, weight mixing if banks share a base). Research running:
-  `docs/research/2026-12-21-diffsinger-voicebank-architecture.md`, archive `exp_output/diffsinger_arch/`.
-- Embedding travel / voice morphing (Kirill, 2026-12-21: "Can we morph from one voice to another?"): within a bank via
-  per-frame voice-colour curves (interpolate and extrapolate spk_embed); across banks only if embed spaces are shared,
-  else a learned mapping, a joint multi-speaker model, or voice conversion with a time-varying reference. Same research.
+- Voicebank internals, Frankensteins, voice travel: **researched**, `docs/research/2026-12-21-diffsinger-voicebank-architecture.md`
+  (archive `exp_output/diffsinger_arch/`). No shared base or embed space across banks; vocoders swap freely; no LoRA
+  exists. Follow-ups:
+  - **Listen: Awata + CHiAKi vocoder** (`exp_output/diffsinger_arch/listen/probe_c04.mp3` vs `probe_c01.mp3`); if not
+    worse, A/B it as the guide vocoder through ACE (Apache-2.0, removes the NC-vocoder question). One config line.
+  - **CHiAKi variance curves in the headless renderer**: run its variance model, randomise per-phrase TENC/BREC offsets
+    like the P2 vibrato; the commercial-clear expressive guide. Needs `Program.cs` (owned by the guide-singers agent).
+  - **Awata custom voice colours**: write mixed `.emb` files (within ~1.5x of a stored colour; extrapolation saturates)
+    and pick by ear and by ACE copy metrics.
+  - **Seeded renders**: DiffSinger's flow sampler draws fresh noise per render (run-to-run vowel-envelope distance about
+    half a voice-colour step); seed or fix the noise before fine A/B work on voice colours.
+  - **Cross-voice morph** only through SVC with an interpolated speaker vector (with P3), or a jointly trained bank.
+  - **Own licensed voicebank** (contracted singer, 0.5-3 h, tension+voicing on): only if the cheaper levers leave ACE
+    copying synthetic artefacts.
+  - Oktyabrina/Daisuke: every lever, including vocoder swap, stays private until the author grants commercial permission.
 
 ## Melody gate for humanised guides
 

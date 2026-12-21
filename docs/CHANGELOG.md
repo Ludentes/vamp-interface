@@ -8,6 +8,11 @@ Major documentation changes, newest first. Research docs are append-only evidenc
 
 
 
+## 2026-12-21 — DiffSinger voicebank architecture
+
+- `docs/research/2026-12-21-diffsinger-voicebank-architecture.md`: architecture of the four installed banks from their ONNX graphs and openvpi source, inference and training levers, cross-bank swap table, embed travel probe, licences per lever, ranked recommendation; archive `exp_output/diffsinger_arch/`, sources `docs/research/sources/2026-12-21-diffsinger-architecture/`.
+- Topic index entry and backlog follow-ups (CHiAKi vocoder on Awata, CHiAKi variance curves, Awata colour mixes, seeded renders).
+
 ## 2026-12-21 — English guide pitch model
 
 - `docs/research/2026-12-21-guide-pitch-model-en.md`: pitch-model guides, gates, K=2 takes vs baseline, the kappa
