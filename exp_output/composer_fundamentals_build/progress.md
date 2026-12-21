@@ -30,3 +30,10 @@ One line per finished task: date, task, commit, tests, what was written outside 
 - 2026-12-21 Task 25 meter through guide/caption/ACE drivers: 7181a07e; tests/ace_cover 41 passed; no ACE run
 - 2026-12-21 Task 26 meter properties + round trip groups + handbook rows: c15ed4d8; music_spec+music_symbolic 1294 passed
 - 2026-12-21 Task 27 meter score-change report + slice gate: --diff --against f83a9d5e no differences; gate 1335 passed, 117 skipped in 38.4s
+- 2026-12-21 Task 28 Style as data: fabd2c5f; test_style_data 8 passed; music_spec+music_symbolic 1302 passed; --diff no differences; outside commits: none
+- 2026-12-21 Task 29 validators read style fields: 114789f7; test_style_rules 15 passed; music_spec+music_symbolic 1317 passed; --diff no differences; outside commits: none
+- 2026-12-21 Task 30 form templates: 54095072; test_form 12 passed; music_spec+music_symbolic 1330 passed; --diff no differences; outside commits: none
+- 2026-12-21 Task 31 new profiles: c78fc7a4; test_new_styles 15 passed; --diff no differences; outside commits: scratch/t31_iterate.py (fixture iteration driver)
+- 2026-12-21 Task 32 briefs + handbook: e56a22bb; test_briefs 8 passed; --diff no differences; nothing fetched (URLs in commit body)
+- 2026-12-21 Task 33 (partitura tension curve): DEFERRED per the slice-3 brief; not run
+- 2026-12-21 Task 34 score-change doc (Style and form slice): --diff/--table vs c8f97bdd no differences; gate 1396 passed, 117 skipped (scratch/t34_gate.txt)

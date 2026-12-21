@@ -468,3 +468,58 @@ Test changes (old tests whose expectations or imports moved; no expectation loos
 
 Slice gate: `.venv-music/bin/python -I -m pytest tests/music_spec tests/music_symbolic tests/ace_cover -q` →
 **1335 passed, 117 skipped in 38.4 s** (`exp_output/composer_fundamentals_build/scratch/t27_gate.txt`).
+
+## Style and form slice
+
+Tasks 28 to 32 (commits fabd2c5f..e56a22bb): `Style` as data (harmonic rhythm, voice leading, modes, allowed
+kinds, chord scales, texture, feel), validators that read it, form templates (`twelve_bar_aab`, `aaba_32`,
+`vamp_16_aabb`), sentence and period phrase types, hypermeter, the `blues`, `jazz_standard` and
+`modal_soul_jazz` profiles, and briefs that print each style's menu, cadences, template, modes and rhythm devices.
+Task 33 (the partitura tension curve) is deferred and was not run.
+
+No score changed. `style_regression --diff --against c8f97bdd` (the slice start) prints **no differences**
+(`exp_output/composer_fundamentals_build/scratch/t34_diff.txt`); the guard also printed no differences after each
+of Tasks 28 to 32. Every new score field is held out of the means: `sixteenth_density` and `hypermeter_fit` are
+in `HELD_OUT` and reported only when the style sets a density band or a hypermeter, which no common-practice or
+electro-swing draft does; the harmonic-rhythm band now comes from the style, with the same values as before. No
+snapshot was rewritten.
+
+`style_regression --table --against c8f97bdd` (`scratch/t34_table.txt`):
+
+| draft | pass | failing gates | group means | changed scores |
+|---|---|---|---|---|
+| v3_en_c1 | yes | none | harmony 0.88; melody 0.96; rhythm 0.77; text 1.00 | none |
+| v3_en_c1f | yes | none | harmony 0.88; melody 0.96; rhythm 0.77; text 1.00 | none |
+| v3_en_c2 | yes | none | harmony 0.80; melody 0.94; rhythm 0.67; text 1.00 | none |
+| v3_en_c2f | yes | none | harmony 0.76; melody 0.92; rhythm 0.67; text 1.00 | none |
+| v3_en_c3 | yes | none | harmony 0.93; melody 0.95; rhythm 0.64; text 1.00 | none |
+| v3_en_c3f | yes | none | harmony 0.93; melody 0.95; rhythm 0.64; text 1.00 | none |
+| v3_ru_c1 | yes | none | harmony 0.86; melody 0.95; rhythm 0.77; text 1.00 | none |
+| v3_ru_c1f | yes | none | harmony 0.87; melody 0.96; rhythm 0.77; text 1.00 | none |
+| v3_ru_s1 | yes | none | harmony 0.87; melody 0.96; rhythm 0.92; text 1.00 | none |
+| v3_ru_s2 | yes | none | harmony 0.76; melody 0.92; rhythm 0.81; text 0.99 | none |
+| es_en_a1 | yes | none | harmony 0.86; melody 0.96; rhythm 0.60; text 1.00 | none |
+| es_en_a2 | yes | none | harmony 0.94; melody 0.93; rhythm 0.90; text 0.95 | none |
+| es_ru_a1 | yes | none | harmony 0.87; melody 0.96; rhythm 0.74; text 1.00 | none |
+
+Test changes (old tests whose expectations or setup moved; no expectation loosened):
+
+- `test_electro_swing.py`: `Style.leading_tone_rises` and `Style.seventh_falls` moved to
+  `Style.voice_leading` (`VoiceLeading.leading_tone_rises`, `.sevenths_fall`). Same values asserted.
+- `test_electro_texture.py`, `test_build_refuses_a_style_without_a_texture`: the texture is now the profile's
+  `texture` field, not a table in `accomp.py`, so the injected style names an unbuilt texture (`jazz_swing`)
+  to keep testing the refusal.
+- `test_staged_harmony.py`, `test_plan_accepts_a_mode`: common practice now checks the key's mode against
+  `Style.modes` (major, minor), so `F dorian` is refused there; the test monkeypatches a style that lists dorian
+  and asserts it is accepted (the mode parsing it tested is unchanged), and common practice's refusal is asserted
+  in `test_style_rules.py`.
+- `test_electro_review.py`, `test_unknown_style_in_later_validators_is_a_plain_language_error`: the "known
+  styles" list in the message grew by the three new profiles; the test now builds the list from `STYLES`.
+
+Brief deviation: `test_new_styles.py::test_blues_stanza_fails_common_practice` asserts the plan message
+("template must be one of ['free'] in the common_practice style") and the applied-chord message for F7, not the
+brief's "chords must match": under common practice the per-line violations stop `validate_harmony` before the
+group rule runs, so that message is unreachable for this fixture. It is pinned in `test_form.py` instead.
+
+Slice gate: `.venv-music/bin/python -I -m pytest tests/music_spec tests/music_symbolic tests/ace_cover -q` →
+**1396 passed, 117 skipped in 53.6 s** (`exp_output/composer_fundamentals_build/scratch/t34_gate.txt`).
