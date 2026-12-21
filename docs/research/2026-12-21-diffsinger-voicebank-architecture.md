@@ -334,3 +334,16 @@ Ranked by expected gain per cost:
 7. **Not recommended**: rebuilding Awata's ckpt from ONNX to add tension (legal for Awata but needs singing data of
    Awata's six source datasets, some non-commercial, and a reconstruction step nobody has published); any
    Oktyabrina/Daisuke lever before permission; cross-bank weight mixing (no shared base).
+
+## Listening verdict (Kirill, 2026-12-21)
+
+`probe_c01` (Awata native), `probe_c04` (Awata + CHiAKi vocoder) and `probe_t01` (Awata colour travel original →
+vivid → mature): "I can't tell the difference between the 3."
+
+- The vocoder swap and Awata's own voice colours are not levers on how synthetic the guide sounds. Steps 2 (CHiAKi
+  vocoder on Awata) and 4 (new Awata colour embeds) drop out of the ranked list.
+- Within-bank colour travel is too small a move to matter; a morph worth hearing would have to cross voices (a joint
+  model or voice conversion).
+- What is left, in order: pitch work (kept), a different singer with expression inputs (CHiAKi, Oktyabrina; running in
+  `exp_output/guide_singers_ru/`), conversion into ACE's own voice (P3), and removing the audio guide altogether
+  (`2026-12-21-ace-direct-conditioning.md`).
