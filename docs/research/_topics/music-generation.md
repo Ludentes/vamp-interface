@@ -352,3 +352,5 @@ Chopin left-hand voicing; VirtuosoNet fallback; the microtone route (DiffSinger 
 1:20 and the "truncated notes / stumbles" in the sung preview. (Decided 2026-12-20: third-party page copies
 are local-only, git-ignored under `docs/research/sources/`; "reviews as subagents" stays out of the global
 CLAUDE.md for now.)
+
+**Composer fundamentals score changes (2026-12-21)** (`2026-12-21-composer-fundamentals-score-changes.md`): the ledger of every style-regression snapshot change while the composer fundamentals are built on music21, with one justification line per change and the spec amendments made during planning.

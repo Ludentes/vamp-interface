@@ -36,3 +36,17 @@ def test_snapshot_covers_the_committed_sets(snap):
     assert len(snap["validators"]) >= 30
     assert any("umka_v3b" in k or "v3b_" in k for k in snap["validators"])
     assert any("umka_v3/" in k for k in snap["drafts"])
+
+
+def test_snapshot_covers_electro_swing(snap):
+    assert any(k.startswith("exp_output/electro_swing/acceptance/staged/") for k in snap["validators"])
+    assert sum(k.startswith("exp_output/electro_swing/acceptance/drafts/") for k in snap["drafts"]) == 3
+    assert sum("drafts/umka_v3/" in k for k in snap["drafts"]) == 10
+
+
+def test_diff_lists_changed_added_removed():
+    old = {"drafts": {"a": {"x": 1, "y": [1]}, "gone": {}}}
+    new = {"drafts": {"a": {"x": 2, "y": [1]}, "new": {}}}
+    out = R.diff(old, new)
+    assert "drafts a x: 1 -> 2" in out and "drafts gone: removed" in out and "drafts new: added" in out
+    assert len(out) == 3

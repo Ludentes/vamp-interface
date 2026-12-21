@@ -1,8 +1,9 @@
 """Regression snapshot for the style refactor (electro-swing design, *Testing*: "Regression first").
 
 Runs every stage validator on every committed staged-artifact set (exp_output/song_spec/staged/*,
-exp_output/final_v3/staged/*: artifacts.json and r1_artifacts.json), and score_spec + phrase_check on every
-committed draft (data/song_spec/drafts/**/*.abc). Writes the violation lists and score numbers, so a refactor that
+exp_output/final_v3/staged/*, exp_output/electro_swing/acceptance/staged/*: artifacts.json and r1_artifacts.json),
+and score_spec + phrase_check on every committed draft (data/song_spec/drafts/**/*.abc and the electro-swing
+acceptance drafts). Writes the violation lists and score numbers, so a refactor that
 must not change common-practice behaviour can be checked to the last digit.
 
 Also snapshots rhythm_feasible over a fixed grid of stress patterns (the plan stage's search), because the push
@@ -11,6 +12,8 @@ rule changes that search.
 Usage:
     python -m scripts.music_spec.style_regression            # compare with the snapshot, exit 1 on a difference
     python -m scripts.music_spec.style_regression --write    # (re)write the snapshot
+    python -m scripts.music_spec.style_regression --diff     # one line per changed entry, exit 1 if any
+    python -m scripts.music_spec.style_regression --diff --against REV   # compare with the snapshot at REV
 """
 from __future__ import annotations
 
@@ -26,7 +29,10 @@ from .spec import load_draft
 
 REPO = Path(__file__).resolve().parents[2]
 SNAP_DIR = REPO / "tests/music_spec/snapshots"
-ARTIFACT_ROOTS = ("exp_output/song_spec/staged", "exp_output/final_v3/staged")
+ARTIFACT_ROOTS = ("exp_output/song_spec/staged", "exp_output/final_v3/staged",
+                  "exp_output/electro_swing/acceptance/staged")
+DRAFT_ROOTS = ("data/song_spec/drafts", "exp_output/electro_swing/acceptance/drafts")
+PARTS = ("validators", "drafts", "feasibility")
 
 
 def tracked(pattern_dirs: tuple[str, ...], suffixes: tuple[str, ...]) -> list[Path]:
@@ -101,7 +107,7 @@ def feasibility_grid() -> dict:
 
 def snapshot() -> dict[str, dict]:
     validators = {str(p.relative_to(REPO)): validate_set(p) for p in artifact_sets()}
-    drafts = {str(p.relative_to(REPO)): draft_scores(p) for p in tracked(("data/song_spec/drafts",), (".abc",))}
+    drafts = {str(p.relative_to(REPO)): draft_scores(p) for p in tracked(DRAFT_ROOTS, (".abc",))}
     return {"validators": validators, "drafts": drafts, "feasibility": feasibility_grid()}
 
 
@@ -109,11 +115,68 @@ def dump(x) -> str:
     return json.dumps(x, ensure_ascii=False, indent=1, sort_keys=True, default=str) + "\n"
 
 
+def _leaves(x, path: tuple) -> dict[tuple, object]:
+    if isinstance(x, dict):
+        out = {}
+        for k, v in x.items():
+            out.update(_leaves(v, path + (str(k),)))
+        return out or {path: x}
+    if isinstance(x, list) and x:
+        out = {}
+        for i, v in enumerate(x):
+            out.update(_leaves(v, path + (str(i),)))
+        return out
+    return {path: x}
+
+
+def diff(old: dict[str, dict], new: dict[str, dict]) -> list[str]:
+    """One line per changed leaf (`"{part} {key} {path}: {old!r} -> {new!r}"`), plus `added` / `removed` per entry.
+
+    Dicts and lists are walked by key / index; the path is joined with spaces."""
+    out = []
+    for part in sorted(set(old) | set(new)):
+        o, n = old.get(part, {}), new.get(part, {})
+        for key in sorted(set(o) | set(n)):
+            if key not in n:
+                out.append(f"{part} {key}: removed")
+            elif key not in o:
+                out.append(f"{part} {key}: added")
+            elif o[key] != n[key]:
+                lo, ln = _leaves(o[key], ()), _leaves(n[key], ())
+                for path in sorted(set(lo) | set(ln)):
+                    a, b = lo.get(path, "<absent>"), ln.get(path, "<absent>")
+                    if a != b:
+                        out.append(f"{' '.join((part, key, *path))}: {a!r} -> {b!r}")
+    return out
+
+
+def stored(against: str | None = None) -> dict[str, dict]:
+    """The snapshot files from the working tree, or from `git show REV:<path>` when `against` is given."""
+    out = {}
+    for part in PARTS:
+        path = SNAP_DIR / f"style_regression_{part}.json"
+        if against:
+            rel = path.relative_to(REPO).as_posix()
+            text = subprocess.run(["git", "show", f"{against}:{rel}"], cwd=REPO, capture_output=True, text=True,
+                                  check=True).stdout
+        else:
+            text = path.read_text(encoding="utf-8")
+        out[part] = json.loads(text)
+    return out
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--write", action="store_true")
+    ap.add_argument("--diff", action="store_true", help="print one line per changed entry; exit 1 if any")
+    ap.add_argument("--against", metavar="REV", help="read the snapshot files from this git revision")
     a = ap.parse_args(argv)
     snap = snapshot()
+    if a.diff:
+        # through dump/loads so the comparison sees what --write would store (tuples as lists, keys as str)
+        lines = diff(stored(a.against), {k: json.loads(dump(v)) for k, v in snap.items()})
+        print("\n".join(lines) if lines else "no differences")
+        return 1 if lines else 0
     if a.write:
         SNAP_DIR.mkdir(parents=True, exist_ok=True)
         for k, v in snap.items():

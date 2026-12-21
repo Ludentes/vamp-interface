@@ -91,3 +91,7 @@ music_symbolic, final_v3 builds and guides). Deleted outright as regenerable: th
 Python tests for the music code run in one fixed venv, `.venv-music` (git-ignored), instead of
 `uv run --no-project --with torch ...`: each new `--with` mix unpacked another full torch set into the uv cache
 (about 22 GB in one day).
+
+music21 is pinned at 10.5.2 in `.venv-music` (the version the composer-fundamentals probes were measured on):
+`uv pip install --python /home/newub/w/vamp-interface/.venv-music/bin/python music21==10.5.2`;
+`tests/music_spec/test_theory_env.py` fails when the installed version differs.
