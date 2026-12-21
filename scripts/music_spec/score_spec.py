@@ -16,7 +16,7 @@ from pathlib import Path
 from . import abc_native
 from .lyrics import dictionary_problems, norm
 from .spec import Spec, load_draft, syllable_tokens
-from .styles import COMMON_PRACTICE, get_style
+from .styles import COMMON_PRACTICE, chord_quality, get_style
 
 VOICE_RANGE = (57, 81)          # A3–A5, female lyric voice
 MIN_SYLLABLE_S = COMMON_PRACTICE.min_syllable_s  # the common-practice floor; G5 reads the spec's style
@@ -130,6 +130,16 @@ def gates(spec: Spec) -> dict[str, str | None]:
         if spec.seconds(n.dur) > MAX_BREATHLESS_S:
             problems.append(f"single note of {spec.seconds(n.dur):.1f}s at q{n.onset:g}")
     g["G5_singable"] = "; ".join(problems[:4]) + (f" (+{len(problems) - 4} more)" if len(problems) > 4 else "") if problems else None
+
+    # G6 the song's push cap, only for a style with pushes (common practice keeps its five gates): the same share
+    # validate_rhythm enforces on staged drafts, so a hand-made or YuE draft cannot buy stress fit with pushes
+    st = get_style(spec.style)
+    if st.push_offsets:
+        n_stressed = sum(s.stressed for s in lyr.syllables) if lyr is not None and g["G1_lyrics"] is None else 0
+        n_pushed = len(spec.felt_onsets())
+        g["G6_pushes"] = (f"{n_pushed} of {n_stressed} stressed syllables pushed ({100 * n_pushed / n_stressed:.0f} %); "
+                          f"the {st.name} style allows at most {100 * st.max_push_share:.0f} %"
+                          if n_stressed and n_pushed / n_stressed > st.max_push_share + 1e-9 else None)
     return g
 
 
@@ -288,6 +298,14 @@ def rhythm_scores(spec: Spec) -> dict[str, float]:
 
 
 def harmony_scores(spec: Spec) -> dict[str, float]:
+    st = get_style(spec.style)
+    blue = st.blue_pcs(spec.tonic, spec.minor)
+
+    def fits(pitch: int, c) -> bool:
+        """A chord tone, an extension the style sings as one, or a blue note over a tonic or dominant chord (the
+        stage validator's rule); for common practice exactly c.pcs."""
+        pc = pitch % 12
+        return pc in st.chord_tones(c) or (pc in blue and st.role(c, spec.tonic) in ("T", "D"))
     felt = spec.felt_pitch_onsets()  # a push counts for the pitch only when the note itself reaches the beat
     strong = [n for n in spec.notes if spec.metric_weight(felt.get(id(n), n.onset)) >= 0.5]
     tot = sum(n.dur for n in strong)
@@ -297,7 +315,7 @@ def harmony_scores(spec: Spec) -> dict[str, float]:
         cuts = [n.onset] + [c.time for c in spec.chords if f < c.time < n.onset + n.dur] + [n.onset + n.dur]
         for t0, t1 in zip(cuts, cuts[1:]):
             c = spec.chord_at(max(t0, f))
-            good += (t1 - t0) if c and n.pitch % 12 in c.pcs else 0.0
+            good += (t1 - t0) if c and fits(n.pitch, c) else 0.0
     fit = good / tot if tot else 0.0
 
     sung_bars = [b for b in spec.bars if any(b[0] <= n.onset < b[0] + b[1] for n in spec.notes)]
@@ -317,7 +335,9 @@ def harmony_scores(spec: Spec) -> dict[str, float]:
     moves = [(b - a) % 12 for a, b in zip(roots, roots[1:])]
     bass = sum(m in (1, 2, 10, 11, 5, 7) for m in moves) / len(moves) if moves else 0.0
 
-    # cadence at each section end and at the end of the draft
+    # cadence at each section end and at the end of the draft. Approach from V or IV; a style whose roles make
+    # other roots dominants (electro_swing: bII7, bVII7) also accepts those as dominant-seventh chords
+    other_dominants = {r for r, role in st.roles.items() if role == "D"} - {7}
     ends = []
     bounds = [t for t, _ in spec.sections[1:]] + [spec.bars[-1][0] + spec.bars[-1][1]]
     starts = [0.0] + bounds[:-1]
@@ -336,7 +356,9 @@ def harmony_scores(spec: Spec) -> dict[str, float]:
             continue
         tonic = final.root == spec.tonic and final.triad.endswith("m") == spec.minor
         dom = final.root == (spec.tonic + 7) % 12
-        approach = bool(before) and before[-1].root in ((spec.tonic + 7) % 12, (spec.tonic + 5) % 12)
+        approach = bool(before) and (before[-1].root in ((spec.tonic + 7) % 12, (spec.tonic + 5) % 12)
+                                     or (before[-1].root - spec.tonic) % 12 in other_dominants
+                                     and chord_quality(before[-1]) == "dom")
         is_last = i == len(bounds) - 1
         ends.append(0.7 * tonic + 0.3 * (approach and tonic) + (0.5 * dom if (dom and not is_last) else 0))
     cad = sum(min(1.0, e) for e in ends) / len(ends) if ends else 0.0

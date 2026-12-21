@@ -260,3 +260,50 @@ def test_common_practice_brief_keeps_the_nocturne_description():
     assert f"The song: {staged_run.SONG} Language" in p
     assert staged_run.song_for("common_practice") == staged_run.SONG
     assert staged_run.prompt("plan", lines, {}, "en", "", None, song="Custom.").count("The song: Custom.") == 1
+
+
+# ---- design gap: score_spec applies the style's own yardsticks ----------------------------------------------
+# Lead-sheet durations are eighths; Spec times are quarters.
+
+def test_score_spec_gate_enforces_the_push_cap(tmp_path):
+    """'light' at q1.5 held over beat 3 and 'low' at q3.5 held over the barline: 2 of 2 stressed syllables pushed,
+    over electro_swing's 30 %. Common practice has no push gate at all (its gate keys are unchanged)."""
+    pushed = "chords: C | C\nthe:E4:3 light:G4:3 is:E4:1 low:C4:9"
+    s = spec_from_lead(tmp_path, pushed)
+    assert "G6_pushes" not in score_spec.gates(s)
+    s.style = "electro_swing"
+    assert len(s.felt_onsets()) == 2
+    g = score_spec.gates(s)["G6_pushes"]
+    assert g == "2 of 2 stressed syllables pushed (100 %); the electro_swing style allows at most 30 %", g
+    assert not score_spec.score(s)["pass"]
+    straight = spec_from_lead(tmp_path, "chords: C | C\nthe:E4:2 light:G4:2 is:E4:2 low:C4:10", style="electro_swing")
+    assert score_spec.gates(straight)["G6_pushes"] is None
+
+
+def test_chord_tone_fit_counts_the_styles_extensions_and_blue_notes(tmp_path):
+    body = "chords: C | C\nthe:E4:2 light:{p}:2 is:E4:2 low:C4:10"
+    for pitch in ("D4", "Eb4"):   # the 9th of a major chord; the blue third over the tonic
+        s = spec_from_lead(tmp_path, body.format(p=pitch))
+        cp = score_spec.harmony_scores(s)["chord_tone_fit"]
+        s.style = "electro_swing"
+        assert score_spec.harmony_scores(s)["chord_tone_fit"] > cp, pitch
+
+
+def test_chord_tone_fit_blue_note_over_a_predominant_is_still_a_miss(tmp_path):
+    s = spec_from_lead(tmp_path, "chords: F | C\nthe:A4:2 light:Eb4:2 is:F4:2 low:C4:10")
+    cp = score_spec.harmony_scores(s)["chord_tone_fit"]
+    s.style = "electro_swing"
+    assert score_spec.harmony_scores(s)["chord_tone_fit"] == cp
+
+
+@pytest.mark.parametrize("approach,cp,es", [
+    ("Db7", 0.7, 1.0),   # bII7, the tritone substitute
+    ("Bb7", 0.7, 1.0),   # bVII7, the backdoor dominant
+    ("Db", 0.7, 0.7),    # a bII triad is no dominant
+    ("G7", 1.0, 1.0),    # V7 as before
+])
+def test_cadence_score_accepts_the_styles_dominant_approaches(tmp_path, approach, cp, es):
+    s = spec_from_lead(tmp_path, f"chords: C | {approach} | C\nthe:E4:2 light:G4:2 is:E4:4 low:C4:16")
+    assert score_spec.harmony_scores(s)["cadence"] == pytest.approx(cp)
+    s.style = "electro_swing"
+    assert score_spec.harmony_scores(s)["cadence"] == pytest.approx(es)

@@ -8,3 +8,4 @@
 - finding 5 (align CLI): argparse, --style, default from sidecar then .lead header; style kept in the rewritten sidecar only when one was chosen/found (plain drafts unchanged); 3 tests (failed before)
 - finding 6 (nocturne brief): staged_run.SONGS/song_for; prompt/run/--song default None -> style's description; common-practice brief byte-identical vs 4aed027 (probe brief_unchanged_for_common_practice.py: identical); 2 tests
 - suite 488 passed 1 skipped
+- finding 7 (score_spec yardsticks): gate G6_pushes only for push styles; chord_tone_fit counts style chord_tones + blue notes over T/D; cadence approach accepts bII7/bVII7 (style roles D, dominant quality). 7 tests (4 failed before, controls passed); suite 492 passed 1 skipped, snapshot unchanged
