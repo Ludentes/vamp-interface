@@ -3,7 +3,9 @@
 Sidecar `<draft>.lyrics.json`:
     {"lyrics": "data/song_spec/lyrics/umka.ru.txt",
      "lines": ["В тём ных за лах ...", ...],
-     "style": "electro_swing"}          # optional: a styles.py profile; absent = common practice
+     "style": "electro_swing",          # optional: a styles.py profile; absent = common practice
+     "keys": [[0.0, "F dorian"], [32.0, "G dorian"]]}   # optional: declared keys (harmony.KeySpec names) by
+                                        # start in quarters; absent = the ABC K: fields (major/minor)
 One string per lyric line; whitespace-separated tokens, one per sounding vocal note
 (ties merged): a syllable, or "_" for a melisma continuation. Lines are consecutive.
 """
@@ -16,6 +18,7 @@ from fractions import Fraction
 from pathlib import Path
 
 from . import abc_native
+from .harmony import KeySpec, analyse, parse_key
 from .lyrics import Lyrics, load_lyrics, norm
 from .styles import felt, get_style
 
@@ -221,6 +224,16 @@ class Spec:
     lyrics: Lyrics | None = None
     abc_text: str = ""
     style: str = "common_practice"  # name of a styles.Style profile; set from the sidecar by attach_sidecar
+    keys: list = field(default_factory=list)      # [(start in quarters, KeySpec)]: the declared keys (load_draft)
+    abc_keys: list = field(default_factory=list)  # [(start in quarters, ABC K: string)] as the ABC wrote them
+
+    def key_at(self, t: float) -> KeySpec:
+        """The declared key in force at time t (quarters); the ABC's first K: when no keys are known."""
+        active = None
+        for start, k in self.keys:
+            if start <= t + 1e-9:
+                active = k
+        return active if active is not None else parse_key(self.key)
 
     @property
     def tonic(self) -> int:
@@ -336,7 +349,7 @@ class Spec:
     def copy(self, **kw) -> "Spec":
         notes = [replace(n) for n in self.notes]
         return replace(self, notes=notes, chords=list(self.chords), bars=list(self.bars),
-                       sections=list(self.sections), **kw)
+                       sections=list(self.sections), keys=list(self.keys), abc_keys=list(self.abc_keys), **kw)
 
 
 def section_starts(text: str) -> list[tuple[float, str]]:
@@ -367,8 +380,13 @@ def from_abc(text: str, name: str = "draft") -> Spec:
     notes = [Note(float(t), int(p), float(d)) for t, p, d in v.notes]
     chords = [parse_chord(float(t), s) for t, s in v.chords]
     bars = [(float(s), float(l), tuple(m)) for s, l, m in v.bars]
-    spec = Spec(name, score.bpm, v.keys[0][1], bars, notes, chords, section_starts(text), abc_text=text)
-    spec.key_changes = len({k for _, k in v.keys}) - 1  # G0 rejects these: scale and tonic are global
+    abc_keys = []
+    for t, k in v.keys:
+        if not abc_keys or abc_keys[-1][1] != k:
+            abc_keys.append((float(t), k))
+    spec = Spec(name, score.bpm, v.keys[0][1], bars, notes, chords, section_starts(text), abc_text=text,
+                abc_keys=abc_keys)
+    spec.keys = [(t, parse_key(k)) for t, k in abc_keys]   # major/minor from K:; load_draft joins the sidecar's
     return spec
 
 
@@ -411,7 +429,43 @@ def load_draft(abc_path: str | Path, sidecar_path: str | Path | None = None) -> 
             attach_sidecar(spec, sidecar, lyrics)
         except SidecarError:
             spec.lyrics = lyrics  # left unaligned; G1 reports the mismatch
+        if sidecar.get("keys"):   # the declared keys (modes the ABC cannot carry); key_problems checks the join
+            spec.keys = [(float(t), parse_key(name)) for t, name in sidecar["keys"]]
     return spec
+
+
+def key_problems(spec: Spec) -> str | None:
+    """Gate G0's key check: a sidecar key whose signature differs from the ABC K: in force at its time; a key
+    change inside a lyric line; a key change that is neither at a section start nor at a line start after a pivot
+    chord (diatonic in both keys). None when the keys are fine."""
+    out = []
+    for t, k in spec.keys:
+        abc = next((a for s, a in reversed(spec.abc_keys) if s <= t + 1e-9), spec.key)
+        if abc != k.abc_key():
+            out.append(f"sidecar key {k} at q{t:g} has the signature of K:{k.abc_key()}, the ABC says K:{abc}")
+    for s, a in spec.abc_keys:
+        if spec.key_at(s).abc_key() != a and not any(abs(s - t) < 1e-6 for t, _ in spec.keys):
+            out.append(f"the ABC changes to K:{a} at q{s:g} where the sidecar keeps {spec.key_at(s)}")
+    if out:
+        return "; ".join(out)
+    starts = [s for s, _ in spec.sections]
+    spans = [(ns[0].onset, ns[-1].onset + ns[-1].dur, li) for li, ns in sorted(spec.line_notes().items())]
+    for (t0, old), (t, new) in zip(spec.keys, spec.keys[1:]):
+        inside = next((li for a, b, li in spans if a + 1e-6 < t < b - 1e-6), None)
+        if inside is not None:
+            out.append(f"key change to {new} at q{t:g} inside line {inside + 1}: a key change goes at a section "
+                       "start, or at a line start after a pivot chord")
+            continue
+        if any(abs(t - s) < 1e-6 for s in starts):
+            continue                                      # a direct modulation at a section start
+        before = spec.chord_at(t - 1e-6)
+        pivot = before is not None and all(
+            analyse([before.symbol], k, get_style(spec.style)).readings[0].kind in ("diatonic", "modal")
+            for k in (old, new))
+        if not pivot:
+            out.append(f"key change to {new} at q{t:g} is not at a section start, and the chord before it "
+                       f"({before.symbol if before else 'none'}) is no pivot (diatonic in both {old} and {new})")
+    return "; ".join(out) or None
 
 
 def syllable_tokens(spec: Spec) -> list[tuple[str, Note, list[Note]]]:

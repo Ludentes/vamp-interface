@@ -82,3 +82,17 @@ Test changes (`tests/music_spec/test_electro_brief.py` is new, holding the elect
   `G7 C | C`, a held tonic, which now reads V7–I and keeps cadence 1.0 (it scored 0.7 as `C C` before). The test now
   pins that equality and checks the cadence falls after two rotations (ending on G7); the chord-tone-fit assertion
   is unchanged.
+
+### Task 10
+
+`python -m scripts.music_spec.style_regression --diff`: no differences (no committed draft changes key).
+
+G0's key text changed from "N key change(s): the scorer assumes one key" to `spec.key_problems`: a sidecar key whose
+signature differs from the ABC, a key change inside a lyric line, or one that is neither at a section start nor at a
+line start after a pivot chord.
+
+Test changes:
+
+- `tests/music_spec/test_scorer.py::test_g0_rejects_key_change`: the old fixture's `K:G` lands at a line start after a
+  `C` chord, a pivot in both C and G, so it now passes G0. The test now checks both sides: the same splice to `K:Gb`
+  (C is no chord of Gb) fails with the pivot text, and `K:G` passes.

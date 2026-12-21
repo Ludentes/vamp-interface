@@ -200,14 +200,17 @@ def test_g1_rejects_moved_line_break(ref):
 
 
 def test_g0_rejects_key_change():
-    abc = REF.read_text(encoding="utf-8")
-    # native dialect: K: right after each voice's V: line of a group, same in both voices
-    abc = abc.replace("V: Vocal\n\"F\"", "V: Vocal\nK:G\n\"F\"", 1)
-    i = abc.index("K:G")
-    j = abc.index("V: Ins", i)
-    abc = abc[:j] + "V: Ins\nK:G" + abc[j + len("V: Ins"):]
-    assert "K:G" in abc
-    assert score(from_abc(abc))["gates"]["G0_parse"]
+    """A key change between lines needs a pivot chord (composer-fundamentals Task 10): to Gb after a C chord fails;
+    to G after the same C chord (diatonic in both keys) passes."""
+    def with_key(k):
+        abc = REF.read_text(encoding="utf-8")
+        # native dialect: K: right after each voice's V: line of a group, same in both voices
+        abc = abc.replace("V: Vocal\n\"F\"", f"V: Vocal\nK:{k}\n\"F\"", 1)
+        i = abc.index(f"K:{k}")
+        j = abc.index("V: Ins", i)
+        return abc[:j] + f"V: Ins\nK:{k}" + abc[j + len("V: Ins"):]
+    assert "pivot" in score(from_abc(with_key("Gb")))["gates"]["G0_parse"]
+    assert score(from_abc(with_key("G")))["gates"]["G0_parse"] is None
 
 
 def test_harmonic_rhythm_ignores_unsung_intro_chords(ref):

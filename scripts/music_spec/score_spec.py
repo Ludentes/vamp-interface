@@ -16,7 +16,7 @@ from pathlib import Path
 from . import abc_native
 from .harmony import analyse, parse_key
 from .lyrics import dictionary_problems, norm
-from .spec import Spec, load_draft, syllable_tokens
+from .spec import Spec, key_problems, load_draft, syllable_tokens
 from .styles import COMMON_PRACTICE, chord_quality, get_style
 
 VOICE_RANGE = (57, 81)          # A3–A5, female lyric voice
@@ -44,8 +44,7 @@ def gates(spec: Spec) -> dict[str, str | None]:
     notes = spec.notes
     if not notes:
         return {"G0_parse": "no vocal notes"}
-    g["G0_parse"] = (f"{spec.key_changes} key change(s): the scorer assumes one key"
-                     if getattr(spec, "key_changes", 0) else None)
+    g["G0_parse"] = key_problems(spec)   # sidecar vs ABC, and where a key may change (spec *Keys per section*)
 
     # G1 lyric coverage
     lyr = spec.lyrics

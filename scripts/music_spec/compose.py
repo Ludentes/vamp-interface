@@ -4,7 +4,7 @@ Every musical decision is in the source file; this only does notation bookkeepin
 ties, accidental spelling, chord placement inside held notes). Source format (*.lead):
 
     meter: 4/4
-    key: Eb            # ABC key: Eb, Cm, F#m ...
+    key: Eb            # declared key: Eb, Cm, F#m, F dorian, D mixolydian (harmony.parse_key)
     bpm: 66
     lyrics: data/song_spec/lyrics/umka.ru.txt
     style: common_practice   # optional: a styles.py profile, copied into the sidecar (absent = common practice)
@@ -17,6 +17,14 @@ ties, accidental spelling, chord placement inside held notes). Source format (*.
     ...                                    # one lyric line per text line
     repeat: chorus                         # song form: an earlier section again (barline to barline);
                                            # the lyric file must write the repeated lines out again
+    % bridge
+    key: Ab                                # a key change: after a "% section" line (direct modulation), or
+                                           # between lyric lines after a pivot chord; at a barline
+    ... [K:G] ...                          # inline in a note line: a key change there (G0 rejects one inside a
+                                           # lyric line; written so drafts can be checked)
+
+The ABC gets `K:` with the declared key's signature (F dorian -> K:Cm, harmony.KeySpec.abc_key); the sidecar gets
+`"keys": [[time_q, "F dorian"], ...]` whenever a key is modal or changes.
 
 Usage: python -m scripts.music_spec.compose DRAFT.lead  -> DRAFT.abc + DRAFT.lyrics.json
 """
@@ -28,6 +36,7 @@ import sys
 from fractions import Fraction
 from pathlib import Path
 
+from .harmony import parse_key
 from .spec import native_symbol
 from .styles import get_style
 
@@ -57,6 +66,7 @@ def abc_pitch(name: str) -> str:
 
 def parse_lead(text: str):
     head, sections, events = {}, [], []  # events: (units, abc pitch or None, token or None, line)
+    keys: list[tuple[int, str]] = []     # key changes after the start: (units, declared key text)
     chords: list[str] = []
     marks: list[tuple[str, int, int]] = []  # (section name, first event, first chord bar)
     line_i = 0
@@ -93,13 +103,20 @@ def parse_lead(text: str):
             continue
         m = re.fullmatch(r"(meter|key|bpm|lyrics|title|style):\s*(.+)", line)
         if m:
-            head[m.group(1)] = m.group(2).strip()
+            if m.group(1) == "key" and events:   # a key change (after the first note or rest)
+                keys.append((sum(e[0] for e in events), m.group(2).strip()))
+            else:
+                head[m.group(1)] = m.group(2).strip()
             continue
         if line.startswith("chords:"):
             chords += [c.strip() for c in line[7:].split("|")]
             continue
         sung = False
         for tok in line.split():
+            inline = re.fullmatch(r"\[K:([^\]]+)\]", tok)
+            if inline:   # a key change inside a note line
+                keys.append((sum(e[0] for e in events), inline.group(1).strip()))
+                continue
             syl, pitch, dur = tok.rsplit(":", 2) if tok.count(":") >= 2 else (tok.split(":")[0], None, tok.split(":")[1])
             units = Fraction(dur) * 4
             if units.denominator != 1 or units <= 0:
@@ -112,11 +129,11 @@ def parse_lead(text: str):
                 sung = True
         if sung:
             line_i += 1
-    return head, sections, events, chords
+    return head, sections, events, chords, keys
 
 
 def build(text: str) -> tuple[str, dict]:
-    head, sections, events, chords = parse_lead(text)
+    head, sections, events, chords, key_changes = parse_lead(text)
     n, d = map(int, head["meter"].split("/"))
     bar_units = 32 * n // d
     total = sum(e[0] for e in events)
@@ -157,24 +174,38 @@ def build(text: str) -> tuple[str, dict]:
                     bars[bar].append(f"{sym}{pitch}{u}{'' if last else '-'}")
         t = end
     sec_bar = {s // bar_units: name for s, name in sections}
+    keys = [(0, parse_key(head["key"]))]
+    for units, text_key in key_changes:
+        if units % bar_units:
+            raise ValueError(f"key: {text_key} at {units / 8:g} quarters: a key change goes at a barline")
+        keys = [k for k in keys if k[0] != units] + [(units, parse_key(text_key))]
+    key_bar = {u // bar_units: k for u, k in keys[1:]}
     out = ["X:1", "T:", f"M:{n}/{d}", "L:1/32", f"Q:1/4={head['bpm']}",
            'V: Vocal clef=treble name="Vocal Melody" snm="Vocal"',
-           'V: Ins clef=treble name="Ins Melody" snm="Inst."', f"K:{head['key']}"]
+           'V: Ins clef=treble name="Ins Melody" snm="Inst."', f"K:{keys[0][1].abc_key()}"]
+    abc_key = keys[0][1].abc_key()
     b = 0
     while b < nbars:
         if b in sec_bar:
             out.append(f"% {sec_bar[b]}")
         group = [b]
-        while len(group) < 4 and group[-1] + 1 < nbars and group[-1] + 1 not in sec_bar:
+        while len(group) < 4 and group[-1] + 1 < nbars and group[-1] + 1 not in sec_bar \
+                and group[-1] + 1 not in key_bar:
             group.append(group[-1] + 1)
-        out += ["V: Vocal", "|".join("".join(bars[x]) for x in group) + "|",
-                "V: Ins", f"Z{len(group) if len(group) > 1 else ''}|"]
+        field = []
+        if b in key_bar and key_bar[b].abc_key() != abc_key:   # the ABC carries the signature; the sidecar the mode
+            abc_key = key_bar[b].abc_key()
+            field = [f"K:{abc_key}"]
+        out += ["V: Vocal", *field, "|".join("".join(bars[x]) for x in group) + "|",
+                "V: Ins", *field, f"Z{len(group) if len(group) > 1 else ''}|"]
         b = group[-1] + 1
     side = {"lyrics": head["lyrics"], "written_by": "Claude (author draft, scripts/music_spec/compose.py format)",
             "lines": [" ".join(tokens[i]) for i in sorted(tokens)]}
     if "style" in head:  # the style travels with the draft (the ABC is unchanged)
         get_style(head["style"])  # an unknown style fails here, with the known names
         side["style"] = head["style"]
+    if len(keys) > 1 or any(k.mode not in ("major", "minor") for _, k in keys):  # a mode or a key change
+        side["keys"] = [[u / 8, str(k)] for u, k in keys]
     if any(native_symbol(sym) != sym for sym in chord_at.values()):  # extended chords: keep the full symbols
         side["chords"] = [[a / 8, chord_at[a]] for a in sorted(chord_at)]
     return "\n".join(out) + "\n", side
