@@ -61,16 +61,9 @@ def test_stabs_only_on_the_and_of_2_and_4(song):
         assert n.onset - bar[0] in accomp.ES_STAB_OFFSETS
 
 
-def test_no_stab_clashes_with_the_melody(song):
-    """Each stab against the melody notes sounding at its onset, with a pushed note's sounding pitch (the vocal
-    note as sung; the accompaniment stays on the written chord times)."""
-    melody = [(v.onset, v.pitch, v.dur) for v in song.vocal if v.kind != "breath"] + song.rh_melody
-    for n in accomp.electro_swing(song):
-        if n.role != "stab":
-            continue
-        sounding = [p for t, p, d in melody if t <= n.onset + 1e-9 < t + d]
-        assert not accomp.clashes(n.pitch, sounding), (n, sounding)
-        assert all(n.pitch <= p - accomp.MELODY_GAP for p in sounding), (n, sounding)
+# The stab-clash check lives in test_electro_build.py::test_rendered_stabs_do_not_clash_with_the_melody: it reads
+# the rendered MIDI and uses its own interval rule (the one here reused accomp.clashes and melody_at, the
+# code it checked: code review of the electro-swing branch).
 
 
 def test_bass_in_range_and_pattern(song):
