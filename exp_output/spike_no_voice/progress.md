@@ -68,3 +68,4 @@ k_motion with GPU separation, then sweep_v2.sh, score.py, measure.sh, summarize.
 - Carrier check (results/carrier_motion.txt): f0car lead 9.2 c in-note, 0.48 held notes vibrating; A0 vocal lead
   11.5 c, 0.40. The carrier inherits A0's pitch motion (slightly smoother: pyin on a clean tone, 60 ms bridges).
 - Still waiting for "GPU free" (GPU observed near idle at ~09:20, but no message yet).
+- A0/ANCHOR measured on CPU (results/arms_table.md; *_a0_anchor copies): reproduces guide_pitch_ru numbers (A0 hits 0.938, kappa 0.702, recall 0.853; Awata dist 29.6, acc sim 0.859).
