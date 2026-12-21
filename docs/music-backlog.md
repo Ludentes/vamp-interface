@@ -107,6 +107,21 @@ when it is done.
     copying synthetic artefacts.
   - Oktyabrina/Daisuke: every lever, including vocoder swap, stays private until the author grants commercial permission.
 
+## Is the electro-swing run a fair weak-beat test? (Kirill asked, 2026-12-21)
+
+Partly. It is a fair test that the pushes **survive** ACE: `probes/timing_probe.py` finds each pushed syllable in the
+take after one global alignment, warps push times by the swing map, keeps a push if its onset is within 80 ms, and uses
+on-beat syllables as controls (guides themselves: EN 15/16, RU 10/12; score-swung K=2 covers kept 0.81-1.0, median
+0.91). It is not a fair test of whether the weak-beat writing **sounds** right:
+- No no-push twin: nothing to compare the pushed song against blind, so the ear cannot isolate what pushes add.
+- Swing and pushes both move syllables off the straight grid, so the feel mixes the two.
+- One device only: an eighth anticipation onto beats 1 and 3, verses only, 17 % of stressed syllables (EN 16/92,
+  RU 12/81). No offbeat phrase starts, upbeat pickups, or chorus pushes.
+- At K=2/3 ACE copies the guide's timing, so this tests our score and guide, not ACE's own groove.
+Fix: render a no-push twin (same melody, pushed syllables moved back onto the beat, same swing, same seeds) and
+listen blind to pairs; report push-kept on every final cover; later widen the device set (pickups, offbeat starts,
+chorus pushes) in the electro_swing profile.
+
 ## Melody gate for humanised guides
 
 - DTW kappa reads natural in-note pitch movement as melody error (pitched EN guide 0.70 with every note on pitch).
