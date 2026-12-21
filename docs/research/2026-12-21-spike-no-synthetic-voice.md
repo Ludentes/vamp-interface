@@ -37,36 +37,47 @@ Non-commercial components are allowed in this spike only.
 
 ## Control and its arrangement
 
-The failure mode is a confident "sounds better" that is listener noise. So:
+Revised after a second reader (2026-12-21) found the first arrangement could mislead.
 
-- **Blind, shuffled clips, same seed per comparison, same 40 s excerpt (first verse + chorus), loudness-matched.**
-- **Duplicate check:** one pair is A0 against A0 with a different seed. If the listener reports a clear difference
-  there, the listening cannot separate arms and the answer is "could not tell".
-- **Known-different check:** one pair is A0 against an ACE plain take (no guide), which the listener has already
-  called less synthetic. If that pair is not called, same conclusion.
+- **Accompaniment held equal:** every guide (A0–A3) carries the same accompaniment stem, mixed the same way; only the
+  vocal part differs. Otherwise A1/A2 against A0 confounds voice with accompaniment.
+- **Fixed seeds, no picking:** every arm runs seeds 1–4; the listener hears seeds 2 and 4 of every arm (same seeds for
+  all arms), never a gate-picked best take, which would bias against A0.
+- **Blind, shuffled, loudness-matched, same 40 s excerpt** (first verse + chorus).
+- **Known-different anchor:** the old flat Awata guide's take (the listener called it "very synthetic") against A0
+  ("decent"), same seed. This is a contrast the listener has actually made. (Plain ACE is not an anchor: it sings a
+  different tune, and "less synthetic" was never said of it.) If this pair is not called, the session cannot separate
+  arms.
+- **Duplicate check:** A0 seed 2 against A0 seed 4, and one arm pair repeated later in a second blind session. A clear
+  preference on the duplicate, or a reversal on the repeat, means the listening cannot separate arms.
+- **Melody gate on any win:** an arm's "less synthetic" counts only if, seed by seed against A0, its note hits and
+  kappa stay within A0's own seed range (A0 note hits run 0.883–0.980 across seeds) and recall is not lower. A win
+  that drifts toward ACE's own tune is not a win.
 - **Measured alongside, not instead:** note hits (score-note medians within 50 c), kappa, GigaAM recall, skipped
-  lines, ringing, in-note motion and vibrato, distance to the Awata voice. An arm "keeps melody and words" if its
-  median note hits are within 0.03 of A0 and recall is not lower.
+  lines, ringing, in-note motion and vibrato, accompaniment similarity, distance to the Awata voice. A falling
+  Awata distance alone means nothing: it falls trivially when Awata is removed.
 
 ## Answers, enumerated (before the run)
 
-1. **A1 or A2 less synthetic and keeps melody and words.** Commit to the no-voice route: non-commercial pipeline
+1. **A1 or A2 less synthetic and passes the melody gate.** Commit to the no-voice route: non-commercial pipeline
    next, then the commercial rebuild of the code path (pitch-limited codes, then the score-to-code mapper). Awata
    stays only as a performance model.
-2. **A1 or A2 less synthetic but loses notes or words** (octave slips, recall drop). The direction holds; training
-   goes to pitch pinning first (pitch-limited codes, f0 adapter).
-3. **Only A3 is less synthetic.** The timbre is the problem but codes from a voice are needed: next is a commercial
-   SVC (SoulX-Singer-SVC, Apache-2.0) or our own; the mapper/adapter training is not started.
-4. **No arm less synthetic than A0** (with both controls passing). The synthetic sound is not coming from the guide
-   voice: "remove the middle man" and P3 are falsified for this purpose; look at ACE itself (caption, K, steps,
-   reference voice).
-5. **Could not tell:** the duplicate or known-different check fails. No training commitment; redo with longer
-   excerpts or more listeners.
-6. **Could not find out:** an arm cannot be built (codes from one audio and noised start from another not
-   supported in our ComfyUI path without more than a throwaway node change; no SVC runs on this machine; GPU not
-   available inside the time-box). Record which arm and why; the others still answer.
-7. **Mixed by seed** (an arm wins on some seeds and loses on others, no majority). Treated as answer 5 for the
-   commitment, with the per-seed result recorded.
+2. **A1 or A2 less synthetic but fails the melody gate** (octave slips, drift to ACE's tune, recall drop). Direction
+   holds; training goes to pitch pinning first (pitch-limited codes, f0 adapter).
+3. **Only A3 less synthetic** (and passes the gate). Timbre is the problem but codes from a voice are needed: next is
+   a commercial SVC (SoulX-Singer-SVC, Apache-2.0) or our own; no mapper/adapter training yet.
+4. **A different artefact, not natural:** A1/A2 lose the Awata sound but ACE sings with the sine/flute or a hum
+   timbre (seen before: sine at K=0 gave recall 0.00 and was copied "as an instrument line"), or A3 adds its own
+   conversion artefacts. The voiceless start needs a voice-like but non-synthetic carrier; next spike on that carrier.
+5. **No arm differs from A0** (anchors pass). The synthetic sound does not come from the guide voice. Next suspects,
+   from the tree: the accompaniment in the noised start (accompaniment similarity rose 0.80 → 0.86 at K=2) and the
+   codes' texture digits. "Remove the middle man" and P3 are falsified for this purpose.
+6. **An arm is more synthetic than A0.** That arm's route is dropped; the others still answer.
+7. **Could not tell:** an anchor or the duplicate check fails, or results split by seed with no majority. No training
+   commitment; redo with longer excerpts, more listeners, or more seeds.
+8. **Could not find out:** an arm cannot be built (codes from one audio and noised start from another not supported
+   without more than a throwaway node change; no SVC runs here; GPU not available inside the time-box). Record which
+   arm and why; the others still answer.
 
 ## What the spike ships
 
