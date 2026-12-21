@@ -62,6 +62,14 @@ when it is done.
   `exp_output/ace_ru_cover/probes/endings.py` now; rewrite those line ends to open vowels later.
 - **Upstream `cover-nofsq`** (raw latent as cover source) is untried.
 
+## More natural motion for Russian guides
+
+- Listener: RU pexp60fixvib "decent", pexp60fix "ok-ish, hope for better"; EN shows more motion sounds better (pexp100 > pexp60).
+- RU pexp100 after the vowel fix still lands 0.84 of notes within 15 c (needs ~0.95).
+- Ideas: (a) pexp100 with each note's median pulled back to the score pitch (keep the model's motion, remove the offset);
+  (b) pexp60 with stronger or wider vibrato and scoops/overshoot on note starts; (c) one syllable per note in RU layouts.
+  (a) is cheapest: a post-load pitch-curve correction in the same place vibrato is added.
+
 ## Melody gate for humanised guides
 
 - DTW kappa reads natural in-note pitch movement as melody error (pitched EN guide 0.70 with every note on pitch).

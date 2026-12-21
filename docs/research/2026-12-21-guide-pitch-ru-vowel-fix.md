@@ -69,3 +69,15 @@ pitch, so part of it is the metric). pexp 60 alone is worse than the baseline. B
 - Gate the note check on vowel frames (`probes/note_fidelity_vowels.py`) or keep it; try pexp 70–80 with vibrato.
 - Listening clips of the three test phrases for every arm: `exp_output/guide_pitch_ru/guides/listen/`.
 - Report the `ru/x`, `ru/y` typing to the voicebank's author.
+
+## Listening verdict on the RU takes (Kirill, 2026-12-21)
+
+Blind pairs in `finals/mp3_guide_pitch_ru/` (key `exp_output/guide_pitch_ru/results/mp3_pairs_key_ru.md`), seed 4:
+
+- Baseline (side A of both pairs): very synthetic.
+- pexp60fix: "ok-ish, I'd still hope for better".
+- pexp60fixvib: decent.
+
+Adopted for RU guides: pexp60fixvib (also the provisional choice in the electro-swing run). As in English, more motion
+sounds better, but RU pexp 100 still moves notes after the vowel fix (0.84 within 15 c), so the next lever is motion
+that keeps note centres: see backlog *More natural motion for Russian guides*.
