@@ -400,6 +400,7 @@ class _Ctx:
     key: KeySpec
     style: object
     final_is_song_end: bool
+    readings: list = None  # the readings made so far (left to right), for rules that look at the previous chord
 
 
 def _plain(c, sym: str, key: KeySpec) -> ChordReading:
@@ -555,7 +556,126 @@ def unconfirmed_message(r: ChordReading, key: KeySpec) -> str:
             f"(or to another applied chord)")
 
 
-_RULES: list = [_rule_applied, _rule_tritone_backdoor]   # general rules in reading order (a reading or None)
+def _rule_passing_dim(i: int, ctx: _Ctx) -> ChordReading | None:
+    """A dim7 between two chords whose roots it fills by semitones (C C#°7 Dm): passing. Runs before the applied
+    rule, which would otherwise read every passing dim7 as the leading-tone chord of its goal (F2)."""
+    if ctx.plain[i].quality != "dim7" or i == 0 or i + 1 >= len(ctx.chords):
+        return None
+    prev, c, n = ctx.chords[i - 1], ctx.chords[i], ctx.chords[i + 1]
+    if c.root == (prev.root + 1) % 12 and n.root == (c.root + 1) % 12:
+        return replace(ctx.plain[i], kind="passing_dim", function="passing")
+    return None
+
+
+def _aug6_figure(c) -> str | None:
+    """It6, Fr6 or Ger6 when the chord, its minor seventh respelled as an augmented sixth (Ab7: Gb -> F#; Ab7b5
+    also Ebb -> D), is one by
+    music21's tests (music21 does not call our Ab C Eb Gb an augmented sixth: pre-flight probe q2)."""
+    if "m7" not in c.spelling:
+        return None
+    # the seventh is the augmented sixth; a flat fifth (Ab7b5: Ebb) is the French sixth's augmented fourth (D)
+    respelled = replace(c, spelling=tuple({"m7": "A6", "d5": "A4"}.get(n, n) for n in c.spelling),
+                        bass_name=c.root_name, bass=c.root)
+    m = _m21()
+    ch = m.chord.Chord(m21_chord(respelled).pitches)   # unpinned root: music21's tests read the root themselves
+    for test, fig in (("isItalianAugmentedSixth", "It6"), ("isFrenchAugmentedSixth", "Fr6"),
+                      ("isGermanAugmentedSixth", "Ger6")):
+        if getattr(ch, test)():
+            return fig
+    return None
+
+
+def _rule_aug6(i: int, ctx: _Ctx) -> ChordReading | None:
+    """An augmented sixth needs its context (F3): a previous chord of function T or S and a next chord that is V
+    (a dominant-quality or major chord on degree 5) or a cadential I6/4. Without it the same chord is Task 6's
+    tritone substitute."""
+    if i == 0 or i + 1 >= len(ctx.chords) or ctx.readings[i - 1].function not in ("T", "S"):
+        return None
+    n = ctx.plain[i + 1]
+    is_v = n.degree == 5 and n.alteration == 0 and n.quality in ("dom", "maj")
+    is_cad64 = n.degree == 1 and n.alteration == 0 and n.inversion == 2
+    if not (is_v or is_cad64):
+        return None
+    fig = _aug6_figure(ctx.chords[i])
+    if fig is None:
+        return None
+    return replace(ctx.plain[i], kind="aug6", function="S", figure=fig)
+
+
+def _rule_collection(i: int, ctx: _Ctx) -> ChordReading | None:
+    """music21's plain reading for a chord on the key's collection: diatonic (major, minor) or modal."""
+    p = ctx.plain[i]
+    return p if p.kind in ("diatonic", "modal") else None
+
+
+def _rule_neapolitan(i: int, ctx: _Ctx) -> ChordReading | None:
+    """bII, a major triad, in first inversion (the third in the bass): the Neapolitan sixth, subdominant."""
+    p = ctx.plain[i]
+    if p.degree == 2 and p.alteration == -1 and p.quality == "maj" and not p.seventh and p.inversion == 1:
+        return replace(p, kind="neapolitan", function="S")
+    return None
+
+
+def _rule_common_tone(i: int, ctx: _Ctx) -> ChordReading | None:
+    """A dim7 that holds the next chord's root (C°7 -> C): the common-tone diminished, embellishing."""
+    if ctx.plain[i].quality != "dim7" or i + 1 >= len(ctx.chords):
+        return None
+    if ctx.chords[i + 1].root in ctx.chords[i].pcs:
+        return replace(ctx.plain[i], kind="common_tone", function="embellishing", figure="ct°7")
+    return None
+
+
+def _rule_mixture(i: int, ctx: _Ctx) -> ChordReading | None:
+    """A chord of a major key borrowed from its parallel minor (iv, bVI, bIII, bVII, i, v, ii°): mixture, with the
+    function of the chord it replaces (its function in the parallel minor)."""
+    key = ctx.key
+    if key.mode != "major":
+        return None
+    c, p = ctx.chords[i], ctx.plain[i]
+    par = KeySpec(key.tonic, "minor")
+    if not _core_pcs(c) <= par.pcs:
+        return None
+    return replace(p, kind="mixture", function=_plain(c, p.symbol, par).function)
+
+
+def _triad_quality(pcs_from_root: frozenset) -> str:
+    if 4 in pcs_from_root:
+        return "aug" if 8 in pcs_from_root and 7 not in pcs_from_root else "maj"
+    if 3 in pcs_from_root:
+        return "dim" if 6 in pcs_from_root and 7 not in pcs_from_root else "min"
+    return "other"
+
+
+def _rule_mediant(i: int, ctx: _Ctx) -> ChordReading | None:
+    """A chromatic mediant: the root a third from the previous chord's root (either direction) and a quality change
+    (its triad differs from the key's own chord on that root, or the root is off the collection). Colour."""
+    if i == 0:
+        return None
+    c, key = ctx.chords[i], ctx.key
+    if (c.root - ctx.chords[i - 1].root) % 12 not in (3, 4, 8, 9):
+        return None
+    if c.root in key.pcs:
+        on = {(q - c.root) % 12 for q in key.pcs}
+        third = next((x for x in (4, 3) if x in on), 0)     # major third first: the raised leading tone of minor
+        fifth = next((x for x in (7, 6, 8) if x in on), 0)
+        if _triad_quality(c.intervals) == _triad_quality(frozenset({third, fifth})):
+            return None
+    return replace(ctx.plain[i], kind="mediant", function="colour")
+
+
+def _rule_picardy(i: int, ctx: _Ctx) -> ChordReading | None:
+    """The song's final tonic with a major third in a minor key: the Picardy third, tonic."""
+    c, key = ctx.chords[i], ctx.key
+    last = i == len(ctx.chords) - 1 and ctx.final_is_song_end
+    if key.mode == "minor" and last and c.root == name_pc(key.tonic) and 4 in c.intervals:
+        return replace(ctx.plain[i], kind="picardy", function="T")
+    return None
+
+
+# General rules in reading order (F2): passing_dim -> applied -> aug6 -> tritone_sub/backdoor -> (on the collection:
+# diatonic, modal) -> neapolitan -> common_tone -> mixture -> mediant -> picardy -> chromatic (the plain reading).
+_RULES: list = [_rule_passing_dim, _rule_applied, _rule_aug6, _rule_tritone_backdoor, _rule_collection,
+                _rule_neapolitan, _rule_common_tone, _rule_mixture, _rule_mediant, _rule_picardy]
 
 
 class Progression:
@@ -567,8 +687,36 @@ class Progression:
         self.style = style
         self.next_symbol = next_symbol
 
+    _next_plain: ChordReading | None = None   # the plain reading of next_symbol (the chord after the last)
+
     def __repr__(self) -> str:
         return f"Progression({[r.figure for r in self.readings]}, {self.key.name})"
+
+    def _at(self, i: int) -> ChordReading | None:
+        if 0 <= i < len(self.readings):
+            return self.readings[i]
+        return self._next_plain if i == len(self.readings) else None
+
+    def six_four_violations(self) -> list[int]:
+        """Indices of second-inversion triads that are not cadential (I6/4 before V), passing (the bass moves by
+        step through it in one direction) or over a pedal (the same bass before and after)."""
+        out = []
+        for i, r in enumerate(self.readings):
+            if r.inversion != 2 or r.seventh:
+                continue
+            prev, nxt = self._at(i - 1), self._at(i + 1)
+            if nxt is not None and r.degree == 1 and r.alteration == 0 and nxt.degree == 5 \
+                    and nxt.alteration == 0 and nxt.quality in ("dom", "maj"):
+                continue                                                        # cadential
+            if prev is not None and nxt is not None:
+                a, b, c = name_pc(prev.bass), name_pc(r.bass), name_pc(nxt.bass)
+                up, down = (b - a) % 12, (a - b) % 12
+                if a == b == c:
+                    continue                                                    # pedal
+                if (up in (1, 2) and (c - b) % 12 in (1, 2)) or (down in (1, 2) and (b - c) % 12 in (1, 2)):
+                    continue                                                    # passing
+            out.append(i)
+        return out
 
 
 class _ByName:
@@ -598,6 +746,9 @@ def _analyse(symbols: tuple, key: KeySpec, next_symbol: str | None, style_key: _
     seq = list(symbols) + ([next_symbol] if next_symbol else [])
     chords = [_parse(s) for s in seq]
     plain = [_plain(c, s, key) for c, s in zip(chords, seq)]
-    ctx = _Ctx(chords, plain, key, style, next_symbol is None)
-    readings = [_read(i, ctx) for i in range(len(symbols))]
-    return Progression(readings, key, style, next_symbol)
+    ctx = _Ctx(chords, plain, key, style, next_symbol is None, [])
+    for i in range(len(symbols)):
+        ctx.readings.append(_read(i, ctx))
+    prog = Progression(ctx.readings, key, style, next_symbol)
+    prog._next_plain = plain[len(symbols)] if next_symbol else None
+    return prog

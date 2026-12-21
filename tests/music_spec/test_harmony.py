@@ -177,3 +177,60 @@ def test_applied_at_song_end():
 def test_unconfirmed_message_for_dim7():
     r = analyse(["F#dim7", "C"], parse_key("C"), CP).readings[0]
     assert unconfirmed_message(r, parse_key("C")) == "F#dim7 is vii°7/V: it should go to G (or to another applied chord)"
+
+
+# ---- mixture, Neapolitan, augmented sixths, mediants, dim embellishments, Picardy, inversions (Task 7) ------
+
+@pytest.mark.parametrize("syms,key,i,kind,fig,fn", [
+    (["C", "Fm", "C"], "C", 1, "mixture", "iv", "S"),
+    (["C", "Ab", "G7"], "C", 1, "mixture", "bVI", "T"),       # replaces vi
+    (["Cm", "Db/F", "G7"], "Cm", 1, "neapolitan", "bII6", "S"),
+    (["C", "Ab7", "G"], "C", 1, "aug6", "Ger6", "S"),          # T before, V after: respelled Gb -> F#, then music21 says German
+    (["C", "E", "C"], "C", 1, "mediant", "III", "colour"),     # a third from the previous root, major where iii is minor;
+                                                               # not borrowed (C minor has Eb), not applied (III of C, not V of C)
+    (["C", "C#dim7", "Dm"], "C", 1, "passing_dim", "#i°7", "passing"),
+    (["C", "Cdim7", "C"], "C", 1, "common_tone", "ct°7", "embellishing"),
+    (["Cm", "G7", "C"], "Cm", 2, "picardy", "I", "T"),
+])
+def test_chromatic_kinds(syms, key, i, kind, fig, fn):
+    r = analyse(syms, parse_key(key), CP).readings[i]
+    assert (r.kind, r.figure, r.function) == (kind, fig, fn)
+
+
+def test_order_passing_dim_vs_applied_and_mixture_vs_mediant():   # F2
+    assert analyse(["F#dim7", "G"], parse_key("C"), CP).readings[0].kind == "applied"          # no previous chord
+    assert analyse(["C", "F#dim7", "G"], parse_key("C"), CP).readings[1].kind == "applied"     # C -> F# is not a semitone
+    assert analyse(["C", "Ab", "C"], parse_key("C"), CP).readings[1].kind == "mixture"         # borrowed beats mediant
+    assert analyse(["Ab7"], parse_key("C"), CP).readings[0].kind != "aug6"                     # no context: no aug6
+
+
+def test_french_sixth_and_picardy_only_at_the_song_end():
+    assert analyse(["F", "Ab7b5", "G"], parse_key("C"), CP).readings[1].figure == "Fr6"
+    assert analyse(["Cm", "G7", "C"], parse_key("Cm"), CP, next_symbol="Fm").readings[2].kind != "picardy"
+
+
+def test_inversions():
+    rs = analyse(["C/E", "G/D", "C"], parse_key("C"), CP).readings
+    assert [r.inversion for r in rs] == [1, 2, 0]
+
+
+def test_six_four_must_be_cadential():
+    assert analyse(["C/G", "G7", "C"], parse_key("C"), CP).six_four_violations() == []
+    assert analyse(["C", "F/C", "C"], parse_key("C"), CP).six_four_violations() == []    # pedal
+    assert analyse(["C", "F/C", "Dm"], parse_key("C"), CP).six_four_violations() == [1]
+
+
+def test_six_four_passing_and_across_line_end():
+    assert analyse(["C", "G/D", "C/E"], parse_key("C"), CP).six_four_violations() == []     # bass C D E: passing
+    assert analyse(["F", "C/G"], parse_key("C"), CP, next_symbol="G7").six_four_violations() == []
+
+
+def test_slash_chord_non_chord_bass():
+    r = analyse(["C/D", "F/G", "C"], parse_key("C"), CP).readings[0]
+    assert (r.root, r.bass, r.inversion) == ("C", "D", 0)
+
+
+def test_enharmonic_respelling_same_figures():   # audit: D#-minor draft vs its Eb-minor respelling
+    a = analyse(["D#m", "G#m", "A#7", "D#m"], parse_key("D#m"), CP).readings
+    b = analyse(["Ebm", "Abm", "Bb7", "Ebm"], parse_key("Ebm"), CP).readings
+    assert [r.figure for r in a] == [r.figure for r in b]
