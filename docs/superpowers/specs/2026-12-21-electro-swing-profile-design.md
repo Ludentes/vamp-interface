@@ -74,6 +74,8 @@ It is done when:
 | `leading_tone_rises` | True | False | surface |
 | `seventh_falls` | True | True | surface |
 | `stress_on_beat` | 0.8 | 0.8 (pushes count as on the beat) | rhythm |
+| `blue_notes` | `{}` | intervals above the tonic: major key b3, b5, b7; minor key b5 (by key mode) | surface, score_spec in-key share |
+| `min_syllable_s` | 0.15 | 0.11 (a sixteenth at 130 bpm is 0.115 s) | rhythm, score_spec gate G5 (replaces the shared constant) |
 
 Electro-swing chord vocabulary: i, im6, im7, iv, ivm6, V7, V7b9, bVI7, VI7, I6, I6/9, dim7 as a passing chord,
 and V7/V. The chord reader already parses these. It goes in the brief, not in a check.
@@ -98,6 +100,20 @@ The function is pure, works on positions, and gives a common-practice style back
 
 `metric_weight` and `weight()` themselves stay unchanged: the research found that the melody's metric hierarchy
 is the same in jazz.
+
+**Blue notes.** Swing-era melody bends the 3rd, 5th and 7th of the key flat. A style's `blue_notes` are
+treated in two places:
+- in `validate_surface`, a blue note sounding over a tonic or dominant-role chord counts as a stable tone, like an
+  extension (it may sit on a beat and be held); over other chords it is a non-chord tone and follows today's
+  step rules;
+- in `score_spec`, the in-key share counts blue notes as in key.
+
+Common practice has none, so nothing changes there. The brief tells the composer that blue notes are colour,
+used on a few held notes, mostly the b3 over a major tonic or the b5 as a passing note.
+
+**Syllable floor.** `MIN_SYLLABLE_S` (0.15 s) becomes the style field `min_syllable_s`. It is read by
+`validate_rhythm` and by score_spec gate G5, which today share the constant. Electro-swing sets 0.11 s, so swing
+patter on sixteenths fits at 115–130 bpm; common practice keeps 0.15. `MAX_BREATHLESS_S` stays shared.
 
 **Plan check for sections.** With `section_bars_multiple` = 8, the bars of each lyric section must sum to a
 multiple of 8. A v3 verse of 4 lines × 2 bars passes. Instrumental intro bars are outside the lyric plan, and the
@@ -180,6 +196,10 @@ What the result decides:
   - a line over the 0.3 cap fails with the named syllables;
   - the same line under common practice fails stress-on-beat, as today;
   - `rhythm_feasible` accepts a push-only pattern for electro-swing and rejects it for common practice.
+- **Blue notes:** a held b3 over a major tonic passes for electro-swing and fails for common practice; a blue
+  note over a predominant chord must move by step; the in-key share counts blue notes only under electro-swing.
+- **Syllable floor:** a 0.12 s sixteenth-note syllable passes the rhythm check and G5 under electro-swing and
+  fails under common practice.
 - **Harmony:** bII7 counts as D for electro-swing and as "other" for common practice; a ii that is not m7, ø7 or m
   is not PD when `role_needs_quality` is on; I6 and I6/9 are accepted as the final tonic.
 - **Accompaniment:**
