@@ -35,6 +35,7 @@ superpowers:subagent-driven-development, a fresh implementer and reviewer per ta
 - Languages: English and Russian.
 - Platform: Linux with an NVIDIA GPU.
 - No audio in git: `*.wav *.flac *.mp3 *.ogg *.m4a *.aac *.opus *.aif *.aiff` are ignored repo-wide.
+- No Umka anywhere: not as the example, not mentioned in files, tests, fixtures or commit messages (Kirill).
 - No personal names, emails, absolute home paths (`/home/<user>`), listener notes or keys in any file. No real
   person is named in songs or filenames.
 - No hard-coded machine paths: every external location comes from `song.toml`, an environment variable or
@@ -84,7 +85,7 @@ superpowers:subagent-driven-development, a fresh implementer and reviewer per ta
 ### Task 2: Song config
 
 **Files:**
-- Create: `src/songfirst/config.py`, `tests/test_config.py`, `examples/umka/song.toml`
+- Create: `src/songfirst/config.py`, `tests/test_config.py`, `tests/fixtures/minimal/song.toml` (a two-line neutral lyric written for the test)
 
 **Interfaces:**
 - Produces: `load_song(path: Path) -> SongConfig` and `ConfigError(Exception)`.
@@ -104,7 +105,7 @@ superpowers:subagent-driven-development, a fresh implementer and reviewer per ta
   - `KNOWN_STYLES = ("common_practice", "electro_swing")`.
 
 - [ ] **Step 1: Write the failing tests.**
-  - `test_loads_example`: the Umka example parses, with `language == "en"` and `noise_start == 2`.
+  - `test_loads_minimal`: the minimal fixture parses, with `language == "en"` and `noise_start == 2`.
   - `test_missing_lyrics_names_field`: a missing lyrics file raises `ConfigError` whose message contains `"lyrics"`
     and the path.
   - `test_unknown_style_lists_known`: `style = "polka"` raises `ConfigError` containing `"common_practice"` and
@@ -267,8 +268,8 @@ superpowers:subagent-driven-development, a fresh implementer and reviewer per ta
   - Status: "under construction, private".
   - A link to `GUIDE.md`, and an Apache-2.0 note.
 - [ ] **Step 4: Write `docs/concepts.md`** (score first, guide, cover controls, noised start, what the gates mean)
-  and **`docs/decisions.md`** (curated, linking to the dated vamp-interface research docs by public URL).
-- [ ] **Step 5: Personal-data check.** `grep -rnE "/home/|@gmail|Kirill"` over the repo returns nothing. Commit and
+  and **`docs/decisions.md`** (curated and self-contained: no links to vamp-interface).
+- [ ] **Step 5: Personal-data check.** `grep -rniE "/home/|@gmail|Kirill|umka|умка"` over the repo returns nothing. Commit and
   push.
 
 ---
@@ -278,8 +279,8 @@ superpowers:subagent-driven-development, a fresh implementer and reviewer per ta
 These are detailed into tasks when Phase B starts. The open research decides their interfaces. Order:
 
 - **B1, composer port:** `scripts/music_spec` → `songfirst/compose`; `ask_kimi` → `llm.ask`; style-regression
-  fixtures copied from `exp_output/song_spec/staged` and `exp_output/final_v3/staged`; the snapshot must stay
-  identical; `songfirst compose`.
+  fixtures from `exp_output/song_spec/staged` and `exp_output/final_v3/staged`, rewritten or regenerated without Umka text (the
+  snapshot is re-baselined on the new fixtures, after checking it is identical on the old ones in vamp-interface); `songfirst compose`.
 - **B2, render port:** `scripts/music_symbolic` and `ou_headless` → `songfirst/render`, including the pitch model and
   the Russian fix; the `doctor` checks for .NET, OpenUtau, the voicebank, sfizz and the SFZ; `songfirst render`.
 - **B3, cover port:** `run_cover.py` → `songfirst/cover` (port and input folder as settings, ComfyUI commit pinned,
@@ -288,7 +289,7 @@ These are detailed into tasks when Phase B starts. The open research decides the
   round, for EN and RU.
 - **B5, `songfirst all` and `export`:** resumable steps (temporary names, renamed when done) and the
   how-it-was-made sheet.
-- **B6, example and guide:** the Umka v3/v3b example end to end; the full `GUIDE.md` with timings;
+- **B6, example and guide:** compose a new neutral example song (original lyrics, EN and RU) end to end; the full `GUIDE.md` with timings;
   `docs/troubleshooting.md` and `docs/hardware.md`.
 - **B7, vamp-interface switch:** `uv pip install -e ../songfirst`, remove `scripts/music_*`, leave pointers.
 
@@ -296,7 +297,6 @@ These are detailed into tasks when Phase B starts. The open research decides the
 
 - **C1:** a clean-machine run. A GPU container or fresh Linux user follows `GUIDE.md` word for word and makes the
   example song. Every deviation is fixed in the guide.
-- **C2:** `THIRD_PARTY.md` complete, every default allowing commercial use of the output, and the "Umka" name
-  checked for trademark or character issues.
+- **C2:** `THIRD_PARTY.md` complete, every default allowing commercial use of the output, .
 - **C3:** a personal-data scan, CI green, the release with example audio drafted.
 - **C4:** flip the repo to public. This needs Kirill's explicit go-ahead.

@@ -36,9 +36,11 @@ Settled as my call:
 - **Archived experiment scripts in vamp-interface may stop running** once `scripts/music_*` is removed. They import
   it by repo path. The research docs stay readable. The inputs the style-regression snapshot reads
   (`exp_output/song_spec/staged`, `exp_output/final_v3/staged`) are copied into the new repo as test fixtures.
-- **The example song** is Umka v3/v3b. Its lyrics name no person: the old drafts that named one stay in
-  vamp-interface. Open item before going public: confirm that the name "Umka" raises no trademark or character
-  issue for a public example.
+- **The example song** (Kirill, 2026-12-21): **no Umka in the public repository**, not as the example and not
+  mentioned anywhere: files, docs, tests, fixtures, commit messages. Phase B composes a new, neutral example song with
+  original lyrics, through the pipeline itself. Fixtures copied from vamp-interface are rewritten or regenerated so they
+  carry no Umka text. `docs/decisions.md` is self-contained and does not link to vamp-interface research docs, which
+  mention it; nor does the README.
 - **The LLM client is new code.** Today the composer shells out to the `kimi-delegate` CLI, so `llm.py` replaces
   `ask_kimi` behind the same function signature.
 - **ComfyUI is pinned** to a tested commit, because the cover node uses ComfyUI internals. The canonical cover runner
@@ -63,7 +65,7 @@ invented.
 ## Approaches considered
 
 - **A fresh repository with curated code** (chosen). Copy the maintained code, restructure it into one package, and
-  make one clean first commit. The README links to vamp-interface for the research history. The history is clean
+  make one clean first commit. The research history stays in vamp-interface and is not linked. The history is clean
   from day one, so making it public later is safe.
 - **Extracting with history** (`git filter-repo` on the music paths). This keeps the git history, but it also
   carries every experiment path, listener note and machine-specific path ever committed. All of that would need
@@ -84,7 +86,7 @@ songfirst/
     styles.md            style profiles (common practice, electro-swing) and how to add one
     troubleshooting.md   known failures and fixes (ringing, lost lines, synthetic voice, low notes)
     hardware.md          GPU/VRAM, disk, timings per step
-    decisions.md         curated why-we-did-it, linking to vamp-interface research docs
+    decisions.md         curated why-we-did-it, self-contained
   THIRD_PARTY.md         every external model, tool and asset: licence, source, what we use it for
   LICENSE                Apache-2.0 (my call; it fits the vendored YuE ABC tools)
   pyproject.toml         uv project, Python 3.12, one locked environment
@@ -102,7 +104,7 @@ songfirst/
     ace_lyric_coverage/  the AAS node
     workflows/           the exact workflow the cover runner sends, for reading in the UI
   setup/                 install scripts and `songfirst doctor`
-  examples/umka/         lyrics, lead sheets, a song.toml; audio as GitHub Release assets
+  examples/<song>/       a neutral original example: lyrics, lead sheets, song.toml; audio as Release assets
   tests/                 ported unit tests (CPU only)
 ```
 
@@ -146,7 +148,7 @@ asked for.
 
 1. What you need: GPU and VRAM, disk, time per song, accounts.
 2. Install, step by step with copy-paste commands. `songfirst doctor` is green at the end.
-3. Your first song: the bundled Umka example, end to end, with what each step prints and how long it takes.
+3. Your first song: the bundled example, end to end, with what each step prints and how long it takes.
 4. Listening and picking: what the gate table means, and which failures to trust.
 5. Your own song: writing lyrics, choosing a style, guide height and voice, the caption.
 6. When it goes wrong: links into troubleshooting.
@@ -167,6 +169,7 @@ experiment archives, and installs `songfirst` in editable mode for new experimen
 - The clean-machine run passes: a fresh Linux user or container, following GUIDE.md word for word, makes the
   example song.
 - `THIRD_PARTY.md` is complete, and every default model and asset allows this use.
+- No mention of Umka anywhere (`grep -rni "umka\|умка"` over files and history is empty).
 - A scan finds no personal names, emails, absolute home paths, listener notes or keys. No real person is named in
   songs or files.
 - CI is green: unit tests on CPU through GitHub Actions.
@@ -176,7 +179,7 @@ experiment archives, and installs `songfirst` in editable mode for new experimen
 
 - The ported unit tests run on CPU in CI.
 - `songfirst doctor` has its own tests, with missing tools faked.
-- An end-to-end smoke test (`songfirst all examples/umka/song.toml --quick`: 1 seed, short excerpt) is run by hand
+- An end-to-end smoke test (`songfirst all examples/<song>/song.toml --quick`: 1 seed, short excerpt) is run by hand
   on a GPU before each release. It is not in CI.
 - The common-practice regression snapshot moves with the composer and must stay identical through the port.
 
