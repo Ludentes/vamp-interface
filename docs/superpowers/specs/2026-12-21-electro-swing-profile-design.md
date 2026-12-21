@@ -234,3 +234,36 @@ Swing rendering is a non-goal unless the timing spike says otherwise.
   over the rock corpus's 0.228.
 - The electro-swing harmony comes from its swing-era sources and tutorials; no corpus count exists.
 - Whether ACE carries swing from a straight guide is the timing spike's question.
+
+## Builder check: rulings
+
+The independent builder check (`2026-12-21-electro-swing-profile-builder-check.md`) raised three questions that
+change what gets built. Each is settled here; these rulings override anything above that conflicts with them.
+
+- **Ruling: the electro-swing texture reaches ACE through a new guide mode.** Why: the guide's accompaniment
+  changed cover results in the Russian spike, and a nocturne bed under a swing melody would pull ACE the wrong
+  way. Cover guides are made by `exp_output/final_v3/scripts/render_guides.py` (`--acc steady|build|none`); it
+  moves to `scripts/music_symbolic/guide.py` (production code now; the old path keeps a thin wrapper) and gains
+  `--acc electro`: dry vocal + kick, clap, bass and stabs from the build, drums mixed 6 dB under the vocal. The
+  copy check (`exp_output/ace_ru_cover/probes/guide_leak.py`) runs on the electro covers, and the timing spike
+  measures drum onsets in the take. Cost if wrong: one extra guide mode that a caption-only drum layer would
+  have made unnecessary.
+- **Ruling: the push cap is per song; lines are free.** Why: the 0.3 figure is a corpus share over whole songs,
+  and v3 lines have only 3–4 stressed syllables, so a per-line 0.3 would forbid pushes in bridge lines. Per line,
+  `stress_on_beat` (0.8, pushes counted as on the beat) still applies and `rhythm_feasible` searches with
+  pushes allowed; after all lines pass, `validate_rhythm` adds one song-level check: pushed stressed syllables
+  over all stressed syllables ≤ `max_push_share`, naming the lines with pushes. The test becomes: a song with
+  pushes in several lines under 0.3 passes; the same song with more pushes fails. Cost if wrong: songs may
+  cluster pushes in a few lines, which a listener could find uneven.
+- **Ruling: a pushed note is judged against the chord at its felt position (the next chord).** Why: an
+  anticipation is heard as belonging to the next beat and is often a tone of the next chord; judging it against
+  the old chord would teach the composer to avoid the idiom. `validate_surface` (chord-tone, step and
+  tendency-tone rules) and `score_spec.harmony_scores` use `chord_at(felt position)` for pushed stressed
+  syllables. The accompaniment does not anticipate changes (stabs and bass stay on the written chord times);
+  the "no stab clashes with the melody" test measures each stab against the melody notes sounding at the stab's
+  onset, with the pushed note's sounding pitch. Cost if wrong: a brief clash between a pushed melody note and the
+  old chord's stab, which is idiomatic in swing.
+
+Settled by the builder as minor calls, recorded here: stabs go straight to MIDI without pedal and without the
+Pianist Transformer stage (flat tempo); the caption goes into `exp_output/ace_ru_cover/scripts/run_cover.py`,
+the driver with `--noise-start`; pushes onto beats 2 and 4 count, as the push rule says.
