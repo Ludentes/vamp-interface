@@ -61,6 +61,13 @@ when it is done.
   `exp_output/ace_ru_cover/probes/endings.py` now; rewrite those line ends to open vowels later.
 - **Upstream `cover-nofsq`** (raw latent as cover source) is untried.
 
+## Melody gate for humanised guides
+
+- DTW kappa reads natural in-note pitch movement as melody error (pitched EN guide 0.70 with every note on pitch).
+  Candidate: a note-level gate (median pitch per score note within 50 c, `exp_output/guide_pitch_p1/probes/take_note_hits.py`),
+  in vamp-interface's harness and in songfirst. Decide after the A/B listening of `finals/mp3_guide_pitch/`.
+- Pitched EN takes fail the provisional start-level gate in 3 of 4; cause unknown.
+
 ## Publishing
 
 - **Separate repository `songfirst`** (design: `docs/superpowers/specs/2026-12-21-music-repo-design.md`): GitHub,

@@ -8,6 +8,11 @@ Major documentation changes, newest first. Research docs are append-only evidenc
 
 
 
+## 2026-12-21 — English guide pitch model
+
+- `docs/research/2026-12-21-guide-pitch-model-en.md`: pitch-model guides, gates, K=2 takes vs baseline, the kappa
+  caveat and the copy-check shift; archive `exp_output/guide_pitch_p1/`.
+
 ## 2026-12-21 — Russian guide pitch fix
 
 - `docs/research/2026-12-21-guide-pitch-ru-vowel-fix.md`: cause of the Russian pitch-model errors (vowel types in the
