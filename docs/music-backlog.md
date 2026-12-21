@@ -35,6 +35,27 @@ when it is done.
   `exp_output/ace_ru_cover/probes/endings.py` now; rewrite those line ends to open vowels later.
 - **Upstream `cover-nofsq`** (raw latent as cover source) is untried.
 
+## Held in reserve
+
+Workarounds we should not need, kept here so they are ready if the main route stalls.
+
+- **A real singer's fragment as a reference** (idea, 2026-12-21). If the synthetic guide keeps leaking a synthetic
+  sound into noised-start covers and the guide-side fixes (humanised guide, different guide voice, smoothed start
+  latent, K=1-1.5) fail, a human recording can supply what the synthetic singer lacks: natural vibrato, slides, drift
+  and a human timbre. The main route stays fully synthetic; this is a fallback.
+  - **Test (about 30 s):** one person sings two or three lines a cappella to a click, at the song's tempo and guide
+    height (E4 or G4), in the song's language, dry and close to the mic. Cover that excerpt from the human guide and
+    from the synthetic guide with the same seeds and compare by ear plus guide-voice distance and in-note pitch
+    movement. An excerpt does not judge melody reliably; here it only compares two guides on the same lines.
+  - **Use 1, preferred: carry the singer's expression into the synthetic guide.** Measure vibrato rate and depth,
+    note-to-note transition time and pitch drift from the fragment, and set the synthetic singer's expression
+    parameters to match. One recording improves every song, needs no new sessions and copies nobody's voice.
+  - **Use 2, heavier: convert the synthetic guide into the singer's voice** with a voice-conversion model. Needs
+    several minutes of singing and the singer's explicit consent.
+  - **Cautions:** ACE copies everything in the guide, so it also copies the singer's pitch and timing mistakes and the
+    room (record dry). Takes may come to sound like the singer, which needs their agreement. The singer is never named
+    in files, filenames or the repo, and the audio stays out of git.
+
 ## Styles and meter
 
 - **Jazz style profile.** Asked 2026-12-21: will the weak beats be handled in jazz? Not today.
