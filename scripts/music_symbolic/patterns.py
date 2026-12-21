@@ -644,6 +644,23 @@ def riff_rules(song, notes: list[PNote], figure: str) -> dict:
     return {"riff_pieces": len(pieces), "riff_translation_exact": ok / max(len(pieces), 1)}
 
 
+_DEGREE_ALTERATIONS = ({1, 2, 3}, {5, 6}, {8, 9}, {6, 7, 8})     # 9, 11, 13 and 5 with their alterations
+
+
+def _contradicted(x: int, reading: ChordReading, sung_pcs) -> bool:
+    """True when the melody sings an alteration of the same degree as the written tension x (the natural 9 over a
+    written b9, 13 over b13, 11 over #11) that the chord does not itself contain: a contradiction, never "blocked"
+    (final re-review N1). A sung chord tone or the chord's own tension is a legitimate neighbour."""
+    root = name_pc(reading.root)
+    rel = {(pc - root) % 12 for pc in reading.pcs}
+    xr = (x - root) % 12
+    for p in sung_pcs:
+        pr = (p - root) % 12
+        if pr != xr and pr not in rel and abs(pr - xr) == 1 and any(xr in g and pr in g for g in _DEGREE_ALTERATIONS):
+            return True
+    return False
+
+
 def comp_rules(song, notes: list[PNote]) -> dict:
     """written_tensions_sounded: over the chord spans the comp plays in, the share of the symbols' written tensions
     sounded by the comp (an anticipation counts for the chord it anticipates) or by the melody, of those that had a
@@ -686,7 +703,8 @@ def comp_rules(song, notes: list[PNote]) -> dict:
         w = written_tensions(r)
         sung = {p % 12 for p in _sounding(melody, s, e)}
         lack = w - pcs - sung
-        stuck = {x for x in lack if not any(placeable(x, hit_sung[k], rubs(r)) for k in keys)}
+        stuck = {x for x in lack if not any(placeable(x, hit_sung[k], rubs(r)) for k in keys)
+                 and not _contradicted(x, r, sung | {p % 12 for k in keys for p in hit_sung[k]})}
         t_blocked += len(stuck)
         want += len(w) - len(stuck)
         got += len(w & (pcs | sung))

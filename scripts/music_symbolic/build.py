@@ -219,7 +219,10 @@ def stage_score(ctx: Ctx) -> dict:
         "roundtrip_readings": readings,
     }
     ctx.log("score", data)
-    return {"form": song.form, "rules": rules}
+    # the *_blocked counts are reported, not gated (a rule with no clear place under the melody): first in the
+    # result, so the console line (cut at 600 characters) shows them (final re-review N2)
+    blocked = {k: v for k, v in rules.items() if k.endswith("_blocked")}
+    return {"blocked": blocked, "form": song.form, "rules": rules}
 
 
 # ---------------------------------------------------------------- stage b: performance

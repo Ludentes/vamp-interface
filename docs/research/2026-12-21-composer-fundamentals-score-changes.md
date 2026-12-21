@@ -675,6 +675,17 @@ texture over the added intro and outro, the QC sync with lag, the strong bars), 
 `test_meter_staged.py` (straddle), `test_roundtrip.py` (no string parsing). Gate: **1509 passed, 117 skipped, 3
 deselected** (`scratch/final_wave_gate.txt`); render smoke 3 passed.
 
+### Final re-review fixes (N1, N2, N6)
+
+Behaviour changed in rule accounting only: `style_regression --diff` shows no differences.
+- **N1 (patterns.comp_rules).** A written tension counts as `written_tensions_blocked` only when the melody's
+  semitone neighbour is a chord tone or the chord's own tension. A sung alteration of the same degree (natural 9 over
+  a written b9, 13 over b13, 11 over #11) the chord does not contain stays a failure in `written_tensions_sounded`.
+- **N2 (build.stage_score).** The result carries a `blocked` dict first, so the console line shows the `*_blocked` counts.
+- **N6.** `tests/music_symbolic/test_final_rereview_fixes.py`: the N1 probe, a chord-tone neighbour that still
+  blocks, the blocked counts in the build report, a late vocal failing the qc sync (0/30/60/100/200 ms), and the
+  jazz minor outro ivm7-im6. Gate: 1518 passed, 117 skipped, 3 deselected.
+
 ## Acceptance
 
 Blues acceptance draft (Task 44), `--diff` output before `--write`:
