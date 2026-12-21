@@ -82,7 +82,11 @@ def test_pitch_perturbation_lowers_shape_and_fit(ref, seed):
 def test_chord_rotation_lowers_harmony(ref):
     a, b = means(ref)["scores"]["harmony"], means(corrupt.rotate_chords(ref))["scores"]["harmony"]
     assert b["chord_tone_fit"] < a["chord_tone_fit"]
-    assert b["cadence"] < a["cadence"]
+    # Cadences are read on harmonic arrival (composer fundamentals, Task 8): one rotation ends Silent Night
+    # "G7 C | C", a held tonic, which is still V7-I; two rotations end on G7 and lose the cadence.
+    assert b["cadence"] == a["cadence"]
+    c = means(corrupt.rotate_chords(corrupt.rotate_chords(ref)))["scores"]["harmony"]
+    assert c["cadence"] < a["cadence"]
 
 
 def test_flat_rhythm_lowers_rhythm_group(ref):

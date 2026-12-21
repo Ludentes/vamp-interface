@@ -587,11 +587,15 @@ def _aug6_figure(c) -> str | None:
 
 def _rule_aug6(i: int, ctx: _Ctx) -> ChordReading | None:
     """An augmented sixth needs its context (F3): a previous chord of function T or S and a next chord that is V
-    (a dominant-quality or major chord on degree 5) or a cadential I6/4. Without it the same chord is Task 6's
-    tritone substitute."""
+    (a dominant-quality or major chord on degree 5) or a cadential I6/4, its bass a semitone below the chord's root.
+    Without it the same chord is Task 6's tritone substitute."""
     if i == 0 or i + 1 >= len(ctx.chords) or ctx.readings[i - 1].function not in ("T", "S"):
         return None
-    n = ctx.plain[i + 1]
+    p, n = ctx.plain[i], ctx.plain[i + 1]
+    # a chromatic chord whose root (the augmented sixth's bass, b6) falls a semitone to the next bass: a diatonic
+    # V7 between iv and V (G B D F, enharmonically a German sixth on G) stays V7
+    if p.kind in ("diatonic", "modal") or ctx.chords[i + 1].bass != (ctx.chords[i].root - 1) % 12:
+        return None
     is_v = n.degree == 5 and n.alteration == 0 and n.quality in ("dom", "maj")
     is_cad64 = n.degree == 1 and n.alteration == 0 and n.inversion == 2
     if not (is_v or is_cad64):
@@ -696,6 +700,26 @@ class Progression:
         if 0 <= i < len(self.readings):
             return self.readings[i]
         return self._next_plain if i == len(self.readings) else None
+
+    def arrival(self, end: int) -> tuple[ChordReading | None, ChordReading]:
+        """(approach, arrival) at index `end`, on harmonic change: repeated readings of the same chord (same root
+        and quality) are merged first, so `G7 C | C` arrives on C from G7."""
+        def same(a, b):
+            return name_pc(a.root) == name_pc(b.root) and a.quality == b.quality
+        j = end
+        while j > 0 and same(self.readings[j - 1], self.readings[end]):
+            j -= 1
+        return (self.readings[j - 1] if j > 0 else None), self.readings[j]
+
+    def cadence_at(self, end: int, style) -> str | None:
+        """The first of the style's cadences (dict order) whose pattern matches at index `end`. For reporting and
+        the score only: PAC and IAC share their approach and arrival (they differ in skeleton degrees, checked on
+        the melody), so this never returns IAC; validators test the declared cadence with Cadence.matches."""
+        approach, arrival = self.arrival(end)
+        for name, cad in style.cadences.items():
+            if cad.matches(approach, arrival, self.key):
+                return name
+        return None
 
     def six_four_violations(self) -> list[int]:
         """Indices of second-inversion triads that are not cadential (I6/4 before V), passing (the bass moves by

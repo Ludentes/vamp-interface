@@ -141,10 +141,16 @@ def style_limits(st: staged.Style) -> str:
         names = {1: "bII7", 10: "bVII7"}
         out.append("harmony: also dominants: " + ", ".join(names.get(k, f"the chord on {k} semitones above the "
                                                                           "tonic") for k in sorted(extra)))
-    if any(c.last_qualities for c in st.cadences.values()):
+    tonic_arrivals = [c for c in st.cadences.values() if c.arrival.get("degree") == 1]
+    if any(c.arrival.get("quality") for c in tonic_arrivals):
+        def qualities(c, minor):
+            """The chord qualities a cadence's arrival may have in a key of this mode (None: any)."""
+            if not minor and "quality_major" in c.arrival:
+                return c.arrival["quality_major"]
+            return c.arrival.get("quality")
+
         def quals(minor):
-            return ", ".join(sorted({q for c in st.cadences.values() if c.qualities(minor)
-                                     for q in c.qualities(minor)}))
+            return ", ".join(sorted({q for c in tonic_arrivals if qualities(c, minor) for q in qualities(c, minor)}))
         major, minor = quals(False), quals(True)
         out.append("harmony: a closing cadence ends on a stable tonic form: "
                    + (f"{major} (chord quality)" if major == minor else

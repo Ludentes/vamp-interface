@@ -11,9 +11,10 @@ import pytest
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO))
 
-from scripts.music_spec import staged  # noqa: E402
+from scripts.music_spec import score_spec, staged  # noqa: E402
 from scripts.music_spec.harmony import KeySpec, analyse, parse_key, unconfirmed_message  # noqa: E402
 from scripts.music_spec.styles import COMMON_PRACTICE as CP  # noqa: E402
+from scripts.music_spec.styles import ELECTRO_SWING as ES  # noqa: E402
 from scripts.music_spec.styles import MenuEntry  # noqa: E402
 
 MAJORS = ("C", "G", "D", "A", "E", "B", "F#", "C#", "F", "Bb", "Eb", "Ab", "Db", "Gb", "Cb")
@@ -234,3 +235,44 @@ def test_enharmonic_respelling_same_figures():   # audit: D#-minor draft vs its 
     a = analyse(["D#m", "G#m", "A#7", "D#m"], parse_key("D#m"), CP).readings
     b = analyse(["Ebm", "Abm", "Bb7", "Ebm"], parse_key("Ebm"), CP).readings
     assert [r.figure for r in a] == [r.figure for r in b]
+
+
+# ---- cadences on harmonic arrival (Task 8) --------------------------------------------------------------------
+
+def test_held_tonic_reads_as_pac():
+    p = analyse(["G7", "C", "C"], parse_key("C"), CP)
+    assert p.cadence_at(2, CP) == "PAC" and [r.symbol for r in p.arrival(2) if r] == ["G7", "C"]
+
+
+def test_picardy_is_a_tonic_arrival():
+    assert analyse(["G7", "C"], parse_key("Cm"), CP).cadence_at(1, CP) == "PAC"
+
+
+def test_electro_minor_key_ends_on_major_tonic():
+    assert analyse(["D7", "Gm6"], parse_key("Gm"), ES).cadence_at(1, ES) == "PAC"
+    assert analyse(["G7", "Cm"], parse_key("C"), ES).cadence_at(1, ES) != "PAC"   # no minor tonic in major
+
+
+def picardy_spec(tmp_path):
+    """A common-practice draft in C minor whose last chord is C major (audit p1 "scores": it scored 0.0)."""
+    sys.path.insert(0, str(Path(__file__).parent))
+    from test_electro_review import spec_from_lead
+    return spec_from_lead(tmp_path, "chords: Cm | G7 | C\nthe:Eb4:2 light:D4:2 is:B3:4 low:C4:16", key="Cm")
+
+
+def test_picardy_cadence_score(tmp_path):     # audit p1 "scores": a Picardy draft scored 0.0 before
+    assert score_spec.harmony_scores(picardy_spec(tmp_path))["cadence"] >= 0.7
+
+
+def test_declared_iac_checked_with_matches():   # F4: validate_harmony tests the declared name, not cadence_at
+    p = analyse(["G7", "C"], parse_key("C"), CP)
+    assert CP.cadences["IAC"].matches(*p.arrival(1), parse_key("C")) and p.cadence_at(1, CP) == "PAC"
+
+
+def test_electro_tonic_seventh_reads_t():     # F10
+    assert analyse(["C7"], parse_key("C"), ES).readings[0].function == "T"
+
+
+def test_cp_pac_approach_is_v_not_a_substitute():   # today's CP roles: only the chord on degree 5 is dominant
+    assert analyse(["Db7", "C"], parse_key("C"), CP).cadence_at(1, CP) is None
+    assert analyse(["Db7", "C"], parse_key("C"), ES).cadence_at(1, ES) == "PAC"

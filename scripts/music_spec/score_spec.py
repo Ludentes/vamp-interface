@@ -14,6 +14,7 @@ from collections import Counter
 from pathlib import Path
 
 from . import abc_native
+from .harmony import analyse, parse_key
 from .lyrics import dictionary_problems, norm
 from .spec import Spec, load_draft, syllable_tokens
 from .styles import COMMON_PRACTICE, chord_quality, get_style
@@ -335,13 +336,19 @@ def harmony_scores(spec: Spec) -> dict[str, float]:
     moves = [(b - a) % 12 for a, b in zip(roots, roots[1:])]
     bass = sum(m in (1, 2, 10, 11, 5, 7) for m in moves) / len(moves) if moves else 0.0
 
-    # cadence at each section end and at the end of the draft. Approach from V or IV; a style whose roles make
-    # other roots dominants (electro_swing: bII7, bVII7) also accepts those as dominant-seventh chords
-    other_dominants = {r for r, role in st.roles.items() if role == "D"} - {7}
+    # cadence at each section end and at the end of the draft, read on harmonic arrival by harmony (Task 8): a
+    # tonic arrival of one of the style's closing cadences 0.7, + 0.3 when the approach matches a cadence that
+    # arrives on the tonic (PAC, IAC, PC: today's weights credited an approach from V or IV), + 0.5 for a half
+    # cadence that is not the song's end. A held tonic and a Picardy third are tonic arrivals.
     ends = []
     bounds = [t for t, _ in spec.sections[1:]] + [spec.bars[-1][0] + spec.bars[-1][1]]
     starts = [0.0] + bounds[:-1]
     line_ends = {id(v[-1]) for v in spec.line_notes().values()}
+    key = parse_key(spec.key)
+    prog = analyse([c.symbol for c in spec.chords], key, st) if spec.chords else None
+    closing = [st.cadences[n] for n in sorted(st.closing) if n in st.cadences]
+    to_tonic = [c for c in st.cadences.values() if c.arrival.get("degree") == 1]
+    half = st.cadences.get("HC")
     for i, end in enumerate(bounds):
         t0 = starts[i]
         own = [n for n in spec.notes if t0 <= n.onset < end]
@@ -350,20 +357,15 @@ def harmony_scores(spec: Spec) -> dict[str, float]:
             continue
         last = own
         final = spec.chord_at(last[-1].onset + last[-1].dur - 1e-6)
-        before = [c for c in spec.chords if c.time < (final.time if final else 0)]
         if final is None:
             ends.append(0.0)
             continue
-        # the style may let a minor key close on a major tonic (electro_swing: I6, I6/9, Imaj7), as validate_harmony does
-        pac_q = st.cadences["PAC"].qualities(spec.minor) if "PAC" in st.cadences else None
-        tonic = final.root == spec.tonic and (final.triad.endswith("m") == spec.minor
-                                              or (spec.minor and pac_q is not None and chord_quality(final) in pac_q))
-        dom = final.root == (spec.tonic + 7) % 12
-        approach = bool(before) and (before[-1].root in ((spec.tonic + 7) % 12, (spec.tonic + 5) % 12)
-                                     or (before[-1].root - spec.tonic) % 12 in other_dominants
-                                     and chord_quality(before[-1]) == "dom")
+        approach, arrival = prog.arrival(next(j for j, c in enumerate(spec.chords) if c is final))
+        tonic = any(c.arrives(arrival, key) for c in closing)
+        dom = half is not None and half.arrives(arrival, key)
+        close = tonic and any(c.matches(approach, arrival, key) for c in to_tonic)
         is_last = i == len(bounds) - 1
-        ends.append(0.7 * tonic + 0.3 * (approach and tonic) + (0.5 * dom if (dom and not is_last) else 0))
+        ends.append(0.7 * tonic + 0.3 * close + (0.5 * dom if (dom and not is_last) else 0))
     cad = sum(min(1.0, e) for e in ends) / len(ends) if ends else 0.0
     return {"chord_tone_fit": fit, "harmonic_rhythm": hr, "bass_motion": bass, "cadence": cad}
 

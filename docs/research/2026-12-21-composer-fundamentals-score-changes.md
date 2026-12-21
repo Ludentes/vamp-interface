@@ -42,4 +42,43 @@ Expected changes (spec *Testing*), so surprises stand out:
 
 ## Harmony slice
 
-(Filled by Tasks 8–17.)
+### Task 8: cadences on harmonic arrival
+
+Cadences became patterns over `harmony` readings; `validate_harmony` tests the declared cadence with
+`Cadence.matches` on `Progression.arrival` (repeated chords merged). No stage verdict changed on any snapshot set
+(validators part identical). `--diff` (`exp_output/composer_fundamentals_build/task08_diff.txt`):
+
+```
+drafts data/song_spec/drafts/telemelody/en_T1.abc score_spec means harmony: 0.7661 -> 0.8036
+drafts data/song_spec/drafts/telemelody/en_T1.abc score_spec scores harmony cadence: 0.6 -> 0.75
+drafts data/song_spec/drafts/telemelody/en_T2.abc score_spec means harmony: 0.7583 -> 0.7958
+drafts data/song_spec/drafts/telemelody/en_T2.abc score_spec scores harmony cadence: 0.6 -> 0.75
+drafts data/song_spec/drafts/telemelody/en_T3.abc score_spec means harmony: 0.7306 -> 0.7681
+drafts data/song_spec/drafts/telemelody/en_T3.abc score_spec scores harmony cadence: 0.6 -> 0.75
+drafts data/song_spec/drafts/yue2/en_s7.abc score_spec means harmony: 0.8524 -> 0.8899
+drafts data/song_spec/drafts/yue2/en_s7.abc score_spec scores harmony cadence: 0.7 -> 0.85
+drafts data/song_spec/drafts/yue2/ru_s4.abc score_spec means harmony: 0.8599 -> 0.8974
+drafts data/song_spec/drafts/yue2/ru_s4.abc score_spec scores harmony cadence: 0.6 -> 0.75
+```
+
+One line per changed entry:
+
+- `telemelody/en_T1.abc` cadence 0.6 -> 0.75 (and its harmony mean): the last section ends `Bb7 Eb | Eb`; the held tonic now reads V7–I (was I–I, no approach credit).
+- `telemelody/en_T2.abc` cadence 0.6 -> 0.75 (and mean): the same held-tonic ending `Bb7 Eb | Eb`.
+- `telemelody/en_T3.abc` cadence 0.6 -> 0.75 (and mean): the same held-tonic ending `Bb7 Eb | Eb`.
+- `yue2/en_s7.abc` cadence 0.7 -> 0.85 (and mean): the last section holds `Dm` for six chords after `A7`; read on arrival it is V7–i.
+- `yue2/ru_s4.abc` cadence 0.6 -> 0.75 (and mean): the last section ends `D | Gm | Gm`; the held tonic reads V–i.
+
+Score rule kept from today: the +0.3 approach credit goes to an approach that matches any of the style's cadences
+arriving on the tonic (PAC, IAC, PC), not only the closing PAC: today's score credited an approach from V or IV, and
+crediting only the PAC would have lowered six drafts that end IV–I (kimi `en_B`, `en_C`, `ru_A`; yue2 `en_s3`,
+`en_s8`, `en_s10`), against the expected-changes rule. Common practice's dominant is the chord on degree 5 (pattern
+`{function: D, degree: 5}`), electro's a dominant seventh of kind diatonic, tritone_sub or backdoor, so a common-practice
+`Db7 C` is still no PAC (today's roles). Electro-swing gained its first `chord_menu` entry, `I7` (F10).
+
+Test changes (`tests/music_spec/test_electro_brief.py` is new, holding the electro brief captured before the change):
+
+- `tests/music_spec/test_scorer.py::test_chord_rotation_lowers_harmony`: one rotation of Silent Night's chords ends
+  `G7 C | C`, a held tonic, which now reads V7–I and keeps cadence 1.0 (it scored 0.7 as `C C` before). The test now
+  pins that equality and checks the cadence falls after two rotations (ending on G7); the chord-tone-fit assertion
+  is unchanged.

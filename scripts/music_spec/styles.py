@@ -13,16 +13,42 @@ METERS = {"2/4": 16, "3/4": 24, "4/4": 32, "6/8": 24, "12/8": 48}  # bar length 
 
 @dataclass(frozen=True)
 class Cadence:
-    last: str                  # role of the line's last chord
-    prev: str | None           # role of the chord before it (None: any)
-    needs: str                 # plain-language description for violations
-    skeleton_degrees: frozenset  # scale degrees the skeleton may end on
-    last_qualities: frozenset | None = None  # chord_quality classes the last chord may have (None: any)
-    major_last_qualities: frozenset | None = None  # in a major key, these instead (None: last_qualities)
+    """A cadence as a pattern over chord readings (harmony.ChordReading) on harmonic arrival (composer-fundamentals
+    design, *Cadences on harmonic arrival*). Pattern keys: `degree` (int), `function` (str), `kind` (str or
+    frozenset), `quality` (frozenset of chord_quality classes), `quality_major` (used instead of `quality` in a key
+    with a major third). `approach` None: any chord (or none) before the arrival."""
+    name: str
+    approach: dict | None
+    arrival: dict
+    skeleton_degrees: frozenset   # scale degrees the skeleton may end on
+    needs: str                    # plain-language description for violations
 
-    def qualities(self, minor: bool) -> frozenset | None:
-        """The chord qualities the line's last chord may have in a key of this mode (None: any)."""
-        return self.last_qualities if minor or self.major_last_qualities is None else self.major_last_qualities
+    def matches(self, approach, arrival, key) -> bool:
+        """Does (approach, arrival), as Progression.arrival gives them, fit this pattern in this key?"""
+        if not _fits(self.arrival, arrival, key):
+            return False
+        return self.approach is None or (approach is not None and _fits(self.approach, approach, key))
+
+    def arrives(self, arrival, key) -> bool:
+        """The arrival alone fits (the score's tonic and half-cadence tests)."""
+        return _fits(self.arrival, arrival, key)
+
+
+def _fits(pattern: dict, r, key) -> bool:
+    if r is None:
+        return False
+    if "degree" in pattern and r.degree != pattern["degree"]:
+        return False
+    if "function" in pattern and r.function != pattern["function"]:
+        return False
+    if "kind" in pattern:
+        k = pattern["kind"]
+        if r.kind != k if isinstance(k, str) else r.kind not in k:
+            return False
+    quals = pattern.get("quality")
+    if "quality_major" in pattern and not key.is_minor_third:
+        quals = pattern["quality_major"]
+    return quals is None or r.quality in quals
 
 
 @dataclass(frozen=True)
@@ -158,33 +184,46 @@ def felt_position(onset: float, next_onset: float | None, meter: str, style: "St
     return felt(onset, next_onset, style.push_offsets, lambda x: weight(x, meter))
 
 
+# Cadence patterns (Task 8). Common practice's dominant is the chord on degree 5 (today's roles: only V and V7 approach
+# a cadence, any quality); a tritone substitute or backdoor dominant is no V there.
+_CP_DOMINANT = {"function": "D", "degree": 5}
+_TONIC = {"degree": 1, "function": "T"}            # a Picardy third is a tonic arrival too (kind picardy, function T)
 COMMON_PRACTICE = Style(
     name="common_practice",
     roles={0: "T", 7: "D", 5: "PD", 2: "PD", 9: "TS", 8: "TS"},  # TS: tonic substitute (vi, or VI in minor)
-    cadences={"PAC": Cadence("T", "D", "V (or V7) then I at the end of the line", frozenset({1})),
-              "IAC": Cadence("T", "D", "V then I", frozenset({3, 5})),
-              "HC": Cadence("D", None, "the line to end on V", frozenset({2, 5, 7})),
-              "PC": Cadence("T", "PD", "IV then I", frozenset({1, 3, 5})),
-              "DC": Cadence("TS", "D", "V then vi (VI in minor)", frozenset({1, 3, 6}))},
+    cadences={"PAC": Cadence("PAC", _CP_DOMINANT, _TONIC, frozenset({1}), "V (or V7) then I at the end of the line"),
+              "IAC": Cadence("IAC", _CP_DOMINANT, _TONIC, frozenset({3, 5}), "V then I"),
+              "HC": Cadence("HC", None, _CP_DOMINANT, frozenset({2, 5, 7}), "the line to end on V"),
+              "PC": Cadence("PC", {"function": "S"}, _TONIC, frozenset({1, 3, 5}), "IV then I"),
+              "DC": Cadence("DC", _CP_DOMINANT, {"degree": 6}, frozenset({1, 3, 6}), "V then vi (VI in minor)")},
     final="PAC", closing=frozenset({"PAC"}), open_=frozenset({"HC", "DC"}))
 # Electro-swing (Kirill's first jazz target, 2026-12-21): design docs/superpowers/specs/
 # 2026-12-21-electro-swing-profile-design.md, *Components*; numbers from the research report
 # docs/research/sources/2026-12-21-jazz-style/report.md, *Rules for our jazz profile*, electro_swing table.
 _ES_TONIC = frozenset({"maj", "m", "m6", "m7"})  # I, I6, I6/9, Imaj7; i, im6, im7 (not im(maj7))
 _ES_TONIC_MAJOR = frozenset({"maj"})             # in a major key only I, I6, I6/9, Imaj7: no minor tonic (review)
+# a dominant is a seventh chord: V7, the tritone substitute bII7 or the backdoor bVII7 (today's roles 7, 1, 10 with
+# role_needs_quality)
+_ES_DOMINANT = {"function": "D", "quality": frozenset({"dom"}),
+                "kind": frozenset({"diatonic", "tritone_sub", "backdoor"})}
+_ES_CLOSE = {"degree": 1, "function": "T", "quality": _ES_TONIC, "quality_major": _ES_TONIC_MAJOR}
 ELECTRO_SWING = Style(
     name="electro_swing",
     # bII7 (tritone substitute) and bVII7 (backdoor) are dominants too; role_needs_quality keeps D for
     # dominant-quality chords and the ii as PD for m7, ø7 or m
     roles={0: "T", 7: "D", 1: "D", 10: "D", 5: "PD", 2: "PD", 9: "TS", 8: "TS"},
-    cadences={"PAC": Cadence("T", "D", "V7 (or another dominant seventh: bII7, bVII7) then the tonic (i, im6, im7, "
-                                       "I, I6 or I6/9) at the end of the line", frozenset({1}), _ES_TONIC,
-                             _ES_TONIC_MAJOR),
-              "IAC": Cadence("T", "D", "V7 then I", frozenset({3, 5}), _ES_TONIC, _ES_TONIC_MAJOR),
-              "HC": Cadence("D", None, "the line to end on V7 (a dominant seventh)", frozenset({2, 5, 7})),
-              "PC": Cadence("T", "PD", "IV then I", frozenset({1, 3, 5})),
-              "DC": Cadence("TS", "D", "V7 then vi (VI in minor)", frozenset({1, 3, 6}))},
+    cadences={"PAC": Cadence("PAC", _ES_DOMINANT, _ES_CLOSE, frozenset({1}),
+                             "V7 (or another dominant seventh: bII7, bVII7) then the tonic (i, im6, im7, "
+                             "I, I6 or I6/9) at the end of the line"),
+              "IAC": Cadence("IAC", _ES_DOMINANT, _ES_CLOSE, frozenset({3, 5}), "V7 then I"),
+              "HC": Cadence("HC", None, _ES_DOMINANT, frozenset({2, 5, 7}),
+                            "the line to end on V7 (a dominant seventh)"),
+              "PC": Cadence("PC", {"function": "S"}, _TONIC, frozenset({1, 3, 5}), "IV then I"),
+              "DC": Cadence("DC", _ES_DOMINANT, {"degree": 6}, frozenset({1, 3, 6}), "V7 then vi (VI in minor)")},
     final="PAC", closing=frozenset({"PAC"}), open_=frozenset({"HC", "DC"}),
+    # F10: today's roles read a tonic-rooted dominant seventh as T by its root; the menu keeps that reading
+    chord_menu=(MenuEntry("I7", "diatonic", "T", "blues-tonic seventh: the tonic with a flat seventh, stable",
+                          "Electro swing"),),
     leading_tone_rises=False,            # the leading tone may stay, as the 7th of Imaj7
     seventh_falls=True,
     stress_on_beat=0.8,                  # pushes count as on the beat

@@ -28,6 +28,7 @@ import re
 from dataclasses import dataclass
 from pathlib import Path
 
+from .harmony import analyse, parse_key
 from .lyrics import load_lyrics, norm
 from .spec import parse_chord, pitch_class
 from .styles import (COMMON_PRACTICE, METERS, STYLES, Cadence, Style, chord_quality, felt_position,  # noqa: F401
@@ -274,13 +275,14 @@ def validate_harmony(lines: list[Line], a: dict) -> list[str]:
         if cad not in st.cadences:
             v.append(f"line {i + 1}: cadence must be one of {sorted(st.cadences)}")
             continue
-        last, prev = roles[-1][1], (roles[-2][1] if len(roles) > 1 else None)
+        # the declared cadence on harmonic arrival (Task 8, F4): Cadence.matches, never cadence_at (which would
+        # read every declared IAC as a PAC); the next line's first chord confirms an applied chord at the line end
         want = st.cadences[cad]
-        quals = want.qualities(minor)
-        if last != want.last or (want.prev and prev != want.prev) or \
-                (quals is not None and chord_quality(roles[-1][2]) not in quals):
+        key = parse_key(p["key"])
+        approach, arrival = analyse([r[0] for r in roles], key, st, _next_symbol(H, i)).arrival(len(roles) - 1)
+        if not want.matches(approach, arrival, key):
             v.append(f"line {i + 1}: a {cad} needs {want.needs}; the line ends "
-                     f"{roles[-2][0] + ' ' if prev else ''}{roles[-1][0]}")
+                     f"{roles[-2][0] + ' ' if len(roles) > 1 else ''}{roles[-1][0]}")
     if v:
         return v
     if H[-1]["cadence"] != st.final:
@@ -305,6 +307,21 @@ def validate_harmony(lines: list[Line], a: dict) -> list[str]:
                              f"cadences ({H[j]['cadence']}, {l['cadence']}); give them the same cadence, or mark "
                              f"line {i + 1} as a variant ({pl['group']}') in a revised plan")
     return v
+
+
+def _next_symbol(H: list[dict], i: int) -> str | None:
+    """The first chord of the line after line i (None at the song's end, or when it cannot be read: that line
+    reports its own symbol)."""
+    if i + 1 >= len(H):
+        return None
+    first = bars_of(H[i + 1].get("chords", ""))[0]
+    if not first:
+        return None
+    try:
+        parse_chord(0.0, first[0])
+    except Exception:  # noqa: BLE001
+        return None
+    return first[0]
 
 
 def ends_of_sections(lines: list[Line]) -> set[int]:
