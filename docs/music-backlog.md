@@ -101,14 +101,20 @@ when it is done.
 
 - Expression-capable guide singers (2026-12-21, Kirill: Oktyabrina "is a go", electro-swing stays priority): Oktyabrina
   (tension, voicing; commercial needs permission) and CHiAKi (breathiness, tension; commercial-clear) as RU guide arms.
+  **Guide gates done** (`exp_output/guide_singers_ru/`): Oktyabrina pexp60 + vibrato + tension -20 / voicing 85
+  (`okt_pexp60vib_var`) passes every gate, GigaAM 0.931; next: ACE takes (K=2 cell, seeds 1-4) on it and on
+  `okt_pexp60vib` as control; listening clips `exp_output/guide_singers_ru/listen/`. Ask the Oktyabrina author before
+  any non-private use. CHiAKi: no takes as is.
 
 - Voicebank internals, Frankensteins, voice travel: **researched**, `docs/research/2026-12-21-diffsinger-voicebank-architecture.md`
   (archive `exp_output/diffsinger_arch/`). No shared base or embed space across banks; vocoders swap freely; no LoRA
   exists. Follow-ups:
   - **Listen: Awata + CHiAKi vocoder** (`exp_output/diffsinger_arch/listen/probe_c04.mp3` vs `probe_c01.mp3`); if not
     worse, A/B it as the guide vocoder through ACE (Apache-2.0, removes the NC-vocoder question). One config line.
-  - **CHiAKi variance curves in the headless renderer**: run its variance model, randomise per-phrase TENC/BREC offsets
-    like the P2 vibrato; the commercial-clear expressive guide. Needs `Program.cs` (owned by the guide-singers agent).
+  - **CHiAKi variance curves in the headless renderer**: done without code: OpenUtau runs the variance model on every
+    render and our `curves` key sets offsets (`2026-12-21-guide-singers-ru.md`). CHiAKi constant offsets (tension -20,
+    breathiness +25) cut buzz 10.3 -> 8.2 dB but not words (recall 0.84, line skipped). Still open: per-phrase random
+    TENC/BREC offsets written into the USTX by a Python step (like `add_vibrato.py`), no Program.cs needed.
   - **Awata custom voice colours**: write mixed `.emb` files (within ~1.5x of a stored colour; extrapolation saturates)
     and pick by ear and by ACE copy metrics.
   - **Seeded renders**: DiffSinger's flow sampler draws fresh noise per render (run-to-run vowel-envelope distance about
