@@ -28,7 +28,7 @@ def test_profile_numbers():
     assert ES.push_offsets == (1.0, 0.5) and ES.max_push_share == 0.3 and ES.min_syllable_s == 0.11
     assert ES.stress_on_beat == 0.8 and not ES.leading_tone_rises and ES.seventh_falls and ES.start_on_tonic
     assert ES.blue_notes == {"major": (3, 6, 10), "minor": (6,)}
-    assert ES.extensions == {"maj": (2, 9, 6), "dom": (2, 9), "m7": (2, 5), "m6": (2,)}
+    assert ES.extensions == {"maj": (2, 9, 6), "dom": (2, 9), "m7": (2, 5), "m6": (2,), "hdim7": (5, 8)}
 
 
 # ---- push rule ----------------------------------------------------------------------------------------------

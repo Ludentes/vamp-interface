@@ -276,8 +276,9 @@ def validate_harmony(lines: list[Line], a: dict) -> list[str]:
             continue
         last, prev = roles[-1][1], (roles[-2][1] if len(roles) > 1 else None)
         want = st.cadences[cad]
+        quals = want.qualities(minor)
         if last != want.last or (want.prev and prev != want.prev) or \
-                (want.last_qualities is not None and chord_quality(roles[-1][2]) not in want.last_qualities):
+                (quals is not None and chord_quality(roles[-1][2]) not in quals):
             v.append(f"line {i + 1}: a {cad} needs {want.needs}; the line ends "
                      f"{roles[-2][0] + ' ' if prev else ''}{roles[-1][0]}")
     if v:

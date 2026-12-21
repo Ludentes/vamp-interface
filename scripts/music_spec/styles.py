@@ -18,6 +18,11 @@ class Cadence:
     needs: str                 # plain-language description for violations
     skeleton_degrees: frozenset  # scale degrees the skeleton may end on
     last_qualities: frozenset | None = None  # chord_quality classes the last chord may have (None: any)
+    major_last_qualities: frozenset | None = None  # in a major key, these instead (None: last_qualities)
+
+    def qualities(self, minor: bool) -> frozenset | None:
+        """The chord qualities the line's last chord may have in a key of this mode (None: any)."""
+        return self.last_qualities if minor or self.major_last_qualities is None else self.major_last_qualities
 
 
 @dataclass(frozen=True)
@@ -152,14 +157,16 @@ COMMON_PRACTICE = Style(
 # 2026-12-21-electro-swing-profile-design.md, *Components*; numbers from the research report
 # docs/research/sources/2026-12-21-jazz-style/report.md, *Rules for our jazz profile*, electro_swing table.
 _ES_TONIC = frozenset({"maj", "m", "m6", "m7"})  # I, I6, I6/9, Imaj7; i, im6, im7 (not im(maj7))
+_ES_TONIC_MAJOR = frozenset({"maj"})             # in a major key only I, I6, I6/9, Imaj7: no minor tonic (review)
 ELECTRO_SWING = Style(
     name="electro_swing",
     # bII7 (tritone substitute) and bVII7 (backdoor) are dominants too; role_needs_quality keeps D for
     # dominant-quality chords and the ii as PD for m7, ø7 or m
     roles={0: "T", 7: "D", 1: "D", 10: "D", 5: "PD", 2: "PD", 9: "TS", 8: "TS"},
     cadences={"PAC": Cadence("T", "D", "V7 (or another dominant seventh: bII7, bVII7) then the tonic (i, im6, im7, "
-                                       "I, I6 or I6/9) at the end of the line", frozenset({1}), _ES_TONIC),
-              "IAC": Cadence("T", "D", "V7 then I", frozenset({3, 5}), _ES_TONIC),
+                                       "I, I6 or I6/9) at the end of the line", frozenset({1}), _ES_TONIC,
+                             _ES_TONIC_MAJOR),
+              "IAC": Cadence("T", "D", "V7 then I", frozenset({3, 5}), _ES_TONIC, _ES_TONIC_MAJOR),
               "HC": Cadence("D", None, "the line to end on V7 (a dominant seventh)", frozenset({2, 5, 7})),
               "PC": Cadence("T", "PD", "IV then I", frozenset({1, 3, 5})),
               "DC": Cadence("TS", "D", "V7 then vi (VI in minor)", frozenset({1, 3, 6}))},
@@ -171,7 +178,8 @@ ELECTRO_SWING = Style(
     bpm_range=(115, 130),                # house tempo; default 122 in the brief
     start_on_tonic=True,                 # vamps start on i
     section_bars_multiple=8,
-    extensions={"maj": (2, 9, 6), "dom": (2, 9), "m7": (2, 5), "m6": (2,)},  # dim7: none
+    # ø7 (hdim7): +11, b13 from the research table (chord tones by quality); dim7: none
+    extensions={"maj": (2, 9, 6), "dom": (2, 9), "m7": (2, 5), "m6": (2,), "hdim7": (5, 8)},
     role_needs_quality=True,
     blue_notes={"major": (3, 6, 10), "minor": (6,)},  # b3, b5, b7 over a major key; b5 in minor
     min_syllable_s=0.11,                 # a sixteenth at 130 bpm is 0.115 s: swing patter fits

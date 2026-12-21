@@ -67,7 +67,7 @@ It is done when:
 | `section_bars_multiple` | 1 | 8 | plan: the bars of each lyric section must be a multiple |
 | `push_offsets` | () | (1.0, 0.5) eighths | rhythm, score_spec, phrase_check, align |
 | `max_push_share` | 0.0 | 0.3 | rhythm |
-| `extensions` | `{}` (none) | by chord quality: maj +9, 6, #11; dom +9, 13; m7 +9, 11; m6 +9; dim7 none | `chord_tones` (replaces `stable_extensions`, same meaning) |
+| `extensions` | `{}` (none) | by chord quality: maj +9, 6, #11; dom +9, 13; m7 +9, 11; m6 +9; ø7 +11, b13 (added after review, from the research table); dim7 none | `chord_tones` (replaces `stable_extensions`, same meaning) |
 | `role_needs_quality` | False | True: D only for dominant-quality chords, PD ii only as m7/ø7/m | `role` |
 | `roles` | as today | as today, plus 1 → D (bII7) and 10 → D (bVII7) | `role` |
 | `cadences`, `final`, `closing`, `open_` | as today | PAC = V7–i or V7–I6 at the end; HC = ends on V7; PC, DC as today | harmony, skeleton |

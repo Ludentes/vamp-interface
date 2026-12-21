@@ -307,3 +307,39 @@ def test_cadence_score_accepts_the_styles_dominant_approaches(tmp_path, approach
     assert score_spec.harmony_scores(s)["cadence"] == pytest.approx(cp)
     s.style = "electro_swing"
     assert score_spec.harmony_scores(s)["cadence"] == pytest.approx(es)
+
+
+# ---- nits: the tonic's mode at a closing cadence; ø7 extensions --------------------------------------------
+
+def es_harmony(tmp_path, key, lines):
+    sys.path.insert(0, str(Path(__file__).parent))
+    import test_push_rule as T
+    L, a = T.four_lines(tmp_path, [T.STRAIGHT] * 4, style="electro_swing", bpm=122)
+    a["plan"]["key"] = key
+    a["plan"]["lines"] = [{"bars": 2, "group": g} for g in "ABAC"]
+    a["harmony"] = {"lines": [{"chords": c, "cadence": cad} for c, cad in lines]}
+    return L, a
+
+
+MAJOR = [("C Am7 | Dm7 G7", "HC"), ("C | G7 Am7", "DC"), ("C Am7 | Dm7 G7", "HC")]
+MINOR = [("Cm Abmaj7 | Dm7b5 G7", "HC"), ("Cm | G7 Ab", "DC"), ("Cm Abmaj7 | Dm7b5 G7", "HC")]
+
+
+@pytest.mark.parametrize("final", ["Cm7", "Cm", "Cm6"])
+def test_a_minor_tonic_does_not_close_a_major_key(tmp_path, final):
+    L, a = es_harmony(tmp_path, "C", MAJOR + [(f"C | G7 {final}", "PAC")])
+    assert any("line 4: a PAC needs" in x for x in staged.validate_harmony(L, a)), staged.validate_harmony(L, a)
+
+
+@pytest.mark.parametrize("final", ["Cm7", "Cm", "Cm6"])
+def test_minor_tonics_close_a_minor_key(tmp_path, final):
+    L, a = es_harmony(tmp_path, "Cm", MINOR + [(f"Cm | G7 {final}", "PAC")])
+    assert staged.validate_harmony(L, a) == []
+
+
+def test_half_diminished_extensions_from_the_research_table():
+    """docs/research/sources/2026-12-21-jazz-style/report.md, chord tones by quality: ø7 +11, b13."""
+    from scripts.music_spec.spec import parse_chord
+    tones = ES.chord_tones(parse_chord(0.0, "Dm7b5"))      # D F Ab C, + G (11) and Bb (b13)
+    assert {7, 10} <= tones
+    assert styles.COMMON_PRACTICE.chord_tones(parse_chord(0.0, "Dm7b5")) == frozenset({2, 5, 8, 0})

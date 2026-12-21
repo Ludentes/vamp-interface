@@ -9,3 +9,4 @@
 - finding 6 (nocturne brief): staged_run.SONGS/song_for; prompt/run/--song default None -> style's description; common-practice brief byte-identical vs 4aed027 (probe brief_unchanged_for_common_practice.py: identical); 2 tests
 - suite 488 passed 1 skipped
 - finding 7 (score_spec yardsticks): gate G6_pushes only for push styles; chord_tone_fit counts style chord_tones + blue notes over T/D; cadence approach accepts bII7/bVII7 (style roles D, dominant quality). 7 tests (4 failed before, controls passed); suite 492 passed 1 skipped, snapshot unchanged
+- finding 8 (nits): Cadence.major_last_qualities + qualities(minor); electro PAC/IAC in a major key accept only maj tonics (minor key unchanged); ø7 extensions +11, b13 (report table); brief lists tonic forms by mode; handbook Electro-swing section and design table updated; 7 tests (4 failed before); test_profile_numbers updated for hdim7; suite 499 passed 1 skipped; CP brief identical vs 4aed027

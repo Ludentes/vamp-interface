@@ -212,10 +212,11 @@ repeated. Rules the checks apply:
 - a dominant is a seventh chord: write V7 (or V7b9, V9, V13), not V; bII7 (the tritone substitute) and bVII7
   (the backdoor dominant) also count as dominants;
 - the ii is a predominant only as m7, ø7 or a minor triad (Dm7, Dm7b5, Dm in C);
-- a closing cadence (PAC) is a dominant seventh then a stable tonic: i, im6, im7, I, I6, I6/9 or Imaj7 (not
-  im(maj7)); a half cadence ends on V7; the first line starts on the tonic (a vamp starts on i);
+- a closing cadence (PAC) is a dominant seventh then a stable tonic of the key's mode: in a minor key i, im6 or
+  im7 (not im(maj7)); in a major key I, I6, I6/9 or Imaj7; a half cadence ends on V7; the first line starts on
+  the tonic (a vamp starts on i);
 - extensions are chord tones by quality: over major chords the 9th, 6th and #11; over dominant chords the 9th
-  and 13th; over m7 the 9th and 11th; over m6 the 9th; over dim7 none;
+  and 13th; over m7 the 9th and 11th; over m6 the 9th; over ø7 the 11th and b13; over dim7 none;
 - the leading tone need not rise (it may stay, as the 7th of Imaj7); the seventh of a dominant still falls by
   step.
 
@@ -224,7 +225,8 @@ beat: it counts as on the beat for the stress rule and for the downbeat rule. Fo
 - put it just before beat 1 or beat 3 (the strong beats; before 2 and 4 also counts, but sounds weaker);
 - the next syllable must not start on that beat (hold the pushed syllable, or rest through the beat);
 - sing a tone of the chord that arrives on the beat: a pushed note is judged against the next chord, not the one
-  under its onset;
+  under its onset (only when the note itself, or a rest after it, reaches the beat; if a melisma note takes the
+  beat, the first note is judged against the chord under it);
 - keep pushes a minority: at most 30 % of the song's stressed syllables (lines are free; the cap counts the whole
   song).
 In the rhythm notation a push over the barline of a 2-bar line looks like `~2 2 2 1 7 ~2`: the stressed fourth
