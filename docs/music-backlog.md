@@ -26,6 +26,9 @@ when it is done.
   over our accompaniment) as the guide for another K=2 pass, repeating while kappa holds and guide-voice distance and
   in-note pitch movement rise; (b) SVC of the guide into ACE's plain voice (P3); (c) longer term, a small model mapping
   our score straight to ACE's 5 Hz melody codes, skipping the synthetic singer.
+- **Plan (Kirill, 2026-12-21):** spike first with non-commercial parts allowed → non-commercial pipeline for the winner
+  → commercial rebuild. Spike: `docs/research/2026-12-21-spike-no-synthetic-voice.md` (RU; arms: control, split guide,
+  voiceless guide, SVC guide; blind listening with duplicate and known-different checks).
 - **Remove the middle man: score straight into ACE** (Kirill, 2026-12-21: "We are scatter gathering again. VoiceBank -
   music - ACE. Why not remove the middle man?"). Researched: `docs/research/2026-12-21-ace-direct-conditioning.md`,
   archive `exp_output/ace_direct/`. Findings: ACE's 5 Hz codes are local 200 ms FSQ indices (6 digits); two digits
