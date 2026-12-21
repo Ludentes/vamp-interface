@@ -2,3 +2,4 @@
 - Task 46 jazz lyrics: Kimi raw1 weak, hand-rewritten; dictionary_problems [], facts 4 lines, A lines identical stress pattern
 - Task 49 modal lyrics: hand-adapted from v3 (no Kimi); dictionary_problems [], facts 8 lines, all trochaic 8
 - 2026-12-21 rewrite about the product (Kirill: Umka is the museum product, not the cub); all three files rewritten, dictionary_problems [], jazz 8 lines (6 A lines same pattern); cub drafts superseded (raw1 files kept)
+- 2026-12-21 second rewrite from docs/research/2026-12-21-umka-product-brief-for-lyrics.md (what the product does): blues pain+answer, jazz guide tour + bridge internet down, modal night watch + morning scenario; dictionary_problems [] x3
