@@ -26,10 +26,13 @@ when it is done.
   over our accompaniment) as the guide for another K=2 pass, repeating while kappa holds and guide-voice distance and
   in-note pitch movement rise; (b) SVC of the guide into ACE's plain voice (P3); (c) longer term, a small model mapping
   our score straight to ACE's 5 Hz melody codes, skipping the synthetic singer.
-- **RU guides with the pitch model** (in progress 2026-12-21): the RU phonemizer puts a whole word on its first note and
-  leaves its "+" notes empty; OpenUtau's pitch timeline drops notes without phonemes, so the pitch model misses those
-  pitches (3-6 semitone errors, 69-79% of notes within 15 c). Options: a pitch-only pass with a syllable on every note,
-  its curve then applied to the real-lyrics render; per-note syllables in the RU USTX; or a patched timeline.
+- **RU guides with the pitch model** (cause found and fixed 2026-12-21, `exp_output/guide_pitch_ru/report.md`): not the
+  "+" notes (OpenUtau keeps extender notes in the pitch timeline) but Awata's pitch-model dictionary
+  (`dspitch/dsdict.yaml`), which types `ru/x` (reduced vowel) as a stop and `ru/y` as a semivowel, so notes sung on them
+  became rests with a neighbour's pitch. Fix: voice setting `"pitch_vowels": ["ru/x", "ru/y"]` with
+  `load_rendered_pitch` (edb2e6a, 197ae2b); phonemes unchanged. RU pexp 60 is then 0.947 within 15 c (gate 0.95, one
+  note short), pexp 100 0.84 (real 20-30 c deviations on short notes). Open: an arm that passes every guide gate
+  (pexp 60-80 with vibrato, or a second pitch sample), then ACE takes.
 - **Synthetic-sounding voice in K=2 covers** (listener, 2026-12-21): worst in `umka_v3b_en_cover_fix_3` (the take closest
   to the guide voice by the copy check), still audible in `umka_v3b_en_cover_fix_1`. Not reverb or ringing. Suspects: ACE copies
   the synthetic guide singer's timbre and its flat, stepwise pitch line. Next: measure in-note pitch movement and vibrato
