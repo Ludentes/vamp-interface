@@ -180,11 +180,12 @@ Workarounds we should not need, kept here so they are ready if the main route st
   Cantaloupe island) of Umka."** Build every fundamental in the audit; the acceptance song is the Umka song as modal
   soul-jazz in the manner of Herbie Hancock's "Cantaloupe Island" (1964): a Dorian minor vamp, a repeating piano
   ostinato, non-functional chord moves (a minor vamp moving to chords a third/half step away), straight-eighth
-  funky jazz groove with syncopated bass and comping, a 16-bar form with a horn-style head, and instrumental space.
+  funky jazz groove with syncopated bass and comping, a 16-bar form with a horn-style head. Instrumental sections are out of scope (Kirill: "We can skip the instrumental
+  sections. They are not the goal. But mastery of other music theory basics is.").
   Style only: our own melody, riff, chords and lyrics, no quotation of the original riff or tune; the artist's name
   stays out of filenames, captions use descriptive terms. Fundamentals it needs: modes (Dorian), riff/ostinato and
   non-functional harmony, chromatic/modal chord moves, straight-eighth syncopation and anticipations, comping and riff
-  bass patterns, sections with instrumental breaks, form beyond verse/chorus, arrangement roles (piano, bass, drums,
+  bass patterns, form beyond verse/chorus, arrangement roles (piano, bass, drums,
   horns).
 - **Other fundamentals to review (Kirill: "Let's review what other fundamentals we are forgetting", 2026-12-21).**
   Candidates, with a quick code check (`scripts/music_spec/`) where done:
