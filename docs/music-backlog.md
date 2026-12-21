@@ -26,6 +26,9 @@ when it is done.
   pitch micro-contour, room and accompaniment sound must not survive. The FSQ melody codes carry little of these; the
   noised-start latent (K=2 keeps about 10% of the guide signal) carries all of them. So test start latents that hold
   our melody without the synthetic singer: a humanised or different guide voice, a plain-tone guide, or a smoothed latent.
+  First to try: K=2 with `--timbre-ref` set to the separated vocal of ACE's own plain take (a natural ACE voice). In the RU
+  spike (H3) it was scored on melody only, at K=0; its effect on how natural the voice sounds was never measured. Also a
+  voice description in the caption. Heavier: a voice LoRA for ACE.
 - **Russian main song on the G4 guide with K=2** (4 seeds): if it works, one guide height serves both languages.
 - **Buzz** (provisional gate) fails in most K=2 takes; not investigated.
 - **Old nocturne captions name a composer** (`exp_output/final_v3/scripts/ace_common.py`); rewrite as a style description.
