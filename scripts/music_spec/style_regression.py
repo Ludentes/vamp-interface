@@ -14,6 +14,7 @@ Usage:
     python -m scripts.music_spec.style_regression --write    # (re)write the snapshot
     python -m scripts.music_spec.style_regression --diff     # one line per changed entry, exit 1 if any
     python -m scripts.music_spec.style_regression --diff --against REV   # compare with the snapshot at REV
+    python -m scripts.music_spec.style_regression --table --against REV  # before/after verdicts of the guard set
 """
 from __future__ import annotations
 
@@ -32,6 +33,7 @@ SNAP_DIR = REPO / "tests/music_spec/snapshots"
 ARTIFACT_ROOTS = ("exp_output/song_spec/staged", "exp_output/final_v3/staged",
                   "exp_output/electro_swing/acceptance/staged")
 DRAFT_ROOTS = ("data/song_spec/drafts", "exp_output/electro_swing/acceptance/drafts")
+GUARD_DRAFTS = ("data/song_spec/drafts/umka_v3/", "exp_output/electro_swing/acceptance/drafts/")  # 10 v3 + 3 electro
 PARTS = ("validators", "drafts", "feasibility")
 
 
@@ -165,13 +167,59 @@ def stored(against: str | None = None) -> dict[str, dict]:
     return out
 
 
+def _verdict(entry: dict) -> tuple:
+    """(pass, failing gates, group means, {group.score: value}) of one draft's snapshot entry."""
+    if entry is None:
+        return ("absent", "—", {}, {})
+    ss = entry.get("score_spec") if isinstance(entry, dict) else None
+    if not isinstance(ss, dict):
+        return (None, entry.get("error", "?") if isinstance(entry, dict) else "?", {}, {})
+    fails = ", ".join(g for g, v in ss.get("gates", {}).items() if v) or "none"
+    scores = {f"{g}.{k}": v for g, d in ss.get("scores", {}).items() for k, v in d.items()}
+    return ss.get("pass"), fails, ss.get("means", {}), scores
+
+
+def _num(x) -> str:
+    if x is None:
+        return "—"
+    return f"{x:.2f}" if isinstance(x, (int, float)) and not isinstance(x, bool) else str(x)
+
+
+def verdict_table(old: dict, new: dict, drafts: list[str]) -> str:
+    """Markdown, one row per draft: pass before/after, failing gates before/after, group means before/after and
+    the scores that changed (`old → new`, two decimals). `old` and `new` are snapshots (or their "drafts" part)."""
+    od, nd = old.get("drafts", old), new.get("drafts", new)
+    yes = {True: "yes", False: "no", None: "error", "absent": "not in snapshot"}
+    rows = ["| draft | pass | failing gates | group means | changed scores |", "|---|---|---|---|---|"]
+    for name in drafts:
+        (p0, f0, m0, s0), (p1, f1, m1, s1) = _verdict(od.get(name)), _verdict(nd.get(name))
+        groups = sorted(set(m0) | set(m1))
+        means = "; ".join(f"{g} {_num(m0.get(g))}" + ("" if m0.get(g) == m1.get(g) else f" → {_num(m1.get(g))}")
+                          for g in groups)
+        changed = "; ".join(f"{k} {_num(s0.get(k, '—'))} → {_num(s1.get(k, '—'))}"
+                            for k in sorted(set(s0) | set(s1)) if s0.get(k) != s1.get(k)) or "none"
+        pas = yes[p0] if p0 == p1 else f"{yes[p0]} → {yes[p1]}"
+        fails = f0 if f0 == f1 else f"{f0} → {f1}"
+        rows.append(f"| {Path(name).stem} | {pas} | {fails} | {means} | {changed} |")
+    return "\n".join(rows)
+
+
+def guard_drafts(snap: dict) -> list[str]:
+    return sorted(k for k in snap["drafts"] if k.startswith(GUARD_DRAFTS))
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--write", action="store_true")
     ap.add_argument("--diff", action="store_true", help="print one line per changed entry; exit 1 if any")
     ap.add_argument("--against", metavar="REV", help="read the snapshot files from this git revision")
+    ap.add_argument("--table", action="store_true", help="markdown before/after verdicts of the guard set")
     a = ap.parse_args(argv)
     snap = snapshot()
+    if a.table:
+        new = {k: json.loads(dump(v)) for k, v in snap.items()}
+        print(verdict_table(stored(a.against), new, guard_drafts(new)))
+        return 0
     if a.diff:
         # through dump/loads so the comparison sees what --write would store (tuples as lists, keys as str)
         lines = diff(stored(a.against), {k: json.loads(dump(v)) for k, v in snap.items()})

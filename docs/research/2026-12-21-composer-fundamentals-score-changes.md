@@ -347,3 +347,41 @@ fetched analyses left out for their licences). Agreement on the analyst's labell
 0.7, so the disagreeing chords are listed for the slice reviewer in
 `exp_output/composer_fundamentals_build/corpus_disagreements.md`; no rule was tuned to the corpus. No scorer output
 changes.
+
+### Slice close (Task 17)
+
+`--table --against 41308488` (the harmony slice's start) over the guard set, the 10 v3 drafts and the 3 electro
+drafts:
+
+| draft | pass | failing gates | group means | changed scores |
+|---|---|---|---|---|
+| v3_en_c1 | yes | none | harmony 0.88; melody 0.96; rhythm 0.77; text 1.00 | harmony.outer_parallels — → 0.01 |
+| v3_en_c1f | yes | none | harmony 0.88; melody 0.96; rhythm 0.77; text 1.00 | harmony.outer_parallels — → 0.01 |
+| v3_en_c2 | yes | none | harmony 0.80; melody 0.94; rhythm 0.67; text 1.00 | harmony.outer_parallels — → 0.02 |
+| v3_en_c2f | yes | none | harmony 0.76; melody 0.92; rhythm 0.67; text 1.00 | harmony.outer_parallels — → 0.00 |
+| v3_en_c3 | yes | none | harmony 0.93; melody 0.95; rhythm 0.64; text 1.00 | harmony.outer_parallels — → 0.04 |
+| v3_en_c3f | yes | none | harmony 0.93; melody 0.95; rhythm 0.64; text 1.00 | harmony.outer_parallels — → 0.04 |
+| v3_ru_c1 | yes | none | harmony 0.86; melody 0.95; rhythm 0.77; text 1.00 | harmony.outer_parallels — → 0.00 |
+| v3_ru_c1f | yes | none | harmony 0.87; melody 0.96; rhythm 0.77; text 1.00 | harmony.outer_parallels — → 0.00 |
+| v3_ru_s1 | yes | none | harmony 0.87; melody 0.96; rhythm 0.92; text 1.00 | harmony.outer_parallels — → 0.01 |
+| v3_ru_s2 | yes | none | harmony 0.76; melody 0.92; rhythm 0.81; text 0.99 | harmony.outer_parallels — → 0.00 |
+| es_en_a1 | not in snapshot → yes | — → none | harmony — → 0.86; melody — → 0.96; rhythm — → 0.60; text — → 1.00 | harmony.bass_motion — → 0.65; harmony.cadence — → 0.83; harmony.chord_tone_fit — → 0.96; harmony.harmonic_rhythm — → 1.00; harmony.outer_parallels — → 0.37; melody.chorus_recall — → 0.90; melody.conjunct — → 0.92; melody.development — → 0.99; melody.leap_recovery — → 1.00; melody.literal_repeat — → 1.00; rhythm.duration_entropy — → 0.74; rhythm.monotony — → 0.55; rhythm.syncopation — → 0.50; text.downbeat_function — → 1.00; text.line_ends — → 1.00; text.stress_fit — → 1.00 |
+| es_en_a2 | not in snapshot → yes | — → none | harmony — → 0.94; melody — → 0.93; rhythm — → 0.90; text — → 0.95 | harmony.bass_motion — → 0.78; harmony.cadence — → 1.00; harmony.chord_tone_fit — → 0.99; harmony.harmonic_rhythm — → 1.00; harmony.outer_parallels — → 0.09; melody.chorus_recall — → 0.70; melody.conjunct — → 0.96; melody.development — → 0.99; melody.leap_recovery — → 1.00; melody.literal_repeat — → 1.00; rhythm.duration_entropy — → 0.91; rhythm.monotony — → 0.79; rhythm.syncopation — → 0.98; text.downbeat_function — → 1.00; text.line_ends — → 1.00; text.stress_fit — → 0.85 |
+| es_ru_a1 | not in snapshot → yes | — → none | harmony — → 0.87; melody — → 0.96; rhythm — → 0.74; text — → 1.00 | harmony.bass_motion — → 0.65; harmony.cadence — → 0.83; harmony.chord_tone_fit — → 0.98; harmony.harmonic_rhythm — → 1.00; harmony.outer_parallels — → 0.29; melody.chorus_recall — → 0.90; melody.conjunct — → 0.92; melody.development — → 0.99; melody.leap_recovery — → 1.00; melody.literal_repeat — → 1.00; rhythm.duration_entropy — → 0.71; rhythm.monotony — → 0.52; rhythm.syncopation — → 1.00; text.downbeat_function — → 1.00; text.line_ends — → 1.00; text.stress_fit — → 1.00 |
+
+The electro drafts are "not in snapshot" at the slice start because the guard set gained them in Task 1 (*Guard
+additions*). `--diff --against 41308488` (`exp_output/composer_fundamentals_build/harmony_slice_diff.txt`) has 98
+lines, every one justified above:
+
+- 6 `added` (3 electro staged sets, 3 electro drafts): *Guard additions*.
+- 5 `cadence` rises with the 5 matching harmony `means` rises (telemelody en_T1, en_T2, en_T3; yue2 en_s7,
+  ru_s4): *Task 8*.
+- 82 `outer_parallels` appearing (the other 3 sit inside the electro drafts' `added`): *Task 11*. Held out, so no
+  mean moves.
+
+Expected and found: no G3 share changed (the slice's G3 change made in-context notes count; on the guard set it
+moved nothing), cadence only up, no gate or pass verdict of any v3 draft (`f` variants included) or electro set
+changed, and the validators part changed only by the added electro sets. No other task of the slice changed a
+snapshot entry. Corpus rate (Task 14): 55/98 = 0.561 agreement on the analyst's labelled chords, `FLOOR = 0.56`;
+applied 0.464 is below 0.7 (disagreements in `corpus_disagreements.md`). MusicXML reading differences on the guard
+set (Task 16): 0.

@@ -50,3 +50,23 @@ def test_diff_lists_changed_added_removed():
     out = R.diff(old, new)
     assert "drafts a x: 1 -> 2" in out and "drafts gone: removed" in out and "drafts new: added" in out
     assert len(out) == 3
+
+
+def _draft(pass_, g3, chord_fit):
+    return {"score_spec": {"pass": pass_, "gates": {"G0_parse": None, "G3_key": g3},
+                           "means": {"harmony": 0.8, "melody": 0.9},
+                           "scores": {"harmony": {"chord_tone_fit": chord_fit, "cadence": 1.0}}}}
+
+
+def test_verdict_table_rows():
+    """Task 17: one row per guard-set draft; a changed score shown as old -> new."""
+    names = [f"d{i}.abc" for i in range(13)]
+    old = {"drafts": {n: _draft(True, None, 0.5) for n in names}}
+    new = {"drafts": {n: _draft(True, None, 0.5) for n in names}}
+    new["drafts"]["d0.abc"] = _draft(True, None, 0.7)
+    new["drafts"]["d1.abc"] = _draft(False, "G3 56%", 0.5)
+    table = R.verdict_table(old, new, names)
+    rows = table.splitlines()[2:]
+    assert len(rows) == 13
+    assert "harmony.chord_tone_fit 0.50 → 0.70" in rows[0]
+    assert "yes" in rows[1] and "no" in rows[1] and "G3_key" in rows[1]
