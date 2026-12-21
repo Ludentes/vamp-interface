@@ -167,7 +167,10 @@ Workarounds we should not need, kept here so they are ready if the main route st
   scorers must handle chromatic harmony (secondary dominants, borrowed chords, diminished passing chords, Neapolitan,
   augmented sixths, tritone substitution, chromatic mediants) and weak-beat-based genres (beat weights owned by the
   style; anticipations, offbeat phrase starts, pickups, backbeat, offbeat skank, clave/tresillo, swing) as general
-  capabilities with tests. Step 1: research and audit of current support,
+  capabilities with tests. And built, not only checked (Kirill: "We don't just test for this. We need to build for
+  this as well. So when we want blues or jazz they become the tools we use."): the composer must produce these devices
+  and the renderer must play them; first consumers are a `blues` style and a `jazz_standard` style, each ending in an
+  acceptance song. Step 1: research and audit of current support,
   `docs/research/2026-12-21-composer-fundamentals-audit.md`; then design (brainstorming), plan, build.
 
 - **Jazz style profile.** Asked 2026-12-21: will the weak beats be handled in jazz? Not today.
