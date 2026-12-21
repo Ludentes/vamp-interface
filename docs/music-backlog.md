@@ -48,6 +48,13 @@ when it is done.
   4. f0 + phoneme-onset adapter on the DiT (zero-init projection or MuseControlLite-style cross-attention, plus LoRA),
      trained on self-generated ACE takes with MIT f0 extraction (1-2 weeks): the end state, no audio guide, no aliasing.
   The voicebank's role shrinks to a performance model (phoneme timing, expressive f0, variance curves) feeding 2-4.
+  - **Still relevant? (Kirill asked, 2026-12-21, after the fundamentals plan started.)** Yes, but it is no longer
+    urgent. Since it was designed: EN guides became "good" and RU "decent" with pitch motion, and in the electro-swing
+    run K=3 did not pull the vocal toward the guide voice. Both weaken the case that the guide's timbre is what sounds
+    synthetic. The spike is what tests that directly, and its answer decides one thing: train a score-to-ACE adapter
+    (multi-day) or stop that route and keep improving the guide voice (Oktyabrina/CHiAKi). Its remaining cost is about
+    2 GPU hours and one blind listening session; the fundamentals work is CPU-only until its acceptance songs, so
+    it competes with nothing. Decision: let it finish; do not start the adapter training until it answers yes.
 - **RU guides with the pitch model** (cause found and fixed 2026-12-21, `exp_output/guide_pitch_ru/report.md`): not the
   "+" notes (OpenUtau keeps extender notes in the pitch timeline) but Awata's pitch-model dictionary
   (`dspitch/dsdict.yaml`), which types `ru/x` (reduced vowel) as a stop and `ru/y` as a semivowel, so notes sung on them
