@@ -212,9 +212,9 @@ repeated. Rules the checks apply:
 - a dominant is a seventh chord: write V7 (or V7b9, V9, V13), not V; bII7 (the tritone substitute) and bVII7
   (the backdoor dominant) also count as dominants;
 - the ii is a predominant only as m7, ø7 or a minor triad (Dm7, Dm7b5, Dm in C);
-- a closing cadence (PAC) is a dominant seventh then a stable tonic of the key's mode: in a minor key i, im6 or
-  im7 (not im(maj7)); in a major key I, I6, I6/9 or Imaj7; a half cadence ends on V7; the first line starts on
-  the tonic (a vamp starts on i);
+- a closing cadence (PAC) is a dominant seventh then a stable tonic: in a minor key i, im6, im7 (not im(maj7))
+  or a major tonic (I, I6, I6/9, Imaj7); in a major key only the major forms I, I6, I6/9 or Imaj7, never a minor
+  tonic; a half cadence ends on V7; the first line starts on the tonic (a vamp starts on i);
 - extensions are chord tones by quality: over major chords the 9th, 6th and #11; over dominant chords the 9th
   and 13th; over m7 the 9th and 11th; over m6 the 9th; over ø7 the 11th and b13; over dim7 none;
 - the leading tone need not rise (it may stay, as the 7th of Imaj7); the seventh of a dominant still falls by
