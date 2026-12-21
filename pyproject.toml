@@ -46,7 +46,9 @@ dev = [
 pythonpath = ["src"]
 markers = [
     "slow: tests that load large models or download weights (deselect with -m 'not slow')",
+    "render_smoke: renders audio through sfizz; run once per slice gate with -m render_smoke",
 ]
+addopts = "-m 'not render_smoke'"
 
 [tool.pyright]
 extraPaths = ["src"]

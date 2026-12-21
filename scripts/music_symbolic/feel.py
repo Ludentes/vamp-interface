@@ -90,7 +90,8 @@ def feel_for(style) -> Feel:
     return Feel(kind)
 
 
-def _resolved(feel: Feel, bpm: float) -> Feel:
+def resolved(feel: Feel, bpm: float) -> Feel:
+    """A swing feel without a ratio gets swing_ratio_for(bpm); any other feel as it is."""
     if feel.kind == "swing" and feel.ratio is None:
         return replace(feel, ratio=swing_ratio_for(bpm))
     return feel
@@ -115,6 +116,37 @@ def apply_events(feel: Feel, events: list[tuple[float, float]], bars, bpm: float
     """[(onset, end)] in song quarters through the feel, bar by bar (`bars`: Spec.bars, (start, length, (n, d))),
     plus the laid-back offset (laid_back_ms at `bpm`, in quarters). A swing feel without a ratio takes
     swing_ratio_for(bpm)."""
-    f = _resolved(feel, bpm)
+    f = resolved(feel, bpm)
     lag = f.laid_back_ms / 1000.0 * bpm / 60.0
     return [(_map(f, on, bars) + lag, _map(f, end, bars) + lag) for on, end in events]
+
+
+def apply_notes(feel: Feel, notes: list, bars, bpm: float) -> list:
+    """Notes (accomp.PNote, score.VNote: `onset` and `dur`; or (onset, pitch, dur) tuples) with onset and onset +
+    dur through apply_events; pitch, velocity and every other field kept."""
+    events = [((n[0], n[0] + n[2]) if isinstance(n, tuple) else (n.onset, n.onset + n.dur)) for n in notes]
+    out = []
+    for n, (on, end) in zip(notes, apply_events(feel, events, bars, bpm)):
+        out.append((on, n[1], end - on) if isinstance(n, tuple) else replace(n, onset=on, dur=end - on))
+    return out
+
+
+def apply_hits(feel: Feel, hits: list, bars, bpm: float) -> list:
+    """patterns.DrumHit list with onset_q through apply_events; kind and velocity kept."""
+    from scripts.music_symbolic.patterns import DrumHit
+    moved = apply_events(feel, [(h.onset_q, h.onset_q) for h in hits], bars, bpm)
+    return [DrumHit(on, h.kind, h.vel) for h, (on, _) in zip(hits, moved)]
+
+
+def apply_song(feel: Feel, song):
+    """The song with its vocal and instrumental melody through the feel, and the lyric line spans recomputed from
+    the moved vocal (the words keep their note indices: the order does not change)."""
+    bars, bpm = song.spec.bars, song.spec.bpm
+    vocal = apply_notes(feel, song.vocal, bars, bpm)
+    spans: dict = {}
+    for v in vocal:
+        if v.line >= 0:
+            a, b = spans.get(v.line, (v.onset, v.onset + v.dur))
+            spans[v.line] = (min(a, v.onset), max(b, v.onset + v.dur))
+    return replace(song, vocal=vocal, rh_melody=apply_notes(feel, song.rh_melody, bars, bpm),
+                   line_spans=[spans[k] for k in sorted(spans)])

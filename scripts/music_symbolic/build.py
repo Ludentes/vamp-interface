@@ -67,16 +67,30 @@ class Ctx:
         for d in ("audio", "final"):
             (out / d / ".gitignore").write_text("*.wav\n*.flac\n*.mp3\n*.ogg\n")
         self._song = None
+        self._straight = None
 
     @property
     def song(self):
+        """The song as every stage renders it: for a pattern-engine texture (patterns.TEXTURES) the vocal and the
+        instrumental melody already carry the style's feel (feel.apply_song), so the vocal MIDI, the piano and QC
+        all swing alike, a resumed build too; other textures are left exactly as built."""
         if self._song is None:
             from scripts.music_spec.spec import load_draft
             from scripts.music_symbolic.score import build_song
             semis, rule = self.resolve_key()
-            self._song = build_song(load_draft(self.draft), breaths=not self.args.no_breaths,
-                                    transpose=semis, tessitura=self.tessitura(), accomp_rule=rule)
+            self._straight = build_song(load_draft(self.draft), breaths=not self.args.no_breaths,
+                                        transpose=semis, tessitura=self.tessitura(), accomp_rule=rule)
+            self._song = self._straight
+            if pattern_texture(self._straight.spec.style):
+                from scripts.music_symbolic import feel
+                self._song = feel.apply_song(feel.feel_for(self._straight.spec.style), self._straight)
         return self._song
+
+    @property
+    def straight_song(self):
+        """The song as written (before the feel): the pattern engine renders against it."""
+        self.song
+        return self._straight
 
     def tessitura(self):
         """The --tessitura flag as build_song takes it; "default" (or absent) = TESSITURA_MEDIAN."""
@@ -120,6 +134,21 @@ class Ctx:
         return json.loads((self.out / "logs" / f"{stage}.json").read_text())
 
 
+def pattern_texture(style: str) -> str | None:
+    """The style's texture when the pattern engine renders it, else None (nocturne, electro_swing, or a style whose
+    texture is built nowhere: stage_score raises for that one)."""
+    from scripts.music_symbolic import accomp, patterns
+    try:
+        t = accomp.texture_for(style)
+    except ValueError:
+        return None
+    return t if t in patterns.TEXTURES else None
+
+
+# textures whose score MIDI is the performance: no Pianist Transformer, a flat tempo, no pedal
+DRY_TEXTURES = ("electro_swing", "blues_shuffle", "jazz_swing", "soul_jazz_riff")
+
+
 # ---------------------------------------------------------------- stage a: score
 def score_meter(spec) -> list:
     """score.json "meter": [[bar start q, "6/8", groups or None]] at the first bar and every bar whose meter or
@@ -133,7 +162,7 @@ def score_meter(spec) -> list:
 
 
 def stage_score(ctx: Ctx) -> dict:
-    from scripts.music_symbolic import accomp, midi_io
+    from scripts.music_symbolic import accomp, feel, midi_io, patterns
     from scripts.music_symbolic.score import write_musicxml
     song = ctx.song
     xml = ctx.out / "score" / f"{ctx.draft.stem}.musicxml"
@@ -142,7 +171,20 @@ def stage_score(ctx: Ctx) -> dict:
         raise RuntimeError(f"MusicXML round trip: {problems}")
     texture = accomp.texture_for(song.spec.style)   # the draft's style picks the texture; unknown -> ValueError
     hits = []
-    if texture == "electro_swing":
+    fl = feel.feel_for(song.spec.style)
+    if texture in patterns.TEXTURES:
+        # rendered straight against the written song, then the feel on every part and hit (the vocal already has it)
+        straight = ctx.straight_song
+        notes, phits = patterns.render(straight, texture)
+        rules = patterns.check_rules(straight, notes, phits, texture)
+        broken = patterns.rules_broken(rules)
+        bars, bpm = song.spec.bars, song.spec.bpm
+        notes = feel.apply_notes(fl, notes, bars, bpm)
+        phits = feel.apply_hits(fl, phits, bars, bpm)
+        rules["feel_ratio"] = feel.resolved(fl, bpm).ratio
+        pedal = []
+        hits = phits
+    elif texture == "electro_swing":
         notes = accomp.electro_swing(song)
         pedal = []                                     # dry stabs: no pedal
         hits = accomp.drum_hits(song)
@@ -158,7 +200,9 @@ def stage_score(ctx: Ctx) -> dict:
         raise RuntimeError(f"accompaniment rules broken ({broken}): {rules}")
     data = {
         "draft": str(ctx.draft), "lang": song.lang, "bpm": song.spec.bpm, "form": song.form,
-        "style": song.spec.style, "texture": texture, "drums": [{"onset_q": q, "kind": k} for q, k in hits],
+        "style": song.spec.style, "texture": texture, "feel": fl.kind,
+        "drums": [{"onset_q": h.onset_q, "kind": h.kind, "vel": h.vel} if isinstance(h, patterns.DrumHit)
+                  else {"onset_q": h[0], "kind": h[1]} for h in hits],
         "chords": [(c.time, c.symbol) for c in song.chords], "meter": score_meter(song.spec),
         "vocal": [{"onset_q": v.onset, "dur_q": v.dur, "pitch": v.pitch, "kind": v.kind, "word": v.word,
                    "line": v.line, "syllable": v.syllable, "lyric": v.lyric} for v in song.vocal],
@@ -181,11 +225,12 @@ def texture(ctx: Ctx) -> str:
 
 
 def stage_perform(ctx: Ctx) -> dict:
-    if texture(ctx) == "electro_swing":
-        # stabs and bass go straight to MIDI: no Pianist Transformer (it would humanize the grid and add pedal)
+    if texture(ctx) in DRY_TEXTURES:
+        # a groove goes straight to MIDI: no Pianist Transformer (it would humanize the grid, the feel and the
+        # drums' alignment, and add pedal)
         import shutil
         shutil.copyfile(ctx.out / "midi" / "piano_score.mid", ctx.out / "midi" / "piano_mapped.mid")
-        data = {"skipped": "electro_swing texture: the score MIDI is the performance (flat tempo, no pedal)"}
+        data = {"skipped": f"{texture(ctx)} texture: the score MIDI is the performance (flat tempo, no pedal)"}
         ctx.log("perform", data)
         return data
     py = PT_ROOT / ".venv/bin/python"
@@ -217,7 +262,7 @@ def stage_tempo(ctx: Ctx) -> dict:
     }
     m = {k: tempo.metrics(v, end_q, bpm, line_ends, final_from_q=final_from) for k, v in variants.items()}
     choice = ctx.args.tempo
-    electro = texture(ctx) == "electro_swing"
+    electro = texture(ctx) in DRY_TEXTURES      # electro and the pattern-engine textures: a flat groove
     if electro:
         choice = "flat"                       # a dance groove keeps a flat tempo; the flag is overridden and logged
     tempos = variants[choice]
@@ -233,7 +278,7 @@ def stage_tempo(ctx: Ctx) -> dict:
     f = tempo.q_to_sec_fn(tempos)
     data = {"choice": choice, "pt_global_factor": factor, "metrics": m, "line_ends_q": line_ends,
             "final_rit_from_q": final_from, "tempo_map": tempos, "variants": {k: v for k, v in variants.items()},
-            "pt_pedal": pq, "pedal": "none (electro_swing)" if electro else
+            "pt_pedal": pq, "pedal": f"none ({texture(ctx)})" if electro else
             "pianist-transformer" if use_pt_pedal else "deterministic (chord changes)",
             "tempo_flag": ctx.args.tempo,
             "duration_s": f(end_q), "params": {"RUBATO_MAX": tempo.RUBATO_MAX, "LINE_RIT": tempo.LINE_RIT,

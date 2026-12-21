@@ -6,8 +6,10 @@ mode ACE copies the guide's form, so a long intro or a sparse verse comes straig
   * chord tones come from scripts/music_spec/spec.parse_chord (the staged drafts use extended chords: G9, Cadd9,
     sus, slash chords), not the triad/7th-only parser of the earlier guides;
   * one JSON per guide with what run_ace.py needs: name, bpm, seconds, keyscale (ACE text), audio, score_midi.
-Usage: python -m scripts.music_symbolic.guide BUILD_DIR NAME OUT_DIR [--acc steady|build|electro|none]
+Usage: python -m scripts.music_symbolic.guide BUILD_DIR NAME OUT_DIR [--acc steady|build|electro|texture|none]
   (the build must use --tempo flat so the score MIDI is exact; an electro_swing build is always flat)
+--acc: texture = a pattern-engine build (blues_shuffle, jazz_swing, soul_jazz_riff): its piano stem plus its kit from
+the score log, each hit at its velocity, the drums as in electro.
 --acc: steady = synthetic bass + 8th arpeggio + pad (default, the v2 guides'); build = the build's own Salamander piano
 stem (deterministic accompaniment, real piano sound); electro = the build's piano stem (an electro_swing build: bass
 and stabs) plus kick on every beat and clap on 2 and 4 synthesized from the score log, the drums ELECTRO_DRUMS_DB
@@ -33,7 +35,8 @@ from scripts.music_spec.spec import parse_chord  # noqa: E402
 
 SR = 48000
 ELECTRO_DRUMS_DB = -6.0   # drums under the vocal (design ruling: "drums mixed 6 dB under the vocal")
-ACC_KINDS = ("steady", "build", "electro", "none")
+ACC_KINDS = ("steady", "build", "electro", "texture", "none")
+PATTERN_TEXTURES = ("blues_shuffle", "jazz_swing", "soul_jazz_riff")   # patterns.TEXTURES (not imported: no deps)
 NAMES = ["C", "C#", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B"]
 
 
@@ -164,14 +167,17 @@ def rms(x: np.ndarray) -> float:
 
 
 def electro_drums(score: dict, notes, v: np.ndarray, t_from: float, total: int) -> np.ndarray:
-    """The score log's drum hits (kick every beat, clap on 2 and 4) at the flat tempo, scaled so their RMS over the
-    sung region is ELECTRO_DRUMS_DB under the vocal's."""
+    """The score log's drum hits (kick every beat, clap on 2 and 4; a pattern-engine kit's hits with their
+    velocities) at the flat tempo, scaled so their RMS over the sung region is ELECTRO_DRUMS_DB under the vocal's."""
     from scripts.music_symbolic import drums
     beat_s = 60.0 / score["bpm"]
-    hits = [(h["onset_q"], h["kind"]) for h in score["drums"]]
+    hits = [(h["onset_q"], h["kind"], h["vel"]) if "vel" in h else (h["onset_q"], h["kind"]) for h in score["drums"]]
     d = drums.render(hits, lambda q: q * beat_s, SR, total, t0=t_from)
     a, b = int((notes[0][0] - t_from) * SR), int((notes[-1][1] - t_from) * SR)
     return d * (rms(v[a:b]) / (rms(d[a:b]) + 1e-12)) * 10 ** (ELECTRO_DRUMS_DB / 20)
+
+
+texture_drums = electro_drums   # --acc texture: the same stem, read with each hit's velocity
 
 
 def ace_keyscale(key: str) -> str:
@@ -204,8 +210,12 @@ def main():
     acc_kind = sys.argv[sys.argv.index("--acc") + 1] if "--acc" in sys.argv else "steady"
     if acc_kind not in ACC_KINDS:
         sys.exit(f"--acc must be one of {', '.join(ACC_KINDS)}, not {acc_kind!r}")
-    if acc_kind == "electro" and json.loads((build / "logs/score.json").read_text()).get("texture") != "electro_swing":
+    built_texture = json.loads((build / "logs/score.json").read_text()).get("texture")
+    if acc_kind == "electro" and built_texture != "electro_swing":
         sys.exit("--acc electro needs a build made with the electro_swing texture (a draft with style: electro_swing)")
+    if acc_kind == "texture" and built_texture not in PATTERN_TEXTURES:
+        sys.exit(f"--acc texture needs a build made with a pattern-engine texture ({', '.join(PATTERN_TEXTURES)}); "
+                 f"this build's texture is {built_texture or 'nocturne'}")
     if acc_kind != "steady":
         name = f"{name}_acc-{acc_kind}"
     vib = float(sys.argv[sys.argv.index("--vibrato") + 1]) if "--vibrato" in sys.argv else 0.0
@@ -222,7 +232,7 @@ def main():
     total = int((t_end - t_from + 2.0) * SR)
     if acc_kind == "steady":
         acc = steady(score["chords"], beat_s, t_from, t_end, total)
-    elif acc_kind in ("build", "electro"):
+    elif acc_kind in ("build", "electro", "texture"):
         acc = build_piano(build, t_from, total)
     else:
         acc = np.zeros(total)
@@ -236,7 +246,7 @@ def main():
     if vib:
         v = vibrato(v, vib)
     drums = None
-    if acc_kind == "electro":
+    if acc_kind in ("electro", "texture"):
         drums = electro_drums(score, notes, v, t_from, total)
         drums *= fade
     mix = norm(norm(v) + 0.5 * norm(acc) + (drums / (np.max(np.abs(v)) + 1e-9) * 0.89 if drums is not None else 0)) \
@@ -254,6 +264,9 @@ def main():
             "accompaniment": {"steady": "steady: bass on 1 and 3, 8th arpeggio, pad (synthetic)",
                               "build": "the build's Salamander piano stem",
                               "electro": "electro: the build's piano stem (bass, stabs) + synthetic kick and clap, "
+                                         f"drums {ELECTRO_DRUMS_DB:g} dB under the vocal",
+                              "texture": f"texture ({score.get('texture')}, feel {score.get('feel')}): the build's "
+                                         "piano stem (bass, comping, riff) + its synthetic kit with velocities, "
                                          f"drums {ELECTRO_DRUMS_DB:g} dB under the vocal",
                               "none": "none (dry vocal only)"}[acc_kind]})
     (out / f"{name}.json").write_text(json.dumps(meta, indent=1))

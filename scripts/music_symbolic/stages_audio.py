@@ -377,7 +377,8 @@ def drum_stem(ctx: Ctx, n: int, reg: slice, lu_v: float) -> tuple[np.ndarray, fl
     """(2, n) drum stem for a texture with drums (score log "drums"), set VOCAL_OVER_DRUMS_LU under the vocal over
     the sung region; zeros and None otherwise."""
     from scripts.music_symbolic import drums
-    hits = [(h["onset_q"], h["kind"]) for h in ctx.read_log("score").get("drums", [])]
+    hits = [(h["onset_q"], h["kind"], h["vel"]) if "vel" in h else (h["onset_q"], h["kind"])
+            for h in ctx.read_log("score").get("drums", [])]   # velocities: the pattern-engine kits
     if not hits:
         return np.zeros((2, n), np.float32), None
     d = drums.render(hits, tempo_fn(ctx), SR, n)

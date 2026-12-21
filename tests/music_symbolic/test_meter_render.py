@@ -120,3 +120,23 @@ def test_electro_texture_still_needs_four_four(tmp_path):
     song = build_song(draft(tmp_path, "3/4", style="electro_swing"))
     with pytest.raises(ValueError, match="4/4"):
         accomp.electro_swing(song)
+
+
+def test_three_four_right_hand_support_on_all_three_beats(tmp_path):
+    """Ruling (slice 2): in 3/4 the right hand's support may fall on every beat, the waltz accompaniment pattern
+    (bass on 1, chords on 2 and 3). A bar whose chord changes on each beat gets support on beats 1, 2 and 3 while
+    the voice sings (plan slice 4 pins it)."""
+    lyr = tmp_path / "w.en.txt"
+    lyr.write_text("lang: en\n[verse]\nThe l+ight is l+ow,\nThe n+ight is l+ong.\n", encoding="utf-8")
+    abc, side = compose.build(f"meter: 3/4\nkey: C\nbpm: 90\nlyrics: {lyr}\n% verse\n"
+                              "chords: C | C | C F G7 | C | C | C | C F G7 | C\n"
+                              "~:12 the:E4:2 light:G4:2 is:A4:2 low:G4:6\n"
+                              "~:12 the:E4:2 night:G4:2 is:A4:2 long:G4:6\n")
+    (tmp_path / "w.abc").write_text(abc, encoding="utf-8")
+    (tmp_path / "w.lyrics.json").write_text(json.dumps(side), encoding="utf-8")
+    song = build_song(load_draft(tmp_path / "w.abc"))
+    rh = accomp.right_hand(song, accomp.left_hand(song))
+    split = [b0 for b0, _, _ in song.spec.bars if len([c for c in song.chords if b0 <= c.time < b0 + 3]) == 3]
+    assert split
+    for b0 in split:
+        assert {round(n.onset - b0, 6) for n in rh if n.role == "support" and b0 <= n.onset < b0 + 3} == {0.0, 1.0, 2.0}

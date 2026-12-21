@@ -102,8 +102,10 @@ def test_rule_check_catches_a_misplaced_stab_and_a_missing_kick(song):
 def test_texture_by_style():
     assert accomp.texture_for("common_practice") == "nocturne"
     assert accomp.texture_for("electro_swing") == "electro_swing"
-    with pytest.raises(ValueError, match="no accompaniment texture for style 'jazz_standard'"):
-        accomp.texture_for("jazz_standard")
+    # the jazz styles' textures are built now, in the pattern engine (plan Task 40)
+    assert accomp.texture_for("jazz_standard") == "jazz_swing"
+    with pytest.raises(ValueError, match="no accompaniment texture for style 'no_such_style'"):
+        accomp.texture_for("no_such_style")
 
 
 def test_nocturne_unchanged_for_common_practice():
@@ -180,9 +182,10 @@ def test_build_score_stage_default_is_the_nocturne(tmp_path):
 def test_build_refuses_a_style_without_a_texture(tmp_path, monkeypatch):
     from scripts.music_spec import styles
     from scripts.music_symbolic import build
-    # Style.texture names the texture (Task 28): this style names one the renderer has not built yet
+    # Style.texture names the texture (Task 28): this style names one the renderer has not built (jazz_swing was
+    # that example until the pattern engine built it, plan Task 40)
     monkeypatch.setitem(styles.STYLES, "jazz_standard", dataclasses.replace(styles.COMMON_PRACTICE, name="jazz_standard",
-                                                                            texture="jazz_swing"))
+                                                                            texture="tango"))
     ctx = _ctx(_electro_draft(tmp_path, "jazz_standard"), tmp_path / "out")
     with pytest.raises(ValueError, match="no accompaniment texture for style 'jazz_standard'"):
         build.stage_score(ctx)

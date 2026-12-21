@@ -342,8 +342,8 @@ def check_rules(song, notes: list[PNote]) -> dict:
 
 # ---------------------------------------------------------------- textures by style
 # The nocturne texture above is the default; a style profile names its texture (Style.texture, composer-fundamentals
-# design, *Style as data*). A style whose texture is not built here fails the build with its name: there is no
-# silent fallback to the nocturne.
+# design, *Style as data*). The blues, jazz and soul-jazz textures live in the pattern engine (patterns.TEXTURES). A
+# style whose texture is built nowhere fails the build with its name: there is no silent fallback to the nocturne.
 TEXTURES = ("nocturne", "electro_swing")
 
 ES_BASS_RANGE = (BASS_LO, BASS_HI + 12)  # root A1..G#2 on 1, its fifth on 3, the root an octave up on the and of 4
@@ -356,9 +356,10 @@ def texture_for(style: str) -> str:
     """The accompaniment texture of a style (Style.texture); ValueError for an unknown style or a texture not built
     yet."""
     from scripts.music_spec.styles import STYLES
+    from scripts.music_symbolic.patterns import TEXTURES as PATTERN_TEXTURES   # the pattern engine's textures
     st = STYLES.get(style)
-    if st is None or st.texture not in TEXTURES:
-        built = sorted(n for n, s in STYLES.items() if s.texture in TEXTURES)
+    if st is None or (st.texture not in TEXTURES and st.texture not in PATTERN_TEXTURES):
+        built = sorted(n for n, s in STYLES.items() if s.texture in TEXTURES or s.texture in PATTERN_TEXTURES)
         raise ValueError(f"no accompaniment texture for style {style!r}; textures exist for {built}")
     return st.texture
 

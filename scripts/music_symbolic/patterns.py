@@ -434,7 +434,15 @@ def kit_soul_jazz(ctx: Ctx) -> list[DrumHit]:
 
 
 # ---------------------------------------------------------------- textures
-TEXTURES: dict[str, dict[str, Callable[[Ctx], list]]] = {}
+def _comp_anticipate(ctx: Ctx) -> list[PNote]:
+    return comp(ctx, "anticipate")
+
+
+TEXTURES: dict[str, dict[str, Callable[[Ctx], list]]] = {   # texture -> part -> pattern
+    "blues_shuffle": {"bass": boogie_bass, "comp": comp, "drums": kit_shuffle},
+    "jazz_swing": {"bass": walking_bass, "comp": comp, "drums": kit_jazz_ride},
+    "soul_jazz_riff": {"bass": riff_bass, "riff_keys": riff_keys, "comp": _comp_anticipate, "drums": kit_soul_jazz},
+}
 REGISTERS: dict[str, dict[str, tuple[int, int]]] = {   # texture -> part -> (lo, hi) its Ctx carries
     "blues_shuffle": {"bass": BOOGIE_RANGE, "comp": COMP_RANGE},  # drums need no register
     "jazz_swing": {"bass": WALK_RANGE, "comp": COMP_RANGE},
