@@ -146,7 +146,9 @@ def pattern_texture(style: str) -> str | None:
 
 
 # textures whose score MIDI is the performance: no Pianist Transformer, a flat tempo, no pedal
-DRY_TEXTURES = ("electro_swing", "blues_shuffle", "jazz_swing", "soul_jazz_riff")
+from scripts.music_symbolic.patterns import TEXTURES as _PATTERN_TEXTURES  # noqa: E402
+
+DRY_TEXTURES = ("electro_swing", *_PATTERN_TEXTURES)
 
 
 # ---------------------------------------------------------------- stage a: score
@@ -179,9 +181,11 @@ def stage_score(ctx: Ctx) -> dict:
         rules = patterns.check_rules(straight, notes, phits, texture)
         broken = patterns.rules_broken(rules)
         bars, bpm = song.spec.bars, song.spec.bpm
-        notes = feel.apply_notes(fl, notes, bars, bpm)
-        phits = feel.apply_hits(fl, phits, bars, bpm)
+        band = feel.parts_feel(fl)                  # the vocal alone is laid back (feel.VOCAL_LAID_BACK_MS)
+        notes = feel.apply_notes(band, notes, bars, bpm)
+        phits = feel.apply_hits(band, phits, bars, bpm)
         rules["feel_ratio"] = feel.resolved(fl, bpm).ratio
+        rules["vocal_laid_back_ms"] = fl.laid_back_ms
         pedal = []
         hits = phits
     elif texture == "electro_swing":

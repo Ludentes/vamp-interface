@@ -222,7 +222,7 @@ def test_blues_names_a_chord_outside_its_kinds():   # F7: allowed_kinds, not cho
 def test_profile_data():
     assert BLUES.blue_notes == {"major": (3, 6, 10)} and BLUES.allowed_kinds == frozenset({"diatonic"})
     assert not BLUES.deceptive and not BLUES.open_line_required and BLUES.feel == "shuffle"
-    assert BLUES.texture == "blues_shuffle" and BLUES.meters == frozenset({"4/4", "12/8"})
+    assert BLUES.texture == "blues_shuffle" and BLUES.meters == frozenset({"4/4"})
     assert BLUES.syncopation.push_offsets == (1.0,) and BLUES.syncopation.max_push_share == 0.3
     assert "twelve_bar_aab" in BLUES.form.templates
     assert JAZZ_STANDARD.modes == frozenset({"major", "minor"}) and JAZZ_STANDARD.chord_scales
@@ -333,3 +333,12 @@ def test_modal_voice_leading_has_no_leading_tone_and_stable_sevenths():
     t = analyse(["C7", "Fm"], parse_key("Fm"), COMMON_PRACTICE).tendencies(0)
     assert {(x.pc, x.direction) for x in t} >= {(4, +1), (10, -1)}  # common practice: E rises, C7's Bb falls
 
+
+
+def test_check_profile_fails_a_meter_the_texture_cannot_render():
+    """A pattern texture renders only its SUPPORTED_METERS; a style that offers more fails check_profile."""
+    import dataclasses
+    from scripts.music_spec.styles import check_profile
+    assert not [p for p in check_profile(BLUES) if "cannot render" in p]
+    bad = dataclasses.replace(BLUES, meters=frozenset({"4/4", "12/8"}))
+    assert any("cannot render meters ['12/8']" in p for p in check_profile(bad))

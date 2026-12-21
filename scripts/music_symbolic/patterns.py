@@ -275,18 +275,37 @@ def written_tensions(reading: ChordReading) -> frozenset[int]:
     return frozenset((root + x) % 12 for x in rel - core)
 
 
-def _forbidden(p: int, melody_pitches) -> bool:
+def rubs(reading: ChordReading) -> frozenset[int]:
+    """The chord's guide tones (pitch classes) that may sit a major seventh under the tension the melody sings: the
+    idiomatic jazz and blues rubs, which keep the guide tones (slice-4 fix round 1 ruling: b7 under 13): a dominant's
+    b7 under its 13th, a dominant's major 3rd under its #9, a minor chord's b3 under its 9th. Every comp texture here
+    is jazz, blues or modal soul-jazz, so the comp always allows them."""
+    root = name_pc(reading.root)
+    rel = {(pc - root) % 12 for pc in reading.pcs}
+    out = set()
+    if 10 in rel and 4 in rel:
+        out |= {(root + 10) % 12, (root + 4) % 12}
+    if 3 in rel and 4 not in rel:
+        out.add((root + 3) % 12)
+    return frozenset(out)
+
+
+def _forbidden(p: int, melody_pitches, rub: frozenset = frozenset()) -> bool:
     """A comp pitch that clashes with a melody note (accomp.clashes: semitone, major seventh, minor ninth) or
-    doubles its pitch class an octave or less below it."""
+    doubles its pitch class an octave or less below it. Exempt: a pitch class in `rub` (see rubs) a major seventh,
+    or that plus an octave, under a melody note."""
+    if p % 12 in rub:
+        melody_pitches = [m for m in melody_pitches if m - p not in (11, 23)]
     return clashes(p, melody_pitches) or any(p % 12 == m % 12 and 0 <= m - p <= 12 for m in melody_pitches)
 
 
-def _place(pcs: list[int], lo: int, hi: int, prev, melody: tuple) -> tuple[int, list[int]]:
+def _place(pcs: list[int], lo: int, hi: int, prev, melody: tuple, rub: frozenset = frozenset()
+           ) -> tuple[int, list[int]]:
     """(level, voicing): the pitch classes placed in [lo, hi], each clear of the melody (a pitch class with no clear
     place is left out). Level 0: within an octave with no minor second inside; 1: within a tenth; 2: anything.
     Least total movement from `prev`, else centred on middle C; under the melody when it can be."""
     import itertools
-    options = [c for c in ([p for p in range(lo, hi + 1) if p % 12 == pc and not _forbidden(p, melody)]
+    options = [c for c in ([p for p in range(lo, hi + 1) if p % 12 == pc and not _forbidden(p, melody, rub)]
                            for pc in pcs) if c]
     if not options:
         return 0, []
@@ -325,7 +344,8 @@ def rootless_voicing(reading: ChordReading, key: KeySpec, style, lo: int = 48, h
     ivs += sorted(((pc - root) % 12 for pc in written_tensions(reading)), key=lambda x: _TENSION_ORDER.index(x)
                   if x in _TENSION_ORDER else 99)
     prev = sorted(prev) if prev else None
-    level, best = _place([(root + x) % 12 for x in ivs], lo, hi, prev, melody)
+    rub = rubs(reading)
+    level, best = _place([(root + x) % 12 for x in ivs], lo, hi, prev, melody, rub)
     if len(ivs) < 4 and key is not None:
         scale = scale_tones(reading, key, style)
         for x in _TENSION_ORDER:
@@ -333,7 +353,7 @@ def rootless_voicing(reading: ChordReading, key: KeySpec, style, lo: int = 48, h
                 break
             if (root + x) % 12 not in scale or x in ivs or x in rel:
                 continue
-            lv, v = _place([(root + y) % 12 for y in ivs + [x]], lo, hi, prev, melody)
+            lv, v = _place([(root + y) % 12 for y in ivs + [x]], lo, hi, prev, melody, rub)
             if lv <= level and len(v) > len(best):
                 ivs.append(x)
                 level, best = lv, v
@@ -616,7 +636,10 @@ def riff_rules(song, notes: list[PNote], figure: str) -> dict:
 def comp_rules(song, notes: list[PNote]) -> dict:
     """written_tensions_sounded: over the chord spans the comp plays in, the share of the symbols' written tensions
     sounded by the comp (an anticipation counts for the chord it anticipates) or by the melody;
-    comp_clashes: comp notes against the melody (accomp.clashes or a doubling an octave or less under it);
+    guide_tones_missing: comp hits (one onset) whose chord's third or seventh (_guide_tones) neither the comp nor
+    the melody sounding over the hit plays (slice-4 fix round 1 ruling);
+    comp_clashes: comp notes against the melody (accomp.clashes or a doubling an octave or less under it; a guide
+    tone a major seventh under the melody's 9th, #9 or 13th exempt, see rubs);
     comp_out_of_range: outside C3-C5."""
     melody = melody_of(song)
     spans = chord_spans(song.chords, song.end_q)
@@ -634,10 +657,24 @@ def comp_rules(song, notes: list[PNote]) -> dict:
         sung = {p % 12 for p in _sounding(melody, s, e)}
         want += len(w)
         got += len(w & (pcs | sung))
-    bad = sum(1 for n in body if _forbidden(n.pitch, _sounding(melody, n.onset, n.onset + n.dur)))
-    return {"comp_notes": len(body), "comp_spans": len(by_span),
+    def reading_of(n):
+        return at(n.onset + 0.5 if n.role == "comp_ant" else n.onset)
+
+    bad = sum(1 for n in body if _forbidden(n.pitch, _sounding(melody, n.onset, n.onset + n.dur),
+                                            rubs(reading_of(n))))
+    hits: dict = {}
+    for n in body:
+        hits.setdefault((n.onset, n.role), []).append(n)
+    missing = 0
+    for (t, _), ns in hits.items():
+        r = reading_of(ns[0])
+        root = name_pc(r.root)
+        guides = {(root + x) % 12 for x in _guide_tones(frozenset((pc - root) % 12 for pc in r.pcs))}
+        have = {n.pitch % 12 for n in ns} | {p % 12 for p in _sounding(melody, t, t + max(n.dur for n in ns))}
+        missing += bool(guides - have)
+    return {"comp_notes": len(body), "comp_spans": len(by_span), "comp_hits": len(hits),
             "written_tensions": want, "written_tensions_sounded": got / want if want else 1.0,
-            "comp_clashes": bad,
+            "guide_tones_missing": missing, "comp_clashes": bad,
             "comp_out_of_range": sum(1 for n in body if not COMP_RANGE[0] <= n.pitch <= COMP_RANGE[1])}
 
 
@@ -661,7 +698,8 @@ def kit_rules(song, hits: list[DrumHit]) -> dict:
 THRESHOLDS = {"bass_on_beat1_share": (">=", 0.90), "beat4_approach_share": (">=", 0.80),
               "bass_out_of_range": ("==", 0), "boogie_pattern_share": ("==", 1.0),
               "boogie_out_of_range": ("==", 0), "riff_translation_exact": ("==", 1.0),
-              "written_tensions_sounded": ("==", 1.0), "comp_clashes": ("==", 0), "comp_out_of_range": ("==", 0),
+              "written_tensions_sounded": ("==", 1.0), "guide_tones_missing": ("==", 0),
+              "comp_clashes": ("==", 0), "comp_out_of_range": ("==", 0),
               "snare_on_2_4_share": ("==", 1.0), "ride_pattern_share": (">=", 0.95)}
 
 

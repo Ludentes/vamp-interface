@@ -216,6 +216,35 @@ def test_rootless_voicings_sound_the_written_tension():
     assert 11 in {p % 12 for p in v} and 5 not in {p % 12 for p in v}        # B, the sharp eleven; no F
 
 
+def test_c13_with_the_13_in_the_melody_keeps_its_b7():
+    """Slice-4 fix round 1 ruling: the b7 a major seventh under the melody's 13th is the 13 chord's own rub, not a
+    clash; the comp keeps the guide tones (E and Bb) and the rule counts no clash."""
+    r, k, st = _reading(["C13", "F"], "F", "jazz_standard", 0)
+    for top in (69, 81):                                                      # A4 and A5, the 13th
+        v = patterns.rootless_voicing(r, k, st, melody=(top,))
+        assert {4, 10} <= {p % 12 for p in v}, v                              # E and Bb kept
+        assert all(not patterns._forbidden(p, [top], patterns.rubs(r)) for p in v)
+    assert patterns._forbidden(58, [69])                                      # without the exemption: a clash
+    assert not patterns._forbidden(58, [69], patterns.rubs(r))                # Bb3 under A4
+    assert patterns._forbidden(57, [69], patterns.rubs(r))                    # the doubling rule stands
+
+
+def test_a_voicing_missing_its_third_breaks_the_guide_tone_rule(songs):
+    song = songs["two_five"]
+    notes = patterns.play(song, "jazz_swing", "comp", patterns.comp)
+    rules = patterns.check_rules(song, notes, [], "jazz_swing")
+    assert rules["guide_tones_missing"] == 0 and rules["comp_hits"] > 0
+    at = patterns.readings_by_time(song)
+    first = min(n.onset for n in notes)
+    r = at(first)
+    third = next((name_pc(r.root) + x) % 12 for x in (4, 3) if (name_pc(r.root) + x) % 12 in r.pcs)
+    sung = {p % 12 for p in patterns._sounding(patterns.melody_of(song), first, first + 1.0)}
+    assert third not in sung
+    cut = [n for n in notes if not (n.onset == first and n.pitch % 12 == third)]
+    rules = patterns.check_rules(song, cut, [], "jazz_swing")
+    assert rules["guide_tones_missing"] == 1 and "guide_tones_missing" in patterns.rules_broken(rules)
+
+
 def test_rootless_voicing_leads_from_the_previous_one():
     r, k, st = _reading(["Dm7", "G7", "Cmaj7"], "C", "jazz_standard", 2)
     a = patterns.rootless_voicing(r, k, st, prev=[50, 53, 55, 59])

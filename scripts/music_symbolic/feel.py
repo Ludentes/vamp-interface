@@ -18,30 +18,33 @@ from fractions import Fraction
 from scripts.music_spec.meter import Metre
 
 SHUFFLE_RATIO = 2.0
-# Swing ratio against tempo. The plan's numbers: about 2:1 at 100 bpm and slower, falling linearly to 1.2 at 240 bpm,
-# clamped. The jazz-style report (docs/research/sources/2026-12-21-jazz-style/report.md, line 402, jazz_standard
-# table) gives part bands, not one curve: comp 1.6-2.0 and ride 2.0-2.5 at 100-200 bpm, ride ~1.3 above 250 bpm;
-# the line below runs from the top of the comp band at 100 bpm to the ride's fast value, so it does not differ from
-# the report enough to override (one map for every part: design, *Feel*).
-SLOW_BPM, SLOW_RATIO = 100.0, 2.0
-FAST_BPM, FAST_RATIO = 240.0, 1.2
+# Swing ratio against tempo, from the jazz-style report (docs/research/sources/2026-12-21-jazz-style/report.md,
+# jazz_standard table, lines 402-404; the brief lets the report override the plan's 2.0 -> 1.2 line, slice-4 fix
+# round 1 ruling): the vocal swings 1.3-1.5 at 100-200 bpm (line 402; one map for every part, design *Feel*, so the
+# vocal's band sets it); a ballad at 55-80 bpm has no 2:1 eighths (line 403: straight eighths here); laid back,
+# vocal 20-30 ms late (line 404: VOCAL_LAID_BACK_MS). Piecewise linear through these points, clamped outside:
+SWING_CURVE = ((80.0, 1.0), (100.0, 1.5), (200.0, 1.3))   # (bpm, long:short eighth ratio)
+DEFAULT_SWING_RATIO = 1.5      # apply() on a swing Feel without a ratio (no tempo to read it from)
+VOCAL_LAID_BACK_MS = 20.0      # jazz_standard (swing): the vocal sits this much behind the band
 KINDS = ("straight", "swing", "shuffle")
 
 
 @dataclass(frozen=True)
 class Feel:
     kind: str                      # straight | swing | shuffle
-    ratio: float | None = None     # long:short eighth ratio; None = swing_ratio_for(bpm) (apply: 2.0)
-    laid_back_ms: float = 0.0
+    ratio: float | None = None     # long:short eighth ratio; None = swing_ratio_for(bpm) (apply: 1.5)
+    laid_back_ms: float = 0.0      # a constant delay; the build gives it to the vocal only (parts_feel)
 
 
 def swing_ratio_for(bpm: float) -> float:
-    """About 2:1 at 100 bpm and slower, falling linearly to 1.2:1 at 240 bpm and faster."""
-    if bpm <= SLOW_BPM:
-        return SLOW_RATIO
-    if bpm >= FAST_BPM:
-        return FAST_RATIO
-    return SLOW_RATIO + (FAST_RATIO - SLOW_RATIO) * (bpm - SLOW_BPM) / (FAST_BPM - SLOW_BPM)
+    """Straight (1.0) at 80 bpm and slower, rising to 1.5 at 100 bpm, easing to 1.3 at 200 bpm and faster."""
+    pts = SWING_CURVE
+    if bpm <= pts[0][0]:
+        return pts[0][1]
+    for (b0, r0), (b1, r1) in zip(pts, pts[1:]):
+        if bpm <= b1:
+            return r0 + (r1 - r0) * (bpm - b0) / (b1 - b0)
+    return pts[-1][1]
 
 
 def _ratio(feel: Feel) -> float | None:
@@ -52,7 +55,7 @@ def _ratio(feel: Feel) -> float | None:
         return None
     if feel.kind == "shuffle":
         return feel.ratio or SHUFFLE_RATIO
-    return feel.ratio or SLOW_RATIO
+    return feel.ratio or DEFAULT_SWING_RATIO
 
 
 def _swing_quarter(x: float, r: float) -> float:
@@ -80,14 +83,23 @@ def apply(feel: Feel, onset_q, metre: Metre) -> float:
 
 
 def feel_for(style) -> Feel:
-    """The style's feel (Style or style name): shuffle at 2:1, swing with its ratio from the tempo, else straight."""
+    """The style's feel (Style or style name): shuffle at 2:1; swing with its ratio from the tempo and the vocal
+    VOCAL_LAID_BACK_MS behind; else straight."""
     if isinstance(style, str):
         from scripts.music_spec.styles import get_style
         style = get_style(style)
     kind = style.feel
     if kind == "shuffle":
         return Feel("shuffle", SHUFFLE_RATIO)
+    if kind == "swing":
+        return Feel("swing", None, VOCAL_LAID_BACK_MS)
     return Feel(kind)
+
+
+def parts_feel(feel: Feel) -> Feel:
+    """The feel for the band (accompaniment parts, drum hits, the instrumental melody): the same timing map without
+    the vocal's laid-back delay."""
+    return replace(feel, laid_back_ms=0.0)
 
 
 def resolved(feel: Feel, bpm: float) -> Feel:
@@ -142,11 +154,11 @@ def apply_song(feel: Feel, song):
     """The song with its vocal and instrumental melody through the feel, and the lyric line spans recomputed from
     the moved vocal (the words keep their note indices: the order does not change)."""
     bars, bpm = song.spec.bars, song.spec.bpm
-    vocal = apply_notes(feel, song.vocal, bars, bpm)
+    vocal = apply_notes(feel, song.vocal, bars, bpm)            # the vocal: laid back when the feel says so
     spans: dict = {}
     for v in vocal:
         if v.line >= 0:
             a, b = spans.get(v.line, (v.onset, v.onset + v.dur))
             spans[v.line] = (min(a, v.onset), max(b, v.onset + v.dur))
-    return replace(song, vocal=vocal, rh_melody=apply_notes(feel, song.rh_melody, bars, bpm),
+    return replace(song, vocal=vocal, rh_melody=apply_notes(parts_feel(feel), song.rh_melody, bars, bpm),
                    line_spans=[spans[k] for k in sorted(spans)])

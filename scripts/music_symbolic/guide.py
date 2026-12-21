@@ -32,11 +32,12 @@ sys.path.insert(0, str(REPO))
 from scripts.music_spec.harmony import parse_key  # noqa: E402
 from scripts.music_spec.meter import Metre  # noqa: E402
 from scripts.music_spec.spec import parse_chord  # noqa: E402
+from scripts.music_symbolic.patterns import TEXTURES  # noqa: E402
 
 SR = 48000
 ELECTRO_DRUMS_DB = -6.0   # drums under the vocal (design ruling: "drums mixed 6 dB under the vocal")
 ACC_KINDS = ("steady", "build", "electro", "texture", "none")
-PATTERN_TEXTURES = ("blues_shuffle", "jazz_swing", "soul_jazz_riff")   # patterns.TEXTURES (not imported: no deps)
+PATTERN_TEXTURES = tuple(TEXTURES)        # the pattern-engine textures, derived (no hand copy)
 NAMES = ["C", "C#", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B"]
 
 

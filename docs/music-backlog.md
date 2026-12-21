@@ -338,6 +338,12 @@ Workarounds we should not need, kept here so they are ready if the main route st
   - ACE does not swing from the caption alone (plain ACE 0.98-1.07, acceptance run 2026-12-21); in cover mode it
     follows the guide's timing, so the guide must swing (score-level swing, see *Electro-swing render follow-ups*).
   - Estimate: about a day with tests. Do it when a jazz song is actually wanted.
+- **12/8 pattern textures** (slice-4 fix round 1, 2026-12-21). The pattern engine's textures (`blues_shuffle`,
+  `jazz_swing`, `soul_jazz_riff`) render 4/4 only (`patterns.SUPPORTED_METERS`; `styles.check_profile` fails a style
+  that offers more), so `blues` dropped 12/8 (a shuffle is 4/4 plus the feel map) and `jazz_standard` and
+  `modal_soul_jazz` are 4/4 alone. To do: a slow blues and a jazz ballad in 12/8 (the jazz report, line 403, offers
+  12/8 for ballads under ~80 bpm): boogie, walking, comp and kit figures over dotted-quarter beats, then add 12/8
+  back to the styles.
 - **Wyschnegradsky quarter-tone branch.** Research: `docs/research/sources/2026-12-20-music-theory/report.md`,
   design table in `docs/research/2026-12-20-music-studio-pipeline-design-v2.md` (*The microtonal branch*).
   - Symbolic route: about a day. Spec in cents (decimal `alter` or a cents sidecar); piano as two sfizz channels a
@@ -372,3 +378,8 @@ Workarounds we should not need, kept here so they are ready if the main route st
 
 - **Clicks in three synthetic-voice masters** (en_s5, ru_S3, ru_s5_awata) fail the click gate; they are guides only.
 - **A second review of the v2 fix code** (low priority).
+- **Intro quote crashes when the draft ends in rests** (pre-existing, found in slice 4, 2026-12-21).
+  `scripts/music_symbolic/score.py` line 247, `up = 12 if max(p for _, p, _ in quote) + 12 <= 84 else 0`: when
+  `build_song` must add a two-bar intro and the draft's last two bars are rests, `quote` is empty and `max()` raises
+  `ValueError`. Fix: quote the last two bars that have notes, or add a plain chord intro when there are none. The
+  slice-4 test fixtures put their rest first to avoid it.

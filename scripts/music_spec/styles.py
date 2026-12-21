@@ -335,7 +335,7 @@ BLUES = Style(
     voice_leading=VoiceLeading(leading_tone_rises=False, sevenths_fall=False),
     extensions={"dom": (2, 9)},          # 9 and 13 over the dominant-quality chords (report: chord tones by quality)
     blue_notes={"major": (3, 6, 10)},    # b3, b5, b7 over the major key
-    meters=frozenset({"4/4", "12/8"}),
+    meters=frozenset({"4/4"}),            # shuffle = 4/4 + the feel map; the texture is 4/4-only (backlog: 12/8)
     syncopation=SyncopationRules(push_offsets=(1.0,), max_push_share=0.3),   # pushes an eighth before the beat
     form=Form(templates=frozenset({"free", "twelve_bar_aab"})),
     feel="shuffle",
@@ -382,6 +382,7 @@ JAZZ_STANDARD = Style(
     extensions={"maj": (2, 9, 6), "dom": (2, 9), "m7": (2, 5), "m6": (2,), "hdim7": (5, 8)},
     syncopation=SyncopationRules(push_offsets=(1.0, 0.5), max_push_share=0.3),
     form=Form(bars_per_line=(1, 8), templates=frozenset({"free", "aaba_32"})),
+    meters=frozenset({"4/4"}),            # the jazz_swing texture is 4/4-only (backlog: 12/8 pattern textures)
     feel="swing",
     texture="jazz_swing",
     handbook=("How chords are built", "How chords resolve", "Jazz standard"),
@@ -419,6 +420,7 @@ MODAL_SOUL_JAZZ = Style(
     blue_notes={"minor": (6,)},          # the b5 of the minor-pentatonic blues scale
     syncopation=SyncopationRules(push_offsets=(0.5,), max_push_share=0.3, sixteenth_density=(0.1, 0.4)),
     form=Form(templates=frozenset({"free", "vamp_16_aabb"})),
+    meters=frozenset({"4/4"}),            # the soul_jazz_riff texture is 4/4-only (backlog: 12/8 pattern textures)
     feel="straight",
     texture="soul_jazz_riff",
     # our own two-bar Dorian figure (not quoted from any record): root, fifth, octave, down the flat seventh, then
@@ -470,6 +472,12 @@ def check_profile(st: Style) -> list[str]:
             parse_riff(st.default_riff)
         except ValueError as e:
             out.append(f"{st.name}: default_riff does not parse ({e})")
+    from scripts.music_symbolic.patterns import SUPPORTED_METERS
+    if st.texture in SUPPORTED_METERS:
+        bad = sorted(st.meters - set(SUPPORTED_METERS[st.texture]))
+        if bad:
+            out.append(f"{st.name}: texture {st.texture!r} cannot render meters {bad} "
+                       f"(it renders {list(SUPPORTED_METERS[st.texture])})")
     if st.meter_groups:
         from .meter import Metre
         for ts, groups in sorted(st.meter_groups.items()):

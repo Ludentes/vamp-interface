@@ -119,6 +119,21 @@ def test_other_textures_build(tmp_path, name, texture):
     assert log["feel"] == {"two_five": "swing", "dorian": "straight"}[name]
 
 
+def test_swing_build_lays_the_vocal_back_20ms(tmp_path):
+    """jazz_standard at 120 bpm: swing ratio 1.46 (report.md line 402), the vocal 20 ms (0.04 quarter) behind the
+    straight grid, the band (comp, bass, ride) not delayed: the downbeats of the comp stay on the barline."""
+    ctx = _ctx(_draft(tmp_path, "two_five"), tmp_path / "out")
+    res = build.stage_score(ctx)
+    assert res["rules"]["feel_ratio"] == pytest.approx(1.46) and res["rules"]["vocal_laid_back_ms"] == 20.0
+    straight = {round(n.onset, 6) for n in ctx.straight_song.vocal}
+    swung = sorted(n.onset for n in ctx.song.vocal)
+    beats = sorted(t for t in straight if t % 1 == 0)              # a beat maps to itself, then the lag
+    assert beats and all(any(abs(t - (b + 0.04)) < 1e-6 for t in swung) for b in beats)
+    log = ctx.read_log("score")
+    bars = {round(b0, 6) for b0, _, _ in ctx.song.spec.bars[:-1]}
+    assert bars <= {round(h["onset_q"], 6) for h in log["drums"] if h["kind"] == "ride"}
+
+
 def test_v3_build_log_unchanged(tmp_path):
     """A v3 draft's score.json, parsed, equals the committed build log once the keys added since are removed:
     meter (Task 24), roundtrip_readings (Task 16), feel (this task), and style, texture and drums (the electro-swing

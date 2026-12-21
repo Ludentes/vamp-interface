@@ -577,9 +577,8 @@ Test changes (old tests whose expectations or setup moved; no expectation loosen
 
 Brief deviation: the v3 comparison (Task 40, F21) also drops `style`, `texture` and `drums` (added by the
 electro-swing work; the committed v3 logs predate it) and compares the `musicxml` path by file name (the log names
-its own build directory). Swing ratio: the plan's line (2.0 at 100 bpm and slower to 1.2 at 240 bpm) is kept; the
-jazz-style report (`docs/research/sources/2026-12-21-jazz-style/report.md` line 402) gives per-part bands, not one
-curve, and the line runs inside them (comp 1.6-2.0 and ride 2.0-2.5 at 100-200 bpm, ride ~1.3 above 250 bpm).
+its own build directory). The swing ratio first kept the plan's line (2.0 at 100 bpm and slower to 1.2 at 240 bpm);
+fix round 1 replaced it with the report's curve (see *Performance slice fix round 1*).
 
 Render smoke: `pytest tests/music_symbolic -m render_smoke` (one bar per texture through sfizz and Salamander, CPU)
 → **3 passed in 1.35 s** (`scratch/t41_smoke.txt`).
@@ -587,3 +586,37 @@ Render smoke: `pytest tests/music_symbolic -m render_smoke` (one bar per texture
 Slice gate: `.venv-music/bin/python -I -m pytest tests/music_spec tests/music_symbolic tests/ace_cover -q` →
 **1466 passed, 117 skipped, 3 deselected in 38.8 s** (`scratch/t41_gate.txt`; the 3 deselected are the smoke
 tests).
+
+### Performance slice fix round 1
+
+After the slice-4 review (`.superpowers/sdd/2026-12-21-composer-fundamentals/slice-4-review.md`, Important 1-3 and
+the docs/drift minors). Every deviation from the plan and the design that the performance layer now carries:
+
+- **Swing curve (changed).** The jazz-style report wins over the plan (brief): `feel.swing_ratio_for` is piecewise
+  linear through 1.0 at 80 bpm, 1.5 at 100 bpm and 1.3 at 200 bpm, clamped outside: straight eighths in a 55-80 bpm
+  ballad (report line 403, "no 2:1 eighths"), the vocal band 1.3-1.5 over 100-200 bpm (line 402; one map for every
+  part, so the vocal's band sets it), ~1.3 when fast. Pinned in `test_feel.py` at 55, 70, 80, 90, 100, 120, 150,
+  200, 240 and 300 bpm; the map stays monotone (tested at five tempos). The shuffle stays 2:1.
+- **Vocal laid back 20 ms (new).** The swing feel (`jazz_standard`) delays the vocal 20 ms (report line 404, the low
+  end of 20-30 ms; `feel.VOCAL_LAID_BACK_MS`); the band (comp, bass, drums, the instrumental melody) is not delayed
+  (`feel.parts_feel`). A constant delay, not downbeats-only as the report describes (offbeats would stay on time):
+  logged as a simplification. score.json records `vocal_laid_back_ms`.
+- **Textures are 4/4-only.** `patterns.SUPPORTED_METERS` lists 4/4 for each texture, and `styles.check_profile` now
+  fails a style whose meters its texture cannot render (`test_new_styles.py`). `blues` drops 12/8 (a shuffle is
+  4/4 plus the feel map) and `jazz_standard` and `modal_soul_jazz` take 4/4 alone (they had inherited the common
+  practice set). Backlog: *12/8 pattern textures*.
+- **Guide tones (new rule).** `comp_rules` reports `guide_tones_missing`: comp hits whose chord's third or seventh
+  neither the comp nor the melody sounding over the hit plays; threshold 0, so the build raises.
+- **Clash exemption (new).** For the comp (all three textures are jazz, blues or modal soul-jazz) a guide tone a
+  major seventh (or that plus an octave) under the melody's tension is not a clash (`patterns.rubs`): the b7 under
+  the 13th of a dominant (the ruling's case: C13 keeps its b7), and, past the ruling, the dominant's 3rd under its
+  #9 and a minor chord's b3 under its 9th. Without the last one the guide-tone rule fails on the ii-V and Dorian
+  fixtures (a minor 3rd under a sung 9th has no clear place in C3-C5), and the m9 voicing is the same idiom.
+  Tests: `test_c13_with_the_13_in_the_melody_keeps_its_b7`, `test_a_voicing_missing_its_third_breaks_the_guide_tone_rule`.
+- **Melody-sung tensions count as sounded.** `written_tensions_sounded` counts a written tension the melody sings
+  over the span as sounded (the comp leaves out a pitch class with no place clear of the melody).
+- **Pattern textures skip the Pianist Transformer**, render on a flat tempo and use no pedal (like electro):
+  `build.DRY_TEXTURES`, now derived from `patterns.TEXTURES` (as is `guide.PATTERN_TEXTURES`), not hand copies.
+- **Riff figures span at most an octave** (`patterns.parse_riff` refuses a wider one).
+
+No score changed: the snapshot guard prints no differences (see the fix report in the slice-4 report).

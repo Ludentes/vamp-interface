@@ -59,24 +59,41 @@ def test_shuffle_is_two_to_one_in_four_four_identity_in_twelve_eight():
         assert feel.apply(Feel("shuffle"), F(k, 12), m128) == pytest.approx(k / 12)
 
 
-def test_swing_ratio_for_tempo():
-    assert feel.swing_ratio_for(60) == pytest.approx(2.0) == feel.swing_ratio_for(100)
-    assert feel.swing_ratio_for(240) == pytest.approx(1.2) == feel.swing_ratio_for(300)
-    assert feel.swing_ratio_for(170) == pytest.approx(1.6)
-    rs = [feel.swing_ratio_for(b) for b in range(60, 301, 5)]
-    assert all(b <= a for a, b in zip(rs, rs[1:]))
+@pytest.mark.parametrize("bpm,ratio", [(55, 1.0), (70, 1.0), (80, 1.0), (90, 1.25), (100, 1.5), (120, 1.46),
+                                       (150, 1.4), (200, 1.3), (240, 1.3), (300, 1.3)])
+def test_swing_ratio_for_tempo(bpm, ratio):
+    """The jazz-style report's numbers (report.md lines 402-403; slice-4 fix round 1 ruling): no 2:1 eighths in a
+    55-80 bpm ballad (straight), the vocal band 1.3-1.5 over 100-200 bpm, ~1.3 when fast."""
+    assert feel.swing_ratio_for(bpm) == pytest.approx(ratio)
+
+
+def test_swing_ratio_never_two_to_one_and_inside_the_vocal_band():
+    for b in range(40, 320):
+        r = feel.swing_ratio_for(b)
+        assert 1.0 <= r <= 1.5
+        if 100 <= b <= 200:
+            assert 1.3 <= r <= 1.5
+
+
+@pytest.mark.parametrize("bpm", [60, 90, 120, 180, 260])
+def test_curve_keeps_the_map_monotone(bpm):
+    f = feel.resolved(Feel("swing"), bpm)
+    ys = [feel.apply(f, F(k, 48), M44) for k in range(0, 4 * 48 + 1)]
+    assert all(b > a for a, b in zip(ys, ys[1:]))
 
 
 def test_feel_for_style():
     assert feel.feel_for(STYLES["blues"]) == Feel("shuffle", 2.0)
-    assert feel.feel_for(STYLES["jazz_standard"]) == Feel("swing", None)
+    assert feel.feel_for(STYLES["jazz_standard"]) == Feel("swing", None, 20.0)     # report line 404: laid back
     assert feel.feel_for(STYLES["modal_soul_jazz"]) == Feel("straight")
     assert feel.feel_for("common_practice") == Feel("straight")
 
 
 def test_apply_events_resolves_the_ratio_from_bpm_and_adds_laid_back():
-    (on, end), = feel.apply_events(Feel("swing"), [(0.5, 1.0)], BARS_44, 240)       # 1.2 at 240 bpm
-    assert on == pytest.approx(1.2 / 2.2) and end == pytest.approx(1.0)
+    (on, end), = feel.apply_events(Feel("swing"), [(0.5, 1.0)], BARS_44, 240)       # 1.3 at 240 bpm
+    assert on == pytest.approx(1.3 / 2.3) and end == pytest.approx(1.0)
+    (on, end), = feel.apply_events(Feel("swing"), [(0.5, 1.0)], BARS_44, 70)        # a ballad: straight
+    assert (on, end) == (0.5, 1.0)
     (on, end), = feel.apply_events(Feel("straight", laid_back_ms=25.0), [(1.0, 2.0)], BARS_44, 120)
     assert on == pytest.approx(1.05) and end == pytest.approx(2.05)                # 25 ms = 0.05 q at 120 bpm
 
@@ -84,3 +101,12 @@ def test_apply_events_resolves_the_ratio_from_bpm_and_adds_laid_back():
 def test_apply_events_past_the_last_bar_is_unchanged():
     (on, end), = feel.apply_events(Feel("swing", 2.0), [(8.5, 9.0)], BARS_44, 120)
     assert (on, end) == (8.5, 9.0)
+
+
+def test_vocal_laid_back_band_on_time():
+    """jazz_standard: the vocal 20 ms behind (at 120 bpm 0.04 quarter), the band's parts_feel on the grid."""
+    f = feel.feel_for(STYLES["jazz_standard"])
+    (on, _), = feel.apply_events(f, [(1.0, 2.0)], BARS_44, 120)
+    assert on == pytest.approx(1.04)
+    (on, _), = feel.apply_events(feel.parts_feel(f), [(1.0, 2.0)], BARS_44, 120)
+    assert on == pytest.approx(1.0)
