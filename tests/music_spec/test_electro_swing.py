@@ -16,7 +16,7 @@ sys.path.insert(0, str(REPO))
 sys.path.insert(0, str(HERE))
 
 import test_push_rule as T  # noqa: E402
-from scripts.music_spec import score_spec, staged, styles  # noqa: E402
+from scripts.music_spec import meter, score_spec, staged, styles  # noqa: E402
 from scripts.music_spec.harmony import analyse, parse_key  # noqa: E402
 from scripts.music_spec.spec import parse_chord  # noqa: E402
 
@@ -37,8 +37,8 @@ def test_profile_numbers():
 @pytest.mark.parametrize("p,nxt,want", [(7.0, None, 8.0), (7.5, None, 8.0), (3.0, 5.0, 4.0), (3.5, 4.5, 4.0),
                                         (7.0, 8.0, 7.0), (0.5, None, 0.5)])
 def test_felt_position(p, nxt, want):
-    assert styles.felt_position(p, nxt, "4/4", ES) == want
-    assert styles.felt_position(p, nxt, "4/4", CP) == p
+    assert staged.felt_8ths(p, nxt, "4/4", ES) == want      # eighths; meter.felt_position is in quarters
+    assert meter.felt_position(p / 2, None if nxt is None else nxt / 2, "4/4", CP) == p / 2
 
 
 def test_song_with_pushes_under_the_cap_passes_and_over_it_fails(tmp_path):

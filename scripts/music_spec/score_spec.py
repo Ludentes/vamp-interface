@@ -175,7 +175,7 @@ def _words(spec: Spec):
 
 def text_scores(spec: Spec) -> dict[str, float]:
     words = _words(spec)
-    felt = spec.felt_onsets()  # pushed stressed syllables are weighed where they are felt (styles.felt)
+    felt = spec.felt_onsets()  # pushed stressed syllables are weighed where they are felt (meter.felt)
 
     def fw(f):
         return spec.metric_weight(felt.get(id(f), f.onset))
@@ -208,7 +208,7 @@ def text_scores(spec: Spec) -> dict[str, float]:
     for i, nt in enumerate(notes):
         if nt.line >= 0 and (i + 1 == len(notes) or notes[i + 1].line != nt.line):
             ends += 1
-            beat = spec.beat_length(spec.bar_at(nt.onset)[2])
+            beat = spec.beat_at(nt.onset)
             gap = (notes[i + 1].onset - nt.onset - nt.dur) if i + 1 < len(notes) else 1.0
             good += gap >= 0.25 or nt.dur >= beat - 1e-6
     return {"stress_fit": stress_fit, "downbeat_function": downbeat, "line_ends": good / ends if ends else 0.0}
@@ -307,9 +307,7 @@ def rhythm_scores(spec: Spec) -> dict[str, float]:
     for n in spec.notes:
         if id(n) in felt:
             continue  # a pushed stressed syllable belongs to the next beat: not a syncopation
-        bstart, _, meter = spec.bar_at(n.onset)
-        beat = spec.beat_length(meter)
-        nxt = bstart + (math.floor((n.onset - bstart) / beat + 1e-9) + 1) * beat
+        nxt = spec.next_beat(n.onset)
         sync += spec.metric_weight(n.onset) <= 0.25 and n.onset + n.dur > nxt + 1e-6
     sync_share = sync / len(spec.notes)
     return {"duration_entropy": min(1.0, ent / math.log2(6)), "monotony": 1 - sum(runs) / len(runs),

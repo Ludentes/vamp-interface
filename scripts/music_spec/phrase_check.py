@@ -129,7 +129,7 @@ def from_spec(spec, name: str) -> Song:
         ns = lines[k]
         pn = []
         for n in ns:
-            beat = spec.beat_length(spec.bar_at(n.onset)[2])
+            beat = spec.beat_at(n.onset)
             at = felt.get(id(n), n.onset)  # weight and harmonic function are read at the same (felt) position
             c = spec.chord_at(at)
             rel = (c.bass - name_pc(spec.key_at(at).tonic)) % 12 if c else None  # the bass note, as for the chorales
@@ -138,7 +138,7 @@ def from_spec(spec, name: str) -> Song:
         last = ns[-1]
         end = last.onset + last.dur
         later = [o for o in onsets if o >= end - 1e-9]
-        beat = spec.beat_length(spec.bar_at(last.onset)[2])
+        beat = spec.beat_at(last.onset)
         rest = ((later[0] - end) / beat) if later else 4.0  # the song's last note: the end is all breath
         bar_len = spec.bar_at(last.onset)[1]
         song.phrases.append(Phrase(pn, rest, (end - ns[0].onset) / bar_len))
@@ -259,8 +259,7 @@ def rests_inside_words(spec) -> list[str]:
     out = []
     for (t1, _, run1), (t2, n2, _), s1, s2 in zip(syl, syl[1:], spec.lyrics.syllables, spec.lyrics.syllables[1:]):
         end = run1[-1].onset + run1[-1].dur
-        _, _, meter = spec.bar_at(n2.onset)
-        if s1.word == s2.word and n2.onset - end >= 0.5 * spec.beat_length(meter) - 1e-9:
+        if s1.word == s2.word and n2.onset - end >= 0.5 * spec.beat_at(n2.onset) - 1e-9:
             out.append(f"line {s1.line + 1}: a rest of {n2.onset - end:g} quarters inside the word "
                        f"'{t1}-{t2}' breaks it")
     return out

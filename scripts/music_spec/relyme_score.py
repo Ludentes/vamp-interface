@@ -212,8 +212,8 @@ def _strong(spec: Spec, t: float) -> tuple[bool, bool, int]:
     """ADAPT (config.py:6, SongWrapper.py:79-85): ReLyMe takes (start // quarter) % 4 and calls beats 1 and 3
     weak, i.e. 4/4 counted from tick 0, and a note anywhere inside beat 0 or 2 counts as strong. We count beats
     inside the draft's own bar, in its own meter. -> (inside a strong beat, exactly on it, beat length in ticks)"""
-    start, length, meter = spec.bar_at(t)
-    beat = spec.beat_length(meter)
+    start, length, _ = spec.bar_at(t)
+    beat = spec.beat_at(t)
     x = (t - start) / beat
     k = math.floor(x + 1e-9)
     nb = round(length / beat)

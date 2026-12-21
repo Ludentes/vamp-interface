@@ -41,7 +41,7 @@ for name in sys.argv[1:]:
             ok_len = syl[s][0] >= max(syl[k][0] for k in ks) - 1e-9
             longest += ok_len
             highest += syl[s][1] >= max(syl[k][1] for k in ks)
-            on_beat += staged.weight(syl[s][2], meter) >= 0.5
+            on_beat += staged.Metre(meter).weight(syl[s][2] / 2) >= 0.5   # eighths -> quarters
             if not ok_len:
                 bad.append(f"l{li + 1} {'-'.join(Ln.tokens[k] for k in ks)}")
         last = max(syl)

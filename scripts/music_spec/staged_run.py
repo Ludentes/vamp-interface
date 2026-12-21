@@ -29,6 +29,7 @@ from pathlib import Path
 
 from . import staged
 from .compose import build
+from .meter import METER_ORDER
 
 REPO = staged.REPO
 HANDBOOK = REPO / "docs/research/2026-12-20-composing-process-handbook.md"
@@ -127,7 +128,7 @@ def style_limits(st: staged.Style) -> str:
     """The limits a style sets beyond common practice; empty for common practice (its brief is unchanged)."""
     cp, out = staged.COMMON_PRACTICE, []
     if st.meters != cp.meters or st.bpm_range != cp.bpm_range:
-        out.append(f"plan: meter {' or '.join(m for m in staged.METERS if m in st.meters)}, "
+        out.append(f"plan: meter {' or '.join(m for m in METER_ORDER if m in st.meters)}, "
                    f"{st.bpm_range[0]:g}-{st.bpm_range[1]:g} bpm")
     if st.section_bars_multiple > 1:
         out.append(f"plan: the bars of each lyric section add up to a multiple of {st.section_bars_multiple}")
@@ -189,7 +190,7 @@ def prompt(stage: str, lines, artifacts: dict, lang: str, idea: str, retry: tupl
          "OUTPUT: one ```json block with exactly this shape, nothing after it:\n"
          + FORMATS[stage].replace("{cadences}", " ".join(sorted(st.cadences)))
          .replace("{bpm}", f"{st.bpm_range[0]:g}-{st.bpm_range[1]:g}")
-         .replace("{meters}", " ".join(m for m in staged.METERS if m in st.meters))]
+         .replace("{meters}", " ".join(m for m in METER_ORDER if m in st.meters))]
     if stalled:
         p.append("A PREVIOUS DRAFT OF THIS SONG STALLED LATER ON, because of choices made at this stage. Plan so "
                  "that it cannot happen again:\n" + stalled)

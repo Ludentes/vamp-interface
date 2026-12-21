@@ -273,8 +273,8 @@ def test_held_note_is_judged_under_each_chord():
 
 
 def test_eighth_note_meters():
-    s = from_abc(REF.read_text(encoding="utf-8"))
-    assert s.beat_length((4, 8)) == 0.5 and s.beat_length((3, 8)) == 1.5 and s.beat_length((6, 8)) == 1.5
+    from scripts.music_spec.meter import Metre
+    assert Metre("4/8").beat_at(0) == 0.5 and Metre("3/8").beat_at(0) == 1.5 and Metre("6/8").beat_at(0) == 1.5
 
 
 def test_broken_sidecar_fails_one_draft_not_the_batch(tmp_path, capsys):

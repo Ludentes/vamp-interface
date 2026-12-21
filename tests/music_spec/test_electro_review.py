@@ -14,7 +14,7 @@ import pytest
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO))
 
-from scripts.music_spec import score_spec, staged, styles  # noqa: E402
+from scripts.music_spec import meter, score_spec, staged, styles  # noqa: E402
 from scripts.music_spec.compose import build  # noqa: E402
 from scripts.music_spec.lyrics import load_lyrics  # noqa: E402
 from scripts.music_spec.spec import attach_sidecar, from_abc  # noqa: E402
@@ -369,4 +369,4 @@ def test_song_final_push_inside_the_last_bar_still_counts(tmp_path):
     """'low' at q1.5 held to the end: pushed onto beat 3 (q2), inside the song, in staged and Spec alike."""
     s = spec_from_lead(tmp_path, "chords: C\nthe:E4:1 light:G4:1 is:E4:1 low:C4:5", style="electro_swing")
     assert list(s.felt_onsets().values()) == [2.0]
-    assert styles.felt_position(3.0, 8.0, "4/4", ES) == 4.0
+    assert meter.felt_position(1.5, 4.0, "4/4", ES) == 2.0      # quarters

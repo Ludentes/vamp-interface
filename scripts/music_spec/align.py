@@ -18,7 +18,8 @@ from pathlib import Path
 
 from .lyrics import Lyrics, load_lyrics
 from .spec import Spec, from_abc
-from .styles import felt, get_style
+from .meter import felt
+from .styles import get_style
 
 K = 8
 REPO = Path(__file__).resolve().parents[2]
@@ -41,7 +42,7 @@ def align(spec: Spec, lyr: Lyrics, style: str | None = None) -> list[str] | None
         return spec.metric_weight(felt(notes[j].onset, notes[j + k].onset if j + k < N else spec.end, offs,
                                        spec.metric_weight))  # the song's end: no push past it (as Spec)
     gap_after = [(notes[i + 1].onset - n.onset - n.dur) if i + 1 < N else 4.0 for i, n in enumerate(notes)]
-    beat = [spec.beat_length(spec.bar_at(n.onset)[2]) for n in notes]
+    beat = [spec.beat_at(n.onset) for n in notes]
 
     def gain(si: int, j: int, k: int) -> float:
         s = syl[si]

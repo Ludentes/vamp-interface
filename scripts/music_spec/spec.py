@@ -20,7 +20,8 @@ from pathlib import Path
 from . import abc_native
 from .harmony import KeySpec, analyse, parse_key
 from .lyrics import Lyrics, load_lyrics, norm
-from .styles import felt, get_style
+from .meter import Metre, felt
+from .styles import get_style
 
 REPO = Path(__file__).resolve().parents[2]
 
@@ -275,33 +276,29 @@ class Spec:
                 break
         return active
 
-    def beat_length(self, meter: tuple[int, int]) -> float:
-        n, d = meter
-        if d == 8 and n % 3 == 0 and n > 3:
-            return 1.5
-        if d == 8:  # 3/8: one beat per bar; 2/8, 4/8, 5/8, 7/8: eighth-note beats
-            return 1.5 if n == 3 else 0.5
-        return 4.0 / d
+    def metre_at(self, t: float) -> Metre:
+        """The meter of the bar at time t (quarters)."""
+        n, d = self.bar_at(t)[2]
+        return Metre(f"{n}/{d}")
+
+    def beat_at(self, t: float) -> float:
+        """The length in quarters of the beat containing time t (meter.Metre.beat_at)."""
+        start = self.bar_at(t)[0]
+        return float(self.metre_at(t).beat_at(t - start))
+
+    def next_beat(self, t: float) -> float:
+        """The first beat start strictly after time t (the bar's end when no beat is left in the bar)."""
+        start = self.bar_at(t)[0]
+        return start + float(self.metre_at(t).next_beat(t - start))
 
     def metric_weight(self, t: float) -> float:
-        """GTTM-style weight: downbeat 1, mid-bar strong beat 0.75, beat 0.5, half beat 0.25, else 0.125."""
-        start, length, meter = self.bar_at(t)
-        pos = round(t - start, 6)
-        beat = self.beat_length(meter)
-        nbeats = round(length / beat)
-        if abs(pos) < 1e-6:
-            return 1.0
-        if nbeats % 2 == 0 and nbeats >= 4 and abs(pos - length / 2) < 1e-6:
-            return 0.75
-        if abs(pos / beat - round(pos / beat)) < 1e-6:
-            return 0.5
-        sub = beat / (3 if beat == 1.5 else 2)
-        if abs(pos / sub - round(pos / sub)) < 1e-6:
-            return 0.25
-        return 0.125
+        """GTTM-style weight of time t: the bar's meter.Metre weight (downbeat 1, mid-bar strong beat 0.75, beat 0.5,
+        half beat 0.25, else 0.125)."""
+        start = self.bar_at(t)[0]
+        return self.metre_at(t).weight(t - start)
 
     def felt_onsets(self) -> dict[int, float]:
-        """The push rule (styles.felt) on this draft: id(first note of a pushed stressed syllable) -> the onset (in
+        """The push rule (meter.felt) on this draft: id(first note of a pushed stressed syllable) -> the onset (in
         quarters) where it is felt. Empty for a style without pushes, or when the lyrics are not aligned."""
         st = get_style(self.style)
         if not st.push_offsets or self.lyrics is None:

@@ -32,8 +32,9 @@ from pathlib import Path
 from .harmony import KeySpec, analyse, nonchord_type, note_role, parse_key, unconfirmed_message
 from .lyrics import load_lyrics, norm
 from .spec import parse_chord
-from .styles import (COMMON_PRACTICE, METERS, STYLES, Cadence, Style, chord_quality, felt_position,  # noqa: F401
-                     style_of, unknown_style, weight)  # (re-exported: callers import these names from staged)
+from .meter import Metre, felt_position  # noqa: F401  (felt_position re-exported: callers import it from staged)
+from .styles import (COMMON_PRACTICE, STYLES, Cadence, Style, chord_quality,  # noqa: F401
+                     style_of, unknown_style)  # (re-exported: callers import these names from staged)
 
 MIN_SYLLABLE_S = COMMON_PRACTICE.min_syllable_s  # the common-practice floor; each style has min_syllable_s
 MAX_BREATHLESS_S = 10.0  # = score_spec.MAX_BREATHLESS_S
@@ -122,8 +123,19 @@ def climax(p: dict) -> int:
     return p["climax_line"] - 1
 
 
-def beat_eighths(meter: str) -> int:
-    return 3 if meter in ("6/8", "12/8") else 2
+def bar_8ths(meter: str) -> float:
+    """The bar length in eighths (the stages' unit)."""
+    return float(2 * Metre(meter).bar_quarters)
+
+
+def beat_8ths(meter: str) -> float:
+    """The first beat's length in eighths (3 in 6/8 and 12/8, else 2 in the five plan meters)."""
+    return float(2 * Metre(meter).beat0)
+
+
+def felt_8ths(onset: float, next_onset: float | None, meter: str, st: Style) -> float:
+    """meter.felt_position in eighths."""
+    return 2 * felt_position(onset / 2, None if next_onset is None else next_onset / 2, meter, st)
 
 
 def min_eighths(n_syllables: int) -> float:
@@ -184,7 +196,7 @@ def validate_plan(lines: list[Line], a: dict) -> list[str]:
         if not re.fullmatch(r"[A-Z]'*", str(l.get("group", ""))):
             v.append(f"line {i + 1}: group must be a capital letter, optionally primed (A, A', B)")
         elif p.get("meter") in st.meters and isinstance(l.get("bars"), int) and \
-                l["bars"] * METERS[p["meter"]] / 4 < min_eighths(len(lines[i].tokens)):
+                l["bars"] * bar_8ths(p["meter"]) < min_eighths(len(lines[i].tokens)):
             v.append(f"line {i + 1}: {len(lines[i].tokens)} syllables do not fit in {l['bars']} bar(s) of "
                      f"{p['meter']} (at least {min_eighths(len(lines[i].tokens)):g} eighths with a held line end); "
                      "give it more bars")
@@ -432,11 +444,12 @@ def rhythm_feasible(stressed: tuple, meter: str, bars: int, max_run: int, on_bea
     lengths in a row (a rest ends a run). Half-eighth grid, no melismas: a sufficient search, not exhaustive
     (from the rhythm review's probe p4, exp_output/song_spec/review/repro-rhythm/).
     push_offsets (eighths, the style's): a stressed syllable between beats counts as on the beat when a beat lies
-    that far after it and the syllable (with any rest after it) lasts past that beat (styles.felt_position); the
+    that far after it and the syllable (with any rest after it) lasts past that beat (meter.felt_position); the
     line's last syllable may push only onto a beat inside the line, since the next line is not known here.
     max_pushes: at most this many pushed syllables in the line (None: any); a syllable held over its beat is pushed
     whether it is needed or not, so such a rhythm is then ruled out (min_pushes, the plan's song-cap check)."""
-    total = int(round(2 * bars * METERS[meter] / 4))  # in half-eighths
+    total = int(round(2 * bars * bar_8ths(meter)))  # in half-eighths
+    m = Metre(meter)
     n, S = len(stressed), sum(stressed)
     max_off = max(k for k in range(S + 1) if (S - k) / S >= on_beat) if S else 0
     max_sh = max(k for k in range(n + 1) if k / n <= max_short)
@@ -444,11 +457,11 @@ def rhythm_feasible(stressed: tuple, meter: str, bars: int, max_run: int, on_bea
 
     @functools.lru_cache(maxsize=None)
     def go(k, pos, short, off, last, run, pu=0):
-        w = weight(pos / 2, meter)
+        w = m.weight(pos / 4)
         push = None  # half-eighths to the nearest beat this syllable may be pushed onto
         if stressed[k]:
             if w < 0.5:
-                ups = [u for u in push_units if weight((pos + u) / 2, meter) >= 0.5]
+                ups = [u for u in push_units if m.weight((pos + u) / 4) >= 0.5]
                 push = min(ups) if ups else None
                 if push is None:
                     off += 1
@@ -497,7 +510,8 @@ def min_pushes(stressed: tuple, meter: str, bars: int, max_run: int, on_beat: fl
     One search over rhythm_feasible's states and moves that returns the fewest pushes instead of yes/no; equal to
     the smallest max_pushes for which rhythm_feasible holds (second review: one capped search per cap was up to
     10x slower on long, dense lines; tests/music_spec/test_electro_review2.py checks the two agree)."""
-    total = int(round(2 * bars * METERS[meter] / 4))  # in half-eighths
+    total = int(round(2 * bars * bar_8ths(meter)))  # in half-eighths
+    m = Metre(meter)
     n, S = len(stressed), sum(stressed)
     if not n:
         return None
@@ -508,11 +522,11 @@ def min_pushes(stressed: tuple, meter: str, bars: int, max_run: int, on_beat: fl
 
     @functools.lru_cache(maxsize=None)
     def go(k, pos, short, off, last, run):
-        w = weight(pos / 2, meter)
+        w = m.weight(pos / 4)
         push = None
         if stressed[k]:
             if w < 0.5:
-                ups = [u for u in push_units if weight((pos + u) / 2, meter) >= 0.5]
+                ups = [u for u in push_units if m.weight((pos + u) / 4) >= 0.5]
                 push = min(ups) if ups else None
                 if push is None:
                     off += 1
@@ -554,7 +568,7 @@ def min_pushes(stressed: tuple, meter: str, bars: int, max_run: int, on_beat: fl
 
 def chord_points(meter: str, chords: str, skeleton: str):
     """-> [(chord onset in eighths from the line start, symbol, skeleton MIDI note)] for one line."""
-    bar = METERS[meter] / 4
+    bar = bar_8ths(meter)
     times = [(b_i * bar + k * bar / len(b), sym) for b_i, b in enumerate(bars_of(chords)) for k, sym in enumerate(b)]
     return [(t, sym, midi(x)) for (t, sym), x in zip(times, [x for b in bars_of(skeleton) for x in b])]
 
@@ -598,7 +612,7 @@ def validate_rhythm(lines: list[Line], a: dict) -> list[str]:
     R = a["rhythm"].get("lines", [])
     if len(R) != len(lines):
         return [f"rhythm has {len(R)} lines, the lyrics have {len(lines)}"]
-    bar = METERS[p["meter"]] / 4
+    bar = bar_8ths(p["meter"])
     try:
         slots = rhythm_slots(lines, a)
     except ValueError as e:
@@ -619,18 +633,18 @@ def validate_rhythm(lines: list[Line], a: dict) -> list[str]:
         if row[0][2] == "_" or any(x[2] == "_" and y[2] == "~" for y, x in zip(row, row[1:])):
             v.append(f"line {i + 1}: a melisma slot must follow a sung note, not open the line or follow a rest")
         syl = [s for s in row if s[2] == "n"]
-        # the push rule (styles.felt_position): a stressed syllable just before a beat, held over it, is felt on
+        # the push rule (meter.felt_position): a stressed syllable just before a beat, held over it, is felt on
         # it. The next syllable after the line's last one is the next line's first (lines start on barlines).
         # The song's last syllable has no beat after the song to be pushed onto: the song's end stands in for the
         # next onset (review: staged and Spec weigh it alike).
         nxt_first = next((s_[0] for s_ in slots[i + 1] if s_[2] == "n"), None) if i + 1 < len(slots) else None
         after = [syl[k + 1][0] for k in range(len(syl) - 1)] + [total if i + 1 == len(slots) else
                                                                  None if nxt_first is None else total + nxt_first]
-        felt = [felt_position(s[0], after[k], p["meter"], st) if L.stressed[k] else s[0] for k, s in enumerate(syl)]
+        felt = [felt_8ths(s[0], after[k], p["meter"], st) if L.stressed[k] else s[0] for k, s in enumerate(syl)]
         pushed = [k for k in range(len(syl)) if felt[k] != syl[k][0]]
         n_stressed += sum(L.stressed)
         pushes += [(i, L.tokens[k]) for k in pushed]
-        on_beat = [weight(f, p["meter"]) >= 0.5 for f in felt]
+        on_beat = [Metre(p["meter"]).weight(f / 2) >= 0.5 for f in felt]
         stb = [on_beat[k] for k in range(len(syl)) if L.stressed[k]]
         if stb and sum(stb) / len(stb) < st.stress_on_beat:
             off = [L.tokens[k] for k in range(len(syl)) if L.stressed[k] and not on_beat[k]]
@@ -640,7 +654,7 @@ def validate_rhythm(lines: list[Line], a: dict) -> list[str]:
         # an unstressed syllable must not start on a downbeat; a pushed stressed syllable held over the downbeat
         # leaves no onset there, so it meets this test
         for k, s in enumerate(syl):
-            if weight(s[0], p["meter"]) == 1.0 and not L.stressed[k]:
+            if Metre(p["meter"]).weight(s[0] / 2) == 1.0 and not L.stressed[k]:
                 what = "function word" if L.function_word[k] else "unstressed syllable"
                 v.append(f"line {i + 1}: {what} '{L.tokens[k]}' on the downbeat")
         # no rest or held note inside a word (a broken phrase), long end of line
@@ -694,7 +708,7 @@ def validate_rhythm(lines: list[Line], a: dict) -> list[str]:
                      "use a dotted figure or an anticipation")
         if "skeleton" in a and "harmony" in a:
             pts = chord_points(p["meter"], a["harmony"]["lines"][i]["chords"], a["skeleton"]["lines"][i]["notes"])
-            bad = skeleton_unsingable(row, pts, beat_eighths(p["meter"]))
+            bad = skeleton_unsingable(row, pts, beat_8ths(p["meter"]))
             if bad is not None:
                 where = ", ".join(f"{sym} at eighth {t:g}" for k, (t, sym, _) in enumerate(pts) if k in bad)
                 v.append(f"line {i + 1}: the skeleton cannot be sung on this rhythm: each chord needs its own note at "
@@ -741,7 +755,7 @@ def surface_notes(lines: list[Line], a: dict):
 def validate_surface(lines: list[Line], a: dict) -> list[str]:
     p, h, v = a["plan"], a["harmony"], []
     st = style_of(a)
-    bar = METERS[p["meter"]] / 4
+    bar = bar_8ths(p["meter"])
     S = a["surface"].get("lines", [])
     if len(S) != len(lines):
         return [f"surface has {len(S)} lines, the lyrics have {len(lines)}"]
@@ -771,7 +785,7 @@ def validate_surface(lines: list[Line], a: dict) -> list[str]:
             return [c for ct, c in chord_times if ct <= time + 1e-6][-1]
         missing = [k for k, ((ct, _), sn) in enumerate(zip(chord_times, skel))
                    if sounding(ct) != sn
-                   and not any(x[2] == sn and abs(x[0] - ct) <= beat_eighths(p["meter"]) + 1e-6 for x in slots)]
+                   and not any(x[2] == sn and abs(x[0] - ct) <= beat_8ths(p["meter"]) + 1e-6 for x in slots)]
         if missing and missing[-1] == len(skel) - 1:
             v.append(f"line {i + 1}: the last chord's skeleton note is not sung at or within a beat of it")
         elif len(missing) > 0.25 * len(skel):
@@ -790,7 +804,7 @@ def validate_surface(lines: list[Line], a: dict) -> list[str]:
                 later = [o for o in syl_on if o > x[0] + 1e-9]
                 after = later[0] if later else (line_len if i + 1 == len(notes) else  # the song's end
                                                 None if nxt_line is None else line_len + nxt_line)
-                f = felt_position(x[0], after, p["meter"], st)
+                f = felt_8ths(x[0], after, p["meter"], st)
                 # the felt chord only when this note itself (with any rest after it) reaches the felt beat: a
                 # melisma note that takes the beat leaves the first note under its onset chord (review, Medium)
                 nxt_note = slots[k + 1][0] if k + 1 < len(slots) else None
@@ -818,7 +832,7 @@ def validate_surface(lines: list[Line], a: dict) -> list[str]:
                 # the message names the non-chord type (brief, Task 13), then today's instruction
                 v.append(f"line {i + 1}, note {k + 1}: an {kind} non-chord tone (leapt into and out of); "
                          f"a note outside the chord must be reached or left by step")
-            if weight(fpos[k], p["meter"]) == 1.0 and x[1] >= bar / 2 and (nxt is None or abs(nxt - x[2]) > 2):
+            if Metre(p["meter"]).weight(fpos[k] / 2) == 1.0 and x[1] >= bar / 2 and (nxt is None or abs(nxt - x[2]) > 2):
                 v.append(f"line {i + 1}, note {k + 1}: a long dissonance on the downbeat that does not resolve by step")
         for k, x in enumerate(slots[:-1]):  # tendency tones resolve (handbook, *How chords resolve*)
             nxt = slots[k + 1][2]

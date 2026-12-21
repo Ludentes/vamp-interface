@@ -9,14 +9,15 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO))
 
-from scripts.music_spec import staged, styles  # noqa: E402
+from scripts.music_spec import meter, staged, styles  # noqa: E402
 
 
 def test_staged_reexports_the_style_names():
     """Existing callers import these from staged; they must be the very objects styles.py owns (a test that adds a
     profile to staged.STYLES must reach the validators)."""
-    for name in ("Cadence", "Style", "COMMON_PRACTICE", "STYLES", "style_of", "METERS"):
+    for name in ("Cadence", "Style", "COMMON_PRACTICE", "STYLES", "style_of"):
         assert getattr(staged, name) is getattr(styles, name)
+    assert staged.felt_position is meter.felt_position
 
 
 # ---- step 2: new Style fields with common-practice defaults -------------------------------------------------
@@ -56,7 +57,9 @@ def period(tmp_path):
 
 def test_common_practice_defaults_reproduce_the_old_constants():
     cp = styles.COMMON_PRACTICE
-    assert cp.meters == frozenset(styles.METERS) and cp.bpm_range == (50, 140) and cp.start_on_tonic
+    assert cp.meters == frozenset({"2/4", "3/4", "4/4", "6/8", "12/8"})
+    assert [float(meter.Metre(m).bar_quarters) for m in meter.METER_ORDER] == [2, 3, 4, 3, 6]   # old METERS / 8
+    assert cp.bpm_range == (50, 140) and cp.start_on_tonic
     assert cp.section_bars_multiple == 1 and cp.extensions == {} and not cp.dominant_needs_seventh
     assert cp.blue_notes == {} and cp.min_syllable_s == 0.15 == staged.MIN_SYLLABLE_S
 

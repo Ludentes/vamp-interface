@@ -1,4 +1,4 @@
-"""The push rule (styles.felt_position) and its consumers, and blue notes, on a test profile with pushes
+"""The push rule (meter.felt_position) and its consumers, and blue notes, on a test profile with pushes
 (docs/superpowers/specs/2026-12-21-electro-swing-profile-design.md, *The push rule*, *Blue notes*, and the
 builder-check rulings). test_electro_swing.py runs the same cases on the real electro_swing profile.
 
@@ -16,7 +16,7 @@ import pytest
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO))
 
-from scripts.music_spec import score_spec, staged, styles  # noqa: E402
+from scripts.music_spec import meter, score_spec, staged, styles  # noqa: E402
 from scripts.music_spec.compose import build  # noqa: E402
 from scripts.music_spec.lyrics import load_lyrics  # noqa: E402
 from scripts.music_spec.spec import attach_sidecar, from_abc  # noqa: E402
@@ -40,7 +40,7 @@ CP = styles.COMMON_PRACTICE
 
 # ---- felt_position -----------------------------------------------------------------------------------------
 
-@pytest.mark.parametrize("p,nxt,want", [
+@pytest.mark.parametrize("p,nxt,want", [   # eighths here; meter.felt_position takes quarters
     (7.0, None, 8.0),    # an eighth before beat 1 of the next bar, held
     (7.5, None, 8.0),    # a sixteenth before beat 1
     (3.0, 5.0, 4.0),     # an eighth before beat 3 (mid-bar), the next syllable after it
@@ -54,19 +54,20 @@ CP = styles.COMMON_PRACTICE
 ])
 def test_felt_position_cases(p, nxt, want):
     with push_style() as st:
-        assert styles.felt_position(p, nxt, "4/4", st) == want
+        assert 2 * meter.felt_position(p / 2, None if nxt is None else nxt / 2, "4/4", st) == want
 
 
 @pytest.mark.parametrize("p,nxt", [(7.0, None), (3.5, 4.5), (1.0, None), (0.5, 3.0)])
 def test_common_practice_returns_its_input(p, nxt):
-    assert styles.felt_position(p, nxt, "4/4", CP) == p
+    assert meter.felt_position(p / 2, None if nxt is None else nxt / 2, "4/4", CP) == p / 2
 
 
 def test_felt_position_in_six_eight():
-    """6/8: beats on eighths 0 and 3; an eighth before beat 2, held, is felt on it."""
+    """6/8: beats on eighths 0 and 3 (quarters 0 and 1.5); an eighth before beat 2, held, is felt on it."""
     with push_style() as st:
-        assert styles.felt_position(2.0, None, "6/8", st) == 3.0
-        assert styles.felt_position(1.0, None, "6/8", st) == 1.0
+        assert meter.felt_position(1.0, None, "6/8", st) == 1.5
+        assert meter.felt_position(0.5, None, "6/8", st) == 0.5
+        assert staged.felt_8ths(2.0, None, "6/8", st) == 3.0
 
 
 # ---- validate_rhythm: per line stress-on-beat, per song push cap -------------------------------------------

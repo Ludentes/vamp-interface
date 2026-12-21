@@ -215,3 +215,27 @@ def m21_beat_strengths(ts: str, groups: str | None, step: Fraction) -> dict:
     for _ in range(int(m.bar_quarters / step)):
         measure.append(note.Note("C4", quarterLength=step))
     return {Fraction(x.offset).limit_denominator(48): x.beatStrength for x in measure.notes}
+
+
+def bar_quarters_of(ts: str, groups: str | None = None) -> Fraction:
+    """The bar length of a time signature in quarters."""
+    return Metre(ts, groups).bar_quarters
+
+
+def felt(p: float, next_onset: float | None, offsets, weight_at) -> float:
+    """The push rule on any time unit: a stressed syllable at p, between beats (weight_at(p) < 0.5), is felt at
+    p + d for the first offset d whose position has weight >= 0.5 when no next syllable starts at or before p + d
+    (the syllable is held, or a rest runs through it). Otherwise it is felt where it is sung."""
+    if not offsets or weight_at(p) >= 0.5:
+        return p
+    for d in offsets:
+        if weight_at(p + d) >= 0.5 and (next_onset is None or next_onset > p + d + 1e-9):
+            return p + d
+    return p
+
+
+def felt_position(onset_q: float, next_onset_q: float | None, ts: str, style, groups: str | None = None) -> float:
+    """The push rule in quarters: `onset_q` and `next_onset_q` (the next syllable's onset, None if none follows)
+    from the same origin, which must be a bar start. The style's `push_offsets` are in eighths. A style without
+    pushes (common practice) gives back `onset_q` unchanged."""
+    return felt(onset_q, next_onset_q, tuple(d / 2 for d in style.push_offsets), Metre(ts, groups).weight)
