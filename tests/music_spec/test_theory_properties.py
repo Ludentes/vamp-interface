@@ -251,3 +251,14 @@ def test_syncopation_size_is_the_weight_gain_exactly_when_held_across(ts, groups
             assert bool(got) == (gain > 0), (o, d)
             if got:
                 assert got[0].size == gain > 0 and w(got[0].crossed) - w(o) == gain and o < got[0].crossed < o + d
+
+
+# ---------------------------------------------------------------- feel (Task 35)
+@pytest.mark.parametrize("r", [1, 1.5, 2, 3])
+def test_swing_map_fixes_the_beat_and_sends_the_half_beat_to_r_over_1_plus_r(r):
+    from scripts.music_symbolic.feel import Feel, apply
+    f, m = Feel("swing", float(r)), Metre("4/4")
+    assert apply(f, F(0), m) == 0 and apply(f, F(1), m) == pytest.approx(1)
+    assert apply(f, F(1, 2), m) == pytest.approx(r / (1 + r))
+    ys = [apply(f, F(k, 48), m) for k in range(49)]
+    assert all(b > a for a, b in zip(ys, ys[1:]))        # monotone: a push stays a push

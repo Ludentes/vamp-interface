@@ -55,3 +55,14 @@ regression; then the outcome is at most "mixed".
 ## Log
 
 - 2026-12-21: archive set up, driver copied (port 8246, own input subfolder), reuse check OK, rule written.
+- 2026-12-21: 20 new takes made (EN_K3 s1-8, EN_K2 s5-8, RU_K2 s5-8, RU_K3 s5-8), 5-12 s each on the 5090; scripts/sweep.sh, logs/sweep.log. ComfyUI 8246 stopped.
+- 2026-12-21: harness v1.4 on the 20 new takes (scripts/score.py; reused takes keep their archives' harness JSONs);
+  measure.sh (guide leak, pitch motion; note hits from an identical parallel run, the duplicate stopped).
+- 2026-12-21: summarize.py applied the rule mechanically -> **K=2 stays** (RU fails the clicks guard 2 vs 0 takes;
+  EN fails skipped lines 5 vs 4, seed 3 misheard hook x4). K=3 better on hits (8/8 seeds both songs), recall, kappa;
+  acc flag raised in both songs. results/k_table.md, results/decision.json, results/skipped_lines.md.
+- 2026-12-21: buzz check (scripts/buzz.sh, results/buzz_spectra.*, results/buzz_paired.txt): K=3 +0.3-0.4 dB hf_hnr
+  (7/8 seeds each), darker HF (8/8), deeper interharmonic troughs, no narrow peaks; guides and plain ACE lower; harness
+  f0 jitter up to 0.26 dB. acc_sim reference for plain ACE: results/guide_leak_ref.json.
+- 2026-12-21: blind A/B set built after the verdict (narrow failures + acc flag): finals/mp3_k3_ab/ (8 trials, 4 RU +
+  4 EN, -18 LUFS), key results/listen_key.md, scorer scripts/score_listening.py. report.md written.

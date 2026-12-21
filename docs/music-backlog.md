@@ -83,7 +83,17 @@ when it is done.
 - **Listen to the RU main song on G4** (`exp_output/music_symbolic/finals/mp3_ru_g4/`): buzz, opening words, top C5,
   guide leak. If buzz is inaudible, main song on G4 in both languages. Done: `docs/research/2026-12-21-ace-ru-main-g4-guide.md`.
 - **Low start level on G4 guides** (both languages): try a G4 guide with a 1-bar piano intro.
-- **Buzz** (provisional gate) fails in most K=2 takes; not investigated.
+- **Buzz** (provisional gate) fails in most K=2 takes. Looked at in `2026-12-21-ace-k3-production.md`: a darker, less breathy
+  high band than plain ACE (troughs between harmonics deepen), not copied from the guides (which read lower), no narrow
+  resonance. Open: is it audible? If not, raise the threshold or retire the check for covers.
+- **Listen: K=3 vs K=2** (`exp_output/music_symbolic/finals/mp3_k3_ab/`, 8 blind trials, fill `answers.md`, score with
+  `exp_output/ace_k3_production/scripts/score_listening.py`). The measures favour K=3, but the pre-registered rule kept K=2 on
+  single-seed failures, and K=3 copies more guide accompaniment. If Q1 favours K=3 or no call on Q1/Q3: switch the cover
+  default to `--noise-start 3` for both songs. Doc: `docs/research/2026-12-21-ace-k3-production.md`.
+- **Skipped-lines rule is fragile** with small baselines (one misheard hook in one seed flipped the EN K=3 verdict): count
+  lines skipped in >= 2 seeds in future production rules.
+- **RU K=3 clicks** (4 clicks in 2 of 8 takes vs a limit of 3): listen to `RU_K3_s4` and `RU_K3_s7` before trusting the
+  provisional click check on covers.
 - **Old nocturne captions name a composer** (`exp_output/final_v3/scripts/ace_common.py`); rewrite as a style description.
 - **Alternative bridge words:** sung on our tune but without words in most seeds; try the 2-bar hook draft
   `v3b_en_c3`, "lengthen" on the bridge only, K=2 with cover strength below 1.0.
