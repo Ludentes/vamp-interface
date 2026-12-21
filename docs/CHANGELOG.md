@@ -14,6 +14,8 @@ Major documentation changes, newest first. Research docs are append-only evidenc
   caveat and the copy-check shift; archive `exp_output/guide_pitch_p1/`.
 - Listening verdict: baselines synthetic, pexp100 + vibrato adopted for English guides.
 - RU listening: pexp60fixvib adopted for Russian guides; backlog entry for more natural RU motion.
+- Guide-voice questions logged (topic index + backlog): Awata variance embeds, expression-capable banks, voicebank
+  internals and Frankensteins, voice morphing, score straight into ACE.
 
 ## 2026-12-21 — Russian guide pitch fix
 
