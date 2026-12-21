@@ -674,3 +674,13 @@ Tests: `tests/music_symbolic/test_final_review_fixes.py` (intro quote, outro cho
 texture over the added intro and outro, the QC sync with lag, the strong bars), `test_feel.py` (triplets),
 `test_meter_staged.py` (straddle), `test_roundtrip.py` (no string parsing). Gate: **1509 passed, 117 skipped, 3
 deselected** (`scratch/final_wave_gate.txt`); render smoke 3 passed.
+
+## Acceptance
+
+Blues acceptance draft (Task 44), `--diff` output before `--write`:
+
+```
+drafts data/song_spec/drafts/fundamentals/blues_ru_a1.abc: added
+```
+
+Justification: `drafts data/song_spec/drafts/fundamentals/blues_ru_a1.abc: added` is a new tracked draft (the approved Russian blues lyrics composed with the staged composer, style blues); no existing entry changed, so there is no `->` line.
