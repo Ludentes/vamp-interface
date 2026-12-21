@@ -31,8 +31,9 @@ when it is done.
   (`dspitch/dsdict.yaml`), which types `ru/x` (reduced vowel) as a stop and `ru/y` as a semivowel, so notes sung on them
   became rests with a neighbour's pitch. Fix: voice setting `"pitch_vowels": ["ru/x", "ru/y"]` with
   `load_rendered_pitch` (edb2e6a, 197ae2b); phonemes unchanged. RU pexp 60 is then 0.947 within 15 c (gate 0.95, one
-  note short), pexp 100 0.84 (real 20-30 c deviations on short notes). Open: an arm that passes every guide gate
-  (pexp 60-80 with vibrato, or a second pitch sample), then ACE takes.
+  note short), pexp 100 0.84 (real 20-30 c deviations on short notes). ACE takes (`report_takes.md`): pexp 60 +
+  vibrato beats the baseline on recall (0.853 vs 0.784) and skipped lines (7 vs 10), loses 3 points of note hits.
+  Open: blind listening of `finals/mp3_guide_pitch_ru/` pairs, then adopt or not.
 - **Synthetic-sounding voice in K=2 covers** (listener, 2026-12-21): worst in `umka_v3b_en_cover_fix_3` (the take closest
   to the guide voice by the copy check), still audible in `umka_v3b_en_cover_fix_1`. Not reverb or ringing. Suspects: ACE copies
   the synthetic guide singer's timbre and its flat, stepwise pitch line. Next: measure in-note pitch movement and vibrato

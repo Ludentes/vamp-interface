@@ -46,3 +46,25 @@
 - Gate verdict: no arm passes every guide gate (table in report.md), so per the brief no ACE takes were run; the
   takes scripts are ready (scripts/sweep_takes.sh, port 8242). P1's ComfyUI was still up the whole time.
 - commit 1279cba: docs/music-backlog.md entry corrected (cause, fix, open point).
+
+## ACE takes (2026-12-21, second session)
+
+- Baseline reuse check (probes/baseline_workflow_check.py): for seeds 1-4 the stored ace_ru_cover v3b_ru_c1f K=2 cell
+  workflows equal what run_cover.py sends for pexp60fix / pexp60fixvib except node 10 audio (the guide), node 8
+  filename prefix and node 9 AAS save path. Baseline harness JSONs are v1.4. Baseline takes reused, not rerun.
+- Starting own ComfyUI on 8242 (systemd-run --user --scope MemoryMax=32G, --cache-none, unit guide-pitch-ru-comfy).
+- 8 takes done (pexp60fix, pexp60fixvib, seeds 1-4; logs/sweep_takes.log, takes/*.json). ComfyUI 8242 stopped.
+- harness v1.4 on 8 takes (results/harness/, logs/harness.log).
+- 07:00 probes: guide_leak (probes/leak_rows.csv -> results/guide_leak.json), take pitch motion
+  (results/take_pitch_motion_ru.txt), note hits vs ace_ru_cover/guides/v3b_ru_c1f_full_score_sung.mid
+  (results/take_note_hits_ru.json); tables results/takes_ru.md, takes_ru_notes_leak.md, picks_ru.json.
+  Medians base / pexp60fix / pexp60fixvib: kappa 0.838 / 0.732 / 0.702; note hits 0.968 / 0.954 / 0.938; recall
+  0.784 / 0.770 / 0.853; skipped lines (sum) 10 / 15 / 7; in-note 5.1 / 8.2 / 9.6 c; vib 0.11 / 0.23 / 0.34;
+  MFCC dist to guide 32.0 / 29.6 / 29.6.
+- MP3 pairs (scripts/make_mp3_pairs.py): music_symbolic/finals/mp3_guide_pitch_ru/ru_guide_pitch_pair{1,2}_{A,B}.mp3,
+  key results/mp3_pairs_key_ru.md. Removed the staged guide copies in ComfyUI/input/guide_pitch_ru (16 MB, regenerable).
+  Kept the harness separation cache for the 8 takes (346 MB) for re-probing. Tests 515 pass. Report: report_takes.md.
+- Label lists used for pitch_motion / take_note_hits (run from the repo root, G=exp_output/guide_pitch_ru):
+  `cell=ru_acute_capA_dry_cs1.00_ns2; for s in 1 2 3 4: t=v3b_ru_c1f_full_${cell}_s$s, f=exp_output/ace_ru_cover/audio/cover/${t}_00001.flac;
+  for arm in pexp60fix pexp60fixvib, s in 1-4: t=v3b_ru_c1f_${arm}_full_${cell}_s$s, f=$G/audio/cover/${t}_00001.flac`;
+  pitch_motion args `t=f`, take_note_hits args `t=f=exp_output/ace_ru_cover/guides/v3b_ru_c1f_full_score_sung.mid`.

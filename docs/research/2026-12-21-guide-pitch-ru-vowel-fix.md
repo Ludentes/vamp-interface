@@ -44,14 +44,28 @@ Config: `{"singer": "Awata Weak v3", "note_exp": {"clr": 4}, "curves": {"pexp": 
 | pexp100 + vibrato | 20.5 | 31 % | 0.841 | 0.902 |
 | pexp60 + vibrato | 11.5 | 39 % | 0.947 | 0.833 |
 
-No arm passes every gate, so no ACE takes were run. Remaining misses are 15–30 cents on short notes. On vowel frames
+No arm passes every guide gate; ACE takes were run later on both pexp 60 arms (below). Remaining misses are 15–30 cents on short notes. On vowel frames
 only, pexp60 reaches 0.976 (three of its nine misses are "всегда" windows with no vowel); pexp100 stays at 0.86, so
 its deviations are real. Recall moves 0.07 between two arms with identical phonemes and pitch: ASR noise is as large
 as the margins. Every guide, the baseline included, fails only the provisional clicks check.
 
+## ACE takes (K=2, cs 1.0, capA_dry, acute lyrics, seeds 1–4, baseline takes reused on the same seeds)
+
+| Arm | In-note / vibrato | Kappa | Note hits | Recall | Skipped lines | Ring dB | MFCC distance to guide voice |
+|---|---|---|---|---|---|---|---|
+| Baseline | 5.1 c / 11 % | 0.838 | 0.968 | 0.784 | 10 | 12.1 | 32.0 |
+| pexp 60 | 8.2 c / 23 % | 0.732 | 0.954 | 0.770 | 15 | 10.4 | 29.6 |
+| pexp 60 + vibrato | 9.6 c / 34 % | 0.702 | 0.938 | 0.853 | 7 | 10.6 | 29.6 |
+
+pexp 60 + vibrato is at least as good as the baseline on words, skipped lines and ringing and carries pitch motion
+into ACE; it loses 3 points of note hits and 0.14 kappa (the guides themselves lose 0.06 kappa with every note on
+pitch, so part of it is the metric). pexp 60 alone is worse than the baseline. Blind pairs (vs baseline, seed 4):
+`exp_output/music_symbolic/finals/mp3_guide_pitch_ru/ru_guide_pitch_pair{1,2}_{A,B}.mp3`; key and details in
+`exp_output/guide_pitch_ru/report_takes.md`.
+
 ## Open
 
+- Listening verdict on the two RU pairs decides adoption of pexp 60 + vibrato.
 - Gate the note check on vowel frames (`probes/note_fidelity_vowels.py`) or keep it; try pexp 70–80 with vibrato.
-- Run the ACE takes on the best arm: `scripts/sweep_takes.sh ARM` (port 8242), `score.py`, `summarize_takes.py`.
 - Listening clips of the three test phrases for every arm: `exp_output/guide_pitch_ru/guides/listen/`.
 - Report the `ru/x`, `ru/y` typing to the voicebank's author.
