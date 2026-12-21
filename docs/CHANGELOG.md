@@ -8,6 +8,10 @@ Major documentation changes, newest first. Research docs are append-only evidenc
 
 
 
+## 2026-12-21 — Synthetic voice in covers
+
+- New `docs/research/2026-12-21-synthetic-voice-in-covers.md`: diagnosis, ACE control inventory, studio chain for the guide, ranked ideas. Topic index updated.
+
 ## 2026-12-21 — English cover fix
 
 - New `docs/research/2026-12-21-ace-en-cover-noised-start.md`: the noised-guide start fixes English covers too; the main song needs the G4 guide against ringing. Topic index and backlog updated.
