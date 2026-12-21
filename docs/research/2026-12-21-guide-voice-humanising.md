@@ -67,3 +67,20 @@ cell (K=2, cs 1.0, capA_dry), 4 seeds per arm per language, `picks.py`.
   guide-leak similarity and Awata distance; existing gates; blind A/B "which sounds less synthetic?".
 - P3 extra gate on the converted guide: per-note pitch within 10 cents, onset lag at most 10 ms, durations unchanged,
   word error no worse; speaker similarity to ACE's plain voice and to Awata.
+
+## Can Awata's tension, breathiness, energy and voicing be turned on? (checked 2026-12-21)
+
+No. The `use_*_embed: false` lines in `Awata_Weak_DS_v3/dsconfig.yaml` describe the exported network, they are not
+switches: `dsmain/acoustic.onnx` has only the inputs `tokens, languages, durations, f0, gender, velocity, spk_embed,
+depth, steps` (read with `onnx`, 2026-12-21). Setting a flag to true would make OpenUtau feed an input the graph does
+not have. Adding them means retraining the acoustic model on the original dataset, which we do not have.
+
+What the network does take, and we have not varied yet:
+
+- `spk_embed`: seven voice colours (1_original, 2_soft, 3_soft_old, 4_vivid, 5_mature, 6_dark, 7_cute), mixable per
+  note via OpenUtau's voice-colour curve. Our guides use the default.
+- `gender`: the GEN curve (formant shift).
+- `velocity`: consonant speed.
+- `depth`: diffusion depth.
+
+Voicebanks that do take tension and voicing: Oktyabrina and Daisuke (installed locally).
