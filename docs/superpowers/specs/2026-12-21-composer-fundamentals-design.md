@@ -248,6 +248,25 @@ music21's key finder.
 
 ### Rules our layer adds (the "about 30 lines" and their neighbours)
 
+**Order of reading (builder check).** A chord is read in two steps.
+
+1. **The style's menu first.** If the style's `chord_menu` has an entry whose figure matches the chord in the local
+   key (for example blues `I7`, `IV7`, `V7`; modal_soul_jazz `bVI7`, `VI7`), the entry decides `kind` and `function`
+   (blues `I7` is T, stable; modal colour chords are colour). The rules below do not re-read it, and no "unconfirmed
+   applied chord" violation is raised for it.
+2. **The general rules otherwise.** Everything else goes through the rules below.
+
+A menu entry that is itself an applied figure (`V7/ii`, `subV7/V`) is only permission: it still goes through the
+applied rule and still needs its target, so jazz_standard keeps the check that is its point. Each chord has one
+reading, and its resolution duties come from that reading (a blues `I7`'s seventh need not fall). Because a reading
+now depends on the style, the cache key includes the style (see *Error handling*). Mediants are measured from the
+previous chord's root (a third away, either direction); a style may also list a mediant figure in its menu. Ruling:
+menu-declared readings take precedence over the general rules, except for applied figures — the target styles' own
+vocabulary (blues I7–IV7–V7, the Dorian song's bVI7 and VI7) would otherwise fail their own harmony stage — if wrong,
+a style menu could hide a real error behind a listed figure; the corpus test runs with the neutral `common_practice`
+menu, so the general rules stay tested on their own.
+
+
 - **Applied target confirmed by the next chord.** A chord is a candidate when it has dominant quality (`dom`, any
   7/9/13, altered), is a diminished or half-diminished seventh, or is a major triad not diatonic to the local key.
   It is read in the key of the next chord (tonic = next chord's root, mode from its third, as d4); if that reading is
@@ -372,9 +391,11 @@ def syncopations(onsets_durations, metre_at) -> list[Syncopation] # Longuet-Higg
 def felt(onset, next_onset, push_offsets, metre_at) -> Fraction   # the push rule, unchanged in meaning
 ```
 
-`Metre.weight` is a lookup in a table built once from music21's hierarchy on a grid of a twelfth of a quarter
-(sixteenths and triplet eighths, d4): music21's distinct strength levels map in order onto our five values, so the
-numbers stay on the scale our thresholds use. Positions off the grid take the weight of the next level down
+`Metre.weight` is a lookup in a table built once by rule on a grid of a twelfth of a quarter (sixteenths and
+triplet eighths, d4), and is then checked against music21: the property test requires the same ranking as music21's
+`beatStrength` on that grid. The table is not made by mapping music21's levels onto our five values in order: music21
+has only four levels in 2/4, 3/4 and 6/8, so that mapping would give 3/4 beat 2 a weight of 0.75 instead of today's 0.5
+(builder check). Positions off the grid take the weight of the next level down
 (0.125). Ruling: weights stay on our five-level scale and are required to be rank-equivalent to music21's
 `beatStrength`, not equal to it — every threshold in the validators (`>= 0.5` is a beat, `== 1.0` a downbeat, `<= 0.25`
 syncopated) and every calibrated score is on our scale, and d2 shows the old meters reproduce exactly — if wrong, a
@@ -383,7 +404,8 @@ future rule that wants music21's raw numbers needs a second accessor.
 For the five meters we allow today the table must reproduce `Spec.metric_weight` exactly (property test and guard).
 New: `3+2/4` and `2+3/4`, `2+2+3/8` and `3+2+2/8`, `7/4` as `4+3`, `9/8` as `2+2+2+3`; group starts are beats; in a
 bar of two or more groups the first group start after the downbeat is the secondary strong position (0.75), the
-rest 0.5.
+rest 0.5. This group rule applies to the new grouped meters only; the five existing meters keep today's
+`Spec.metric_weight` table exactly (2/4, 6/8 and 12/8 differ from the group rule, and the guard wins).
 
 ### Syncopation tolerance per style
 
@@ -612,7 +634,7 @@ over all 15 spelled major keys and their minors (your call: plain parametrisatio
 - A texture asked for a meter it does not support raises naming both (as `electro_swing` does for non-4/4).
 - Sidecar and ABC disagreeing (keys, groups, timing): G0 names the first disagreement.
 - Cost: music21 is imported lazily inside `harmony` and `meter`; `ChordReading`s are cached per (symbol, key, next
-  symbol) and `Metre`s per (signature, groups), so `rhythm_feasible`'s search stays a table lookup.
+  symbol, style) and `Metre`s per (signature, groups), so `rhythm_feasible`'s search stays a table lookup.
 
 ## Testing
 
@@ -679,7 +701,15 @@ renders with its texture and feel, gets a guide, is covered by ACE, and goes int
 Order: blues first (smallest harmony; tests AAB form, dominant-seventh tonic, blue notes, shuffle), jazz_standard
 second (the full chromatic set, walking bass, comping, swing), modal soul-jazz Umka last (the goal: Dorian, held modal
 chords, riff, even-eighth anticipations, 16-bar A A B B, vocal throughout, our own melody, riff, chords and lyrics, no
-quotation; no artist name in filenames, captions or tags). The guide and cover runs wait for the GPU (the no-voice
+quotation; no artist name in filenames, captions or tags).
+
+**Lyrics (builder check).** Ruling: all three songs are Russian first; English only after the Russian take passes
+listening — Kirill sends Russian for now ("For now assume I only send Russian"), and doing both doubles the guide,
+cover and listening work — if wrong, English is a second run of the same staged pipeline. The modal Umka song adapts
+the v3 Russian lyrics into its 16-bar A A B B shape; blues (12-bar A A B lines) and jazz_standard (four 8-bar
+sections, A A B A) get new short lyrics about Umka written by the staged run's lyric stage. Each song has a lyric
+task with a review step, and Kirill sees the lyrics before any GPU run (his call to change them). Songs are about Umka
+only; no other named people. The guide and cover runs wait for the GPU (the no-voice
 spike and the Russian guide-singer arms run alongside); everything up to the symbolic render is CPU.
 
 ## Deferred
@@ -713,6 +743,9 @@ Rulings made in this design (each in its section):
 - `nocturne` and `electro_swing` textures are not ported; electro-swing's rebuild is a follow-up.
 - The When in Rome subset lives in `tests/fixtures/` only.
 - The modal style is named `modal_soul_jazz`.
+- A style menu's declared reading takes precedence over the general rules, except applied figures (builder check).
+- Acceptance songs are Russian first, English after; modal Umka adapts the v3 lyrics, blues and jazz_standard get new
+  Umka lyrics; Kirill sees them before the GPU runs (builder check).
 
 Your calls (minor, recorded in their sections): `Chord.triad` kept as a report label; `ks_key` kept for the held-out
 key drift with a mode-collection reference; glossary in the handbook, no `GLOSSARY.md`; triplets written, not
