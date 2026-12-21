@@ -151,6 +151,22 @@ def wave(v: list[int], n: int) -> list[int]:
     return [cyc[i % len(cyc)] for i in range(n)]
 
 
+def group_restarts(spec, s: float, e: float) -> list[float]:
+    """The beat-group starts strictly inside the span (s, e) where the left-hand figure starts again: only in meters
+    with a group longer than a quarter (compound and grouped meters: 6/8, 12/8, 9/8, 5/4 as 3+2, 7/8); in 2/4, 3/4
+    and 4/4 the figure runs through the span as before."""
+    out = []
+    for b0, blen, _ in spec.bars:
+        if b0 + blen <= s + 1e-9 or b0 >= e - 1e-9:
+            continue
+        m = spec.metre_at(b0)
+        ends = list(m.group_starts[1:]) + [m.bar_quarters]
+        if all(b - a <= 1 for a, b in zip(m.group_starts, ends)):
+            continue
+        out += [b0 + float(g) for g in m.group_starts if s + 1e-9 < b0 + float(g) < e - 1e-9]
+    return out
+
+
 def left_hand(song, rule: str | None = None, drop_crossing: bool = True) -> list[PNote]:
     """rule: "v1" (voicing_v1, no arpeggio tone left out) or "v2" (voicing's ladder, and an arpeggio tone that would
     sit less than MELODY_GAP under the melody is left out); None = song.form["accomp_rule"], else "v2".
@@ -183,10 +199,14 @@ def left_hand(song, rule: str | None = None, drop_crossing: bool = True) -> list
             continue
         out.append(PNote(s, b, e - s, 64, "LH", "bass"))
         tones = wave(v, n - 1)
+        restarts = group_restarts(song.spec, s, e)
         for k, p in enumerate(tones):
             t = s + (k + 1) * EIGHTH
             if t >= e - 1e-9:
                 break
+            r = max((x for x in restarts if x <= t + 1e-9), default=None)
+            if r is not None:   # the figure starts again from the bottom at each beat group (6/8, 5/4 as 3+2)
+                p = wave(v, round((t - r) / EIGHTH) + 1)[-1]
             d = min(2 * EIGHTH, e - t)  # finger legato over two eighths; the pedal holds the rest
             sounding = melody_at(melody, t, t + d)
             if drop_crossing and sounding and p > min(sounding) - MELODY_GAP:
@@ -213,7 +233,11 @@ def right_hand(song, lh: list[PNote]) -> list[PNote]:
         if sounding_ins:
             continue                                  # the right hand is busy with the instrumental melody
         bar = song.spec.bar_at(s)
-        strong = abs(s - bar[0]) < 1e-9 or abs(s - (bar[0] + bar[1] / 2)) < 1e-9
+        m = song.spec.metre_at(s)   # a beat-group start: the downbeat and the secondary strong position (4/4 beats
+        #                             1 and 3, as before), or every group start in a bar of at most three groups
+        pos = s - bar[0]
+        strong = any(abs(pos - float(g)) < 1e-9 for g in m.group_starts) and \
+            (m.weight(pos) >= 0.75 or len(m.group_starts) <= 3)
         if not strong:
             continue
         d = min(e - s, 2.0)

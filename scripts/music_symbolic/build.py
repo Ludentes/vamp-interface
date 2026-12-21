@@ -121,6 +121,17 @@ class Ctx:
 
 
 # ---------------------------------------------------------------- stage a: score
+def score_meter(spec) -> list:
+    """score.json "meter": [[bar start q, "6/8", groups or None]] at the first bar and every bar whose meter or
+    grouping changes (read by guide.py for the bar length and ACE's time signature)."""
+    out = []
+    for start, _, _ in spec.bars:
+        m = spec.metre_at(start)
+        if not out or out[-1][1:] != [m.ts, m.groups]:
+            out.append([start, m.ts, m.groups])
+    return out
+
+
 def stage_score(ctx: Ctx) -> dict:
     from scripts.music_symbolic import accomp, midi_io
     from scripts.music_symbolic.score import write_musicxml
@@ -142,13 +153,13 @@ def stage_score(ctx: Ctx) -> dict:
         pedal = accomp.pedal_events(song)
         rules = accomp.check_rules(song, notes)
         broken = accomp.rules_broken(rules)
-    midi_io.write_score_midi(notes, pedal, song.spec.bpm, ctx.out / "midi" / "piano_score.mid")
+    midi_io.write_score_midi(notes, pedal, song.spec.bpm, ctx.out / "midi" / "piano_score.mid", bars=song.spec.bars)
     if broken:
         raise RuntimeError(f"accompaniment rules broken ({broken}): {rules}")
     data = {
         "draft": str(ctx.draft), "lang": song.lang, "bpm": song.spec.bpm, "form": song.form,
         "style": song.spec.style, "texture": texture, "drums": [{"onset_q": q, "kind": k} for q, k in hits],
-        "chords": [(c.time, c.symbol) for c in song.chords],
+        "chords": [(c.time, c.symbol) for c in song.chords], "meter": score_meter(song.spec),
         "vocal": [{"onset_q": v.onset, "dur_q": v.dur, "pitch": v.pitch, "kind": v.kind, "word": v.word,
                    "line": v.line, "syllable": v.syllable, "lyric": v.lyric} for v in song.vocal],
         "words": [{"i": w.index, "text": w.text, "marked": w.marked, "stress": w.stress, "line": w.line,

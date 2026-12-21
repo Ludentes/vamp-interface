@@ -7,11 +7,24 @@ from pathlib import Path
 TPB = 480
 
 
-def write_score_midi(notes, pedal, bpm: float, path: Path) -> None:
+def time_signatures(bars=None) -> list[tuple[int, int, int]]:
+    """[(tick, numerator, denominator)] at every bar whose meter differs from the bar before (Spec.bars:
+    (start q, length q, (n, d))); None -> one 4/4 at tick 0, as before."""
+    if not bars:
+        return [(0, 4, 4)]
+    out, last = [], None
+    for start, _, meter in bars:
+        if tuple(meter) != last:
+            out.append((round(start * TPB), int(meter[0]), int(meter[1])))
+            last = tuple(meter)
+    return out
+
+
+def write_score_midi(notes, pedal, bpm: float, path: Path, bars=None) -> None:
     import miditoolkit as mt
     mid = mt.MidiFile(ticks_per_beat=TPB)
     mid.tempo_changes = [mt.TempoChange(bpm, 0)]
-    mid.time_signature_changes = [mt.TimeSignature(4, 4, 0)]
+    mid.time_signature_changes = [mt.TimeSignature(n, d, t) for t, n, d in time_signatures(bars)]
     inst = mt.Instrument(program=0, name="Piano")
     for n in notes:
         s = round(n.onset * TPB)
@@ -59,15 +72,16 @@ def write_piano(mapped_path: Path, tempos, out_path: Path, pedal=None) -> None:
     m.dump(str(out_path))
 
 
-def write_vocal_midi(vocal, tempos, hints: dict[int, str], path: Path) -> list[dict]:
-    """One track: tempo map, time signature, and per note a UTF-8 lyric event then the note. The word's first
+def write_vocal_midi(vocal, tempos, hints: dict[int, str], path: Path, bars=None) -> list[dict]:
+    """One track: tempo map, time signatures (`bars`: Spec.bars; None = 4/4), and per note a UTF-8 lyric event then the note. The word's first
     note carries the word (plus "[phonemes]" when overridden), other syllables "+", melisma notes "+~",
     breaths "AP". Returns the written lyric per note."""
     import mido
     ev = []
     for q, b in tempos:
         ev.append((round(q * TPB), 0, mido.MetaMessage("set_tempo", tempo=round(60e6 / b))))
-    ev.append((0, 0, mido.MetaMessage("time_signature", numerator=4, denominator=4)))
+    for t, n, d in time_signatures(bars):
+        ev.append((t, 0, mido.MetaMessage("time_signature", numerator=n, denominator=d)))
     ev.append((0, 0, mido.MetaMessage("track_name", name="Vocal")))
     written = []
     for i, v in enumerate(vocal):

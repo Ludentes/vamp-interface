@@ -17,6 +17,7 @@ from fractions import Fraction
 from scripts.music_spec import abc_native
 from scripts.music_spec.harmony import KeySpec, name_pc
 from scripts.music_spec.lyrics import RU_VOWELS, norm
+from scripts.music_spec.meter import Metre
 from scripts.music_spec.spec import Chord, Note, Spec, parse_chord, syllable_tokens
 
 # CHiAKi v1.8.1 readme: "Recommended range: C3-G5 (most stable) ... Above G#5 the pronunciation becomes unclear".
@@ -184,7 +185,8 @@ def _shift_spec(spec: Spec, semis: int, dt: float, bars_before: int, bars_after:
     bars = [(i * blen, blen, meter) for i in range(bars_before)]
     bars += [(s + dt, l, m) for s, l, m in spec.bars]
     end = bars[-1][0] + bars[-1][1]
-    bars += [(end + i * blen, blen, spec.bars[-1][2]) for i in range(bars_after)]
+    last = spec.bars[-1][1]   # the outro keeps the last bar's meter
+    bars += [(end + i * last, last, spec.bars[-1][2]) for i in range(bars_after)]
     notes = [Note(n.onset + dt, n.pitch + semis, n.dur, n.token, n.line) for n in spec.notes]
     chords = sorted([transpose_chord(c, semis, spec.key_at(c.time).transposed(semis), dt) for c in spec.chords]
                     + extra_chords, key=lambda c: c.time)
@@ -203,10 +205,11 @@ def build_song(spec: Spec, breaths: bool = True, transpose: int | None = None,
     "v1" with the v1 key rule (tessitura None), else "v2"."""
     if spec.lyrics is None or not all(n.token for n in spec.notes):
         raise ValueError("draft has no aligned lyric sidecar")
-    meters = {tuple(b[2]) for b in spec.bars}
-    if meters != {(4, 4)}:
-        # the MIDI writers, Pianist Transformer input and the RH strong-beat rule assume 4/4 (review finding 7)
-        raise ValueError(f"only 4/4 is supported, draft has {sorted(meters)}")
+    for _, _, (n, d) in spec.bars:   # any meter meter.Metre takes (the electro texture still needs 4/4)
+        try:
+            Metre(f"{n}/{d}")
+        except ValueError as e:
+            raise ValueError(f"draft meter {n}/{d}: {e}") from e
     semis = choose_transpose([n.pitch for n in spec.notes], target_median=tessitura) if transpose is None else transpose
     if accomp_rule not in (None, "v1", "v2"):
         raise ValueError(f"accomp_rule {accomp_rule!r}: expected v1 or v2")
@@ -217,13 +220,14 @@ def build_song(spec: Spec, breaths: bool = True, transpose: int | None = None,
     draft_end = spec.bars[-1][0] + spec.bars[-1][1]
     first_on = spec.notes[0].onset
     last_end = spec.notes[-1].onset + spec.notes[-1].dur
-    blen = spec.bars[0][1]
+    blen = spec.bars[0][1]          # the intro bars keep the first bar's meter
+    blen_end = spec.bars[-1][1]     # the outro bars the last bar's
     form = {"draft_bars": len(spec.bars), "draft_quarters": draft_end, "transpose_semitones": semis,
             "accomp_rule": accomp_rule or ("v1" if tessitura is None else "v2"),
             "key": f"{k0} -> {kt}", "vocal_range": [min(n.pitch for n in spec.notes) + semis,
                                                          max(n.pitch for n in spec.notes) + semis]}
     need_intro = first_on < 2 * blen - 1e-9      # less than two bars before the voice enters
-    need_outro = draft_end - last_end < blen - 1e-9  # less than one bar after the voice ends
+    need_outro = draft_end - last_end < blen_end - 1e-9  # less than one bar after the voice ends
     bars_before = 2 if need_intro else 0
     bars_after = 2 if need_outro else 0
     dt = bars_before * blen
@@ -252,14 +256,14 @@ def build_song(spec: Spec, breaths: bool = True, transpose: int | None = None,
         if ke.mode in ("major", "minor"):
             iv = _name(name_pc(ke.tonic) + 5, ke) + ("m7" if ke.mode == "minor" else "maj7")
             extra.append(parse_chord(e, iv))
-            extra.append(parse_chord(e + blen, tonic))
+            extra.append(parse_chord(e + blen_end, tonic))
             form["outro"] = f"2 bars added: IV - I ({iv} - {ke}), final chord held"
         else:   # a mode: the tonic chord held two bars
             extra.append(parse_chord(e, tonic))
-            extra.append(parse_chord(e + blen, tonic))
+            extra.append(parse_chord(e + blen_end, tonic))
             form["outro"] = f"2 bars added: the tonic {tonic} held ({ke})"
     else:
-        form["outro"] = f"the draft's own ending ({(draft_end - last_end) / blen:.2f} bars after the voice)"
+        form["outro"] = f"the draft's own ending ({(draft_end - last_end) / blen_end:.2f} bars after the voice)"
     song_spec = _shift_spec(spec, semis, dt, bars_before, bars_after, key, extra)
     end_q = song_spec.bars[-1][0] + song_spec.bars[-1][1]
     words = lyric_words(spec.lyrics)
@@ -269,9 +273,9 @@ def build_song(spec: Spec, breaths: bool = True, transpose: int | None = None,
         if v.line >= 0:
             a, b = spans.get(v.line, (v.onset, v.onset + v.dur))
             spans[v.line] = (min(a, v.onset), max(b, v.onset + v.dur))
-    form.update({"intro_quarters": dt, "outro_quarters": bars_after * blen, "song_quarters": end_q,
+    form.update({"intro_quarters": dt, "outro_quarters": bars_after * blen_end, "song_quarters": end_q,
                  "bars": len(song_spec.bars), "lines": len(spans), "rh_melody_notes": len(rh)})
-    return Song(spec.name, spec.lyrics.lang, song_spec, semis, dt, bars_after * blen, end_q, vocal, words,
+    return Song(spec.name, spec.lyrics.lang, song_spec, semis, dt, bars_after * blen_end, end_q, vocal, words,
                 song_spec.chords, sorted(rh), [spans[k] for k in sorted(spans)], form)
 
 

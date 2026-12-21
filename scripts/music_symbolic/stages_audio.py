@@ -112,7 +112,7 @@ def stage_vocal(ctx: Ctx) -> dict:
     dsdict = singer_dir(vs.singer) / "dsdur" / f"dsdict-{lang}.yaml"
     phon = PHONEMIZER[lang]
     # 1. pass 1: the phonemizer's own reading, no hints
-    midi_io.write_vocal_midi(song.vocal, tempos, {}, ctx.out / "midi" / "vocal_plain.mid")
+    midi_io.write_vocal_midi(song.vocal, tempos, {}, ctx.out / "midi" / "vocal_plain.mid", bars=song.spec.bars)
     harness(ctx, ["--in", ctx.out / "midi" / "vocal_plain.mid", "--out-dir", ou, "--name", "pass1",
                   "--phonemizer", phon, "--no-render"] + singer_args(vs), "pass1")
     p1 = json.loads((ou / "pass1.phonemes.json").read_text())
@@ -130,13 +130,15 @@ def stage_vocal(ctx: Ctx) -> dict:
     vowels = {s for s in stress.load_symbols(dsdict) if stress._is_vowel_symbol(s, dsdict)}
     hints = plan["hints"] if vs.hints else {}
     # 3. pass 2: phonemes with the overrides (and the unreduced vowels, RU), not rendered
-    written = midi_io.write_vocal_midi(song.vocal, tempos, hints, ctx.out / "midi" / "vocal.mid")
+    written = midi_io.write_vocal_midi(song.vocal, tempos, hints, ctx.out / "midi" / "vocal.mid",
+                                       bars=song.spec.bars)
     harness(ctx, ["--in", ctx.out / "midi" / "vocal.mid", "--out-dir", ou, "--name", "vocal_ph",
                   "--phonemizer", phon, "--no-render"] + singer_args(vs), "vocal_ph")
     p2 = json.loads((ou / "vocal_ph.phonemes.json").read_text())
     if vs.unreduce and lang == "ru":
         hints = voice.unreduce_hints(song, word_phonemes(p2, song), hints, vowels)
-        written = midi_io.write_vocal_midi(song.vocal, tempos, hints, ctx.out / "midi" / "vocal.mid")
+        written = midi_io.write_vocal_midi(song.vocal, tempos, hints, ctx.out / "midi" / "vocal.mid",
+                                           bars=song.spec.bars)
         harness(ctx, ["--in", ctx.out / "midi" / "vocal.mid", "--out-dir", ou, "--name", "vocal_ph",
                       "--phonemizer", phon, "--no-render"] + singer_args(vs), "vocal_ph")
         p2 = json.loads((ou / "vocal_ph.phonemes.json").read_text())
