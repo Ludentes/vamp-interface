@@ -15,6 +15,12 @@ Goal: the main v3 song as electro-swing, in English and Russian, ready to listen
 - The old common-practice drafts must still check out exactly as before; that snapshot stays unchanged.
 - Up to 3 composer attempts per language; keep the best passing one.
 
+Compose stage done (43d03bd, 8635a50; report `exp_output/electro_swing/acceptance/report.md`): es_en_a1 and es_ru_a1
+(Gm, 122 bpm, one shared melody) pass every electro_swing validator and score_spec gate incl. G6_pushes (16/92 EN,
+12/81 RU, all in verses, each an eighth = 246 ms early and held over a kicked beat); es_en_a2 (Cm, higher chorus)
+kept as an alternative. The default build transposes to Em (A3–A4), below where ACE sings this voice (about F#4):
+the render stage sets the tessitura from the guide-fix results and rebuilds from `score`. Snapshot unchanged.
+
 ## Render the guide
 - Render with OpenUtau using the fixed voice settings, the electro accompaniment (`--acc electro`) and straight timing.
 - Probe it: tempo 115–130 bpm, drums sitting under the vocal, pushed syllables placed where the score puts them.
