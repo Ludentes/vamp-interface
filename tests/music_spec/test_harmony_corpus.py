@@ -25,7 +25,7 @@ from scripts.music_spec.harmony import analyse, our_name, parse_key  # noqa: E40
 from scripts.music_spec.spec import QUALITY_INTERVALS  # noqa: E402
 from scripts.music_spec.styles import COMMON_PRACTICE as CP  # noqa: E402
 
-FLOOR = 0.56   # measured 2026-12-21: 55/98 = 0.561 (applied 26/56, mixture 26/32, aug6 3/10)
+FLOOR = 0.69   # measured 2026-12-21 after review fix round 1: 68/98 = 0.694 (applied 39/56, mixture 26/32, aug6 3/10); was 0.56
 
 
 def symbol(rn) -> str | None:

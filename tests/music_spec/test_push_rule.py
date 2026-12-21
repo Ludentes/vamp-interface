@@ -167,14 +167,14 @@ def test_held_blue_third_over_the_tonic(tmp_path):
         L, a = two_line_surface(tmp_path)
         assert staged.validate_surface(L, a) == []
         a["style"] = "common_practice"
-        assert staged.validate_surface(L, a) == ["line 1, note 2: a note outside the chord must be reached or left "
+        assert staged.validate_surface(L, a) == ["line 1, note 2: an unprepared non-chord tone (leapt into and out of); a note outside the chord must be reached or left "
                                                  "by step"]
 
 
 def test_blue_note_over_a_predominant_chord_moves_by_step(tmp_path):
     with push_style():
         L, a = two_line_surface(tmp_path, line1_chords="F | G", line1_pitches="A4 Eb4 A4 D4")
-        assert "line 1, note 2: a note outside the chord must be reached or left by step" in \
+        assert "line 1, note 2: an unprepared non-chord tone (leapt into and out of); a note outside the chord must be reached or left by step" in \
             staged.validate_surface(L, a)
         L, a = two_line_surface(tmp_path, line1_chords="F | G", line1_pitches="A4 Eb4 F4 D4")  # left by step
         assert not any("note 2" in x for x in staged.validate_surface(L, a))
@@ -194,7 +194,7 @@ def test_pushed_note_against_the_old_chord_under_common_practice(tmp_path):
     L, a = two_line_surface(tmp_path, line1_chords="C F | G", line1_pitches="E4 A4 C5 D4", style="common_practice")
     a["skeleton"]["lines"][0]["notes"] = "E4 C5 | D4"
     a["rhythm"]["lines"][0]["rhythm"] = "~2 1 3 2 | 6 ~2"
-    assert "line 1, note 2: a note outside the chord must be reached or left by step" in staged.validate_surface(L, a)
+    assert "line 1, note 2: an unprepared non-chord tone (leapt into and out of); a note outside the chord must be reached or left by step" in staged.validate_surface(L, a)
     with push_style():
         a["style"] = "test_push"
         assert not any("note 2" in x for x in staged.validate_surface(L, a))

@@ -276,3 +276,69 @@ def test_electro_tonic_seventh_reads_t():     # F10
 def test_cp_pac_approach_is_v_not_a_substitute():   # today's CP roles: only the chord on degree 5 is dominant
     assert analyse(["Db7", "C"], parse_key("C"), CP).cadence_at(1, CP) is None
     assert analyse(["Db7", "C"], parse_key("C"), ES).cadence_at(1, ES) == "PAC"
+
+
+# ---- slice-1 review, fix round 1 -------------------------------------------------------------------------------
+
+def _r(symbols, key="C", style=CP, nxt=None):
+    return analyse(symbols, parse_key(key), style, nxt)
+
+
+def test_major_seventh_figure_is_not_the_dominant_seventh():   # Important 1
+    assert [r.figure for r in _r(["Cmaj7", "C7", "Fmaj7", "F7"]).readings[:1]] == ["Imaj7"]
+    figs = [r.figure for r in _r(["Cmaj7", "Fmaj7", "Cmaj7/E", "C"]).readings]
+    assert figs[0] == "Imaj7" and figs[1] == "IVmaj7" and figs[2] == "Imaj65"
+    assert _r(["C7", "F"]).readings[0].figure != _r(["Cmaj7", "F"]).readings[0].figure
+
+
+@pytest.mark.parametrize("sym", ["Dbmaj7", "Bbmaj7"])
+def test_electro_major_sevenths_are_not_menu_dominants(sym):   # Important 1: bII7 / bVII7 menu entries
+    r = _r(["C", sym, "C"], style=ES).readings[1]
+    assert r.kind not in ("tritone_sub", "backdoor") and r.function != "D", r
+
+
+@pytest.mark.parametrize("key,prog,kinds", [("C", ["C", "Ab", "Bb", "C"], ["mixture", "mixture"]),
+                                            ("F", ["F", "Db", "Eb", "F"], ["mixture", "mixture"]),
+                                            ("F", ["F", "Ab", "Bb", "F"], ["mixture", "diatonic"]),
+                                            ("C", ["C", "Eb", "F", "C"], ["mixture", "diatonic"])])
+def test_borrowed_major_triads_are_mixture_in_every_key(key, prog, kinds):   # Important 2
+    rs = _r(prog, key).readings
+    assert [r.kind for r in rs[1:3]] == kinds, rs
+
+
+@pytest.mark.parametrize("prog,i,target", [(["C", "D7", "D7", "G"], 1, "V"),               # a restatement
+                                           (["C", "D7", "C/G", "G7", "C"], 1, "V"),        # through the cadential 6-4
+                                           (["E", "A#dim7", "E/B", "B7", "E"], 1, "V")])   # vii°7/V through I6/4
+def test_applied_confirmation_looks_past_repeats_and_the_cadential_six_four(prog, i, target):   # Important 3
+    key = "E" if prog[0] == "E" else "C"
+    p = _r(prog, key)
+    assert (p.readings[i].kind, p.readings[i].target) == ("applied", target), p.readings[i]
+    assert p.unconfirmed() == []
+
+
+@pytest.mark.parametrize("prog", [["F", "D7", "C"], ["C", "E7", "C"], ["C", "D7", "C"]])
+def test_unconfirmed_dominants_are_not_absorbed_as_mediants(prog):   # Important 3
+    p = _r(prog)
+    assert p.unconfirmed() == [1], p.readings
+
+
+def test_ii_predominant_quality_is_an_electro_rule():   # Important 4
+    assert _r(["Dm6", "C"], style=ES).readings[0].function != "S"
+    assert _r(["Dm6", "C"]).readings[0].function == "S"
+    for sym in ("Dm7", "Dm7b5", "Dm"):
+        assert _r([sym, "C"], style=ES).readings[0].function == "S"
+
+
+def test_music21_function_errors_are_value_errors(monkeypatch):   # Spec T3: no music21 error swallowed
+    from scripts.music_spec import harmony as H
+    m = H._m21()
+
+    def boom(*a, **k):
+        raise RuntimeError("probe")
+    monkeypatch.setattr(m.analysis.harmonicFunction, "romanToFunction", boom)
+    H._diatonic_function.cache_clear()
+    try:
+        with pytest.raises(ValueError, match="cannot read the function of ii in C"):
+            H._diatonic_function("ii", 2, "m", parse_key("C"))
+    finally:
+        H._diatonic_function.cache_clear()

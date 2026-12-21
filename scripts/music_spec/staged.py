@@ -813,9 +813,11 @@ def validate_surface(lines: list[Line], a: dict) -> list[str]:
             prev = slots[k - 1][2] if k else None
             nxt = slots[k + 1][2] if k + 1 < len(slots) else None
             # a repeated tone was prepared by the note before it (judged there), as before
-            if prev != x[2] and nonchord_type(prev, x[2], nxt, False) in UNPREPARED:
-                # an unprepared non-chord tone (leapt into and out of): today's wording, kept
-                v.append(f"line {i + 1}, note {k + 1}: a note outside the chord must be reached or left by step")
+            kind = nonchord_type(prev, x[2], nxt, False)
+            if prev != x[2] and kind in UNPREPARED:
+                # the message names the non-chord type (brief, Task 13), then today's instruction
+                v.append(f"line {i + 1}, note {k + 1}: an {kind} non-chord tone (leapt into and out of); "
+                         f"a note outside the chord must be reached or left by step")
             if weight(fpos[k], p["meter"]) == 1.0 and x[1] >= bar / 2 and (nxt is None or abs(nxt - x[2]) > 2):
                 v.append(f"line {i + 1}, note {k + 1}: a long dissonance on the downbeat that does not resolve by step")
         for k, x in enumerate(slots[:-1]):  # tendency tones resolve (handbook, *How chords resolve*)

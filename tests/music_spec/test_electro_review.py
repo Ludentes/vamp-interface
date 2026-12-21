@@ -89,7 +89,7 @@ def test_a_push_that_reaches_the_beat_still_takes_the_felt_chord(tmp_path, rhyth
     with es_like():
         a["style"] = "review_push"
         v = staged.validate_surface(L, a)
-        assert any("note 2: a note outside the chord" in x for x in v), v
+        assert any("note 2: an unprepared non-chord tone (leapt into and out of); a note outside the chord" in x for x in v), v
 
 
 def test_harmony_scores_judge_a_melisma_led_push_at_its_onset(tmp_path):

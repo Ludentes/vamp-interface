@@ -385,3 +385,33 @@ changed, and the validators part changed only by the added electro sets. No othe
 snapshot entry. Corpus rate (Task 14): 55/98 = 0.561 agreement on the analyst's labelled chords, `FLOOR = 0.56`;
 applied 0.464 is below 0.7 (disagreements in `corpus_disagreements.md`). MusicXML reading differences on the guard
 set (Task 16): 0.
+
+### Review fix round 1
+
+Fixes from `.superpowers/sdd/2026-12-21-composer-fundamentals/slice-1-review.md` (Important 1–4, spec T3 and T13).
+`--diff` after the fixes: **no differences** (`exp_output/composer_fundamentals_build/scratch/fix1_diff.txt`). No
+committed draft or staged set holds a major seventh read through the menu, a borrowed bVI/bVII before a step up, a
+restated or 6-4-delayed applied chord, an unconfirmed seventh chord a third from the previous root, an electro ii
+outside m7/ø7/m, or an unprepared non-chord tone, so the snapshot does not see these rules.
+
+Behaviour changes (tests in `test_harmony.py`, `test_theory_properties.py`, `test_electro_swing.py`,
+`test_roundtrip.py`):
+
+- A major seventh's figure is `Imaj7` (`maj65`, `maj43`, `maj42` inverted), never the dominant seventh's `I7`;
+  electro `Dbmaj7` and `Bbmaj7` no longer match the `bII7` / `bVII7` menu entries.
+- The deceptive applied reading spells its target from the chord's own root (a perfect fifth below) and leaves a
+  major triad that the parallel minor holds to mixture: `F Db Eb F` reads `bVI bVII` mixture, as `C Ab Bb C` does.
+  Applied targets are named from the written letter, so analyses agree across enharmonic keys (B, F#, C#).
+- An applied chord is confirmed past restatements of itself (`D7 D7 G`) and past a six-four over its target's root
+  that resolves to the target (`C D7 C/G G7 C`, `E A#dim7 E/B B7 E`).
+- The mediant rule no longer takes dominant, diminished or half-diminished sevenths: `F D7 C` and `C E7 C` now
+  list D7 / E7 as unconfirmed.
+- Electro swing: style flag `ii_predominant_qualities = ("m7", "hdim7", "m")` restores "the ii is a predominant only
+  as m7, ø7 or a minor triad" (the brief text is unchanged); `Dm6` is S in common practice, colour in electro.
+- `_diatonic_function` re-raises music21 errors as `ValueError` naming the figure and key.
+- The unprepared-note message names the type: `"line N, note K: an unprepared non-chord tone (leapt into and out
+  of); a note outside the chord must be reached or left by step"`. Tests changed to the new text:
+  `test_push_rule.py` (3), `test_electro_swing.py` (2), `test_electro_review.py` (1).
+
+Corpus re-measured: applied 39/56 = 0.696 (was 0.464), mixture 0.812, aug6 0.300, all 68/98 = 0.694 (was 0.561);
+`FLOOR = 0.69`. Remaining disagreements in `exp_output/composer_fundamentals_build/corpus_disagreements.md`.

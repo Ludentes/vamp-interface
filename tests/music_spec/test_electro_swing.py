@@ -103,13 +103,15 @@ def test_tritone_sub_is_a_dominant_only_in_electro_swing():   # Task 13: reading
     assert reading(CP, "G").function == "D"
 
 
-@pytest.mark.parametrize("sym,fn", [("Dm7", "S"), ("Dm7b5", "S"), ("Dm", "S"), ("D", "other"), ("D7", "other"),
-                                    ("Dmaj7", "other")])
-def test_ii_is_predominant_only_as_m7_half_diminished_or_minor(sym, fn):
-    """Task 13: the ii reads S (predominant) as m7, ø7 or minor in both styles; D, D7, Dmaj7 read as applied or
-    chromatic chords now, in common practice too (they were PD by their root before)."""
-    assert (reading(ES, sym).function == "S") == (fn == "S")
-    assert (reading(CP, sym).function == "S") == (fn == "S")
+@pytest.mark.parametrize("sym,es,cp", [("Dm7", "S", "S"), ("Dm7b5", "S", "S"), ("Dm", "S", "S"),
+                                       ("Dm6", "other", "S"), ("Dm(maj7)", "other", "other"),
+                                       ("D", "other", "other"), ("D7", "other", "other"), ("Dmaj7", "other", "other")])
+def test_ii_is_predominant_only_as_m7_half_diminished_or_minor(sym, es, cp):
+    """Electro swing's ii is a predominant only as m7, ø7 or a minor triad (style flag ii_predominant_qualities;
+    the brief states it); common practice also reads Dm6 as the ii predominant. D, D7, Dmaj7 read as applied or
+    chromatic chords in both styles (Task 13: they were PD by their root before)."""
+    assert (reading(ES, sym).function == "S") == (es == "S")
+    assert (reading(CP, sym).function == "S") == (cp == "S")
 
 
 def harmony_case(tmp_path, last_chords):
@@ -154,12 +156,12 @@ def test_held_blue_third_passes_for_electro_swing_and_fails_for_common_practice(
     a["harmony"]["lines"][0]["chords"] = "C | G7"
     assert staged.validate_surface(L, a) == []
     a["style"] = "common_practice"
-    assert "line 1, note 2: a note outside the chord must be reached or left by step" in staged.validate_surface(L, a)
+    assert "line 1, note 2: an unprepared non-chord tone (leapt into and out of); a note outside the chord must be reached or left by step" in staged.validate_surface(L, a)
 
 
 def test_blue_note_over_a_predominant_chord_must_move_by_step(tmp_path):
     L, a = T.two_line_surface(tmp_path, line1_chords="F | G7", line1_pitches="A4 Eb4 A4 D4", style="electro_swing")
-    assert "line 1, note 2: a note outside the chord must be reached or left by step" in staged.validate_surface(L, a)
+    assert "line 1, note 2: an unprepared non-chord tone (leapt into and out of); a note outside the chord must be reached or left by step" in staged.validate_surface(L, a)
 
 
 def test_in_key_share_counts_blue_notes_only_under_electro_swing(tmp_path):

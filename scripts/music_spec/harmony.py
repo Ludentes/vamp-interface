@@ -350,14 +350,14 @@ def _figure(degree: int, alteration: int, quality: str, c, inversion: int, seven
     if quality == "sus":
         sign = "sus4" if 5 in c.intervals else "sus2"
     if seventh:
+        if quality == "maj" and 11 in c.intervals:   # a major seventh: never the dominant seventh's figure
+            sign = "maj"
         if inversion:
             return head + sign + ("65", "43", "42")[inversion - 1]
-        tail = {"mmaj7": "(maj7)"}.get(quality, "7")
+        tail = {"mmaj7": "(maj7)", "maj": "7"}.get(quality, "7")
         if quality == "dom" and 4 not in c.intervals:
             tail = "7sus4"
         return head + sign + tail
-    if quality == "maj" and 11 in c.intervals:
-        return head + ("maj7" if not inversion else ("65", "43", "42")[inversion - 1])
     return head + sign + ("", "6", "64", "")[inversion]
 
 
@@ -383,11 +383,11 @@ def _diatonic_function(figure: str, degree: int, quality: str, key: KeySpec) -> 
     if (key.mode == "major" and degree == 3) or (key.mode == "minor" and degree in (3, 7)):
         return "colour"
     m = _m21()
-    mkey = m.key.Key(m21_name(key.tonic), key.mode)
     try:
+        mkey = m.key.Key(m21_name(key.tonic), key.mode)
         fn = m.analysis.harmonicFunction.romanToFunction(m.roman.RomanNumeral(figure, mkey))
-    except Exception:  # noqa: BLE001  a figure music21 has no function for is colour
-        fn = None
+    except Exception as e:  # noqa: BLE001  every music21 exception re-raised naming our input (brief, Task 3)
+        raise ValueError(f"cannot read the function of {figure} in {key.name}: {e}") from e
     letter = str(fn.value if hasattr(fn, "value") else fn)[:1].upper() if fn else ""
     return letter if letter in ("T", "S", "D") else "colour"
 
@@ -441,6 +441,9 @@ def _read(i: int, ctx: _Ctx) -> ChordReading:
     r = _read_rules(i, ctx)
     if getattr(ctx.style, "dominant_needs_seventh", False) and r.function == "D" and r.quality != "dom":
         return replace(r, function="colour")   # the style's dominant is a seventh chord: V, vii° are no dominants
+    ii = getattr(ctx.style, "ii_predominant_qualities", ())
+    if ii and r.function == "S" and r.degree == 2 and r.alteration == 0 and r.quality not in ii:
+        return replace(r, function="colour")   # the style's ii is a predominant only in these qualities (m7, ø7, m)
     return r
 
 
@@ -461,10 +464,11 @@ def _pc_name(pc: int, key: KeySpec) -> str:
     return re.sub(r"-?\d+$", "", key.spell(60 + pc % 12))
 
 
-def _target_numeral(pc: int, key: KeySpec) -> str:
+def _target_numeral(pc: int, key: KeySpec, name: str | None = None) -> str:
     """The figure of the key's own chord on this root (`V`, `vi`, `ii`, `vii°`): what an applied chord leans to.
-    A root off the collection keeps its accidental and reads major."""
-    deg, alt = key.degree(_pc_name(pc, key))
+    A root off the collection keeps its accidental and reads major; `name` spells it (the chord's own letter),
+    else the key's signature does."""
+    deg, alt = key.degree(name or _pc_name(pc, key))
     pcs = key.pcs
     if pc % 12 not in pcs:
         return _numeral(deg, alt, True)
@@ -506,25 +510,61 @@ def _is_candidate(c, p: ChordReading, key: KeySpec) -> bool:
     return p.quality == "maj" and not p.seventh and 11 not in c.intervals and p.kind not in ("diatonic", "modal")
 
 
+def _same_chord(a, b) -> bool:
+    return a.root == b.root and _chord_quality(a) == _chord_quality(b)
+
+
+def _resolution(i: int, ctx: _Ctx) -> int | None:
+    """Index of the chord that confirms chord i: the next chord, looking past restatements of chord i itself
+    (`D7 D7 G`) and past a cadential six-four over the would-be target's root (`D7 C/G G7`: the 6-4 delays the
+    target, as I6/4 delays V). None at the end."""
+    chords = ctx.chords
+    j = i + 1
+    while j < len(chords) and _same_chord(chords[j], chords[i]):
+        j += 1
+    if j >= len(chords):
+        return None
+    targets = {(chords[i].root + 5) % 12, (chords[i].root + 1) % 12}   # a fifth below (dominant), a semitone up (dim)
+    k = j + 1
+    if _inversion(chords[j]) == 2 and chords[j].bass in targets and k < len(chords) and chords[k].root == chords[j].bass:
+        return k
+    return j
+
+
+def _target_name(c) -> str:
+    """The would-be target's root spelled from the chord's own root (a perfect fifth below), never by the local
+    key's signature: the reading must not depend on the key's spelling (review of slice 1, Important 2)."""
+    m = _m21()
+    try:
+        return our_name(m.pitch.Pitch(m21_name(c.root_name)).transpose("P-5").name)
+    except Exception as e:  # noqa: BLE001
+        raise ValueError(f"cannot spell a fifth below {c.root_name}: {e}") from e
+
+
 def _rule_applied(i: int, ctx: _Ctx) -> ChordReading | None:
     """An applied chord, confirmed by the next chord: read in the next chord's key it is V, V7, vii°, vii°7 or
     viiø7, and the next chord is not the local tonic (chains confirm the same way). A deceptive move confirms too:
     the next root a semitone or whole tone above the chord's own root, the style allowing deceptive moves, the
     would-be target (a fifth below) not the local tonic (F8). preferSecondaryDominants is never used."""
-    if i + 1 >= len(ctx.chords):
+    j = _resolution(i, ctx)
+    if j is None:
         return None
-    c, p, n, key = ctx.chords[i], ctx.plain[i], ctx.chords[i + 1], ctx.key
+    c, p, n, key = ctx.chords[i], ctx.plain[i], ctx.chords[j], ctx.key
     if not _is_candidate(c, p, key) or n.root == name_pc(key.tonic):
         return None
     hit = _applied_figure(c, p.quality, p.inversion, p.seventh, _chord_key(n))
     if hit is not None:
-        return replace(p, kind="applied", function="D", target=_target_numeral(n.root, key), confirmed=True,
-                       figure=f"{hit[1]}/{_target_numeral(n.root, key)}")
+        x = _target_numeral(n.root, key, n.root_name)
+        return replace(p, kind="applied", function="D", target=x, confirmed=True, figure=f"{hit[1]}/{x}")
     expected = (c.root + 5) % 12          # a fifth below: the target of a dominant
-    if (p.quality == "dom" or (p.quality == "maj" and not p.seventh)) and (n.root - c.root) % 12 in (1, 2) \
+    # a major triad that the parallel minor holds (bVI, bVII, bIII in a major key) is mixture, not a deceptive V/x
+    borrowed = key.mode == "major" and p.quality == "maj" and _core_pcs(c) <= KeySpec(key.tonic, "minor").pcs
+    if (p.quality == "dom" or (p.quality == "maj" and not p.seventh and not borrowed)) \
+            and (n.root - c.root) % 12 in (1, 2) and j == i + 1 \
             and getattr(ctx.style, "deceptive", True) and expected != name_pc(key.tonic):
-        x = _target_numeral(expected, key)
-        hit = _applied_figure(c, p.quality, p.inversion, p.seventh, KeySpec(_pc_name(expected, key), "major"))
+        tname = _target_name(c)
+        x = _target_numeral(expected, key, tname)
+        hit = _applied_figure(c, p.quality, p.inversion, p.seventh, KeySpec(tname, "major"))
         if hit is not None:
             return replace(p, kind="applied", function="D", target=x, confirmed=True, figure=f"{hit[1]}/{x}")
     return None
@@ -663,6 +703,9 @@ def _rule_mediant(i: int, ctx: _Ctx) -> ChordReading | None:
     if i == 0:
         return None
     c, key = ctx.chords[i], ctx.key
+    if ctx.plain[i].quality in ("dom", "dim7", "hdim7"):
+        return None   # a mediant is a triad with a quality change; a dominant or diminished seventh is an applied
+                      # candidate, and an unconfirmed one must stay visible to Progression.unconfirmed()
     if (c.root - ctx.chords[i - 1].root) % 12 not in (3, 4, 8, 9):
         return None
     if c.root in key.pcs:

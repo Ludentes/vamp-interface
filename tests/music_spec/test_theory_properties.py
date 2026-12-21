@@ -155,10 +155,23 @@ def shape(prog, key):
     return [(r.figure, r.kind, r.target) for r in analyse(prog, parse_key(key), CP).readings]
 
 
+# More progressions (slice-1 review, Important 2 and 3): borrowed bVI/bVII and bII/bIII triads, applied chords
+# through restatements and a cadential six-four, an unconfirmed dominant, a vii°7/V.
+PROGS_MAJOR = [PROG_MAJOR, ["C", "Ab", "Bb", "C"], ["C", "Db", "Eb", "C"], ["C", "D7", "D7", "G"],
+               ["C", "D7", "C/G", "G7", "C"], ["C", "E7", "C"], ["C", "F#dim7", "C/G", "G7", "C"],
+               ["C", "Cmaj7", "Fmaj7", "Dm7", "G7", "C"]]
+PROGS_MINOR = [PROG_MINOR, ["Cm", "Ab", "Bb", "Cm"], ["Cm", "D7", "Cm/G", "G7", "Cm"]]
+
+
+@pytest.mark.parametrize("n", range(max(len(PROGS_MAJOR), len(PROGS_MINOR))))
 @pytest.mark.parametrize("key", KEYS)
-def test_analyse_is_invariant_under_transposition_and_respelling(key):
-    home, prog = ("Cm", PROG_MINOR) if minor(key) else ("C", PROG_MAJOR)
+def test_analyse_is_invariant_under_transposition_and_respelling(key, n):
+    progs = PROGS_MINOR if minor(key) else PROGS_MAJOR
+    if n >= len(progs):
+        pytest.skip("no such progression in this mode")
+    home, prog = ("Cm", progs[n]) if minor(key) else ("C", progs[n])
     moved = transpose(prog, tonic_f(key) - tonic_f(home))
     if moved is None:
         pytest.skip("double accidental")
     assert shape(moved, key) == shape(prog, home)
+    assert analyse(moved, parse_key(key), CP).unconfirmed() == analyse(prog, parse_key(home), CP).unconfirmed()

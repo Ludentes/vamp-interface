@@ -40,3 +40,15 @@ def test_removed_key_signature_is_named(tmp_path):
     path.write_text(re.sub(r"<key>.*?</key>", "", text, flags=re.S), encoding="utf-8")
     problems = check_roundtrip(spec, path)
     assert any(p.startswith("key at q") and "declared F" in p for p in problems), problems
+
+
+def test_a_major_seventh_lost_in_export_is_reported(tmp_path):
+    """Review fix round 1: a Cmaj7 that comes back as C7 changes its figure (Imaj7 -> I7), so the readings see it."""
+    spec = compose_and_load(tmp_path, LEAD_BRIDGE_IN_F.replace("chords: C | G7 | C F | G7 C",
+                                                               "chords: Cmaj7 | G7 | C F | G7 C"))
+    path = export(spec, tmp_path / "maj7.musicxml")
+    assert roundtrip_readings(spec, path) == []
+    text = path.read_text(encoding="utf-8")
+    assert "<kind>major-seventh</kind>" in text
+    path.write_text(text.replace("<kind>major-seventh</kind>", "<kind>dominant</kind>", 1), encoding="utf-8")
+    assert roundtrip_readings(spec, path) == ["chord 0: declared Imaj7, read I7"]

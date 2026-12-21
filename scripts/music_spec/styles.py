@@ -97,6 +97,7 @@ class Style:
     extensions: dict = field(default_factory=dict)  # chord quality (chord_quality) -> intervals above the root
     #                                                 sung as chord tones besides the chord's own
     dominant_needs_seventh: bool = False         # harmony: a reading of dominant function must be a dominant seventh
+    ii_predominant_qualities: tuple = ()         # harmony: when set, the ii is a predominant only in these qualities
     #                                              (V, vii° and other non-seventh dominants read as colour)
     blue_notes: dict = field(default_factory=dict)  # "major"/"minor" -> intervals above the tonic heard as colour
     min_syllable_s: float = 0.15                 # rhythm and score_spec gate G5: shortest sung syllable
@@ -208,6 +209,7 @@ ELECTRO_SWING = Style(
                 MenuEntry("bVII7", "backdoor", "D", "the backdoor dominant: a dominant seventh on the flat seventh "
                           "degree", "Electro swing")),
     dominant_needs_seventh=True,         # V7, not V
+    ii_predominant_qualities=("m7", "hdim7", "m"),   # the ii is a predominant only as m7, ø7 or a minor triad
     leading_tone_rises=False,            # the leading tone may stay, as the 7th of Imaj7
     seventh_falls=True,
     stress_on_beat=0.8,                  # pushes count as on the beat
