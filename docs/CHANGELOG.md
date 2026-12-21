@@ -8,6 +8,12 @@ Major documentation changes, newest first. Research docs are append-only evidenc
 
 
 
+## 2026-12-21 — Score straight into ACE
+
+- `docs/research/2026-12-21-ace-direct-conditioning.md`: ACE-Step 1.5 conditioning path from the code, a CPU probe of
+  what the 5 Hz codes carry (pitch digits alias at 6/12 semitones), and the three routes ranked; archive
+  `exp_output/ace_direct/`; topic index and backlog ("Remove the middle man") updated.
+
 ## 2026-12-21 — DiffSinger voicebank architecture
 
 - `docs/research/2026-12-21-diffsinger-voicebank-architecture.md`: architecture of the four installed banks from their ONNX graphs and openvpi source, inference and training levers, cross-bank swap table, embed travel probe, licences per lever, ranked recommendation; archive `exp_output/diffsinger_arch/`, sources `docs/research/sources/2026-12-21-diffsinger-architecture/`.
