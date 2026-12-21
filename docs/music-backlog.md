@@ -26,6 +26,14 @@ when it is done.
   over our accompaniment) as the guide for another K=2 pass, repeating while kappa holds and guide-voice distance and
   in-note pitch movement rise; (b) SVC of the guide into ACE's plain voice (P3); (c) longer term, a small model mapping
   our score straight to ACE's 5 Hz melody codes, skipping the synthetic singer.
+- **Remove the middle man: score straight into ACE** (Kirill, 2026-12-21: "We are scatter gathering again. VoiceBank -
+  music - ACE. Why not remove the middle man?"). Today the score becomes audio twice: the voicebank sings it, then ACE
+  encodes that audio back into its own representation, and the synthetic timbre rides along. Direct routes, in order
+  of how much synthetic voice they drop: (1) score → ACE's own conditioning (5 Hz melody/semantic codes, lyric/phoneme
+  timing) with no audio guide at all — rule-based or a small trained mapper (extends idea (c) above); (2) voicebank
+  internals (phoneme timing, f0, variance curves) → ACE conditioning, skipping the vocoder and ACE's audio encoder;
+  (3) an adapter/ControlNet/LoRA on ACE that takes f0 + phoneme timing. Research running:
+  `docs/research/2026-12-21-ace-direct-conditioning.md`.
 - **RU guides with the pitch model** (cause found and fixed 2026-12-21, `exp_output/guide_pitch_ru/report.md`): not the
   "+" notes (OpenUtau keeps extender notes in the pitch timeline) but Awata's pitch-model dictionary
   (`dspitch/dsdict.yaml`), which types `ru/x` (reduced vowel) as a stop and `ru/y` as a semivowel, so notes sung on them
