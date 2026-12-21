@@ -13,6 +13,8 @@ when it is done.
 
 - **Russian covers keep our tune.** ACE covers of the Russian guides lose the melody (kappa 0.14–0.32, gate 0.5)
   while English covers keep it. Spike in `exp_output/ace_ru_cover/`. Evidence: `exp_output/final_v3/report.md`.
+  Interim fix found: noised-guide start at step 2 of 8 (see the topic index); open: the alternative song's bridge
+  words, and whether the take copies the guide's piano.
 
 ## Styles and meter
 

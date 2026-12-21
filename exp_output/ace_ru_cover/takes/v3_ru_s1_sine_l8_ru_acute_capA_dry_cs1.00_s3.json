@@ -1,0 +1,191 @@
+{
+ "tag": "v3_ru_s1_sine_l8_ru_acute_capA_dry_cs1.00_s3",
+ "cell": "v3_ru_s1_sine_l8_ru_acute_capA_dry_cs1.00",
+ "seed": 3,
+ "guide": "/home/newub/w/vamp-interface/exp_output/ace_ru_cover/guides/v3_ru_s1_sine_l8.json",
+ "guide_audio": "/home/newub/w/vamp-interface/exp_output/ace_ru_cover/guides/v3_ru_s1_sine_l8_guide.flac",
+ "score_midi": "/home/newub/w/vamp-interface/exp_output/ace_ru_cover/guides/v3_ru_s1_sine_l8_score_sung.mid",
+ "lyrics_file": "/home/newub/w/vamp-interface/exp_output/ace_ru_cover/guides/umka.v3.ru.l8.txt",
+ "lang": "ru",
+ "lyric_mode": "acute",
+ "strength": 1.0,
+ "caption": "capA_dry",
+ "caption_text": "romantic era art song, Chopin nocturne style, solo grand piano, full rich piano texture from the first bar, strong confident vocal entry right at the start, no long intro, flowing arpeggiated left hand, ornamented melody, dry close-mic female vocal, minimal reverb, intimate, bright, wintry, New Year, 66 bpm",
+ "timbre_ref": null,
+ "source": "fsq",
+ "bpm": 66,
+ "seconds": 69.09,
+ "keyscale": "F major",
+ "lyrics": "[verse]\nТы вхо́дишь в зал, где тишина́,\nпортре́т неви́дим в темноте́;\nшагни́ - зажжётся мя́гкий свет,\nи улыбнётся он тебе́.\n\n[chorus]\nУ́мка све́тит для тебя́\nв ка́ждом за́ле, ка́ждый день;\nлишь косни́сь - проснётся зал, —\nУ́мка све́тит для тебя́.",
+ "wall_s": 3.0,
+ "status": "success",
+ "audio": "/home/newub/w/vamp-interface/exp_output/ace_ru_cover/audio/cover/v3_ru_s1_sine_l8_ru_acute_capA_dry_cs1.00_s3_00001.flac",
+ "workflow": {
+  "1": {
+   "class_type": "CheckpointLoaderSimple",
+   "inputs": {
+    "ckpt_name": "ace_step_1.5_turbo_aio.safetensors"
+   }
+  },
+  "2": {
+   "class_type": "TextEncodeAceStepAudio1.5",
+   "inputs": {
+    "clip": [
+     "1",
+     1
+    ],
+    "tags": "romantic era art song, Chopin nocturne style, solo grand piano, full rich piano texture from the first bar, strong confident vocal entry right at the start, no long intro, flowing arpeggiated left hand, ornamented melody, dry close-mic female vocal, minimal reverb, intimate, bright, wintry, New Year, 66 bpm",
+    "lyrics": "[verse]\nТы вхо́дишь в зал, где тишина́,\nпортре́т неви́дим в темноте́;\nшагни́ - зажжётся мя́гкий свет,\nи улыбнётся он тебе́.\n\n[chorus]\nУ́мка све́тит для тебя́\nв ка́ждом за́ле, ка́ждый день;\nлишь косни́сь - проснётся зал, —\nУ́мка све́тит для тебя́.",
+    "seed": 3,
+    "bpm": 66,
+    "duration": 69.09,
+    "timesignature": "4",
+    "language": "ru",
+    "keyscale": "F major",
+    "generate_audio_codes": false,
+    "cfg_scale": 2.0,
+    "temperature": 0.85,
+    "top_p": 0.9,
+    "top_k": 0,
+    "min_p": 0.0
+   }
+  },
+  "3": {
+   "class_type": "ConditioningZeroOut",
+   "inputs": {
+    "conditioning": [
+     "2",
+     0
+    ]
+   }
+  },
+  "5": {
+   "class_type": "ModelSamplingAuraFlow",
+   "inputs": {
+    "model": [
+     "1",
+     0
+    ],
+    "shift": 3.0
+   }
+  },
+  "7": {
+   "class_type": "VAEDecodeAudio",
+   "inputs": {
+    "samples": [
+     "6",
+     0
+    ],
+    "vae": [
+     "1",
+     2
+    ]
+   }
+  },
+  "8": {
+   "class_type": "SaveAudio",
+   "inputs": {
+    "audio": [
+     "7",
+     0
+    ],
+    "filename_prefix": "cover/v3_ru_s1_sine_l8_ru_acute_capA_dry_cs1.00_s3"
+   }
+  },
+  "10": {
+   "class_type": "LoadAudio",
+   "inputs": {
+    "audio": "ace_ru_cover/v3_ru_s1_sine_l8_guide_d243a6cf.flac"
+   }
+  },
+  "11": {
+   "class_type": "VAEEncodeAudio",
+   "inputs": {
+    "audio": [
+     "10",
+     0
+    ],
+    "vae": [
+     "1",
+     2
+    ]
+   }
+  },
+  "20": {
+   "class_type": "AceStepCoverControl",
+   "inputs": {
+    "model": [
+     "5",
+     0
+    ],
+    "guide": [
+     "11",
+     0
+    ],
+    "cover_strength": 1.0,
+    "timbre_mode": "none",
+    "timbre_crop": "3x10s"
+   }
+  },
+  "4": {
+   "class_type": "EmptyAceStep1.5LatentAudio",
+   "inputs": {
+    "seconds": 69.09,
+    "batch_size": 1
+   }
+  },
+  "6": {
+   "class_type": "KSampler",
+   "inputs": {
+    "model": [
+     "20",
+     0
+    ],
+    "positive": [
+     "2",
+     0
+    ],
+    "negative": [
+     "3",
+     0
+    ],
+    "latent_image": [
+     "4",
+     0
+    ],
+    "seed": 3,
+    "steps": 8,
+    "cfg": 1.0,
+    "sampler_name": "euler",
+    "scheduler": "simple",
+    "denoise": 1.0
+   }
+  },
+  "9": {
+   "class_type": "AceStepLyricCoverage",
+   "inputs": {
+    "model": [
+     "5",
+     0
+    ],
+    "clip": [
+     "1",
+     1
+    ],
+    "positive": [
+     "2",
+     0
+    ],
+    "latent": [
+     "6",
+     0
+    ],
+    "lyrics": "[verse]\nТы вхо́дишь в зал, где тишина́,\nпортре́т неви́дим в темноте́;\nшагни́ - зажжётся мя́гкий свет,\nи улыбнётся он тебе́.\n\n[chorus]\nУ́мка све́тит для тебя́\nв ка́ждом за́ле, ка́ждый день;\nлишь косни́сь - проснётся зал, —\nУ́мка све́тит для тебя́.",
+    "language": "ru",
+    "inference_steps": 8,
+    "noise_seed": 42,
+    "save_path": "/home/newub/w/vamp-interface/exp_output/ace_ru_cover/aas/v3_ru_s1_sine_l8_ru_acute_capA_dry_cs1.00_s3.json"
+   }
+  }
+ }
+}

@@ -270,6 +270,10 @@ Every research thread, its report, what it decided, and where its follow-ups liv
 
 ## Open work (2026-12-21)
 
+**Listener feedback (2026-12-21):** Russian MP3 set for outside graders in `exp_output/music_symbolic/finals/mp3_ru/` (README in Russian, EN version in `mp3/README.txt`); first verdict in `mp3_ru/feedback.md`: a piano player liked `umka_v3b_ru_cover` (our melody) and `umka_v3_ru_plain` (ACE's own).
+
+**Russian covers (in progress, 2026-12-21):** spike in `exp_output/ace_ru_cover/` (interim log `progress.md`). Interim: ACE's Russian voice lifts every note below about E4, which is most of the RU kappa gap; starting the sampler from the noised guide latent at step 2 of 8 (upstream cover_noise_strength) gives kappa 0.78 / recall 0.83 on the main song and 0.79 / 0.77 on the alternative (its bridge sung without clear words). Lyric marks, a Russian timbre reference, the language tag and a low-voice caption had no effect. Copy-of-guide risk to be checked by ear.
+
 Backlog of known, not-started work: `docs/music-backlog.md` (jazz profile, Wyschnegradsky quarter-tones, sound, words, measurement).
 
 **ACE-steered finals** (`2026-12-21-ace-steered-pipeline.md`, results `2026-12-21-final-songs-v3-results.md`): four songs on lyrics v3 and v3b built, archive `exp_output/final_v3/`; 0/317 takes pass every gate (start level mostly); EN covers keep our tune, RU covers do not (RU uses plain ACE); ACE holds the voice at F#4–G4. Blind pack `final-v3-2026-12-21` waits for Kirill's ratings. Next for RU covers: RU timbre reference, lengthen mode, 2-bar hooks. Open: Kirill's verdicts on the follow-up takes (dry Russian, drums or not); EN stress control untested; harness gates need more ratings.
