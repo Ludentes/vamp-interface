@@ -1,6 +1,7 @@
 """Theory as algebra: harmony's keys, modes and chromatic devices as properties on the line of fifths, over all 15
-spelled major keys and their 15 relative minors (composer-fundamentals plan Task 15; handbook *Theory as algebra*).
-A failure is a finding in harmony, never a property to weaken.
+spelled major keys and their 15 relative minors (composer-fundamentals plan Task 15; handbook *Theory as algebra*);
+meter.Metre's beat groups and weights, and syncopation, over every meter it accepts (plan Task 26).
+A failure is a finding in harmony or meter, never a property to weaken.
 
 Run: /home/newub/w/vamp-interface/.venv-music/bin/python -I -m pytest tests/music_spec/test_theory_properties.py -q
 """
@@ -15,7 +16,10 @@ sys.path.insert(0, str(REPO))
 
 from music21 import interval, pitch  # noqa: E402
 
+from fractions import Fraction as F  # noqa: E402
+
 from scripts.music_spec.harmony import KeySpec, analyse, m21_chord, parse_key  # noqa: E402
+from scripts.music_spec.meter import Metre, m21_beat_strengths, syncopations  # noqa: E402
 from scripts.music_spec.spec import parse_chord  # noqa: E402
 from scripts.music_spec.styles import COMMON_PRACTICE as CP  # noqa: E402
 
@@ -175,3 +179,75 @@ def test_analyse_is_invariant_under_transposition_and_respelling(key, n):
         pytest.skip("double accidental")
     assert shape(moved, key) == shape(prog, home)
     assert analyse(moved, parse_key(key), CP).unconfirmed() == analyse(prog, parse_key(home), CP).unconfirmed()
+
+
+# ---------------------------------------------------------------- meter (Task 26)
+from test_meter import ALL_METERS, LEGACY, STRICT  # noqa: E402
+
+EVERY_METER = ALL_METERS + tuple((ts, None) for ts in LEGACY)
+LEVELS = (1.0, 0.75, 0.5, 0.25, 0.125)
+
+
+def weight_grid(m: Metre, step: F) -> dict:
+    return {k * step: m.weight(k * step) for k in range(int(m.bar_quarters / step))}
+
+
+@pytest.mark.parametrize("ts,groups", EVERY_METER)
+def test_group_starts_partition_the_bar(ts, groups):
+    m = Metre(ts, groups)
+    starts = list(m.group_starts)
+    ends = starts[1:] + [m.bar_quarters]
+    assert starts[0] == 0 and all(a < b for a, b in zip(starts, ends))          # ordered, non-empty, inside the bar
+    assert sum(b - a for a, b in zip(starts, ends)) == m.bar_quarters == F(4 * m.n, m.d)
+    if groups:
+        assert [b - a for a, b in zip(starts, ends)] == [F(int(g), m.d) * 4 for g in groups.split("+")]
+    w = weight_grid(m, F(1, 12))
+    assert set(w.values()) <= set(LEVELS) and w[0] == 1.0
+    assert [p for p, x in w.items() if x == 1.0] == [0]                          # one downbeat
+    assert all(w[s] >= 0.5 for s in starts)                                       # every group start is a beat
+
+
+@pytest.mark.parametrize("ts,groups", STRICT)
+def test_weight_rank_equivalent_to_music21_on_sixteenths(ts, groups):
+    ours, theirs = weight_grid(Metre(ts, groups), F(1, 4)), m21_beat_strengths(ts, groups, F(1, 4))
+    assert ours.keys() == theirs.keys()
+    assert all((ours[a] < ours[b]) == (theirs[a] < theirs[b]) for a in ours for b in ours)
+
+
+@pytest.mark.parametrize("step", [F(1, 4), F(1, 12)])
+@pytest.mark.parametrize("ts,groups", ALL_METERS)
+def test_weight_never_inverts_music21(ts, groups, step):
+    ours, theirs = weight_grid(Metre(ts, groups), step), m21_beat_strengths(ts, groups, step)
+    assert ours.keys() == theirs.keys()
+    assert not [(a, b) for a in ours for b in ours if ours[a] < ours[b] and theirs[a] > theirs[b]]
+
+
+def test_hemiola_is_a_regrouping_of_the_same_span():
+    six, three = Metre("6/8"), Metre("3/4")
+    assert six.bar_quarters == three.bar_quarters == 3
+    assert list(six.group_starts) == [0, F(3, 2)] and list(three.group_starts) == [0, 1, 2]
+    assert six.weight(F(3, 2)) > six.weight(1) and three.weight(1) > three.weight(F(3, 2))   # 2x3 against 3x2
+
+
+DURS = (F(1, 4), F(1, 3), F(1, 2), F(2, 3), F(1), F(3, 2), F(2))
+
+
+@pytest.mark.parametrize("ts,groups", ALL_METERS)
+def test_syncopation_size_is_the_weight_gain_exactly_when_held_across(ts, groups):
+    m = Metre(ts, groups)
+    bq = m.bar_quarters
+
+    def metre_at(t):
+        return (t // bq) * bq, m
+
+    def w(t):
+        return m.weight(t - (t // bq) * bq)
+    for k in range(int(bq * 12)):
+        o = F(k, 12)
+        for d in DURS:
+            inside = [F(j, 12) for j in range(k + 1, int((o + d) * 12) + 1) if F(j, 12) < o + d]
+            gain = max([w(t) for t in inside], default=0.0) - w(o)
+            got = syncopations([(o, d)], metre_at)
+            assert bool(got) == (gain > 0), (o, d)
+            if got:
+                assert got[0].size == gain > 0 and w(got[0].crossed) - w(o) == gain and o < got[0].crossed < o + d

@@ -7,6 +7,8 @@ import re
 import sys
 from pathlib import Path
 
+import pytest
+
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO))
 
@@ -52,3 +54,48 @@ def test_a_major_seventh_lost_in_export_is_reported(tmp_path):
     assert "<kind>major-seventh</kind>" in text
     path.write_text(text.replace("<kind>major-seventh</kind>", "<kind>dominant</kind>", 1), encoding="utf-8")
     assert roundtrip_readings(spec, path) == ["chord 0: declared Imaj7, read I7"]
+
+
+# Task 26: the meter with its beat groups per bar (5/4 as 3+2 is written <beats>3+2</beats> and read back as 3/4+2/4)
+LEAD_FIVE_FOUR = """meter: 5/4
+groups: 3+2
+key: C
+bpm: 90
+lyrics: {lyr}
+% verse
+chords: C | G7 | C | G7
+the:E4:2 light:G4:4 is:F4:4 low:E4:8 ~:2
+the:D4:2 night:F4:4 is:E4:4 slow:C4:8 ~:2
+% bridge
+chords: C | G7 | C | G7
+the:E4:2 wind:G4:4 is:F4:4 cold:E4:8 ~:2
+the:D4:2 star:F4:4 is:E4:4 gold:C4:8 ~:2
+"""
+LEAD_SIX_EIGHT = """meter: 6/8
+key: C
+bpm: 90
+lyrics: {lyr}
+% verse
+chords: C | G7 | C | G7
+the:E4:1 light:G4:2 is:F4:3 low:E4:4 ~:2
+the:D4:1 night:F4:2 is:E4:3 slow:C4:4 ~:2
+% bridge
+chords: C | G7 | C | G7
+the:E4:1 wind:G4:2 is:F4:3 cold:E4:4 ~:2
+the:D4:1 star:F4:2 is:E4:3 gold:C4:4 ~:2
+"""
+
+
+@pytest.mark.parametrize("lead,want", [(LEAD_FIVE_FOUR, "<beats>3+2</beats>"), (LEAD_SIX_EIGHT, "<beats>6</beats>")])
+def test_meter_with_groups_round_trips(tmp_path, lead, want):
+    spec = compose_and_load(tmp_path, lead)
+    path = export(spec, tmp_path / "m.musicxml")
+    assert want in path.read_text(encoding="utf-8")
+    assert check_roundtrip(spec, path) == []
+
+
+def test_lost_grouping_is_named(tmp_path):
+    spec = compose_and_load(tmp_path, LEAD_FIVE_FOUR)
+    path = export(spec, tmp_path / "m.musicxml")
+    path.write_text(path.read_text(encoding="utf-8").replace("<beats>3+2</beats>", "<beats>5</beats>"), encoding="utf-8")
+    assert "meter at q0: declared 5/4 (3+2), read 5/4" in check_roundtrip(spec, path)

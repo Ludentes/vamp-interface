@@ -49,9 +49,10 @@ def to_score(spec):
                 m.insert(t0 - start, key.Key(m21_name(k0.tonic), written_mode(k0)))
         if bi == 0:
             m.insert(0, tempo.MetronomeMark(number=spec.bpm, referent=note.Note(type="quarter")))
-        if mtr != last_meter:
-            m.insert(0, meter.TimeSignature(f"{mtr[0]}/{mtr[1]}"))
-            last_meter = mtr
+        groups = spec.metre_at(start).groups   # 5/4 as 3+2 is written <beats>3+2</beats>
+        if (mtr, groups) != last_meter:
+            m.insert(0, meter.TimeSignature(f"{groups or mtr[0]}/{mtr[1]}"))
+            last_meter = (mtr, groups)
         end = start + length
         t = start
         for n in [n for n in spec.notes if n.onset < end - 1e-9 and n.onset + n.dur > start + 1e-9]:
@@ -143,8 +144,8 @@ def chord_symbol(c):
 
 
 def check_roundtrip(spec, path: Path) -> list[str]:
-    """Read the file back: same pitches, same total sounding length, same syllables in order, and every declared
-    key (tonic and mode) at its start."""
+    """Read the file back: same pitches, same total sounding length, same syllables in order, every declared
+    key (tonic and mode) at its start, and every bar's meter with its beat groups where it changes."""
     from music21 import converter
     back = converter.parse(str(path))
     notes = [n for n in back.parts[0].recurse().notes if n.isNote]
@@ -163,6 +164,39 @@ def check_roundtrip(spec, path: Path) -> list[str]:
     if got != want:
         problems.append(f"syllables differ after the round trip ({len(got)} vs {len(want)})")
     problems += key_problems(spec, back)
+    problems += meter_problems(spec, back)
+    return problems
+
+
+def _label(ts: str, groups: str | None) -> str:
+    return f"{ts} ({groups})" if groups else ts
+
+
+def _read_meters(back) -> list[tuple[float, str]]:
+    """[(offset in quarters, "5/4 (3+2)")] of the time signatures in the re-imported first part; music21 reads
+    <beats>3+2</beats> as the summed signature "3/4+2/4"."""
+    from music21 import meter
+    out = []
+    for ts in back.parts[0].recurse().getElementsByClass(meter.TimeSignature):
+        parts = ts.ratioString.split("+")
+        groups = "+".join(x.split("/")[0] for x in parts) if len(parts) > 1 else None
+        out.append((float(ts.getOffsetInHierarchy(back.parts[0])), _label(f"{ts.numerator}/{ts.denominator}", groups)))
+    return out
+
+
+def meter_problems(spec, back) -> list[str]:
+    """"meter at q{t}: declared {m}, read {m2}" for each bar whose meter or beat grouping changes (and the first)
+    when the file does not carry that time signature, with its groups, at the bar's start."""
+    read = _read_meters(back)
+    problems, last = [], None
+    for start, _, _ in spec.bars:
+        m = spec.metre_at(start)
+        if (m.ts, m.groups) == last:
+            continue
+        last = (m.ts, m.groups)
+        got = next((name for off, name in read if abs(off - start) < 1e-6), "none")
+        if got != _label(m.ts, m.groups):
+            problems.append(f"meter at q{start:g}: declared {_label(m.ts, m.groups)}, read {got}")
     return problems
 
 

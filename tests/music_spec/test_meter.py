@@ -4,7 +4,7 @@ from fractions import Fraction as F
 
 import pytest
 
-from scripts.music_spec.meter import Metre, hyper_weight, m21_beat_strengths
+from scripts.music_spec.meter import Metre, hyper_weight
 
 OLD = ("2/4", "3/4", "4/4", "6/8", "12/8")
 LEGACY = ("1/4", "2/8", "3/8", "4/8", "5/8", "7/8", "9/8")       # the yue2 drafts' meters and their neighbours
@@ -37,10 +37,6 @@ def grid(m: Metre, step: F) -> dict:
     return {k * step: m.weight(k * step) for k in range(int(m.bar_quarters / step))}
 
 
-def m21_beatstrength_grid(ts: str, groups: str | None, step: F) -> dict:
-    return m21_beat_strengths(ts, groups, step)
-
-
 @pytest.mark.parametrize("ts", OLD + LEGACY)
 def test_ungrouped_meters_reproduce_spec_metric_weight(ts):
     old = OLD_GRIDS[ts]
@@ -66,19 +62,7 @@ def test_constructor_is_cached():
     assert Metre("4/4") is Metre("4/4") and Metre("5/4", "3+2") is not Metre("5/4", "2+3")
 
 
-@pytest.mark.parametrize("ts,groups", STRICT)
-def test_rank_equivalent_to_music21(ts, groups):
-    ours, theirs = grid(Metre(ts, groups), F(1, 4)), m21_beatstrength_grid(ts, groups, F(1, 4))   # sixteenth grid
-    assert ours.keys() == theirs.keys()
-    assert all((ours[a] < ours[b]) == (theirs[a] < theirs[b]) for a in ours for b in ours)
-
-
-@pytest.mark.parametrize("step", [F(1, 4), F(1, 12)])
-@pytest.mark.parametrize("ts,groups", ALL_METERS)
-def test_never_inverts_music21(ts, groups, step):
-    ours, theirs = grid(Metre(ts, groups), step), m21_beatstrength_grid(ts, groups, step)
-    assert ours.keys() == theirs.keys()
-    assert not [(a, b) for a in ours for b in ours if ours[a] < ours[b] and theirs[a] > theirs[b]]
+# Rank equivalence with music21 and never an inversion: tests/music_spec/test_theory_properties.py (plan Task 26).
 
 
 def test_grouped_meters():

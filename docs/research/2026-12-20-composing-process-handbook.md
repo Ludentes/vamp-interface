@@ -68,7 +68,7 @@ Every device the validators name is a formula on the **line of fifths** (C = 0, 
 a note's place is its letter's place plus 7 per sharp) or on the bar's tree of beat groups. Semitones are the
 fifths mod 12 (×7), so two spellings 12 fifths apart (B and Cb) sound the same and read differently. The code calls
 music21 and `scripts/music_spec/harmony.py`; the formulas say what they compute, and each row names the property
-test that holds the code to it (`tests/music_spec/test_theory_properties.py`, run over all 15 spelled major keys and their 15 relative minors; source: the
+test that holds the code to it (`tests/music_spec/test_theory_properties.py`, run over all 15 spelled major keys and their 15 relative minors, and over every meter `Metre` accepts; source: the
 *Glossary: device names as algebra* in `2026-12-21-music-frameworks-comparison.md`). The formulas are for Kirill's
 review.
 
@@ -86,9 +86,9 @@ review.
 | Transposition, respelling | moving every root, bass and the key by the same number of fifths leaves every figure, kind and target unchanged, also across enharmonic keys (Gb and F#) | `test_analyse_is_invariant_under_transposition_and_respelling` |
 | Declared key, local key | the key the plan, lead sheet or sidecar states (tonic + mode); the local key is the declared key in force at a time, changing only at a declared change. Never estimated | (`test_keys.py`) |
 | Chord reading | (degree, alteration, quality, inversion, kind, function, target, confirmed) of a symbol in its local key and context | (`test_harmony.py`) |
-| Metre | a bar's time signature as an ordered partition into beat groups (5/4 = 3+2, 7/8 = 2+2+3); position weights by depth: downbeat 1, group start 0.75, beat 0.5, division 0.25, subdivision 0.125 | added with the meter slice (plan Task 26) |
-| Hemiola | a regrouping of the same span (3×2 against 2×3) | meter slice (Task 26) |
-| Syncopation, push | a sung onset at a weaker position held across a stronger one; its size is the weight difference; a push is one of at most an eighth onto a beat | meter slice (Task 26) |
+| Metre | a bar's time signature as an ordered partition into beat groups (5/4 = 3+2, 7/8 = 2+2+3), `scripts/music_spec/meter.py`; position weights by depth: downbeat 1, group start 0.75, beat 0.5, division 0.25, subdivision 0.125. The groups partition the bar; the weights never invert music21's `beatStrength` (sixteenth and triplet-eighth grids) and rank exactly as it does for 2/4, 3/4, 4/4, 6/8, 12/8 and 5/4 as 3+2 or 2+3. ACE's time-signature field takes 2, 3, 4 or 6; the caption names the real meter ("in 5/4") | `test_group_starts_partition_the_bar`, `test_weight_never_inverts_music21`, `test_weight_rank_equivalent_to_music21_on_sixteenths` |
+| Hemiola | a regrouping of the same span (3×2 against 2×3): 6/8 and 3/4 fill three quarters, 6/8 in two dotted-quarter groups, 3/4 in three quarter beats | `test_hemiola_is_a_regrouping_of_the_same_span` |
+| Syncopation, push | a note at a weaker position held across a stronger one (Longuet-Higgins and Lee); its size is weight(strongest position crossed) − weight(onset), > 0 exactly when it is held across one; notes inside a style's named pattern are not charged. The score still counts today's rule: an onset of weight ≤ 0.25 held past the next beat. A push is a stressed syllable felt on the beat up to the style's push offsets later (electro swing: an eighth or a sixteenth) | `test_syncopation_size_is_the_weight_gain_exactly_when_held_across` (and `test_syncopation.py`, `test_push_rule.py`) |
 | Feel (swing, laid-back) | the timing map applied at render time: a beat-local map (swing ratio, shuffle) plus a constant shift | performance slice (Task 35) |
 | Motif transposition, inversion, retrograde | translation, negation and time reversal on the pitch line | (not yet tested) |
 
