@@ -8,6 +8,10 @@ Major documentation changes, newest first. Research docs are append-only evidenc
 
 
 
+## 2026-12-21 — RU main song on G4
+
+- New `docs/research/2026-12-21-ace-ru-main-g4-guide.md`: one G4 guide can serve the main song in both languages, pending a buzz check by ear. Topic index and backlog updated.
+
 ## 2026-12-21 — Synthetic voice in covers
 
 - New `docs/research/2026-12-21-synthetic-voice-in-covers.md`: diagnosis, ACE control inventory, studio chain for the guide, ranked ideas. Topic index updated.

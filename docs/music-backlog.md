@@ -33,7 +33,9 @@ when it is done.
   `docs/research/sources/2026-12-21-guide-voice/`). Retest at K=2 on full songs what K=0 excerpts rejected: the EN guide
   with RU lyrics (kappa 0.36 vs 0.455) and a scat guide whose syllables start where ours do ("la", hum and flute lost
   the words because ACE takes its syllable plan from the guide).
-- **Russian main song on the G4 guide with K=2** (4 seeds): if it works, one guide height serves both languages.
+- **Listen to the RU main song on G4** (`exp_output/music_symbolic/finals/mp3_ru_g4/`): buzz, opening words, top C5,
+  guide leak. If buzz is inaudible, main song on G4 in both languages. Done: `docs/research/2026-12-21-ace-ru-main-g4-guide.md`.
+- **Low start level on G4 guides** (both languages): try a G4 guide with a 1-bar piano intro.
 - **Buzz** (provisional gate) fails in most K=2 takes; not investigated.
 - **Old nocturne captions name a composer** (`exp_output/final_v3/scripts/ace_common.py`); rewrite as a style description.
 - **Alternative bridge words:** sung on our tune but without words in most seeds; try the 2-bar hook draft
