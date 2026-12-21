@@ -145,7 +145,7 @@ def stage_vocal(ctx: Ctx) -> dict:
     if vs.consonant_min_ms > 0:
         lengthen = None if vs.consonant_classes == "all" else (voice.RU_VOICED if lang == "ru" else voice.EN_VOICED)
         offsets = voice.consonant_offsets(p2, vowels, vs.consonant_min_ms, lengthen)
-    edits = {"curves": vs.curves, "note_exp": vs.note_exp, "offsets": offsets}
+    edits = voice.render_edits(vs, offsets)
     (ou / "edits.json").write_text(json.dumps(edits, ensure_ascii=False, indent=1))
     harness(ctx, ["--in", ctx.out / "midi" / "vocal.mid", "--out-dir", ou, "--name", "vocal",
                   "--phonemizer", phon, "--edits", ou / "edits.json"] + singer_args(vs), "vocal")

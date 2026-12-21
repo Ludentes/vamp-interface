@@ -149,3 +149,28 @@ def test_qc_click_on_consonant_release_is_not_a_click():
     # (review of 33f720f: the window was [stop start -150 ms, +30 ms]).
     assert qc.consonant_onsets(ph, [36.920, 44.522, 44.590, 50.05]) == [36.920, 44.590]
     assert qc.onset_phoneme("en/k") and not qc.onset_phoneme("AP") and not qc.onset_phoneme("ru/s")
+
+
+# ---------------------------------------------------------------- DiffSinger pitch model (guide-pitch P1)
+def test_render_edits_default_is_unchanged():
+    # default off: the harness edits file keeps exactly the three keys it always had, so default renders stay
+    # byte-identical (guide-voice research 2026-12-21, spike P1)
+    vs = voice.VoiceSettings(curves={"tenc": -20}, note_exp={"clr": 4})
+    e = voice.render_edits(vs, [{"note": 1, "index": 0, "offset": -5}])
+    assert list(e) == ["curves", "note_exp", "offsets"]
+    assert e == {"curves": {"tenc": -20}, "note_exp": {"clr": 4}, "offsets": [{"note": 1, "index": 0, "offset": -5}]}
+    assert "load_rendered_pitch" not in vs.as_dict()
+
+
+def test_render_edits_load_rendered_pitch(tmp_path):
+    p = tmp_path / "v.json"
+    p.write_text(json.dumps({"singer": "Awata Weak v3", "note_exp": {"clr": 4}, "load_rendered_pitch": True,
+                             "curves": {"pexp": 60}}))
+    vs = voice.load_settings(p, "en")
+    assert vs.load_rendered_pitch is True
+    e = voice.render_edits(vs, [])
+    assert e["load_rendered_pitch"] is True and e["curves"] == {"pexp": 60}
+    assert vs.as_dict()["load_rendered_pitch"] is True
+    # defaults and presets keep it off
+    assert voice.load_settings(None, "en").load_rendered_pitch is False
+    assert voice.load_settings("v1", "ru").load_rendered_pitch is False

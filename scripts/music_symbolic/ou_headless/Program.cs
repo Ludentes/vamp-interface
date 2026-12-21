@@ -8,7 +8,11 @@
 //              [--no-render]
 //              [--edits FILE.json]         {"curves": {"tenc": 20, "velc": 80, ...}  constant curve value over every voice part,
 //                                           "note_exp": {"clr": 4}  per-note expression on every phoneme (voice colour index),
-//                                           "offsets": [{"note": I, "index": K, "offset": TICKS}]  phoneme position overrides}
+//                                           "offsets": [{"note": I, "index": K, "offset": TICKS}]  phoneme position overrides,
+//                                           "load_rendered_pitch": true  run the voicebank's pitch model on every voice
+//                                                                        part before rendering (OpenUtau's "Load rendered
+//                                                                        pitch"; expressiveness from the "pexp" curve);
+//                                                                        NAME.ustx is then saved again with the PITD curve}
 // Writes DIR/NAME.import.json (notes + tempos exactly as OpenUtau's importer produced them),
 // DIR/NAME.ustx, DIR/NAME.phonemes.json (phonemizer output per note) and DIR/NAME.wav (unless --no-render).
 // Uses OpenUtau's own importers, phonemizer and render path; no weights are touched directly.
@@ -128,6 +132,32 @@ static class Program {
         }
     }
 
+    static bool WantsRenderedPitch(string editsPath) {
+        using var js = JsonDocument.Parse(File.ReadAllText(editsPath));
+        return js.RootElement.TryGetProperty("load_rendered_pitch", out var v) && v.ValueKind == JsonValueKind.True;
+    }
+
+    // OpenUtau's "Load rendered pitch" batch edit on every note of every voice part: the pitch model (with the pexp
+    // curve as its expressiveness input) predicts f0 per phrase and the edit writes it into PITD, relative to the base
+    // pitch. The edit is posted to the UI lane; pump until each part has a non-empty PITD curve and the work graph
+    // has rebuilt the render phrases from the edited document.
+    static void LoadRenderedPitchAll(OpenUtau.Core.WorkGraph.WorkGraphEngine wg) {
+        var doc = DocManager.Inst.ProjectDoc;
+        var ids = doc.Parts.OfType<VoicePartDoc>().Select(p => p.Id).ToList();
+        foreach (var id in ids) {
+            wg.TryGetRenderPhrases(id, out var before);
+            var t0 = DateTime.UtcNow;
+            new OpenUtau.Core.Editing.LoadRenderedPitch().Run(DocManager.Inst.ProjectDoc, id, Array.Empty<Guid>(), DocManager.Inst);
+            Pump(() => DocManager.Inst.ProjectDoc.Parts.OfType<VoicePartDoc>().First(p => p.Id == id)
+                          .FindCurve(OpenUtau.Core.Format.Ustx.PITD) is { IsEmpty: false }, 600, "rendered pitch");
+            Pump(() => wg.TryGetRenderPhrases(id, out var ph) && ph.Length > 0 && ph != before, 300, "phrases after pitch");
+            var curve = DocManager.Inst.ProjectDoc.Parts.OfType<VoicePartDoc>().First(p => p.Id == id).FindCurve(OpenUtau.Core.Format.Ustx.PITD)!;
+            Log.Information($"rendered pitch on part {id}: {curve.Xs.Length} PITD points in {(DateTime.UtcNow - t0).TotalSeconds:F1}s");
+        }
+        Thread.Sleep(500);
+        Pump(() => true, 1, "settle");
+    }
+
     static int Main(string[] args) {
         System.Text.Encoding.RegisterProvider(System.Text.CodePagesEncodingProvider.Instance);  // as OpenUtau's Program does
         Log.Logger = new LoggerConfiguration().MinimumLevel.Information().WriteTo.Console(standardErrorFromLevel: Serilog.Events.LogEventLevel.Verbose).CreateLogger();
@@ -225,6 +255,14 @@ static class Program {
         File.WriteAllText(Path.Combine(outDir, name + ".phonemes.json"),
             JsonSerializer.Serialize(new { tempos = doc.TimeAxis, notes = phon, errors = errs.Errors },
                 new JsonSerializerOptions { WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping }));
+
+        // 3b. Optional: the voicebank's DiffSinger pitch model writes the PITD curve (off unless the edits ask for it).
+        if (editsArg != null && WantsRenderedPitch(editsArg)) {
+            LoadRenderedPitchAll(wg);
+            doc = DocManager.Inst.ProjectDoc;
+            Ustx.Save(ustx, MutableProjectBridge.ToMutable(doc));
+            Log.Information($"Saved {ustx} with the rendered pitch");
+        }
 
         // 4. Render through OpenUtau's export path.
         if (render) {

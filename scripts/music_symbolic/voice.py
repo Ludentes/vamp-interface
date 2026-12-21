@@ -34,11 +34,27 @@ class VoiceSettings:
     hints: bool = True                   # the stress-override hint path (stress.py)
     singer: str = "CHiAKi v1.8.1"
     note_exp: dict[str, float] = field(default_factory=dict)   # e.g. {"clr": 4}: voice colour (subbank) index
+    # Run the voicebank's DiffSinger pitch model ("Load rendered pitch") before rendering, so the vocal gets the
+    # model's overshoot, drift and vibrato instead of OpenUtau's flat base pitch. Its expressiveness is the "pexp"
+    # curve (0-100, OpenUtau default 100). Off by default (guide-voice research 2026-12-21, spike P1).
+    load_rendered_pitch: bool = False
 
     def as_dict(self) -> dict:
-        return {"curves": self.curves, "unreduce": self.unreduce, "consonant_min_ms": self.consonant_min_ms,
-                "consonant_classes": self.consonant_classes, "hints": self.hints, "singer": self.singer,
-                "note_exp": self.note_exp}
+        d = {"curves": self.curves, "unreduce": self.unreduce, "consonant_min_ms": self.consonant_min_ms,
+             "consonant_classes": self.consonant_classes, "hints": self.hints, "singer": self.singer,
+             "note_exp": self.note_exp}
+        if self.load_rendered_pitch:   # only when on, so the default build logs stay as they were
+            d["load_rendered_pitch"] = True
+        return d
+
+
+def render_edits(vs: VoiceSettings, offsets: list[dict]) -> dict:
+    """The harness --edits content for the render pass. The load_rendered_pitch key is written only when it is on:
+    the default file is unchanged, and so is the default render."""
+    e = {"curves": vs.curves, "note_exp": vs.note_exp, "offsets": offsets}
+    if vs.load_rendered_pitch:
+        e["load_rendered_pitch"] = True
+    return e
 
 
 def unreduce_hints(song, effective: dict[int, list[str]], hints: dict[int, str], vowels: set[str]) -> dict[int, str]:
