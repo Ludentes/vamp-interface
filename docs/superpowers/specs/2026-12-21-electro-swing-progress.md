@@ -75,3 +75,14 @@ worktree. One entry per build step, appended as each step lands.
   maj, m, m6, m7: I, I6, I6/9, Imaj7, i, im6, im7; im(maj7) refused, as the research's final-chord rule says). A
   plain V triad is not a dominant here (dominant quality = a 7th chord), so a PAC needs V7. No extension entry for
   the plain minor triad (the table lists none). 432 passed; snapshot identical (`test_electro_swing.py`).
+
+## Step 6: handbook section and brief
+
+- Handbook: new section *Electro-swing* (form, chords, pushes, blue notes, patter); the *Styles* paragraph now
+  names both profiles and `styles.py`.
+- `staged_run`: a style's own handbook sections (beyond the common-practice ones) go into every stage's brief;
+  `style_limits()` adds the profile's non-default limits to *Limits of this style*; the plan format's bpm range
+  and meter list come from the profile. Probe
+  `exp_output/electro_swing/probes/brief_unchanged_for_common_practice.py 4aed027` shows the common-practice
+  brief is byte-identical to the pre-refactor one for every stage. 433 passed.
+- Not changed: the default `--song` text still describes the nocturne; an electro-swing run must pass `--song`.

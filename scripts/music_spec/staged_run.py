@@ -40,9 +40,9 @@ MODEL = "kimi-for-coding/k3.1-pro"  # the office key first (spend order); overri
 SONG = ("Verse 1 and chorus of a New Year song about Dasha, a CMS developer, in the style of a Chopin nocturne for "
         "intimate female voice and solo piano.")
 FORMATS = {
-    "plan": '{"meter": <meter>, "key": <key>, "bpm": <50-140>, "climax_line": <line number from 1>, '
-            '"lines": [{"bars": <1-4>, "group": <letter>}, ...]}  (one entry per lyric line; meter one of 2/4 3/4 '
-            "4/4 6/8 12/8; key like Eb, F#, Cm or Bbm, chosen for the song's character, not copied from any "
+    "plan": '{"meter": <meter>, "key": <key>, "bpm": <{bpm}>, "climax_line": <line number from 1>, '
+            '"lines": [{"bars": <1-4>, "group": <letter>}, ...]}  (one entry per lyric line; meter one of {meters}; '
+            "key like Eb, F#, Cm or Bbm, chosen for the song's character, not copied from any "
             "example; group a capital letter, primed (A') for the same melody with a different last bar)",
     "harmony": '{"lines": [{"chords": "Eb Cm | Ab Bb7", "cadence": "HC"}, ...]}  (bars separated by |, one or two '
                "chords per bar; chords may be triads, sevenths or extended (G9, G13, Cadd9, C6/9, Cmaj9, G7b9, G13sus4, "
@@ -60,9 +60,14 @@ STAGE_SECTION = {"plan": "Stage 1", "harmony": "Stage 2", "skeleton": "Stage 3",
 
 
 def handbook_sections(stage: str, style: staged.Style) -> str:
+    """The stage's own section; for harmony, skeleton and surface also the style's chord sections; and a style's
+    own sections (those beyond the common-practice ones, e.g. *Electro-swing*) for every stage."""
     text = HANDBOOK.read_text(encoding="utf-8")
     parts = re.split(r"\n(?=## )", text)
-    want = [STAGE_SECTION[stage]] + (list(style.handbook) if stage in ("harmony", "skeleton", "surface") else [])
+    common = staged.COMMON_PRACTICE.handbook
+    own = [h for h in style.handbook if h not in common]
+    want = [STAGE_SECTION[stage]] + ([h for h in style.handbook if h in common]
+                                     if stage in ("harmony", "skeleton", "surface") else []) + own
     return "\n\n".join(p.strip() for p in parts if any(p.startswith(f"## {w}") for w in want))
 
 
@@ -100,7 +105,49 @@ def limits(st: staged.Style) -> str:
             f"{st.max_leap}, whole range at most {st.max_range} semitones"
             + (f"\n- also chord tones: intervals {list(st.stable_extensions)} above the root" if st.stable_extensions else "")
             + ("\n- the leading tone rises to the tonic at V-I" if st.leading_tone_rises else "")
-            + ("\n- the seventh of a V7 in the melody falls by step" if st.seventh_falls else ""))
+            + ("\n- the seventh of a V7 in the melody falls by step" if st.seventh_falls else "")
+            + style_limits(st))
+
+
+def style_limits(st: staged.Style) -> str:
+    """The limits a style sets beyond common practice; empty for common practice (its brief is unchanged)."""
+    cp, out = staged.COMMON_PRACTICE, []
+    if st.meters != cp.meters or st.bpm_range != cp.bpm_range:
+        out.append(f"plan: meter {' or '.join(m for m in staged.METERS if m in st.meters)}, "
+                   f"{st.bpm_range[0]:g}-{st.bpm_range[1]:g} bpm")
+    if st.section_bars_multiple > 1:
+        out.append(f"plan: the bars of each lyric section add up to a multiple of {st.section_bars_multiple}")
+    if not st.start_on_tonic:
+        out.append("harmony: line 1 may start away from the home chord")
+    if st.role_needs_quality:
+        out.append("harmony: a dominant is a seventh chord (V7, not V); the ii is a predominant only as m7, ø7 "
+                   "or a minor triad")
+    extra = {k: v for k, v in st.roles.items() if cp.roles.get(k) != v}
+    if extra:
+        names = {1: "bII7", 10: "bVII7"}
+        out.append("harmony: also dominants: " + ", ".join(names.get(k, f"the chord on {k} semitones above the "
+                                                                          "tonic") for k in sorted(extra)))
+    if any(c.last_qualities for c in st.cadences.values()):
+        out.append("harmony: a closing cadence ends on a stable tonic form: "
+                   + ", ".join(sorted({q for c in st.cadences.values() if c.last_qualities
+                                       for q in c.last_qualities})) + " (chord quality)")
+    if st.extensions:
+        names = {1: "b9", 2: "9", 3: "#9", 5: "11", 6: "#11", 8: "b13", 9: "13 (6)"}
+        out.append("chord tones besides the chord's own, by quality: " + "; ".join(
+            f"{q}: {', '.join(names.get(i, str(i)) for i in iv)}" for q, iv in st.extensions.items()))
+    if st.blue_notes:
+        names = {3: "b3", 6: "b5", 10: "b7"}
+        out.append("blue notes (colour over tonic or dominant chords, passing by step elsewhere): "
+                   + "; ".join(f"{mode} key {', '.join(names.get(i, str(i)) for i in iv)}"
+                               for mode, iv in st.blue_notes.items()))
+    if st.push_offsets:
+        out.append(f"rhythm: pushes: a stressed syllable {' or '.join(f'{d:g}' for d in st.push_offsets)} "
+                   "eighth(s) before a beat, held over it (the next syllable not on that beat), counts as on the "
+                   f"beat and is sung against the chord on that beat; at most {st.max_push_share:.0%} of the "
+                   "song's stressed syllables pushed")
+    if st.min_syllable_s != cp.min_syllable_s:
+        out.append(f"rhythm: a sung syllable lasts at least {st.min_syllable_s:g} s")
+    return "".join("\n- " + x for x in out)
 
 
 def prompt(stage: str, lines, artifacts: dict, lang: str, idea: str, retry: tuple[str, list[str]] | None,
@@ -117,7 +164,9 @@ def prompt(stage: str, lines, artifacts: dict, lang: str, idea: str, retry: tupl
          "THEORY AND RULES FOR THIS STAGE (from our composing handbook; the checks listed are enforced by a "
          "program, so satisfy them exactly, then make it musical within them):\n" + handbook_sections(stage, st),
          "OUTPUT: one ```json block with exactly this shape, nothing after it:\n"
-         + FORMATS[stage].replace("{cadences}", " ".join(sorted(st.cadences)))]
+         + FORMATS[stage].replace("{cadences}", " ".join(sorted(st.cadences)))
+         .replace("{bpm}", f"{st.bpm_range[0]:g}-{st.bpm_range[1]:g}")
+         .replace("{meters}", " ".join(m for m in staged.METERS if m in st.meters))]
     if stalled:
         p.append("A PREVIOUS DRAFT OF THIS SONG STALLED LATER ON, because of choices made at this stage. Plan so "
                  "that it cannot happen again:\n" + stalled)

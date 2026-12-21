@@ -73,8 +73,10 @@ numeric limits (step share, leap sizes, range, stress on beats, share of short n
 (`staged_run.py --style`), the brief for each stage takes the profile's cadence list and handbook sections, and
 the checks read the same profile.
 
-Only `common_practice` exists (classical and pop harmony, the theory in this handbook). A new style is a new
-profile plus its own handbook sections (how its chords are built and resolve), added when a song needs it.
+Two profiles exist (`scripts/music_spec/styles.py`, which the checks and the scorers share): `common_practice`
+(classical and pop harmony, the theory in this handbook) and `electro_swing` (*Electro-swing*, below). A new
+style is a new profile plus its own handbook sections (how its chords are built and resolve), added when a song
+needs it; a style's own section goes into every stage's brief.
 Microtonal styles (quarter-tones, maqam) are out of scope for now: pitch is 12-tone MIDI in the spec, the
 scorer, the phrase checker and its corpora and the preview, and ACE-Step and YuE2 were trained on 12-tone
 music. The symbolic route could carry them: DiffSinger reads fractional MIDI pitch and OpenUtau carries it via
@@ -189,3 +191,49 @@ findings have regression tests in `tests/music_spec/test_scorer.py`). Still open
   beat window, the share of skeleton notes that may be missed, the bpm and bar limits, "start on I", the
   major/minor degree tables, and the `similar_lines` thresholds. The brief states the profile's numbers in a
   *Limits of this style* block that overrides the handbook's common-practice numbers.
+
+## Electro-swing
+
+The `electro_swing` profile (`scripts/music_spec/styles.py`; design
+`docs/superpowers/specs/2026-12-21-electro-swing-profile-design.md`; research
+`sources/2026-12-21-jazz-style/report.md`, *Rules for our jazz profile*). Swing-era melody and harmony over a
+house beat: four on the floor at 115–130 bpm (122 is a good default), clap on 2 and 4, horn and piano stabs. The
+drums and the backbeat live in the accompaniment; the melody's beat weights stay as in every other style (beat 1
+strongest, then 3, then 2 and 4).
+
+**Form.** 4/4 only. Each lyric section's bars add up to a multiple of 8 (a 4-line verse of 2-bar lines is 8
+bars). Hooks are short lines that repeat unchanged: let the chorus hook come back word for word and note for
+note, and keep its range small; repetition is the genre's glue. Intros and breakdowns are instrumental and are
+added by the guide builder, not planned here.
+
+**Chords.** Minor keys suit the genre best, but major is allowed. The vocabulary: i, im6, im7, iv, ivm6, V7,
+V7b9, bVI7, VI7, I6, I6/9, a dim7 as a passing chord, and V7/V. Loops of 2 to 4 chords over 2, 4 or 8 bars,
+repeated. Rules the checks apply:
+- a dominant is a seventh chord: write V7 (or V7b9, V9, V13), not V; bII7 (the tritone substitute) and bVII7
+  (the backdoor dominant) also count as dominants;
+- the ii is a predominant only as m7, ø7 or a minor triad (Dm7, Dm7b5, Dm in C);
+- a closing cadence (PAC) is a dominant seventh then a stable tonic: i, im6, im7, I, I6, I6/9 or Imaj7 (not
+  im(maj7)); a half cadence ends on V7; the first line starts on the tonic (a vamp starts on i);
+- extensions are chord tones by quality: over major chords the 9th, 6th and #11; over dominant chords the 9th
+  and 13th; over m7 the 9th and 11th; over m6 the 9th; over dim7 none;
+- the leading tone need not rise (it may stay, as the 7th of Imaj7); the seventh of a dominant still falls by
+  step.
+
+**Pushes.** A stressed syllable sung an eighth or a sixteenth before a beat, and held over it, is heard on that
+beat: it counts as on the beat for the stress rule and for the downbeat rule. For a push:
+- put it just before beat 1 or beat 3 (the strong beats; before 2 and 4 also counts, but sounds weaker);
+- the next syllable must not start on that beat (hold the pushed syllable, or rest through the beat);
+- sing a tone of the chord that arrives on the beat: a pushed note is judged against the next chord, not the one
+  under its onset;
+- keep pushes a minority: at most 30 % of the song's stressed syllables (lines are free; the cap counts the whole
+  song).
+In the rhythm notation a push over the barline of a 2-bar line looks like `~2 2 2 1 7 ~2`: the stressed fourth
+syllable starts on eighth 7, the "and" of beat 4, and is held into bar 2, so it is heard on bar 2's downbeat.
+
+**Blue notes.** Swing melody bends the 3rd, 5th and 7th of the key flat. In a major key b3, b5 and b7, in a
+minor key b5, are colour: over a tonic or dominant chord they may sit on a beat and be held, like an extension;
+over other chords they are passing notes and move by step. Use them on a few held notes, mostly the b3 over a
+major tonic or the b5 as a passing note.
+
+**Patter.** Swing lyrics move fast: a syllable may be as short as 0.11 s (a sixteenth at 130 bpm is 0.115 s),
+so short runs of sixteenths are fine; the share of notes shorter than an eighth stays at most 20 %.

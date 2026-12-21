@@ -170,3 +170,20 @@ def test_sixteenth_syllable_passes_rhythm_and_g5_under_electro_swing(tmp_path):
     b = copy.deepcopy(a)
     b["style"] = "common_practice"
     assert any("lasts 0.12 s at 125 bpm" in x for x in staged.validate_rhythm(L, b))
+
+
+# ---- the brief ----------------------------------------------------------------------------------------------
+
+def test_brief_carries_the_profile_limits_and_its_handbook_section():
+    from scripts.music_spec import staged_run
+    lines = staged.facts(REPO / "data/song_spec/lyrics/umka.v3.en.txt")
+    for stage in staged.STAGES:
+        p = staged_run.prompt(stage, lines, {"style": "electro_swing"}, "en", "", None)
+        assert "## Electro-swing" in p, stage
+        assert "115-130 bpm" in p and "multiple of 8" in p and "at most 30% of the song's stressed" in p
+        assert "a sung syllable lasts at least 0.11 s" in p and "blue notes" in p and "bII7, bVII7" in p
+    plan = staged_run.prompt("plan", lines, {"style": "electro_swing"}, "en", "", None)
+    assert '"bpm": <115-130>' in plan and "meter one of 4/4;" in plan
+    cp = staged_run.prompt("plan", lines, {"style": "common_practice"}, "en", "", None)
+    assert '"bpm": <50-140>' in cp and "meter one of 2/4 3/4 4/4 6/8 12/8;" in cp
+    assert "## Electro-swing" not in cp and "blue notes" not in cp
