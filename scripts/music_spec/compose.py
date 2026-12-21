@@ -14,7 +14,9 @@ ties, accidental spelling, chord placement inside held notes). Source format (*.
     ~:16
     % verse
     chords: Eb | Cm Ab | Bb7 | Eb          # one entry per bar; "Cm Ab" splits the bar in halves
-    втём:G4:3 ных:F4:1 ~:2 за:Eb4:2 ...    # syllable:pitch:eighths ; "_" melisma ; "~:2" rest
+    втём:G4:3 ных:F4:1 ~:2 за:Eb4:2 ...    # syllable:pitch:eighths ; "_" melisma ; "~:2" rest ; 2/3 a
+                                           # triplet eighth: the ABC gets the nearest 32nds, the sidecar
+                                           # "timing" the exact onsets and lengths (quarters)
     ...                                    # one lyric line per text line
     repeat: chorus                         # song form: an earlier section again (barline to barline);
                                            # the lyric file must write the repeated lines out again
@@ -121,9 +123,10 @@ def parse_lead(text: str):
                 continue
             syl, pitch, dur = tok.rsplit(":", 2) if tok.count(":") >= 2 else (tok.split(":")[0], None, tok.split(":")[1])
             units = Fraction(dur) * 4
-            if units.denominator != 1 or units <= 0:
-                raise ValueError(f"{tok!r}: durations must be whole 32nds (eighths in steps of 0.25)")
-            units = int(units)
+            if units.denominator not in (1, 3) or units <= 0:
+                raise ValueError(f"{tok!r}: durations must be whole 32nds (eighths in steps of 0.25) or triplets "
+                                 "(2/3, 4/3, 1/3 of an eighth)")
+            units = int(units) if units.denominator == 1 else units
             if syl == "~" or pitch is None:
                 events.append((units, None, None, None))
             else:
@@ -134,12 +137,32 @@ def parse_lead(text: str):
     return head, sections, events, chords, keys
 
 
+def round_tuplets(events):
+    """Triplet durations (units with denominator 3) onto the ABC's 32nd grid: each event's start and end rounded,
+    so every position that was on the grid (beats, barlines) stays and each beat's sum stays exact. -> (events in
+    whole 32nds, sidecar timing [[onset_q, dur_q] as fraction strings] of the vocal notes, or None without
+    triplets)."""
+    if all(isinstance(e[0], int) for e in events):
+        return events, None
+    out, timing, pos = [], [], Fraction(0)
+    for units, pitch, syl, line in events:
+        a, b = round(pos), round(pos + units)
+        if b <= a:
+            raise ValueError(f"a triplet of {units / 4} eighths is too short for the ABC's 32nd grid")
+        out.append((b - a, pitch, syl, line))
+        if pitch is not None:
+            timing.append([str(pos / 8), str(Fraction(units) / 8)])
+        pos += units
+    return out, timing
+
+
 def build(text: str) -> tuple[str, dict]:
     head, sections, events, chords, key_changes = parse_lead(text)
     n, d = map(int, head["meter"].split("/"))
     if "groups" in head:   # beat grouping: the ABC writes the plain M:, the sidecar the grouping
         Metre(f"{n}/{d}", head["groups"])   # an unaccepted grouping fails here, naming the accepted forms
     bar_units = 32 * n // d
+    events, timing = round_tuplets(events)
     total = sum(e[0] for e in events)
     if total % bar_units:
         events.append((bar_units - total % bar_units, None, None, None))
@@ -210,6 +233,8 @@ def build(text: str) -> tuple[str, dict]:
         side["style"] = head["style"]
     if "groups" in head:
         side["meter_groups"] = [[0.0, head["groups"]]]
+    if timing:   # triplets: the exact onset and duration of every vocal note, in quarters
+        side["timing"] = timing
     if len(keys) > 1 or any(k.mode not in ("major", "minor") for _, k in keys):  # a mode or a key change
         side["keys"] = [[u / 8, str(k)] for u, k in keys]
     if any(native_symbol(sym) != sym for sym in chord_at.values()):  # extended chords: keep the full symbols

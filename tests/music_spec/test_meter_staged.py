@@ -125,3 +125,117 @@ def test_groups_survive_the_shift(tmp_path):
     s.meter_groups = [(0.0, "3+2"), (10.0, "2+3")]
     out = _shift_spec(s, 0, 10.0, 2, 0, s.key, [])
     assert out.meter_groups == [(0.0, "3+2"), (20.0, "2+3")] and out.metre_at(13.0).group_starts == (0, 3)
+
+
+# ---- Task 22: triplets ---------------------------------------------------------------------------------------
+
+from fractions import Fraction as F  # noqa: E402
+
+from scripts.music_spec.meter import Metre  # noqa: E402
+
+TRIPLET = "~4 2/3 2/3 2/3 8 ~2"          # the, light, is as triplet eighths on beat 3; low on beat 4, held
+
+
+def triplet_arts(r1=TRIPLET):
+    return {"plan": {"meter": "4/4", "key": "C", "bpm": 90, "climax_line": 1,
+                     "lines": [{"bars": 2, "group": "A"}, {"bars": 2, "group": "B"}]},
+            "harmony": {"lines": [{"chords": "C | G", "cadence": "HC"}, {"chords": "G7 | C", "cadence": "PAC"}]},
+            "skeleton": {"lines": [{"notes": "E4 | D4"}, {"notes": "D4 | C4"}]},
+            "rhythm": {"lines": [{"rhythm": r1}, {"rhythm": "~2 2 2 2 | 6 ~2"}]},
+            "surface": {"lines": [{"pitches": "E4 F4 G4 D4"}, {"pitches": "D4 F4 E4 C4"}]}}
+
+
+def triplet_draft(tmp_path):
+    L, lyr = lines2(tmp_path)
+    lead = staged.assemble(L, triplet_arts(), str(lyr), "triplet")
+    return write_draft(tmp_path, lead, "trip")
+
+
+def test_old_rhythm_tokens_unchanged():
+    assert staged.parse_rhythm("3 1 ~2 _1 0.25 1.5") == [("n", 3.0), ("n", 1.0), ("~", 2.0), ("_", 1.0),
+                                                        ("n", 0.25), ("n", 1.5)]
+    assert staged.parse_rhythm("2/3 ~4/3 _1/3") == [("n", F(2, 3)), ("~", F(4, 3)), ("_", F(1, 3))]
+
+
+def test_rhythm_rejects_other_fractions():
+    for tok in ("2/5", "0.3", "5/3"):
+        try:
+            staged.parse_rhythm(tok)
+        except ValueError as e:
+            assert "2/3" in str(e)
+        else:
+            raise AssertionError(tok)
+
+
+def test_triplet_line_roundtrips_exactly(tmp_path):
+    path, abc, side = triplet_draft(tmp_path)
+    assert side["timing"][:4] == [["2", "1/3"], ["7/3", "1/3"], ["8/3", "1/3"], ["3", "4"]]   # quarters
+    s = load_draft(path)
+    on = [n.onset for n in s.notes[:4]]
+    assert all(abs(o - k / 3) < 1e-9 for o, k in zip(on, (6, 7, 8, 9)))
+    assert abs(s.notes[0].dur - 1 / 3) < 1e-9 and s.notes[3].dur == 4.0
+    assert score_spec.gates(s)["G0_parse"] is None
+    # the ABC itself has the nearest 32nd grid, each beat's sum exact
+    from scripts.music_spec.spec import from_abc
+    raw = from_abc(abc)
+    assert [n.onset for n in raw.notes[:4]] == [2.0, 2.375, 2.625, 3.0]
+    # MIDI keeps them exact: ticks 0, 160, 320 from the first triplet note
+    import mido
+    from scripts.music_symbolic import midi_io
+    from scripts.music_symbolic.score import build_song
+    song = build_song(s)
+    out = tmp_path / "v.mid"
+    written = midi_io.write_vocal_midi(song.vocal, [(0.0, 90.0)], {}, out)
+    t, ons = 0, []
+    for msg in mido.MidiFile(str(out)).tracks[0]:
+        t += msg.time
+        if msg.type == "note_on":
+            ons.append(t)
+    i = next(k for k, w in enumerate(written) if w["kind"] == "word")   # after the opening breath
+    assert [x - ons[i] for x in ons[i:i + 4]] == [0, 160, 320, 480]
+
+
+def test_timing_survives_build_song(tmp_path):
+    from scripts.music_symbolic.score import build_song
+    s = load_draft(triplet_draft(tmp_path)[0])
+    song = build_song(s)
+    dt = song.intro_q
+    assert all(abs(a.onset + dt - b.onset) < 1e-9 and abs(a.dur - b.dur) < 1e-9
+               for a, b in zip(s.notes, song.spec.notes))
+    assert abs(song.spec.notes[1].onset - song.spec.notes[0].onset - 1 / 3) < 1e-9
+
+
+def test_triplet_must_fill_its_beat():
+    def row(text):
+        t, out = F(0), []
+        for kind, d in staged.parse_rhythm(text):
+            out.append((t, d, kind, None))
+            t += F(d)
+        return out
+    m = Metre("4/4")
+    assert staged.tuplet_problems(row(TRIPLET), m) == []
+    assert staged.tuplet_problems(row("~5 1/3 1/3 1/3 9"), m) == []          # a sixteenth triplet on a division
+    assert staged.tuplet_problems(row("~4 4/3 4/3 4/3 6"), m) == []          # triplet quarters over two beats
+    msg = "line 2: a triplet group must start on a beat or a division and fill it exactly"
+    assert staged.tuplet_problems(row("~4 2/3 2/3 2/3 2/3 8"), m, 2) == [msg]   # four: ends off the grid
+    assert staged.tuplet_problems(row("~4.5 2/3 2/3 2/3 7.5 ~2"), m, 2) == [msg]   # starts off a division
+
+
+def test_validate_rhythm_names_a_bad_triplet(tmp_path):
+    L, _ = lines2(tmp_path)
+    v = staged.validate_rhythm(L, triplet_arts("~4.5 2/3 2/3 2/3 7.5 ~2"))
+    assert "line 1: a triplet group must start on a beat or a division and fill it exactly" in v
+
+
+def test_timing_disagreement_named(tmp_path):
+    path, _, side = triplet_draft(tmp_path)
+    side["timing"][1] = ["11/4", "1/3"]         # 3/8 quarter off the ABC's 2.375: more than a 32nd
+    path.with_suffix(".lyrics.json").write_text(json.dumps(side), encoding="utf-8")
+    g0 = score_spec.gates(load_draft(path))["G0_parse"]
+    assert g0 and "sidecar timing differs from the ABC by more than a 32nd at note 2" in g0
+
+
+def test_no_timing_without_tuplets(tmp_path):
+    _, lyr = lines2(tmp_path)
+    _, _, side = write_draft(tmp_path, LEAD_5_4.format(lyr=lyr))
+    assert "timing" not in side

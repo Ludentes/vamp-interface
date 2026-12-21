@@ -16,7 +16,7 @@ from pathlib import Path
 from . import abc_native
 from .harmony import blue_pcs, name_pc, note_role, outer_voice_motion
 from .lyrics import dictionary_problems, norm
-from .spec import Spec, key_problems, load_draft, meter_problems, syllable_tokens
+from .spec import Spec, key_problems, load_draft, meter_problems, syllable_tokens, timing_problems
 from .meter import named_pattern_notes, offbeat_held
 from .styles import COMMON_PRACTICE, chord_quality, get_style
 
@@ -66,7 +66,8 @@ def gates(spec: Spec) -> dict[str, str | None]:
     if not notes:
         return {"G0_parse": "no vocal notes"}
     # sidecar vs ABC: keys and where a key may change (spec *Keys per section*), beat groupings (*Draft format*)
-    g["G0_parse"] = "; ".join(x for x in (key_problems(spec), meter_problems(spec)) if x) or None
+    g["G0_parse"] = "; ".join(x for x in (key_problems(spec), meter_problems(spec), timing_problems(spec)) if x) \
+        or None
 
     # G1 lyric coverage
     lyr = spec.lyrics

@@ -192,7 +192,9 @@ def _shift_spec(spec: Spec, semis: int, dt: float, bars_before: int, bars_after:
     return replace(spec, bpm=spec.bpm, key=key, bars=bars, notes=notes, chords=chords,
                    sections=[(t + dt, lab) for t, lab in spec.sections], keys=keys,
                    abc_keys=[(0.0 if i == 0 else t + dt, k.abc_key()) for i, (t, k) in enumerate(keys)],
-                   meter_groups=[(0.0 if i == 0 else t + dt, g) for i, (t, g) in enumerate(spec.meter_groups)])
+                   meter_groups=[(0.0 if i == 0 else t + dt, g) for i, (t, g) in enumerate(spec.meter_groups)],
+                   timing=[(o + Fraction(dt).limit_denominator(10 ** 6), d) for o, d in spec.timing],
+                   abc_timing=[(o + dt, d) for o, d in spec.abc_timing])
 
 
 def build_song(spec: Spec, breaths: bool = True, transpose: int | None = None,

@@ -225,6 +225,10 @@ class Spec:
     abc_keys: list = field(default_factory=list)  # [(start in quarters, ABC K: string)] as the ABC wrote them
     meter_groups: list = field(default_factory=list)  # [(start in quarters, "3+2" or None)]: the sidecar's beat
     #                                                   groupings (load_draft); none = every bar ungrouped
+    timing: list = field(default_factory=list)      # [(onset, dur) as Fractions of a quarter]: the sidecar's exact
+    #                                                 vocal timing (triplets); the notes carry it as floats
+    abc_timing: list = field(default_factory=list)  # [(onset, dur)] of the vocal notes as the ABC wrote them, kept
+    #                                                 when the sidecar has timing (G0 compares the two)
 
     def key_at(self, t: float) -> KeySpec:
         """The declared key in force at time t (quarters); the ABC's first K: when no keys are known."""
@@ -362,7 +366,8 @@ class Spec:
         notes = [replace(n) for n in self.notes]
         return replace(self, notes=notes, chords=list(self.chords), bars=list(self.bars),
                        sections=list(self.sections), keys=list(self.keys), abc_keys=list(self.abc_keys),
-                       meter_groups=list(self.meter_groups), **kw)
+                       meter_groups=list(self.meter_groups), timing=list(self.timing),
+                       abc_timing=list(self.abc_timing), **kw)
 
 
 def section_starts(text: str) -> list[tuple[float, str]]:
@@ -446,6 +451,12 @@ def load_draft(abc_path: str | Path, sidecar_path: str | Path | None = None) -> 
             spec.keys = [(float(t), parse_key(name)) for t, name in sidecar["keys"]]
         if sidecar.get("meter_groups"):   # beat groupings (the ABC writes plain M:5/4); meter_problems checks them
             spec.meter_groups = [(float(t), g) for t, g in sidecar["meter_groups"]]
+        if sidecar.get("timing"):   # exact triplet timing (the ABC has the nearest 32nds); timing_problems checks
+            spec.timing = [(Fraction(o), Fraction(d)) for o, d in sidecar["timing"]]
+            spec.abc_timing = [(n.onset, n.dur) for n in spec.notes]
+            if len(spec.timing) == len(spec.notes):
+                for n, (o, d) in zip(spec.notes, spec.timing):
+                    n.onset, n.dur = float(o), float(d)
     return spec
 
 
@@ -481,6 +492,25 @@ def key_problems(spec: Spec) -> str | None:
             out.append(f"key change to {new} at q{t:g} is not at a section start, and the chord before it "
                        f"({before.symbol if before else 'none'}) is no pivot (diatonic in both {old} and {new})")
     return "; ".join(out) or None
+
+
+def timing_problems(spec: Spec) -> str | None:
+    """Gate G0's timing check: the sidecar's exact vocal timing against the ABC's (rounded to 32nds): a note more
+    than a 32nd off, or a bar whose sung time differs. None when they agree (or there is no sidecar timing)."""
+    if not spec.timing:
+        return None
+    if len(spec.timing) != len(spec.abc_timing):
+        return f"sidecar timing has {len(spec.timing)} notes, the ABC {len(spec.abc_timing)}"
+    for k, ((o, d), (ao, ad)) in enumerate(zip(spec.timing, spec.abc_timing)):
+        if abs(float(o) - ao) > 0.125 + 1e-9 or abs(float(d) - ad) > 0.125 + 1e-9:
+            return f"sidecar timing differs from the ABC by more than a 32nd at note {k + 1}"
+
+    def sung(notes, start, end):
+        return sum(max(0.0, min(end, float(o) + float(d)) - max(start, float(o))) for o, d in notes)
+    for b, (start, length, _) in enumerate(spec.bars):
+        if abs(sung(spec.timing, start, start + length) - sung(spec.abc_timing, start, start + length)) > 1e-6:
+            return f"sidecar timing beat sum differs in bar {b + 1}"
+    return None
 
 
 def meter_problems(spec: Spec) -> str | None:

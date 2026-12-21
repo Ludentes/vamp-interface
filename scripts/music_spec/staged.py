@@ -12,7 +12,8 @@ Stages (JSON, one entry per lyric line):
               harmony.parse_key form (Eb, Cm, F dorian); a line's "key" (first line of a section only) changes key
     harmony   {"lines": [{"chords": "Eb Cm | Bb7 Eb", "cadence": "PAC|IAC|HC|DC|PC"}]}
     skeleton  {"lines": [{"notes": "G4 F4 | Eb4 D4"}]}        one structural note per chord symbol
-    rhythm    {"lines": [{"rhythm": "3 1 2 2 | 1.5 0.5 4 ~2"}]}  eighths; "~n" rest; "_n" melisma slot
+    rhythm    {"lines": [{"rhythm": "3 1 2 2 | 1.5 0.5 4 ~2"}]}  eighths; "~n" rest; "_n" melisma slot; 2/3, 4/3, 1/3
+              triplets (a triplet group starts on a beat or a division and fills it)
     surface   {"lines": [{"pitches": "G4 F4 Eb4 ..."}]}       one pitch per note slot (syllables and melismas)
     style     optional top-level name of a Style profile (default "common_practice"): chord menu, cadences,
               which notes count as chord tones, tendency-tone rules and numeric limits all come from it.
@@ -27,6 +28,7 @@ from __future__ import annotations
 import functools
 import re
 from dataclasses import dataclass
+from fractions import Fraction
 from pathlib import Path
 
 from .harmony import KeySpec, analyse, nonchord_type, note_role, parse_key, unconfirmed_message
@@ -422,27 +424,69 @@ def validate_skeleton(lines: list[Line], a: dict) -> list[str]:
     return v
 
 
+TRIPLETS = {"1/3": Fraction(1, 3), "2/3": Fraction(2, 3), "4/3": Fraction(4, 3)}   # eighths: a triplet
+#                                                     sixteenth, eighth and quarter (written, never searched for)
+
+
 def parse_rhythm(text: str):
-    """-> [(kind, eighths)] with kind 'n' (syllable), '_' (melisma slot) or '~' (rest)."""
+    """-> [(kind, eighths)] with kind 'n' (syllable), '_' (melisma slot) or '~' (rest). Eighths in steps of a 32nd
+    (floats, as before) or a triplet 1/3, 2/3, 4/3 (exact Fractions)."""
     out = []
     for tok in text.replace("|", " ").split():
         kind = tok[0] if tok[0] in "_~" else "n"
-        val = float(tok[1:] if kind != "n" else tok)
+        body = tok[1:] if kind != "n" else tok
+        if body in TRIPLETS:
+            out.append((kind, TRIPLETS[body]))
+            continue
+        try:
+            val = float(body)
+        except ValueError:
+            val = -1.0
         if val <= 0 or (val * 4) != int(val * 4):
-            raise ValueError(f"duration {tok!r}: eighths in steps of a 32nd (0.25)")
+            raise ValueError(f"duration {tok!r}: eighths in steps of a 32nd (0.25), or a triplet 1/3, 2/3, 4/3")
         out.append((kind, val))
     return out
 
 
+def is_tuplet(d) -> bool:
+    """A duration off the 32nd grid (a triplet value)."""
+    return (Fraction(d) * 4).denominator != 1
+
+
+def tuplet_problems(row, metre: Metre, line: int = 1) -> list[str]:
+    """A run of triplet values (rhythm_slots row: onset and duration in eighths from the line start) must start on a
+    beat or a division (weight >= 0.25) and end on one, so the group fills its beat(s) exactly (design, *Triplets and
+    pickups in the staged format*)."""
+    k, bad = 0, False
+    while k < len(row):
+        if not is_tuplet(row[k][1]):
+            k += 1
+            continue
+        j = k
+        while j < len(row) and is_tuplet(row[j][1]):
+            j += 1
+        start, end = Fraction(row[k][0]), Fraction(row[j - 1][0]) + Fraction(row[j - 1][1])
+        bad |= metre.weight(start / 2) < 0.25 or metre.weight(end / 2) < 0.25
+        k = j
+    return [f"line {line}: a triplet group must start on a beat or a division and fill it exactly"] if bad else []
+
+
+def dur_text(d) -> str:
+    """A rhythm or lead-sheet duration in eighths: 3, 0.5 as before; a triplet as a fraction (2/3)."""
+    return str(Fraction(d)) if is_tuplet(d) else f"{d:g}"
+
+
 def rhythm_slots(lines: list[Line], a: dict):
-    """Per line: [(onset in eighths from the line start, dur, kind, syllable index or None)]."""
+    """Per line: [(onset in eighths from the line start, dur, kind, syllable index or None)]. Exact Fractions in a
+    line with triplets, floats (as before) otherwise."""
     out = []
     for i, rl in enumerate(a["rhythm"]["lines"]):
-        t, k, row = 0.0, 0, []
-        for kind, d in parse_rhythm(rl["rhythm"]):
+        toks = parse_rhythm(rl["rhythm"])
+        t, k, row = (Fraction(0) if any(is_tuplet(d) for _, d in toks) else 0.0), 0, []
+        for kind, d in toks:
             row.append((t, d, kind, k if kind == "n" else None))
             k += kind == "n"
-            t += d
+            t += Fraction(d) if isinstance(t, Fraction) else d
         out.append(row)
     return out
 
@@ -641,6 +685,7 @@ def validate_rhythm(lines: list[Line], a: dict) -> list[str]:
         if abs(total - pl["bars"] * bar) > 1e-6:
             v.append(f"line {i + 1}: lasts {total:g} eighths, the plan gives {pl['bars']} bars = {pl['bars'] * bar:g}")
             continue
+        v += tuplet_problems(row, plan_metre(p), i + 1)
         if row[0][2] == "_" or any(x[2] == "_" and y[2] == "~" for y, x in zip(row, row[1:])):
             v.append(f"line {i + 1}: a melisma slot must follow a sung note, not open the line or follow a rest")
         syl = [s for s in row if s[2] == "n"]
@@ -923,8 +968,8 @@ def assemble(lines: list[Line], a: dict, lyrics_rel: str, title: str = "") -> st
         key = line_key(a, i)
         for t, d, pitch, kind, si in notes[i][0]:
             name = None if pitch is None else key.spell(pitch)
-            toks.append(f"~:{d:g}" if kind == "~" else f"_:{name}:{d:g}" if kind == "_" else
-                        f"{L.tokens[si]}:{name}:{d:g}")
+            toks.append(f"~:{dur_text(d)}" if kind == "~" else f"_:{name}:{dur_text(d)}" if kind == "_" else
+                        f"{L.tokens[si]}:{name}:{dur_text(d)}")
         out.append(" ".join(toks))
     return "\n".join(out) + "\n"
 
