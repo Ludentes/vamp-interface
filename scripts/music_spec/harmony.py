@@ -254,3 +254,24 @@ def parse_key(text: str) -> KeySpec:
         raise ValueError(f"key {text!r} needs {abs(k.sharps)} accidentals in its signature; write its "
                          f"enharmonic, which needs at most 7")
     return k
+
+
+def m21_chord(c) -> "music21.chord.Chord":
+    """Our parsed chord (spec.Chord) as a spelled music21 chord: the root as written, every interval of
+    `c.spelling` transposed up from it, the slash bass as written below. The root is pinned (music21 would read
+    C6 as Am7). music21 never parses the symbol string: this is the only bridge from our grammar to its chords."""
+    m = _m21()
+    if not c.root_name:
+        raise ValueError(f"chord {c.symbol!r} has no spelled root (build it with spec.parse_chord)")
+    try:
+        root = m.pitch.Pitch(m21_name(c.root_name) + "4")
+        pitches = [m.interval.Interval(n).transposePitch(root) for n in c.spelling]
+        ch = m.chord.Chord(pitches)
+        ch.root(pitches[0])
+        if c.bass_name and c.bass_name != c.root_name:
+            bass = m.pitch.Pitch(m21_name(c.bass_name) + "3")
+            ch.add(bass)
+            ch.bass(bass)
+    except Exception as e:  # noqa: BLE001
+        raise ValueError(f"cannot spell chord {c.symbol!r}: {e}") from e
+    return ch

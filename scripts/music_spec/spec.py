@@ -49,6 +49,28 @@ QUALITY_ALIASES = {  # common lead-sheet spellings -> canonical
     "add13": "6", "7b9sus4": "7sus4b9", "7sus4(b9)": "7sus4b9", "sus4b9": "7sus4b9",
 }
 ALTERATIONS = {"b9": 1, "9": 2, "#9": 3, "11": 5, "#11": 6, "b13": 8, "13": 9}
+SPELLINGS = {  # canonical chord quality -> music21 interval names from the root, one per QUALITY_INTERVALS entry
+    "": ("P1", "M3", "P5"), "m": ("P1", "m3", "P5"), "dim": ("P1", "m3", "d5"), "aug": ("P1", "M3", "A5"),
+    "5": ("P1", "P5"), "sus4": ("P1", "P4", "P5"), "sus2": ("P1", "M2", "P5"),
+    "6": ("P1", "M3", "P5", "M6"), "m6": ("P1", "m3", "P5", "M6"),
+    "add9": ("P1", "M3", "P5", "M9"), "madd9": ("P1", "m3", "P5", "M9"), "add11": ("P1", "M3", "P5", "P11"),
+    "69": ("P1", "M3", "P5", "M6", "M9"), "m69": ("P1", "m3", "P5", "M6", "M9"),
+    "7": ("P1", "M3", "P5", "m7"), "maj7": ("P1", "M3", "P5", "M7"), "m7": ("P1", "m3", "P5", "m7"),
+    "dim7": ("P1", "m3", "d5", "d7"), "m7b5": ("P1", "m3", "d5", "m7"), "7sus4": ("P1", "P4", "P5", "m7"),
+    "m(maj7)": ("P1", "m3", "P5", "M7"), "7#5": ("P1", "M3", "A5", "m7"), "7b5": ("P1", "M3", "d5", "m7"),
+    "maj7#5": ("P1", "M3", "A5", "M7"), "maj7#11": ("P1", "M3", "P5", "M7", "A11"),
+    "9": ("P1", "M3", "P5", "m7", "M9"), "maj9": ("P1", "M3", "P5", "M7", "M9"), "m9": ("P1", "m3", "P5", "m7", "M9"),
+    "9sus4": ("P1", "P4", "P5", "m7", "M9"),
+    "11": ("P1", "P5", "m7", "M9", "P11"), "m11": ("P1", "m3", "P5", "m7", "M9", "P11"),
+    "13": ("P1", "M3", "P5", "m7", "M9", "M13"), "maj13": ("P1", "M3", "P5", "M7", "M9", "M13"),
+    "m13": ("P1", "m3", "P5", "m7", "M9", "M13"), "13sus4": ("P1", "P4", "P5", "m7", "M9", "M13"),
+    "7alt": ("P1", "M3", "m7", "m9", "A9", "A11", "m13"),
+    "maj11": ("P1", "M3", "P5", "M7", "M9", "P11"), "9#5": ("P1", "M3", "A5", "m7", "M9"),
+    "7sus4b9": ("P1", "P4", "P5", "m7", "m9"),
+}
+ALTERATION_NAMES = {"b9": "m9", "9": "M9", "#9": "A9", "11": "P11", "#11": "A11", "b13": "m13", "13": "M13",
+                    "b5": "d5", "#5": "A5"}
+_NATURAL_NAMES = {"9": "M9", "11": "P11", "13": "M13", "5": "P5"}
 
 
 def quality_intervals(quality: str) -> tuple[str, tuple[int, ...]]:
@@ -83,6 +105,25 @@ def quality_intervals(quality: str) -> tuple[str, tuple[int, ...]]:
                      f"({', '.join(sorted(k for k in QUALITY_ALIASES if k))}) and alterations like 7b9, 7#11, 13b9")
 
 
+def quality_spelling(quality: str) -> tuple[str, ...]:
+    """The chord quality's interval names from the root (music21 names: P1, M3, m7, A11 ...): the SPELLINGS entry of
+    its base, an altered tension replacing its natural form by name (b9 replaces M9, #11 replaces P11, b5 and #5
+    replace P5), ordered by interval number. Same parse path and errors as quality_intervals."""
+    canonical, _ = quality_intervals(quality)
+    if canonical in SPELLINGS:
+        return SPELLINGS[canonical]
+    base, alts = re.fullmatch(r"(.*?)\((.*)\)", canonical).groups()
+    names = list(SPELLINGS[base])
+    for alt in alts.split(","):
+        num = alt.lstrip("b#")
+        if alt != num:  # an altered tension replaces its natural form
+            names = [n for n in names if n != _NATURAL_NAMES[num]]
+        name = ALTERATION_NAMES.get(alt, "P5" if alt == "5" else None)
+        if name not in names:
+            names.append(name)
+    return tuple(sorted(names, key=lambda n: int(n[1:])))
+
+
 MAJOR = (0, 2, 4, 5, 7, 9, 11)
 MINOR = (0, 2, 3, 5, 7, 8, 10, 11)  # natural minor plus the raised leading tone
 
@@ -102,6 +143,9 @@ class Chord:
     quality: str
     pcs: frozenset
     bass: int
+    root_name: str = ""      # spelled as written (Bb, F#, Ebb); "" for chords built without a symbol
+    bass_name: str = ""      # the slash bass as written, else the root
+    spelling: tuple = ()     # music21 interval names from the root (quality_spelling)
 
     @property
     def intervals(self) -> frozenset:
@@ -152,7 +196,8 @@ def parse_chord(time: float, symbol: str) -> Chord:
     quality, ivs = quality_intervals(m.group(2))
     pcs = frozenset((root + i) % 12 for i in ivs)
     bass = pitch_class(m.group(3)) if m.group(3) else root
-    return Chord(time, symbol, root, quality, pcs, bass)
+    return Chord(time, symbol, root, quality, pcs, bass, m.group(1), m.group(3) or m.group(1),
+                 quality_spelling(m.group(2)))
 
 
 @dataclass
