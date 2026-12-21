@@ -8,6 +8,10 @@ Major documentation changes, newest first. Research docs are append-only evidenc
 
 
 
+## 2026-12-21 — Music frameworks comparison
+
+- `docs/research/2026-12-21-music-frameworks-comparison.md`: our composer against music21, Tonal, partitura, accompaniment engines, DAW theory tools, formal models, ML symbolic composers and lyric-to-melody systems; master table, music21 probed on the audit's cases (28/29), cost and context quirks, algebraic core examined (verdict: design and test language over music21), adoption with licences, four slices by mechanism, process gap, twelve further fundamentals; sources in `docs/research/sources/2026-12-21-music-frameworks/`, probes in `exp_output/music_frameworks/`; topic index and backlog updated.
+
 ## 2026-12-21 — Composer fundamentals audit
 
 - `docs/research/2026-12-21-composer-fundamentals-audit.md`: chromatic harmony, weak-beat rhythm, meters and other fundamentals audited against the composer and renderer with probes (`exp_output/composer_fundamentals/`); master table ranked by styles; design direction and 15 slices ending in blues, jazz_standard and modal soul-jazz acceptance songs; sources in `docs/research/sources/2026-12-21-composer-fundamentals/`; topic index and backlog updated.

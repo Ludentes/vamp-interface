@@ -200,7 +200,7 @@ Workarounds we should not need, kept here so they are ready if the main route st
   bass patterns, form beyond verse/chorus, arrangement roles (piano, bass, drums,
   horns).
 - **Compare with existing music frameworks (Kirill, 2026-12-21):** "strange that we missed those, others don't have
-  those; and if they do, what else did we miss?" Research running: music21, Tonal, Band-in-a-Box, Impro-Visor,
+  those; and if they do, what else did we miss?" Research done (see the next lines): music21, Tonal, Band-in-a-Box, Impro-Visor,
   Hooktheory, GTTM/Melisma, CHORAL, jazz chord grammars, Magenta/Anticipatory/ChatMusician/MuseCoco/FIGARO,
   lyrics-to-melody systems; reuse with licences; why we missed it (process gap); added fundamentals.
   `docs/research/2026-12-21-music-frameworks-comparison.md`, archive `exp_output/music_frameworks/`.
@@ -215,6 +215,17 @@ Workarounds we should not need, kept here so they are ready if the main route st
   music theory. But I do understand algebra." Reviewability by the owner in algebraic terms counts for the core;
   the comparison sketches it (objects, operations, a glossary from named devices to algebra) and checks prior art
   (pitch-class set theory, neo-Riemannian PLR, Lewin's transformational theory, Tymoczko, Mazzola).
+  **Done:** `docs/research/2026-12-21-music-frameworks-comparison.md`.
+  Next: rebuild the fundamentals on music21 in four slices by mechanism instead of the audit's 15: harmony on music21
+  (Key with mode, RomanNumeral in the local key, our layer for applied targets from the next chord, cadences on
+  harmonic change, resolutions, keys per section; ~3 d), meter and rhythm on music21 (TimeSignature groupings as the one
+  weight source, syncopation tolerance per style, fraction grid, pickups, real time signatures in render/MIDI/ACE; ~3 d),
+  style as data plus form and briefs (modes, chord menu as RN figures, cadence policy, form templates, the algebra
+  glossary in the handbook; ~2 d), performance layer (walking, comping, riff, kits, swing/feel map; ~4 d); then blues,
+  jazz_standard and the modal soul-jazz song (~3 d). Rules: validators use the declared key, never `analyze('key')`;
+  every theory rule gets an algebraic property test run against music21; a review compares code with the design's
+  "use X" lines. Also from the comparison: voice leading, inversions and bass motion, non-chord tones, harmonic rhythm,
+  hypermeter, phrase types, tension curves, chord scales, pitch spelling, round-trip analysis, motif operations, ranges.
 - **Why we are not using all of music21 (Kirill asked, 2026-12-21).** Checked in the repo the same day: music21 is used
   only at the edges — MusicXML export and read-back (`to_musicxml.py`), the phrase corpus and its key estimate
   (`phrase_corpus.py`), score parsing in the harness (`music_eval/evaluate.py`), the build env. The v2 design

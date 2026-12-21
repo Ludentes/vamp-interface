@@ -1,0 +1,136 @@
+[
+ {
+  "case": "Ger6 Ab-C-Eb-F# equals Ab7 in Z12 but not in Z (A6 = +10 fifths, m7 = -2 fifths)",
+  "pass": true,
+  "got": {
+   "z12_ger": [
+    0,
+    3,
+    6,
+    8
+   ],
+   "z12_dom": [
+    0,
+    3,
+    6,
+    8
+   ]
+  }
+ },
+ {
+  "case": "Ger6 resolves outward: Ab->G and F#->G are both minor seconds (-5 / +5 fifths... opposite directions)",
+  "pass": true,
+  "got": {
+   "Ab_to_G": 5,
+   "Fs_to_G": -5
+  }
+ },
+ {
+  "case": "V7/V: D7 before G in C",
+  "pass": true,
+  "got": "V"
+ },
+ {
+  "case": "Eb before Cm (c minor) is not applied (music21's preferSecondaryDominants said V/VI)",
+  "pass": true,
+  "got": null
+ },
+ {
+  "case": "Neapolitan = bII",
+  "pass": true,
+  "got": "bII"
+ },
+ {
+  "case": "Tritone sub: roots 6 fifths apart (mod 12); G7 and Db7 share guide tones mod 12 (B = Cb)",
+  "pass": true,
+  "got": {
+   "root_diff": -6
+  }
+ },
+ {
+  "case": "Borrowed bVI, bVII, iv come from the Aeolian window",
+  "pass": true,
+  "got": [
+   "bVI",
+   "bVII",
+   "IV"
+  ]
+ },
+ {
+  "case": "Picardy: E over the last tonic of c minor is outside the Aeolian window, inside Ionian",
+  "pass": true,
+  "got": {
+   "aeolian": false,
+   "ionian": true
+  }
+ },
+ {
+  "case": "F dorian contains D natural and the major IV (Bb D F)",
+  "pass": true,
+  "got": [
+   -4,
+   -3,
+   -2,
+   -1,
+   0,
+   1,
+   2
+  ]
+ },
+ {
+  "case": "Modes are translations: D dorian and C ionian have the same pitch classes",
+  "pass": true,
+  "got": [
+   0,
+   2,
+   4,
+   5,
+   7,
+   9,
+   11
+  ]
+ },
+ {
+  "case": "Blues scale = minor pentatonic (fifths -3..1) + blue fifth; a blues lick is 100 % in it",
+  "pass": true,
+  "got": 1.0
+ },
+ {
+  "case": "Quarter-tone: C~ is pc 1 of Z24, 0.5 semitone",
+  "pass": true,
+  "got": {
+   "pc24": 1,
+   "semis": 0.5
+  }
+ },
+ {
+  "case": "meter 3+2/4: our tree weights vs music21 beatStrength (differences listed)",
+  "pass": true,
+  "got": {}
+ },
+ {
+  "case": "meter 2+2+3/8: our tree weights vs music21 beatStrength (differences listed)",
+  "pass": true,
+  "got": {}
+ },
+ {
+  "case": "meter 6/8: our tree weights vs music21 beatStrength (differences listed)",
+  "pass": true,
+  "got": {}
+ },
+ {
+  "case": "meter 4/4: our tree weights vs music21 beatStrength (differences listed)",
+  "pass": true,
+  "got": {}
+ },
+ {
+  "case": "Push: an eighth before beat 3 held over it scores 1/2 - 1/8",
+  "pass": true,
+  "got": "3/8"
+ },
+ {
+  "case": "Swing 2:1 sends the off-beat eighth to 2/3 of the beat",
+  "pass": true,
+  "got": "2/3"
+ }
+]

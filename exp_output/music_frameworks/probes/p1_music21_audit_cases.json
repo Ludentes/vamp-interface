@@ -1,0 +1,478 @@
+{
+ "music21": "10.5.2",
+ "cases": [
+  {
+   "case": "V7/V from chord D-F#-A-C in C (romanNumeralFromChord)",
+   "pass": false,
+   "got": "II75#3"
+  },
+  {
+   "case": "V7/V with preferSecondaryDominants=True",
+   "pass": true,
+   "got": "V7/V"
+  },
+  {
+   "case": "parse V7/V in C: target key G",
+   "pass": true,
+   "got": {
+    "pitches": [
+     "D5",
+     "F#5",
+     "A5",
+     "C6"
+    ],
+    "secondary": "V",
+    "secondaryKey": "G major"
+   }
+  },
+  {
+   "case": "V/vi from E-G#-B in C",
+   "pass": true,
+   "got": "V/vi"
+  },
+  {
+   "case": "bVI (borrowed) from Ab-C-Eb in C",
+   "pass": true,
+   "got": "bVI"
+  },
+  {
+   "case": "Neapolitan from Db-F-Ab (first inversion) in C",
+   "pass": true,
+   "got": "bII6"
+  },
+  {
+   "case": "German sixth Ab-C-Eb-F# in C recognised",
+   "pass": true,
+   "got": {
+    "figure": "Ger65",
+    "isGermanAugmentedSixth": true,
+    "rnIsAug6": true
+   }
+  },
+  {
+   "case": "German sixth resolution: outer voices outward, no parallels flagged",
+   "pass": true,
+   "got": {
+    "parallelFifth": false,
+    "parallelOctave": false,
+    "outward": true,
+    "contrary": true
+   }
+  },
+  {
+   "case": "German sixth to V: Mozart fifths Ab-Eb -> G-D flagged (a real rule, detects it)",
+   "pass": true,
+   "got": {
+    "parallelFifth": true
+   }
+  },
+  {
+   "case": "Picardy third: C major chord in c minor is I with tonic function",
+   "pass": true,
+   "got": {
+    "figure": "I",
+    "function": "T"
+   }
+  },
+  {
+   "case": "common-tone dim7 D#-F#-A-C in C (report the label)",
+   "pass": true,
+   "got": "#ii\u00f87"
+  },
+  {
+   "case": "tritone substitute Db7 in C (report the label)",
+   "pass": true,
+   "got": "bII75#3"
+  },
+  {
+   "case": "chord symbols G7b9, Cm7b5, F7#11 parse",
+   "pass": true,
+   "got": [
+    [
+     "G",
+     "B",
+     "D",
+     "F",
+     "A-"
+    ],
+    [
+     "C",
+     "E-",
+     "G-",
+     "B-"
+    ],
+    [
+     "F",
+     "A",
+     "C",
+     "E-",
+     "B"
+    ]
+   ]
+  },
+  {
+   "case": "key F dorian; IV in F dorian is Bb major",
+   "pass": true,
+   "got": {
+    "key": "F dorian",
+    "scale": [
+     "F",
+     "G",
+     "A-",
+     "B-",
+     "C",
+     "D",
+     "E-",
+     "F"
+    ],
+    "IV": [
+     "B-",
+     "D",
+     "F"
+    ]
+   }
+  },
+  {
+   "case": "all seven church modes as Key",
+   "pass": true,
+   "got": {
+    "ionian": "CDEFGAB",
+    "dorian": "CDE-FGAB-",
+    "phrygian": "CD-E-FGA-B-",
+    "lydian": "CDEF#GAB",
+    "mixolydian": "CDEFGAB-",
+    "aeolian": "CDE-FGA-B-",
+    "locrian": "CD-E-FG-A-B-"
+   }
+  },
+  {
+   "case": "other scale classes present (pentatonic/blues?)",
+   "pass": true,
+   "got": {
+    "HarmonicMinorScale": true,
+    "MelodicMinorScale": true,
+    "WholeToneScale": true,
+    "OctatonicScale": true,
+    "ChromaticScale": true,
+    "Pentatonic class": false,
+    "Blues class": true
+   }
+  },
+  {
+   "case": "blues in-key share with a user ConcreteScale (blues scale)",
+   "pass": true,
+   "got": {
+    "share_in_C_major": 0.6,
+    "share_in_C_blues_ConcreteScale": 1.0
+   }
+  },
+  {
+   "case": "Dorian vamp melody in-key share (F dorian vs f minor)",
+   "pass": true,
+   "got": {
+    "share_F_dorian": 1.0,
+    "share_f_minor": 0.8888888888888888
+   }
+  },
+  {
+   "case": "5/4 as 3+2: beat 4 is a secondary strong beat",
+   "pass": true,
+   "got": {
+    "ts": "3+2/4",
+    "strengths": [
+     [
+      0.0,
+      1.0
+     ],
+     [
+      1.0,
+      0.25
+     ],
+     [
+      2.0,
+      0.25
+     ],
+     [
+      3.0,
+      0.5
+     ],
+     [
+      4.0,
+      0.25
+     ]
+    ]
+   }
+  },
+  {
+   "case": "plain 5/4 default grouping (report)",
+   "pass": true,
+   "got": {
+    "ts": "5/4",
+    "strengths": [
+     [
+      0.0,
+      1.0
+     ],
+     [
+      1.0,
+      0.5
+     ],
+     [
+      2.0,
+      0.5
+     ],
+     [
+      3.0,
+      0.5
+     ],
+     [
+      4.0,
+      0.5
+     ]
+    ]
+   }
+  },
+  {
+   "case": "7/8 as 2+2+3: group starts (0,1,2 quarters) stronger than inside",
+   "pass": true,
+   "got": {
+    "ts": "2+2+3/8",
+    "strengths": [
+     [
+      0.0,
+      1.0
+     ],
+     [
+      1.0,
+      0.5
+     ],
+     [
+      2.0,
+      0.5
+     ],
+     [
+      2.5,
+      0.25
+     ],
+     [
+      3.0,
+      0.25
+     ]
+    ]
+   }
+  },
+  {
+   "case": "6/8 compound: dotted-quarter beat 2 stronger than eighths",
+   "pass": true,
+   "got": {
+    "strengths": [
+     [
+      0.0,
+      1.0
+     ],
+     [
+      0.5,
+      0.25
+     ],
+     [
+      1.0,
+      0.25
+     ],
+     [
+      1.5,
+      0.5
+     ],
+     [
+      2.0,
+      0.25
+     ],
+     [
+      2.5,
+      0.25
+     ]
+    ]
+   }
+  },
+  {
+   "case": "quarter-note triplets in 4/4 (exact fractions)",
+   "pass": true,
+   "got": {
+    "offsets": [
+     0.0,
+     0.6666666666666666,
+     1.3333333333333333,
+     2.0
+    ],
+    "tuplets": [
+     "(<music21.duration.Tuplet 3/2/quarter>,)"
+    ],
+    "bar_full": 4.0
+   }
+  },
+  {
+   "case": "pickup bar (anacrusis): the upbeat note sits on beat 4",
+   "pass": true,
+   "got": {
+    "pickup_beat": 4.0,
+    "beatStrength": 0.25
+   }
+  },
+  {
+   "case": "modulation C -> G detected by windowed Krumhansl key finding",
+   "pass": true,
+   "got": {
+    "window_keys_per_4_bars": [
+     "C major",
+     "D major",
+     "G major",
+     "None None"
+    ],
+    "whole": "G major"
+   }
+  },
+  {
+   "case": "Roman-numeral analysis of one of our drafts' chord symbols",
+   "pass": true,
+   "got": {
+    "draft": "claude_en_A.musicxml",
+    "key": "c minor",
+    "n_chord_symbols": 28,
+    "roman": [
+     [
+      "E-",
+      "V/VI"
+     ],
+     [
+      "Cm",
+      "i"
+     ],
+     [
+      "B-7",
+      "V7/III"
+     ],
+     [
+      "E-",
+      "V/VI"
+     ],
+     [
+      "E-",
+      "V/VI"
+     ],
+     [
+      "A-",
+      "bVI"
+     ],
+     [
+      "Fm",
+      "iv"
+     ],
+     [
+      "B-7",
+      "V7/III"
+     ],
+     [
+      "A-",
+      "bVI"
+     ],
+     [
+      "Cm",
+      "i"
+     ],
+     [
+      "B-7",
+      "V7/III"
+     ],
+     [
+      "E-",
+      "V/VI"
+     ],
+     [
+      "Cm",
+      "i"
+     ],
+     [
+      "Fm",
+      "iv"
+     ],
+     [
+      "B-7",
+      "V7/III"
+     ],
+     [
+      "E-",
+      "V/VI"
+     ],
+     [
+      "E-",
+      "V/VI"
+     ],
+     [
+      "B-7",
+      "V7/III"
+     ],
+     [
+      "A-",
+      "bVI"
+     ],
+     [
+      "Fm",
+      "iv"
+     ],
+     [
+      "B-7",
+      "V7/III"
+     ],
+     [
+      "E-",
+      "V/VI"
+     ],
+     [
+      "E-",
+      "V/VI"
+     ],
+     [
+      "B-",
+      "V/III"
+     ],
+     [
+      "A-",
+      "bVI"
+     ],
+     [
+      "Fm",
+      "iv"
+     ],
+     [
+      "B-7",
+      "V7/III"
+     ],
+     [
+      "E-",
+      "V/VI"
+     ]
+    ]
+   }
+  },
+  {
+   "case": "quarter-tone pitches (side benefit for the microtonal branch)",
+   "pass": true,
+   "got": {
+    "c_quarter_sharp_ps": 60.5,
+    "microtone_ps": 60.5
+   }
+  },
+  {
+   "case": "music21 WeightedHexatonicBlues scale (report)",
+   "pass": true,
+   "got": [
+    "C",
+    "E-",
+    "F",
+    "F#",
+    "G",
+    "B-",
+    "C"
+   ]
+  }
+ ]
+}
