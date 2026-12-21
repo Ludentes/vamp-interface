@@ -85,6 +85,9 @@ when it is done.
   DiffSinger banks; combine parts across banks the way StyleGAN mixes W/style vectors (voice-colour embeds across banks,
   swapped vocoders/variance/pitch models, weight mixing if banks share a base). Research running:
   `docs/research/2026-12-21-diffsinger-voicebank-architecture.md`, archive `exp_output/diffsinger_arch/`.
+- Embedding travel / voice morphing (Kirill, 2026-12-21: "Can we morph from one voice to another?"): within a bank via
+  per-frame voice-colour curves (interpolate and extrapolate spk_embed); across banks only if embed spaces are shared,
+  else a learned mapping, a joint multi-speaker model, or voice conversion with a time-varying reference. Same research.
 
 ## Melody gate for humanised guides
 
