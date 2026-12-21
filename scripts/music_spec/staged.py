@@ -181,6 +181,18 @@ def validate_plan(lines: list[Line], a: dict) -> list[str]:
                                     st.stress_on_beat, st.max_short_share, tuple(st.push_offsets)):
             v.append(f"line {i + 1}: no rhythm in {l['bars']} bar(s) of {p['meter']} puts its stresses on beats "
                      "with varied note lengths; give it more bars")
+    if not v and st.push_offsets:
+        # the song's push cap (validate_rhythm) bounds the plan too: count the pushes each line cannot do without
+        need = {i: min_pushes(tuple(lines[i].stressed), p["meter"], l["bars"], st.max_equal_run, st.stress_on_beat,
+                              st.max_short_share, tuple(st.push_offsets)) for i, l in enumerate(L)}
+        need = {i: m for i, m in need.items() if m}
+        n_stressed = sum(sum(ln.stressed) for ln in lines)
+        if n_stressed and sum(need.values()) / n_stressed > st.max_push_share + 1e-9:
+            v.append(f"the plan needs at least {sum(need.values())} of {n_stressed} stressed syllables pushed "
+                     f"({100 * sum(need.values()) / n_stressed:.0f} %): lines "
+                     + ", ".join(f"{i + 1} ({m})" for i, m in sorted(need.items()))
+                     + f" fit their bars only with pushes, and the {st.name} style allows at most "
+                     f"{100 * st.max_push_share:.0f} % per song; give those lines more bars")
     if v:
         return v
     if st.section_bars_multiple > 1:
@@ -378,14 +390,16 @@ def rhythm_slots(lines: list[Line], a: dict):
 
 @functools.lru_cache(maxsize=None)
 def rhythm_feasible(stressed: tuple, meter: str, bars: int, max_run: int, on_beat: float, max_short: float,
-                    push_offsets: tuple = ()) -> bool:
+                    push_offsets: tuple = (), max_pushes: int | None = None) -> bool:
     """Whether some rhythm passes validate_rhythm's word-independent rules for a line with this stress pattern:
     stresses on beats, nothing unstressed on a downbeat, few short notes, a held end, at most max_run equal
     lengths in a row (a rest ends a run). Half-eighth grid, no melismas: a sufficient search, not exhaustive
     (from the rhythm review's probe p4, exp_output/song_spec/review/repro-rhythm/).
     push_offsets (eighths, the style's): a stressed syllable between beats counts as on the beat when a beat lies
     that far after it and the syllable (with any rest after it) lasts past that beat (styles.felt_position); the
-    line's last syllable may push only onto a beat inside the line, since the next line is not known here."""
+    line's last syllable may push only onto a beat inside the line, since the next line is not known here.
+    max_pushes: at most this many pushed syllables in the line (None: any); a syllable held over its beat is pushed
+    whether it is needed or not, so such a rhythm is then ruled out (min_pushes, the plan's song-cap check)."""
     total = int(round(2 * bars * METERS[meter] / 4))  # in half-eighths
     n, S = len(stressed), sum(stressed)
     max_off = max(k for k in range(S + 1) if (S - k) / S >= on_beat) if S else 0
@@ -393,7 +407,7 @@ def rhythm_feasible(stressed: tuple, meter: str, bars: int, max_run: int, on_bea
     push_units = tuple(int(round(2 * d)) for d in push_offsets)
 
     @functools.lru_cache(maxsize=None)
-    def go(k, pos, short, off, last, run):
+    def go(k, pos, short, off, last, run, pu=0):
         w = weight(pos / 2, meter)
         push = None  # half-eighths to the nearest beat this syllable may be pushed onto
         if stressed[k]:
@@ -408,6 +422,9 @@ def rhythm_feasible(stressed: tuple, meter: str, bars: int, max_run: int, on_bea
             return False
         if k == n - 1 and push is not None and pos + push >= total and off + 1 > max_off:
             return False  # the last syllable's beat would be in the next line: not a push, and no room for one more
+        if max_pushes is not None and k == n - 1 and push is not None and pos + push < total \
+                and pu + 1 > max_pushes:
+            return False  # the last syllable is pushed onto a beat inside the line (the next line starts later)
         for d in range(1, 17):
             if pos + d > total:
                 break
@@ -425,10 +442,26 @@ def rhythm_feasible(stressed: tuple, meter: str, bars: int, max_run: int, on_bea
                 o = off + (push is not None and d + rest <= push)  # the next syllable comes too soon: not pushed
                 if o > max_off:
                     continue
-                if go(k + 1, pos + d + rest, sh, o, d if rest == 0 else 0, r if rest == 0 else 0):
+                p_ = 0
+                if max_pushes is not None:  # count pushes only when capped (keeps the uncapped search as before)
+                    p_ = pu + (push is not None and d + rest > push)
+                    if p_ > max_pushes:
+                        continue
+                if go(k + 1, pos + d + rest, sh, o, d if rest == 0 else 0, r if rest == 0 else 0, p_):
                     return True
         return False
     return n > 0 and any(go(0, start, 0, 0, 0, 0) for start in range(0, 9) if start < total)
+
+
+def min_pushes(stressed: tuple, meter: str, bars: int, max_run: int, on_beat: float, max_short: float,
+               push_offsets: tuple) -> int | None:
+    """The fewest pushed syllables any rhythm rhythm_feasible finds for the line needs (None: no rhythm at all).
+    The plan stage sums it over the song against the style's max_push_share (review of the electro-swing branch:
+    the plan passed lines that each relied on a push, and every rhythm then failed the song cap)."""
+    args = (stressed, meter, bars, max_run, on_beat, max_short, tuple(push_offsets))
+    if not rhythm_feasible(*args):
+        return None
+    return next(m for m in range(sum(stressed) + 1) if rhythm_feasible(*args, m))
 
 
 def chord_points(meter: str, chords: str, skeleton: str):

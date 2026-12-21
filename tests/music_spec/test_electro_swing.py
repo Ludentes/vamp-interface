@@ -66,7 +66,9 @@ def test_rhythm_feasible_push_only_pattern_via_the_plan(tmp_path):
     a["style"] = "electro_swing"
     v = staged.validate_plan(L, a)
     assert not any("no rhythm" in x for x in v)
-    assert any("has 4 bars; in the electro_swing style a section's bars are a multiple of 8" in x for x in v), v
+    # each line is feasible only with a push: 4 of 8 stressed syllables, over the song's 30 % cap, which the plan
+    # now checks too (review finding, Medium); before that the section length was the only complaint
+    assert any(x.startswith("the plan needs at least 4 of 8 stressed syllables pushed (50 %)") for x in v), v
 
 
 # ---- plan --------------------------------------------------------------------------------------------------
