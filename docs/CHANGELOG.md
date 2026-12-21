@@ -8,6 +8,10 @@ Major documentation changes, newest first. Research docs are append-only evidenc
 
 
 
+## 2026-12-21 — music backlog
+
+- New `docs/music-backlog.md`: the not-started music work in one list, including a jazz profile (beat weights, pushes, swing, backbeat) and the Wyschnegradsky quarter-tone branch.
+
 ## 2026-12-21 — final songs on lyrics v3
 
 - New `docs/research/2026-12-21-final-songs-v3-results.md` and `docs/runbooks/music-final-songs-v3-verification.md`: four Umka songs (v3, v3b; EN, RU), ACE plain and cover, harness scores, blind pack.
