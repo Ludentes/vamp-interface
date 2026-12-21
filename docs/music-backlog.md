@@ -29,6 +29,8 @@ when it is done.
   First to try: K=2 with `--timbre-ref` set to the separated vocal of ACE's own plain take (a natural ACE voice). In the RU
   spike (H3) it was scored on melody only, at K=0; its effect on how natural the voice sounds was never measured. Also a
   voice description in the caption. Heavier: a voice LoRA for ACE.
+  LoRA survey done (`docs/research/2026-12-21-ace-lora-survey.md`): no ready one; optional 30-min probe with the CC-BY
+  VocalSet turbo adapter inside the cover path; if needed, self-distil a LoRA from 15-30 natural plain ACE takes (Side-Step).
   Also: a more human guide singer from a better synthesis model, any language (research running 2026-12-21,
   `docs/research/sources/2026-12-21-guide-voice/`). Retest at K=2 on full songs what K=0 excerpts rejected: the EN guide
   with RU lyrics (kappa 0.36 vs 0.455) and a scat guide whose syllables start where ours do ("la", hum and flute lost
