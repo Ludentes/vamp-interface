@@ -48,8 +48,8 @@ not empty melisma notes (see `2026-12-21-guide-pitch-ru-vowel-fix.md`).
 ## Listening verdict (Kirill, 2026-12-21)
 
 - All three baseline takes sound synthetic.
-- `pexp100vib_s1` is good. `pexp100_s4` (no added vibrato) is also good. `pexp60_s3` got no comment.
-- So pexp 100 is what matters; the added vibrato is not needed for the listener. Default stays pexp 100 + vibrato
+- `pexp100vib_s1` is good. `pexp100_s4` (no added vibrato) is also good. `pexp60_s3` is better than its baseline but worse than the two pexp 100 takes.
+- So more pitch movement sounds better (baseline < pexp 60 < pexp 100), and pexp 100 is what matters; the added vibrato is not needed for the listener. Default stays pexp 100 + vibrato
   (the only arm passing every guide gate); plain pexp 100 is an accepted alternative.
 - Adopted: English guides use pexp 100 + vibrato (`load_rendered_pitch`, pexp 100, vibrato added after the load).
   The guide-copy shift toward the guide voice did not read as "more Awata" to the listener.
