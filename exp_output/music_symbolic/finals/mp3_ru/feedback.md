@@ -23,9 +23,9 @@ Numbering as given by the sender: 1 = umka_v3b_ru_cover, 3 = "v3 runner up", 5 =
 | # | file | song | mode | comment |
 |---|---|---|---|---|
 | 1 | umka_v3b_ru_cover | alternative | cover of our melody | word endings swallowed |
-| 3 | umka_v3b_ru_runner_up (the only runner-up in the set; to confirm) | alternative | cover of our melody, cs 1.0, seed 2 | word endings swallowed |
+| 3 | umka_v3b_ru_runner_up (confirmed) | alternative | cover of our melody, cs 1.0, seed 2 | word endings swallowed |
 | 5 | umka_v3_ru_drums | main | plain ACE with drums and bass, seed 103 | nice |
 
-If 3 is the alternative-song runner-up, both files with swallowed endings are covers of our alternative melody.
+Both files with swallowed endings are covers of our alternative melody.
 Likely causes to check: line-final syllables on short notes or cut by the next line's onset in the
 `v3b_ru_c1f` rhythm; ACE shortening unstressed final syllables. Measure per-word recall of line-final words.
