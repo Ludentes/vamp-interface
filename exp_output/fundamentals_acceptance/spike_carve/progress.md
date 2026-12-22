@@ -1,0 +1,4 @@
+- 8244 ComfyUI pid 2794541 (first launch 2782880 on wrong port, killed). C1 carved guide built, gate pass (3-8k median +14.7 dB)
+- covers c1 s1-8 + control made; ComfyUI 2794541 stopped
+- control A1 s2: run 1 (first job after server start) 0.727 vs stored 0.682 (0.045, outside 0.03); re-made on a fresh server (2nd start, warm) 0.705 (0.023, passes). Both kept (harness/, harness_ctl2/).
+- C1 scored: median recall 0.647, skipped 0, mix swing 1.15, vocal swing 1.05. ComfyUI pids 2794541, 2880347 stopped. report.md written.
