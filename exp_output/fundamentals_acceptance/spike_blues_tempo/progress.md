@@ -1,0 +1,4 @@
+- 0: brief read; drafts t90/t76 composed (drafts/), build script scripts/build_tempo_guide.sh
+- 1: both guides built (t90 108.7 s, t76 128.3 s; style accepted both). covers on shard launched (scripts/run_all_arms.sh)
+- 2: 16 covers on shard done; scoring next
+- 3: scored, report written; answer (b) borderline (T90 0.688, T76 0.589)
