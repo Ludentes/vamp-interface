@@ -187,6 +187,28 @@ Proposed design, all in `scripts/music_symbolic/guide.py`, applied to every `--a
 Check after building: re-make the jazz guide carved, confirm with the probe, then one GPU arm (K=3, 8 seeds) against
 the voice-only 0.82 and the band 0.09. Also measure whether the carved band still carries the cover's swing.
 
+## Carved guide on jazz (GPU, 2026-12-22, `exp_output/fundamentals_acceptance/spike_carve/report.md`)
+
+The carved band guide (gate passed: +20.1 dB at 300-3400 Hz, +14.7 dB at 3-8 kHz; the guide itself reads recall 0.82
+and swing 1.39) gave K=3, 8 seeds:
+
+| Arm | Recall | Lines skipped | ACE lyric coverage | Mix swing | Vocal swing |
+|---|---|---|---|---|---|
+| Full band | 0.09 | 6 | 0.59 | 1.45 | 1.16 |
+| Band −12 dB | 0.64 | 1 | 0.84 | 1.26 | 1.08 |
+| **Carved band** | **0.65** | **0** | **0.90** | 1.15 | 1.05 |
+| Voice only | 0.82 | 0 | 0.89 | 1.08 | 1.17 |
+
+Answer (c): better than turning the band down, but under the 0.70 bar; swing not kept.
+
+The new fact is that ACE's own lyric coverage is now as high as voice-only (0.90 vs 0.89), with no line skipped. So
+in the carved covers ACE places every line, and the alignment layers are no longer where words go missing. The
+remaining gap, 0.65 vs 0.82, is in what the speech recogniser hears in the finished cover. That is either ACE's own
+band over its voice in the output mix (a measurement and mix question) or articulation. Next check: score recall on the
+separated vocals of the carved, voice-only and band covers. The separations already exist from the swing measure.
+
+Confound: C1 used the stress-fixed lyric file (`Пропа́ла`); the earlier arms used the scratch copy (`Пропала́`).
+
 ## Results across songs
 
 (filled from `diagnosis_recall/code_disturbance.py`; blues on its first 80 s)
