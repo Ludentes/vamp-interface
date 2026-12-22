@@ -257,6 +257,25 @@ caption, a swung vocal performance (vocal swing survives voice-only), or a band 
 Method note for all future arms: compare seed-paired, not by medians. Medians at 8 seeds cannot resolve gaps under
 about 0.15; paired differences resolve about 0.07.
 
+## Combining a voice-guided and a band-guided pass (idea, Kirill, 2026-12-22)
+
+Kirill's question: take part of the result from the voice guide and part from the band guide, then combine. There are
+three places to combine, in order of cost:
+- **After ACE: stems.** Separate the vocal from a voice-guided take and the instrumental from a band-guided take of
+  the same score, and mix them. This is CPU only and the existing V1 and D2 takes can be reused. Both follow the same
+  guide grid, but each take places its own micro-timing and chord voicing, so the risk is drift or clashes between the
+  two. Check: onset alignment per phrase, and a listen.
+- **Inside the sampler: by step.** Two cover nodes, one per guide, and two chained `KSamplerAdvanced`: the first steps
+  with the voice guide, the last steps with the band guide (leftover noise handed over). Stock nodes only. The maths
+  predicts that the words are placed in the early steps (the lyric alignment and layout steps) and texture comes late.
+  But swing is note timing, which is also decided early, so the late band steps may add timbre and not groove.
+- **Inside the sampler: by blend curve.** At each step, take a weighted sum of the two velocity predictions,
+  v = v_voice + w(t)·(v_band − v_voice), with w low early and high late. This needs a small custom node (cheap).
+  The step split is the special case where w jumps from 0 to 1.
+
+Pre-registered: the step split keeps voice-only recall (≥0.78 paired against V1) if the words are decided in the
+voice steps. Swing above 1.25 would show the band steps still move timing.
+
 ## Results across songs
 
 `diagnosis_recall/code_disturbance.py` compares each guide with its band and the same guide with the voice alone, on
