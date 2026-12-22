@@ -214,6 +214,21 @@ and a carved arm with the bass also kept out of the sung codes, decide between t
 
 Confound: C1 used the stress-fixed lyric file (`Пропа́ла`); the earlier arms used the scratch copy (`Пропала́`).
 
+## Bass out from under the singing (GPU, 2026-12-22, `exp_output/fundamentals_acceptance/spike_carve_bass/report.md`)
+
+| Arm (jazz, K=3, 8 seeds) | Recall | Skipped | ACE lyric coverage | Mix swing | Vocal swing |
+|---|---|---|---|---|---|
+| C1 carved band | 0.647 | 0 | 0.896 | 1.15 | 1.05 |
+| D1 carved, bass ducked too (0–8 kHz) | 0.694 | 0 | 0.890 | 1.15 | 1.05 |
+| D2 carved, no bass at all | 0.705 | 0 | 0.895 | 1.36 | 1.10 |
+| Voice only | 0.818 | 0 | 0.888 | 1.08 | 1.17 |
+
+Answer (b), but only marginally: D2 clears the 0.70 bar by 0.005, and D1 and D2 cannot be told apart at 8 seeds. The
+bass costs about 0.05, inside the seed spread. Every band guide tried so far plateaus at 0.64–0.70 against 0.82
+voice-only, while ACE places every line. D2 is the first band arm with the cover's mix swing near the bar (1.36), and
+the probe may be reading ACE's own bass there. Next: the channel split, to see whether the remaining band cost comes
+through the codes or through the start latent.
+
 ## Results across songs
 
 `diagnosis_recall/code_disturbance.py` compares each guide with its band and the same guide with the voice alone, on
