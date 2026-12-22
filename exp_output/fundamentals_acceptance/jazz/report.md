@@ -35,3 +35,11 @@ Build (score stage, CPU, --transpose 0): rc 0; MIDI exp_output/fundamentals_acce
 
 ## Files outside commits
 All committed except nothing outstanding; archives of failed attempts are in the jazz log folder (committed).
+
+## Fix round 1 (review I1)
+- Change: `_contradicted(x, reading, sung_pcs)` in scripts/music_symbolic/patterns.py now returns true when any sung semitone neighbour of the tension is outside `reading.pcs` (the chord's own pitch set). `_DEGREE_ALTERATIONS` deleted; no hand-rolled degree table.
+- Tests: tests/music_symbolic/test_final_rereview_fixes.py, one parametrised test `test_a_sung_neighbour_outside_the_chord_is_a_failure_a_chord_tone_only_blocks` over: natural 9 over 7b9, 13 over b13, 11 over #11, major 3rd over Cm11, b7 over Cmaj13 (all must fail, blocked 0) and b3 over Cm9 (chord tone: blocked, not failed).
+- Before the fix (current code, new test only): `2 failed, 4 passed` (major 3rd over m11 and b7 over maj13 failed with `assert 4 == 0`). After: `13 passed` in the file.
+- Full suite: `.venv-music/bin/python -I -m pytest tests/music_spec tests/music_symbolic tests/ace_cover -q` -> 1522 passed, 117 skipped, 3 deselected.
+- `$PY -m scripts.music_spec.style_regression --diff` -> `no differences`.
+- Acceptance drafts rebuilt (score stage, --transpose 0, to scratch dirs, all accompaniment_rules compared with the committed score.json): blues and jazz rc 0, rules identical (comp_clashes 0/0; guide_tones_missing 0, blocked blues 1, jazz 4; written_tensions 0, sounded 1.0, blocked 0).

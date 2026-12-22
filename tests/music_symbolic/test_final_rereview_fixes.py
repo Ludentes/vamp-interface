@@ -38,18 +38,32 @@ def _rules(pitches, chords=CHORDS):
 
 
 # ---------------------------------------------------------------- N1
-def test_natural_nine_over_written_b9_is_a_failure_not_blocked():
-    r, broken = _rules([("A4", "A4", "A4", "A4"), ("A4", "A4", "A4", "G4")])
-    assert r["written_tensions_blocked"] == 0
-    assert r["written_tensions_sounded"] < 1.0
-    assert "written_tensions_sounded" in broken
+def _eight(sym):
+    return " | ".join([sym] * 8)
 
 
-def test_a_chord_tone_neighbour_still_blocks():
-    # the b3 sung over a m9 (C#m9 style): the 9th has no place, the neighbour is a chord tone: reported, not failed
-    r, broken = _rules([("Eb4",) * 4, ("Eb4",) * 4], chords=" | ".join(["Cm9"] * 8))
-    assert r["written_tensions"] >= 1 and r["written_tensions_blocked"] >= 1
-    assert "written_tensions_sounded" not in broken
+# (chords, melody pitch, the written tension is contradicted by the sung neighbour?)
+N1_CASES = {
+    "natural 9 over 7b9": (CHORDS, "A4", True),
+    "13 over b13": (_eight("G7b13"), "E4", True),
+    "11 over #11": (_eight("C7#11"), "F4", True),
+    "major 3rd over m11": (_eight("Cm11"), "E4", True),
+    "b7 over maj13": (_eight("Cmaj13"), "Bb4", True),
+    "b3 (chord tone) over m9": (_eight("Cm9"), "Eb4", False),
+}
+
+
+@pytest.mark.parametrize("name", list(N1_CASES))
+def test_a_sung_neighbour_outside_the_chord_is_a_failure_a_chord_tone_only_blocks(name):
+    chords, pitch, contradicted = N1_CASES[name]
+    r, broken = _rules([(pitch,) * 4, (pitch,) * 4], chords=chords)
+    assert r["written_tensions"] >= 1
+    if contradicted:
+        assert r["written_tensions_blocked"] == 0, r
+        assert r["written_tensions_sounded"] < 1.0 and "written_tensions_sounded" in broken
+    else:
+        assert r["written_tensions_blocked"] >= 1, r
+        assert "written_tensions_sounded" not in broken
 
 
 # ---------------------------------------------------------------- N2

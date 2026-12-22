@@ -644,21 +644,13 @@ def riff_rules(song, notes: list[PNote], figure: str) -> dict:
     return {"riff_pieces": len(pieces), "riff_translation_exact": ok / max(len(pieces), 1)}
 
 
-_DEGREE_ALTERATIONS = ({1, 2, 3}, {5, 6}, {8, 9}, {6, 7, 8})     # 9, 11, 13 and 5 with their alterations
-
-
 def _contradicted(x: int, reading: ChordReading, sung_pcs) -> bool:
-    """True when the melody sings an alteration of the same degree as the written tension x (the natural 9 over a
-    written b9, 13 over b13, 11 over #11) that the chord does not itself contain: a contradiction, never "blocked"
-    (final re-review N1). A sung chord tone or the chord's own tension is a legitimate neighbour."""
-    root = name_pc(reading.root)
-    rel = {(pc - root) % 12 for pc in reading.pcs}
-    xr = (x - root) % 12
-    for p in sung_pcs:
-        pr = (p - root) % 12
-        if pr != xr and pr not in rel and abs(pr - xr) == 1 and any(xr in g and pr in g for g in _DEGREE_ALTERATIONS):
-            return True
-    return False
+    """True when the melody sings a semitone neighbour of the written tension x that is not in the chord's own
+    pitch set (reading.pcs: its chord tones and written tensions): the natural 9 over a written b9, 13 over b13, 11
+    over #11, the major third over Cm11, the b7 over Cmaj13. Such a tension is a failure, never "blocked" (final
+    re-review N1, review I1); only a sung chord tone or the chord's own tension blocks it."""
+    own = {pc % 12 for pc in reading.pcs}
+    return any((p - x) % 12 in (1, 11) and p % 12 not in own for p in sung_pcs)
 
 
 def comp_rules(song, notes: list[PNote]) -> dict:

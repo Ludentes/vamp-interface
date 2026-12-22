@@ -56,3 +56,4 @@ One line per finished task: date, task, commit, tests, what was written outside 
 - 2026-12-21 Task 47: office key kimi-for-coding lost access mid-run (auth_error); resuming attempt 3 with --reuse and KIMI_DELEGATE_MODEL=kimi-code/k3.1-pro (subscription)
 - 2026-12-21 Task 47: attempt 3 stalled (skeleton r1); attempt 4 = reuse of attempt-1 artifacts with operator-declared bridge key Eb (line 5) / Bb (line 7)
 - 2026-12-21 Task 47: jazz_ru_a1 composed, gates pass, committing
+- 2026-12-21 Task 47 fix round 1: I1 (_contradicted against reading.pcs), 1522 passed, acceptance rules unchanged
