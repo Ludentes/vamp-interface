@@ -34,7 +34,7 @@ Past runs' ACE aas coverage medians: 0.80–0.98 (`exp_output/*/aas`).
   - blues only: repeated AAB lines. The ASR collapses repeats (both line-1 copies skipped in the cover), so part of
     the blues number is the measurement;
   - jazz only: non-standard section tags `[a]`/`[b]` (the GPU worker tried verse tags as an arm), and a wrong stress
-    mark in the approved file, «Пропала́» (should be «Пропа́ла»).
+    mark in the approved file, «Пропала́» (should be «Пропа́ла»; fixed 2026-12-22).
 
 ## Not yet shown
 
