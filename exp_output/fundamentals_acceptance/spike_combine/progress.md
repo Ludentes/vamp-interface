@@ -1,0 +1,7 @@
+- start; ComfyUI launched (pid in logs/comfy.pid)
+- V1 vocals separated; ComfyUI pid 3538907 up; control chain ctl_v_k3 s2 launched
+- control ctl_v_k3 s2 recall 0.773 vs V1 0.773 (pass); launching E1 (S=5), E2 (S=6) x 8 seeds
+- E1/E2 16 covers done, ComfyUI 3538907 stopped; M mix + scoring next
+- M mixes made (mix/), alignment in results/align.json; E1/E2 scored
+- all scored; swing + vocal swing done; aggregate+report next
+- report written, committing
