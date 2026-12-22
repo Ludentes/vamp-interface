@@ -310,6 +310,28 @@ What this means for production: the pipeline makes 8 seeds and keeps the best, s
 best band-guide takes (D2/R4 seeds 1, 3 and 7: recall 0.80, 0 skipped, mix swing 1.3–1.6) sit near the best
 voice-only take (0.84). Whether the groove is worth that is a listening call: `exp_output/fundamentals_acceptance/listen_jazz_groove/`.
 
+## Blues words: the line is too slow for ACE (2026-12-22, `exp_output/fundamentals_acceptance/spike_blues_words/report.md`)
+
+Answer (b), with (a) as a smaller part: the words are lost inside ACE.
+- **Where:** lines 1–2 ("пять пультов на столе а толку нет") keep 0.09 of their words in the covers. Whisper reads
+  them perfectly in the guide. These lines carry 47 % of the loss, and lines 4–6 another 43 %.
+- **Why:** a blues line is 4 bars at 60 bpm, 16 s for about 11 syllables (0.72 notes/s). ACE's lyric alignment gives
+  line 1 only 2 path frames, against 53–100 for a jazz line. Across 72 line-takes, path frames correlate 0.79 with ASR
+  coverage.
+- **Ruled out:**
+  - measurement: AAB alignment costs at most 0.05;
+  - lyric/melody fit: all 37 stresses are on beats;
+  - holds and consonant level: no correlation;
+  - the caption: a neutral caption gave 0.50 against 0.51.
+- **The guide is part of it:** GigaAM misreads 15 of 54 guide words.
+- **One-factor arm on the shard:** the same guide time-stretched to 90 bpm (FAST) raised recall from 0.509 to 0.741.
+  It was better on all 8 seeds (p 0.008), with 0 skipped lines, and lines 1–2 went from 0.14 to 0.64–0.71.
+
+General lesson: ACE places a lyric line only if the line is sung densely enough. A line that is long in seconds and
+sparse in syllables loses its words. A composer-side gate is wanted: a maximum line duration, or a minimum syllable
+rate. FAST is a diagnosis arm only; the real fix is a faster or denser blues score, which is being tested as
+`spike_blues_tempo`.
+
 ## Results across songs
 
 `diagnosis_recall/code_disturbance.py` compares each guide with its band and the same guide with the voice alone, on
