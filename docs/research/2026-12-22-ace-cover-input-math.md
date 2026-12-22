@@ -332,6 +332,21 @@ sparse in syllables loses its words. A composer-side gate is wanted: a maximum l
 rate. FAST is a diagnosis arm only; the real fix is a faster or denser blues score, which is being tested as
 `spike_blues_tempo`.
 
+## Blues re-drafted faster (shard, 2026-12-22, `exp_output/fundamentals_acceptance/spike_blues_tempo/report.md`)
+
+| Arm (K=3, 8 seeds) | s / line | notes/s | Recall | Skipped | Paired vs B0 (p) | Mix swing |
+|---|---|---|---|---|---|---|
+| B0, 60 bpm | 16.0 | 0.72 | 0.509 | 2 | — | — |
+| T76, re-drafted | 12.6 | 0.91 | 0.589 | 2 | +0.10 (0.016) | 1.10 |
+| T90, re-drafted | 10.7 | 1.08 | 0.688 | 1 | +0.20 (0.008) | 1.16 |
+| FAST, 60 bpm guide stretched ×1.5 | 10.7 | 1.08 | 0.741 | 0 | +0.22 (0.008) | — |
+
+Answer (b), borderline: tempo is the lever (T90 equals FAST, p 0.70), but 90 bpm alone does not reach the bar. Line 1
+locks once a line is at most about 11 s and about 1 note/s. Line 2 still drops in 4 of 8 seeds at 90 bpm. The covers
+flatten the shuffle (1.1–1.2 against 1.7 in the guide). First calibration for a composer gate: warn above 11 s per sung
+line or below 1.0 notes/s. Next levers: more syllables per line (denser rhythm, which is the composer's job), or a
+2-bar vocal phrase with a 2-bar fill.
+
 ## Results across songs
 
 `diagnosis_recall/code_disturbance.py` compares each guide with its band and the same guide with the voice alone, on

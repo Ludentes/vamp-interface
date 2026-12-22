@@ -18,8 +18,9 @@ when it is done.
   1. Groove without word loss for band styles: combine a voice-guided and a band-guided pass (jazz spike
      `exp_output/fundamentals_acceptance/spike_combine/`, ideas in `2026-12-22-ace-cover-input-math.md`).
   2. Blues words: diagnosed (`spike_blues_words`). The 16 s, sparse lines at 60 bpm are too slow for ACE's lyric
-     alignment, and a 90 bpm stretch gives 0.74. Next: the blues re-drafted at 90 bpm through the whole pipeline
-     (`spike_blues_tempo`). Then a composer gate on line duration or syllable rate, calibrated from the arms.
+     alignment. Re-drafted at 90 bpm: 0.69, 1 line skipped (`spike_blues_tempo`), short of the bar. Next: a
+     denser blues line (more syllables, or a 2-bar vocal phrase plus a 2-bar fill), and a composer gate warning above
+     11 s per sung line or below 1.0 notes/s.
   3. Jazz line 5 stress (see below).
   4. Re-make the blues and jazz finals with the adopted recipe and build the listening pack (`scripts/make_pairs.py`).
   5. Record the GPU acceptance tasks 45/48/51 in the ledger and finish the branch.
