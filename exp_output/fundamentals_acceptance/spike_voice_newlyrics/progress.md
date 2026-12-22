@@ -1,0 +1,4 @@
+- ComfyUI 8244 started pid 3268404
+- 8 covers + aas done, ComfyUI 3268404 stopped; scoring next
+- harness on CPU too slow; rerun with GPU visible
+- scored, report written
