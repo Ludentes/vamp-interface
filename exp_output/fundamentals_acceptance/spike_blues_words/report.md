@@ -42,7 +42,7 @@ Candidates:
   melisma words 0.34 (n=4, melisma words also lowest in the guide, 0.50); duration >= 2 s 0.69, 1-2 s 0.56, < 1 s 0.54; 1 syllable 0.46,
   2 syllables 0.71, 3+ 0.79. Correlation of cover keep rate with duration 0.19, with longest note 0.01, with level (rms) 0.21, with
   3-8 kHz share -0.03 (n=54 words). Lines 7-8 hold 4 s notes and keep every word, so a long hold alone does not lose words.
-  Voice level and consonant energy: lost-in-guide words are 1.2 dB quieter (-15.5 vs -13.9 dB) with the same 3-8 kHz share
+  Voice level and consonant energy: lost-in-guide words are 1.6 dB quieter (-15.5 vs -13.9 dB) with the same 3-8 kHz share
   (-24.7 vs -24.2 dB); the function-word pickups (на, а, и, по; 0.33 s) are the weak ones in the guide (kept 0.29).
 - **(a) the guide's singing is unclear: partly.** GigaAM (acoustic CTC, no language prior) reads the guide at 0.571 exact: 15 of 54 words
   are lost in it, mostly run-together phrases ("на столе а толку" is read "настали оттолку"). But Whisper reads the same guide at
