@@ -134,3 +134,5 @@ def test_legacy_uncarved_guide_is_not_overwritten(tmp_path):
     old.write_text(json.dumps({"name": "x_acc-texture", "clearance": None}))
     assert not G.overwrites_legacy_guide(old)
     assert not G.overwrites_legacy_guide(tmp_path / "missing.json")
+    old.write_text("{not json")
+    assert G.overwrites_legacy_guide(old)

@@ -237,7 +237,12 @@ def clearance(voice: np.ndarray, band: np.ndarray) -> dict:
 def overwrites_legacy_guide(path: Path) -> bool:
     """True when path is a guide JSON written before carving existed (no "clearance" key): rebuilding it under the
     same name would silently replace an uncarved guide with a carved one (review I1)."""
-    return path.exists() and "clearance" not in json.loads(path.read_text())
+    if not path.exists():
+        return False
+    try:
+        return "clearance" not in json.loads(path.read_text())
+    except (json.JSONDecodeError, UnicodeDecodeError):
+        return True   # unreadable: treat as something not to overwrite blindly
 
 
 def vibrato(x, cents, rate=5.5):
@@ -344,7 +349,8 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
     if acc_kind != "none" and overwrites_legacy_guide(out / f"{name}.json") and "--overwrite" not in sys.argv:
         sys.exit(f"{out / f'{name}.json'} is an uncarved guide from before 2026-12-22 (no clearance key); write the new "
-                 "guide to another OUT_DIR or NAME, rebuild the old one with --no-carve, or pass --overwrite")
+                 "guide to another OUT_DIR or NAME, or pass --overwrite (an old uncarved guide is rebuilt with --no-carve under "
+                 "the name NAME..._nocarve)")
     score = json.loads((build / "logs/score.json").read_text())
     notes = sung_notes(midi_notes(build / "midi/vocal_plain.mid"), score)
     bpm = score["bpm"]
