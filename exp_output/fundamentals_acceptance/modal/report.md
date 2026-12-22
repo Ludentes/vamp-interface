@@ -56,3 +56,11 @@ Fix round 1, recompose (kimi-code/k3.1-pro; the office key still gives the auth 
 - Tests: test_dorian_colour_shape_is_rejected (Fm7 Db7 Dm7 Fm7 gives a harmony violation; was the colour-shape test), test_modal_menu_dominants_keep_their_colour keeps IV7 and VII and asserts Db7/Gb7/D7 are no modal kind, test_profile_data and the two brief tests updated.
 - Refrain deadlock: under refrain_shares_music, lines with identical words skip the ending-variant rule entirely (punctuation differences included). Test: refrain ending "," then "." with letters A B A' B passes the plan check.
 - Gates: targeted tests passed, then full suite 1534 passed, 117 skipped, 3 deselected. `style_regression --diff`: no differences (the modal draft's entry unchanged). Score stage re-run on the current draft (--transpose 0): rc 0, accompaniment_rules identical to the committed score.json. The current draft passes all five staged validators under the new rules, so no recompose.
+
+## Fix round 3 (re-review 2: refrain that ends the song with a comma, handbook vi)
+
+- Cadence deadlock: in validate_harmony the "comma line mid-section may not close" rule now skips, under refrain_shares_music, a line whose melody letter is the song's final line's letter (it may take the final cadence i-held whatever its punctuation). A comma line that is not the refrain still may not close.
+- Test: test_refrain_mid_section_with_a_comma_that_also_ends_the_song (refrain = line 2, mid-section, comma; and line 5, ends the song, comma; letters A B C D B). Before the fix it failed with "line 2 ends with a comma but closes with a i-held"; after, it passes. It replaces last round's deadlock test, whose comma line ended a section and so did not tell old from new.
+- Handbook: *Modal soul-jazz* now lists the mode's own chords as IV7 (Bb7), bVII (Eb), ii7 (Gm7) and the half-diminished vi (Dm7b5, Dø7); Dm7 is gone (its A natural is outside F dorian).
+- Minor: the duplicate `m21_interval` in staged.py is removed; it uses harmony's `_semitones`.
+- Gates: full suite 1534 passed, 117 skipped, 3 deselected; `style_regression --diff`: no differences; the current modal_ru_a1 artifacts pass all five staged validators, so no recompose.

@@ -359,7 +359,7 @@ held together by the riff, not by cadences.
 
 **Key and chords.** The key is a tonic and a mode: write `F dorian` (Bb major's notes from F; its IV is a major
 chord, Bb7, the mode's colour). Harmony is non-functional: the vamp holds i7 for one or two bars and leaves it
-for the mode's own chords: IV7 (Bb7 in F dorian), bVII (Eb), ii7 (Gm7) and vi (Dm7).
+for the mode's own chords: IV7 (Bb7 in F dorian), bVII (Eb), ii7 (Gm7) and the half-diminished vi (Dm7b5, Dø7).
 0 to 2 chords per bar; an empty bar (`Fm7 | | Bb7`) holds the chord before it. Lines end on i: held (i-held), or
 reached from IV7 or bVII; no line has to end open and there are no dominant-tonic cadences. The mode is held
 (hold_mode): every chord's root and third, and every melody note on a beat or stronger position, belong to the

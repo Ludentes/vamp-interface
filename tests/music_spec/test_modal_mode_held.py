@@ -109,16 +109,28 @@ def test_sharp_nine_dominants_are_flagged_by_their_third():
         assert any(sym in v and "third" in v for v in out.get("harmony", [])), (sym, out)
 
 
-def test_refrain_ending_in_comma_then_full_stop_is_not_a_deadlock():
+def test_refrain_mid_section_with_a_comma_that_also_ends_the_song():
+    """The refrain is line 2 (mid-section, ends with a comma) and line 5 (ends the song): one letter, so one
+    cadence, and the last line must be i-held. Before the fix a comma line mid-section could not take i-held, so no
+    plan passed (re-review 2)."""
     from scripts.music_spec import staged
     import tempfile
     txt = ("lang: en\n[one]\nThe l+ight is l+ow on the r+iv-er,\nUm-ka is l+ight and s+ound,\n"
-           "[two]\nThe n+ight is l+ong on the h+ill,\nUm-ka is l+ight and s+ound.\n")
+           "The r+oad is c+old be-l+ow us.\n[two]\nThe n+ight is l+ong on the h+ill.\n"
+           "Um-ka is l+ight and s+ound,\n")
     lyr = Path(tempfile.mkdtemp()) / "r.en.txt"
     lyr.write_text(txt, encoding="utf-8")
     lines = staged.facts(lyr)
-    for groups in (["A", "B", "A'", "B"],):
-        a = {"style": "modal_soul_jazz", "plan": {"meter": "4/4", "key": "F dorian", "bpm": 100, "climax_line": 1,
-                                                  "lines": [{"bars": 4, "group": g} for g in groups]}}
-        v = staged.validate_plan(lines, a)
-        assert not any("end differently" in x or "refrain" in x for x in v), v
+    groups = ["A", "B", "C", "D", "B"]
+    plan = {"meter": "4/4", "key": "F dorian", "bpm": 100, "climax_line": 1,
+            "lines": [{"bars": 2, "group": g} for g in groups]}
+    a = {"style": "modal_soul_jazz", "plan": plan}
+    assert not any("refrain" in x or "end differently" in x for x in staged.validate_plan(lines, a))
+    bb = {"chords": "Bb7 | Fm7", "cadence": "IV7-i"}
+    held = {"chords": "Fm7 | Fm7", "cadence": "i-held"}
+    a["harmony"] = {"lines": [dict(bb), dict(held), dict(held), dict(held), dict(held)]}
+    v = staged.validate_harmony(lines, a)
+    assert not any("ends with a comma" in x for x in v), v
+    # a comma line that is not the refrain still may not close
+    a["harmony"]["lines"][0] = dict(held)
+    assert any("line 1 ends with a comma" in x for x in staged.validate_harmony(lines, a))

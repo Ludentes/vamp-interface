@@ -32,7 +32,7 @@ from dataclasses import dataclass
 from fractions import Fraction
 from pathlib import Path
 
-from .harmony import _m21 as harmony_m21
+from .harmony import _semitones as m21_interval
 from .harmony import (KeySpec, analyse, name_pc, nonchord_type, note_role, outer_voice_motion, parse_key,
                       unconfirmed_message)
 from .lyrics import load_lyrics, norm
@@ -513,7 +513,9 @@ def validate_harmony(lines: list[Line], a: dict) -> list[str]:
     if st.start_on_tonic and not (first.function == "T" and first.degree == 1):
         v.append("line 1 should start on the home chord (I) to set the key")
     for i, (l, pl) in enumerate(zip(H, p["lines"])):
-        if l["cadence"] in st.closing and lines[i].end_punct in (",",) and i not in ends_of_sections(lines):
+        refrain_of_last = st.refrain_shares_music and base(pl["group"]) == base(p["lines"][-1]["group"])
+        if l["cadence"] in st.closing and lines[i].end_punct in (",",) and i not in ends_of_sections(lines) \
+                and not refrain_of_last:   # a refrain that ends the song may take its final cadence
             v.append(f"line {i + 1} ends with a comma but closes with a {l['cadence']}: a comma wants an open or weaker ending")
         for j in range(i):
             if base(p["lines"][j]["group"]) == base(pl["group"]):
@@ -542,10 +544,6 @@ def _off_mode_chord_tones(r, key: KeySpec) -> str:
     third = None if third is None else (root + third) % 12
     bad = [n for n, pc in (("root", root), ("third", third)) if pc is not None and pc not in key.pcs]
     return " and ".join(bad)
-
-
-def m21_interval(name: str) -> int:
-    return harmony_m21().interval.Interval(name).semitones
 
 
 def _next_symbol(H: list[dict], i: int) -> str | None:
