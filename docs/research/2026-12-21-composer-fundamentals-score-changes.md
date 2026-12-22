@@ -711,3 +711,62 @@ drafts data/song_spec/drafts/fundamentals/modal_ru_a1.abc: added
 ```
 
 Justification: `drafts data/song_spec/drafts/fundamentals/modal_ru_a1.abc: added` is a new tracked draft (the approved Russian modal lyrics composed with the staged composer, style modal_soul_jazz, F dorian); no existing entry changed, so there is no `->` line.
+
+Modal soul-jazz acceptance draft, recomposed (Task 50 fix round 1). This replaces the first modal_ru_a1 (Db/Gb in chorus 1, different refrains). `--diff` before `--write` (all lines are the one draft, entries changed with `->`):
+
+```
+drafts data/song_spec/drafts/fundamentals/modal_ru_a1.abc phrase_check findings: [] -> '<absent>'
+drafts data/song_spec/drafts/fundamentals/modal_ru_a1.abc phrase_check findings 0: '<absent>' -> 'the song does not end on the home note'
+drafts data/song_spec/drafts/fundamentals/modal_ru_a1.abc phrase_check percentile_vs_real_songs end_final_beats: 93.6 -> 57.2
+drafts data/song_spec/drafts/fundamentals/modal_ru_a1.abc phrase_check percentile_vs_real_songs end_on_1: 65.5 -> 15.4
+drafts data/song_spec/drafts/fundamentals/modal_ru_a1.abc phrase_check percentile_vs_real_songs median_phrase_bars: 48.1 -> 24.8
+drafts data/song_spec/drafts/fundamentals/modal_ru_a1.abc phrase_check percentile_vs_real_songs repetition: 97.6 -> 99.9
+drafts data/song_spec/drafts/fundamentals/modal_ru_a1.abc phrase_check percentile_vs_real_songs share_steps: 94.6 -> 7.4
+drafts data/song_spec/drafts/fundamentals/modal_ru_a1.abc phrase_check phrases 0 bars: 2.0 -> 1.88
+drafts data/song_spec/drafts/fundamentals/modal_ru_a1.abc phrase_check phrases 0 final_beats: 2.0 -> 1.5
+drafts data/song_spec/drafts/fundamentals/modal_ru_a1.abc phrase_check phrases 0 final_vs_median: 2.0 -> 1.5
+drafts data/song_spec/drafts/fundamentals/modal_ru_a1.abc phrase_check phrases 1 bars: 2.0 -> 1.88
+drafts data/song_spec/drafts/fundamentals/modal_ru_a1.abc phrase_check phrases 1 final_beats: 2.0 -> 1.5
+drafts data/song_spec/drafts/fundamentals/modal_ru_a1.abc phrase_check phrases 1 final_vs_median: 2.0 -> 1.5
+drafts data/song_spec/drafts/fundamentals/modal_ru_a1.abc phrase_check phrases 2 bars: 2.0 -> 1.88
+drafts data/song_spec/drafts/fundamentals/modal_ru_a1.abc phrase_check phrases 2 final_beats: 2.0 -> 1.5
+drafts data/song_spec/drafts/fundamentals/modal_ru_a1.abc phrase_check phrases 2 final_vs_median: 2.0 -> 1.5
+drafts data/song_spec/drafts/fundamentals/modal_ru_a1.abc phrase_check phrases 3 bars: 2.0 -> 1.88
+drafts data/song_spec/drafts/fundamentals/modal_ru_a1.abc phrase_check phrases 3 final_beats: 3.0 -> 1.5
+drafts data/song_spec/drafts/fundamentals/modal_ru_a1.abc phrase_check phrases 3 final_held_beats: 3.0 -> 2.0
+drafts data/song_spec/drafts/fundamentals/modal_ru_a1.abc phrase_check phrases 3 final_vs_median: 3.0 -> 1.5
+drafts data/song_spec/drafts/fundamentals/modal_ru_a1.abc phrase_check phrases 4 bars: 2.0 -> 1.88
+drafts data/song_spec/drafts/fundamentals/modal_ru_a1.abc phrase_check phrases 4 final_beats: 2.0 -> 1.5
+drafts data/song_spec/drafts/fundamentals/modal_ru_a1.abc phrase_check phrases 4 final_vs_median: 1.6 -> 1.5
+drafts data/song_spec/drafts/fundamentals/modal_ru_a1.abc phrase_check phrases 5 bars: 2.0 -> 1.88
+drafts data/song_spec/drafts/fundamentals/modal_ru_a1.abc phrase_check phrases 5 final_beats: 2.0 -> 1.5
+drafts data/song_spec/drafts/fundamentals/modal_ru_a1.abc phrase_check phrases 5 final_vs_median: 1.6 -> 1.5
+drafts data/song_spec/drafts/fundamentals/modal_ru_a1.abc phrase_check phrases 6 bars: 2.0 -> 1.88
+drafts data/song_spec/drafts/fundamentals/modal_ru_a1.abc phrase_check phrases 6 final_beats: 2.0 -> 1.5
+drafts data/song_spec/drafts/fundamentals/modal_ru_a1.abc phrase_check phrases 6 final_vs_median: 1.6 -> 1.5
+drafts data/song_spec/drafts/fundamentals/modal_ru_a1.abc phrase_check phrases 7 bars: 2.0 -> 1.88
+drafts data/song_spec/drafts/fundamentals/modal_ru_a1.abc phrase_check phrases 7 final_beats: 3.0 -> 1.5
+drafts data/song_spec/drafts/fundamentals/modal_ru_a1.abc phrase_check phrases 7 final_degree: 1 -> 5
+drafts data/song_spec/drafts/fundamentals/modal_ru_a1.abc phrase_check phrases 7 final_held_beats: 7.0 -> 5.5
+drafts data/song_spec/drafts/fundamentals/modal_ru_a1.abc phrase_check phrases 7 final_vs_median: 4.0 -> 1.5
+drafts data/song_spec/drafts/fundamentals/modal_ru_a1.abc phrase_check song_features end_final_beats: 3.0 -> 1.5
+drafts data/song_spec/drafts/fundamentals/modal_ru_a1.abc phrase_check song_features end_on_1: True -> False
+drafts data/song_spec/drafts/fundamentals/modal_ru_a1.abc phrase_check song_features median_phrase_bars: 2.0 -> 1.88
+drafts data/song_spec/drafts/fundamentals/modal_ru_a1.abc phrase_check song_features repetition: 0.562 -> 0.781
+drafts data/song_spec/drafts/fundamentals/modal_ru_a1.abc phrase_check song_features share_steps: 0.917 -> 0.5
+drafts data/song_spec/drafts/fundamentals/modal_ru_a1.abc score_spec bpm: 100 -> 96
+drafts data/song_spec/drafts/fundamentals/modal_ru_a1.abc score_spec held_out key_drift: 0.575 -> 1.0
+drafts data/song_spec/drafts/fundamentals/modal_ru_a1.abc score_spec means harmony: 0.8605 -> 1.0
+drafts data/song_spec/drafts/fundamentals/modal_ru_a1.abc score_spec means melody: 0.8389 -> 0.8667
+drafts data/song_spec/drafts/fundamentals/modal_ru_a1.abc score_spec means rhythm: 0.9048 -> 0.6792
+drafts data/song_spec/drafts/fundamentals/modal_ru_a1.abc score_spec range 1: 77 -> 75
+drafts data/song_spec/drafts/fundamentals/modal_ru_a1.abc score_spec scores harmony bass_motion: 0.5 -> 1.0
+drafts data/song_spec/drafts/fundamentals/modal_ru_a1.abc score_spec scores harmony chord_tone_fit: 0.942 -> 1.0
+drafts data/song_spec/drafts/fundamentals/modal_ru_a1.abc score_spec scores melody conjunct: 0.7778 -> 0.8333
+drafts data/song_spec/drafts/fundamentals/modal_ru_a1.abc score_spec scores melody development: 0.9167 -> 1.0
+drafts data/song_spec/drafts/fundamentals/modal_ru_a1.abc score_spec scores rhythm duration_entropy: 1.0 -> 0.8233
+drafts data/song_spec/drafts/fundamentals/modal_ru_a1.abc score_spec scores rhythm syncopation: 1.0 -> 0.5
+drafts data/song_spec/drafts/fundamentals/modal_ru_a1.abc score_spec seconds: 38.4 -> 40.0
+```
+
+Justification: every `->` line belongs to `data/song_spec/drafts/fundamentals/modal_ru_a1.abc`, recomposed under the new hold_mode and refrain rules: it is now a pure F dorian vamp (Fm7 / Bb7, melody C Ab Bb Eb D C, no Db or Gb) and both refrains sing the same notes and rhythm. The bpm 100 -> 96; held_out key_drift 0.575 -> 1.0 and harmony 0.86 -> 1.0 (the mode is held); rhythm mean 0.90 -> 0.68 (syncopation 1.0 -> 0.5, duration entropy lower: the repeated cell is simpler); phrase_check now notes that the song does not end on the home note (the refrain ends on C5, the fifth), and its phrase bars are 1.88 (a rest at the line end); no other entry changed.

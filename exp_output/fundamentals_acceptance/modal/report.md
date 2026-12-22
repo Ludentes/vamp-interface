@@ -23,3 +23,28 @@ Section markers: abc and lead carry `% chorus1` and `% chorus2`, matching the ly
 
 ## Files outside commits
 None; logs under exp_output/fundamentals_acceptance/modal/ (attempt logs, staged/, score_spec, phrase_check, build, style_diff, pytest) are committed.
+
+## Fix round 1 (review: refrain differs, chorus 1 not Dorian)
+
+Root cause of the mode gap (written before the code change):
+- Harmony stage: `validate_harmony` checks the chord kind against `allowed_kinds` and the cadence, never the chord's pitches against the key's collection. Gb7 (bII7, `tritone_sub`) and Db7 (bVI7, `mediant`) are menu colour chords of modal_soul_jazz by design, so a Dorian vamp with them passed.
+- Skeleton and surface stages: a melody note is judged by `note_role` against the chord under it. Db is a chord tone of Db7 and Gb7's neighbours, so the b6 was a "chord_tone"; where it was not, the only test is the non-chord-tone type rule (outside notes are allowed when prepared by step). Nothing asks whether a note of the mode's collection. `KeySpec.pcs` for F dorian is correct (no Db), but only the soft G3 key-fit score in score_spec reads it (a duration share, not a gate).
+- So the check saw the key (K:Cm, F dorian, `KeySpec.pcs`) only in score_spec G3 as a ratio, and never as a hard rule per chord or per strong note; a chromatic-chord allowance (menu kinds) covered the chords.
+Refrain: the staged plan already has a mechanism: lines with the same group letter share chords, skeleton and (when their stress patterns are the same) rhythm and pitches; a primed letter shares chords/skeleton except the last bar. The model gave the two refrain lines different letters (A' and B'), and nothing asked identical text to share a letter.
+
+Code (TDD, tests in tests/music_spec/test_modal_mode_held.py; the Gb7 vamp and Db-on-a-downbeat tests failed before, KeyError 'harmony' / no violation, pass after; the weak-position Db passes before and after):
+- styles.py: `Style.hold_mode` and `Style.refrain_shares_music`, both True only for modal_soul_jazz.
+- staged.py: validate_harmony: a reading whose root or third is outside `key.pcs` is a violation; validate_surface: a sung note at weight >= 0.5 (felt position) outside `key.pcs` is a violation, weak positions free; validate_plan: lines with identical words must share one unprimed group letter. No new degree tables (KeySpec.pcs/degree via music21).
+- staged_run.py: the brief's style limits name both rules.
+- tests/music_spec/test_new_styles.py: the shared DORIAN_VAMP_16 fixture used Db7/Dm7 (A natural); it now uses Bb7/Gm7, in the mode.
+- Suite: 1531 passed, 117 skipped, 3 deselected. `style_regression --diff`: no differences.
+
+Fix round 1, recompose (kimi-code/k3.1-pro; the office key still gives the auth error):
+- A third small code fix was needed (commit after 40630e4c): the same refrain closes chorus 1 ("closes") and the song ("ends the song"), and the plan check demanded different letters; for modal_soul_jazz refrain lines closing either way may share one letter. Test: test_refrain_closing_a_section_and_the_song_may_share_a_letter.
+- Attempts: attempt 2 (archived: exp_output/fundamentals_acceptance/modal/attempt_prefix_review/attempt2_plan_stalled/) stalled in plan on that ending rule; attempt 3 passed (plan restart: plan 2 rounds, harmony 38 then 0, skeleton 12 then 0, rhythm 0, surface 8 then 0). The first draft's files and logs are in attempt_prefix_review/.
+- New draft: 16 bars, F dorian, 96 bpm; chords per chorus Fm7 | Bb7 Fm7 | Fm7 | Bb7 Fm7 | ... (all in the mode); melody notes C Ab Bb Eb D C only, so Db, Gb and F# never occur (checked by the validators and by reading the .lead). Both refrains (last line of each chorus) are the same: ум/ка/свет/те/пло/и/звук = C5 Ab4 Bb4 Eb5 C5 Bb4 C5 with the same durations.
+- Gates: score_spec pass=True text 1.00 melody 0.87 rhythm 0.68 harmony 1.00 (rhythm fell from 0.90: syncopation 0.5, one repeated rhythmic cell in every line). phrase_check 0/8 flagged; one note: the song ends on C5 (the fifth), not the home note.
+- Score stage (--transpose 0): rc 0; soul_jazz_riff: riff_translation_exact 1.0, snare_on_2_4_share 1.0, comp_clashes 0, comp_out_of_range 0, written_tensions 0, guide_tones_missing 0 and guide_tones_blocked 0, written_tensions_blocked 0; vocal range [68, 75].
+- Snapshot: the --diff shows only modal_ru_a1.abc lines, all `->`; justified in the *Acceptance* section as replacing the first draft; --write; test_style_regression 7 passed.
+- Full suite: 1532 passed, 117 skipped, 3 deselected.
+- Concerns: the vamp is now nearly static (Fm7 with Bb7 on bars 2, 4, 6); lines are one repeated 2-bar cell, which is what a refrain-sharing mantra asks for but lowers the rhythm score; the refrain ends on the fifth, not the tonic; the menu colour dominants (bVI7, VI7, bII7) and the bVI7-i cadence remain in the style data but cannot pass in hold_mode.

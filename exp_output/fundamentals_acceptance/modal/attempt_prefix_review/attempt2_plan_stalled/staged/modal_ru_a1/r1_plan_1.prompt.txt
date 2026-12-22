@@ -1,0 +1,106 @@
+You are a composer working stage by stage. Stage now: PLAN. Do only this stage.
+
+The song: a 1960s-style modal soul-jazz chant about Umka, a museum control system: one button lights the hall, another starts the sound, a visitor's step starts the story. Key F dorian, 16 bars, our own riff with even eighths and sixteenth anticipations; the refrain closes both choruses. Language of the lyrics: ru. 
+
+Everything you need is in this message; do not read files.
+
+LYRIC LINES (numbered from 1, as in every check message):
+line 1 [chorus1] 7 syllables, pattern /x/x/x/, ends ',': КНОП-ка РАЗ и СВЕТ го-РИТ
+line 2 [chorus1] 7 syllables, pattern /x/x/x/, ends ',': КНОП-ка ДВА и ЗВУК зву-ЧИТ
+line 3 [chorus1] 7 syllables, pattern /x/x/x/, ends ',': КНОП-ка ТРИ и ВСЁ во-КРУГ
+line 4 [chorus1] 7 syllables, pattern /x/x/x/, ends '.': УМ-ка СВЕТ те-ПЛО и ЗВУК
+line 5 [chorus2] 7 syllables, pattern /x/x/x/, ends ',': ГОСТЬ и-ДЁТ ви-ТРИ-на ЖДЁТ
+line 6 [chorus2] 7 syllables, pattern /x/x/x/, ends ',': ГОСТЬ сто-ИТ рас-СКАЗ и-ДЁТ
+line 7 [chorus2] 7 syllables, pattern /x/x/x/, ends ',': ТОЛЬ-ко ШАГ и ВСЁ во-КРУГ
+line 8 [chorus2] 7 syllables, pattern /x/x/x/, ends '.': УМ-ка СВЕТ те-ПЛО и ЗВУК
+(UPPER CASE = stressed syllable; x = unstressed, / = stressed; hyphens join the syllables of one word; a lower-case monosyllable is an unstressed function word.)
+Lines with matching syllable patterns (each shares a melody with at least one of its partners): [(1, 2), (1, 3), (1, 4), (2, 3), (2, 4), (3, 4), (5, 6), (5, 7), (5, 8), (6, 7), (6, 8), (7, 8)]
+
+LIMITS OF THIS STYLE (modal_soul_jazz; these numbers override any in the theory text):
+- cadences: IV7-i = the Dorian IV7 then i, skeleton ends on degree [1, 3, 5]; bVI7-i = bVI7 then i, skeleton ends on degree [1, 3, 5]; bVII-i = bVII (the mode's seventh-degree chord) then i, skeleton ends on degree [1, 3, 5]; i-held = the line to end on i (held, or reached from any chord of the vamp), skeleton ends on degree [1, 3, 5]
+- the song ends with i-held; no line needs to end open
+- skeleton: at least 75% of moves by step or third, no leap over 9 semitones
+- rhythm: at least 80% of stressed syllables on beats, at most 20% of notes shorter than an eighth, at most 4 notes of the same length in a row (a rest ends a run); each chord's skeleton note is sung at the chord or within a beat of it (at most a quarter of them may be missed, never the last chord's), and the line's last note is the last skeleton note
+- surface: leaps of 7+ semitones are followed by a step back, no leap over 12, whole range at most 15 semitones
+- plan: meter 4/4, 50-140 bpm
+- harmony and surface: the declared mode is held: every chord's root and third, and every melody note on a beat or stronger position, belong to the key's own scale (in F dorian: no Db, Gb, F# or A natural there; a colour dominant a step or third outside the mode is not used); a chromatic passing note is fine on an offbeat
+- plan: lines with the same words (a refrain) take the same melody letter, unprimed, so the refrain sings the same notes and rhythm in every section
+- chord tones besides the chord's own, by quality: m7: 9, 11, 13 (6); dom: 9, 13 (6); maj: 9, 13 (6)
+- blue notes (colour over tonic or dominant chords, passing by step elsewhere): minor key b5
+- rhythm: pushes: a stressed syllable 0.5 eighth(s) before a beat, held over it (the next syllable not on that beat), counts as on the beat and is sung against the chord on that beat; at most 30% of the song's stressed syllables pushed
+- plan: the key's mode: dorian (write the key as a tonic and a mode, e.g. F dorian)
+- plan: form template vamp_16_aabb (name it in the plan: "template": "vamp_16_aabb"): 4 lines of 4, 4, 4, 4 bars, melody groups A A B B
+- harmony: the style's chords (Roman figures in the local key; an applied figure still needs its target): i7 = the home chord, a minor seventh held as a vamp; bVI7 = a dominant seventh a major third below i: colour, no pull; VI7 = a dominant seventh a minor third below i: colour; bII7 = a dominant seventh a half step above i: a half-step slide, colour
+- harmony: chord kinds used: tritone_sub, mediant, modal; a chord read as another kind is named
+- harmony: 0-2 chords per bar (an empty bar, like "Fm7 | | Bb7", holds the chord before it)
+- surface: dominant sevenths are stable here (bVI7, VI7, bII7): their sevenths need not fall
+- rhythm: sixteenth anticipations: 10%-40% of notes start on a sixteenth between eighths (scored, not a check)
+
+EARLIER STAGES (fixed, build on them):
+none
+
+THEORY AND RULES FOR THIS STAGE (from our composing handbook; the checks listed are enforced by a program, so satisfy them exactly, then make it musical within them):
+## Stage 1: plan (form, line groups, climax)
+
+- Decide sections and their length; a song phrase is usually 2 or 4 bars per lyric line.
+- **Lines with matching syllable and stress patterns share a melody** (ROC's structure rule, ReLyMe's
+  structure reward, Pattison's parallel lines; Dai 2022: real phrases repeat their rhythms). Mark them with the
+  same letter (A, A); a primed letter (A') keeps the start and changes the end: the antecedent ends open,
+  the consequent home (the period; notes-motion, *Phrase structure*).
+- Plan the climax: one line, usually in the chorus, carries the highest note.
+- *Checks*: a melody letter per line; lines the lyrics pair up share a letter; at least one repeat; equal bar
+  counts within a group; a climax line.
+
+## Modal soul-jazz
+
+The `modal_soul_jazz` profile: a Dorian minor vamp with a repeating piano riff and straight eighths. Sources are
+thin (see *Source gap* below): chord-scale theory (`omt-chord-scale-lt.txt`: "a Dmi13 chord and a D dorian scale
+have identical pitches"), *Riff* (`wiki-riff.txt`: "contemporary jazz writers also use riff- or lick-like
+ostinatos in modal music") and the frameworks comparison
+(`2026-12-21-music-frameworks-comparison.md`, Dorian as a translation of the diatonic window).
+
+**Form.** The `vamp_16_aabb` template: four 4-bar lines, melody groups A A B B. A vamp repeats; the lines are
+held together by the riff, not by cadences.
+
+**Key and chords.** The key is a tonic and a mode: write `F dorian` (Bb major's notes from F; its IV is a major
+chord, Bb7, the mode's colour). Harmony is non-functional: the vamp holds i7 for one or two bars and leaves it
+for colour chords: bVI7 (a major third below i), VI7 (a minor third below) and a half-step slide through bII7.
+0 to 2 chords per bar; an empty bar (`Fm7 | | Bb7`) holds the chord before it. Lines end on i: held (i-held), or
+reached from IV7, bVII or bVI7; no line has to end open and there are no dominant-tonic cadences. Only modal,
+mediant and tritone-substitute readings are in the style; a chromatic chord is named as off-style, and so is a
+dominant seventh whose major third lies outside the mode (C7 in F dorian: its E is not in the mode, so the
+V7–i reads chromatic) unless the style's menu lists the figure. The colour dominants listed in the menu (D7,
+Db7, Gb7) keep their reading. Dorian has no leading tone (its seventh degree, Eb in F dorian, is a whole step
+below the tonic), so nothing has to rise into i, and the sevenths of the colour dominants may hold.
+
+**Melody.** The Dorian 6th (D in F dorian) is the mode's signature; chord tones by quality add the 9th, 11th and
+13th over m7. The b5 is a blue note in minor. Straight eighths with sixteenth anticipations: a syllable a
+sixteenth before the beat, held over it. The scorer reports the share of notes on a sixteenth between eighths
+(10-40 % suits the groove) but does not gate on it.
+
+**Source gap.** No saved source covers the soul-jazz vamp itself (form, riff construction, chord colours); the
+rules above come from chord-scale theory, the riff article and the backlog's target. Pages worth saving next:
+- https://en.wikipedia.org/wiki/Modal_jazz
+- https://en.wikipedia.org/wiki/Soul_jazz
+- https://en.wikipedia.org/wiki/Dorian_mode
+- https://en.wikipedia.org/wiki/Vamp_(music)
+- https://en.wikipedia.org/wiki/Ostinato
+- https://viva.pressbooks.pub/openmusictheory/chapter/modal-schemas/ (OMT, *Modal schemas*, pop)
+- https://viva.pressbooks.pub/openmusictheory/chapter/analyzing-with-modes/ (OMT, modes in 20th-/21st-century
+  music)
+
+OUTPUT: one ```json block with exactly this shape, nothing after it:
+{"meter": <meter>, "key": <key>, "bpm": <50-140>, "climax_line": <line number from 1>, "lines": [{"bars": <1-4>, "group": <letter>}, ...]}  (one entry per lyric line; meter one of 4/4; key like Eb, F#, Cm or Bbm, chosen for the song's character, not copied from any example; group a capital letter, primed (A') for the same melody with a different last bar)
+
+A PREVIOUS DRAFT OF THIS SONG STALLED LATER ON, because of choices made at this stage. Plan so that it cannot happen again:
+it stalled at the plan stage with:
+- lines 1 and 4 are the same melody A but end differently (line 1 stays open, line 4 closes): the same melody must end the same way, so mark line 4 as a variant (A')
+- lines 2 and 4 are the same melody A but end differently (line 2 stays open, line 4 closes): the same melody must end the same way, so mark line 4 as a variant (A')
+- lines 3 and 4 are the same melody A but end differently (line 3 stays open, line 4 closes): the same melody must end the same way, so mark line 4 as a variant (A')
+- lines 1 and 8 are the same melody A but end differently (line 1 stays open, line 8 ends the song): the same melody must end the same way, so mark line 8 as a variant (A')
+- lines 2 and 8 are the same melody A but end differently (line 2 stays open, line 8 ends the song): the same melody must end the same way, so mark line 8 as a variant (A')
+- lines 3 and 8 are the same melody A but end differently (line 3 stays open, line 8 ends the song): the same melody must end the same way, so mark line 8 as a variant (A')
+- lines 4 and 8 are the same melody A but end differently (line 4 closes, line 8 ends the song): the same melody must end the same way, so mark line 8 as a variant (A')
+- line 8 has the syllable pattern /x/x/x/, matched by lines 5, 6, 7, but shares a melody with none of them: parallel lines should share a melody (use the letter of one of them, or a primed variant)
+The plan it was built on:
+null
