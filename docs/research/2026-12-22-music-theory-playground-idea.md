@@ -67,6 +67,10 @@ Status: an idea, not designed. Next steps are a prior-art scan, then brainstormi
 - **Audience (Kirill, 2026-12-22):** both a tool for Kirill as the learner and a product, but no selling at the start.
   The first version must be something other people can play with too, so it needs to run without Kirill's machine
   and without our setup knowledge.
+- **What plays live (Kirill, 2026-12-22): option 3.** The first version renders the score and the sung guide live, on
+  an ordinary server in seconds, so the A/B is exact (only the one change differs). Full ACE songs come later as
+  renders on request through a GPU queue. Until then, pre-made ACE examples cover a few fixed contrasts. Rejected:
+  ACE for every change in v1 (rented GPU, 1–2 min a render, and take-to-take variance muddies the A/B).
 
 ## Open
 
