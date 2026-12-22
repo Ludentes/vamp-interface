@@ -57,10 +57,26 @@ noised start K, N = 8 Euler steps, shift 3, cfg 1.0, timbre reference silence, L
   swing (plain ACE does not swing from the caption, 0.98–1.07). The swing came from the band in the guide (cover swing
   1.45 with the band, about 1.08 voice-only). So the band carries the groove and also costs the words. That is the
   trade-off.
-- **Level is not the cause (measured).** Voice minus band per sung window: jazz +5.5 dB, blues +15.2 dB, modal +7.6 dB,
-  electro +4.5 dB (300–3400 Hz: +11.1, +23.7, +14.1, +15.5). Blues has the quietest band and loses words; electro has
-  the loudest and keeps them (recall 0.87). So "turn the band down" (the uniform −12 dB arm in the running thin-band
-  spike) is predicted to help little. That arm tests this prediction.
+- **Overall level is not the cause; the kit's level in the consonant band is (measured; corrected).** Voice minus
+  band per sung window, whole spectrum: jazz +5.5 dB, blues +15.2, modal +7.6, electro +4.5 (300–3400 Hz: +11.1, +23.7,
+  +14.1, +15.5). This first reading made "level" look irrelevant, and the first version of this doc said so. That was
+  wrong. In the **3–8 kHz consonant band** the jazz guide's kit (brushes, ride) is **16.4 dB louder than the voice, in
+  100 % of sung windows**. In blues, modal and electro the voice is 13.5–21.5 dB above everything there. The kit is
+  RMS-matched 6 dB under the voice overall, but brush and ride noise puts almost all its energy where the fricatives and
+  stops are. The thin-band spike (`exp_output/fundamentals_acceptance/spike_thin_band/report.md`, K=3, 8 seeds)
+  agrees:
+  - kit only: recall 0.31;
+  - bass plus kit: 0.19;
+  - full band 12 dB down: 0.64. That moves the consonant band from −16 to about −4 dB, still under the kit.
+  - vocal only: 0.82.
+
+  Prediction: the jazz guide keeps its words once the kit is under the voice in 3–8 kHz, whether by a high-shelf cut
+  on the kit, a lower kit level (−18 dB or more), or a kit without noise cymbals. That is a frequency curve on one
+  stem.
+- **Blues is a different cause.** Its band is quiet in every band, yet the vocal-only blues still reaches only 0.49
+  (merged-line rescore 0.60), and its guide reads 0.50–0.55. The blues guide itself is hard to hear: 60 bpm, long held
+  syllables at 0.72 notes/s, repeated lines. Its melody also fails without the band (kappa 0.48). The blues needs a
+  guide-performance fix, not a mix fix.
 - **No guidance term.** cfg is 1.0 (turbo distilled), so nothing amplifies the lyric condition against the rest.
 
 ## Where the words are probably lost
@@ -90,6 +106,10 @@ looks like something it was trained on.
    latent comes from the band mix, or the other way round. This is pure routing: `KSamplerAdvanced` takes any latent,
    and the cover node takes the codes' audio. The 2×2 also answers *where*: whichever channel's band version kills the
    words is the one. Best first test. Cost: driver change and about 30 min of GPU time.
+2a. **A frequency curve on the kit (first, given the 3–8 kHz result).** High-shelf the kit stem (or swap its brushes and
+   ride for less noisy hits) until the voice leads in 3–8 kHz on every sung window. The rule to check with
+   `band_vs_voice.py`: voice ≥ +6 dB over the band at 3–8 kHz in at least 90 % of sung windows. This is a linear filter
+   on one stem before the encoder, so it is in-distribution.
 2. **A time-varying gain on the band before encoding (a sidechain duck).** g = n(n(v) + a(t)·band), with a(t) low on
    sung 200 ms windows and 1 in the gaps. Codes are local per window, so a curve at 200 ms resolution maps one-to-one
    onto codes. The voice's windows get clean pitch digits; the gaps keep the groove. A multiply before the nonlinear
@@ -123,6 +143,10 @@ trained on); multiplying the hints by a gain (the hints are not a loudness).
 - **A band in the codes also corrupts the melody digits, not only the words.** This may be part of why low notes need
   the noised start: any accompaniment in the guide's register competes for the pitch digits. Guides should keep
   accompaniment out of the vocal's octave (bass below, comping above or absent) even where the words survive.
+- **The singing keeps its swing without the band (measured, thin-band spike).** On the separated vocal (score-guided
+  measure, control passed: swung guide 1.43, straight guide 0.93), the vocal-only jazz covers read 1.17, the band covers
+  1.16 and the straight covers 0.85. So a vocal-only guide passes the vocal's swing; the mix-level drop (1.45 to 1.08)
+  is ACE's own straight band. Then a band that swings is a separate problem from the words.
 - **Swing has to come from somewhere other than the band in the codes.** Candidates: a kit-only start latent (the kit
   has no pitch to overwrite pitch digits), a ducked band, or the vocal's own swung timing if ACE keeps it. The
   thin-band spike measures the kit-only and vocal-only cases.

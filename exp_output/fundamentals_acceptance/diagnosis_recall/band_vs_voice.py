@@ -1,7 +1,7 @@
 """Per 200 ms window (one ACE code), how loud the guide's band is against its voice, rebuilt exactly as
 scripts/music_symbolic/guide.py mixes it (norm(norm(v) + 0.5*norm(piano) + drums)). Reports, over sung windows:
 median voice-minus-band level (dB), share of sung windows where the band is louder, and the same in the speech
-formant band 300-3400 Hz. Usage: python band_vs_voice.py GUIDE_JSON [...]"""
+formant band 300-3400 Hz, the consonant band 3-8 kHz (all band, and the kit alone). Usage: python band_vs_voice.py GUIDE_JSON [...]"""
 import json, sys
 from pathlib import Path
 import numpy as np, librosa
@@ -22,7 +22,9 @@ for p in sys.argv[1:]:
     acc = G.build_piano(b, t0, total)
     d = G.electro_drums(score, notes, v, t0, total) if score.get("drums") else np.zeros(total)
     voice = norm(v); bandsig = 0.5 * norm(acc) + d / (np.max(np.abs(v)) + 1e-9) * 0.89
-    for lab, (vv, bb) in {"full": (voice, bandsig), "300-3400Hz": (band(voice, 300, 3400), band(bandsig, 300, 3400))}.items():
+    for lab, (vv, bb) in {"full": (voice, bandsig), "300-3400Hz": (band(voice, 300, 3400), band(bandsig, 300, 3400)),
+                       "3-8kHz": (band(voice, 3000, 8000), band(bandsig, 3000, 8000)),
+                       "drums 3-8kHz": (band(voice, 3000, 8000), band(d / (np.max(np.abs(v)) + 1e-9) * 0.89 + 0 * voice, 3000, 8000))}.items():
         W = int(0.2 * G.SR); n = total // W
         ev = np.array([np.sqrt(np.mean(vv[i*W:(i+1)*W] ** 2)) for i in range(n)])
         eb = np.array([np.sqrt(np.mean(bb[i*W:(i+1)*W] ** 2)) for i in range(n)])
