@@ -258,7 +258,9 @@ def validate_plan(lines: list[Line], a: dict) -> list[str]:
             if base(L[j]["group"]) == base(l["group"]):
                 if L[j]["bars"] != l["bars"]:
                     v.append(f"lines {j + 1} and {i + 1} share melody {base(l['group'])} but have different bar counts")
-                if L[j]["group"] == l["group"] and ending(lines, j) != ending(lines, i):
+                same_close = st.refrain_shares_music and lines[i].tokens == lines[j].tokens \
+                    and {ending(lines, j), ending(lines, i)} <= {"closes", "ends the song"}   # a refrain closes
+                if L[j]["group"] == l["group"] and ending(lines, j) != ending(lines, i) and not same_close:
                     v.append(f"lines {j + 1} and {i + 1} are the same melody {l['group']} but end differently "
                              f"(line {j + 1} {ending(lines, j)}, line {i + 1} {ending(lines, i)}): the same melody "
                              f"must end the same way, so mark line {i + 1} as a variant ({l['group']}')")

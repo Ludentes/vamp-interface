@@ -74,7 +74,7 @@ def _refrain_plan(groups, style="modal_soul_jazz"):
     lyr = Path(tempfile.mkdtemp()) / "r.en.txt"
     lyr.write_text("lang: en\n" + REFRAIN_LYRICS, encoding="utf-8")
     lines = staged.facts(lyr)
-    a = {"style": style, "plan": {"meter": "4/4", "key": "F dorian", "bpm": 100, "climax_line": 1,
+    a = {"style": style, "plan": {"meter": "4/4", "key": "F dorian" if style == "modal_soul_jazz" else "F", "bpm": 100, "climax_line": 1,
                                   "lines": [{"bars": 4, "group": g} for g in groups]}}
     return staged.validate_plan(lines, a)
 
@@ -90,3 +90,11 @@ def test_refrain_with_the_same_letter_passes_the_rule():
 
 def test_refrain_rule_is_off_in_other_styles():
     assert not any("refrain" in x for x in _refrain_plan(["A", "B", "A'", "C"], "common_practice"))
+
+
+def test_refrain_closing_a_section_and_the_song_may_share_a_letter():
+    """The same refrain ends chorus one ("closes") and the song ("ends the song"): one melody, no variant needed."""
+    v = _refrain_plan(["A", "B", "A'", "B"])
+    assert not any("end differently" in x for x in v), v
+    v = _refrain_plan(["A", "B", "A'", "B"], "common_practice")
+    assert any("end differently" in x for x in v), v
