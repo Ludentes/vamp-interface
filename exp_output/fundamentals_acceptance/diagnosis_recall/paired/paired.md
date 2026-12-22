@@ -13,6 +13,7 @@
 | D2 carved, no bass | 0.80 | 0.55 | 0.82 | 0.75 | 0.70 | 0.55 | 0.70 | 0.68 | 0.705 |
 | S1 codes voice / start D2 | 0.70 | 0.48 | 0.80 | 0.73 | 0.84 | 0.70 | 0.75 | 0.66 | 0.716 |
 | S2 codes D2 / start voice | 0.55 | 0.57 | 0.77 | 0.70 | 0.80 | 0.68 | 0.75 | 0.66 | 0.694 |
+| V1 voice, new lyrics | 0.80 | 0.77 | 0.82 | 0.82 | 0.84 | 0.82 | 0.77 | 0.70 | 0.806 |
 
 Paired against A1 voice, old lyrics: per-seed difference arm - ref
 | arm | median diff | mean diff | arm better / worse seeds | sign-flip p |
@@ -29,6 +30,24 @@ Paired against A1 voice, old lyrics: per-seed difference arm - ref
 | D2 carved, no bass | -0.068 | -0.088 | 0 / 7 | 0.016 |
 | S1 codes voice / start D2 | -0.079 | -0.074 | 1 / 6 | 0.047 |
 | S2 codes D2 / start voice | -0.080 | -0.097 | 0 / 7 | 0.016 |
+| V1 voice, new lyrics | +0.000 | +0.011 | 3 / 2 | 0.688 |
+
+Paired against V1 voice, new lyrics: per-seed difference arm - ref
+| arm | median diff | mean diff | arm better / worse seeds | sign-flip p |
+|---|---|---|---|---|
+| band (cov_jazz_k3) | -0.682 | -0.642 | 0 / 8 | 0.008 |
+| A1 voice, old lyrics | +0.000 | -0.011 | 2 / 3 | 0.688 |
+| A3 voice straight | +0.011 | +0.023 | 4 / 2 | 0.594 |
+| A2 straight band | -0.579 | -0.542 | 0 / 8 | 0.008 |
+| A4 neutral caption | -0.477 | -0.486 | 0 / 8 | 0.008 |
+| B1 bass+kit | -0.569 | -0.557 | 0 / 8 | 0.008 |
+| B2 kit | -0.511 | -0.440 | 0 / 8 | 0.008 |
+| B3 band -12dB | -0.137 | -0.162 | 0 / 8 | 0.008 |
+| C1 carved | -0.148 | -0.151 | 0 / 8 | 0.008 |
+| D1 carved, bass ducked | -0.091 | -0.116 | 0 / 7 | 0.016 |
+| D2 carved, no bass | -0.068 | -0.099 | 0 / 6 | 0.031 |
+| S1 codes voice / start D2 | -0.068 | -0.085 | 0 / 7 | 0.016 |
+| S2 codes D2 / start voice | -0.079 | -0.108 | 0 / 8 | 0.008 |
 
 Paired against D2 carved, no bass: per-seed difference arm - ref
 | arm | median diff | mean diff | arm better / worse seeds | sign-flip p |
@@ -45,3 +64,4 @@ Paired against D2 carved, no bass: per-seed difference arm - ref
 | D1 carved, bass ducked | +0.000 | -0.017 | 3 / 3 | 0.719 |
 | S1 codes voice / start D2 | -0.023 | +0.014 | 3 / 5 | 0.688 |
 | S2 codes D2 / start voice | -0.000 | -0.008 | 4 / 4 | 0.891 |
+| V1 voice, new lyrics | +0.068 | +0.099 | 6 / 0 | 0.031 |

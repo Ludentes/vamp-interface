@@ -244,9 +244,15 @@ Comparing seeds pairs them up (`exp_output/fundamentals_acceptance/diagnosis_rec
   out of either route alone does not recover the words.
 - Among the band arms, C1 and B3 trail D2 on 5 seeds (p 0.062), while D1 ties D2.
 
-Reading: either both routes carry the band's cost, or the remaining voice-only advantage is the lyric-file difference.
-A1 used the scratch copy (`Пропала́`); C1, D1, D2, S1 and S2 used the stress-fixed file. The re-make of voice-only with
-the new lyrics (`spike_voice_newlyrics`) decides this.
+Lyric confound ruled out (`spike_voice_newlyrics`, 698d8c0d): voice-only re-made with the stress-fixed lyrics (V1)
+scores 0.806 (A1 0.818; paired p 0.69). Against V1, every band arm loses on 6–8 of 8 seeds: D2 by −0.07 median
+(p 0.031), S1 by −0.07 (p 0.016), S2 by −0.08 (p 0.008).
+
+Reading: the band's remaining cost (about 0.07–0.10 of recall) is real, and it comes through both routes. Clearing
+either the codes or the start latent alone does not recover it. A carved band guide is therefore not word-equivalent to
+voice-only, and the recipe stays voice-only for band styles. What the band buys is cover swing (D2 1.36 against 1.08
+voice-only), so the remaining trade is words against groove. Ways to get groove without the band in the guide: a
+caption, a swung vocal performance (vocal swing survives voice-only), or a band added after ACE.
 
 Method note for all future arms: compare seed-paired, not by medians. Medians at 8 seeds cannot resolve gaps under
 about 0.15; paired differences resolve about 0.07.
