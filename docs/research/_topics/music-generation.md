@@ -373,3 +373,8 @@ CLAUDE.md for now.)
 **ACE cover input math (2026-12-22)** (`2026-12-22-ace-cover-input-math.md`; probes in `docs/guides/ace-diagnostic-techniques.md`): the guide reaches the DiT twice (codes/hints and the K-noised start latent, 17 % at K=3), and at K≥2 the start latent, not the codes, sets the layout; caption and lyrics share one cross-attention softmax; jazz loses its words to the kit (brushes/ride 16 dB over the voice at 3–8 kHz in every sung window; others have the voice 13–21 dB over), blues to a weak guide performance (vocal-only still 0.49); the jazz band also overwrites the codes' pitch digits in 73 % of sung windows. Curves to try: route voice/band to separate channels (2×2), duck the band per 200 ms window, hint interpolation, lyric attention gain, lyric-only guidance.
 
 **Product idea (2026-12-22)** (`2026-12-22-music-theory-playground-idea.md`): an interactive music-theory playground on the composing pipeline — every stage's choice explained and editable, any intermediary rendered, one-change A/B on a whole song; not designed yet.
+
+- **Theory gaps and new genres (2026-12-22, `2026-12-22-theory-gaps-and-new-genres.md`):** the theory left is voice
+  types, instrumental sections, dynamics, modulation within a section, melody craft and an ACE line-density gate.
+  Estimates: trance 2–3 days for a vocal song, metal 3–4 days plus a male range, hip-hop about 1 week plus a
+  guide-voice spike. The bottleneck is now the guide voice and ACE acceptance per style, not theory.
