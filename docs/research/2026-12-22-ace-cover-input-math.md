@@ -295,6 +295,21 @@ voice steps. Swing above 1.25 would show the band steps still move timing.
   (`spike_remix`).
 - M also drifts: 17 of 88 phrases are more than 40 ms off from the D2 vocal, clustered at 34–44 s.
 
+## Vocal-forward remix (CPU, 2026-12-22, `exp_output/fundamentals_acceptance/spike_remix/report.md`)
+
+D2 covers were separated and remixed. Answer (b), weak:
+- R0, the round trip at 0 dB, costs nothing (paired diff 0.000 against D2). This is the control.
+- With the vocal +4 dB, recall is 0.784 (−0.034 against V1, p 0.031) and the swing is kept at 1.35.
+- +8 dB is no better than +4 dB.
+- The skipped lines of seeds 2, 6 and 8 survive every remix, so they come from ACE's singing, not from the mix.
+
+The earlier "half the cost is the mix" guess is mostly wrong. The band guide does make ACE sing some lines less
+clearly, and that cost shows mainly on weak seeds.
+
+What this means for production: the pipeline makes 8 seeds and keeps the best, so medians understate the finals. The
+best band-guide takes (D2/R4 seeds 1, 3 and 7: recall 0.80, 0 skipped, mix swing 1.3–1.6) sit near the best
+voice-only take (0.84). Whether the groove is worth that is a listening call: `exp_output/fundamentals_acceptance/listen_jazz_groove/`.
+
 ## Results across songs
 
 `diagnosis_recall/code_disturbance.py` compares each guide with its band and the same guide with the voice alone, on
