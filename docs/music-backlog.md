@@ -16,6 +16,14 @@ when it is done.
 
 ## Next for covers
 
+- **Band-guide word loss: input-channel curves (2026-12-22, `docs/research/2026-12-22-ace-cover-input-math.md`).** In order:
+  (1) channel-split 2×2 on jazz (codes from voice or band × start latent from voice or band) to find which channel loses
+  the words; (2) sidechain duck of the band per 200 ms sung window; (3) per-frame hint interpolation voice/band (node
+  takes a second guide); (4) CPU linearity check of the VAE encoder, then start-latent band share as a curve;
+  (5) lyric attention gain in cross-attention (β 1.2–2); (6) lyric-only guidance (w 1.5–3). Also: guide builder emits
+  voice and band as two stems (songfirst Phase B, electro rebuild); keep accompaniment out of the vocal octave;
+  per-line ACE lyric coverage for the blues AAB repeats; code disturbance as a CPU preflight gate if it predicts recall.
+
 - **Listen to the English cover fix** (`exp_output/music_symbolic/finals/mp3_en_fix/`): ringing, the alt hook words,
   guide leakage (esp. `umka_v3b_en_cover_fix_3`), the quiet main-song opening. Done: `docs/research/2026-12-21-ace-en-cover-noised-start.md`.
 - **P1 next: load Awata's pitch model in the headless renderer** (`ou_headless/Program.cs`, `LoadRenderedPitch`, pexp
