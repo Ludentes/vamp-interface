@@ -1,0 +1,1 @@
+- 2026-12-22 scan done: 3 rounds of search, ~25 pages saved (see fetch-log.jsonl). Report: docs/research/2026-12-22-theory-playground-prior-art.md. Not reached: Soundtrap, Synthesia, Udio official docs, AIVA, Scaler explanations; Reddit empty.
