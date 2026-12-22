@@ -203,9 +203,14 @@ Answer (c): better than turning the band down, but under the 0.70 bar; swing not
 
 The new fact is that ACE's own lyric coverage is now as high as voice-only (0.90 vs 0.89), with no line skipped. So
 in the carved covers ACE places every line, and the alignment layers are no longer where words go missing. The
-remaining gap, 0.65 vs 0.82, is in what the speech recogniser hears in the finished cover. That is either ACE's own
-band over its voice in the output mix (a measurement and mix question) or articulation. Next check: score recall on the
-separated vocals of the carved, voice-only and band covers. The separations already exist from the swing measure.
+remaining gap, 0.65 vs 0.82, is not ACE's band masking the voice in the output mix: the harness already transcribes
+the separated vocal (`scripts/music_eval/audio.py`, Kim mel-band roformer, before ASR), so cover recall is a
+separated-vocal measure. Re-scoring the separations made for the swing measure confirmed it: identical medians, C1
+0.647, A1 0.818, B3 0.637 (`exp_output/fundamentals_acceptance/diagnosis_recall/sep_vocal_recall/`). So ACE places every
+line but sings the words less clearly when the guide carries a band. Candidates, in the order the data suggests: the
+bass (bass plus kit 0.19 vs kit only 0.31 in the thin-band spike; the bass's notes compete for the codes' pitch digits);
+band energy outside the carved lanes (below 250 Hz, above 8 kHz); the 10 dB margin. The code-disturbance table below,
+and a carved arm with the bass also kept out of the sung codes, decide between them.
 
 Confound: C1 used the stress-fixed lyric file (`Пропа́ла`); the earlier arms used the scratch copy (`Пропала́`).
 
