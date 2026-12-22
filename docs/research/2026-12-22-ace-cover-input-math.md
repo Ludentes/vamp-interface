@@ -276,6 +276,25 @@ three places to combine, in order of cost:
 Pre-registered: the step split keeps voice-only recall (≥0.78 paired against V1) if the words are decided in the
 voice steps. Swing above 1.25 would show the band steps still move timing.
 
+## Combining the passes: result (GPU + CPU, 2026-12-22, `exp_output/fundamentals_acceptance/spike_combine/report.md`)
+
+| Arm (jazz, K=3, 8 seeds) | Recall | Paired vs V1 (p) | Mix swing | Vocal swing | Answer |
+|---|---|---|---|---|---|
+| V1 voice-only | 0.806 | — | 1.095 | 1.16 | ref |
+| D2 carved band, no bass | 0.705 | −0.07 (0.031) | 1.361 | 1.10 | ref |
+| M: V1 vocal over D2 band (stems) | 0.738 | −0.046 (0.047) | 1.375 | 1.16 | (c) |
+| E1: voice guide steps 3–4, band steps 5–7 | 0.784 | −0.022 (0.375) | 1.048 | 1.28 | (b) |
+| E2: voice steps 3–5, band steps 6–7 | 0.773 | −0.045 (0.031) | 1.061 | 1.24 | (d) |
+
+- **The guide switch confirms the maths' timing prediction.** Groove is decided in the same early steps as the words,
+  so late band steps add nothing to the mix swing. They did raise the vocal's own swing (1.16 → 1.28), which was not
+  tested for.
+- **M exposes a measurement fact.** Its vocal is exactly V1's, yet recall drops 0.046 once the swung band sits under it
+  in the final mix (separation and masking). So about half of the band arms' "word cost" (0.07–0.10) may come from the
+  final mix, not from ACE singing less clearly. The test: separate a D2 cover, raise its vocal, and remix
+  (`spike_remix`).
+- M also drifts: 17 of 88 phrases are more than 40 ms off from the D2 vocal, clustered at 34–44 s.
+
 ## Results across songs
 
 `diagnosis_recall/code_disturbance.py` compares each guide with its band and the same guide with the voice alone, on
