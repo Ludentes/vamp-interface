@@ -695,3 +695,11 @@ drafts data/song_spec/drafts/fundamentals/blues_ru_a1.abc: added
 ```
 
 Justification: `drafts data/song_spec/drafts/fundamentals/blues_ru_a1.abc: added` is a new tracked draft (the approved Russian blues lyrics composed with the staged composer, style blues); no existing entry changed, so there is no `->` line.
+
+Jazz acceptance draft (Task 47), `--diff` output before `--write`:
+
+```
+drafts data/song_spec/drafts/fundamentals/jazz_ru_a1.abc: added
+```
+
+Justification: `drafts data/song_spec/drafts/fundamentals/jazz_ru_a1.abc: added` is a new tracked draft (the approved Russian jazz lyrics composed with the staged composer, style jazz_standard, bridge declared in Eb, home key Bb); no existing entry changed, so there is no `->` line.

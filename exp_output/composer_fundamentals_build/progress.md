@@ -50,3 +50,9 @@ One line per finished task: date, task, commit, tests, what was written outside 
 - 2026-12-21 Task 42 manual verification guide: docs/guides/composer-fundamentals-manual-check.md; all 18 command blocks run from a clean exp_output/manual_check (logs in manual_guide/*.txt, full_run_of_guide_blocks.txt); gate 1468 passed, 117 skipped, 3 deselected; style_regression --diff no differences; note: guide uses .venv-music/bin/python without -I (CLIs fail with -I: no module 'scripts'); no audio; no pickup-capable shipped style, so the pickup step uses a throw-away style
 - 2026-12-21 Task 44 blues acceptance: staged_run attempt 1 passed; score_spec gates pass; snapshot drafts +1; commit see git log; logs exp_output/fundamentals_acceptance/blues/
 - 2026-12-21 Task 47 part 1: N1/N2/N6 fixes, tests/music_symbolic/test_final_rereview_fixes.py, gate 1518 passed
+- 2026-12-21 Task 47 part 1 committed 877f451d; part 2 staged_run started
+- 2026-12-21 Task 47: attempt 1 passed all stages but declared no bridge key (my --song omitted it); archived at exp_output/fundamentals_acceptance/jazz/attempt1_no_bridge_key; attempt 2 started
+- 2026-12-21 Task 47: attempt 2 (aaba_32 template, 8-bar lines) stalled at rhythm; archived; attempt 3 started (free template, 4-bar lines, declared bridge key)
+- 2026-12-21 Task 47: office key kimi-for-coding lost access mid-run (auth_error); resuming attempt 3 with --reuse and KIMI_DELEGATE_MODEL=kimi-code/k3.1-pro (subscription)
+- 2026-12-21 Task 47: attempt 3 stalled (skeleton r1); attempt 4 = reuse of attempt-1 artifacts with operator-declared bridge key Eb (line 5) / Bb (line 7)
+- 2026-12-21 Task 47: jazz_ru_a1 composed, gates pass, committing

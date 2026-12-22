@@ -1,0 +1,267 @@
+You are a composer working stage by stage. Stage now: SURFACE. Do only this stage.
+
+The song: a medium-swing jazz standard about a guided museum tour where Umka, the museum's control system, lights each hall; the bridge (lines 5-6, where the internet drops and the kiosks keep playing) is in a declared new key (line 5 starts it, line 7 returns home) Language of the lyrics: ru. 
+
+Everything you need is in this message; do not read files.
+
+LYRIC LINES (numbered from 1, as in every check message):
+line 1 [a] 9 syllables, pattern x/x/x/x/x, ends 'none': мы ВХО-дим ВЗАЛ а ГИД сплан-ШЕ-том
+line 2 [a] 9 syllables, pattern x/x/x/x/x, ends '.': и КАЖ-дый ЗАЛ встре-ЧА-ет СВЕ-том
+line 3 [a] 9 syllables, pattern x/x/x/x/x, ends 'none': и-ДЁТ кви-ТРИ-не ГОСТЬ не-СМЕ-ло
+line 4 [a] 9 syllables, pattern x/x/x/x/x, ends '.': а СВЕТ на-ХО-дит ГОС-тя СМЕ-ло
+line 5 [b] 10 syllables, pattern xx//x/xxx/, ends ',': про-па-ЛА СВЯЗЬ ки-О-ски не мол-ЧАТ
+line 6 [b] 9 syllables, pattern xxx/xxxx/, ends '.': по-ка-зы-ВА-ют то что хра-НЯТ
+line 7 [a] 9 syllables, pattern x/x/x/x/x, ends ',': а ВЗА-ле ШАГ и ЗВУК сти-ХА-ет
+line 8 [a] 9 syllables, pattern x/x/x/x/x, ends '.': а УМ-ка ВЕСЬ му-ЗЕЙ вклю-ЧА-ет
+(UPPER CASE = stressed syllable; x = unstressed, / = stressed; hyphens join the syllables of one word; a lower-case monosyllable is an unstressed function word.)
+Lines with matching syllable patterns (each shares a melody with at least one of its partners): [(1, 2), (1, 3), (1, 4), (1, 7), (1, 8), (2, 3), (2, 4), (2, 7), (2, 8), (3, 4), (3, 7), (3, 8), (4, 7), (4, 8), (7, 8)]
+
+LIMITS OF THIS STYLE (jazz_standard; these numbers override any in the theory text):
+- cadences: DC = V7 then vi (VI in minor), skeleton ends on degree [1, 3, 6]; HC = the line to end on V7, skeleton ends on degree [2, 5, 7]; PAC = V7 (or subV7, bVII7) then I, skeleton ends on degree [1]; ii-V-I = ii7 (iiø7 in minor) then V7 (or subV7, bVII7) then I (Imaj7, I6; i, im6, im7), skeleton ends on degree [1, 3, 5]
+- the song ends with ii-V-I; at least one line ends DC or HC
+- skeleton: at least 75% of moves by step or third, no leap over 9 semitones
+- rhythm: at least 80% of stressed syllables on beats, at most 20% of notes shorter than an eighth, at most 4 notes of the same length in a row (a rest ends a run); each chord's skeleton note is sung at the chord or within a beat of it (at most a quarter of them may be missed, never the last chord's), and the line's last note is the last skeleton note
+- surface: leaps of 7+ semitones are followed by a step back, no leap over 12, whole range at most 15 semitones
+- the seventh of a V7 in the melody falls by step
+- plan: meter 4/4, 55-240 bpm
+- harmony: line 1 may start away from the home chord
+- harmony: a dominant is a seventh chord (V7, not V); the ii is a predominant only as m7, ø7 or a minor triad
+- harmony: also dominants: V7/x, vii°7/x, subV7, subV7/x, bVII7
+- chord tones besides the chord's own, by quality: maj: 9, 13 (6), #11; dom: 9, 13 (6); m7: 9, 11; m6: 9; hdim7: 11, b13
+- rhythm: pushes: a stressed syllable 1 or 0.5 eighth(s) before a beat, held over it (the next syllable not on that beat), counts as on the beat and is sung against the chord on that beat; at most 30% of the song's stressed syllables pushed
+- plan: the key's mode: major, minor
+- plan: form template aaba_32 (name it in the plan: "template": "aaba_32"): 4 lines of 8, 8, 8, 8 bars, melody groups A A B A; line 3 may change key (any; declare it on that line, then return home)
+- harmony: the style's chords (Roman figures in the local key; an applied figure still needs its target): V7/x = applied dominant: the V7 of the chord it goes to; chains (VI7 II7 V7 I) are allowed, each must reach its target; vii°7/x = applied diminished seventh: a half step below its target; subV7 = tritone substitute: a dominant seventh a half step above the chord it goes to (Db7 to C); subV7/x = tritone substitute of an applied dominant (Eb7 to Dm7); bVII7 = the backdoor dominant: iv7 bVII7 I; iv = borrowed from the parallel minor (iv, iv7, bVI, bVII, iiø7); bIIImaj7 = a chromatic mediant borrowed from the parallel minor; bII6 = the Neapolitan sixth: a predominant; Ger6 = an augmented sixth chord (It6, Fr6, Ger6): a predominant whose sixth resolves outward to V
+- harmony: chord kinds used: diatonic, applied, mixture, neapolitan, aug6, tritone_sub, backdoor, mediant, common_tone, passing_dim, picardy, chromatic; a chord read as another kind is named
+- surface: the chord's scale counts: its tensions (9, 11, 13 that are not avoid notes) are stable like chord tones (ii7 Dorian, V7 Mixolydian, Imaj7 Ionian)
+- rhythm: swing feel: eighths are written straight and played long-short; triplets (2/3, 4/3 eighths) fit the feel
+
+EARLIER STAGES (fixed, build on them):
+{
+ "plan": {
+  "meter": "4/4",
+  "key": "Bb",
+  "bpm": 120,
+  "climax_line": 5,
+  "lines": [
+   {
+    "bars": 4,
+    "group": "A"
+   },
+   {
+    "bars": 4,
+    "group": "A'"
+   },
+   {
+    "bars": 4,
+    "group": "A"
+   },
+   {
+    "bars": 4,
+    "group": "A'"
+   },
+   {
+    "bars": 4,
+    "group": "B",
+    "key": "Eb"
+   },
+   {
+    "bars": 4,
+    "group": "B'"
+   },
+   {
+    "bars": 4,
+    "group": "A",
+    "key": "Bb"
+   },
+   {
+    "bars": 4,
+    "group": "A''"
+   }
+  ]
+ },
+ "harmony": {
+  "lines": [
+   {
+    "chords": "Bbmaj7 | G7 | Cm7 | F7",
+    "cadence": "HC"
+   },
+   {
+    "chords": "Bbmaj7 | G7 | Cm7 | F7 Bbmaj7",
+    "cadence": "ii-V-I"
+   },
+   {
+    "chords": "Bbmaj7 | G7 | Cm7 | F7",
+    "cadence": "HC"
+   },
+   {
+    "chords": "Bbmaj7 | G7 | Cm7 | F7 Bbmaj7",
+    "cadence": "ii-V-I"
+   },
+   {
+    "chords": "Fm7 Bb7 | Ebmaj7 | Fm7 | Bb7",
+    "cadence": "HC"
+   },
+   {
+    "chords": "Fm7 Bb7 | Ebmaj7 | Fm7 | Bb7 Ebmaj7",
+    "cadence": "ii-V-I"
+   },
+   {
+    "chords": "Bbmaj7 | G7 | Cm7 | F7",
+    "cadence": "HC"
+   },
+   {
+    "chords": "Bbmaj7 | G7 | Cm7 | F7 Bbmaj7",
+    "cadence": "ii-V-I"
+   }
+  ]
+ },
+ "skeleton": {
+  "lines": [
+   {
+    "notes": "D4 | B3 | Eb4 | F4"
+   },
+   {
+    "notes": "D4 | B3 | Eb4 | C4 Bb3"
+   },
+   {
+    "notes": "D4 | B3 | Eb4 | F4"
+   },
+   {
+    "notes": "D4 | B3 | Eb4 | C4 Bb3"
+   },
+   {
+    "notes": "Ab4 Bb4 | G4 | C5 | Bb4"
+   },
+   {
+    "notes": "Ab4 Bb4 | G4 | C5 | C5 Bb4"
+   },
+   {
+    "notes": "D4 | B3 | Eb4 | F4"
+   },
+   {
+    "notes": "D4 | B3 | Eb4 | C4 Bb3"
+   }
+  ]
+ },
+ "rhythm": {
+  "lines": [
+   {
+    "rhythm": "~1 1 5 1 | 7 1 | 7 1 | 3 1 _4"
+   },
+   {
+    "rhythm": "~1 1 5 1 | 7 1 | 7 1 | 3 1 _4"
+   },
+   {
+    "rhythm": "~1 1 5 1 | 7 1 | 7 1 | 3 1 _4"
+   },
+   {
+    "rhythm": "~1 1 5 1 | 7 1 | 7 1 | 3 1 _4"
+   },
+   {
+    "rhythm": "~1 1 2 2 2 | ~1 1 3 3 | ~1 4 3 | 8"
+   },
+   {
+    "rhythm": "~1 1 1 1 3 1 | ~1 1 3 3 | 8 | _4 _4"
+   },
+   {
+    "rhythm": "~1 1 5 1 | 7 1 | 7 1 | 3 1 _4"
+   },
+   {
+    "rhythm": "~1 1 5 1 | 7 1 | 7 1 | 3 1 _4"
+   }
+  ]
+ }
+}
+
+THEORY AND RULES FOR THIS STAGE (from our composing handbook; the checks listed are enforced by a program, so satisfy them exactly, then make it musical within them):
+## How chords are built
+
+- **Triads** stack two thirds on a root: major (major third + minor third), minor (minor + major),
+  diminished (minor + minor). Each scale degree carries one; in major: I ii iii IV V vi vii°; in minor:
+  i ii° III iv **V** VI vii°, where V and vii° take the raised 7th (the leading tone), which is why the
+  dominant in minor is normally a major chord (notes-fundamentals, *Triads in a key*).
+- **Seventh chords** add a third above the triad. The one that matters most is the **dominant seventh**
+  (V7: major triad + minor seventh, G–B–D–F in C) (notes-fundamentals, *Seventh chords*; wiki-seventh-chord).
+- **Why major and minor triads**: of all three-note chords, only they contain a fifth (a clear root) and
+  avoid seconds and sevenths, the roughest intervals (Parncutt; notes-tonic).
+- **Inversions** put the third or fifth in the bass; they smooth the bass line but weaken a cadence: a full
+  stop wants root-position V and I.
+
+## How chords resolve
+
+- **Dissonance resolves to consonance**: an unstable sound moves to a stable one, usually by step; delaying
+  or redirecting it (a deceptive cadence) creates suspense (wiki-resolution-music).
+- **V7 to I is the strongest resolution**: its tritone B–F (in C) closes inwards to C–E: the leading tone B
+  rises a half step to C, the seventh F falls a step to E (notes-tonic, *The dominant and the leading tone*;
+  wiki-resolution-music). Listeners expect it to land on I, or, in a deceptive cadence, on vi.
+- **Tendency tones**: the leading tone (7) rises to 1; the chordal seventh (4 over V7) falls to 3; scale
+  degree 6 tends to fall to 5, 4 to 3; 2 goes to 1 or 3 (notes-motion, *Tendency tones and voice leading*;
+  wiki-voice-leading).
+- **Secondary dominants** borrow the pull of V7–I for another chord: V/V (D or D7 in C) leads to V, V/vi
+  (E in C) to Am. Normally followed by the chord they point at (wiki-secondary-chord). In pop and jazz they
+  are a cornerstone; a phrase that tonicizes V before a half cadence sounds intentional.
+- **Voice leading, "the law of the shortest way"**: keep common tones, move other voices to the nearest note
+  of the next chord, prefer steps, follow a leap with a step back in the other direction (Rameau, Dürrnberger,
+  Schenker's "melodic fluency"; wiki-voice-leading). In a sung melody this means mostly steps, leaps filled
+  in by contrary steps, and tendency tones handled.
+- **Common progressions** set and confirm the key: I–IV–V–I, I–vi–IV–V (the "50s progression"),
+  ii–V–I. "An opening phrase I–IV–V–V, which ends on an unresolved dominant, may be answered by a similar
+  phrase that resolves back onto the tonic": the period, in chords (wiki-chord-progression).
+
+## Stage 5: surface (melody between the skeleton notes)
+
+- Sing the skeleton note at or within a beat of its chord; fill between with chord tones and **non-chord tones
+  that move by step**: passing and neighbour tones, suspensions and appoggiaturas that resolve down by step
+  (notes-motion, *Non-chord tones*).
+- **Gap fill**: a leap of a fifth or more is followed by a step back the other way (Meyer, Narmour; voice
+  leading's melodic fluency).
+- **Tendency tones resolve**: a sung leading tone goes to the tonic (or steps down in a falling line); the
+  seventh of V7 in the melody falls by step.
+- Range about an octave and a third; the highest note in the climax line.
+- *Checks*: skeleton notes present; the line ends on its skeleton's last note; non-chord tones approached or
+  left by step; long downbeat dissonances resolve by step; gap fill; no leap over an octave; tendency tones;
+  range; climax; lines of one melody share pitches.
+
+## Jazz standard
+
+The `jazz_standard` profile. Sources: Open Music Theory, *ii–V–I*, *Substitutions*, *Embellishing chords* and
+*Chord-scale theory* (`omt-ii-v-i-lt.txt`, `omt-substitutions-lt.txt`, `omt-embellishing-lt.txt`,
+`omt-chord-scale-lt.txt`), and Wikipedia's *Thirty-two-bar form*, *Backdoor progression* and *Tritone
+substitution* (`wiki-32-bar-form.txt`, `wiki-backdoor.txt`, `wiki-tritone-sub.txt`).
+
+**Form.** The `aaba_32` template: four 8-bar sections A A B A. The A sections share their melody, with small
+changes allowed in the last; "the recurring title lyric typically falls on either the first or last line of each
+A section". The B section (the bridge, or middle eight) contrasts in melody and harmony and may move to a new key:
+declare the bridge's key on line 3, then return home for the last A. Lines may be 1 to 8 bars.
+
+**Chords.** The ii–V–I "is one of the most important progressions in jazz", at cadences and as a building block
+everywhere; in major its qualities are m7–7–maj7, in minor ø7–7–m7. A dominant is a seventh chord (V7, not V); the
+ii is a predominant only as m7, ø7 or a minor triad. Cadences: ii–V–I (the ii before the V is checked), a plain
+V7–I, a half cadence on V7 and a deceptive V7 to vi. The menu adds:
+- applied dominants (V7/x) and their chains (VI7 II7 V7 I), each reaching its target; applied ii–Vs too, since
+  "a ii–V progression need not even resolve to its I chord to create the effect of a ii–V" (OMT), though our
+  check still wants the target;
+- applied diminished sevenths (vii°7/x) a half step below their target;
+- tritone substitutes: "D♭7 instead of G7" in C (subV7), and the substitute of an applied dominant (subV7/x);
+- the backdoor dominant: iv7 bVII7 I, "a pivot chord borrowed from the parallel minor";
+- mixture (iv, bVI, bVII, iiø7), chromatic mediants (bIIImaj7), the Neapolitan and augmented sixths as
+  predominants.
+The first line may start away from the tonic (many standards open on ii or on an applied chord).
+
+**Melody.** Chord-scale theory: "every chord in a progression can be colored by a related scale" (Dorian on
+ii7, Mixolydian on V7, Ionian on Imaj7); its tensions (9, 11, 13 that are not avoid notes) count as chord tones,
+and an improvised line "can imply a harmony by placing chord tones on the downbeats". Swing feel; pushes of an
+eighth or a sixteenth; triplets fit the feel.
+
+OUTPUT: one ```json block with exactly this shape, nothing after it:
+{"lines": [{"pitches": "Bb4 C5 Eb5 D5 ..."}, ...]}  (one pitch per syllable or melisma slot of the rhythm, in order; rests take no pitch)
+
+YOUR PREVIOUS ANSWER FAILED THESE CHECKS. Fix every one, change as little else as possible:
+- line 5: the last chord's skeleton note is not sung at or within a beat of it
+- line 5: the line must end on its skeleton's last note
+- line 5, note 10: a long dissonance on the downbeat that does not resolve by step
+Previous answer:
+```json
+{"lines": [{"pitches": "C4 D4 C4 B3 D4 Eb4 Eb4 F4 F4 F4"}, {"pitches": "C4 D4 C4 B3 D4 Eb4 Eb4 C4 C4 Bb3"}, {"pitches": "C4 D4 C4 B3 D4 Eb4 Eb4 F4 F4 F4"}, {"pitches": "C4 D4 C4 B3 D4 Eb4 Eb4 C4 C4 Bb3"}, {"pitches": "F4 Ab4 Bb4 G4 G4 F4 G4 C5 Bb4 A4"}, {"pitches": "Bb4 Ab4 Ab4 Bb4 Bb4 G4 G4 G4 C5 C5 Bb4"}, {"pitches": "C4 D4 C4 B3 D4 Eb4 Eb4 F4 F4 F4"}, {"pitches": "C4 D4 C4 B3 D4 Eb4 Eb4 C4 C4 Bb3"}]}
+```
