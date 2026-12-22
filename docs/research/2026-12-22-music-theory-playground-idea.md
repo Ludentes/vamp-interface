@@ -44,9 +44,27 @@ Status: an idea, not designed. Next steps are a prior-art scan, then brainstormi
   styles today.
 - **Licences:** ACE-Step 1.5 MIT, Awata commercial use allowed. Oktyabrina still needs its author's permission.
 
+## Prior art (2026-12-22, `2026-12-22-theory-playground-prior-art.md`)
+
+- **Closest tools:**
+  - Hooktheory Hookpad: whole-song lead sheet with a band render, but it does not explain your own choices or what an
+    overrule breaks, and nothing is sung.
+  - ComposeOn Academy (arXiv 2502.15255): a novice prototype that extends a melody and explains at three levels, from
+    an N=10 study.
+  - Ableton Learning Music: the best "change one thing, hear it" teaching, but only on loops.
+- **Nearest symbols-to-song path:** Suno Studio 2.0, with no teaching layer.
+- **The gap:** no tool treats the whole composing chain as the thing to study, with each decision explained, overruled,
+  checked and rendered, and seed-matched one-factor contrasts on a full, sung song.
+- **Lessons:**
+  - Contrasting cases (hear A and B first, then the explanation) have research support.
+  - LLM theory answers are unreliable (best 75 % on exam questions), so explanations must be grounded in our logs and
+    music21 analysis.
+  - A nine-stage pipeline needs a one-concept entry point.
+  - The evidence for learning gains is thin.
+
 ## Open
 
-- Prior art to check before designing: interactive theory and composing tools (for example Hooktheory/Hookpad,
+- Prior art (done, see above) — originally to check: interactive theory and composing tools (for example Hooktheory/Hookpad,
   Ableton's Learning Music, musictheory.net), and what they do not do (a whole composition, every stage explained and
   editable, a sung result).
 - Who it is for first (Kirill as the learner, or a sellable product), and the medium (web app, notebook, ComfyUI).
