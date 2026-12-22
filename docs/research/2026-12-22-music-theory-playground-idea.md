@@ -62,6 +62,12 @@ Status: an idea, not designed. Next steps are a prior-art scan, then brainstormi
   - A nine-stage pipeline needs a one-concept entry point.
   - The evidence for learning gains is thin.
 
+## Decisions
+
+- **Audience (Kirill, 2026-12-22):** both a tool for Kirill as the learner and a product, but no selling at the start.
+  The first version must be something other people can play with too, so it needs to run without Kirill's machine
+  and without our setup knowledge.
+
 ## Open
 
 - Prior art (done, see above) — originally to check: interactive theory and composing tools (for example Hooktheory/Hookpad,
