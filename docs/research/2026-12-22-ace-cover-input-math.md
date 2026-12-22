@@ -1,0 +1,148 @@
+---
+status: live
+topic: music-generation
+---
+
+# ACE cover mode as math: how each input enters, which ones fight, where the words go, and which curves we can apply
+
+Kirill, 2026-12-22: "Review the math of the whole process. I mean on the architecture level how does ACE accept each
+input we give it. Which cancel each other. Where inside the layers is text lost probably. Can we just
+multiply/divide/add a curve to our inputs given the math." Also: "If architecture give any other ideas or revelations
+relevant to wider tasks let's not miss them."
+
+Architecture facts and citations come from `2026-12-21-ace-direct-conditioning.md`, *How ACE-Step 1.5 is conditioned*.
+Our settings come from `docs/guides/ace-cover-production-recipe.md`. New measurements in this doc are marked
+**measured** and come from `exp_output/fundamentals_acceptance/diagnosis_recall/`. The probes themselves are described
+in `docs/guides/ace-diagnostic-techniques.md`.
+
+## The process as equations
+
+Our inputs: the guide audio g, the lyrics L, the caption C (with bpm, key and time signature), cover strength s = 1.0,
+noised start K, N = 8 Euler steps, shift 3, cfg 1.0, timbre reference silence, LM off.
+
+1. **Guide mix:** g = n(n(v) + 0.5·n(p) + d), where n is peak normalisation, v the dry Awata vocal, p the piano/band stem
+   and d the kit (RMS-matched 6 dB under v). The band level is set by peaks, not loudness, so it is not controlled
+   across styles.
+2. **Latent:** z = E(g) ∈ R^{T×64} at 25 Hz. E is a nonlinear conv encoder, so E(v + band) ≠ E(v) + E(band).
+3. **Codes:** c_j = FSQ(Pool_j(W·z[5j..5j+4])), one of 64,000 values per 200 ms (16 bits). Each window is pooled
+   on its own. Digits 0 and 2 carry pitch class, aliasing at 6 and 12 semitones; digits 1, 3, 4 and 5 carry mix
+   texture (voice, words, band, onsets).
+4. **Hints:** h = Detok(c) ∈ R^{T×64}. The DiT's source channel is h on steps k < int(N·s); after that it is silence.
+5. **Text memory:** M = pack[TextEnc(C), LyricEnc(Emb₀(L)), τ_silence]. There are no phonemes, durations or timing:
+   the lyric tokens are just a sequence. Every DiT layer cross-attends to M through one softmax.
+6. **Start:** x_K = σ_K·ε + (1−σ_K)·z, with σ = 3t / (1 + 2t) and t = 1 − k/8. K=2 gives σ 0.90 (10 % guide
+   latent); K=3 gives σ 0.83 (17 %).
+7. **Steps k = K..7:** x ← x + (σ_{k+1} − σ_k)·v_θ(x, σ_k; [h | mask], M). These are the DiT's 24 layers. The
+   lyric-to-time alignment shows up in cross-attention heads of layers 2–6 (the heads ACE's own lyric score reads).
+8. **Output:** audio = D(x₀).
+
+## Which inputs cancel or fight each other
+
+- **The noised start removes the steps where the codes matter most.** Hints act on steps 0..sN−1, and the noised start
+  skips steps 0..K−1. At high noise the DiT lays out the song: where the voice is, and where each line goes. At K=3
+  that layout is not done by the codes any more. It is inherited from the 17 % guide latent in x_K, and the codes only
+  refine it on the remaining 5 low-noise steps. So for word placement, z (the full mix) matters more than we assumed,
+  and the codes less. A corollary: with K=3, any s < 0.5 means the hints are never used at all.
+- **One mix, two channels.** z and c both come from g, so a band in g reaches the DiT twice. It is 17 % of the
+  starting picture, and it also takes up code capacity. Today we cannot change one without the other.
+- **The band overwrites the codes' melody digits (measured).** In the jazz guide's sung windows, band vs voice alone:
+  the pitch digits agree only 27 % of the time (timing-destroyed baseline 6 %), the texture digits 62 %, exact codes
+  7 %. Hint cosine is 0.94 and latent cosine 0.71. In a 200 ms window the attention pool hears the walking bass and
+  the comping chord, so the "pitch here" digits often name the band's notes, not the sung one. Comparison across songs:
+  *Results across songs* below.
+- **Caption and lyrics share one softmax.** In every cross-attention, the caption tokens and the lyric tokens are keys
+  in the same softmax, so attention mass spent on "walking bass, brushes, jazz piano" is taken from the lyric tokens.
+  This fits the neutral-caption arm (+0.2 recall, `spike_jazz_words`). It is a real but small effect.
+- **Caption vs guide.** A caption that names a band, over a vocal-only guide, makes ACE invent the band, but not the
+  swing (plain ACE does not swing from the caption, 0.98–1.07). The swing came from the band in the guide (cover swing
+  1.45 with the band, about 1.08 voice-only). So the band carries the groove and also costs the words. That is the
+  trade-off.
+- **Level is not the cause (measured).** Voice minus band per sung window: jazz +5.5 dB, blues +15.2 dB, modal +7.6 dB,
+  electro +4.5 dB (300–3400 Hz: +11.1, +23.7, +14.1, +15.5). Blues has the quietest band and loses words; electro has
+  the loudest and keeps them (recall 0.87). So "turn the band down" (the uniform −12 dB arm in the running thin-band
+  spike) is predicted to help little. That arm tests this prediction.
+- **No guidance term.** cfg is 1.0 (turbo distilled), so nothing amplifies the lyric condition against the rest.
+
+## Where the words are probably lost
+
+In order along the path:
+
+1. **Guide:** partly. The ASR reads the jazz guide at 0.68 and the blues guide at 0.50, but every jazz spike guide
+   read 0.68–0.82 whatever its covers did. Not the main loss.
+2. **VAE:** unlikely. The latent is near-lossless for the mix (posterior std 0.0003; decoded latents are listenable).
+3. **Codes:** a loss of information about the voice. With a band, each 200 ms code spends its 16 bits on the mix, and
+   the voice's pitch digits are overwritten (73 % of jazz sung windows). The codes then no longer say "a voice is
+   singing this note here".
+4. **Start latent:** a loss of layout. At K=3 the DiT starts from a picture that is 17 % band-heavy mix. Where the band
+   dominates the voice's pitch content, the starting layout reads as instrumental.
+5. **DiT cross-attention, layers 2–6 (where it shows):** lyric tokens must be placed on frames that look like singing.
+   When the codes and the start latent describe band frames, alignment fails and whole lines are skipped. ACE's own
+   lyric-alignment score agrees: K=3 jazz coverage 0.59 with the band, 0.89 voice-only.
+
+Which of 3 and 4 dominates is not known. The channel-split arm below decides it.
+
+## Curves we can apply (multiply, divide, add)
+
+These are ordered by cost and by how well each fits the math. "In-distribution" means each frame the DiT sees still
+looks like something it was trained on.
+
+1. **Route different audio to the two channels.** Codes come from the voice alone (or voice plus kit); the start
+   latent comes from the band mix, or the other way round. This is pure routing: `KSamplerAdvanced` takes any latent,
+   and the cover node takes the codes' audio. The 2×2 also answers *where*: whichever channel's band version kills the
+   words is the one. Best first test. Cost: driver change and about 30 min of GPU time.
+2. **A time-varying gain on the band before encoding (a sidechain duck).** g = n(n(v) + a(t)·band), with a(t) low on
+   sung 200 ms windows and 1 in the gaps. Codes are local per window, so a curve at 200 ms resolution maps one-to-one
+   onto codes. The voice's windows get clean pitch digits; the gaps keep the groove. A multiply before the nonlinear
+   encoder, so it is always in-distribution (it is just a mix).
+3. **Hint interpolation per frame.** h(t) = α(t)·h_voice + (1−α(t))·h_band, with α near 1 on sung frames. Hints are
+   continuous, and voice and band hints already have cosine 0.94, so the mix stays near the manifold. It changes only
+   the codes channel. The node needs a second guide input.
+4. **Latent arithmetic in the start.** x_K = σε + (1−σ)·[z_v + β(t)·(z_mix − z_v)]: the band's share of the starting
+   picture becomes a curve over time. E is nonlinear, so check first, on the CPU, how far z(mix) − z(v) behaves as "the
+   band". The per-frame σ itself must not become a curve: the DiT takes one scalar time, so that would be off
+   distribution.
+5. **Lyric attention gain.** Add log β to the attention logits of lyric keys (in layers 2–6, or in all layers). That
+   shifts the shared softmax from caption to lyrics. It is the cross-attention version of prompt weighting. Cheap,
+   single pass; the lyric-coverage node already hooks these layers. Off distribution for large β, so try β 1.2–2.
+6. **Lyric-only guidance.** v = v(M) + w·(v(M) − v(M without lyrics)), with w 1.5–3. That is classifier-free guidance
+   on the lyric condition alone; ACE 1.0 shipped a separate lyric guidance scale. It costs two passes, and the turbo
+   model is distilled for cfg 1, so artefacts are possible.
+7. **Caption without instrument words when the guide carries the band.** Already measured: +0.2.
+
+Not recommended: a per-frame noise level; scaling the latent z as a whole (the VAE latent has a fixed scale the DiT was
+trained on); multiplying the hints by a gain (the hints are not a loudness).
+
+## Revelations for the wider work
+
+- **Guide design should be two stems, not one mix.** The codes and the start latent are separate inputs we can feed
+  differently. The guide builder should emit the voice and the band separately, and the cover node should take both.
+  That changes songfirst Phase B (the guide and cover port) and the electro-swing rebuild.
+- **The same split answers the synthetic-voice problem.** The Awata timbre rides on the start latent, and the melody
+  digits ride on the codes (`2026-12-21-ace-direct-conditioning.md`). One channel can carry Awata for pitch and timing
+  while the other carries something less synthetic. This is the same experiment family as *Route 1 / split the guide*.
+- **A band in the codes also corrupts the melody digits, not only the words.** This may be part of why low notes need
+  the noised start: any accompaniment in the guide's register competes for the pitch digits. Guides should keep
+  accompaniment out of the vocal's octave (bass below, comping above or absent) even where the words survive.
+- **Swing has to come from somewhere other than the band in the codes.** Candidates: a kit-only start latent (the kit
+  has no pitch to overwrite pitch digits), a ducked band, or the vocal's own swung timing if ACE keeps it. The
+  thin-band spike measures the kit-only and vocal-only cases.
+- **Repeated lines (blues AAB).** M has no timing and no positions beyond token order. Two identical lines are two
+  identical token runs, and the monotonic alignment can merge or skip one of them. This could be an ACE-side loss on
+  top of the ASR confusion, so blues needs per-line lyric coverage, not only the merged-line re-score.
+- **A CPU preflight gate is possible.** If code disturbance on sung windows predicts cover recall across songs, a guide
+  can be rejected before any GPU run. *Results across songs* tests this on four songs.
+- **K is a layout dial, not only a melody dial.** Higher K hands more of the song's layout to the guide latent. With a
+  clean guide that helps the words (K=3 beat K=2 everywhere); with a busy guide it hands over the band's layout too.
+
+## Results across songs
+
+(filled from `diagnosis_recall/code_disturbance.py`; blues on its first 80 s)
+
+PENDING
+
+## Open
+
+- Channel-split 2×2 on jazz (curve 1). It decides between the codes and the start latent as the place the words go.
+- The duck curve (2) as the first production-shaped fix, if the 2×2 points at the codes.
+- Linearity check of E for latent arithmetic (4), on the CPU.
+- Lyric attention gain and lyric-only guidance (5, 6): a small node, after the routing tests.
