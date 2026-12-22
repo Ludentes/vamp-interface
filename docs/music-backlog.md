@@ -204,6 +204,20 @@ Workarounds we should not need, kept here so they are ready if the main route st
 
 ## Styles and meter
 
+- **Acceptance drafts done on CPU (2026-12-21):** blues_ru_a1, jazz_ru_a1, modal_ru_a1 under
+  `data/song_spec/drafts/fundamentals/`, reports under `exp_output/fundamentals_acceptance/`. Follow-ups they found:
+  - The staged prompt never declares a bridge key by itself; the jazz bridge key (Eb) was added by hand. Ask for one in
+    the plan brief when the form has a B section.
+  - Form templates (aaba_32, vamp_16_aabb) assume 8- and 4-bar lines; short chant or 4-bar lines stall them, so both
+    drafts used free plans grouped by line pairs. Let a template take lines of half its length.
+  - The jazz bridge returns home plagally (Bb7 Ebmaj7 → Bbmaj7) with no F7 turnaround; jazz_ru_a1's section markers
+    read a–b–a. Check by ear in the cover task; ACE structure tags must not rely on those markers.
+  - modal_soul_jazz now holds its declared mode (`Style.hold_mode`) and has no colour chords; a "colour allowed on
+    weak bars" rule would bring them back safely. The modal draft is a near-static Fm7/Bb7 chant (rhythm 0.68) and ends
+    on the fifth.
+  - The office Kimi key (`kimi-for-coding`) gave auth errors in both runs; the subscription model was used. Re-run
+    `kimi login` or check the key.
+
 - **Fundamentals first (Kirill, 2026-12-21): "we need to have good fundamentals. That chromatic chords are supported.
   That weak beat based genres are supported."** Not one push device for one song: the composer, validators and
   scorers must handle chromatic harmony (secondary dominants, borrowed chords, diminished passing chords, Neapolitan,
