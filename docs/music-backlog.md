@@ -187,6 +187,8 @@ sound right*):
 
 ## Publishing
 
+- **Product idea: interactive music-theory playground (Kirill, 2026-12-22).** Follow the pipeline, explain every choice, let the user make it, render any intermediary or the final song, A/B one change at a time. Idea notes: `docs/research/2026-12-22-music-theory-playground-idea.md`. Next: prior-art scan, then brainstorm.
+
 - **Separate repository `songfirst`** (design: `docs/superpowers/specs/2026-12-21-music-repo-design.md`): GitHub,
   private until a clean-machine run passes; makers may sell songs, so defaults must allow commercial use (SongEval
   opt-in); EN and RU, code ported after the RU pitch fix and the guide-voice choice; any OpenAI-compatible LLM.
