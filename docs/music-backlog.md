@@ -22,6 +22,16 @@ when it is done.
   3. Jazz line 5 stress (see below).
   4. Re-make the blues and jazz finals with the adopted recipe and build the listening pack (`scripts/make_pairs.py`).
   5. Record the GPU acceptance tasks 45/48/51 in the ledger and finish the branch.
+- **Second GPU for covers: the .25 shard (Kirill, 2026-12-22).** Use the Windows 3090 (`docs/runbooks/comfyui-windows-shard.md`)
+  as a second ACE endpoint, so two arms or two songs run at once. It was unreachable on 2026-12-22 (ssh and ping
+  time out), so first it needs to be powered on. Setup, once it is up:
+  - check that its ComfyUI is new enough for ACE-Step 1.5 (it is pinned at torch 2.6);
+  - fetch `ace_step_1.5_turbo_aio.safetensors` (9.4 GB) on the box with `hf download`, because scp stalls above about
+    7 GB;
+  - copy our two nodes `ace_cover_control` and `ace_lyric_coverage`;
+  - give the cover drivers a `--host` option. Their `stage_input` copies guides into the local ComfyUI input folder, so
+    a remote run must upload through ComfyUI's `/upload` API instead.
+  - Scoring stays on the 5090. A 24 GB card fits ACE at batch 1; the speed per take is to be measured.
 
 - **Listen to the Russian cover fix** (`exp_output/music_symbolic/finals/mp3_ru_fix/`): guide leakage into the
   piano, the alternative bridge words, the line-final «т». Fix itself is done: `docs/research/2026-12-21-ace-ru-cover-noised-start.md`.
