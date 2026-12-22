@@ -703,3 +703,11 @@ drafts data/song_spec/drafts/fundamentals/jazz_ru_a1.abc: added
 ```
 
 Justification: `drafts data/song_spec/drafts/fundamentals/jazz_ru_a1.abc: added` is a new tracked draft (the approved Russian jazz lyrics composed with the staged composer, style jazz_standard, bridge declared in Eb, home key Bb); no existing entry changed, so there is no `->` line.
+
+Modal soul-jazz acceptance draft (Task 50), `--diff` output before `--write`:
+
+```
+drafts data/song_spec/drafts/fundamentals/modal_ru_a1.abc: added
+```
+
+Justification: `drafts data/song_spec/drafts/fundamentals/modal_ru_a1.abc: added` is a new tracked draft (the approved Russian modal lyrics composed with the staged composer, style modal_soul_jazz, F dorian); no existing entry changed, so there is no `->` line.
