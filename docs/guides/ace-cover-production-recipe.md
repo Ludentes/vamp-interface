@@ -1,0 +1,37 @@
+# ACE cover production recipe (current settings)
+
+This is the one place that says which settings a new ACE cover run uses today. It is mutable: when an experiment
+or a listening verdict changes a setting, update the row here in the same commit as the dated research doc. Every
+brief for a GPU cover run copies its settings from this table and names this file; a brief written from memory is
+how the mistake below happened.
+
+## Settings
+
+| Setting | Current value | Why (evidence) | Open question |
+|---|---|---|---|
+| Register | Build with `--tessitura 67` (melody median G4); no sung note below E4 | ACE's Russian voice lifts every note below about E4 (A3 sung as A4); G4-centred guides hold, higher guides lose lines (`docs/research/2026-12-21-ace-ru-cover-noised-start.md`, *Cause: register, not language*; electro-swing *Tessitura*) | — |
+| Swing / shuffle | Must be in the guide: render the guide from the score with the feel applied (`--acc texture`); measure the swing ratio of guide and covers | ACE does not swing from the caption (plain ACE 0.98–1.07); in cover mode it copies the guide's timing (`2026-12-21-electro-swing-acceptance.md`, *Answer*) | — |
+| Noised start K | Production default K=2 (`--noise-start 2`); for new songs run K=2 **and** K=3 seed-matched and let the ear choose | K=2 kept only by a narrow pre-registered rule (`2026-12-21-ace-k3-production.md`); K=3 wins melody and words for every RU guide singer and at 122 bpm, where K=2 loses notes (electro-swing) | Kirill's blind A/B in `finals/mp3_k3_ab/`; if it favours K=3, set K=3 here |
+| Seeds | The 8 production seeds per cell, ranked by `exp_output/ace_ru_cover/scripts/picks.py` (no skipped line, validated gates, kappa, provisional gates) | Single-seed losses (hook lines, clicks) are common; ranking handles them | — |
+| Cover strength | cs 1.0 | All production runs | — |
+| Lyric form | `--lyric-mode acute` (RU stress marks) | `2026-12-21-ace-ru-cover-noised-start.md` | — |
+| Caption | Descriptive genre words in the dry style of `capA_dry` (no reverb or ambience words); no artist names | Dry caption reduces ringing; a drier caption does not recover notes, so keep the genre words (electro-swing) | — |
+| ACE time signature | "4" for 4/4 songs | Production covers | — |
+| RU guide voice | Awata, pexp60fixvib | Kirill's listening: "decent" vs "very synthetic" baseline (`2026-12-21-guide-pitch-ru-vowel-fix.md`) | Oktyabrina measures slightly better, but needs its author's permission for commercial use, its B variant drops the bridge, and its listening is pending (`2026-12-21-guide-singers-ru.md`) |
+| EN guide voice | Awata, pexp100 + vibrato | EN listening verdict (`2026-12-21-guide-pitch-model-en.md`) | — |
+| Scoring | Harness `scripts/music_eval/` v1.4 | Validated harness | — |
+| Screening | Full songs only, never 8-line excerpts | Excerpts do not reproduce the RU register failure | — |
+
+## The mistake this file prevents (2026-12-22)
+
+The first brief for the composer-fundamentals acceptance covers was written from memory. It got four settings wrong:
+- it let the worker pick the key by ear, and the jazz draft went down to Bb3, below the E4 floor;
+- it said nothing about putting the swing in the guide;
+- it ran K=2 only, although every experiment since the K=2 rule favours K=3 and the jazz is 120 bpm;
+- it allowed 3 seeds instead of the 8 ranked production seeds.
+
+Kirill asked for a recheck. The settings were scattered across five dated research docs, and the "current" value of
+each was only clear after reading all of them. The fix was sent to the running worker before its takes were final.
+
+Rule: before briefing any cover run, open this file, copy the table's values into the brief, and check the dated docs
+newer than this file's last change for anything that moved.

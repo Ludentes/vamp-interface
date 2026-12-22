@@ -123,6 +123,11 @@ Dead/superseded: YuE, DiffRhythm, MusicGen, ACE v1 wrapper packs.
 
 ### Read-first
 
+- **Before briefing any ACE cover run:** [`docs/guides/ace-cover-production-recipe.md`](../../guides/ace-cover-production-recipe.md)
+  — the current production settings in one table (register floor E4 / tessitura 67, swing in the guide, K=2 and K=3
+  seed-matched until the K=3 listening, 8 ranked seeds, cs 1.0, acute, dry genre caption, Awata guides). Update it in
+  the same commit as any dated doc that changes a setting.
+
 - [`2026-07-16-oss-music-generation-comfyui.md`](../2026-07-16-oss-music-generation-comfyui.md)
   — the full survey: 2026 model landscape (ACE-Step 1.5, LeVo 2,
   HeartMuLa, Khala, Muse, Stable Audio 3), licenses, ComfyUI native
