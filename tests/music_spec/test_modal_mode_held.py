@@ -1,0 +1,92 @@
+"""Task 50 fix round 1: in modal_soul_jazz a declared mode is held (the vamp chords' roots and thirds and the
+melody's strong-position notes come from the mode's collection), and a refrain shares its music across sections.
+Root cause of the gap (exp_output/fundamentals_acceptance/modal/report.md, *Fix round 1*): the harmony stage checked
+chord kinds only (Gb7 and Db7 are menu colour chords), and the surface stage judged a melody note against the chord
+alone (Db is a chord tone of Db7), never against the mode's collection."""
+import copy
+import dataclasses
+import sys
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(REPO))
+sys.path.insert(0, str(REPO / "tests" / "music_spec"))
+
+from test_new_styles import DORIAN_VAMP_16, all_stages  # noqa: E402
+
+from scripts.music_spec.styles import MODAL_SOUL_JAZZ, STYLES, check_profile  # noqa: E402
+
+
+def _with(chord_line3, skeleton3, pitches3):
+    a = copy.deepcopy(DORIAN_VAMP_16)
+    for i in (2, 3):
+        a["harmony"]["lines"][i]["chords"] = chord_line3
+        a["skeleton"]["lines"][i]["notes"] = skeleton3
+        a["surface"]["lines"][i]["pitches"] = pitches3
+    return a
+
+
+def test_baseline_in_mode_passes():
+    assert all_stages(_with("Bb7 | Gm7 | Eb | Fm7", "Ab4 | Bb4 | Bb4 | C5", "Ab4 Bb4 Ab4 Bb4 F4 Bb4 C5"),
+                      "modal_soul_jazz") == {}
+
+
+def test_flat_two_vamp_chord_is_off_mode():
+    out = all_stages(_with("Gb7 | Gm7 | Eb | Fm7", "Ab4 | Bb4 | Bb4 | C5", "Ab4 Bb4 Ab4 Bb4 F4 Bb4 C5"),
+                     "modal_soul_jazz")
+    assert any("Gb7" in v and "F dorian" in v for v in out["harmony"]), out
+
+
+def test_flat_six_dominant_is_off_mode():
+    out = all_stages(_with("Db7 | Gm7 | Eb | Fm7", "Ab4 | Bb4 | Bb4 | C5", "Ab4 Bb4 Ab4 Bb4 F4 Bb4 C5"),
+                     "modal_soul_jazz")
+    assert any("Db7" in v for v in out["harmony"]), out
+
+
+def test_avoided_degree_on_a_downbeat_is_a_violation():
+    a = _with("Bb7 | Gm7 | Eb | Fm7", "Ab4 | Bb4 | Bb4 | C5", "Ab4 Bb4 Ab4 Db5 F4 Bb4 C5")   # Db5 on bar 2's downbeat
+    out = all_stages(a, "modal_soul_jazz")
+    assert any("Db5" in v and "F dorian" in v for v in out.get("surface", [])), out
+
+
+def test_weak_position_chromatic_passing_note_passes():
+    """Db5 is an upper neighbour on a weak (offbeat eighth) position: allowed."""
+    a = _with("Bb7 | Gm7 | Eb | Fm7", "Ab4 | Bb4 | Bb4 | C5", "Ab4 C5 Db5 C5 Bb4 F4 Bb4 C5")
+    for i in (2, 3):
+        a["rhythm"]["lines"][i]["rhythm"] = "~2 2 1 1 2 | 4 4 | 4 12"
+    out = all_stages(a, "modal_soul_jazz")
+    assert not any("F dorian" in v for vs in out.values() for v in vs), out
+
+
+def test_other_styles_unchanged():
+    assert all(not STYLES[n].hold_mode for n in STYLES if n != "modal_soul_jazz")
+    assert MODAL_SOUL_JAZZ.hold_mode and check_profile(MODAL_SOUL_JAZZ) == []
+    assert dataclasses.replace(MODAL_SOUL_JAZZ, hold_mode=False).hold_mode is False
+
+
+REFRAIN_LYRICS = ("[one]\nThe l+ight is l+ow on the r+iv-er,\nUm-ka is l+ight and s+ound.\n"
+                  "[two]\nThe n+ight is l+ong on the h+ill,\nUm-ka is l+ight and s+ound.\n")
+
+
+def _refrain_plan(groups, style="modal_soul_jazz"):
+    from scripts.music_spec import staged
+    import tempfile
+    lyr = Path(tempfile.mkdtemp()) / "r.en.txt"
+    lyr.write_text("lang: en\n" + REFRAIN_LYRICS, encoding="utf-8")
+    lines = staged.facts(lyr)
+    a = {"style": style, "plan": {"meter": "4/4", "key": "F dorian", "bpm": 100, "climax_line": 1,
+                                  "lines": [{"bars": 4, "group": g} for g in groups]}}
+    return staged.validate_plan(lines, a)
+
+
+def test_refrain_must_share_one_melody_letter():
+    v = _refrain_plan(["A", "B", "A'", "C"])
+    assert any("lines 2 and 4 have the same words (a refrain)" in x for x in v), v
+
+
+def test_refrain_with_the_same_letter_passes_the_rule():
+    assert not any("refrain" in x for x in _refrain_plan(["A", "B", "A'", "B"]))
+
+
+def test_refrain_rule_is_off_in_other_styles():
+    assert not any("refrain" in x for x in _refrain_plan(["A", "B", "A'", "C"], "common_practice"))

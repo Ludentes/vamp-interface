@@ -140,6 +140,14 @@ def style_limits(st: staged.Style) -> str:
                    f"{st.bpm_range[0]:g}-{st.bpm_range[1]:g} bpm")
     if st.section_bars_multiple > 1:
         out.append(f"plan: the bars of each lyric section add up to a multiple of {st.section_bars_multiple}")
+    if st.hold_mode:
+        out.append("harmony and surface: the declared mode is held: every chord's root and third, and every melody "
+                   "note on a beat or stronger position, belong to the key's own scale (in F dorian: no Db, Gb, F# "
+                   "or A natural there; a colour dominant a step or third outside the mode is not used); a chromatic "
+                   "passing note is fine on an offbeat")
+    if st.refrain_shares_music:
+        out.append("plan: lines with the same words (a refrain) take the same melody letter, unprimed, so the "
+                   "refrain sings the same notes and rhythm in every section")
     if not st.start_on_tonic:
         out.append("harmony: line 1 may start away from the home chord")
     if st.dominant_needs_seventh:

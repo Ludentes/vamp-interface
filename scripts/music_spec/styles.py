@@ -215,6 +215,10 @@ class Style:
     outro: dict = field(default_factory=dict)    # renderer (score.build_song): key mode -> the two chords of the
     #                                              added outro bars, each (semitones above the tonic, quality
     #                                              suffix); none = IV - I (major, minor) or the tonic held (a mode)
+    hold_mode: bool = False                      # harmony and surface: a declared mode is held (the chords' roots and
+    #                                              thirds and the melody's notes on strong positions, weight >= 0.5,
+    #                                              come from the key's collection; weak passing notes stay free)
+    refrain_shares_music: bool = False           # plan: lines with identical text share one melody letter (a refrain)
     menu_in_brief: bool = True                   # the brief prints the chord menu with its explanations
     #                                              (electro: False, its brief names the menu's dominants on the
     #                                              "also dominants" line, kept word for word since Task 8)
@@ -424,6 +428,7 @@ MODAL_SOUL_JAZZ = Style(
     extensions={"m7": (2, 5, 9), "dom": (2, 9), "maj": (2, 9)},   # 9, 11 and the Dorian 6th over i7
     blue_notes={"minor": (6,)},          # the b5 of the minor-pentatonic blues scale
     syncopation=SyncopationRules(push_offsets=(0.5,), max_push_share=0.3, sixteenth_density=(0.1, 0.4)),
+    hold_mode=True, refrain_shares_music=True,
     form=Form(templates=frozenset({"free", "vamp_16_aabb"})),
     meters=frozenset({"4/4"}),            # the soul_jazz_riff texture is 4/4-only (backlog: 12/8 pattern textures)
     outro={"dorian": ((0, "m7"), (0, "m7"))},   # the i7 vamp chord held: the mode's tonic is a seventh

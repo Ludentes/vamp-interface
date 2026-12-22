@@ -265,6 +265,12 @@ def validate_plan(lines: list[Line], a: dict) -> list[str]:
                 if abs(len(lines[i].tokens) - len(lines[j].tokens)) > 3:
                     v.append(f"lines {j + 1} and {i + 1} share melody {base(l['group'])} but have "
                              f"{len(lines[j].tokens)} and {len(lines[i].tokens)} syllables: too different to share")
+    if st.refrain_shares_music:
+        for i in range(len(L)):
+            for j in range(i):
+                if lines[i].tokens == lines[j].tokens and L[i].get("group") != L[j].get("group"):
+                    v.append(f"lines {j + 1} and {i + 1} have the same words (a refrain): give them the same melody "
+                             f"letter ({L[j].get('group')}), unprimed, so they sing the same notes and rhythm")
     # verse and chorus usually contrast, so only same-section partners count. Each parallel line shares its melody
     # with at least one partner, not with all of them: a 4-line verse may be A B A B' as well as A A' A A'
     # (a 24-line song with one melody per section was the only legal plan before; final_v3 review).
@@ -476,6 +482,12 @@ def validate_harmony(lines: list[Line], a: dict) -> list[str]:
             if pos != hm:
                 v.append(f"line {i + 1}: the cadence arrives in bar {pos} of a {hm}-bar group; arrivals fall in a "
                          "group's last bar")
+        if st.hold_mode:
+            for r in prog.readings:
+                off = _off_mode_chord_tones(r, key)
+                if off:
+                    v.append(f"line {i + 1}: {r.symbol} has its {off} outside {key.name}; in the {st.name} style "
+                             f"the declared mode is held, so chord roots and thirds come from {key.name}")
         unconfirmed = prog.unconfirmed()
         for j in unconfirmed:
             v.append(f"line {i + 1}: " + unconfirmed_message(prog.readings[j], key))
@@ -517,6 +529,14 @@ def validate_harmony(lines: list[Line], a: dict) -> list[str]:
                              f"cadences ({H[j]['cadence']}, {l['cadence']}); give them the same cadence, or mark "
                              f"line {i + 1} as a variant ({pl['group']}') in a revised plan")
     return v
+
+
+def _off_mode_chord_tones(r, key: KeySpec) -> str:
+    """"root" / "third" / "root and third" of a reading that fall outside the key's collection ("" when none)."""
+    root = name_pc(r.root)
+    third = next((pc for pc in ((root + 3) % 12, (root + 4) % 12) if pc in r.pcs), None)
+    bad = [n for n, pc in (("root", root), ("third", third)) if pc is not None and pc not in key.pcs]
+    return " and ".join(bad)
 
 
 def _next_symbol(H: list[dict], i: int) -> str | None:
@@ -1078,6 +1098,14 @@ def validate_surface(lines: list[Line], a: dict) -> list[str]:
                 return i + 1, 0
             return i, chord_at(fpos[k])
 
+        if st.hold_mode:
+            for k, x in enumerate(slots):
+                key_i = progs[i].key
+                if plan_metre(p).weight(fpos[k] / 2) >= 0.5 and x[2] % 12 not in key_i.pcs:
+                    d, alt = key_i.degree(x[2])
+                    v.append(f"line {i + 1}, note {k + 1}: {key_i.spell(x[2])} (degree {d}{'b' if alt < 0 else '#' if alt > 0 else ''}) "
+                             f"is outside {key_i.name} on a strong position; in the {st.name} style the declared "
+                             "mode is held (chromatic passing notes belong on weak positions)")
         for k, x in enumerate(slots):
             li, ci = chord_for(k)
             # a chord tone, an extension the style sings as one, or a blue note over a T or D reading (colour)

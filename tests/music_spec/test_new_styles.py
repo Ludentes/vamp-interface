@@ -48,16 +48,16 @@ DORIAN_VAMP_16 = {
                        {"bars": 4, "group": "B'"}]},
     "harmony": {"lines": [{"chords": "Fm7 | | Bb7 | Fm7", "cadence": "IV7-i"},    # bar 2 holds i7
                           {"chords": "Fm7 | | Bb7 | Fm7", "cadence": "IV7-i"},
-                          {"chords": "Db7 | Dm7 | Eb | Fm7", "cadence": "bVII-i"},  # bVI7, the Dorian vi7, bVII
-                          {"chords": "Db7 | Dm7 | Eb | Fm7", "cadence": "i-held"}]},
+                          {"chords": "Bb7 | Gm7 | Eb | Fm7", "cadence": "bVII-i"},  # IV7, ii7, bVII (all in the mode)
+                          {"chords": "Bb7 | Gm7 | Eb | Fm7", "cadence": "i-held"}]},
     "skeleton": {"lines": [{"notes": "Ab4 | | Ab4 | Ab4"}, {"notes": "Ab4 | | Ab4 | Ab4"},
-                           {"notes": "Ab4 | A4 | Bb4 | C5"}, {"notes": "Ab4 | A4 | Bb4 | C5"}]},
+                           {"notes": "Ab4 | Bb4 | Bb4 | C5"}, {"notes": "Ab4 | Bb4 | Bb4 | C5"}]},
     "rhythm": {"lines": [{"rhythm": "~2 2 2 2 | 4 2 2 | 4 12"}, {"rhythm": "~2 2 2 2 | 4 2 2 | 16"},
                          {"rhythm": "~2 2 2 2 | 4 4 | 4 12"}, {"rhythm": "~2 2 2 2 | 4 4 | 8 | _8"}]},
     "surface": {"lines": [{"pitches": "Ab4 C5 Bb4 Ab4 G4 F4 Ab4 Ab4"},
                           {"pitches": "Ab4 C5 Bb4 Ab4 G4 F4 Ab4"},
-                          {"pitches": "Ab4 Bb4 Ab4 A4 F4 Bb4 C5"},
-                          {"pitches": "Ab4 Bb4 Ab4 A4 F4 Bb4 C5"}]}}
+                          {"pitches": "Ab4 Bb4 Ab4 Bb4 F4 Bb4 C5"},
+                          {"pitches": "Ab4 Bb4 Ab4 Bb4 F4 Bb4 C5"}]}}
 
 CHORD_SALAD = copy.deepcopy(DORIAN_VAMP_16)
 CHORD_SALAD["harmony"] = {"lines": [{"chords": "Fm7 | A7 | Emaj7 | Fm7", "cadence": "IV7-i"},
