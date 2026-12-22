@@ -1,0 +1,3 @@
+- start 05:25:08
+- mixes made, harness+swing launched
+- scored, reported
