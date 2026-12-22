@@ -11,6 +11,18 @@ when it is done.
 
 ## In progress
 
+- **Priority (Kirill, 2026-12-22): a complete, decent pipeline first, then the theory playground.** "Decent" here,
+  as our working bar for Russian songs: every acceptance style (modal, blues, jazz, electro-swing) goes from song
+  spec to final MP3 with one command path. Each final keeps the words (median recall ≥ 0.75, no lines lost) and the
+  style's feel (swing styles ≥ 1.25 mix swing). Gaps, in order:
+  1. Groove without word loss for band styles: combine a voice-guided and a band-guided pass (jazz spike
+     `exp_output/fundamentals_acceptance/spike_combine/`, ideas in `2026-12-22-ace-cover-input-math.md`).
+  2. Blues words: the voice-only guide still reaches only 0.49 (60 bpm, long held syllables); diagnose the guide
+     performance.
+  3. Jazz line 5 stress (see below).
+  4. Re-make the blues and jazz finals with the adopted recipe and build the listening pack (`scripts/make_pairs.py`).
+  5. Record the GPU acceptance tasks 45/48/51 in the ledger and finish the branch.
+
 - **Listen to the Russian cover fix** (`exp_output/music_symbolic/finals/mp3_ru_fix/`): guide leakage into the
   piano, the alternative bridge words, the line-final «т». Fix itself is done: `docs/research/2026-12-21-ace-ru-cover-noised-start.md`.
 
