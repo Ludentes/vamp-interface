@@ -46,6 +46,12 @@ CAPTIONS["capA_dry_low"] = CAPTIONS["capA_dry"].replace(DRY, f"{DRY}, {LOW}")
 CAPTIONS["electro_swing"] = ("electro swing, swing house, brass section, horn stabs, upright piano, vinyl crackle, "
                              "four on the floor, sidechain, 1920s jazz vocal, {bpm} bpm")
 
+# fundamentals acceptance (2026-12-22): descriptive genre words, the capA_dry vocal wording (no reverb or ambience
+# words beyond it), no artist names; the bpm comes from the guide
+CAPTIONS["blues_shuffle"] = (f"slow blues shuffle in 4/4, piano, walking bass, brushed drums, {DRY}, {{bpm}} bpm")
+CAPTIONS["jazz_swing"] = (f"medium swing jazz standard, walking bass, brushes, jazz piano, {DRY}, {{bpm}} bpm")
+CAPTIONS["modal_soul_jazz"] = (f"1960s modal soul-jazz, Dorian piano riff, straight-eighth groove, {DRY}, {{bpm}} bpm")
+
 
 def caption(name: str, bpm: float, meter: str | None = None) -> str:
     """The caption with the guide's bpm: a "{bpm}" placeholder, or the "66 bpm" of the nocturne-era captions; a meter

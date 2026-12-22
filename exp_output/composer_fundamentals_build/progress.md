@@ -63,3 +63,8 @@ One line per finished task: date, task, commit, tests, what was written outside 
 - 2026-12-21 Task 50 fix round 1 recompose done
 - 2026-12-21 Task 50 fix round 2 done (no recompose)
 - 2026-12-21 Task 50 fix round 3 done (no recompose)
+
+## 2026-12-22 Tasks 45/48/51 GPU acceptance: guides built
+- Transpose rule (coordinator ruling): build `--tessitura 67` with the vocal floor at or above E4; blues +1, jazz +5, modal -4 (`exp_output/fundamentals_acceptance/transpose_choice.md`). Earlier blues -1 build is superseded (kept in blues/cover/builds).
+- Guides: `exp_output/fundamentals_acceptance/scripts/build_guide.sh` (pexp60fix + vibrato, `--acc texture`). Swing ratio of guide mix: blues 2.0, jazz 1.39, modal 1.0. ComfyUI port 8244 (unit fund-accept-comfy). Blues lyric copy fixes a `ф+леш-кой` stress typo for ACE acute (scratch copy in fundamentals_acceptance/lyrics/).
+- 2026-12-22: covers (8 seeds x K=2,3 per song) made and scored; blues/jazz word recall 0.07-0.30, modal 0.95. Plain-lyrics (blues) and verse-tag (jazz) arms no better. Stopped by the coordinator for a root-cause investigation; listening pack not built. Doc `docs/research/2026-12-22-fundamentals-acceptance-covers.md`; ComfyUI 8244 stopped.

@@ -1,0 +1,197 @@
+{
+ "tag": "cov_modal_k2_s5",
+ "cell": "cov_modal_k2",
+ "seed": 5,
+ "guide": "/home/newub/w/vamp-interface/exp_output/fundamentals_acceptance/modal/cover/guides/modal_ru_a1_tr-4_pexp60fixvib_acc-texture_full.json",
+ "guide_audio": "/home/newub/w/vamp-interface/exp_output/fundamentals_acceptance/modal/cover/guides/modal_ru_a1_tr-4_pexp60fixvib_acc-texture_full_guide.flac",
+ "score_midi": "/home/newub/w/vamp-interface/exp_output/fundamentals_acceptance/modal/cover/guides/modal_ru_a1_tr-4_pexp60fixvib_acc-texture_full_score_sung.mid",
+ "lyrics_file": "/home/newub/w/vamp-interface/exp_output/fundamentals_acceptance/lyrics/umka_modal.ru.txt",
+ "lang": "ru",
+ "ace_lang": "ru",
+ "lyric_mode": "acute",
+ "strength": 1.0,
+ "caption": "modal_soul_jazz",
+ "caption_text": "1960s modal soul-jazz, Dorian piano riff, straight-eighth groove, dry close-mic female vocal, minimal reverb, intimate, 96 bpm",
+ "timbre_ref": null,
+ "source": "fsq",
+ "noise_start": 2,
+ "plain": false,
+ "bpm": 96,
+ "seconds": 49.5,
+ "keyscale": "C# minor",
+ "lyrics": "[chorus1]\nКно́пка - раз, и свет гори́т,\nКно́пка - два, и звук звучи́т,\nКно́пка - три, и всё вокру́г,\nУ́мка - свет, тепло́ и звук.\n\n[chorus2]\nГость идёт - витри́на ждёт,\nГость стои́т - расска́з идёт,\nТо́лько шаг - и всё вокру́г,\nУ́мка - свет, тепло́ и звук.",
+ "wall_s": 3.0,
+ "status": "success",
+ "audio": "/home/newub/w/vamp-interface/exp_output/fundamentals_acceptance/audio/cover/cov_modal_k2_s5_00001.flac",
+ "workflow": {
+  "1": {
+   "class_type": "CheckpointLoaderSimple",
+   "inputs": {
+    "ckpt_name": "ace_step_1.5_turbo_aio.safetensors"
+   }
+  },
+  "2": {
+   "class_type": "TextEncodeAceStepAudio1.5",
+   "inputs": {
+    "clip": [
+     "1",
+     1
+    ],
+    "tags": "1960s modal soul-jazz, Dorian piano riff, straight-eighth groove, dry close-mic female vocal, minimal reverb, intimate, 96 bpm",
+    "lyrics": "[chorus1]\nКно́пка - раз, и свет гори́т,\nКно́пка - два, и звук звучи́т,\nКно́пка - три, и всё вокру́г,\nУ́мка - свет, тепло́ и звук.\n\n[chorus2]\nГость идёт - витри́на ждёт,\nГость стои́т - расска́з идёт,\nТо́лько шаг - и всё вокру́г,\nУ́мка - свет, тепло́ и звук.",
+    "seed": 5,
+    "bpm": 96,
+    "duration": 49.5,
+    "timesignature": "4",
+    "language": "ru",
+    "keyscale": "C# minor",
+    "generate_audio_codes": false,
+    "cfg_scale": 2.0,
+    "temperature": 0.85,
+    "top_p": 0.9,
+    "top_k": 0,
+    "min_p": 0.0
+   }
+  },
+  "3": {
+   "class_type": "ConditioningZeroOut",
+   "inputs": {
+    "conditioning": [
+     "2",
+     0
+    ]
+   }
+  },
+  "5": {
+   "class_type": "ModelSamplingAuraFlow",
+   "inputs": {
+    "model": [
+     "1",
+     0
+    ],
+    "shift": 3.0
+   }
+  },
+  "7": {
+   "class_type": "VAEDecodeAudio",
+   "inputs": {
+    "samples": [
+     "6",
+     0
+    ],
+    "vae": [
+     "1",
+     2
+    ]
+   }
+  },
+  "8": {
+   "class_type": "SaveAudio",
+   "inputs": {
+    "audio": [
+     "7",
+     0
+    ],
+    "filename_prefix": "cover/cov_modal_k2_s5"
+   }
+  },
+  "10": {
+   "class_type": "LoadAudio",
+   "inputs": {
+    "audio": "fundamentals/modal_ru_a1_tr-4_pexp60fixvib_acc-texture_full_guide_1084d1c8.flac"
+   }
+  },
+  "11": {
+   "class_type": "VAEEncodeAudio",
+   "inputs": {
+    "audio": [
+     "10",
+     0
+    ],
+    "vae": [
+     "1",
+     2
+    ]
+   }
+  },
+  "20": {
+   "class_type": "AceStepCoverControl",
+   "inputs": {
+    "model": [
+     "5",
+     0
+    ],
+    "guide": [
+     "11",
+     0
+    ],
+    "cover_strength": 1.0,
+    "timbre_mode": "none",
+    "timbre_crop": "3x10s"
+   }
+  },
+  "4": {
+   "class_type": "EmptyAceStep1.5LatentAudio",
+   "inputs": {
+    "seconds": 49.5,
+    "batch_size": 1
+   }
+  },
+  "6": {
+   "class_type": "KSamplerAdvanced",
+   "inputs": {
+    "model": [
+     "20",
+     0
+    ],
+    "positive": [
+     "2",
+     0
+    ],
+    "negative": [
+     "3",
+     0
+    ],
+    "latent_image": [
+     "11",
+     0
+    ],
+    "add_noise": "enable",
+    "noise_seed": 5,
+    "steps": 8,
+    "cfg": 1.0,
+    "sampler_name": "euler",
+    "scheduler": "simple",
+    "start_at_step": 2,
+    "end_at_step": 10000,
+    "return_with_leftover_noise": "disable"
+   }
+  },
+  "9": {
+   "class_type": "AceStepLyricCoverage",
+   "inputs": {
+    "model": [
+     "5",
+     0
+    ],
+    "clip": [
+     "1",
+     1
+    ],
+    "positive": [
+     "2",
+     0
+    ],
+    "latent": [
+     "6",
+     0
+    ],
+    "lyrics": "[chorus1]\nКно́пка - раз, и свет гори́т,\nКно́пка - два, и звук звучи́т,\nКно́пка - три, и всё вокру́г,\nУ́мка - свет, тепло́ и звук.\n\n[chorus2]\nГость идёт - витри́на ждёт,\nГость стои́т - расска́з идёт,\nТо́лько шаг - и всё вокру́г,\nУ́мка - свет, тепло́ и звук.",
+    "language": "ru",
+    "inference_steps": 8,
+    "noise_seed": 42,
+    "save_path": "/home/newub/w/vamp-interface/exp_output/fundamentals_acceptance/modal/cover/aas/cov_modal_k2_s5.json"
+   }
+  }
+ }
+}

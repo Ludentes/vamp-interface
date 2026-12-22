@@ -397,3 +397,4 @@ Workarounds we should not need, kept here so they are ready if the main route st
   `build_song` must add a two-bar intro and the draft's last two bars are rests, `quote` is empty and `max()` raises
   `ValueError`. Fix: quote the last two bars that have notes, or add a plain chord intro when there are none. The
   slice-4 test fixtures put their rest first to avoid it.
+- **Blues and jazz covers lose words (2026-12-22).** Word recall 0.07 to 0.30 and 4 to 6 skipped lines on every blues and jazz take (modal: 0.95, 0 skipped), melody and feel fine. Root-cause investigation running; then the blind K=2 vs K=3 pairs and best takes per song (`exp_output/fundamentals_acceptance/scripts/make_pairs.py`, ready) and the MP3 README. Doc: `docs/research/2026-12-22-fundamentals-acceptance-covers.md`.
