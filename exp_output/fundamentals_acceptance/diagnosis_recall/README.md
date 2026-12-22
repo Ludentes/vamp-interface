@@ -41,3 +41,11 @@ Past runs' ACE aas coverage medians: 0.80–0.98 (`exp_output/*/aas`).
 No single factor is isolated. Next: a one-factor-at-a-time spike on the jazz song (same seeds, K=3), each arm scored on
 its guide (CPU) and its covers: (1) vocal-only guide (`--acc none`), (2) straight-feel guide, (3) top note lowered,
 (4) standard section tags. Blues: re-score with repeated lines merged to separate the measurement from the singing.
+
+## Result of the jazz spike (2026-12-22, `../spike_jazz_words/report.md`)
+
+Answer (a): the band texture in the guide. K=3 median recall: baseline 0.09, vocal-only guide 0.82, straight guide with
+band 0.21, vocal-only straight 0.81, neutral caption 0.32. Every guide itself reads 0.68–0.82, so the words are lost
+inside ACE. Cost: the vocal-only covers stop swinging (1.45 → about 1.08 by the probe, which is unreliable near 1.0).
+Next: which band element (thinner band: bass + ride, no comping in the vocal register) and swing measured on the
+separated vocal; blues re-run vocal-only to confirm it generalises.
