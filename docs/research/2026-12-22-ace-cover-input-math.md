@@ -216,9 +216,28 @@ Confound: C1 used the stress-fixed lyric file (`Пропа́ла`); the earlier 
 
 ## Results across songs
 
-(filled from `diagnosis_recall/code_disturbance.py`; blues on its first 80 s)
+`diagnosis_recall/code_disturbance.py` compares each guide with its band and the same guide with the voice alone, on
+sung windows. Blues is measured on its first 80 s. Cover recall is the K=3 median from the acceptance runs; electro is
+the electro-swing acceptance RU cover.
 
-PENDING
+| Song | Latent cos | Hint cos | Pitch digits same | Texture digits same | Exact code | Cover recall | 3–8 kHz voice − band |
+|---|---|---|---|---|---|---|---|
+| Jazz | 0.71 | 0.94 | 0.27 | 0.62 | 0.07 | 0.09 | −16.4 dB |
+| Blues | 0.95 | 1.00 | 0.72 | 0.80 | 0.35 | 0.30 | +21.5 dB |
+| Modal | 0.88 | 0.98 | 0.56 | 0.66 | 0.20 | 0.95 | +13.5 dB |
+| Electro | 0.90 | 0.99 | 0.58 | 0.69 | 0.20 | 0.87 | +19.1 dB |
+
+What this shows:
+- **Jazz is the outlier on every stage:** the lowest latent cosine, and pitch digits kept in only 27 % of sung windows,
+  against 56–72 % elsewhere. The jazz band disturbs what ACE receives far more than the other bands do, which fits the
+  word loss.
+- **Blues is the least disturbed song and still loses words.** That confirms its cause is the guide performance, not
+  the band.
+- **A preflight gate is possible but only weakly supported.** A rule such as "pitch digits kept in under 40 % of sung
+  windows, or latent cosine under 0.8" flags jazz and none of the others. With one bad case in four that is a
+  hypothesis, not a validated gate. It costs about 2 minutes of CPU per minute of song, against about 15 minutes of GPU
+  per arm. The spectral clearance gate in `guide.py` already catches the jazz guide in seconds, so this one stays a
+  diagnostic until more songs back it.
 
 ## Open
 
