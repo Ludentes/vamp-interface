@@ -158,6 +158,35 @@ trained on); multiplying the hints by a gain (the hints are not a loudness).
 - **K is a layout dial, not only a melody dial.** Higher K hands more of the song's layout to the guide latent. With a
   clean guide that helps the words (K=3 beat K=2 everywhere); with a busy guide it hands over the band's layout too.
 
+## Preventing overlaps in future guides (Kirill, 2026-12-22: "Should we do it smarter? Can we somehow prevent such overlaps for future guides?")
+
+The guide is a control signal, not a final mix: ACE redraws the band anyway. So the guide's band only has to carry
+the groove and the harmony, and it may only use the time and frequency space the voice is not using. Today we have
+half of that rule:
+- the accompaniment's notes already avoid the melody's pitch classes and clashing intervals (`accomp._place`,
+  `clashes`);
+- the drums have no rule. They are synthetic noise (`drums.py`: clap, snare, hat and ride are all noise bursts), mixed
+  by whole-song RMS. That is how the jazz kit ended up 16 dB over the voice at 3–8 kHz.
+
+Proposed design, all in `scripts/music_symbolic/guide.py`, applied to every `--acc` kind:
+1. **Carve by construction (a time-frequency curve).** STFT the voice and the band stem (about 20 ms frames). In each
+   time-frequency cell where the voice has energy, scale the band down so it sits at least a margin m (say 10 dB) under
+   the voice: g(t, f) = min(1, |V(t, f)| / |B(t, f)| · 10^(−m/20)). Where the voice is silent or has no energy at that
+   frequency, g = 1, so the groove stays in the gaps and in the lanes the voice does not use. This is the guide version
+   of a sidechain dynamic EQ, and it is linear, so it stays in-distribution. Smooth g over time and frequency to avoid
+   musical-noise artefacts.
+2. **Gate.** After mixing, measure voice minus band on sung 200 ms windows at 300–3400 Hz and 3–8 kHz (the
+   `band_vs_voice.py` logic, moved into `guide.py`). Write the numbers to the guide JSON. Refuse the guide if the voice
+   is under +6 dB in more than 10 % of sung windows in either band. With carving on, the gate should never trip; it
+   catches a regression or a new texture.
+3. **Pitch lane (later, if the code-disturbance table supports it).** Keep the bass and comping out of the vocal's
+   octave in sung windows, so the codes' pitch digits name the sung note.
+4. **Tests:** synthetic stems (a noise kit over a vowel) must trip the gate uncarved and pass carved; the carving must
+   leave the band untouched where the voice is silent.
+
+Check after building: re-make the jazz guide carved, confirm with the probe, then one GPU arm (K=3, 8 seeds) against
+the voice-only 0.82 and the band 0.09. Also measure whether the carved band still carries the cover's swing.
+
 ## Results across songs
 
 (filled from `diagnosis_recall/code_disturbance.py`; blues on its first 80 s)

@@ -16,6 +16,7 @@ when it is done.
 
 ## Next for covers
 
+- **Guide clearance by construction (2026-12-22, proposed):** guide.py carves the band under the voice per time-frequency cell (margin about 10 dB) and gates voice-vs-band at 300–3400 Hz and 3–8 kHz on sung windows; design in `2026-12-22-ace-cover-input-math.md`, *Preventing overlaps in future guides*.
 - **Band-guide word loss: input-channel curves (2026-12-22, `docs/research/2026-12-22-ace-cover-input-math.md`).** In order:
   (1) channel-split 2×2 on jazz (codes from voice or band × start latent from voice or band) to find which channel loses
   the words; (2) sidechain duck of the band per 200 ms sung window; (3) per-frame hint interpolation voice/band (node
