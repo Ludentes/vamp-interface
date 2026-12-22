@@ -397,8 +397,8 @@ JAZZ_STANDARD = Style(
     handbook=("How chords are built", "How chords resolve", "Jazz standard"),
 )
 
-# Modal soul-jazz (Ruling: this descriptive name, no artist): a Dorian i7 vamp with held chords, mediant and
-# half-step colour moves, modal cadences, even eighths with sixteenth anticipations.
+# Modal soul-jazz (Ruling: this descriptive name, no artist): a Dorian i7 vamp with held chords,
+# modal cadences (the mode is held: no colour dominants outside it), even eighths with sixteenth anticipations.
 _M_TONIC = {"degree": 1, "function": "T"}
 MODAL_SOUL_JAZZ = Style(
     name="modal_soul_jazz",
@@ -406,22 +406,14 @@ MODAL_SOUL_JAZZ = Style(
                                frozenset({1, 3, 5}), "the Dorian IV7 then i"),
               "bVII-i": Cadence("bVII-i", {"degree": 7, "alteration": 0}, _M_TONIC, frozenset({1, 3, 5}),
                                 "bVII (the mode's seventh-degree chord) then i"),
-              "bVI7-i": Cadence("bVI7-i", {"degree": 6, "alteration": -1, "quality": frozenset({"dom"})}, _M_TONIC,
-                                frozenset({1, 3, 5}), "bVI7 then i"),
               "i-held": Cadence("i-held", None, _M_TONIC, frozenset({1, 3, 5}),
                                 "the line to end on i (held, or reached from any chord of the vamp)")},
     final="i-held", closing=frozenset({"i-held"}), open_=frozenset(),
-    chord_menu=(MenuEntry("i7", "modal", "T", "the home chord, a minor seventh held as a vamp", "Modal soul-jazz"),
-                MenuEntry("bVI7", "mediant", "colour", "a dominant seventh a major third below i: colour, no pull",
-                          "Modal soul-jazz"),
-                MenuEntry("VI7", "mediant", "colour", "a dominant seventh a minor third below i: colour",
-                          "Modal soul-jazz"),
-                MenuEntry("bII7", "tritone_sub", "colour", "a dominant seventh a half step above i: a half-step "
-                          "slide, colour", "Modal soul-jazz")),
-    allowed_kinds=frozenset({"modal", "mediant", "tritone_sub"}),   # + the kinds its menu names
+    chord_menu=(MenuEntry("i7", "modal", "T", "the home chord, a minor seventh held as a vamp", "Modal soul-jazz"),),
+    allowed_kinds=frozenset({"modal"}),   # the mode is held: no colour dominant outside it (hold_mode)
     modes=frozenset({"dorian"}),
     # Dorian has no leading tone (its seventh degree is a whole step below the tonic), and the colour dominants
-    # (bVI7, VI7, bII7, the Dorian IV7) do not pull: their sevenths may hold (review fix round 1)
+    # (the Dorian IV7) does not pull: its seventh may hold (review fix round 1)
     voice_leading=VoiceLeading(leading_tone_rises=False, sevenths_fall=False),
     open_line_required=False,
     harmonic_rhythm=HarmonicRhythm(per_bar=(0, 2)),   # a bar with no new chord holds the one before

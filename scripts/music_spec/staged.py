@@ -32,6 +32,7 @@ from dataclasses import dataclass
 from fractions import Fraction
 from pathlib import Path
 
+from .harmony import _m21 as harmony_m21
 from .harmony import (KeySpec, analyse, name_pc, nonchord_type, note_role, outer_voice_motion, parse_key,
                       unconfirmed_message)
 from .lyrics import load_lyrics, norm
@@ -258,8 +259,7 @@ def validate_plan(lines: list[Line], a: dict) -> list[str]:
             if base(L[j]["group"]) == base(l["group"]):
                 if L[j]["bars"] != l["bars"]:
                     v.append(f"lines {j + 1} and {i + 1} share melody {base(l['group'])} but have different bar counts")
-                same_close = st.refrain_shares_music and lines[i].tokens == lines[j].tokens \
-                    and {ending(lines, j), ending(lines, i)} <= {"closes", "ends the song"}   # a refrain closes
+                same_close = st.refrain_shares_music and lines[i].tokens == lines[j].tokens   # the refrain rule wins
                 if L[j]["group"] == l["group"] and ending(lines, j) != ending(lines, i) and not same_close:
                     v.append(f"lines {j + 1} and {i + 1} are the same melody {l['group']} but end differently "
                              f"(line {j + 1} {ending(lines, j)}, line {i + 1} {ending(lines, i)}): the same melody "
@@ -534,11 +534,18 @@ def validate_harmony(lines: list[Line], a: dict) -> list[str]:
 
 
 def _off_mode_chord_tones(r, key: KeySpec) -> str:
-    """"root" / "third" / "root and third" of a reading that fall outside the key's collection ("" when none)."""
+    """"root" / "third" / "root and third" of a reading that fall outside the key's collection ("" when none).
+    The root and the third are read from the parsed chord's own spelling (a 7#9 has its major third, not the #9)."""
     root = name_pc(r.root)
-    third = next((pc for pc in ((root + 3) % 12, (root + 4) % 12) if pc in r.pcs), None)
+    spelling = parse_chord(0.0, r.symbol).spelling
+    third = next((m21_interval(n) for n in spelling if n in ("m3", "M3")), None)
+    third = None if third is None else (root + third) % 12
     bad = [n for n, pc in (("root", root), ("third", third)) if pc is not None and pc not in key.pcs]
     return " and ".join(bad)
+
+
+def m21_interval(name: str) -> int:
+    return harmony_m21().interval.Interval(name).semitones
 
 
 def _next_symbol(H: list[dict], i: int) -> str | None:

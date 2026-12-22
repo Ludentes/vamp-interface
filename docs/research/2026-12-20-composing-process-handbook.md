@@ -359,13 +359,15 @@ held together by the riff, not by cadences.
 
 **Key and chords.** The key is a tonic and a mode: write `F dorian` (Bb major's notes from F; its IV is a major
 chord, Bb7, the mode's colour). Harmony is non-functional: the vamp holds i7 for one or two bars and leaves it
-for colour chords: bVI7 (a major third below i), VI7 (a minor third below) and a half-step slide through bII7.
+for the mode's own chords: IV7 (Bb7 in F dorian), bVII (Eb), ii7 (Gm7) and vi (Dm7).
 0 to 2 chords per bar; an empty bar (`Fm7 | | Bb7`) holds the chord before it. Lines end on i: held (i-held), or
-reached from IV7, bVII or bVI7; no line has to end open and there are no dominant-tonic cadences. Only modal,
-mediant and tritone-substitute readings are in the style; a chromatic chord is named as off-style, and so is a
-dominant seventh whose major third lies outside the mode (C7 in F dorian: its E is not in the mode, so the
-V7–i reads chromatic) unless the style's menu lists the figure. The colour dominants listed in the menu (D7,
-Db7, Gb7) keep their reading. Dorian has no leading tone (its seventh degree, Eb in F dorian, is a whole step
+reached from IV7 or bVII; no line has to end open and there are no dominant-tonic cadences. The mode is held
+(hold_mode): every chord's root and third, and every melody note on a beat or stronger position, belong to the
+mode's collection, so the colour dominants bVI7, VI7 and bII7 (Db7, D7, Gb7 in F dorian) are not in the style, nor
+is the Aeolian sixth (Db) on a strong position; a chromatic passing note on an offbeat is fine. Only modal readings
+are in the style; a chromatic chord is named as off-style, and so is a dominant seventh whose major third lies
+outside the mode (C7 in F dorian: its E is not in the mode). A refrain (lines with the same words) takes one
+melody letter in every section. Dorian has no leading tone (its seventh degree, Eb in F dorian, is a whole step
 below the tonic), so nothing has to rise into i, and the sevenths of the colour dominants may hold.
 
 **Melody.** The Dorian 6th (D in F dorian) is the mode's signature; chord tones by quality add the 9th, 11th and

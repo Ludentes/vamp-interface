@@ -98,3 +98,27 @@ def test_refrain_closing_a_section_and_the_song_may_share_a_letter():
     assert not any("end differently" in x for x in v), v
     v = _refrain_plan(["A", "B", "A'", "B"], "common_practice")
     assert any("end differently" in x for x in v), v
+
+
+def test_sharp_nine_dominants_are_flagged_by_their_third():
+    """D7#9 and C7#9 in F dorian: the third is F# / E (major third), not the #9 (review: the third was taken by
+    interval guessing, root+3 before root+4)."""
+    for sym in ("D7#9", "C7#9", "D7", "C7"):
+        a = _with(f"{sym} | Gm7 | Eb | Fm7", "Ab4 | Bb4 | Bb4 | C5", "Ab4 Bb4 Ab4 Bb4 F4 Bb4 C5")
+        out = all_stages(a, "modal_soul_jazz")
+        assert any(sym in v and "third" in v for v in out.get("harmony", [])), (sym, out)
+
+
+def test_refrain_ending_in_comma_then_full_stop_is_not_a_deadlock():
+    from scripts.music_spec import staged
+    import tempfile
+    txt = ("lang: en\n[one]\nThe l+ight is l+ow on the r+iv-er,\nUm-ka is l+ight and s+ound,\n"
+           "[two]\nThe n+ight is l+ong on the h+ill,\nUm-ka is l+ight and s+ound.\n")
+    lyr = Path(tempfile.mkdtemp()) / "r.en.txt"
+    lyr.write_text(txt, encoding="utf-8")
+    lines = staged.facts(lyr)
+    for groups in (["A", "B", "A'", "B"],):
+        a = {"style": "modal_soul_jazz", "plan": {"meter": "4/4", "key": "F dorian", "bpm": 100, "climax_line": 1,
+                                                  "lines": [{"bars": 4, "group": g} for g in groups]}}
+        v = staged.validate_plan(lines, a)
+        assert not any("end differently" in x or "refrain" in x for x in v), v

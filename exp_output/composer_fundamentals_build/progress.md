@@ -61,3 +61,4 @@ One line per finished task: date, task, commit, tests, what was written outside 
 - 2026-12-21 Task 50 modal acceptance done; draft modal_ru_a1; logs exp_output/fundamentals_acceptance/modal/
 - 2026-12-21 Task 50 fix round 1: code commits 40630e4c + refrain-close fix; recompose running (attempt3.log)
 - 2026-12-21 Task 50 fix round 1 recompose done
+- 2026-12-21 Task 50 fix round 2 done (no recompose)

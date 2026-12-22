@@ -44,7 +44,7 @@ def test_brief_prints_menu_cadences_template_modes(st):
 
 def test_brief_named_figures():
     assert "V7/x" in staged_run.limits(JAZZ_STANDARD) and "subV7" in staged_run.limits(JAZZ_STANDARD)
-    assert "bVI7" in staged_run.limits(MODAL_SOUL_JAZZ) and "I7" in staged_run.limits(BLUES)
+    assert "bVI7" not in staged_run.limits(MODAL_SOUL_JAZZ) and "I7" in staged_run.limits(BLUES)
 
 
 def test_brief_rhythm_devices():
@@ -97,7 +97,8 @@ def test_jazz_brief_prints_its_modes():
 def test_stable_sevenths_line_from_the_style():
     assert "dominant sevenths are stable here (I7, IV7, V7)" in staged_run.limits(BLUES)
     m = staged_run.limits(MODAL_SOUL_JAZZ)
-    assert "dominant sevenths are stable here (bVI7, VI7, bII7)" in m and "I7, IV7, V7" not in m
+    assert "bVI7" not in m and "I7, IV7, V7" not in m   # no colour dominants: the mode is held
+    assert "dominant sevenths are stable here: their sevenths need not fall" in m
     bare = dataclasses.replace(BLUES, name="blues_no_menu", chord_menu=())
     assert "dominant sevenths are stable here: their sevenths need not fall" in staged_run.style_limits(bare)
 

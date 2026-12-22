@@ -178,9 +178,12 @@ def test_dorian_vamp_g3_passes(tmp_path):
     assert gates(d)["G3_key"] is None
 
 
-def test_dorian_target_shape_reads_as_colour():   # backlog shape: i7, a dominant a major third down, a m7 a half step up, i7
-    rs = analyse(["Fm7", "Db7", "Dm7", "Fm7"], parse_key("F dorian"), MODAL_SOUL_JAZZ).readings
-    assert [r.function for r in rs] == ["T", "colour", "colour", "T"] and all(r.kind != "chromatic" for r in rs)
+def test_dorian_colour_shape_is_rejected():   # the old backlog shape i7, bVI7, vi7, i7 leaves the held mode
+    a = copy.deepcopy(DORIAN_VAMP_16)
+    for k in (2, 3):
+        a["harmony"]["lines"][k]["chords"] = "Fm7 | Db7 | Dm7 | Fm7"
+    out = all_stages(a, "modal_soul_jazz")
+    assert any("Db7" in v for v in out["harmony"]), out
 
 
 def test_chord_salad_still_fails():
@@ -233,7 +236,8 @@ def test_profile_data():
     assert m.modes == frozenset({"dorian"}) and m.harmonic_rhythm.per_bar == (0, 2) and not m.open_line_required
     assert m.syncopation.push_offsets == (0.5,) and m.syncopation.sixteenth_density == (0.1, 0.4)
     assert m.feel == "straight" and m.texture == "soul_jazz_riff" and "vamp_16_aabb" in m.form.templates
-    assert {"modal", "mediant"} <= m.allowed_kinds and "chromatic" not in m.allowed_kinds
+    assert m.allowed_kinds == frozenset({"modal"}) and "bVI7-i" not in m.cadences
+    assert not [e for e in m.chord_menu if e.kind in ("mediant", "tritone_sub")]
     for st, section in ((BLUES, "Blues"), (JAZZ_STANDARD, "Jazz standard"), (MODAL_SOUL_JAZZ, "Modal soul-jazz")):
         assert section in st.handbook
 
@@ -306,11 +310,11 @@ def test_modal_dominant_with_third_outside_the_mode_is_off_style():
 
 def test_modal_menu_dominants_keep_their_colour():
     key = parse_key("F dorian")
-    for seq, fig, kind in ((["Fm7", "D7", "Fm7"], "VI7", "mediant"), (["Fm7", "Db7", "Fm7"], "bVI7", "mediant"),
-                           (["Fm7", "Gb7", "Fm7"], "bII7", "tritone_sub"), (["Fm7", "Bb7", "Fm7"], "IV7", "modal"),
-                           (["Fm7", "Eb", "Fm7"], "VII", "modal")):
+    for seq, fig, kind in ((["Fm7", "Bb7", "Fm7"], "IV7", "modal"), (["Fm7", "Eb", "Fm7"], "VII", "modal")):
         r = analyse(seq, key, MODAL_SOUL_JAZZ).readings[1]
         assert (r.figure, r.kind, r.function) == (fig, kind, "colour"), (seq, r)
+    for sym in ("Db7", "Gb7", "D7"):   # the colour dominants left the style: not a modal kind
+        assert analyse(["Fm7", sym, "Fm7"], key, MODAL_SOUL_JAZZ).readings[1].kind not in MODAL_SOUL_JAZZ.allowed_kinds
 
 
 def test_modal_menu_may_list_the_off_mode_dominant():
