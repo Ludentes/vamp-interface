@@ -1,0 +1,3 @@
+- ComfyUI 8244 pid 3182560 started; scratch driver run_cover_split.py ready
+- control ctl_d2_k3_s2 + S1/S2 8 seeds covers made
+- scored (harness 17), swing, vocal swing, aggregate, report written; ComfyUI 3182560 stopped
