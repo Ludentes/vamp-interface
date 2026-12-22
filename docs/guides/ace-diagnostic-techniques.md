@@ -38,8 +38,9 @@ conditioned*.
   windows where the band is louder. Answers "is the band simply masking the voice?"
 - Script: `diagnosis_recall/band_vs_voice.py`.
 - Cost: seconds.
-- 2026-12-22 result: it is not masking. In the blues the voice is 15 dB over the band and the words are still lost;
-  modal and electro keep their words with a louder band.
+- Bands measured: full spectrum, 300–3400 Hz, 3–8 kHz (consonants), and the kit alone at 3–8 kHz.
+- 2026-12-22 result: the whole-spectrum level misled (jazz +5.5 dB looked fine). At 3–8 kHz the jazz kit was 16 dB over
+  the voice in every sung window, and that guide lost its words. Always check the consonant band.
 
 **Harness on the guide itself (guide mix).**
 - What: score the guide like a take (recall, skipped lines, line coverage). This separates "the guide is already
