@@ -1,0 +1,197 @@
+{
+ "tag": "cap_s6",
+ "cell": "cap",
+ "seed": 6,
+ "guide": "/home/newub/w/vamp-interface/exp_output/fundamentals_acceptance/spike_thin_band/guides/blues_ru_a1_tr1_pexp60fixvib_acc-none_full.json",
+ "guide_audio": "/home/newub/w/vamp-interface/exp_output/fundamentals_acceptance/spike_thin_band/guides/blues_ru_a1_tr1_pexp60fixvib_acc-none_full_guide.flac",
+ "score_midi": "/home/newub/w/vamp-interface/exp_output/fundamentals_acceptance/spike_thin_band/guides/blues_ru_a1_tr1_pexp60fixvib_acc-none_full_score_sung.mid",
+ "lyrics_file": "/home/newub/w/vamp-interface/exp_output/fundamentals_acceptance/lyrics/umka_blues.ru.txt",
+ "lang": "ru",
+ "ace_lang": "ru",
+ "lyric_mode": "acute",
+ "strength": 1.0,
+ "caption": "neutral_dry",
+ "caption_text": "dry close-mic female vocal, piano, minimal reverb, intimate, 60 bpm",
+ "timbre_ref": null,
+ "source": "fsq",
+ "noise_start": 3,
+ "plain": false,
+ "bpm": 60,
+ "seconds": 158.0,
+ "keyscale": "E major",
+ "lyrics": "[verse1]\nПять пульто́в на столе́, а то́лку нет,\nПять пульто́в на столе́, а то́лку нет,\nСвет, кли́мат, кио́ски - тепе́рь оди́н планше́т.\n\n[verse2]\nПо за́лам с фле́шкой бегу́, но́ги гудя́т,\nПо за́лам с фле́шкой бегу́, но́ги гудя́т,\nНажа́л - и на кио́ски ро́лики летя́т.\n\n[verse3]\nКио́ск зависа́ет - никто́ не зна́ет,\nКио́ск зависа́ет - никто́ не зна́ет,\nА У́мка зна́ет, како́й не отвеча́ет.",
+ "wall_s": 4.33,
+ "status": "success",
+ "audio": "/home/newub/w/vamp-interface/exp_output/fundamentals_acceptance/spike_blues_words/audio/cover/cap_s6_00001.flac",
+ "workflow": {
+  "1": {
+   "class_type": "CheckpointLoaderSimple",
+   "inputs": {
+    "ckpt_name": "ace_step_1.5_turbo_aio.safetensors"
+   }
+  },
+  "2": {
+   "class_type": "TextEncodeAceStepAudio1.5",
+   "inputs": {
+    "clip": [
+     "1",
+     1
+    ],
+    "tags": "dry close-mic female vocal, piano, minimal reverb, intimate, 60 bpm",
+    "lyrics": "[verse1]\nПять пульто́в на столе́, а то́лку нет,\nПять пульто́в на столе́, а то́лку нет,\nСвет, кли́мат, кио́ски - тепе́рь оди́н планше́т.\n\n[verse2]\nПо за́лам с фле́шкой бегу́, но́ги гудя́т,\nПо за́лам с фле́шкой бегу́, но́ги гудя́т,\nНажа́л - и на кио́ски ро́лики летя́т.\n\n[verse3]\nКио́ск зависа́ет - никто́ не зна́ет,\nКио́ск зависа́ет - никто́ не зна́ет,\nА У́мка зна́ет, како́й не отвеча́ет.",
+    "seed": 6,
+    "bpm": 60,
+    "duration": 158.0,
+    "timesignature": "4",
+    "language": "ru",
+    "keyscale": "E major",
+    "generate_audio_codes": false,
+    "cfg_scale": 2.0,
+    "temperature": 0.85,
+    "top_p": 0.9,
+    "top_k": 0,
+    "min_p": 0.0
+   }
+  },
+  "3": {
+   "class_type": "ConditioningZeroOut",
+   "inputs": {
+    "conditioning": [
+     "2",
+     0
+    ]
+   }
+  },
+  "5": {
+   "class_type": "ModelSamplingAuraFlow",
+   "inputs": {
+    "model": [
+     "1",
+     0
+    ],
+    "shift": 3.0
+   }
+  },
+  "7": {
+   "class_type": "VAEDecodeAudio",
+   "inputs": {
+    "samples": [
+     "6",
+     0
+    ],
+    "vae": [
+     "1",
+     2
+    ]
+   }
+  },
+  "8": {
+   "class_type": "SaveAudio",
+   "inputs": {
+    "audio": [
+     "7",
+     0
+    ],
+    "filename_prefix": "cover/cap_s6"
+   }
+  },
+  "10": {
+   "class_type": "LoadAudio",
+   "inputs": {
+    "audio": "fundamentals/blues_ru_a1_tr1_pexp60fixvib_acc-none_full_guide_fd397a7c.flac"
+   }
+  },
+  "11": {
+   "class_type": "VAEEncodeAudio",
+   "inputs": {
+    "audio": [
+     "10",
+     0
+    ],
+    "vae": [
+     "1",
+     2
+    ]
+   }
+  },
+  "20": {
+   "class_type": "AceStepCoverControl",
+   "inputs": {
+    "model": [
+     "5",
+     0
+    ],
+    "guide": [
+     "11",
+     0
+    ],
+    "cover_strength": 1.0,
+    "timbre_mode": "none",
+    "timbre_crop": "3x10s"
+   }
+  },
+  "4": {
+   "class_type": "EmptyAceStep1.5LatentAudio",
+   "inputs": {
+    "seconds": 158.0,
+    "batch_size": 1
+   }
+  },
+  "6": {
+   "class_type": "KSamplerAdvanced",
+   "inputs": {
+    "model": [
+     "20",
+     0
+    ],
+    "positive": [
+     "2",
+     0
+    ],
+    "negative": [
+     "3",
+     0
+    ],
+    "latent_image": [
+     "11",
+     0
+    ],
+    "add_noise": "enable",
+    "noise_seed": 6,
+    "steps": 8,
+    "cfg": 1.0,
+    "sampler_name": "euler",
+    "scheduler": "simple",
+    "start_at_step": 3,
+    "end_at_step": 10000,
+    "return_with_leftover_noise": "disable"
+   }
+  },
+  "9": {
+   "class_type": "AceStepLyricCoverage",
+   "inputs": {
+    "model": [
+     "5",
+     0
+    ],
+    "clip": [
+     "1",
+     1
+    ],
+    "positive": [
+     "2",
+     0
+    ],
+    "latent": [
+     "6",
+     0
+    ],
+    "lyrics": "[verse1]\nПять пульто́в на столе́, а то́лку нет,\nПять пульто́в на столе́, а то́лку нет,\nСвет, кли́мат, кио́ски - тепе́рь оди́н планше́т.\n\n[verse2]\nПо за́лам с фле́шкой бегу́, но́ги гудя́т,\nПо за́лам с фле́шкой бегу́, но́ги гудя́т,\nНажа́л - и на кио́ски ро́лики летя́т.\n\n[verse3]\nКио́ск зависа́ет - никто́ не зна́ет,\nКио́ск зависа́ет - никто́ не зна́ет,\nА У́мка зна́ет, како́й не отвеча́ет.",
+    "language": "ru",
+    "inference_steps": 8,
+    "noise_seed": 42,
+    "save_path": "/home/newub/w/vamp-interface/exp_output/fundamentals_acceptance/spike_blues_words/aas/cap_s6.json"
+   }
+  }
+ }
+}
