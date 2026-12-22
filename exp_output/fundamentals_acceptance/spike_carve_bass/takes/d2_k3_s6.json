@@ -1,0 +1,197 @@
+{
+ "tag": "d2_k3_s6",
+ "cell": "d2_k3",
+ "seed": 6,
+ "guide": "/home/newub/w/vamp-interface/exp_output/fundamentals_acceptance/spike_carve_bass/guides/jazz_ru_a1_tr5_pexp60fixvib_d2_acc-texture_full.json",
+ "guide_audio": "/home/newub/w/vamp-interface/exp_output/fundamentals_acceptance/spike_carve_bass/guides/jazz_ru_a1_tr5_pexp60fixvib_d2_acc-texture_full_guide.flac",
+ "score_midi": "/home/newub/w/vamp-interface/exp_output/fundamentals_acceptance/spike_carve_bass/guides/jazz_ru_a1_tr5_pexp60fixvib_d2_acc-texture_full_score_sung.mid",
+ "lyrics_file": "/home/newub/w/vamp-interface/data/song_spec/lyrics/umka_jazz.ru.txt",
+ "lang": "ru",
+ "ace_lang": "ru",
+ "lyric_mode": "acute",
+ "strength": 1.0,
+ "caption": "jazz_swing",
+ "caption_text": "medium swing jazz standard, walking bass, brushes, jazz piano, dry close-mic female vocal, minimal reverb, intimate, 120 bpm",
+ "timbre_ref": null,
+ "source": "fsq",
+ "noise_start": 3,
+ "plain": false,
+ "bpm": 120,
+ "seconds": 74.0,
+ "keyscale": "Eb major",
+ "lyrics": "[a]\nМы вхо́дим в зал - а гид с планше́том\nи ка́ждый зал встреча́ет све́том.\n\n[a]\nИдёт к витри́не гость несме́ло —\nа свет нахо́дит го́стя сме́ло.\n\n[b]\nПропа́ла связь - кио́ски не молча́т,\nпоказыва́ют то, что храня́т.\n\n[a]\nА в за́ле шаг - и звук стиха́ет,\nа У́мка весь музе́й включа́ет.",
+ "wall_s": 6.04,
+ "status": "success",
+ "audio": "/home/newub/w/vamp-interface/exp_output/fundamentals_acceptance/spike_carve_bass/audio/cover/d2_k3_s6_00001.flac",
+ "workflow": {
+  "1": {
+   "class_type": "CheckpointLoaderSimple",
+   "inputs": {
+    "ckpt_name": "ace_step_1.5_turbo_aio.safetensors"
+   }
+  },
+  "2": {
+   "class_type": "TextEncodeAceStepAudio1.5",
+   "inputs": {
+    "clip": [
+     "1",
+     1
+    ],
+    "tags": "medium swing jazz standard, walking bass, brushes, jazz piano, dry close-mic female vocal, minimal reverb, intimate, 120 bpm",
+    "lyrics": "[a]\nМы вхо́дим в зал - а гид с планше́том\nи ка́ждый зал встреча́ет све́том.\n\n[a]\nИдёт к витри́не гость несме́ло —\nа свет нахо́дит го́стя сме́ло.\n\n[b]\nПропа́ла связь - кио́ски не молча́т,\nпоказыва́ют то, что храня́т.\n\n[a]\nА в за́ле шаг - и звук стиха́ет,\nа У́мка весь музе́й включа́ет.",
+    "seed": 6,
+    "bpm": 120,
+    "duration": 74.0,
+    "timesignature": "4",
+    "language": "ru",
+    "keyscale": "Eb major",
+    "generate_audio_codes": false,
+    "cfg_scale": 2.0,
+    "temperature": 0.85,
+    "top_p": 0.9,
+    "top_k": 0,
+    "min_p": 0.0
+   }
+  },
+  "3": {
+   "class_type": "ConditioningZeroOut",
+   "inputs": {
+    "conditioning": [
+     "2",
+     0
+    ]
+   }
+  },
+  "5": {
+   "class_type": "ModelSamplingAuraFlow",
+   "inputs": {
+    "model": [
+     "1",
+     0
+    ],
+    "shift": 3.0
+   }
+  },
+  "7": {
+   "class_type": "VAEDecodeAudio",
+   "inputs": {
+    "samples": [
+     "6",
+     0
+    ],
+    "vae": [
+     "1",
+     2
+    ]
+   }
+  },
+  "8": {
+   "class_type": "SaveAudio",
+   "inputs": {
+    "audio": [
+     "7",
+     0
+    ],
+    "filename_prefix": "cover/d2_k3_s6"
+   }
+  },
+  "10": {
+   "class_type": "LoadAudio",
+   "inputs": {
+    "audio": "fundamentals/jazz_ru_a1_tr5_pexp60fixvib_d2_acc-texture_full_guide_d19574f9.flac"
+   }
+  },
+  "11": {
+   "class_type": "VAEEncodeAudio",
+   "inputs": {
+    "audio": [
+     "10",
+     0
+    ],
+    "vae": [
+     "1",
+     2
+    ]
+   }
+  },
+  "20": {
+   "class_type": "AceStepCoverControl",
+   "inputs": {
+    "model": [
+     "5",
+     0
+    ],
+    "guide": [
+     "11",
+     0
+    ],
+    "cover_strength": 1.0,
+    "timbre_mode": "none",
+    "timbre_crop": "3x10s"
+   }
+  },
+  "4": {
+   "class_type": "EmptyAceStep1.5LatentAudio",
+   "inputs": {
+    "seconds": 74.0,
+    "batch_size": 1
+   }
+  },
+  "6": {
+   "class_type": "KSamplerAdvanced",
+   "inputs": {
+    "model": [
+     "20",
+     0
+    ],
+    "positive": [
+     "2",
+     0
+    ],
+    "negative": [
+     "3",
+     0
+    ],
+    "latent_image": [
+     "11",
+     0
+    ],
+    "add_noise": "enable",
+    "noise_seed": 6,
+    "steps": 8,
+    "cfg": 1.0,
+    "sampler_name": "euler",
+    "scheduler": "simple",
+    "start_at_step": 3,
+    "end_at_step": 10000,
+    "return_with_leftover_noise": "disable"
+   }
+  },
+  "9": {
+   "class_type": "AceStepLyricCoverage",
+   "inputs": {
+    "model": [
+     "5",
+     0
+    ],
+    "clip": [
+     "1",
+     1
+    ],
+    "positive": [
+     "2",
+     0
+    ],
+    "latent": [
+     "6",
+     0
+    ],
+    "lyrics": "[a]\nМы вхо́дим в зал - а гид с планше́том\nи ка́ждый зал встреча́ет све́том.\n\n[a]\nИдёт к витри́не гость несме́ло —\nа свет нахо́дит го́стя сме́ло.\n\n[b]\nПропа́ла связь - кио́ски не молча́т,\nпоказыва́ют то, что храня́т.\n\n[a]\nА в за́ле шаг - и звук стиха́ет,\nа У́мка весь музе́й включа́ет.",
+    "language": "ru",
+    "inference_steps": 8,
+    "noise_seed": 42,
+    "save_path": "/home/newub/w/vamp-interface/exp_output/fundamentals_acceptance/spike_carve_bass/aas/d2_k3_s6.json"
+   }
+  }
+ }
+}

@@ -1,0 +1,3 @@
+- guides d1/d2 built, both gates pass (d1 3-8k +14.61, d2 +14.62); comp stem made; ComfyUI 8244 pid 3065400
+- control C1 s2 and d1/d2 covers made (16+1)
+- all scored, report written, ComfyUI 3065400 stopped
