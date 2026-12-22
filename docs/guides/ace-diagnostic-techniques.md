@@ -105,6 +105,13 @@ conditioned*.
   channel loses a property. `KSamplerAdvanced` takes any latent, so only the driver changes.
 - Planned, not yet run (see *Open*).
 
+**Seed-paired comparison (analysis).**
+- What: every arm uses the same production seeds, and seed effects are large (some seeds are weak in every arm). Take
+  per-seed differences against a reference arm and run an exact sign-flip test.
+- Script: `exp_output/fundamentals_acceptance/diagnosis_recall/paired/paired.py`.
+- Why: at 8 seeds a median comparison cannot resolve gaps under about 0.15 (the seed range is about 0.3); paired
+  differences resolved 0.07 (p 0.016) on jazz.
+
 **One-factor arms (GPU).**
 - What: one change per arm, same 8 seeds, the guide scored too, the enumerated answers written down before the run.
 - Template: `exp_output/fundamentals_acceptance/spike_jazz_words/` (brief in the session ledger, report and scripts in

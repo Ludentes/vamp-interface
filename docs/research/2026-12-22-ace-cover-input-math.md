@@ -229,6 +229,28 @@ voice-only, while ACE places every line. D2 is the first band arm with the cover
 the probe may be reading ACE's own bass there. Next: the channel split, to see whether the remaining band cost comes
 through the codes or through the start latent.
 
+## Channel split and seed-paired analysis (2026-12-22)
+
+Channel split (`exp_output/fundamentals_acceptance/spike_channel_split/report.md`, K=3, 8 seeds): S1, with codes from
+the voice-only guide and the start latent from D2, reached 0.716. S2, with codes from D2 and the start latent from the
+voice-only guide, reached 0.694. By medians the test answers (d), since the seed range is about 0.3.
+
+Comparing seeds pairs them up (`exp_output/fundamentals_acceptance/diagnosis_recall/paired/`; every arm uses the same
+8 seeds, and seeds 1, 2 and 8 are weak in all of them). Exact sign-flip test, n = 8, so the smallest possible p is
+0.008:
+- Voice-only (A1) beats every band arm on 7–8 seeds out of 8. Against D2 the gain is +0.07 median and +0.09 mean,
+  p 0.016.
+- S1 and S2 match D2 seed for seed (p 0.69 and 0.89), and both lose to voice-only (p 0.047 and 0.016). Clearing the band
+  out of either route alone does not recover the words.
+- Among the band arms, C1 and B3 trail D2 on 5 seeds (p 0.062), while D1 ties D2.
+
+Reading: either both routes carry the band's cost, or the remaining voice-only advantage is the lyric-file difference.
+A1 used the scratch copy (`Пропала́`); C1, D1, D2, S1 and S2 used the stress-fixed file. The re-make of voice-only with
+the new lyrics (`spike_voice_newlyrics`) decides this.
+
+Method note for all future arms: compare seed-paired, not by medians. Medians at 8 seeds cannot resolve gaps under
+about 0.15; paired differences resolve about 0.07.
+
 ## Results across songs
 
 `diagnosis_recall/code_disturbance.py` compares each guide with its band and the same guide with the voice alone, on
