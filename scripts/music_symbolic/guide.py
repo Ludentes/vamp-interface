@@ -7,7 +7,7 @@ mode ACE copies the guide's form, so a long intro or a sparse verse comes straig
     sus, slash chords), not the triad/7th-only parser of the earlier guides;
   * one JSON per guide with what run_ace.py needs: name, bpm, seconds, keyscale (ACE text), audio, score_midi.
 Usage: python -m scripts.music_symbolic.guide BUILD_DIR NAME OUT_DIR [--acc steady|build|electro|texture|none]
-  [--no-carve] [--no-gate] [--vibrato CENTS]
+  [--no-carve] [--no-gate] [--overwrite] [--vibrato CENTS]
   (the build must use --tempo flat so the score MIDI is exact; an electro_swing build is always flat)
 --acc: texture = a pattern-engine build (blues_shuffle, jazz_swing, soul_jazz_riff): its piano stem plus its kit from
 the score log, each hit at its velocity, the drums as in electro.
@@ -18,10 +18,10 @@ under the vocal (RMS over the sung region); none = the dry vocal alone. Non-defa
 Clearance (2026-12-22, docs/research/2026-12-22-ace-cover-input-math.md, *Preventing overlaps in future guides*): the
 band (accompaniment + kit) is carved under the voice per time-frequency cell, CARVE_MARGIN_DB under the voice wherever
 the voice has energy and untouched elsewhere (carve()); then a gate (clearance()) measures voice minus band on sung
-200 ms windows at 300-3400 Hz and 3-8 kHz and refuses the guide if the voice is under GATE_MARGIN_DB in more than
+200 ms windows (on their sung 20 ms frames) at 300-3400 Hz, 1.5-4 kHz and 3-8 kHz and refuses the guide if the voice is under GATE_MARGIN_DB in more than
 GATE_MAX_SHARE of them. The numbers go in the guide JSON ("clearance"). --no-carve keeps the old mix (named
 NAME..._nocarve); --no-gate writes the guide even when the gate fails. Guides made before this have no "clearance" key
-and are uncarved. Why: the jazz guide's noise kit sat 16 dB over the voice at 3-8 kHz and ACE dropped the words.
+and are uncarved; the builder refuses to overwrite one under the same name (--overwrite to force). Why: the jazz guide's noise kit sat 16 dB over the voice at 3-8 kHz and ACE dropped the words.
 --vibrato CENTS: add a 5.5 Hz vibrato of +-CENTS to the dry vocal (modulated delay line, onset-free; test of whether
 the synthetic voice's steady pitch is what ACE copies as "ringing"). Named NAME..._vib<CENTS>.
 """
@@ -51,10 +51,14 @@ CARVE_FREQ_AVG = 9        # voice power averaged over 9 bins (~420 Hz): the leve
                           # harmonic peaks (against peaks the band between harmonics stays as loud as the voice)
 CARVE_RANGE_HZ = (250.0, 8000.0)  # only the voice's lanes are carved: bass/kick below and cymbal air above stay (groove)
 CARVE_TIME_REACH = 19     # then spread over +-9 hops (+-50 ms), so consonant edges count
-CARVE_FLOOR_DB = -40.0    # a frame counts as sung when the voice's (spread) frame level is within 40 dB of its loudest
-                          # frame; while she sings, every frequency is carved, even where her own level is low (the
+CARVE_FLOOR_DB = -40.0    # a frame counts as sung when the voice's (spread) frame level is within 40 dB of its
+                          # 99th-percentile frame (not the single loudest: a click would raise the floor); while she sings, every frequency is carved, even where her own level is low (the
                           # jazz kit sat in 3-8 kHz, where the dry voice has little energy: a per-cell test left it)
-GATE_BANDS = {"300-3400Hz": (300.0, 3400.0), "3-8kHz": (3000.0, 8000.0)}
+GATE_BANDS = {"300-3400Hz": (300.0, 3400.0), "1.5-4kHz": (1500.0, 4000.0), "3-8kHz": (3000.0, 8000.0)}
+# 1.5-4 kHz: the consonant/upper-formant lane; 300-3400 Hz alone is dominated by vowel energy below 1 kHz (review I4)
+GATE_FRAME_S = 0.02       # sung-frame resolution inside a gate window
+GATE_FRAME_FLOOR_DB = -30.0  # a frame is sung when the voice's frame level is within 30 dB of its 99th-percentile frame
+GATE_MIN_SUNG_FRAMES = 1  # a window counts when it holds at least this many sung frames
 GATE_MARGIN_DB = 6.0      # the voice must lead the band by this much on a sung window ...
 GATE_MAX_SHARE = 0.10     # ... in all but this share of sung windows, in each gate band
 GATE_WINDOW_S = 0.2       # one ACE code
@@ -158,12 +162,13 @@ def carve(voice: np.ndarray, band: np.ndarray, margin_db: float = CARVE_MARGIN_D
     if not np.any(Mv > 0):
         return band.copy()
     frame = maximum_filter(np.sqrt(np.sum(V ** 2, axis=0)), size=CARVE_TIME_REACH)
-    voiced = np.broadcast_to(frame > np.max(frame) * 10 ** (CARVE_FLOOR_DB / 20), Mv.shape)
+    voiced = np.broadcast_to(frame > np.percentile(frame, 99) * 10 ** (CARVE_FLOOR_DB / 20), Mv.shape)
     target = Mv * 10 ** (-margin_db / 20)
     f = librosa.fft_frequencies(sr=SR, n_fft=CARVE_N_FFT)[:, None]
     lane = (f >= CARVE_RANGE_HZ[0]) & (f <= CARVE_RANGE_HZ[1])
     g = np.where(voiced & lane, np.minimum(1.0, target / (np.abs(B) + 1e-12)), 1.0)
-    g = np.minimum(g, uniform_filter(g, size=(3, 3)))   # smooth against musical noise without raising any cell
+    g = np.minimum(g, uniform_filter(g, size=(3, 3)))   # deepen cuts next to cuts; never raises a cell (no smoothing of
+                                                         # isolated dips: the review measured no audible musical noise)
     return librosa.istft(B * g, hop_length=CARVE_HOP, n_fft=CARVE_N_FFT, length=len(band))
 
 
@@ -179,30 +184,60 @@ def _window_rms(x: np.ndarray, w: int) -> np.ndarray:
     return np.sqrt(np.mean(x[: n * w].reshape(n, w) ** 2, axis=1)) if n else np.zeros(0)
 
 
+def _sung_frames(voice: np.ndarray, floor_db: float) -> np.ndarray:
+    """Per GATE_FRAME_S frame: True where the voice's level is within floor_db of its 99th-percentile frame (a
+    percentile, so one click or breath pop does not raise the floor)."""
+    f = int(GATE_FRAME_S * SR)
+    lv = _window_rms(voice, f)
+    if not lv.size or not np.any(lv > 0):
+        return np.zeros(len(lv), bool)
+    return lv > np.percentile(lv, 99) * 10 ** (floor_db / 20)
+
+
 def clearance(voice: np.ndarray, band: np.ndarray) -> dict:
-    """Voice minus band on sung GATE_WINDOW_S windows, per GATE_BANDS band: median and p10 in dB, and the share of
-    sung windows where the voice leads by less than GATE_MARGIN_DB. pass = every band's share <= GATE_MAX_SHARE.
-    A window is sung in a band when the voice's level there is over 10 % of its loudest window AND so are both
-    neighbours: a phrase's first and last windows are half silence, where carve() leaves the band up on purpose."""
-    w = int(GATE_WINDOW_S * SR)
-    full = _window_rms(voice, w)
-    rep = {"margin_db": GATE_MARGIN_DB, "max_share": GATE_MAX_SHARE,
-           "sung_windows": int(np.sum(full > 0.1 * full.max())) if full.size and full.max() > 0 else 0, "bands": {}}
-    ok = True
+    """Voice minus band per GATE_WINDOW_S window (one ACE code), measured on that window's sung GATE_FRAME_S frames
+    only (a phrase's first and last windows are part silence, where carve() leaves the band up on purpose, and a lone
+    consonant between phrases still counts). Per GATE_BANDS band a window is gated when it holds >= GATE_MIN_SUNG_FRAMES
+    sung frames and the voice's level there is over 10 % of its loudest gated window. Reports median and p10 in dB and
+    the share of gated windows where the voice leads by less than GATE_MARGIN_DB. pass = every band's share <=
+    GATE_MAX_SHARE and the voice is actually there (no sung windows at 300-3400 Hz fails: an empty or wrong stem)."""
+    f = int(GATE_FRAME_S * SR)
+    per = int(round(GATE_WINDOW_S / GATE_FRAME_S))
+    sung_f = _sung_frames(voice, GATE_FRAME_FLOOR_DB)
+    n_win = len(sung_f) // per
+    sung_f = sung_f[: n_win * per].reshape(n_win, per) if n_win else np.zeros((0, per), bool)
+    has = sung_f.sum(1) >= GATE_MIN_SUNG_FRAMES
+    rep = {"margin_db": GATE_MARGIN_DB, "max_share": GATE_MAX_SHARE, "sung_windows": int(has.sum()), "bands": {}}
+    ok, reason = True, []
     for name, (lo, hi) in GATE_BANDS.items():
-        ev, eb = _window_rms(_band_pass(voice, lo, hi), w), _window_rms(_band_pass(band, lo, hi), w)
-        on = ev > 0.1 * ev.max() if ev.size and ev.max() > 0 else np.zeros(len(ev), bool)
-        sung = on & np.concatenate([[False], on[:-1]]) & np.concatenate([on[1:], [False]])
-        if not sung.any():
+        pv = _window_rms(_band_pass(voice, lo, hi), f)[: n_win * per] ** 2
+        pb = _window_rms(_band_pass(band, lo, hi), f)[: n_win * per] ** 2
+        pv, pb = (x.reshape(n_win, per) if n_win else np.zeros((0, per)) for x in (pv, pb))
+        k = np.maximum(sung_f.sum(1), 1)
+        ev = np.sqrt((pv * sung_f).sum(1) / k)
+        eb = np.sqrt((pb * sung_f).sum(1) / k)
+        gated = has & (ev > 0.1 * ev[has].max()) if has.any() and ev[has].max() > 0 else np.zeros(n_win, bool)
+        if not gated.any():
             rep["bands"][name] = {"sung_windows": 0}
+            if name == "300-3400Hz":
+                ok = False
+                reason.append("no sung windows at 300-3400 Hz (empty or wrong vocal stem?)")
             continue
-        db = 20 * np.log10((ev[sung] + 1e-12) / (eb[sung] + 1e-12))
+        db = 20 * np.log10((ev[gated] + 1e-12) / (eb[gated] + 1e-12))
         share = float(np.mean(db < GATE_MARGIN_DB))
-        rep["bands"][name] = {"sung_windows": int(sung.sum()), "median_db": round(float(np.median(db)), 2),
+        rep["bands"][name] = {"sung_windows": int(gated.sum()), "median_db": round(float(np.median(db)), 2),
                               "p10_db": round(float(np.percentile(db, 10)), 2), "share_under": round(share, 4)}
-        ok = ok and share <= GATE_MAX_SHARE
-    rep["pass"] = bool(ok)
+        if share > GATE_MAX_SHARE:
+            ok = False
+            reason.append(f"{name}: voice under {GATE_MARGIN_DB:g} dB in {share:.0%} of sung windows")
+    rep["pass"], rep["reason"] = bool(ok), "; ".join(reason)
     return rep
+
+
+def overwrites_legacy_guide(path: Path) -> bool:
+    """True when path is a guide JSON written before carving existed (no "clearance" key): rebuilding it under the
+    same name would silently replace an uncarved guide with a carved one (review I1)."""
+    return path.exists() and "clearance" not in json.loads(path.read_text())
 
 
 def vibrato(x, cents, rate=5.5):
@@ -307,6 +342,9 @@ def main():
     if vib:
         name = f"{name}_vib{vib:g}"
     out.mkdir(parents=True, exist_ok=True)
+    if acc_kind != "none" and overwrites_legacy_guide(out / f"{name}.json") and "--overwrite" not in sys.argv:
+        sys.exit(f"{out / f'{name}.json'} is an uncarved guide from before 2026-12-22 (no clearance key); write the new "
+                 "guide to another OUT_DIR or NAME, rebuild the old one with --no-carve, or pass --overwrite")
     score = json.loads((build / "logs/score.json").read_text())
     notes = sung_notes(midi_notes(build / "midi/vocal_plain.mid"), score)
     bpm = score["bpm"]
@@ -345,8 +383,8 @@ def main():
         clear = {"carved": do_carve, "carve_margin_db": CARVE_MARGIN_DB if do_carve else None, **clearance(voice, band)}
         print(json.dumps({"clearance": clear}), flush=True)
         if not clear["pass"] and gate:
-            sys.exit(f"guide {name}: voice under the band (gate {GATE_MARGIN_DB:g} dB, max share {GATE_MAX_SHARE:g}) - "
-                     f"{json.dumps(clear['bands'])}; carve it, or pass --no-gate to write it anyway")
+            sys.exit(f"guide {name}: clearance gate failed ({clear['reason']}) - {json.dumps(clear['bands'])}; "
+                     "carve it, or pass --no-gate to write it anyway")
         mix = norm(voice + band)
     audio = out / f"{name}_guide.flac"
     sf.write(audio, np.stack([mix, mix], 1).astype(np.float32), SR)
