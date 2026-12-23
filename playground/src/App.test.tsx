@@ -199,6 +199,7 @@ describe("a lesson", () => {
   it.each([
     ["colour", "colour", "colour", /Colour: a chord there for its sound/],
     ["stop", "colour", "stop", /Stop: a resting place/],
+    ["pull", "D", "pull", /Pull: the dominant too/],
     ["pull elsewhere", "D", "pull elsewhere", /Pull elsewhere \(a secondary dominant\): a pull towards another chord/],
   ])("explains “%s” only while such a block is on screen", async (_name, fn, plain, line) => {
     const song = fixtureSong();
@@ -206,6 +207,7 @@ describe("a lesson", () => {
     song.bars = 8;
     // Bar 5, on the second page of the score.
     for (const variant of song.variants) {
+      for (const c of variant.chords) if (c.plain.en === "pull") c.plain = { en: "pull home", ru: "тянет домой" };
       variant.chords.push({ onset_q: 16, symbol: "C", roman: "VI", function: fn as "D", plain: { en: plain, ru: plain } });
       variant.chords.push({ ...variant.chords[2], onset_q: 20 });
     }

@@ -68,7 +68,7 @@ Russian Wikipedia for Russian; all under `docs/research/sources/`.
 | pull home | тянет домой | a dominant whose tonic comes next |
 | pull | тянет | a dominant, but something else comes next |
 | pull elsewhere | тянет в сторону | a secondary dominant |
-| stop | остановка | the chord a secondary dominant has just pulled to |
+| stop | остановка | a chord outside the other groups that a secondary dominant has just pulled to |
 | colour | краска | any other chord outside these; this song has none |
 
 ## Left for later lessons

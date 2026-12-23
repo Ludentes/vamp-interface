@@ -30,5 +30,5 @@ Short syllables always come next to others. A short syllable alone between two s
 - Both halves shifted — with nothing steady to compare with, the shift would sound like a mistake
 
 ## Alternatives (ru)
-- Все ударные слоги на долю — строка марширует вместе с ударными, и лукавство пропадает; послушайте вариант «Все ударения на долях» под песней целиком
+- Каждое ударение на долю — строка марширует вместе с ударными, и лукавство пропадает; послушайте вариант «Все ударения на долях» под песней целиком
 - Сдвинуть обе половины — сравнивать было бы не с чем, и сдвиг звучал бы как ошибка

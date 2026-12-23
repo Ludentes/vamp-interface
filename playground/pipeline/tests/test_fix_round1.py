@@ -347,3 +347,14 @@ def test_a_six_four_is_looked_past_to_the_home_after_it():
 def test_a_blues_tonic_seventh_is_home():
     blues = lead("G7 | C7 | Fmaj7").replace("jazz_standard", "blues")
     assert pulls(rows(blues))[0] == ("G7", "pull home")
+
+
+def test_a_chord_another_chords_dominant_lands_on_is_a_stop():
+    got = rows(lead("Em7 | D7 | Gmaj7 | B7 | Em7 | Gmaj7", "Em"))
+    assert got[2]["plain"] == {"en": "stop", "ru": "остановка"}
+    assert got[5]["plain"]["en"] == "colour"            # no dominant before it
+
+
+def test_the_ii_of_the_key_to_come_is_away():
+    two = lead("Gmaj7 | F#m7b5 | B7", "G") + "% b\nkey: Em\nchords: Em7\n~:8\n"
+    assert [c["plain"]["en"] for c in rows(two)] == ["home", "away", "pull home", "home"]

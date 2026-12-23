@@ -5,7 +5,7 @@
 A music model, a program that performs songs, sang and played this one following our words, notes and rhythm. It made several takes, and one of them was chosen.
 
 ## Chosen (ru)
-Песню спела и сыграла музыкальная нейросеть, то есть программа, по нашим словам, нотам и ритму. Она записала несколько дублей, из них выбрали один.
+Песню спела и сыграла музыкальная нейросеть — программа, которая исполняет песни. Она следовала нашим словам, нотам и ритму и записала несколько дублей, из них выбрали один.
 
 ## Why (en)
 The sketch shows what was written; a performance shows how it can feel. A take may stray from the written notes here and there, so the score on this page shows what was asked for, not every sound you hear.
@@ -18,5 +18,5 @@ The sketch shows what was written; a performance shows how it can feel. A take m
 - Taking the first take — quicker, but takes differ from one another, and the first may blur words or lose the rhythm
 
 ## Alternatives (ru)
-- Оставить набросок окончательной версией — все ноты точно как написано, но голос так и остался бы механическим
+- Оставить набросок окончательным вариантом — все ноты точно как написано, но голос так и остался бы механическим
 - Взять первый же дубль — быстрее, но дубли не похожи друг на друга, и в первом слова могли бы смазаться, а ритм потеряться
