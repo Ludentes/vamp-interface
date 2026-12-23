@@ -1,0 +1,12 @@
+guide (dry vocal): references oo 0.72 of 18 right, uh 0.77 of 65; 'Umka' as OO: 0 of 6  p(oo) 0.21 0.41 0.25 0.05 0.03 0.07
+Traceback (most recent call last):
+  File "/home/newub/w/vamp-interface/exp_output/pipeline_runs/2026-12-23-jazz-en/probes/umka_vowel.py", line 51, in <module>
+    R = [run(f"{cell}_s{s}", (t := json.loads((A / f"takes/{cell}_s{s}.json").read_text()))["audio"], midi(t["score_midi"])) for s in seeds]
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/newub/w/vamp-interface/exp_output/pipeline_runs/2026-12-23-jazz-en/probes/umka_vowel.py", line 28, in run
+    z = np.load(Path("exp_output/music_eval/cache/sep") / f"{hashlib.sha256(Path(audio).read_bytes()).hexdigest()}.npz"); k = next(k for k in z.files if "voc" in k)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/newub/w/vamp-interface/.venv-music/lib/python3.12/site-packages/numpy/lib/_npyio_impl.py", line 454, in load
+    fid = stack.enter_context(open(os.fspath(file), "rb"))
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'exp_output/music_eval/cache/sep/c699ac9d1cc882c86a4951de342dc2edab9e4db7bd49931e495a8e35e6c3f184.npz'

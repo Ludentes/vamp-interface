@@ -1,0 +1,189 @@
+== jazz_en_v2
+pattern_vs_russian: 0 violations
+validate_plan: 2 violations
+  - lines 1 and 3 are the same melody A but end differently (line 1 stays open, line 3 closes): the same melody must end the same way, so mark line 3 as a variant (A')
+  - lines 3 and 7 are the same melody A but end differently (line 3 closes, line 7 stays open): the same melody must end the same way, so mark line 7 as a variant (A')
+validate_harmony: 0 violations
+validate_skeleton: 0 violations
+validate_rhythm: 0 violations
+validate_surface: 0 violations
+   staged_validators: FAIL
+exp_output/fundamentals_acceptance/jazz_en/jazz_en_v2.abc
+   compose: pass
+jazz_en_v2                   pass=True  text=1.00 melody=0.82 rhythm=0.78 harmony=0.89
+1/1 pass the gates
+1 non-dominated: ['jazz_en_v2']
+within 0.05 of best text (1.000): ['jazz_en_v2']
+within 0.05 of best melody (0.822): ['jazz_en_v2']
+within 0.05 of best harmony (0.894): ['jazz_en_v2']
+best rhythm: jazz_en_v2
+   score_spec: pass
+
+exp_output/fundamentals_acceptance/jazz_en/jazz_en_v2.abc: 0/8 lines flagged
+  - lines that end over the home or dominant chord: 38 % of lines (real songs: median 71 %; 4 % of real songs this low)
+   phrase_check: pass
+bpm 132; 122 syllables; median 0.45 s, mean 0.40, shortest 0.23, longest 0.68
+share of sung time on syllables > 1 s: 0%; > 0.7 s: 0%
+phrase rates 2.37-2.71 syllables/s; rests 0.23-0.91 s
+stresses 60: on beats 48 (1 or 3: 36), pushed 12 (20%)
+range MIDI 67-79 (12 st); --tessitura 67: shift -3, range 64-76, median 67
+HARD RULES: all pass
+   hard_rules: pass
+WORD RULES: 7 broken
+  - line 3 'walks' (walks, W AO K S): consonant cluster on an off-beat eighth
+  - line 4 'traits' (portraits, T R AH T S): consonant cluster on an off-beat eighth
+  - line 5 'nets' (internet's, N EH T S): consonant cluster on an off-beat eighth
+  - line 6 'its' (its, IH T S): consonant cluster on an off-beat eighth
+  - line 6 'still' (still, S T IH L): consonant cluster on an off-beat eighth
+  - line 8 'and' (and, AH N D): consonant cluster on an off-beat eighth
+  - line 8 'and' (and, AH N D): consonant cluster on an off-beat eighth
+  note: 'umka's' read lexicon: UW1 M K AH0 Z
+  note: 'remotes' read by hand: R IH0 M OW1 T S
+  note: ''em' read by hand: AH0 M
+  note: 'close' read chosen: K L OW1 S
+  note: 'umka' read lexicon: UW1 M K AH0
+   word_rules: FAIL
+   score_stage: pass
+== jazz_en_v2_square
+pattern_vs_russian: 0 violations
+validate_plan: 2 violations
+  - lines 1 and 3 are the same melody A but end differently (line 1 stays open, line 3 closes): the same melody must end the same way, so mark line 3 as a variant (A')
+  - lines 3 and 7 are the same melody A but end differently (line 3 closes, line 7 stays open): the same melody must end the same way, so mark line 7 as a variant (A')
+validate_harmony: 0 violations
+validate_skeleton: 0 violations
+validate_rhythm: 0 violations
+validate_surface: 0 violations
+   staged_validators: FAIL
+exp_output/fundamentals_acceptance/jazz_en/jazz_en_v2_square.abc
+   compose: pass
+jazz_en_v2_square            pass=True  text=1.00 melody=0.82 rhythm=0.77 harmony=0.90
+1/1 pass the gates
+1 non-dominated: ['jazz_en_v2_square']
+within 0.05 of best text (1.000): ['jazz_en_v2_square']
+within 0.05 of best melody (0.822): ['jazz_en_v2_square']
+within 0.05 of best harmony (0.895): ['jazz_en_v2_square']
+best rhythm: jazz_en_v2_square
+   score_spec: pass
+
+exp_output/fundamentals_acceptance/jazz_en/jazz_en_v2_square.abc: 0/8 lines flagged
+  - lines that end over the home or dominant chord: 38 % of lines (real songs: median 71 %; 4 % of real songs this low)
+   phrase_check: pass
+bpm 132; 122 syllables; median 0.45 s, mean 0.41, shortest 0.23, longest 0.68
+share of sung time on syllables > 1 s: 0%; > 0.7 s: 0%
+phrase rates 2.35-2.71 syllables/s; rests 0.23-0.68 s
+stresses 60: on beats 60 (1 or 3: 48), pushed 0 (0%)
+range MIDI 67-79 (12 st); --tessitura 67: shift -3, range 64-76, median 67
+HARD RULES: all pass
+   hard_rules: pass
+WORD RULES: 5 broken
+  - line 4 'traits' (portraits, T R AH T S): consonant cluster on an off-beat eighth
+  - line 5 'nets' (internet's, N EH T S): consonant cluster on an off-beat eighth
+  - line 6 'its' (its, IH T S): consonant cluster on an off-beat eighth
+  - line 6 'still' (still, S T IH L): consonant cluster on an off-beat eighth
+  - line 8 'and' (and, AH N D): consonant cluster on an off-beat eighth
+  note: 'umka's' read lexicon: UW1 M K AH0 Z
+  note: 'remotes' read by hand: R IH0 M OW1 T S
+  note: ''em' read by hand: AH0 M
+  note: 'close' read chosen: K L OW1 S
+  note: 'umka' read lexicon: UW1 M K AH0
+   word_rules: FAIL
+   score_stage: pass
+jazz_en_v2.abc = jazz_ru_v6.abc: SAME; 122 notes, 51 chords, 32 bars, 132 bpm; abc bytes equal True, lead tune equal True, lead header equal True
+jazz_en_v2_square.abc = jazz_ru_v6_square.abc: SAME; 122 notes, 51 chords, 32 bars, 132 bpm; abc bytes equal True, lead tune equal True, lead header equal True
+   same_music: pass
+RESULT v2: jazz_en_v2/staged_validators jazz_en_v2/word_rules jazz_en_v2_square/staged_validators jazz_en_v2_square/word_rules
+04:44:28 engine free
+{"clearance": {"carved": true, "carve_margin_db": 10.0, "margin_db": 6.0, "max_share": 0.1, "sung_windows": 269, "bands": {"300-3400Hz": {"sung_windows": 255, "median_db": 17.85, "p10_db": 12.14, "share_under": 0.0}, "1.5-4kHz": {"sung_windows": 244, "median_db": 14.16, "p10_db": 8.85, "share_under": 0.0164}, "3-8kHz": {"sung_windows": 216, "median_db": 13.75, "p10_db": 10.76, "share_under": 0.0}}, "pass": true, "reason": ""}}
+FAIL  same music as the Russian build: built 2026-12-23-jazz-en/builds/jazz_en_v2/logs/score.json = 2026-12-23-jazz/builds/jazz_ru_v6/logs/score.json: DIFFERENT ['accompaniment']; 132 vocal notes, 436 band notes, 282 hits
+FAIL  words: 92 words, {'ok': 64, 'CHECK': 6, 'ok*': 21, 'WRONG': 1}
+      | 1 | +Um-ka's | UW M K AH Z | UW1 M K AH0 Z | lexicon | CHECK |
+      | 1 | the | DH AH | DH AH0 / DH AH1 / DH IY0 | CMUdict | ok* |
+      | 2 | re-m+otes | R IH M OW T S | R IH0 M OW1 T S | by hand | CHECK |
+      | 2 | to | T UW | T UW1 / T IH0 / T AH0 | CMUdict | ok* |
+      | 2 | 'em | AH M | AH0 M | by hand | CHECK |
+      | 2 | to | T UW | T UW1 / T IH0 / T AH0 | CMUdict | ok* |
+      | 3 | c+as-es | K EY S AH Z | K EY1 S AH0 Z / K EY1 S IH0 Z | CMUdict | ok* |
+      | 3 | and | AH N D | AH0 N D / AE1 N D | CMUdict | ok* |
+      | 3 | does | D AH Z | D AH1 Z / D IH0 Z | CMUdict | ok* |
+      | 4 | cl+ose | K L OW S | K L OW1 S | chosen | CHECK |
+      | 4 | and | AH N D | AH0 N D / AE1 N D | CMUdict | ok* |
+      | 4 | to | T UW | T UW1 / T IH0 / T AH0 | CMUdict | ok* |
+      | 4 | when | W EH N | W EH1 N / HH W EH1 N / W IH1 N / HH W IH1 N | CMUdict | ok* |
+      | 4 | y+ou're | Y UH R | Y UH1 R / Y UW1 R | CMUdict | ok* |
+      | 4 | a-r+ound | ER AW N D | ER0 AW1 N D / ER0 AW1 N | CMUdict | ok* |
+      | 5 | on | AA N | AA1 N / AO1 N | CMUdict | ok* |
+      | 5 | n+o-bod-y | N OW B AA D IY | N OW1 B AA2 D IY2 / N OW1 B AH0 D IY0 | CMUdict | ok* |
+      | 5 | m+iss-es | M IH S IH Z | M IH1 S AH0 Z / M IH1 S IH0 Z | CMUdict | ok* |
+      | 5 | a | A | AH0 / EY1 | CMUdict | WRONG |
+      | 6 | on | AA N | AA1 N / AO1 N | CMUdict | ok* |
+      | 6 | with | W IH DH | W IH1 DH / W IH1 TH / W IH0 TH / W IH0 DH | CMUdict | ok* |
+      | 7 | the | DH AH | DH AH0 / DH AH1 / DH IY0 | CMUdict | ok* |
+      | 8 | and | AH N D | AH0 N D / AE1 N D | CMUdict | ok* |
+      | 8 | and | AH N D | AH0 N D / AE1 N D | CMUdict | ok* |
+      | 8 | 'em | AH M | AH0 M | by hand | CHECK |
+      | 8 | +Um-ka | UW M K AH | UW1 M K AH0 | lexicon | CHECK |
+      | 8 | them | DH EH M | DH EH1 M / DH AH0 M | CMUdict | ok* |
+      | 8 | for | F AO R | F AO1 R / F ER0 / F R ER0 | CMUdict | ok* |
+FAIL  vowels on their notes: not on the note: museum (line 1), museum (line 1), tablet (line 1), free (line 2), every (line 2), someone (line 3), glisten (line 3), close (line 4), portraits (line 4), strolling (line 5), a (line 5), museum (line 7), museum (line 7), through (line 7), screens (line 8)
+      long words, as sung (the build's key):
+      line 1 mu-s+e-um: mu E4 0.19 s, se B4 0.45 s, um G4 0.27 s; stressed 'se' highest, longest
+      line 1 mu-s+e-um: mu F#4 0.19 s, se G4 0.72 s, um F#4 0.45 s; stressed 'se' highest, longest
+      line 5 +In-ter-net's: in B4 0.45 s, ter A4 0.27 s, nets B4 0.19 s; stressed 'in' highest, longest
+      line 5 n+o-bod-y: no C5 0.45 s, bod B4 0.27 s, y C5 0.19 s; stressed 'no' highest, longest
+      line 6 v+id-e-os: vid B4 0.45 s, e A4 0.27 s, os B4 0.19 s; stressed 'vid' highest, longest
+      line 7 mu-s+e-um: mu E4 0.19 s, se B4 0.45 s, um G4 0.27 s; stressed 'se' highest, longest
+      line 7 mu-s+e-um: mu F#4 0.19 s, se G4 0.72 s, um F#4 0.45 s; stressed 'se' highest, longest
+PASS  syllable lengths: 122 sung notes, longest 0.72 s
+PASS  lone short syllables: none
+PASS  dropouts: guides/jazz_en_v2_d_acc-texture_full_guide.flac | none (first sung note 2.11 s)
+PASS  clearance gate: 300-3400Hz: median 17.85 dB, under margin 0.0%; 1.5-4kHz: median 14.16 dB, under margin 1.6%; 3-8kHz: median 13.75 dB, under margin 0.0%; allowed 10% 
+      voice: DiffSingerEnglishPhonemizer, Awata Weak v3, curves {'pexp': 100}, note_exp {'clr': 4}, pitch model True; hints ['en/eh en/v en/r en/iy', 'en/r en/ih en/m en/ow en/t en/s', 'en/uw en/m en/k en/ah', 'en/uw en/m en/k en/ah en/z']
+GUIDE jazz_en_v2: FAIL: same music as the Russian build, words, vowels on their notes
+04:46:51 engine free
+{"clearance": {"carved": true, "carve_margin_db": 10.0, "margin_db": 6.0, "max_share": 0.1, "sung_windows": 273, "bands": {"300-3400Hz": {"sung_windows": 259, "median_db": 17.66, "p10_db": 11.89, "share_under": 0.0077}, "1.5-4kHz": {"sung_windows": 223, "median_db": 14.13, "p10_db": 9.56, "share_under": 0.009}, "3-8kHz": {"sung_windows": 239, "median_db": 13.46, "p10_db": 10.36, "share_under": 0.0042}}, "pass": true, "reason": ""}}
+PASS  same music as the Russian build: built 2026-12-23-jazz-en/builds/jazz_en_v2_square/logs/score.json = 2026-12-23-jazz/builds/jazz_ru_v6_square_hard/logs/score.json: SAME; 132 vocal notes, 436 band notes, 282 hits
+PASS  words: 92 words, {'ok': 64, 'CHECK': 7, 'ok*': 21}
+      | 1 | +Um-ka's | UW M K AH Z | UW1 M K AH0 Z | lexicon | CHECK |
+      | 1 | the | DH AH | DH AH0 / DH AH1 / DH IY0 | CMUdict | ok* |
+      | 2 | re-m+otes | R IH M OW T S | R IH0 M OW1 T S | by hand | CHECK |
+      | 2 | to | T UW | T UW1 / T IH0 / T AH0 | CMUdict | ok* |
+      | 2 | 'em | AH M | AH0 M | by hand | CHECK |
+      | 2 | to | T UW | T UW1 / T IH0 / T AH0 | CMUdict | ok* |
+      | 3 | c+as-es | K EY S AH Z | K EY1 S AH0 Z / K EY1 S IH0 Z | CMUdict | ok* |
+      | 3 | and | AH N D | AH0 N D / AE1 N D | CMUdict | ok* |
+      | 3 | does | D AH Z | D AH1 Z / D IH0 Z | CMUdict | ok* |
+      | 4 | cl+ose | K L OW S | K L OW1 S | chosen | CHECK |
+      | 4 | and | AH N D | AH0 N D / AE1 N D | CMUdict | ok* |
+      | 4 | to | T UW | T UW1 / T IH0 / T AH0 | CMUdict | ok* |
+      | 4 | when | W EH N | W EH1 N / HH W EH1 N / W IH1 N / HH W IH1 N | CMUdict | ok* |
+      | 4 | y+ou're | Y UH R | Y UH1 R / Y UW1 R | CMUdict | ok* |
+      | 4 | a-r+ound | ER AW N D | ER0 AW1 N D / ER0 AW1 N | CMUdict | ok* |
+      | 5 | on | AA N | AA1 N / AO1 N | CMUdict | ok* |
+      | 5 | n+o-bod-y | N OW B AA D IY | N OW1 B AA2 D IY2 / N OW1 B AH0 D IY0 | CMUdict | ok* |
+      | 5 | m+iss-es | M IH S IH Z | M IH1 S AH0 Z / M IH1 S IH0 Z | CMUdict | ok* |
+      | 5 | a | AH | AH0 | chosen | CHECK |
+      | 6 | on | AA N | AA1 N / AO1 N | CMUdict | ok* |
+      | 6 | with | W IH DH | W IH1 DH / W IH1 TH / W IH0 TH / W IH0 DH | CMUdict | ok* |
+      | 7 | the | DH AH | DH AH0 / DH AH1 / DH IY0 | CMUdict | ok* |
+      | 8 | and | AH N D | AH0 N D / AE1 N D | CMUdict | ok* |
+      | 8 | and | AH N D | AH0 N D / AE1 N D | CMUdict | ok* |
+      | 8 | 'em | AH M | AH0 M | by hand | CHECK |
+      | 8 | +Um-ka | UW M K AH | UW1 M K AH0 | lexicon | CHECK |
+      | 8 | them | DH EH M | DH EH1 M / DH AH0 M | CMUdict | ok* |
+      | 8 | for | F AO R | F AO1 R / F ER0 / F R ER0 | CMUdict | ok* |
+PASS  vowels on their notes: every syllable's vowel, or the l/r/w/y before it, starts on its note
+      long words, as sung (the build's key):
+      line 1 mu-s+e-um: mu E4 0.45 s, se B4 0.45 s, um G4 0.45 s; stressed 'se' highest, longest
+      line 1 mu-s+e-um: mu F#4 0.19 s, se G4 0.72 s, um F#4 0.45 s; stressed 'se' highest, longest
+      line 5 +In-ter-net's: in B4 0.45 s, ter A4 0.27 s, nets B4 0.19 s; stressed 'in' highest, longest
+      line 5 n+o-bod-y: no C5 0.45 s, bod B4 0.27 s, y C5 0.19 s; stressed 'no' highest, longest
+      line 6 v+id-e-os: vid B4 0.45 s, e A4 0.27 s, os B4 0.19 s; stressed 'vid' highest, longest
+      line 7 mu-s+e-um: mu E4 0.45 s, se B4 0.45 s, um G4 0.45 s; stressed 'se' highest, longest
+      line 7 mu-s+e-um: mu F#4 0.19 s, se G4 0.72 s, um F#4 0.45 s; stressed 'se' highest, longest
+PASS  syllable lengths: 122 sung notes, longest 0.72 s
+PASS  lone short syllables: none
+PASS  dropouts: guides/jazz_en_v2_square_d_acc-texture_full_guide.flac | none (first sung note 1.84 s)
+PASS  clearance gate: 300-3400Hz: median 17.66 dB, under margin 0.8%; 1.5-4kHz: median 14.13 dB, under margin 0.9%; 3-8kHz: median 13.46 dB, under margin 0.4%; allowed 10% 
+      voice: DiffSingerEnglishPhonemizer, Awata Weak v3, curves {'pexp': 100}, note_exp {'clr': 4}, pitch model True; hints ['en/ah', 'en/eh en/v en/r en/iy', 'en/r en/ih en/m en/ow en/t en/s', 'en/uw en/m en/k en/ah', 'en/uw en/m en/k en/ah en/z']
+GUIDE jazz_en_v2_square: all pass
+VERSION v2 built; some checks need a look (above). Word tables: exp_output/pipeline_runs/2026-12-23-jazz-en/results/words_jazz_en_v2*.md
