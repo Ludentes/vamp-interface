@@ -41,7 +41,8 @@ Do this for each of the two lessons.
 
 On the song page:
 
-- Each step has a title, what was chosen and why. **What else was possible** opens a list.
+- Each step has a title, what was chosen and why. **What else was possible** opens a list. The words are
+  for a reader who has not studied music: mark any term that is used before it is explained.
 - Press play on a few steps (chords, rhythm, melody, band, voice, sung guide). Only one thing sounds at a time.
 - At the bottom, play the whole song and switch between the four versions.
 - Type bar numbers under the score and press the loop button.
@@ -49,20 +50,23 @@ On the song page:
 ## What to listen for
 
 **Dominant lesson.** The loop is the last line: «свет, экраны, всё без спешки — Умка будит весь музей». The versions
-differ for about a second, under the word «будит».
+differ for under a second, under the word «будит». Follow the piano's low notes (there is no separate bass).
 
-- A: the piano and bass lean forward, and «весь музей» lands like an answer.
-- B: the same arrival, softer, with less lean.
-- C: the last chord is already there on «будит».
+- A: just before the last chord the low note steps up by the smallest step there is.
+- B: the low note comes up to home by a step twice as wide, and the chord under «будит» blends with the one before.
+- C: the home chord is already there on «будит».
 - Is the difference audible to you at all? If you need several tries, write that down: it matters more than anything
-  else in this check.
+  else in this check. In particular, does B sound like the chord before «будит» simply held on?
+- Last step, **Try your ear**: in A, can you count eight places after the introduction where a pull lands on home?
 
-**Syncopation lesson.** The loop is the first line: «Бросьте пульты, бросьте флешки — всё в планшете, всё у вас».
+**Syncopation lesson.** The loop is the first eight bars: two bars of the band alone, then the first line and a half.
+The score shows no chords here.
 
-- A: the first «бросьте» starts just after the drum beat; the second one jumps in just before the next bar.
-- B: both start with the beat.
-- From «всё в планшете» on, the two are the same.
-- The drums and bass must not change when you switch.
+- A: the first «бросьте» starts after the tap, more than half-way to the next one; the second jumps in just before the
+  next bar. The same happens with «хватит» and «в этой».
+- B: all of these start with the beat.
+- The piano and drums must not change when you switch.
+- Last step, **Try your ear**: bars 19 to 26 have no shifted stresses. Can you tell?
 
 **In both.** Note any bark, stretched vowel, wrong stress or dropout in the singing, with the word where you heard it.
 Note if voice and band seem out of step with each other.
@@ -101,7 +105,5 @@ Press **Русский** at the top right and go through both lessons and the so
 
 ## Known before you start
 
-- In English on a narrow phone, a chord block can cut "pull elsewhere" short.
 - On a narrow phone, two sung syllables can touch each other in the score.
-- On the song page with four versions the legend reads "differs from B and C and D".
 - The voice is synthetic and is only a guide.
