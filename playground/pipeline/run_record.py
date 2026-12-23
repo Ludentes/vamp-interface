@@ -66,6 +66,11 @@ def _entries(block: str) -> list[list[str]]:
     return [_split(block)]
 
 
+def _unwrap(text: str) -> str:
+    """Markdown's reading of a single line break: the same paragraph. Blank lines, list items and table rows stay."""
+    return re.sub(r"(?<!\n)\n(?!\n|[-*] |\|)", " ", text)
+
+
 def parse_step(text: str) -> dict:
     """One step file -> {title, chosen, why, sound: {en, ru}, alternatives: [{what, effect}]}."""
     found: dict[str, dict[str, list[str]]] = {name: {} for name in ("title", *SECTIONS)}
@@ -99,7 +104,7 @@ def parse_step(text: str) -> dict:
         rows = {lang: rows[i] for lang, rows in entries.items() if i < len(rows)}
         alternatives.append({"what": _both({k: r[0] for k, r in rows.items()}),
                              "effect": _both({k: r[1] for k, r in rows.items()})})
-    return {**{k: _both(joined[k]) for k in ("title", "chosen", "why", "sound")}, "alternatives": alternatives}
+    return {**{k: _both({lang: _unwrap(v) for lang, v in joined[k].items()}) for k in ("title", "chosen", "why", "sound")}, "alternatives": alternatives}
 
 
 def _artefact(path: Path) -> dict:
@@ -113,9 +118,10 @@ def _artefact(path: Path) -> dict:
         return entry | {"sha256": hashlib.file_digest(fh, "sha256").hexdigest()}
 
 
-def write_run(song_dir: Path, meta: dict, steps_dir: Path, artefacts: dict[str, list[Path]]) -> Path:
+def write_run(song_dir: Path, meta: dict, steps_dir: Path | list[Path], artefacts: dict[str, list[Path]]) -> Path:
     """Write `song_dir/run.json`. `meta`: the song (title as {en, ru}, language, style, key, bpm, metre) and optionally
-    `commit`, recorded on each step. `artefacts`: step id -> files; a step with files but no step file is kept."""
+    `commit`, recorded on each step.
+    `steps_dir`: one folder of step files or several, ordered together by number. `artefacts`: step id -> files; a step with files but no step file is kept."""
     song = dict(meta)
     commit = song.pop("commit", None)
     steps, seen, no_why, no_ru = [], set(), [], []
@@ -124,7 +130,8 @@ def write_run(song_dir: Path, meta: dict, steps_dir: Path, artefacts: dict[str, 
         m = re.match(r"\d+", md.stem)
         return (int(m.group()) if m else float("inf"), md.stem)
 
-    for md in sorted(Path(steps_dir).glob("*.md"), key=number):
+    folders = steps_dir if isinstance(steps_dir, list) else [steps_dir]
+    for md in sorted((md for folder in folders for md in Path(folder).glob("*.md")), key=number):
         step_id = re.sub(r"^\d+[-_]", "", md.stem)
         text = md.read_text(encoding="utf-8")
         step = parse_step(text)

@@ -1,7 +1,7 @@
 import hashlib
 import json
 
-from playground.pipeline.run_record import write_run
+from playground.pipeline.run_record import parse_step, write_run
 
 
 def test_run_record_lists_checksums_and_missing_files(tmp_path):
@@ -31,3 +31,17 @@ def test_run_record_lists_checksums_and_missing_files(tmp_path):
     assert chords["artefacts"][1] == {"path": str(tmp_path / "gone.m4a"), "kind": "audio", "sha256": None,
                                       "missing": True}
     assert mix["artefacts"][0]["missing"] is True
+
+
+def test_steps_may_come_from_several_folders(tmp_path):
+    for folder, n in (("writer", 2), ("mine", 7), ("mine", 1)):
+        (tmp_path / folder).mkdir(exist_ok=True)
+        (tmp_path / folder / f"{n}_s{n}.md").write_text(f"# S\n\n## Chosen (ru)\nx\n\n## Why\ny\n")
+    run = json.loads(write_run(tmp_path / "r", {}, [tmp_path / "writer", tmp_path / "mine"], {}).read_text())
+    assert [s["id"] for s in run["steps"]] == ["s1", "s2", "s7"]
+
+
+def test_hard_wrapped_lines_are_one_paragraph():
+    step = parse_step("# S\n\n## Chosen\nOne long\nsentence.\n\nSecond paragraph\nwraps.\n\n## Why\n- a\n- b\n")
+    assert step["chosen"]["en"] == "One long sentence.\n\nSecond paragraph wraps."
+    assert step["why"]["en"] == "- a\n- b"

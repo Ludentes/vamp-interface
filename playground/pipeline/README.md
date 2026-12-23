@@ -4,8 +4,13 @@ Turns a lead sheet and a build into the files the page reads. Run everything fro
 
 ```bash
 .venv-music/bin/python -m pytest playground/pipeline/tests -q
-.venv-music/bin/python -m playground.pipeline.make_test_song    # public/songs/test-jazz
+.venv-music/bin/python -m playground.pipeline.make_song                         # public/songs/umka-jazz, the lessons' song
+.venv-music/bin/python -m playground.pipeline.make_test_song    # public/songs/test-jazz, the tests' song
 ```
+
+`make_song` also needs the sung builds of `exp_output/pipeline_runs/2026-12-23-jazz/builds/` (read only). The lesson
+tests read the exported audio, so run `make_song` before the tests on a fresh clone. A built site (`pnpm build`) does
+not carry `test-jazz`.
 
 The tests and the test song need the local build `exp_output/fundamentals_acceptance/spike_gap_band/builds/jazz_ru_a1_tr5_pexp60fixvib`
 (its audio is git-ignored), sfizz, Salamander and ffmpeg. All CPU.
@@ -17,6 +22,8 @@ The tests and the test song need the local build `exp_output/fundamentals_accept
 - `run_record.py`: `run.json` from step files and artefacts. The step file format is in its docstring.
 - `render_steps.py`: chords, rhythm and melody on the build's piano.
 - `make_test_song.py`: the recipe for the test song; its drafts and run record are in `work/test-jazz/`.
+- `make_song.py`: the recipe for `umka-jazz`; drafts, own step files and run record in `work/umka-jazz/`. To add a
+  step (the ACE cover), add a step file in `work/umka-jazz/steps/` and its files in `playable`.
 
 ## song.json
 

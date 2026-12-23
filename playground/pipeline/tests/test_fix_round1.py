@@ -236,7 +236,7 @@ BOLD = ("# Step: rhythm\n\n**Chosen.** Slip.\nAnd snap.\n\n**Alternatives**\n- S
 def test_bold_sections():
     step = parse_step(BOLD)
     assert step["title"]["en"] == "Rhythm"
-    assert step["chosen"]["en"] == "Slip.\nAnd snap." and step["why"]["en"] == "It leans."
+    assert step["chosen"]["en"] == "Slip. And snap." and step["why"]["en"] == "It leans."
     assert step["sound"]["en"] == "It marches."
     assert [a["what"]["en"] for a in step["alternatives"]] == ["Square (saved: `x.lead`)", "Held chord"]
     assert step["alternatives"][1]["effect"]["en"] == "more hypnotic. Rejected: too close, and dull."
