@@ -62,13 +62,44 @@ def test_dominant_focus_has_a_pull_home_and_ends_on_home():
         assert [c for c in focus(data, other)[0]["chords"] if start <= c["onset_q"] < end][-1]["plain"]["en"] == "home"
 
 
-def test_syncopation_focus_has_moved_notes_in_its_first_bar():
+def shifted(first_bar, last_bar):
+    """The stressed syllables of those bars that start elsewhere in `square`."""
+    a, b = (next(v for v in SONG["variants"] if v["id"] == i) for i in ("original", "square"))
+    return [x["syllable"] for x, y in zip(a["melody"], b["melody"]) if x["stressed"]
+            and (first_bar - 1) * 4 <= x["onset_q"] < last_bar * 4 and abs(x["onset_q"] - y["onset_q"]) > 0.1]
+
+
+def test_syncopation_loops_a_lead_in_and_four_moved_stresses_without_chords():
     data = lesson("syncopation")
-    a, start, end = focus(data, "original")
-    b = focus(data, "square")[0]
-    moved = [x["syllable"] for x, y in zip(a["melody"], b["melody"])
-             if start <= x["onset_q"] < end and abs(x["onset_q"] - y["onset_q"]) > 0.1]
-    assert len(moved) >= 3
+    assert data["focus_bars"] == [1, 8] and len(shifted(1, 8)) == 4 and data["hide_chords"] is True
+    first = next(n for n in SONG["variants"][0]["melody"] if n["syllable"] == "брось")
+    assert 0.5 < first["onset_q"] % 1 < 0.75            # more than half-way to the next tap, as the text says
+
+
+def test_the_middle_section_the_last_step_asks_about_has_no_shifted_stress():
+    assert "19" in lesson("syncopation")["check"]["en"] and shifted(19, 26) == []
+
+
+def test_after_the_intro_home_is_reached_by_a_pull_eight_times():
+    chords = SONG["variants"][0]["chords"]
+    arrivals = [b["onset_q"] for a, b in zip(chords, chords[1:])
+                if a["plain"]["en"] == "pull home" and b["plain"]["en"] == "home" and b["onset_q"] >= 8]
+    check = lesson("dominant")["check"]
+    assert len(arrivals) == 8 and "eight" in check["en"] and "восемь" in check["ru"]
+
+
+@pytest.mark.parametrize("name", LESSONS)
+def test_the_texts_keep_to_plain_words_and_mark_nobody(name):
+    data = lesson(name)
+    assert data["check"]["en"] and data["check"]["ru"]
+    said = " ".join(t["ru"] + " " + t["en"] for t in texts(data))
+    banned = (r"мотив|как прибытие|приплыва|вслушай|лихост|лише |уворачив|пританцов|выскакив|поступает наоборот|"
+              r"слышат такой конец|без толчка|swagger|Many people hear")
+    assert not re.search(banned, said, re.I)
+
+
+def test_the_dominant_lessons_tab_title_keeps_the_answer_back():
+    assert lesson("dominant")["title"] == {"en": "The chord before the end", "ru": "Аккорд перед концом"}
 
 
 def decode(path):
