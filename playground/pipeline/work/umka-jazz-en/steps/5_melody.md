@@ -3,7 +3,7 @@
 ## Chosen
 The melody is the tune the voice sings. Its building block is a tiny figure of two notes, high then low, repeated at different heights while the rhythm shifts under it.
 
-The first line of each verse jumps up on its last word, like a question: “show”, “sound”, “through”. The second comes down to E, the home note, like an answer: “go”, “around”, “you”. The middle moves in small steps and reaches the highest note of the song twice, on “misses” and “story”.
+The first line of each verse jumps up on its last word, like a question: “show”, “sound”, “through”. The second comes down to E, the home note, like an answer: “go”, “around”, “you”. The middle stays higher and reaches the highest note of the song twice, on “misses” and “story”.
 
 The whole tune fits within one octave, the distance from a note to the next note of the same name. Inside a word, the stressed syllable is never sung lower than the weak one after it.
 

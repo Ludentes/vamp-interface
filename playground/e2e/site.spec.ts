@@ -48,6 +48,7 @@ test("the browser tab is named in the page's language, on every page", async ({ 
   for (const [url, en, ru] of pages) {
     await page.goto(url);
     await expect(page).toHaveTitle(en);
+    await expect(page.locator(url === "/" ? 'a[href^="#/lesson/"]' : "main h1").first()).toBeVisible();
     // Each language has its own song, and either song's address opens the one of the page's language.
     await expect(page.getByText("The song is sung in Russian.")).toHaveCount(0);
     await page.getByRole("button", { name: "Русский" }).click();

@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import subprocess
 from dataclasses import dataclass
 from pathlib import Path
@@ -31,6 +32,7 @@ from playground.pipeline.make_test_song import build_band
 from playground.pipeline.render_steps import render_midi_steps
 from playground.pipeline.run_record import parse_step, write_run
 from playground.pipeline.variants import check_same_except, with_dominant
+from scripts.music_spec.lyrics import norm
 
 REPO = Path(__file__).resolve().parents[2]
 WORKS = REPO / "playground/pipeline/work"
@@ -98,6 +100,18 @@ def built(recipe: Recipe, name: str, lead: Path, base: Path) -> Path:
     return build_dir
 
 
+def respell(melody: list[dict], lyrics: str) -> None:
+    """Give the sung syllables back the apostrophes the build drops: "youre" is read as "you’re"."""
+    spelt = {}
+    for line in lyrics.splitlines():
+        if not line.startswith(("#", "[", "lang:")):
+            for syllable in re.split(r"[\s-]+", line):
+                if "'" in syllable:
+                    spelt[norm(syllable)] = re.sub(r"[^\w’]", "", syllable.lower().replace("'", "’"))
+    for note in melody:
+        note["syllable"] = spelt.get(norm(note["syllable"]), note["syllable"])
+
+
 def variants(recipe: Recipe) -> list[dict]:
     text = recipe.lead.read_text(encoding="utf-8")
     check_same_except(text, recipe.square.read_text(encoding="utf-8"), "rhythm")
@@ -122,6 +136,8 @@ def variants(recipe: Recipe) -> list[dict]:
         out.append(export_variant(built(recipe, name, lead, recipe.base), lead, recipe.out, name, label,
                                   {"decision": "dominant", "from": "V", "to": to},
                                   voice_from=original, original_lead=recipe.lead))
+    for variant in out:
+        respell(variant["melody"], recipe.lyrics.read_text(encoding="utf-8"))
     return out
 
 
@@ -139,6 +155,8 @@ def refresh_texts(recipe: Recipe) -> None:
     for step in [*run["steps"], *song["steps"]]:
         if step["id"] in found:
             step |= {k: found[step["id"]][k] for k in TEXT_FIELDS}
+    for variant in song["variants"]:
+        respell(variant["melody"], recipe.lyrics.read_text(encoding="utf-8"))
     head = {"id": song["id"], "title": recipe.title, "language": recipe.language}
     _write(run_path, run)
     _write(song_path, head | {k: v for k, v in song.items() if k not in head})

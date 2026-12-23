@@ -229,7 +229,7 @@ function LessonBody({
                   variant={state.variantId === v.id ? "default" : "outline"}
                   aria-pressed={state.variantId === v.id}
                   data-space-plays
-                  className="h-auto min-h-11 px-4 py-2 whitespace-normal"
+                  className="h-auto min-h-11 max-w-full px-4 py-2 whitespace-normal"
                   disabled={!usable || state.failed.includes(v.id)}
                   onClick={() => {
                     engine?.setVariant(v.id);

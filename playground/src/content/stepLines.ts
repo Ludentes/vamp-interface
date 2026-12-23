@@ -18,7 +18,7 @@ export const STEP_LINES: Record<string, Record<string, Text & { from: string }>>
       ru: "Куплеты в ми миноре, середина в соль мажоре.",
     },
     rhythm_picture: {
-      from: "somewhere new each time",
+      from: "its strong syllable keeps shifting",
       en: "Swing, with a strong syllable that keeps moving in the first half of each verse line.",
       ru: "Свинг; в первой половине каждой строки куплета сильный слог всё время смещается.",
     },
@@ -71,7 +71,7 @@ export const STEP_LINES: Record<string, Record<string, Text & { from: string }>>
       ru: "Verses in E minor, the middle in G major.",
     },
     rhythm_picture: {
-      from: "somewhere new each time",
+      from: "its strong syllable keeps shifting",
       en: "Swing, with a strong syllable that keeps moving in the first half of each verse line.",
       ru: "Swing, with a strong syllable that keeps moving in the first half of each verse line.",
     },

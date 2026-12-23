@@ -4,14 +4,14 @@
 ## Chosen (en)
 The melody is the tune the voice sings. Its building block is a tiny figure of two notes, high then low, repeated at different heights while the rhythm shifts under it.
 
-The first line of each verse jumps up on its last word, like a question. The second comes down to E, the home note, like an answer. The middle moves in small steps and reaches the highest note of the song twice, on “замЕтит” and “распАхнуты”.
+The first line of each verse jumps up on its last word, like a question. The second comes down to E, the home note, like an answer. The middle stays higher and reaches the highest note of the song twice, on “замЕтит” and “распАхнуты”.
 
 The whole tune fits within one octave, the distance from a note to the next note of the same name. Inside a word, the stressed syllable is never sung lower than the weak one after it.
 
 ## Chosen (ru)
 Мелодия — это то, что выводит голос. Она сложена из маленькой фигуры в две ноты, высокая и низкая, которая повторяется на разной высоте, пока под ней сдвигается ритм.
 
-Первая строка каждого куплета на последнем слове подпрыгивает, как вопрос. Вторая спускается к ноте ми, главной, как ответ. Середина идёт небольшими шагами и дважды доходит до самой высокой ноты песни, на словах «замЕтит» и «распАхнуты».
+Первая строка каждого куплета на последнем слове подпрыгивает, как вопрос. Вторая спускается к ноте ми, главной, как ответ. Середина держится выше и дважды доходит до самой высокой ноты песни, на словах «замЕтит» и «распАхнуты».
 
 Вся мелодия умещается в одну октаву — это расстояние от ноты до следующей ноты с тем же названием. Внутри слова ударный слог никогда не поётся ниже слабого, который идёт за ним.
 

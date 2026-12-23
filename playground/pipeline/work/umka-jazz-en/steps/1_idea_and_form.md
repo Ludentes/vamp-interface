@@ -1,7 +1,7 @@
 # Idea and form
 
 ## Chosen
-A song of about a minute about a museum that wakes up for its guests with the help of Umka (say OOM-ka), the system that runs its screens and light.
+A one-minute song about a museum that wakes up for its guests with the help of Umka (say OOM-ka), the system that runs its screens and light.
 
 It has four parts. A verse (a part whose tune comes back), the same tune with new words, a different middle, and the verse again. The band plays alone for a moment before and after.
 

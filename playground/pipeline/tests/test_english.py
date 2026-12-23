@@ -1,11 +1,11 @@
-"""The English song's texts, and the lessons' change to the pair of songs, held ready until its audio is exported."""
+"""The English song's texts, and what the lessons say about it."""
 import json
 import re
 from pathlib import Path
 
 import pytest
 
-from playground.pipeline import english_lessons, make_song
+from playground.pipeline import make_song
 from playground.pipeline.export import resolve
 from playground.pipeline.run_record import parse_step
 
@@ -62,18 +62,19 @@ def test_the_words_the_steps_quote_are_the_words_sung(step, words):
     quoted = " ".join([STEPS[step]["chosen"]["en"], STEPS[step]["why"]["en"],
                        *[a["what"]["en"] for a in STEPS[step]["alternatives"]]])
     for word in words:
-        assert word in quoted and plain(word) in lyrics(), word
+        assert word in quoted and f" {plain(word)} " in f" {lyrics()} ", word
 
 
-def test_the_lessons_change_quotes_the_english_words_and_names_both_songs():
-    for name, lesson in LESSONS.items():
-        changed = english_lessons.switched(name, lesson)
-        assert changed["song"] == {"en": "umka-jazz-en", "ru": "umka-jazz"}
-        assert not any(re.search("[а-яё]", text, re.I) for text in en(changed)), name
-        assert [t["ru"] for t in changed["explanation"] for t in [t["text"]]] == [b["text"]["ru"] for b in lesson["explanation"]]
-        for word in re.findall(r"“([^”]+)”", " ".join(en(changed))):
-            assert word in ("one", "Home") or plain(word) in lyrics(), word           # the others are no lyrics
-        assert english_lessons.switched(name, changed) == changed      # running it twice changes nothing
+LYRIC_QUOTES = {"dominant": {"wakes them", "see ’em"}, "syncopation": {"Rise", "Shine"}}
+
+
+@pytest.mark.parametrize("name", LESSONS)
+def test_the_lessons_name_both_songs_and_quote_the_english_words(name):
+    lesson = LESSONS[name]
+    assert lesson["song"] == {"en": "umka-jazz-en", "ru": "umka-jazz"}
+    assert not any(re.search("[а-яё]", text, re.I) for text in en(lesson))
+    quoted = set(re.findall(r"“([^”]+)”", " ".join(en(lesson)))) - {"one", "Home"}      # those two are no lyrics
+    assert quoted == LYRIC_QUOTES[name]
 
 
 def test_the_lessons_claims_name_no_word_of_either_language():
@@ -84,8 +85,6 @@ def test_the_lessons_claims_name_no_word_of_either_language():
 
 
 def exported():
-    if not ENGLISH.is_file():
-        pytest.skip("the English song is not exported yet")
     return json.loads(ENGLISH.read_text(encoding="utf-8"))
 
 
@@ -102,3 +101,9 @@ def test_the_quoted_words_are_sung_where_the_lessons_say():
     said = lambda start, end: [n["syllable"].lower().strip("'’,!.?:") for n in melody if start <= n["onset_q"] < end]
     assert said(8, 9) == ["rise"] and said(11.5, 12) == ["shine"]                  # after a beat, and just before one
     assert said(130, 132) == ["wakes", "them"] and said(125, 127)[0] == "see"    # under the changed chord, and before
+
+
+def test_the_score_spells_the_words_with_their_apostrophes():
+    for variant in exported()["variants"]:
+        sung = [n["syllable"] for n in variant["melody"]]
+        assert {"you’re", "it’s", "’em"} <= set(sung) and not {"youre", "its", "em"} & set(sung)

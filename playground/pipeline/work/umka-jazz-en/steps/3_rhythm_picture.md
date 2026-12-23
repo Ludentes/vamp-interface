@@ -3,7 +3,7 @@
 ## Chosen
 The beat is the steady pulse you would tap with your foot; four beats make a bar. The song has swing: each beat is divided into a longer and a shorter part, which gives it a lilt.
 
-Each line of a verse has two halves. In the first, a long-short step is said four times, and its strong syllable starts somewhere new each time: after a beat, on a beat, just ahead of a beat, on a beat again. In “Rise, museum! Shine, museum!” the word “Rise” comes after a beat and “Shine” just ahead of one. In the second half every strong syllable lands squarely on a beat.
+Each line of a verse has two halves. In the first, a long-short pattern comes four times, and its strong syllable keeps shifting: after a beat, on a beat, just ahead of a beat, on a beat again. In “Rise, museum! Shine, museum!” the word “Rise” comes after a beat and “Shine” just ahead of one. In the second half every strong syllable lands squarely on a beat.
 
 The middle of the song has no such shifts.
 

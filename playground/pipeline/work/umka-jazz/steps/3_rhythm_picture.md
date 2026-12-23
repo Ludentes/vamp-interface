@@ -4,14 +4,14 @@
 ## Chosen (en)
 The beat is the steady pulse you would tap with your foot; four beats make a bar. The song has swing: each beat is divided into a longer and a shorter part, which gives it a lilt.
 
-Each line of a verse has two halves. In the first, a long-short step is said four times, and its strong syllable starts somewhere new each time: after a beat, on a beat, just ahead of a beat, on a beat again. In the second half every strong syllable lands squarely on a beat.
+Each line of a verse has two halves. In the first, a long-short pattern comes four times, and its strong syllable keeps shifting: after a beat, on a beat, just ahead of a beat, on a beat again. In the second half every strong syllable lands squarely on a beat.
 
 The middle of the song has no such shifts.
 
 ## Chosen (ru)
 Доля — это ровный пульс, который вы отбивали бы ногой; четыре доли составляют такт. В песне есть свинг: каждая доля делится на часть подлиннее и часть покороче, отсюда покачивание.
 
-В каждой строке куплета две половины. В первой шаг «долгий-короткий» звучит четыре раза, и его сильный слог каждый раз попадает в новое место: позже удара, точно на удар, чуть раньше следующего удара и снова на удар. Во второй половине все сильные слоги ложатся точно на удар.
+В каждой строке куплета две половины. В первой шаг «долгий-короткий» звучит четыре раза, и его сильный слог всё время сдвигается: позже удара, точно на удар, чуть раньше следующего удара и снова на удар. Во второй половине все сильные слоги ложатся точно на удар.
 
 В середине песни таких сдвигов нет.
 
