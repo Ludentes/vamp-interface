@@ -11,6 +11,8 @@ export const faults = (page: Page) =>
       if (label.scrollWidth > label.clientWidth + 1 || label.scrollHeight > label.clientHeight + 1) {
         found.push(`cut chord label "${words}" in ${label.clientWidth}px`);
       }
+    }
+    for (const label of document.querySelectorAll(".chord [data-label], .version-key > span:last-child")) {
       const walker = document.createTreeWalker(label, NodeFilter.SHOW_TEXT);
       for (let node = walker.nextNode(); node; node = walker.nextNode()) {
         for (const match of node.textContent!.matchAll(/\S+/g)) {
@@ -18,7 +20,7 @@ export const faults = (page: Page) =>
           range.setStart(node, match.index);
           range.setEnd(node, match.index + match[0].length);
           const lines = new Set([...range.getClientRects()].map((r) => Math.round(r.top)));
-          if (lines.size > 1) found.push(`chord word broken: "${match[0]}"`);
+          if (lines.size > 1) found.push(`word broken: "${match[0]}"`);
         }
       }
     }

@@ -58,7 +58,11 @@ export function Deck({
             onClick={() => engine?.setVariant(v.id)}
           >
             <span className="font-serif text-2xl leading-none">{v.letter}</span>
-            {v.label && <span className="max-w-full text-xs leading-tight sm:text-sm">{v.label}</span>}
+            {v.label && <span
+                className={`max-w-full leading-tight sm:text-sm ${versions.length > 2 ? "text-[0.6875rem]" : "text-xs"}`}
+              >
+                {v.label}
+              </span>}
           </button>
         ))}
       </div>

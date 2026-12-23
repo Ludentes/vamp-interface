@@ -141,7 +141,7 @@ const Segment = memo(function Segment({
                   }`}
                   style={{ left: x(left), width: width(left, end), bottom: `${level * 1.625}rem` }}
                 >
-                  <span data-label className="line-clamp-2 text-[0.8rem] font-semibold">
+                  <span data-label className="relative z-[1] line-clamp-2 text-[0.8rem] font-semibold">
                     {changed && (
                       <span aria-hidden className="mr-0.5 text-changed">
                         ◆
@@ -150,7 +150,7 @@ const Segment = memo(function Segment({
                     {chord.plain[lang]}
                     {changed && <span className="sr-only"> ({t.differs})</span>}
                   </span>
-                  {names && <span className="truncate text-xs opacity-80">{chord.roman}</span>}
+                  {names && <span className="relative z-[1] truncate text-xs opacity-80">{chord.roman}</span>}
                 </div>
               );
             })}
@@ -219,9 +219,9 @@ export function ScoreLegend({
     <div className="flex flex-col gap-1 text-sm text-muted-foreground">
       {!hideChords && <p>{t.legendTension}</p>}
       <p>{t.legendBeats}</p>
-      {compared && <p>{compared}</p>}
       {!hideChords && changedChords(variant, others).size > 0 && <p>{t.legendChords}</p>}
       {movedNotes(variant, others).size > 0 && <p>{t.legendNotes}</p>}
+      {compared && <p>{compared}</p>}
     </div>
   );
 }

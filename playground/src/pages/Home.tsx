@@ -67,7 +67,7 @@ export function Home({ lang }: { lang: Lang }) {
         <ul className="flex flex-col border-t border-border">
           {found.lessons.map(({ id, lesson, seconds }) => (
             <li key={id} className="border-b border-border py-5">
-              <a className="block font-serif text-2xl leading-snug text-primary hover:underline" href={`#/lesson/${id}`}>
+              <a className="block text-balance font-serif text-2xl leading-snug text-primary hover:underline" href={`#/lesson/${id}`}>
                 {lesson.question[lang]}
               </a>
               <p className="pt-1 text-sm text-muted-foreground">
