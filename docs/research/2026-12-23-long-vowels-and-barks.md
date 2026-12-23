@@ -123,3 +123,15 @@ the band in the pauses at about the singing level. Every take has 8-22 short dro
   same as with the other answers (0.90).
 
 Rule: run the dropout check on the guide before any cover. "No bass" is a jazz setting, not a general one.
+
+## Both fixes tested
+
+- **Jazz v6, even notes on the name** (v6d, 8 seeds): both recognisers hear «Умка» in 4 of 8 takes against 1 of 8 for v5.
+  Recall is unchanged (0.888 against 0.889, sign-flip p 0.91). Eight seeds do not prove the gain; the direction and the
+  mechanism agree.
+- **Blues v3 with the bass kept** (b3f) against the comping-only band (b3d), same seeds: dropouts 0-2 per take against 19-31,
+  and all but two (s1 at 11.3 s, s7 at 19.2 s) lie before the first or after the last sung note. Recall 0.900 against 0.887 (p 0.94), mix swing 2.07
+  against 1.90. So for this blues the bass costs no words, unlike the old jazz, where it was not tested on a good song.
+- The bursts before blues phrases are breaths: the dry guide voice has them at the same moments, 33-39 dBFS down.
+- Weak spot: «Завис киоск, и где искать» is misheard in every take read (one consonant chain, «ск, и г»). A fix to try:
+  «но где искать».
