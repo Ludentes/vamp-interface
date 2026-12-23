@@ -1,0 +1,197 @@
+{
+ "tag": "en2oo_s7",
+ "cell": "en2oo",
+ "seed": 7,
+ "guide": "/home/newub/w/vamp-interface/exp_output/pipeline_runs/2026-12-23-jazz-en/guides/jazz_en_v2_d_acc-texture_full.json",
+ "guide_audio": "/home/newub/w/vamp-interface/exp_output/pipeline_runs/2026-12-23-jazz-en/guides/jazz_en_v2_d_acc-texture_full_guide.flac",
+ "score_midi": "/home/newub/w/vamp-interface/exp_output/pipeline_runs/2026-12-23-jazz-en/guides/jazz_en_v2_d_acc-texture_full_score_sung.mid",
+ "lyrics_file": "/home/newub/w/vamp-interface/exp_output/pipeline_runs/2026-12-23-jazz-en/lyrics/umka_jazz_en_v2.en.txt",
+ "lang": "en",
+ "ace_lang": "en",
+ "lyric_mode": "plain",
+ "strength": 1.0,
+ "caption": "jazz_swing",
+ "caption_text": "medium swing jazz standard, walking bass, brushes, jazz piano, dry close-mic female vocal, minimal reverb, intimate, 132 bpm",
+ "timbre_ref": null,
+ "source": "fsq",
+ "noise_start": 3,
+ "plain": false,
+ "bpm": 132,
+ "seconds": 65.64,
+ "keyscale": "E minor",
+ "lyrics": "[a]\nRise, museum! Shine, museum! Oomka's tablet runs the show:\nold remotes? It's time to free 'em, every room is set to go.\n\n[a]\nIn walks someone, cases glisten, light comes up and so does sound;\ncome in close and stop to listen: portraits talk when you're around.\n\n[b]\nInternet's out? Keep on strolling, nobody misses a minute:\nvideos keep right on rolling, each with its story still in it.\n\n[a]\nRise, museum! Shine, museum! Doors at ten, the guests come through:\nlights and screens, come in and see 'em, Oomka wakes them all for you!",
+ "wall_s": 2.14,
+ "status": "success",
+ "audio": "/home/newub/w/vamp-interface/exp_output/pipeline_runs/2026-12-23-jazz-en/audio/cover/en2oo_s7_00001.flac",
+ "workflow": {
+  "1": {
+   "class_type": "CheckpointLoaderSimple",
+   "inputs": {
+    "ckpt_name": "ace_step_1.5_turbo_aio.safetensors"
+   }
+  },
+  "2": {
+   "class_type": "TextEncodeAceStepAudio1.5",
+   "inputs": {
+    "clip": [
+     "1",
+     1
+    ],
+    "tags": "medium swing jazz standard, walking bass, brushes, jazz piano, dry close-mic female vocal, minimal reverb, intimate, 132 bpm",
+    "lyrics": "[a]\nRise, museum! Shine, museum! Oomka's tablet runs the show:\nold remotes? It's time to free 'em, every room is set to go.\n\n[a]\nIn walks someone, cases glisten, light comes up and so does sound;\ncome in close and stop to listen: portraits talk when you're around.\n\n[b]\nInternet's out? Keep on strolling, nobody misses a minute:\nvideos keep right on rolling, each with its story still in it.\n\n[a]\nRise, museum! Shine, museum! Doors at ten, the guests come through:\nlights and screens, come in and see 'em, Oomka wakes them all for you!",
+    "seed": 7,
+    "bpm": 132,
+    "duration": 65.64,
+    "timesignature": "4",
+    "language": "en",
+    "keyscale": "E minor",
+    "generate_audio_codes": false,
+    "cfg_scale": 2.0,
+    "temperature": 0.85,
+    "top_p": 0.9,
+    "top_k": 0,
+    "min_p": 0.0
+   }
+  },
+  "3": {
+   "class_type": "ConditioningZeroOut",
+   "inputs": {
+    "conditioning": [
+     "2",
+     0
+    ]
+   }
+  },
+  "5": {
+   "class_type": "ModelSamplingAuraFlow",
+   "inputs": {
+    "model": [
+     "1",
+     0
+    ],
+    "shift": 3.0
+   }
+  },
+  "7": {
+   "class_type": "VAEDecodeAudio",
+   "inputs": {
+    "samples": [
+     "6",
+     0
+    ],
+    "vae": [
+     "1",
+     2
+    ]
+   }
+  },
+  "8": {
+   "class_type": "SaveAudio",
+   "inputs": {
+    "audio": [
+     "7",
+     0
+    ],
+    "filename_prefix": "cover/en2oo_s7"
+   }
+  },
+  "10": {
+   "class_type": "LoadAudio",
+   "inputs": {
+    "audio": "fundamentals/jazz_en_v2_d_acc-texture_full_guide_2976c949.flac"
+   }
+  },
+  "11": {
+   "class_type": "VAEEncodeAudio",
+   "inputs": {
+    "audio": [
+     "10",
+     0
+    ],
+    "vae": [
+     "1",
+     2
+    ]
+   }
+  },
+  "20": {
+   "class_type": "AceStepCoverControl",
+   "inputs": {
+    "model": [
+     "5",
+     0
+    ],
+    "guide": [
+     "11",
+     0
+    ],
+    "cover_strength": 1.0,
+    "timbre_mode": "none",
+    "timbre_crop": "3x10s"
+   }
+  },
+  "4": {
+   "class_type": "EmptyAceStep1.5LatentAudio",
+   "inputs": {
+    "seconds": 65.64,
+    "batch_size": 1
+   }
+  },
+  "6": {
+   "class_type": "KSamplerAdvanced",
+   "inputs": {
+    "model": [
+     "20",
+     0
+    ],
+    "positive": [
+     "2",
+     0
+    ],
+    "negative": [
+     "3",
+     0
+    ],
+    "latent_image": [
+     "11",
+     0
+    ],
+    "add_noise": "enable",
+    "noise_seed": 7,
+    "steps": 8,
+    "cfg": 1.0,
+    "sampler_name": "euler",
+    "scheduler": "simple",
+    "start_at_step": 3,
+    "end_at_step": 10000,
+    "return_with_leftover_noise": "disable"
+   }
+  },
+  "9": {
+   "class_type": "AceStepLyricCoverage",
+   "inputs": {
+    "model": [
+     "5",
+     0
+    ],
+    "clip": [
+     "1",
+     1
+    ],
+    "positive": [
+     "2",
+     0
+    ],
+    "latent": [
+     "6",
+     0
+    ],
+    "lyrics": "[a]\nRise, museum! Shine, museum! Oomka's tablet runs the show:\nold remotes? It's time to free 'em, every room is set to go.\n\n[a]\nIn walks someone, cases glisten, light comes up and so does sound;\ncome in close and stop to listen: portraits talk when you're around.\n\n[b]\nInternet's out? Keep on strolling, nobody misses a minute:\nvideos keep right on rolling, each with its story still in it.\n\n[a]\nRise, museum! Shine, museum! Doors at ten, the guests come through:\nlights and screens, come in and see 'em, Oomka wakes them all for you!",
+    "language": "en",
+    "inference_steps": 8,
+    "noise_seed": 42,
+    "save_path": "/home/newub/w/vamp-interface/exp_output/pipeline_runs/2026-12-23-jazz-en/aas/en2oo_s7.json"
+   }
+  }
+ }
+}

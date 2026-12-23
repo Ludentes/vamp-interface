@@ -201,3 +201,18 @@ comparison for the ear.
 - Recall 0.857 against 0.887 with blue notes and the same pronunciation (6 of 8 seeds lower, p 0.23): no clear difference.
 - Pick: seed 3 (recall 0.91), the seed of the blues Kirill accepted. In `listen_2026-12-23_fleshki/blues_no_blue_notes.mp3`.
 - Open, for the ear: do the blue notes make it sound like a blues? If yes, this pair is a playground lesson.
+
+## The English song, first covers
+
+Words v2 on the Russian tune (`jazz_en_v2`), K=3, cs 1.0, `jazz_swing`, plain lyrics, seeds 1-8 with two spellings of the name
+sent to ACE: "Umka" (en2d) and "Oomka" (en2oo). Run archive: `exp_output/pipeline_runs/2026-12-23-jazz-en/`.
+
+- **Words:** median Whisper recall 0.869 and 0.870; no dropouts, no skipped lines; "museum" recognised 4 times of 4 in all 16 takes.
+  Recognition does not show where its stress falls.
+- **The name:** with the plain spelling Whisper wrote umka/umkas in 6 of 16 places, with "Oomka" in none (oomkas, omkas, unka, wonka).
+  Whisper's spelling does not say which vowel was sung.
+- **The vowel measurement is void here.** It gave OO in 6 of 16 against 10 of 16, but it classified the takes' known "oo" words
+  right only 39-43% of the time and called the guide's own OOM-ka "uh" twice of two. Not evidence for either spelling. The ear decides.
+- **Provisional pick:** en2d_s8 (recall 0.89), the only take where Whisper wrote both "Umka's tablet runs" and "Umka wakes them".
+  Beside it en2oo_s6 for the other spelling: `exp_output/fundamentals_acceptance/listen_2026-12-23_english/`.
+- K=2 was not run; the recipe asks for it on new songs.
