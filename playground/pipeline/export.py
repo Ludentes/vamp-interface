@@ -36,14 +36,15 @@ PULL_HOME, PULL = _text("pull home", "тянет домой"), _text("pull", "т
 PULL_ELSEWHERE = _text("pull elsewhere", "тянет в сторону")                  # another chord's dominant
 PLAIN = {"T": _text("home", "дом"), "S": _text("away", "в пути"),   # "D" by where the chord goes: _chords
          "colour": _text("colour", "краска"), "passing": _text("passing", "проходящий"),
-         "embellishing": _text("ornament", "украшение")}
+         "embellishing": _text("ornament", "вспомогательный")}
+STOP = _text("stop", "остановка")   # the chord another chord's dominant pulls to: a rest on the way
 GATES = {
     "G0_parse": _text("The song's files disagree about its key, metre or timing.",
                       "Файлы песни расходятся в тональности, размере или ритме."),
     "G1_lyrics": _text("The words do not fit the sung notes.", "Слова не ложатся на спетые ноты."),
-    "G2_range": _text("The melody is too wide for one voice.", "Мелодия слишком широка для одного голоса."),
+    "G2_range": _text("The melody is too wide for one voice.", "Диапазон мелодии слишком велик для одного голоса."),
     "G3_key": _text("Too much of the melody is outside the key and the chords.",
-                    "Слишком много мелодии вне тональности и аккордов."),
+                    "Слишком много нот не входит в тональность и аккорды."),
     "G4_chords": _text("Some sung bars have no chord under them.", "Под некоторыми спетыми тактами нет аккорда."),
     "G5_singable": _text("Part of the line is hard to sing: too fast, too big a jump, or no room to breathe.",
                          "Часть мелодии трудно спеть: слишком быстро, слишком большой скачок или негде вдохнуть."),
@@ -51,7 +52,7 @@ GATES = {
                        "Слишком много ударных слогов опережают долю."),
 }
 OTHER_GATE = _text("The composer's check of this version found a problem.",
-                   "Проверка композитора нашла в этой версии проблему.")
+                   "Проверка нот нашла в этом варианте проблему.")
 
 
 class ExportError(ValueError):
@@ -162,13 +163,25 @@ def _arrival_marks(built: Spec, original: Spec) -> dict[int, dict]:
 
 def _chords(built: Spec, original: Spec) -> list[dict]:
     """The variant's `chords[]`. A dominant pulls home when, in this variant, its run goes to the local tonic (in the
-    key in force there). Otherwise the key's own dominant just pulls, and another chord's pulls elsewhere."""
+    key in force there). Otherwise the key's own dominant just pulls, and another chord's pulls elsewhere. A colour chord is
+    a stop when such a dominant has just pulled to it, and away when it prepares a pull home (the ii of the key to come)."""
     readings = built.readings()
     home = {j for i in arrival_indices(built) for j in range(run_start(readings, i), i + 1)}
     marks = _arrival_marks(built, original)
+
+    def plain(i: int, chord, r) -> dict[str, str]:
+        if r.function == "D":
+            return PULL_HOME if i in home else PULL_ELSEWHERE if "/" in r.figure else PULL
+        if r.function == "colour":
+            if marks.get(i, {}).get("role") == "prepare":
+                return PLAIN["S"]
+            if i and readings[i - 1].function == "D" and "/" in readings[i - 1].figure \
+                    and (built.chords[i - 1].root - chord.root) % 12 == 7:
+                return STOP
+        return PLAIN[r.function]
+
     return [{"onset_q": c.time, "symbol": c.symbol, "roman": r.figure, "function": r.function,
-             "plain": dict(PLAIN[r.function] if r.function != "D" else PULL_HOME if i in home
-                           else PULL_ELSEWHERE if "/" in r.figure else PULL)}
+             "plain": dict(plain(i, c, r))}
             | ({"arrival": marks[i]} if i in marks else {})
             for i, (c, r) in enumerate(zip(built.chords, readings))]
 

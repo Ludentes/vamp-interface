@@ -73,7 +73,7 @@ def test_the_home_lesson_changes_only_the_last_note_of_each_verse(song):
     assert all(x | {"pitch": y["pitch"]} == y and (x["pitch"], y["pitch"]) == (64, 66) for x, y in moved)
     assert a["chords"] == b["chords"] and a["stems"]["band"] == b["stems"]["band"]
     ends = [n["pitch"] for n in a["melody"]]
-    assert (ends.count(64), len(ends)) == (12, 122) and all("12" in t and "122" in t for t in
+    assert (sum(p % 12 == 4 for p in ends), len(ends)) == (14, 122) and all("14" in t and "122" in t for t in
                                                              lesson("home")["explanation"][3]["text"].values())
 
 
@@ -110,11 +110,17 @@ def test_the_places_that_sound_like_arrivals_but_are_not_counted_are_explained()
     """D7 to Gmaj7 outside the middle pull, and the last chord is reached from the subdominant."""
     chords = SONG["variants"][0]["chords"]
     stops = [int(b["onset_q"] // 4) + 1 for a, b in zip(chords, chords[1:])
-             if a["symbol"] == "D7" and b["symbol"] == "Gmaj7" and b["plain"]["en"] == "colour"]
+             if a["symbol"] == "D7" and b["symbol"] == "Gmaj7" and b["plain"]["en"] == "stop"]
     last = int(chords[-1]["onset_q"] // 4) + 1
     answer = lesson("dominant")["check_answer"]
     assert stops == [6, 14, 30] and last == 36 and chords[-2]["function"] == "S"
     assert "6, 14 и 30" in answer["ru"] and "6, 14 and 30" in answer["en"] and "36" in answer["ru"] + answer["en"]
+
+
+def test_every_chord_before_a_pull_home_has_a_plain_name_and_none_is_left_as_colour():
+    for variant in SONG["variants"]:
+        named = {(int(c["onset_q"] // 4) + 1, c["symbol"]): c["plain"]["en"] for c in variant["chords"]}
+        assert named[26, "F#m7b5"] == "away" and "colour" not in named.values()
 
 
 def test_no_russian_sentence_starts_with_a_bare_version_letter():
@@ -130,6 +136,7 @@ def test_the_texts_keep_to_plain_words_and_mark_nobody(name):
     assert data["check"]["en"] and data["check"]["ru"]
     said = " ".join(t["ru"] + " " + t["en"] for t in texts(data))
     banned = (r"мотив|как прибытие|приплыва|вслушай|лихост|лише |уворачив|пританцов|выскакив|поступает наоборот|"
+              r"набор нот|семейств|дом наступ|прибыти|главный аккорд|барабан|роял|set of notes|"
               r"слышат такой конец|без толчка|swagger|Many people hear")
     assert not re.search(banned, said, re.I)
 

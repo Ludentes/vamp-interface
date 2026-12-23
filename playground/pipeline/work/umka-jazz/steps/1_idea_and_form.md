@@ -4,14 +4,14 @@
 ## Chosen (en)
 A song of about a minute about a museum that gets ready for its guests with the help of Umka, the system that runs its screens and light.
 
-It has four parts. A verse (a part whose tune comes back), the same tune with new words, a different middle, and the verse again. The band plays alone for a moment before and after.
+It has four parts: a verse, the same tune with new words, a different middle, and the verse again. Musicians write this plan as AABA and call the middle a bridge, or middle eight. The band plays alone for a moment before and after.
 
 Each part shows one picture. The staff are told to put down the remotes and flash drives. A guest walks in and the showcase lights up. The network drops and the videos play on. Guests are due at ten, and Umka wakes the whole museum.
 
 ## Chosen (ru)
 Песня примерно на минуту о том, как музей готовится к гостям, а помогает ему Умка — система, которая управляет экранами и светом.
 
-В песне четыре части. Куплет (часть, мелодия которой возвращается), та же мелодия с новыми словами, непохожая середина и снова куплет. До и после ненадолго играет один ансамбль.
+В песне четыре части: куплет, второй куплет (мелодия та же, слова новые), середина с другой мелодией и снова куплет. Музыканты записывают такую форму буквами AABA, а середину называют бриджем. До и после ненадолго играет один ансамбль.
 
 В каждой части одна картинка. Сотрудникам говорят бросить пульты и флешки. Входит гость, и витрина загорается. Пропадает связь, а видео играет дальше. К десяти ждут гостей, и Умка будит весь музей.
 

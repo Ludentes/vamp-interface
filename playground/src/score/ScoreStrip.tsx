@@ -222,6 +222,8 @@ export function ScoreLegend({
     <div className="flex flex-col gap-1 text-sm text-muted-foreground">
       {!hideChords && <p>{t.legendTension}</p>}
       {!hideChords && onScreen.some((c) => c.plain.en === "colour") && <p>{t.legendColour}</p>}
+      {!hideChords && onScreen.some((c) => c.plain.en === "stop") && <p>{t.legendStop}</p>}
+      {!hideChords && onScreen.some((c) => c.plain.en === "pull") && <p>{t.legendPull}</p>}
       {!hideChords && onScreen.some((c) => c.plain.en === "pull elsewhere") && <p>{t.legendElsewhere}</p>}
       <p>{t.legendBeats}</p>
       {!hideChords && changedChords(variant, others).size > 0 && <p>{t.legendChords}</p>}

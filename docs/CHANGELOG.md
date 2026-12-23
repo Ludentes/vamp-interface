@@ -3,6 +3,10 @@
 Major documentation changes, newest first. Research docs are append-only evidence. The topic indexes in
 `docs/research/_topics/` hold current beliefs.
 
+## 2026-12-23 — Playground glossary
+
+- `docs/guides/playground-glossary.md`: the music terms of the playground in English and Russian, with the plain word allowed beside each and the wording to avoid. Merged from two term reviews; lessons, step texts, interface and chord labels were changed to follow it.
+
 
 
 

@@ -1,4 +1,4 @@
-# Sung guide
+# The demo
 
 ## Chosen
 The synthetic voice and the band mixed together: the song as it is written, before a real performance.

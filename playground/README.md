@@ -77,7 +77,8 @@ Unknown extra fields are ignored.
   longer or shorter is not marked. A is compared with all the others, B and C with A.
 - Under a lesson's score are the current version's `checks` marked `new`; none when `hide_chords`, and none on the song
   page. The song page has no A/B letters: its versions go by their labels.
-- The legend explains the «краска» / "colour" and «тянет в сторону» / "pull elsewhere" blocks only while one is on screen
+- Music terms, labels and which words to avoid, in both languages: `docs/guides/playground-glossary.md`.
+- The legend explains the "colour", "stop", "pull" and "pull elsewhere" blocks only while one is on screen
   (matched on `plain.en`). Chord names, when asked for, are the `symbol`.
 - The song view shows `steps[]` in order; `**` is stripped, and a step with `files` gets a player for each. A step
   shows its title, one line and its audio; `chosen`, `why`, `sound` and `alternatives` open on request.

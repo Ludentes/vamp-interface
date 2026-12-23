@@ -8,7 +8,7 @@ const screens = fileURLToPath(new URL("../test-results/screens/final/", import.m
 const SONG = { en: "umka-jazz-en", ru: "umka-jazz" };
 const WORD = {
   en: { play: "Play", pause: "Pause", names: "Show chord names", listen: /^Listen: /, bar: /^Bar/, more: "Read more", whole: "Play the whole song", fromStart: "Play the whole song from the start", firstBar: /^Bar 1 of /, answer: "Show the answer", hideAnswer: "Hide the answer", stop: /^Pause: / },
-  ru: { play: "Играть", pause: "Пауза", names: "Показать названия аккордов", listen: /^Послушать: /, bar: /^Такт/, more: "Подробнее", whole: "Играть всю песню", fromStart: "Сыграть всю песню сначала", firstBar: /^Такт 1 из /, answer: "Показать ответ", hideAnswer: "Скрыть ответ", stop: /^Пауза: / },
+  ru: { play: "Играть", pause: "Пауза", names: "Показать названия аккордов", listen: /^Послушать: /, bar: /^Такт/, more: "Подробнее", whole: "Играть всю песню", fromStart: "Играть всю песню с начала", firstBar: /^Такт 1 из /, answer: "Показать ответ", hideAnswer: "Скрыть ответ", stop: /^Пауза: / },
 };
 
 async function visit(page: Page, lang: "en" | "ru") {

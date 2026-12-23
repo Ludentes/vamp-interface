@@ -18,9 +18,9 @@ export const STEP_LINES: Record<string, Record<string, Text & { from: string }>>
       ru: "Куплеты в ми миноре, середина в соль мажоре.",
     },
     rhythm_picture: {
-      from: "its strong syllable keeps shifting",
-      en: "Swing, with a strong syllable that keeps moving in the first half of each verse line.",
-      ru: "Свинг; в первой половине каждой строки куплета сильный слог всё время смещается.",
+      from: "its stressed syllable keeps shifting",
+      en: "Swing, with a stressed syllable that keeps moving in the first half of each verse line.",
+      ru: "Свинг; в первой половине каждой строки куплета ударный слог всё время сдвигается.",
     },
     lyrics: {
       from: "Short phrases, the way people talk",
@@ -35,7 +35,7 @@ export const STEP_LINES: Record<string, Record<string, Text & { from: string }>>
     checks: {
       from: "a computer went through the written song",
       en: "A computer checked the written song syllable by syllable before anyone sang.",
-      ru: "Ещё до пения компьютер проверил записанную песню по слогам.",
+      ru: "Ещё до пения компьютер проверил ноты и слова песни по слогам.",
     },
     band: {
       from: "a piano and drums",
@@ -45,17 +45,17 @@ export const STEP_LINES: Record<string, Record<string, Text & { from: string }>>
     voice: {
       from: "A synthetic singer",
       en: "A synthetic singer: a sketch, not a performance.",
-      ru: "Поющая программа: набросок, а не выступление.",
+      ru: "Поющая программа: набросок, а не исполнение.",
     },
     sung_guide: {
       from: "The synthetic voice and the band mixed together",
       en: "The synthetic voice and the band together: the song as written.",
-      ru: "Синтезированный голос и ансамбль вместе: песня, как она записана.",
+      ru: "Синтезированный голос и ансамбль вместе: песня так, как она написана.",
     },
     recording: {
       from: "one of them was chosen",
       en: "A music model performed the song; one of its takes was chosen.",
-      ru: "Песню исполнила музыкальная модель; из дублей выбрали один.",
+      ru: "Песню исполнила музыкальная нейросеть; из дублей выбрали один.",
     },
   },
   // Sung in English, and read only on the English page: the Russian page plays the Russian song.
@@ -71,9 +71,9 @@ export const STEP_LINES: Record<string, Record<string, Text & { from: string }>>
       ru: "Verses in E minor, the middle in G major.",
     },
     rhythm_picture: {
-      from: "its strong syllable keeps shifting",
-      en: "Swing, with a strong syllable that keeps moving in the first half of each verse line.",
-      ru: "Swing, with a strong syllable that keeps moving in the first half of each verse line.",
+      from: "its stressed syllable keeps shifting",
+      en: "Swing, with a stressed syllable that keeps moving in the first half of each verse line.",
+      ru: "Swing, with a stressed syllable that keeps moving in the first half of each verse line.",
     },
     lyrics: {
       from: "Short phrases, the way people talk",

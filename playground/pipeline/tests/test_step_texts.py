@@ -86,7 +86,7 @@ def test_the_rhythm_step_says_where_the_shifted_syllables_really_land():
     stressed = [n["onset_q"] % 1 for n in ORIGINAL["melody"] if n["stressed"]][:4]
     assert [round(x, 1) for x in stressed] == [0.6, 0.0, 0.6, 0.0]
     chosen = STEPS["rhythm_picture"]["chosen"]
-    assert "чуть раньше следующего удара" in chosen["ru"] and "just ahead of a beat" in chosen["en"]
+    assert "чуть раньше следующей доли" in chosen["ru"] and "just ahead of a beat" in chosen["en"]
 
 
 def test_the_checks_step_promises_nothing_the_page_does_not_show():

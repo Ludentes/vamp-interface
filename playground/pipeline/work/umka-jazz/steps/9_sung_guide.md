@@ -1,5 +1,5 @@
-# Sung guide (en)
-# Пробное пение (ru)
+# The demo (en)
+# Демозапись (ru)
 
 ## Chosen (en)
 The synthetic voice and the band mixed together: the song as it is written, before a real performance.
@@ -19,4 +19,4 @@ It is the first chance to judge the whole song by ear, while changing it is stil
 
 ## Alternatives (ru)
 - Сразу делать готовую запись — слабая строка обнаружилась бы только там, и пришлось бы начинать заново
-- Судить по нотам — быстро, но бумага молчит, и неловкий звук легко пропустить
+- Судить по нотам — быстро, но бумага молчит, и неудачное место легко пропустить

@@ -197,8 +197,9 @@ describe("a lesson", () => {
   });
 
   it.each([
-    ["colour", "colour", "colour", /Colour: a chord there for its colour/],
-    ["pull elsewhere", "D", "pull elsewhere", /Pull elsewhere: a pull towards another chord/],
+    ["colour", "colour", "colour", /Colour: a chord there for its sound/],
+    ["stop", "colour", "stop", /Stop: a resting place/],
+    ["pull elsewhere", "D", "pull elsewhere", /Pull elsewhere \(a secondary dominant\): a pull towards another chord/],
   ])("explains “%s” only while such a block is on screen", async (_name, fn, plain, line) => {
     const song = fixtureSong();
     song.length_q = 32;

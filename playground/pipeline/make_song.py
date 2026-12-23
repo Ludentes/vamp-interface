@@ -146,7 +146,7 @@ def variants(recipe: Recipe) -> list[dict]:
                             original_lead=recipe.lead)
     out = [original, square]
     for to, name, label in (("IV", "dominant-iv", _label("No strong pull (subdominant)", "Без сильной тяги (субдоминанта)")),
-                            ("I", "dominant-i", _label("Home comes early", "Дом раньше времени"))):
+                            ("I", "dominant-i", _label("Home comes early", "Домой раньше времени"))):
         lead = drafts / f"{recipe.lead.stem}_{name.replace('-', '_')}.lead"
         lead.write_text(with_dominant(text, to), encoding="utf-8")
         out.append(export_variant(built(recipe, name, lead, recipe.base), lead, recipe.out, name, label,

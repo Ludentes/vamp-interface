@@ -3,7 +3,7 @@
 ## Chosen
 A one-minute song about a museum that wakes up for its guests with the help of Umka (say OOM-ka), the system that runs its screens and light.
 
-It has four parts. A verse (a part whose tune comes back), the same tune with new words, a different middle, and the verse again. The band plays alone for a moment before and after.
+It has four parts: a verse, the same tune with new words, a different middle, and the verse again. Musicians write this plan as AABA and call the middle a bridge, or middle eight. The band plays alone for a moment before and after.
 
 Each part shows one picture. One tablet runs the show and the old remotes can go. Someone walks in, the display cases glisten and the portraits start to talk. The internet drops and the videos keep rolling. The doors open at ten, and Umka wakes it all.
 

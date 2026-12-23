@@ -175,14 +175,15 @@ test("three versions: every label stays inside its key (ru)", async ({ page }) =
   await page.screenshot({ path: `${screens}three-ru-${page.viewportSize()!.width}.png`, animations: "disabled" });
 });
 
-// The exporter has three words for a pull. Every chord block of the test song is given each in turn.
+// The exporter has three words for a pull and one for a stop. Every chord block of the test song is given each in turn.
 for (const lang of ["en", "ru"] as const) {
-  test(`all three pull labels fit their blocks (${lang})`, async ({ page }) => {
+  test(`all pull and stop labels fit their blocks (${lang})`, async ({ page }) => {
     await prepare(page, lang);
     const labels = [
       { en: "pull", ru: "тянет" },
       { en: "pull home", ru: "тянет домой" },
       { en: "pull elsewhere", ru: "тянет в сторону" },
+      { en: "stop", ru: "остановка" },
     ];
     const song = JSON.parse(readFileSync(new URL("../public/songs/test-jazz/song.json", import.meta.url), "utf8"));
     for (const label of labels) {

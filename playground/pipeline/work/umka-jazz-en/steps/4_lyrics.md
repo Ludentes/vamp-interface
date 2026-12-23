@@ -1,7 +1,7 @@
 # Lyrics
 
 ## Chosen
-Short phrases, the way people talk, fitted to a rhythm that was already decided. The strong places fall on syllables you would stress anyway when speaking.
+Short phrases, the way people talk, fitted to a rhythm that was already decided. The accents fall on syllables you would stress anyway when speaking.
 
 Every picture stands for something Umka does. “Umka’s tablet runs the show”: one tablet instead of a drawer of remotes. “Portraits talk when you’re around”: a guest comes near and the story starts. “Videos keep right on rolling”: the screens play on when the internet drops. “Umka wakes them all for you”: lights and screens come on at a command.
 
