@@ -119,7 +119,7 @@ function Player({ song, baseUrl, lang }: { song: Song; baseUrl: string; lang: La
         <Slider
           thumbLabel={t.position}
           min={0}
-          max={song.bars * perBar}
+          max={song.length_q}
           step={1}
           value={[state.positionQ]}
           disabled={!usable}

@@ -12,10 +12,10 @@ describe("parseSong", () => {
   it("names every field that is absent or of the wrong type", () => {
     const song = JSON.parse(JSON.stringify(fixtureSong()));
     delete song.variants[0].chords[0].roman;
-    song.variants[1].stems.voice.length = "8";
+    song.variants[1].stems.voice.length_s = "8";
     song.bpm = undefined;
     expect(() => parseSong(song)).toThrow(
-      /bpm.*variants\[0\]\.chords\[0\]\.roman.*variants\[1\]\.stems\.voice\.length/s,
+      /bpm.*variants\[0\]\.chords\[0\]\.roman.*variants\[1\]\.stems\.voice\.length_s/s,
     );
   });
 

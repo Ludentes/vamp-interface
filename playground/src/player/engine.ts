@@ -77,9 +77,9 @@ export class PlayerEngine {
     };
   }
 
-  /** Length of the song in quarters, from its bar count and metre. */
+  /** Length of the song in quarters. */
   get durationQ(): number {
-    return this.song ? this.song.bars * quartersPerBar(this.song.metre) : 0;
+    return this.song?.length_q ?? 0;
   }
 
   subscribe(listener: () => void): () => void {
@@ -98,7 +98,7 @@ export class PlayerEngine {
     this.anchorQ = 0;
     this.emit();
 
-    const wanted = new Map<string, { part: Part; file: string; length: number }>();
+    const wanted = new Map<string, { part: Part; file: string; length_s: number }>();
     for (const variant of song.variants) {
       for (const part of PARTS) {
         const stem = variant.stems[part];
@@ -106,7 +106,7 @@ export class PlayerEngine {
       }
     }
     const decoded = await Promise.all(
-      [...wanted.values()].map(async (stem) => ({ ...stem, buffer: await this.decode(stem.file, stem.length) })),
+      [...wanted.values()].map(async (stem) => ({ ...stem, buffer: await this.decode(stem.file, stem.length_s) })),
     );
     if (load !== this.loadCount) return;
 

@@ -136,6 +136,12 @@ describe("playing", () => {
     expect(engine.state.positionQ).toBe(0);
   });
 
+  it("takes the song's length from length_q", async () => {
+    await engine.load({ ...fixtureSong(), length_q: 14 });
+    engine.seek(999);
+    expect(engine.state.positionQ).toBe(14);
+  });
+
   it("sets voice and band volume, and keeps it across a switch", () => {
     engine.play();
     engine.setGain("voice", 0.5);

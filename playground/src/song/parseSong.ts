@@ -26,16 +26,23 @@ export function parseSong(data: unknown): Song {
     if (Array.isArray(list)) list.forEach((item, i) => check(item, `${path}${key}[${i}].`));
   };
 
+  need(data, "", "id", "string");
+  need(data, "", "length_q", "number");
   need(data, "", "bpm", "number");
   need(data, "", "metre", "string");
   need(data, "", "bars", "number");
-  need(data, "", "sections", "array");
+  each(data, "", "sections", (section, at) => {
+    need(section, at, "name", "string");
+    need(section, at, "onset_q", "number");
+  });
   need(data, "", "steps", "array");
   each(data, "", "variants", (variant, at) => {
     need(variant, at, "id", "string");
     need(variant, at, "label", "text");
     need(variant, at, "changes", "object");
-    need(variant, at, "checks", "array");
+    each(variant, at, "checks", (check, c) => {
+      for (const lang of ["en", "ru"]) need(check, c, lang, "string");
+    });
     each(variant, at, "chords", (chord, c) => {
       need(chord, c, "onset_q", "number");
       need(chord, c, "symbol", "string");
@@ -53,7 +60,7 @@ export function parseSong(data: unknown): Song {
     for (const part of ["band", "voice"]) {
       const stem = need(stems, `${at}stems.`, part, "object");
       need(stem, `${at}stems.${part}.`, "file", "string");
-      need(stem, `${at}stems.${part}.`, "length", "number");
+      need(stem, `${at}stems.${part}.`, "length_s", "number");
     }
   });
   const variants = record(data).variants;

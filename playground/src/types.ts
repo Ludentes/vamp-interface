@@ -9,7 +9,7 @@ export interface Stem {
   /** Relative to the folder that holds song.json. */
   file: string;
   /** Seconds of audio in the file; a clearly shorter decode counts as cut short. */
-  length: number;
+  length_s: number;
 }
 
 export interface Chord {
@@ -34,14 +34,23 @@ export interface Variant {
   chords: Chord[];
   melody: Note[];
   stems: Record<Part, Stem>;
-  checks: unknown[];
+  /** What the composer's validators say about this variant, in plain words. */
+  checks: Text[];
+}
+
+export interface Section {
+  name: string;
+  onset_q: number;
 }
 
 export interface Song {
+  id: string;
+  /** Length of every variant, in quarters. */
+  length_q: number;
   bpm: number;
   /** "4/4" */
   metre: string;
-  sections: unknown[];
+  sections: Section[];
   bars: number;
   variants: Variant[];
   steps: unknown[];
