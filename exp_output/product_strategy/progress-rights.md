@@ -1,0 +1,5 @@
+- inventory of components done (build/guide/stages_audio, jazz scripts, playground, voicebank dirs)
+- licences fetched; Awata bundle vocoder = openvpi CC BY-NC-SA 4.0; next law
+- law pages fetched
+- law done (US/EU/RU), writing report
+- sources saved; report returned to caller

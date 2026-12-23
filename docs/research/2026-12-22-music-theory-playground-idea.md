@@ -42,7 +42,8 @@ Status: an idea, not designed. Next steps are a prior-art scan, then brainstormi
   the symbolic and guide layers. The ACE layer is for hearing the result as a song, seed-matched.
 - **ACE's word and band problems** (`2026-12-22-ace-cover-input-math.md`) limit the "final song" step for band
   styles today.
-- **Licences:** ACE-Step 1.5 MIT, Awata commercial use allowed. Oktyabrina still needs its author's permission.
+- **Licences:** ACE-Step 1.5 MIT. Awata: its author allows commercial use, but its vocoder and part of its training
+  data do not (corrected 2026-12-23, `docs/research/2026-12-23-rights-check-pipeline-output.md`). Oktyabrina still needs its author's permission.
 
 ## Prior art (2026-12-22, `2026-12-22-theory-playground-prior-art.md`)
 

@@ -441,3 +441,15 @@ Workarounds we should not need, kept here so they are ready if the main route st
 
 Kirill: come back to it once all other tasks are done. Everything, including the list of next steps, is in *Parked* at the
 end of `docs/research/2026-12-23-product-strategy-playground-to-jingles.md`.
+
+## Guide voice is not clear for selling (found 2026-12-23)
+
+Report: `docs/research/2026-12-23-rights-check-pipeline-output.md`. Checked against the installed files: Awata's vocoder is
+`pc_nsf_hifigan_44.1k_hop512_128bin_2025.02` (CC BY-NC-SA 4.0), and its readme lists CSD, M4Singer and Tohoku Kiritan.
+
+- Private work and listening go on with Awata. **Nothing sung by Awata, or covered from an Awata guide, is sold.**
+- **Before the playground goes online:** change the voice, or decide knowingly that it stays strictly non-commercial. Add
+  a credits page (voice, Salamander piano by Alexander Holm, fonts, libraries) and a note that the songs are AI-made.
+- **Replacement to test:** CHiAKi, whose terms allow paid work and use as a guide, with credit. Known problem from our
+  RU test: it loses words and sounds buzzy. It may matter less now that the covers start from a noised guide: retest.
+- SongEval and MuQ are non-commercial too, even as checks: leave them out of any paid service.
