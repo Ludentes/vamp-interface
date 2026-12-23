@@ -453,3 +453,11 @@ Report: `docs/research/2026-12-23-rights-check-pipeline-output.md`. Checked agai
 - **Replacement to test:** CHiAKi, whose terms allow paid work and use as a guide, with credit. Known problem from our
   RU test: it loses words and sounds buzzy. It may matter less now that the covers start from a noised guide: retest.
 - SongEval and MuQ are non-commercial too, even as checks: leave them out of any paid service.
+
+## Playground languages (Kirill, 2026-12-23)
+
+"Let's add i18n to our playground. Ru and Eng for now." State before this: all interface, lesson and step texts exist in
+both languages, chosen from the browser and switchable. Gaps: the browser tab title is always English, and the English
+pages quote and show the sung words in Cyrillic only. Being fixed now: Latin syllables, meanings, a translation of the song.
+
+Not decided: whether English visitors should get a song sung in English. It would need its own words, guide and takes.
