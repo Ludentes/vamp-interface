@@ -34,8 +34,9 @@ folder of `song.json`. All stems start at time zero.
   `steps[]`.
 - `variants[]`: `id`, `label` (`en`, `ru`), `changes` (`{}` for the original, else `decision`, `from`, `to`),
   `chords[]` (`onset_q`, `symbol`, `roman`, `function`: `T`, `S`, `D`, `colour`, `passing`, `embellishing`; `plain`
-  (`en`, `ru`: home, away, pull home, pull elsewhere, colour, passing, ornament; a dominant pulls home only when in
-  this variant it goes to the local tonic chord, also when that tonic is itself a seventh chord, as the blues' I7 is; a
+  (`en`, `ru`: home, away, pull home, pull, pull elsewhere, colour, passing, ornament; a dominant says "pull home" only when in
+  this variant it goes to the local tonic chord, else "pull" if it is the key's own dominant and "pull elsewhere" if
+  it is another chord's, also when that tonic is itself a seventh chord, as the blues' I7 is; a
   tonic in second inversion is not home yet, and the chord after it decides); `arrival`, only on the chords of a way home: `role` (`prepare`, `approach`, `home`), `key` (the home
   chord's), `roman` (in that key)),
   `melody[]` (`onset_q`, `dur_q`, `pitch` MIDI, `syllable`, `stressed`), `stems` (`band`, `voice`: `file`,

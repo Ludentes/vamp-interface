@@ -2,8 +2,9 @@
 
     .venv-music/bin/python -m playground.pipeline.make_song
 
-The sung builds of the original and the square draft come from the pipeline run of 2026-12-23 and are only read. The
-dominant variants keep the melody, so they keep the original's voice: only their bands are built. The step texts a
+The sung builds of the original and the square draft come from the pipeline run of 2026-12-23 and are only read: their
+dry vocal and key are reused, and every band is built here. The dominant variants keep the melody, so they keep the
+original's voice. The step texts a
 visitor reads are `work/umka-jazz/steps/`; the run record is `work/umka-jazz/run.json`.
 
 The last step, "The finished recording", appears once its audio is given:
@@ -37,21 +38,35 @@ def _label(en: str, ru: str) -> dict[str, str]:
     return {"en": en, "ru": ru}
 
 
+def built(name: str, lead: Path, base: Path) -> Path:
+    """This song's own band for `lead` (today's composer), under the dry vocal of the sung build `base`."""
+    build_dir = WORK / "builds" / name
+    build_band(lead, build_dir, base)
+    return build_dir
+
+
 def variants() -> list[dict]:
     text = LEAD.read_text(encoding="utf-8")
     check_same_except(text, SQUARE.read_text(encoding="utf-8"), "rhythm")
-    original = export_variant(BASE, LEAD, OUT, "original", _label("As written", "Как написано"), {})
-    square = export_variant(SQUARE_BUILD, SQUARE, OUT, "square", _label("Stresses on the beat", "Ударения точно в долю"),
+    drafts = WORK / "drafts"
+    drafts.mkdir(parents=True, exist_ok=True)
+    copies = {}
+    for name, source in (("original", LEAD), ("square", SQUARE)):   # the build writes beside its draft
+        copies[name] = WORK / "builds/drafts" / source.name   # git-ignored: they only repeat the sources
+        copies[name].parent.mkdir(parents=True, exist_ok=True)
+        copies[name].write_text(source.read_text(encoding="utf-8"), encoding="utf-8")
+    original = export_variant(built("original", copies["original"], BASE), LEAD, OUT, "original",
+                              _label("As written", "Как написано"), {})
+    square = export_variant(built("square", copies["square"], SQUARE_BUILD), SQUARE, OUT, "square",
+                            _label("Stresses on the beat", "Ударения точно в долю"),
                             {"decision": "rhythm", "from": "off the beat", "to": "on the beat"}, original_lead=LEAD)
     out = [original, square]
     for to, name, label in (("IV", "dominant-iv", _label("Home, gently", "Домой мягко")),
                             ("I", "dominant-i", _label("Home early", "Дом раньше времени"))):
-        lead = WORK / "drafts" / f"jazz_ru_v5_{name.replace('-', '_')}.lead"
-        lead.parent.mkdir(parents=True, exist_ok=True)
+        lead = drafts / f"jazz_ru_v5_{name.replace('-', '_')}.lead"
         lead.write_text(with_dominant(text, to), encoding="utf-8")
-        build_dir = WORK / "builds" / name
-        build_band(lead, build_dir, BASE)
-        out.append(export_variant(build_dir, lead, OUT, name, label, {"decision": "dominant", "from": "V", "to": to},
+        out.append(export_variant(built(name, lead, BASE), lead, OUT, name, label,
+                                  {"decision": "dominant", "from": "V", "to": to},
                                   voice_from=original, original_lead=LEAD))
     return out
 
@@ -76,17 +91,18 @@ def main(argv: list[str] | None = None) -> None:
     take = recording(parser.parse_args(argv).recording)
     made = variants()
     original = made[0]
-    midi = render_midi_steps(BASE, OUT / "steps")
-    master = BASE / "final" / f"{BASE.name}.flac"
+    own = WORK / "builds/original"
+    midi = render_midi_steps(own, OUT / "steps")
+    master = own / "final" / f"{LEAD.stem}.flac"   # the build names its files after the draft
     encode(master, OUT / "steps/sung.m4a")
     band, voice = OUT / original["stems"]["band"]["file"], OUT / original["stems"]["voice"]["file"]
     playable = {"key_and_chords": [midi["chords"]], "rhythm_picture": [midi["rhythm"]], "melody": [midi["melody"]],
                 "band": [band], "voice": [voice], "sung_guide": [OUT / "steps/sung.m4a"]}
-    stems = BASE / "final/stems"
+    stems = own / "final/stems"
     artefacts = {"idea_and_form": [], "key_and_chords": [LEAD, midi["chords"]], "rhythm_picture": [SQUARE, midi["rhythm"]],
                  "lyrics": [REWRITE / "umka_jazz_v5.ru.txt"], "melody": [midi["melody"]],
-                 "band": [stems / f"{BASE.name}_piano.flac", stems / f"{BASE.name}_drums.flac"],
-                 "voice": [stems / f"{BASE.name}_vocal.flac"], "sung_guide": [master]}
+                 "band": [stems / f"{LEAD.stem}_piano.flac", stems / f"{LEAD.stem}_drums.flac"],
+                 "voice": [stems / f"{LEAD.stem}_vocal.flac"], "sung_guide": [master]}
     meta = {"title": _label("The museum wakes", "Музей просыпается"), "language": "ru", "style": "jazz_standard",
             "key": "Em", "bpm": original["bpm"], "metre": original["metre"],
             "commit": subprocess.run(["git", "rev-parse", "HEAD"], cwd=REPO, capture_output=True, text=True,

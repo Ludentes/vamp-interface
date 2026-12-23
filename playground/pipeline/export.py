@@ -32,7 +32,8 @@ def _text(en: str, ru: str) -> dict[str, str]:
     return {"en": en, "ru": ru}
 
 
-PULL_HOME, PULL_ELSEWHERE = _text("pull home", "тянет домой"), _text("pull elsewhere", "тянет в сторону")
+PULL_HOME, PULL = _text("pull home", "тянет домой"), _text("pull", "тянет")   # PULL: home is put off
+PULL_ELSEWHERE = _text("pull elsewhere", "тянет в сторону")                  # another chord's dominant
 PLAIN = {"T": _text("home", "дом"), "S": _text("away", "в пути"),   # "D" by where the chord goes: _chords
          "colour": _text("colour", "краска"), "passing": _text("passing", "проходящий"),
          "embellishing": _text("ornament", "украшение")}
@@ -151,12 +152,13 @@ def _arrival_marks(built: Spec, original: Spec) -> dict[int, dict]:
 
 def _chords(built: Spec, original: Spec) -> list[dict]:
     """The variant's `chords[]`. A dominant pulls home when, in this variant, its run goes to the local tonic (in the
-    key in force there); any other dominant, or one that goes nowhere, pulls elsewhere."""
+    key in force there). Otherwise the key's own dominant just pulls, and another chord's pulls elsewhere."""
     readings = built.readings()
     home = {j for i in arrival_indices(built) for j in range(run_start(readings, i), i + 1)}
     marks = _arrival_marks(built, original)
     return [{"onset_q": c.time, "symbol": c.symbol, "roman": r.figure, "function": r.function,
-             "plain": dict(PLAIN[r.function] if r.function != "D" else PULL_HOME if i in home else PULL_ELSEWHERE)}
+             "plain": dict(PLAIN[r.function] if r.function != "D" else PULL_HOME if i in home
+                           else PULL_ELSEWHERE if "/" in r.figure else PULL)}
             | ({"arrival": marks[i]} if i in marks else {})
             for i, (c, r) in enumerate(zip(built.chords, readings))]
 

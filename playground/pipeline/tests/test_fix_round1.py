@@ -276,9 +276,15 @@ def pulls(chords):
 
 def test_a_dominant_says_whether_it_pulls_home_or_elsewhere():
     got = rows(lead("A7 | Dm7 | G7 | Cmaj7 | G7"))
-    assert pulls(got) == [("A7", "pull elsewhere"), ("G7", "pull home"), ("G7", "pull elsewhere")]   # last: nowhere
+    assert pulls(got) == [("A7", "pull elsewhere"), ("G7", "pull home"), ("G7", "pull")]   # last: nowhere
     assert got[2]["plain"] == {"en": "pull home", "ru": "тянет домой"}
     assert got[0]["plain"] == {"en": "pull elsewhere", "ru": "тянет в сторону"}
+
+
+def test_the_home_dominant_that_home_does_not_follow_pulls_without_getting_there():
+    got = rows(lead("G7 | Am7 | A7 | Dm7 G7 | Cmaj7"))
+    assert pulls(got) == [("G7", "pull"), ("A7", "pull elsewhere"), ("G7", "pull home")]
+    assert got[0]["plain"] == {"en": "pull", "ru": "тянет"}
 
 
 def test_a_held_dominant_pulls_home_on_every_chord_of_the_run():
@@ -294,7 +300,7 @@ def test_across_a_key_change_the_pull_is_judged_in_the_arrivals_key():
 def test_the_new_songs_dominant_variants_have_no_pull_home(to):
     text = V2.read_text(encoding="utf-8")
     assert any(p == "pull home" for _, p in pulls(rows(text)))
-    assert {p for _, p in pulls(rows(with_dominant(text, to), text))} <= {"pull elsewhere"}
+    assert "pull home" not in {p for _, p in pulls(rows(with_dominant(text, to), text))}
 
 
 @pytest.mark.parametrize("to", [None, "IV"])
@@ -324,7 +330,7 @@ def test_the_title_comes_from_the_run_record(new_song, tmp_path):
 def test_a_second_inversion_tonic_is_not_home():
     text = lead("G7 | C/G | Am7")
     assert arrivals(text) == []
-    assert pulls(rows(text)) == [("G7", "pull elsewhere")]
+    assert pulls(rows(text)) == [("G7", "pull")]
     with pytest.raises(VariantError, match="no dominant"):
         with_dominant(text, "IV")
 
