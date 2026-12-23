@@ -17,6 +17,7 @@ how the mistake below happened.
 | Seeds | The 8 production seeds per cell, ranked by `exp_output/ace_ru_cover/scripts/picks.py` (no skipped line, validated gates, kappa, provisional gates) | Single-seed losses (hook lines, clicks) are common; ranking handles them | `picks.py` does not see dropouts: check them by hand until it does |
 | Cover strength | cs 1.0 | All production runs | — |
 | Lyric form | `--lyric-mode acute` (RU stress marks) | `2026-12-21-ace-ru-cover-noised-start.md` | — |
+| Borrowed words with a hard «е» (RU) | Add the stem to `scripts/music_spec/pronounce_ru.py` before building the guide; guide singer and ACE both follow it | Kirill heard «флешки» sung with a soft «л» (`docs/research/2026-12-23-long-vowels-and-barks.md`, *Kirill's verdict*). Word scoring cannot hear it | The list holds only words someone has checked |
 | Caption | Descriptive genre words in the dry style of `capA_dry` (no reverb or ambience words); no artist names | Dry caption reduces ringing; a drier caption does not recover notes, so keep the genre words (electro-swing) | — |
 | ACE time signature | "4" for 4/4 songs | Production covers | — |
 | RU guide voice | Awata, pexp60fixvib | Kirill's listening: "decent" vs "very synthetic" baseline (`2026-12-21-guide-pitch-ru-vowel-fix.md`) | Oktyabrina measures slightly better, but needs its author's permission for commercial use, its B variant drops the bridge, and its listening is pending (`2026-12-21-guide-singers-ru.md`) |

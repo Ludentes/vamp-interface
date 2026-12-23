@@ -135,3 +135,19 @@ Rule: run the dropout check on the guide before any cover. "No bass" is a jazz s
 - The bursts before blues phrases are breaths: the dry guide voice has them at the same moments, 33-39 dBFS down.
 - Weak spot: «Завис киоск, и где искать» is misheard in every take read (one consonant chain, «ск, и г»). A fix to try:
   «но где искать».
+
+## Kirill's verdict on the listening set, 2026-12-23
+
+- **Jazz A** (v6d_s7, displaced accents) and **jazz C** (v5sq_s2, all accents on beats): likes both. Possible minor
+  artifacts, "but that might as well be playback". The new rhythm picture is accepted; long vowels and barks were not
+  mentioned.
+- **Blues B** (b3f_s3): "very good". This is the reference take for the blues.
+- **«Флешки» is mispronounced**: it must be said with a hard consonant, «флэшки».
+
+Cause of the last one, confirmed in both readers: the guide singer was given `f ly e sh ky x` (soft л), and ACE was given
+the text «фле́шки». Fix 844bebfd: a small list of such words (`scripts/music_spec/pronounce_ru.py`); the singer gets
+`f l e`, ACE gets «флэ́шки», and the lyric files, the score, the page and the word scoring keep the normal spelling. Other
+borrowed words in the two songs («планшете», «музей», «портрет») were checked and are read correctly.
+
+Not proven: that the recognisers would have caught this. Word recall counts «флешки» as right either way, so hard and soft
+consonants stay a listening check.
