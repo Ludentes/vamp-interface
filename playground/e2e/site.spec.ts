@@ -101,7 +101,7 @@ for (const lang of ["en", "ru"] as const) {
 
     const found = new Set<string>();
     const versions = page.locator(".version-key");
-    await expect(versions).toHaveCount(4);
+    await expect(versions).toHaveCount(5);
     for (const names of [false, true]) {
       if (names) await page.getByRole("button", { name: word.names }).click();
       for (let v = 0; v < 4; v++) {
@@ -124,7 +124,7 @@ for (const lang of ["en", "ru"] as const) {
     expect(errors).toEqual([]);
   });
 
-  for (const id of ["dominant", "syncopation"]) {
+  for (const id of ["home", "dominant", "syncopation"]) {
     test(`the ${id} lesson: every answer, the score and Try it yourself (${lang})`, async ({ page }) => {
       test.setTimeout(90_000);
       const { errors, shot, word } = await visit(page, lang);

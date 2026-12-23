@@ -1,0 +1,61 @@
+import json
+
+import numpy as np
+import pytest
+
+from playground.pipeline import make_song
+from playground.pipeline.export import _stem
+from playground.pipeline.tests.test_lessons import decode
+from playground.pipeline.voice import SpliceError, splice
+
+SR = 8000
+
+
+def score(last):
+    pitches = [67, last, 67, 67]
+    return {"bpm": 60, "vocal": [{"kind": "word", "onset_q": t, "dur_q": 1.0, "pitch": p, "syllable": "la"}
+                                 for t, p in zip((1, 2, 4, 5), pitches)]}
+
+
+def voice(freq, gap=0.0):
+    t = np.arange(7 * SR) / SR
+    sings = ((t >= 1) & (t < 3)) | ((t >= 4) & (t < 6))
+    return (np.sin(2 * np.pi * freq * t) * np.where(sings, 1.0, gap))[:, None]
+
+
+def test_only_the_changed_phrase_comes_from_the_second_recording():
+    a, b = voice(200), voice(300)
+    out, [(start, end)] = splice(a, b, SR, score(64), score(66))
+    assert start <= SR and 3 * SR <= end <= 4 * SR
+    assert np.array_equal(out[SR:3 * SR], b[SR:3 * SR]) and np.array_equal(out[4 * SR:], a[4 * SR:])
+
+
+def test_nothing_changed_and_nowhere_to_cut_are_refused():
+    with pytest.raises(SpliceError, match="no sung note changed"):
+        splice(voice(200), voice(300), SR, score(64), score(64))
+    with pytest.raises(SpliceError, match="no silence"):
+        splice(voice(200, gap=1.0), voice(300, gap=1.0), SR, score(64), score(66))
+
+
+def test_a_build_folder_with_an_older_songs_stems_gives_this_songs(tmp_path):
+    """The Russian site once sang an older version's words: both versions' files were in the folder."""
+    (tmp_path / "logs").mkdir()
+    (tmp_path / "logs/score.json").write_text(json.dumps({"draft": "drafts/song_v6.abc"}))
+    (tmp_path / "final/stems").mkdir(parents=True)
+    for name in ("song_v5", "song_v6"):
+        (tmp_path / f"final/stems/{name}_vocal.flac").touch()
+    assert _stem(tmp_path, "vocal").name == "song_v6_vocal.flac"
+    assert _stem(tmp_path, "drums") is None
+
+
+@pytest.mark.parametrize("song", ["umka-jazz", "umka-jazz-en"])
+@pytest.mark.parametrize("variant", ["original", "square", "open-end"])
+def test_the_shipped_voice_is_the_one_this_recipe_sings(song, variant):
+    recipe = make_song.load_recipe(song)
+    lead = {"original": recipe.lead, "square": recipe.square, "open-end": recipe.open}[variant]
+    stem = recipe.work / "builds" / variant / "final/stems" / f"{lead.stem}_vocal.flac"
+    if not stem.is_file():
+        pytest.skip("the builds are only on the computer where the song was made")
+    a, b = (decode(p).mean(axis=1) for p in (stem, recipe.out / f"{variant}_voice.m4a"))
+    n = min(len(a), len(b))
+    assert np.corrcoef(a[:n], b[:n])[0, 1] > 0.99

@@ -2,8 +2,9 @@ from pathlib import Path
 
 import pytest
 
+from playground.pipeline import make_song
 from playground.pipeline.variants import (Arrival, VariantError, arrivals, check_same_except, lead_spec,
-                                          with_dominant)
+                                          with_dominant, with_open_endings)
 from scripts.music_spec.compose import build, parse_lead
 
 REPO = Path(__file__).resolve().parents[3]
@@ -92,3 +93,30 @@ def test_chords_field_refuses_a_melody_change():
     with pytest.raises(VariantError, match="note"):
         check_same_except(JAZZ, JAZZ.replace("мы:C4:1 вхо:D4:5", "мы:C4:2 вхо:D4:4", 1), "chords")
     assert parse_lead(JAZZ)
+
+
+def sung(text):
+    return [(length, pitch, syllable) for length, pitch, syllable, _ in parse_lead(text)[2]]
+
+
+@pytest.mark.parametrize("song", ["umka-jazz", "umka-jazz-en"])
+def test_open_endings_move_only_the_last_note_of_each_verse_one_step_up(song):
+    text = make_song.load_recipe(song).lead.read_text(encoding="utf-8")
+    out = with_open_endings(text)
+    changed = [(a, b) for a, b in zip(sung(text), sung(out), strict=True) if a != b]
+    assert len(changed) == 3
+    for (la, pa, sa), (lb, pb, sb) in changed:
+        assert (la, sa) == (lb, sb) and (pa, pb) == ("=G", "=A")          # in the draft's G minor
+    assert [line for line in text.splitlines() if "chords:" in line] == [line for line in out.splitlines() if "chords:" in line]
+
+
+def test_a_draft_whose_lines_never_end_on_home_is_refused():
+    text = make_song.load_recipe("umka-jazz-en").lead.read_text(encoding="utf-8")
+    with pytest.raises(VariantError, match="no line ends on the home note"):
+        with_open_endings(with_open_endings(text))
+
+
+def test_the_endings_field_refuses_any_other_note():
+    text = make_song.load_recipe("umka-jazz-en").lead.read_text(encoding="utf-8")
+    with pytest.raises(VariantError, match="note or rest 2 "):
+        check_same_except(text, with_open_endings(text).replace("rise:Bb4", "rise:C5", 1), "endings")

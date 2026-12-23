@@ -64,6 +64,17 @@ def test_dominant_focus_has_a_pull_home_and_ends_on_home():
         assert [c for c in focus(data, other)[0]["chords"] if start <= c["onset_q"] < end][-1]["plain"]["en"] == "home"
 
 
+def test_the_home_lesson_changes_only_the_last_note_of_each_verse():
+    a, b = (next(v for v in SONG["variants"] if v["id"] == i) for i in lesson("home")["variants"])
+    moved = [(x, y) for x, y in zip(a["melody"], b["melody"], strict=True) if x != y]
+    assert [int(x["onset_q"] // 4) + 1 for x, _ in moved] == [10, 18, 34]
+    assert all(x | {"pitch": y["pitch"]} == y and (x["pitch"], y["pitch"]) == (64, 66) for x, y in moved)
+    assert a["chords"] == b["chords"] and a["stems"]["band"] == b["stems"]["band"]
+    ends = [n["pitch"] for n in a["melody"]]
+    assert (ends.count(64), len(ends)) == (12, 122) and all("12" in t and "122" in t for t in
+                                                             lesson("home")["explanation"][3]["text"].values())
+
+
 def shifted(first_bar, last_bar):
     """The stressed syllables of those bars that start elsewhere in `square`."""
     a, b = (next(v for v in SONG["variants"] if v["id"] == i) for i in ("original", "square"))

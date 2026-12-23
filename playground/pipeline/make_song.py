@@ -1,11 +1,11 @@
-"""Export a song of the lessons to `public/songs/<id>`: `original`, `square`, `dominant-iv`, `dominant-i`.
+"""Export a song of the lessons to `public/songs/<id>`: `original`, `square`, `dominant-iv`, `dominant-i`, `open-end`.
 
     .venv-music/bin/python -m playground.pipeline.make_song                      # umka-jazz, sung in Russian
     .venv-music/bin/python -m playground.pipeline.make_song --song umka-jazz-en  # the same song sung in English
 
 A song is described by `work/<id>/recipe.json`: its title ({en, ru}), language, key, style, voice settings, lead
-sheets (as written and with the square rhythm), lyrics file, and the sung builds of those two leads (`builds`, `base`,
-`square_base`), paths from the repo root. The builds are only read: their dry vocal and key are reused, and every band
+sheets (as written, with the square rhythm, and with verses that do not end on home), lyrics file, and the sung builds
+of those leads (`builds`, `base`, `square_base`, `open_base`), paths from the repo root. The builds are only read: their dry vocal and key are reused, and every band
 is built here. The dominant variants keep the melody, so they keep the original's voice. The step texts a visitor reads
 are `work/<id>/steps/`; the run record is `work/<id>/run.json`. A second song names the first in `same_form_as`: it
 must keep its variants, bars, sections and chords, because the lessons' bar numbers serve both.
@@ -31,7 +31,8 @@ from playground.pipeline.export import SHARED, ExportError, encode, export_song,
 from playground.pipeline.make_test_song import build_band
 from playground.pipeline.render_steps import render_midi_steps
 from playground.pipeline.run_record import parse_step, write_run
-from playground.pipeline.variants import check_same_except, with_dominant
+from playground.pipeline.variants import check_same_except, with_dominant, with_open_endings
+from playground.pipeline.voice import spliced_base
 from scripts.music_spec.lyrics import norm
 
 REPO = Path(__file__).resolve().parents[2]
@@ -53,9 +54,11 @@ class Recipe:
     voice_config: Path
     lead: Path
     square: Path
+    open: Path
     lyrics: Path
     base: Path
     square_base: Path
+    open_base: Path
     same_form_as: str | None
 
 
@@ -70,8 +73,9 @@ def load_recipe(song_id: str, works: Path = WORKS) -> Recipe:
     try:
         return Recipe(id=song_id, work=works / song_id, out=SONGS / song_id, title=title, language=data["language"],
                       key=data["key"], style=data["style"],
-                      **{k: REPO / data[k] for k in ("voice_config", "lead", "square", "lyrics")},
+                      **{k: REPO / data[k] for k in ("voice_config", "lead", "square", "open", "lyrics")},
                       base=REPO / data["builds"] / data["base"], square_base=REPO / data["builds"] / data["square_base"],
+                      open_base=REPO / data["builds"] / data["open_base"],
                       same_form_as=data.get("same_form_as"))
     except KeyError as e:
         raise SystemExit(f"make_song: {path}: the recipe has no {e.args[0]!r}") from None
@@ -115,10 +119,12 @@ def respell(melody: list[dict], lyrics: str) -> None:
 def variants(recipe: Recipe) -> list[dict]:
     text = recipe.lead.read_text(encoding="utf-8")
     check_same_except(text, recipe.square.read_text(encoding="utf-8"), "rhythm")
+    if recipe.open.read_text(encoding="utf-8") != with_open_endings(text):
+        raise ExportError(f"{recipe.open} is not {recipe.lead} with open endings")
     drafts = recipe.work / "drafts"
     drafts.mkdir(parents=True, exist_ok=True)
     copies = {}
-    for name, source in (("original", recipe.lead), ("square", recipe.square)):   # the build writes beside its draft
+    for name, source in (("original", recipe.lead), ("square", recipe.square), ("open-end", recipe.open)):   # the build writes beside its draft
         copies[name] = recipe.work / "builds/drafts" / source.name   # git-ignored: they only repeat the sources
         copies[name].parent.mkdir(parents=True, exist_ok=True)
         copies[name].write_text(source.read_text(encoding="utf-8"), encoding="utf-8")
@@ -136,6 +142,12 @@ def variants(recipe: Recipe) -> list[dict]:
         out.append(export_variant(built(recipe, name, lead, recipe.base), lead, recipe.out, name, label,
                                   {"decision": "dominant", "from": "V", "to": to},
                                   voice_from=original, original_lead=recipe.lead))
+    # The voice is the original's, except in the phrases whose last note moved.
+    sung = spliced_base(recipe.base, recipe.open_base, recipe.work / "builds/open_voice")
+    out.append(export_variant(built(recipe, "open-end", copies["open-end"], sung), recipe.open, recipe.out, "open-end",
+                              _label("Verses stop short of home", "Куплеты не доходят до дома"),
+                              {"decision": "ending", "from": "the home note", "to": "the next note up"},
+                              original_lead=recipe.lead))
     for variant in out:
         respell(variant["melody"], recipe.lyrics.read_text(encoding="utf-8"))
     return out
@@ -188,7 +200,7 @@ def main(argv: list[str] | None = None) -> None:
         return
     try:
         take = recording(args.recording, recipe.work)
-        for build_dir in (recipe.base, recipe.square_base):
+        for build_dir in (recipe.base, recipe.square_base, recipe.open_base):
             if not (build_dir / "audio/vocal_dry.wav").is_file():
                 raise FileNotFoundError(f"no sung build at {build_dir}")
     except FileNotFoundError as e:
@@ -222,7 +234,7 @@ def main(argv: list[str] | None = None) -> None:
         artefacts["recording"] = [take]
         folders.append(recipe.work / "final")
     record = write_run(recipe.work, meta, folders, artefacts)
-    print(export_song(recipe.id, made, page_steps(record, playable, recipe.out), recipe.out, ["original", "square"],
+    print(export_song(recipe.id, made, page_steps(record, playable, recipe.out), recipe.out, ["original", "square", "open-end"],
                       run=record))
 
 

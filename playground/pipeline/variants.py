@@ -181,6 +181,31 @@ def with_dominant(lead_text: str, to: Literal["IV", "I"]) -> str:
     return out
 
 
+def with_open_endings(lead_text: str) -> str:
+    """The lead with the last note of each sung line that ends on the home note (of the key in force) moved to the next
+    note up in the key. Chords, words, rhythm and every other note stay."""
+    key, lines, moved = None, lead_text.splitlines(keepends=True), 0
+    for li, raw in enumerate(lines):
+        declared = re.match(r"\s*key:\s*([^#\n]*(?:#\S[^#\n]*)*)", raw)
+        if declared:
+            key = parse_key(declared.group(1).strip())
+        if raw.lstrip().startswith(("%", "#")):
+            continue
+        sung = list(re.finditer(r"(?<!\S)[^\s:]+:([A-G](?:bb|##|b|#|n)?)(\d):[\d/]+(?!\S)", raw))
+        if not sung or key is None or name_pc(sung[-1].group(1)) != name_pc(key.tonic):
+            continue
+        last = sung[-1]
+        up = min((pc - name_pc(key.tonic)) % 12 for pc in key.names if pc != name_pc(key.tonic) % 12)
+        midi = 12 * (int(last.group(2)) + 1) + name_pc(last.group(1)) + up
+        lines[li] = raw[:last.start(1)] + key.spell(midi) + raw[last.end(2):]
+        moved += 1
+    if not moved:
+        raise VariantError("no line ends on the home note in this draft: there is nothing to change")
+    out = "".join(lines)
+    check_same_except(lead_text, out, "endings")
+    return out
+
+
 def _first_difference(what: str, a: list, b: list) -> None:
     for i, (x, y) in enumerate(zip(a, b)):
         if x != y:
@@ -189,10 +214,11 @@ def _first_difference(what: str, a: list, b: list) -> None:
         raise VariantError(f"{what} count differs: {len(a)} became {len(b)}")
 
 
-def check_same_except(a: str, b: str, field: Literal["chords", "rhythm"]) -> None:
+def check_same_except(a: str, b: str, field: Literal["chords", "rhythm", "endings"]) -> None:
     """Raise VariantError naming the first difference between two leads outside `field`. "rhythm" allows only the
-    onsets and lengths of notes and rests; "chords" allows only the chord lines."""
-    if field not in ("chords", "rhythm"):
+    onsets and lengths of notes and rests; "chords" allows only the chord lines; "endings" allows only the pitch of the
+    last sung note of a lyric line."""
+    if field not in ("chords", "rhythm", "endings"):
         raise VariantError(f"unknown field {field!r}")
     head_a, sec_a, ev_a, chords_a, keys_a = parse_lead(a)
     head_b, sec_b, ev_b, chords_b, keys_b = parse_lead(b)
@@ -208,6 +234,13 @@ def check_same_except(a: str, b: str, field: Literal["chords", "rhythm"]) -> Non
             raise VariantError("the draft is identical to the original: no chord differs")
         return
     _first_difference("chord bar", [c.split() for c in chords_a], [c.split() for c in chords_b])
+    if field == "endings":
+        last = {e[3]: i for i, e in enumerate(ev_a) if e[1] is not None}      # lyric line -> its last sung event
+        held = [e if i not in last.values() else (e[0], None, *e[2:]) for i, e in enumerate(ev_a)]
+        _first_difference("note or rest", held, [e if i not in last.values() else (e[0], None, *e[2:]) for i, e in enumerate(ev_b)])
+        if ev_a == ev_b:
+            raise VariantError("the draft is identical to the original: no ending differs")
+        return
     sung_a, sung_b = [e for e in ev_a if e[1] is not None], [e for e in ev_b if e[1] is not None]
     for i, ((_, pa, sa, la), (_, pb, sb, lb)) in enumerate(zip(sung_a, sung_b)):
         for what, x, y in (("pitch", pa, pb), ("syllable", sa, sb), ("lyric line", la, lb)):

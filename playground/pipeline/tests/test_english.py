@@ -12,7 +12,7 @@ from playground.pipeline.run_record import parse_step
 PUBLIC = Path(__file__).resolve().parents[2] / "public"
 WORK = make_song.WORKS / "umka-jazz-en"
 ENGLISH = PUBLIC / "songs/umka-jazz-en/song.json"
-LESSONS = {n: json.loads((PUBLIC / f"lessons/{n}.json").read_text(encoding="utf-8")) for n in ("dominant", "syncopation")}
+LESSONS = {n: json.loads((PUBLIC / f"lessons/{n}.json").read_text(encoding="utf-8")) for n in ("home", "dominant", "syncopation")}
 STEPS = {md.stem.split("_", 1)[1]: parse_step(md.read_text(encoding="utf-8"))
          for folder in ("steps", "final") for md in (WORK / folder).glob("*.md")}
 
@@ -65,7 +65,7 @@ def test_the_words_the_steps_quote_are_the_words_sung(step, words):
         assert word in quoted and f" {plain(word)} " in f" {lyrics()} ", word
 
 
-LYRIC_QUOTES = {"dominant": {"wakes them", "see ’em"}, "syncopation": {"Rise", "Shine"}}
+LYRIC_QUOTES = {"home": {"you", "go"}, "dominant": {"wakes them", "see ’em"}, "syncopation": {"Rise", "Shine"}}
 
 
 @pytest.mark.parametrize("name", LESSONS)
@@ -73,7 +73,7 @@ def test_the_lessons_name_both_songs_and_quote_the_english_words(name):
     lesson = LESSONS[name]
     assert lesson["song"] == {"en": "umka-jazz-en", "ru": "umka-jazz"}
     assert not any(re.search("[а-яё]", text, re.I) for text in en(lesson))
-    quoted = set(re.findall(r"“([^”]+)”", " ".join(en(lesson)))) - {"one", "Home"}      # those two are no lyrics
+    quoted = set(re.findall(r"“([^”]+)”", " ".join(en(lesson)))) - {"one", "Home", "Volume", "in E minor"}   # those are no lyrics
     assert quoted == LYRIC_QUOTES[name]
 
 
@@ -100,6 +100,7 @@ def test_the_quoted_words_are_sung_where_the_lessons_say():
     melody = exported()["variants"][0]["melody"]
     said = lambda start, end: [n["syllable"].lower().strip("'’,!.?:") for n in melody if start <= n["onset_q"] < end]
     assert said(8, 9) == ["rise"] and said(11.5, 12) == ["shine"]                  # after a beat, and just before one
+    assert said(37, 38) == ["go"] and said(133, 135) == ["you"]                    # the last notes of the first and last verse
     assert said(130, 132) == ["wakes", "them"] and said(125, 127)[0] == "see"    # under the changed chord, and before
 
 

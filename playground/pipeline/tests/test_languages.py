@@ -49,8 +49,8 @@ def test_the_song_says_what_language_it_is_sung_in():
 
 def _recipe(tmp_path, **more):
     data = {"title": {"en": "T", "ru": "Т"}, "language": "en", "key": "Em", "style": "jazz_standard",
-            "voice_config": "voice.json", "lead": "a.lead", "square": "b.lead", "lyrics": "words.txt", "builds": "builds-of-the-run",
-            "base": "en", "square_base": "en_square", "same_form_as": "umka-jazz"} | more
+            "voice_config": "voice.json", "lead": "a.lead", "square": "b.lead", "open": "c.lead", "lyrics": "words.txt", "builds": "builds-of-the-run",
+            "base": "en", "square_base": "en_square", "open_base": "en_open", "same_form_as": "umka-jazz"} | more
     work = tmp_path / "umka-jazz-en"
     work.mkdir(exist_ok=True)
     (work / "recipe.json").write_text(json.dumps(data), encoding="utf-8")
@@ -63,6 +63,7 @@ def test_a_second_song_is_described_by_its_own_recipe(tmp_path):
     assert recipe.out == make_song.SONGS / "umka-jazz-en"
     assert recipe.lead == make_song.REPO / "a.lead"
     assert recipe.base == make_song.REPO / "builds-of-the-run/en"
+    assert recipe.open == make_song.REPO / "c.lead" and recipe.open_base == make_song.REPO / "builds-of-the-run/en_open"
     assert recipe.same_form_as == "umka-jazz"
 
 

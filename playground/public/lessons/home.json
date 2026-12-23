@@ -1,0 +1,178 @@
+{
+ "song": {
+  "en": "umka-jazz-en",
+  "ru": "umka-jazz"
+ },
+ "variants": [
+  "original",
+  "open-end"
+ ],
+ "focus_bars": [
+  31,
+  34
+ ],
+ "title": {
+  "en": "Where the tune can stop",
+  "ru": "Где мелодия может остановиться"
+ },
+ "question": {
+  "en": "What is the home note?",
+  "ru": "Что такое главная нота?"
+ },
+ "listen_for": {
+  "en": "These four bars are the same in both versions, except for the very last sung note, on the word “you”. Does the tune sound finished when it stops there?",
+  "ru": "Эти четыре такта в обоих вариантах одинаковы, кроме самой последней спетой ноты — в конце слова «музей». Звучит ли мелодия законченной, когда на ней останавливается?"
+ },
+ "labels": [
+  {
+   "en": "Ends on the home note",
+   "ru": "Заканчивается на главной ноте"
+  },
+  {
+   "en": "Stops one step above",
+   "ru": "Останавливается шагом выше"
+  }
+ ],
+ "listening_question": {
+  "en": "In which one does the tune sound finished?",
+  "ru": "В каком варианте мелодия звучит законченной?"
+ },
+ "choices": [
+  {
+   "en": "In A",
+   "ru": "Мелодия закончена в A",
+   "reply": {
+    "en": "A comes down to the home note and rests. Play B again: the last note stops one step higher, and the tune is left hanging.",
+    "ru": "В варианте A мелодия спускается на главную ноту и успокаивается. Включите ещё раз B: последняя нота останавливается шагом выше, и мелодия повисает."
+   }
+  },
+  {
+   "en": "In B",
+   "ru": "Мелодия закончена в B",
+   "reply": {
+    "en": "An open ending can please the ear too. B stops one step above the home note. Play A and catch the last note stepping down to it.",
+    "ru": "Открытый конец тоже может нравиться. В варианте B мелодия останавливается на шаг выше главной ноты. Включите A и поймайте, как последняя нота спускается на неё."
+   }
+  },
+  {
+   "en": "They sound the same to me",
+   "ru": "Для меня они одинаковые",
+   "reply": {
+    "en": "Only one note differs, and the band partly covers it. Open “Volume” under the player, turn the band down and compare the last word.",
+    "ru": "Отличается всего одна нота, и ансамбль её отчасти прикрывает. Откройте «Громкость» под плеером, сделайте ансамбль тише и сравните последнее слово."
+   }
+  }
+ ],
+ "explanation": [
+  {
+   "text": {
+    "en": "The words, the rhythm, the chords and the band are the same. In the whole song only three notes change: the last note of each verse.",
+    "ru": "Слова, ритм, аккорды и ансамбль одни и те же. Во всей песне меняются только три ноты: последняя нота каждого куплета."
+   },
+   "claims": [
+    {
+     "from": "variants[0].melody[29].pitch",
+     "value": 64
+    },
+    {
+     "from": "variants[4].melody[29].pitch",
+     "value": 66
+    },
+    {
+     "from": "variants[0].melody[59].pitch",
+     "value": 64
+    },
+    {
+     "from": "variants[4].melody[59].pitch",
+     "value": 66
+    },
+    {
+     "from": "variants[4].stems.band.file",
+     "value": "original_band.m4a"
+    }
+   ]
+  },
+  {
+   "text": {
+    "en": "In A the tune stops on E. In B it stops on F#, the next note up in this key, and never takes the last step down.",
+    "ru": "В варианте A мелодия останавливается на ноте ми (E). В варианте B — на фа-диез (F#), соседней ноте сверху, и последнего шага вниз не делает."
+   },
+   "claims": [
+    {
+     "from": "variants[0].melody[121].pitch",
+     "value": 64
+    },
+    {
+     "from": "variants[4].melody[121].pitch",
+     "value": 66
+    }
+   ]
+  },
+  {
+   "text": {
+    "en": "In most songs one note feels like the place where the tune can stop. That is the home note. In this song it is E.",
+    "ru": "В большинстве песен есть нота, на которой мелодия может спокойно остановиться. Это и есть главная нота. В этой песне это ми."
+   },
+   "claims": [
+    {
+     "from": "variants[0].melody[121].pitch",
+     "value": 64
+    }
+   ]
+  },
+  {
+   "text": {
+    "en": "It does not have to come first or come often. This tune starts on G, and only 12 of its 122 notes are E. You find home by listening for rest, not by counting.",
+    "ru": "Она не обязана звучать первой или чаще других. Эта мелодия начинается с ноты соль, и только 12 из её 122 нот — ми. Главную ноту находят не счётом, а на слух: там мелодия успокаивается."
+   },
+   "claims": [
+    {
+     "from": "variants[0].melody[0].pitch",
+     "value": 67
+    }
+   ]
+  },
+  {
+   "text": {
+    "en": "Under the last word the band plays the home chord, the chord built on E, in both versions. So in B the band has come home and the voice has not.",
+    "ru": "Под последним словом ансамбль в обоих вариантах играет аккорд дома — тот, что построен на ноте ми. Поэтому в варианте B ансамбль уже дома, а голос ещё нет."
+   },
+   "claims": [
+    {
+     "from": "variants[0].chords[53].symbol",
+     "value": "Em6"
+    },
+    {
+     "from": "variants[4].chords[53].symbol",
+     "value": "Em6"
+    },
+    {
+     "from": "variants[4].chords[53].plain.en",
+     "value": "home"
+    }
+   ]
+  }
+ ],
+ "term": {
+  "name": {
+   "en": "Home note",
+   "ru": "Главная нота"
+  },
+  "meaning": {
+   "en": "Musicians call it the tonic. A key is named after it: “in E minor” means that E is home. When people talk about a chord that pulls home or a tune that wanders away, this is the note they measure from.",
+   "ru": "Музыканты называют её тоникой. По ней называют тональность: «ми минор» значит, что дом — нота ми. Когда говорят, что аккорд тянет домой или мелодия уходит далеко, отсчитывают от этой ноты."
+  }
+ },
+ "change_question": {
+  "en": "How should the verses end in the whole song?",
+  "ru": "Чем должны заканчиваться куплеты во всей песне?"
+ },
+ "check": {
+  "en": "Play the whole song in A and hum the last note of the first verse, on the word “go” in bar 10. Keep humming it. Does it still feel like home in the middle part, bars 19 to 26?",
+  "ru": "Включите всю песню в варианте A и подхватите голосом последнюю ноту первого куплета — конец слова «сейчас» в такте 10. Тяните её дальше. Остаётся ли она домом в середине песни, в тактах с 19-го по 26-й?"
+ },
+ "check_answer": {
+  "en": "Not quite: in the middle part home moves to another note, G. The last two chords of that part lead back, and with the last verse, in bar 27, E is home again.",
+  "ru": "Не совсем: в середине дом переезжает на другую ноту — соль. Два последних аккорда этой части ведут обратно, и с последним куплетом, в такте 27, домом снова становится ми."
+ }
+}
