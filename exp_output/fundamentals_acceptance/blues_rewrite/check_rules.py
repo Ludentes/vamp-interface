@@ -1,7 +1,7 @@
 """Every sung syllable's length in seconds, and the brief's hard rules on the compiled draft.
 Usage (repo root): .venv-music/bin/python exp_output/fundamentals_acceptance/blues_rewrite/check_rules.py DRAFT.abc
 Word melody (review round 2): inside a word, the unstressed syllable right after the stressed one may not be sung higher;
-the one right before it may be higher only if the stressed syllable is at least twice as long (a falling close).
+the one right before it may be higher only if the stressed syllable is on a beat (not pushed) and at least twice as long.
 Seconds are as sung: after the 2:1 shuffle, not as written. Adapted from jazz_rewrite/check_rules.py.
 Two stricter tests of ours: no phrase ends on a note shorter than 0.4 s (a stab; the jazz said a quarter, 0.45 s there); no single-note phrase."""
 import re
@@ -50,7 +50,7 @@ for i, r in enumerate(R):
 for a, b in zip(R, R[1:]):   # word melody: pitch must not pull the stress to a neighbour
     if a["s"].word != b["s"].word or a["s"].stressed == b["s"].stressed: continue
     hi, lo = (b, a) if a["s"].stressed else (a, b)   # (unstressed, stressed)
-    if hi["p"] > lo["p"] and (hi is b or lo["sec"] < 2 * hi["sec"] - E):
+    if hi["p"] > lo["p"] and (hi is b or lo["push"] or lo["sec"] < 2 * hi["sec"] - E):
         bad.append(f"line {a['line'] + 1} '{a['t']}-{b['t']}': the unstressed '{hi['t']}' is sung higher than the stressed '{lo['t']}'")
 rates, ph = [], []
 for r in R:

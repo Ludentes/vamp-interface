@@ -1,5 +1,11 @@
 # Rhythm picture
 
+**v3 change.** Everything below describes v2; v3 keeps the calls, the tempo, the late entry and the band's bar 4, and changes two tails.
+**Knock** no longer has a rest before it: «этаж» and «никто» run on from the call, so no two-syllable scrap stands between rests. The voice
+then stops for two eighths, across the barline: `~1 ... 1 1 2 1 2 ~2 1 1 1 2`. **Pause** is `~2 2 | 1 1 1 1 2`: «мес», «не» and «вал» each
+start on a beat, and the last word is no longer pushed. A single short syllable now never leads into a note more than twice its
+length after a rest (v2: three times). 11 of 54 stresses are pushed (20 %).
+
 Designed before the words; the words were then written to it. 4/4 shuffle, 92 bpm, written in eighths. The build's shuffle makes the
 first eighth of a beat 0.43 s and the second 0.22 s, so every length below is checked as sung, not as written.
 

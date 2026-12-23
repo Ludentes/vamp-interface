@@ -7,3 +7,4 @@
 - Tune fixes: an unstressed «о» sung above «быч»; the end of the complaint in stanzas 2-3 moved to one note, so «э-» of «этажом» is not the top.
 - Band answers written into the compiled ABC, because the texture has none. Contrast version without blue notes.
 - Checks, steps (both languages), rhythm.md and report.md written after the final build. Nothing heard.
+- Fix round after lyric review 1: v3 words and tune, two tails changed, word-melody check tightened (fails on v2), all checks rerun, steps and rhythm.md updated, rhythm score traced.

@@ -5,13 +5,15 @@
 A computer measured every syllable the way it will be sung, with the shuffle already in it. The longest lasts 0.87 of a second; in the old song
 some lasted more than three. No short syllable stands alone before a long note. Some checks still say no: they want a sung note in every bar,
 and here the fourth bar belongs to the band. We left it so.
-Nobody has listened to the song yet, and the critics have not read the words.
+A new check asks whether a weak syllable is sung higher than the strong one beside it. It caught the last word of the previous version, which came out as «встАвал».
+Nobody has listened to the song yet. One critic read the previous words; nobody has read the new ones.
 
 ## Chosen (ru)
 Компьютер измерил каждый слог так, как он будет спет, уже с качанием ритма. Самый длинный звучит 0,87 секунды; в старой песне бывало и
 больше трёх. Ни один короткий слог не стоит одиноко перед долгой нотой. Некоторые проверки всё же против: они хотят, чтобы голос пел в каждом такте,
 а здесь четвёртый такт отдан оркестру. Мы так и оставили.
-Песню ещё никто не слушал, и критики слов ещё не читали.
+Новая проверка смотрит, не поётся ли слабый слог выше соседнего сильного. Она поймала последнее слово прошлой версии: выходило «встАвал».
+Песню ещё никто не слушал. Прошлые слова прочёл один критик, новых пока не читал никто.
 
 ## Why (en)
 A rule that says "always sing" is wrong for a song built on question and answer. It is better to write down which rule was broken and why
