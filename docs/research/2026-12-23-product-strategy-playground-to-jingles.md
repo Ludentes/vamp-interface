@@ -164,3 +164,8 @@ Where to pick up:
 4. Try Suno's editing hands-on before claiming any difference from it.
 5. Design the missing part of the playground: a path that ends with the visitor's own 15-second jingle, and the opening
    question that leads to the two doors.
+
+Research reports, saved as they arrive and not yet scored:
+
+- Rights: `2026-12-23-rights-check-pipeline-output.md`
+- Jingle market: `2026-12-23-jingle-market.md`
