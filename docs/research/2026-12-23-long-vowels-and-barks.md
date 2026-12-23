@@ -183,3 +183,10 @@ New guides (`jazz_ru_v6_hard`, `jazz_ru_v6_square_hard`), cells v6hd and v6hsq, 
   last sung note, no skipped lines.
 - **Picks:** v6hd_s7 and v6hsq_s7, each with «Умка» heard by both recognisers. For listening beside the old ones:
   `exp_output/fundamentals_acceptance/listen_2026-12-23_fleshki/`.
+
+## The corrected blues is accepted
+
+`b3fh_s3` (Blues B's seed, hard «флэшке») replaces `b3f_s3` as the blues reference take. F2 at the vowel start fell from
+2638 and 2416 Hz to 1494 and 1244 Hz; 29 of 31 blue thirds are sung as written. One recogniser misheard «а динозавр орёт»
+(«один озаворет», recall 0.875 against 0.912); Kirill, asked whether the line sounds clear: "It does" (2026-12-23). So this
+drop in recall was the recogniser's, not the singer's.
