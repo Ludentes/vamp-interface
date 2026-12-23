@@ -39,3 +39,7 @@ check outputs, and rejected alternatives. Do not touch `data/`, `scripts/` or th
 `git add -- <paths>` then `git commit -m ... -- <paths>` (never `git add -A` or `git stash`), message ending
 `Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>`; push. Return: the full lyric, tempo, syllable statistics,
 check results, commit, files outside commits, doubts.
+
+## Added 2026-12-23: rhythm direction from Kirill
+"Can we go for something like putting on the Ritz as far as general rythm goes?" See *Rhythm direction for the jazz
+rewrite* in `docs/research/2026-12-23-long-vowels-and-barks.md`. It leads deliverable 1. General idea only, no quotation.

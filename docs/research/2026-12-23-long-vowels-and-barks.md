@@ -48,3 +48,14 @@ check.
 - Rank takes with a dropout check as well as word recall.
 
 Once a rewritten song passes by ear, these become composer validators in seconds, not beats, so they hold at any tempo.
+
+## Rhythm direction for the jazz rewrite (Kirill, 2026-12-23)
+
+"Can we go for something like putting on the Ritz as far as general rythm goes?" Taken as a general rhythmic idea:
+- a short phrase shape repeated so that its accent lands on a different part of the bar each time (groups of 3 or 5
+  eighths against 4/4), then a phrase that lands square on the beat;
+- clipped, talky syllables, almost nothing held, and a smoother bridge.
+
+This is a technique and not a quotation: our own grouping, melody, words and chords, and no title or artist name in
+files, captions or style names. Possible limits to watch: the jazz profile's push cap (30 %), and whether ACE follows
+displaced accents, which no cover has tested.
