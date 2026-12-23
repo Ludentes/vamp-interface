@@ -169,3 +169,4 @@ Research reports, saved as they arrive and not yet scored:
 
 - Rights: `2026-12-23-rights-check-pipeline-output.md`
 - Jingle market: `2026-12-23-jingle-market.md`
+- Learners, funnels, other products, methods: `2026-12-23-playground-funnel-and-products.md`
