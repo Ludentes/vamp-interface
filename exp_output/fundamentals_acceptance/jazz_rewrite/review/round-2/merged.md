@@ -19,3 +19,8 @@ Controller's rulings:
 - The critic's replacements are material and not orders.
 
 This is the last full round. After it, only the changed lines are re-read.
+
+## Added after v4: the Kimi reader (1 finding, on v3)
+- «+Ожил» as a Blocker for stress: rejected. The standard past tense is «о́жил, ожила́, о́жило» (from general knowledge, not
+  looked up). The line is gone from v4 in any case.
+- It passed the rest of v3, including lines the other reader called Major, so its silence is weak evidence.
