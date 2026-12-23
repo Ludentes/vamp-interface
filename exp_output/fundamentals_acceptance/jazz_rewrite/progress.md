@@ -1,0 +1,8 @@
+# Progress
+
+- Brief and sources read; first rhythm sketch (iambic, pickup pair) dropped when the new rhythm direction arrived.
+- Rhythm set chosen: slip, snap, strut, smooth bridge.
+- Draft 1 (sixteen 2-bar lines): hard rules pass, phrases read as fragments. Archived.
+- Draft 2 (eight 4-bar lines): only the bridge skeleton fails. Archived.
+- Draft 3 = `jazz_ru_v2`: all validators and hard rules pass. Square contrast version built from the same tables.
+- Score stage run for both, no audio. rhythm.md, steps/ and report.md written after the drafts, from the working notes.
