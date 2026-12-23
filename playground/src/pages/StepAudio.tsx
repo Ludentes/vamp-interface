@@ -53,7 +53,11 @@ export function StepAudio({
           aria-label={playing ? t.pauseNamed(name) : t.listenStep(name)}
           onClick={() => {
             if (playing) ref.current!.pause();
-            else ref.current!.play()?.catch(failure);
+            else
+              ref.current!.play()?.catch((error: unknown) => {
+                // A pause while the file was still loading: nothing is wrong with the file.
+                if ((error as DOMException)?.name !== "AbortError") failure();
+              });
           }}
         >
           {playing ? t.pause : t.play}

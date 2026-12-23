@@ -75,7 +75,9 @@ const Segment = memo(function Segment({
   const notes = variant.melody
     .map((n, i) => ({ ...n, index: i }))
     .filter((n) => n.onset_q < to && n.onset_q + n.dur_q > from);
-  const ghosts = [...moved.values()].flat().filter((n) => n.onset_q >= from && n.onset_q < to);
+  // Several compared versions may have the note in the same place: one outline for each place.
+  const places = new Map([...moved.values()].flat().map((n) => [`${n.onset_q}:${n.pitch}`, n]));
+  const ghosts = [...places].filter(([, n]) => n.onset_q >= from && n.onset_q < to);
 
   // A syllable held over several notes is marked when any of them moved.
   const movedSyllables = new Set<number>();
@@ -148,9 +150,9 @@ const Segment = memo(function Segment({
         </div>
 
         <div aria-hidden className="relative mt-2 h-24">
-          {ghosts.map((n) => (
+          {ghosts.map(([place, n]) => (
             <div
-              key={`${n.onset_q}:${n.pitch}`}
+              key={place}
               data-ghost
               className="note-ghost"
               style={{ left: x(n.onset_q), width: width(n.onset_q, n.onset_q + n.dur_q), top: top(n.pitch) }}

@@ -9,17 +9,18 @@ export function useKeys(engine: PlayerEngine | null, variantIds: string[], perBa
   useEffect(() => {
     if (!engine) return;
     const onKey = (event: KeyboardEvent) => {
-      if (event.defaultPrevented || event.repeat || event.altKey || event.ctrlKey || event.metaKey) return;
+      if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
       const target = event.target as Element;
       if (target.closest("input, textarea, select, audio, [role=radio]")) return;
       const { status, positionQ } = engine.state;
       if (event.key === " ") {
         const ownsSpace = target.closest("button, a, summary");
         if (ownsSpace && !target.closest("[data-space-plays]")) return;
-        event.preventDefault();
+        event.preventDefault(); // also while held, or the page scrolls
+        if (event.repeat) return;
         if (status === "playing") engine.pause();
         else engine.play();
-      } else if (/^[1-9]$/.test(event.key)) {
+      } else if (/^[1-9]$/.test(event.key) && !event.repeat) {
         const id = variantIds[Number(event.key) - 1];
         if (id) engine.setVariant(id);
       } else if (event.key === "ArrowLeft" || event.key === "ArrowRight") {

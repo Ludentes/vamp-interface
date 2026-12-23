@@ -209,11 +209,18 @@ describe("a lesson", () => {
     expect(screen.getByRole("slider", { name: "Position in the song" }).getAttribute("aria-valuetext")).toBe("Bar 2 of 4");
   });
 
-  it("does not toggle over and over while a key is held", async () => {
+  it("while a key is held: space toggles once and never scrolls, digits once, arrows keep stepping", async () => {
     await open("#/lesson/dominant");
+    const held = (k: string) => fireEvent.keyDown(document.body, { key: k, repeat: true });
     key(" ");
-    fireEvent.keyDown(document.body, { key: " ", repeat: true });
+    expect(held(" ")).toBe(false); // default prevented: the page does not scroll
     expect(ctx.live.length).toBeGreaterThan(0);
+    held("2");
+    expect(button(/^Version A/).getAttribute("aria-pressed")).toBe("true");
+    held("ArrowRight");
+    expect(screen.getByText("Bar 3 of 4")).toBeTruthy();
+    held("ArrowLeft");
+    expect(screen.getByText("Bar 2 of 4")).toBeTruthy();
   });
 
   it("plays on space with the whole-song link focused", async () => {
@@ -232,6 +239,28 @@ describe("a lesson", () => {
     expect(document.querySelectorAll("[data-changed]")).toHaveLength(1);
     key("2");
     expect(screen.getByText("Marked: what differs from A.")).toBeTruthy();
+  });
+
+  it("with three versions, one outline for a note both others move, also after switching", async () => {
+    const song = fixtureSong();
+    const pushed = song.variants[0].melody.map((n, i) => (i === 1 ? { ...n, onset_q: 1.5 } : n));
+    song.variants[1].melody = pushed;
+    song.variants.push({ ...song.variants[1], id: "third" });
+    serve({
+      ...FILES,
+      "songs/test/song.json": song,
+      "lessons/dominant.json": { ...lesson, focus_bars: [1, 2], variants: ["original", "dominant-iv", "third"], labels: undefined },
+    });
+    const errors = vi.spyOn(console, "error");
+    await open("#/lesson/dominant");
+    fireEvent.click(button("Skip to the explanation"));
+    const ghosts = () => document.querySelectorAll("[data-ghost]").length;
+    for (const version of ["1", "2", "1", "3", "1"]) {
+      key(version);
+      expect(ghosts(), `version ${version}`).toBe(1);
+    }
+    expect(errors).not.toHaveBeenCalled();
+    errors.mockRestore();
   });
 
   it("is named in the browser tab by the lesson's title", async () => {
@@ -325,6 +354,27 @@ describe("the song view", () => {
     expect(audio).toHaveLength(1);
     expect(audio[0].getAttribute("src")).toBe("songs/test/steps/chords.m4a");
     expect(audio[0].controls).toBe(false);
+  });
+
+  it("keeps a step usable when the whole song starts while it is loading", async () => {
+    const aborts = new Map<HTMLMediaElement, (reason: unknown) => void>();
+    vi.spyOn(HTMLMediaElement.prototype, "play").mockImplementation(function (this: HTMLMediaElement) {
+      Object.defineProperty(this, "paused", { value: false, configurable: true });
+      fireEvent.play(this);
+      return new Promise<void>((_, reject) => aborts.set(this, reject));
+    });
+    vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(function (this: HTMLMediaElement) {
+      Object.defineProperty(this, "paused", { value: true, configurable: true });
+      aborts.get(this)?.(new DOMException("interrupted", "AbortError"));
+      fireEvent.pause(this);
+    });
+    await open("#/song/test");
+    fireEvent.click(button("Listen: Chords"));
+    fireEvent.click(button("Play"));
+    await settle();
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(button("Listen: Chords").disabled).toBe(false);
+    vi.restoreAllMocks();
   });
 
   it("is headed and named by the song's title when it has one", async () => {
