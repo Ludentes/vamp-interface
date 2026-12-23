@@ -37,7 +37,8 @@ when it is done.
 
 - **Rewrite jazz, then blues, rhythm-first (2026-12-23):** Kirill's verdict; rules in
   `docs/research/2026-12-23-long-vowels-and-barks.md`. After one passes by ear: composer validators for syllable length
-  in seconds and for lone short pickups; a dropout check in `picks.py`.
+  in seconds and for lone short pickups; a dropout check in `picks.py`, a check that both
+  recognisers hear the product name, and a dropout check on the guide itself before any cover is made.
 - **Guide clearance by construction (2026-12-22, built in 55f26a40; jazz GPU check in `exp_output/fundamentals_acceptance/spike_carve/`):** guide.py carves the band under the voice per time-frequency cell (margin about 10 dB) and gates voice-vs-band at 300–3400 Hz and 3–8 kHz on sung windows; design in `2026-12-22-ace-cover-input-math.md`, *Preventing overlaps in future guides*.
 - **Band-guide word loss: input-channel curves (2026-12-22, `docs/research/2026-12-22-ace-cover-input-math.md`).** In order:
   (1) channel-split 2×2 on jazz (codes from voice or band × start latent from voice or band) to find which channel loses

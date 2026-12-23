@@ -100,3 +100,26 @@ Spike report: `exp_output/fundamentals_acceptance/spike_blues_phrase/report.md`.
 ## Correction: the dropout check was blind on sparse takes
 
 `dropouts.py` measured silence against the take's median level. When much of a take is silent the median is itself near silence, so it reported none. It now uses the 85th percentile minus 34 dB. The verdicts on listening takes A and C stand; B shows one 0.15 s gap at 2.1 s. The carved-band takes of the old jazz do have gaps the first check missed or undercounted, so the pause test was recounted. Takes with a dropout before 64 s (whole take in brackets): voice-only 8/8 (8/8), band in gaps 6/8 (8/8), carved band 4/8 (6/8). These replace the 8/8, 5/8 and 3/8 given above.
+
+## The product name must be checked by itself (jazz v5)
+
+Word recall counts a lost name like any other word. In jazz v5 the take with one of the best scores (0.91) ends «мука будет
+весь музей» for both recognisers. Both hear «Умка» in 1 of 8 shifted takes and 2 of 8 square ones. The sung guide blurs it
+as well: in the band guides the recognisers write «умкобудит», «мумка», «унка». The cause is in the song: «ум-ка» was 3 + 1
+eighths, so «-ка» had 0.23 s before «бу-». Test version v6 gives it 2 + 2. New check:
+`exp_output/pipeline_runs/2026-12-23-jazz/scripts/key_words.py`; to go into `picks.py`.
+
+Rule to test: a name the song cannot lose gets no syllable under 0.4 s and does not run into the next word.
+
+## Blues with a band guide: words kept, holes back
+
+Old blues 0.51. New blues v2 with the carved band guide without bass (b1d, 8 seeds): median recall 0.867, no skipped lines,
+the band in the pauses at about the singing level. Every take has 8-22 short dropouts.
+
+- The guide has them too: without the bass the blues texture is short chords with digital silence between them (11 gaps in
+  the v2 guide, 29 in v3).
+- A guide with the boogie bass kept has none and passes the clearance gate (`scripts/fullband_guide.py`). Covers pending.
+- Whether ACE plays the written answers as written is unknown: the chroma match with the right answer (0.92) is almost the
+  same as with the other answers (0.90).
+
+Rule: run the dropout check on the guide before any cover. "No bass" is a jazz setting, not a general one.
