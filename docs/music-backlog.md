@@ -432,3 +432,7 @@ Workarounds we should not need, kept here so they are ready if the main route st
   `ValueError`. Fix: quote the last two bars that have notes, or add a plain chord intro when there are none. The
   slice-4 test fixtures put their rest first to avoid it.
 - **Blues and jazz covers lose words (2026-12-22).** Word recall 0.07 to 0.30 and 4 to 6 skipped lines on every blues and jazz take (modal: 0.95, 0 skipped), melody and feel fine. Root-cause investigation running; then the blind K=2 vs K=3 pairs and best takes per song (`exp_output/fundamentals_acceptance/scripts/make_pairs.py`, ready) and the MP3 README. Doc: `docs/research/2026-12-22-fundamentals-acceptance-covers.md`.
+- **Voicings and the leading note** (2026-12-23, found by the review of the dominant lesson). `patterns.rootless_voicing` fills
+  chords with the raised leading note in non-dominant chords, so iv7 in minor pulls like a dominant. Fix in progress. General
+  lesson: check theory claims on the notes that sound, not on the chord symbols.
+- **Lesson idea: one note makes the pull.** B7 against Bm7 before E minor: the same chord with and without its leading note.
