@@ -1,0 +1,197 @@
+{
+ "tag": "r1sq_s2",
+ "cell": "r1sq",
+ "seed": 2,
+ "guide": "/home/newub/w/vamp-interface/exp_output/pipeline_runs/2026-12-23-jazz/guides/jazz_ru_v2_square_r1_d_acc-texture_full.json",
+ "guide_audio": "/home/newub/w/vamp-interface/exp_output/pipeline_runs/2026-12-23-jazz/guides/jazz_ru_v2_square_r1_d_acc-texture_full_guide.flac",
+ "score_midi": "/home/newub/w/vamp-interface/exp_output/pipeline_runs/2026-12-23-jazz/guides/jazz_ru_v2_square_r1_d_acc-texture_full_score_sung.mid",
+ "lyrics_file": "/home/newub/w/vamp-interface/exp_output/pipeline_runs/2026-12-23-jazz/lyrics/umka_jazz_v2_r1.ru.txt",
+ "lang": "ru",
+ "ace_lang": "ru",
+ "lyric_mode": "acute",
+ "strength": 1.0,
+ "caption": "jazz_swing",
+ "caption_text": "medium swing jazz standard, walking bass, brushes, jazz piano, dry close-mic female vocal, minimal reverb, intimate, 132 bpm",
+ "timbre_ref": null,
+ "source": "fsq",
+ "noise_start": 3,
+ "plain": false,
+ "bpm": 132,
+ "seconds": 65.64,
+ "keyscale": "E minor",
+ "lyrics": "[a]\nБро́сьте пу́льты, бро́сьте фле́шки, всё в планше́те, всё в одно́м:\nме́ньше бе́га, ме́ньше спе́шки, зал за за́лом, день за днём.\n\n[a]\nШаг напра́во - свет напра́во, шаг нале́во - свет туда́,\nгость вошёл - витри́на: «Бра́во, есть расска́з - тебе́ сюда́!»\n\n[b]\nСвязь оборвётся под ве́чер - зал не заме́тит поте́ри:\nте же портре́ты и ре́чи, те же откры́тые две́ри.\n\n[a]\nКто разбу́дит со́рок за́лов, свет зажжёт для всех госте́й?\nКто ноча́ми ждёт сигна́лов? У́мка де́ржит весь музе́й!",
+ "wall_s": 2.31,
+ "status": "success",
+ "audio": "/home/newub/w/vamp-interface/exp_output/pipeline_runs/2026-12-23-jazz/audio/cover/r1sq_s2_00001.flac",
+ "workflow": {
+  "1": {
+   "class_type": "CheckpointLoaderSimple",
+   "inputs": {
+    "ckpt_name": "ace_step_1.5_turbo_aio.safetensors"
+   }
+  },
+  "2": {
+   "class_type": "TextEncodeAceStepAudio1.5",
+   "inputs": {
+    "clip": [
+     "1",
+     1
+    ],
+    "tags": "medium swing jazz standard, walking bass, brushes, jazz piano, dry close-mic female vocal, minimal reverb, intimate, 132 bpm",
+    "lyrics": "[a]\nБро́сьте пу́льты, бро́сьте фле́шки, всё в планше́те, всё в одно́м:\nме́ньше бе́га, ме́ньше спе́шки, зал за за́лом, день за днём.\n\n[a]\nШаг напра́во - свет напра́во, шаг нале́во - свет туда́,\nгость вошёл - витри́на: «Бра́во, есть расска́з - тебе́ сюда́!»\n\n[b]\nСвязь оборвётся под ве́чер - зал не заме́тит поте́ри:\nте же портре́ты и ре́чи, те же откры́тые две́ри.\n\n[a]\nКто разбу́дит со́рок за́лов, свет зажжёт для всех госте́й?\nКто ноча́ми ждёт сигна́лов? У́мка де́ржит весь музе́й!",
+    "seed": 2,
+    "bpm": 132,
+    "duration": 65.64,
+    "timesignature": "4",
+    "language": "ru",
+    "keyscale": "E minor",
+    "generate_audio_codes": false,
+    "cfg_scale": 2.0,
+    "temperature": 0.85,
+    "top_p": 0.9,
+    "top_k": 0,
+    "min_p": 0.0
+   }
+  },
+  "3": {
+   "class_type": "ConditioningZeroOut",
+   "inputs": {
+    "conditioning": [
+     "2",
+     0
+    ]
+   }
+  },
+  "5": {
+   "class_type": "ModelSamplingAuraFlow",
+   "inputs": {
+    "model": [
+     "1",
+     0
+    ],
+    "shift": 3.0
+   }
+  },
+  "7": {
+   "class_type": "VAEDecodeAudio",
+   "inputs": {
+    "samples": [
+     "6",
+     0
+    ],
+    "vae": [
+     "1",
+     2
+    ]
+   }
+  },
+  "8": {
+   "class_type": "SaveAudio",
+   "inputs": {
+    "audio": [
+     "7",
+     0
+    ],
+    "filename_prefix": "cover/r1sq_s2"
+   }
+  },
+  "10": {
+   "class_type": "LoadAudio",
+   "inputs": {
+    "audio": "fundamentals/jazz_ru_v2_square_r1_d_acc-texture_full_guide_ee50ddac.flac"
+   }
+  },
+  "11": {
+   "class_type": "VAEEncodeAudio",
+   "inputs": {
+    "audio": [
+     "10",
+     0
+    ],
+    "vae": [
+     "1",
+     2
+    ]
+   }
+  },
+  "20": {
+   "class_type": "AceStepCoverControl",
+   "inputs": {
+    "model": [
+     "5",
+     0
+    ],
+    "guide": [
+     "11",
+     0
+    ],
+    "cover_strength": 1.0,
+    "timbre_mode": "none",
+    "timbre_crop": "3x10s"
+   }
+  },
+  "4": {
+   "class_type": "EmptyAceStep1.5LatentAudio",
+   "inputs": {
+    "seconds": 65.64,
+    "batch_size": 1
+   }
+  },
+  "6": {
+   "class_type": "KSamplerAdvanced",
+   "inputs": {
+    "model": [
+     "20",
+     0
+    ],
+    "positive": [
+     "2",
+     0
+    ],
+    "negative": [
+     "3",
+     0
+    ],
+    "latent_image": [
+     "11",
+     0
+    ],
+    "add_noise": "enable",
+    "noise_seed": 2,
+    "steps": 8,
+    "cfg": 1.0,
+    "sampler_name": "euler",
+    "scheduler": "simple",
+    "start_at_step": 3,
+    "end_at_step": 10000,
+    "return_with_leftover_noise": "disable"
+   }
+  },
+  "9": {
+   "class_type": "AceStepLyricCoverage",
+   "inputs": {
+    "model": [
+     "5",
+     0
+    ],
+    "clip": [
+     "1",
+     1
+    ],
+    "positive": [
+     "2",
+     0
+    ],
+    "latent": [
+     "6",
+     0
+    ],
+    "lyrics": "[a]\nБро́сьте пу́льты, бро́сьте фле́шки, всё в планше́те, всё в одно́м:\nме́ньше бе́га, ме́ньше спе́шки, зал за за́лом, день за днём.\n\n[a]\nШаг напра́во - свет напра́во, шаг нале́во - свет туда́,\nгость вошёл - витри́на: «Бра́во, есть расска́з - тебе́ сюда́!»\n\n[b]\nСвязь оборвётся под ве́чер - зал не заме́тит поте́ри:\nте же портре́ты и ре́чи, те же откры́тые две́ри.\n\n[a]\nКто разбу́дит со́рок за́лов, свет зажжёт для всех госте́й?\nКто ноча́ми ждёт сигна́лов? У́мка де́ржит весь музе́й!",
+    "language": "ru",
+    "inference_steps": 8,
+    "noise_seed": 42,
+    "save_path": "/home/newub/w/vamp-interface/exp_output/pipeline_runs/2026-12-23-jazz/aas/r1sq_s2.json"
+   }
+  }
+ }
+}

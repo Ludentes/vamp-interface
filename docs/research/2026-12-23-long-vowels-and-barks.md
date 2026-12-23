@@ -62,7 +62,41 @@ displaced accents, which no cover has tested.
 
 ## Pause test: band only between phrases (2026-12-23, `exp_output/fundamentals_acceptance/spike_gap_band/report.md`)
 
-Voice-only covers of the corrected old song had a dropout before the outro in 8 of 8 takes, the gap-only band in 5 of 8,
+(Counts corrected below: 8, 6 and 4 of 8.) Voice-only covers of the corrected old song had a dropout before the outro in 8 of 8 takes, the gap-only band in 5 of 8,
 the carved band without bass in 3 of 8. Only the carved band swings (1.33 against 1.09 and 1.02). Recall was 0.75, 0.72
 and 0.67; the differences are not resolved at 8 seeds. So a voice-only guide trades a few words for holes in the sound,
 which the word score does not see. For songs with rests, a carved band guide is now the first choice to test.
+
+## First covers of the rewritten jazz
+
+Song `jazz_ru_v2` (words before the lyric review), K=3, 8 seeds per arm, shard. Tables: `exp_output/pipeline_runs/2026-12-23-jazz/results/`.
+
+| Arm | Median recall | Skipped lines | Takes with a dropout | Mix swing |
+|---|---|---|---|---|
+| r1v, voice-only guide | 0.936 | 0 | 8/8 (14-19 each) | 1.32 |
+| r1d, carved band guide | 0.914 | 0 | 0/8 | 1.44 |
+| r1sq, carved band, square rhythm | 0.921 | 0 | 0/8 | 1.60 |
+
+- Recall was 0.67-0.82 on the old jazz. Words, tune, tempo and rhythm all changed, so the gain is not pinned to one of them.
+- The band guide's cost in words is not resolved here (r1d - r1v: -0.021, sign-flip p 0.45). The voice-only guide drops out in every take. The band guide is the choice for this song.
+- ACE keeps the displaced accents. Vocal onset strength in 4 takes per arm, relative to the take's mean: r1d takes 7.4-9.0 at the displaced-only onsets against 0.9-3.9 at the square-only ones; r1sq takes 1.5-1.9 against 5.3-7.0.
+- Not checked: barks, and anything by ear.
+
+## Blues: a sung phrase and a band answer
+
+Spike report: `exp_output/fundamentals_acceptance/spike_blues_phrase/report.md`. Lines sung in about 2 bars with a 2-bar fill, voice-only guide, 8 seeds.
+
+| Arm | Median recall | Against T90L (median, sign-flip p) |
+|---|---|---|
+| T90L, 4-bar lines at 90 bpm | 0.696 | |
+| P60 | 0.812 | +0.116, 0.008 |
+| P76 | 0.866 | +0.170, 0.023 |
+| P90 | 0.857 | +0.161, 0.008 |
+
+- The fills come out empty, about 40 dB under the singing, because the guide is digital silence there. The new blues needs a band guide.
+- The gain is confounded: ACE's own band is also much quieter in the phrase arms.
+- The composer's `rhythm` and `surface` validators refuse this phrasing, because bar 4 has no sung note near its chord.
+
+## Correction: the dropout check was blind on sparse takes
+
+`dropouts.py` measured silence against the take's median level. When much of a take is silent the median is itself near silence, so it reported none. It now uses the 85th percentile minus 34 dB. The verdicts on listening takes A and C stand; B shows one 0.15 s gap at 2.1 s. The carved-band takes of the old jazz do have gaps the first check missed or undercounted, so the pause test was recounted. Takes with a dropout before 64 s (whole take in brackets): voice-only 8/8 (8/8), band in gaps 6/8 (8/8), carved band 4/8 (6/8). These replace the 8/8, 5/8 and 3/8 given above.

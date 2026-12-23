@@ -1,9 +1,10 @@
-"""Find near-silences inside a take: 50 ms RMS more than 30 dB under the take's median, lasting >= 150 ms, ignoring the
+"""Find near-silences inside a take: 50 ms RMS more than 34 dB under the 85th-percentile level (a median
+reference goes blind when much of the take is silent: spike_blues_phrase, 2026-12-23), lasting >= 150 ms, ignoring the
 first and last 2 s. Usage: python -I dropouts.py FILE..."""
 import sys, numpy as np, soundfile as sf
 for p in sys.argv[1:]:
     x, sr = sf.read(p, always_2d=True); x = x.mean(1); h = int(.05 * sr); n = len(x) // h
-    db = 20 * np.log10(np.sqrt((x[:n*h].reshape(n, h) ** 2).mean(1)) + 1e-9); med = np.median(db); low = db < med - 30
+    db = 20 * np.log10(np.sqrt((x[:n*h].reshape(n, h) ** 2).mean(1)) + 1e-9); med = np.percentile(db, 85); low = db < med - 34
     out = []; i = 0
     while i < n:
         if low[i]:
