@@ -189,9 +189,12 @@ def with_open_endings(lead_text: str) -> str:
         declared = re.match(r"\s*key:\s*([^#\n]*(?:#\S[^#\n]*)*)", raw)
         if declared:
             key = parse_key(declared.group(1).strip())
-        if raw.lstrip().startswith(("%", "#")):
+        if raw.lstrip().startswith("%"):
             continue
-        sung = list(re.finditer(r"(?<!\S)[^\s:]+:([A-G](?:bb|##|b|#|n)?)(\d):[\d/]+(?!\S)", raw))
+        if "[K:" in raw:
+            raise VariantError(f"line {li + 1} changes key inside the line: its home note is not known")
+        code = re.split(r"(?:^|\s)#", raw, maxsplit=1)[0]
+        sung = list(re.finditer(r"(?<!\S)[^\s:]+:([A-G](?:bb|##|b|#|n)?)(\d):[\d/.]+(?!\S)", code))
         if not sung or key is None or name_pc(sung[-1].group(1)) != name_pc(key.tonic):
             continue
         last = sung[-1]

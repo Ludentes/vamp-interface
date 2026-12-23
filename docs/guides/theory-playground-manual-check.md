@@ -83,6 +83,11 @@ The score shows no chords here.
 **In both.** Note any bark, stretched vowel, wrong stress or dropout in the singing, with the word where you heard it.
 Note if voice and band seem out of step with each other.
 
+## The home note lesson
+
+- Switch between A and B on the last word. In B the tune should sound unfinished, not wrong.
+- The rest of the singing, and the loudness of the last word, should not change when you switch.
+
 ## Odd situations
 
 | Do this | You should see |
@@ -109,7 +114,7 @@ address it prints.
 
 ## Russian
 
-Press **Русский** at the top right and go through both lessons and the song page again.
+Press **Русский** at the top right and go through all three lessons and the song page again.
 
 - Every sentence reads as written by a Russian speaker. Mark any that sounds translated.
 - No English is left over.

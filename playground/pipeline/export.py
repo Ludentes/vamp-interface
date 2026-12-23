@@ -225,8 +225,8 @@ def export_variant(build_dir: Path, lead: Path, out: Path, variant_id: str, labe
     need_s = song.end_q * 60.0 / bpm
     out.mkdir(parents=True, exist_ok=True)
     band = [p for p in (_stem(build_dir, "piano"), _stem(build_dir, "drums")) if p]
-    if not band:
-        raise ExportError(f"no band stem in {build_dir}")
+    if not band or (score.get("drums") and len(band) < 2):
+        raise ExportError(f"no band stem in {build_dir}, or only one of piano and drums")
     stems = {"band": _write_stem(band, out / f"{variant_id}_band.m4a", need_s)}
     if voice_from is None:
         vocal = _stem(build_dir, "vocal")

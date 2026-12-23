@@ -29,3 +29,6 @@ Why this lesson first: `docs/research/2026-12-23-missing-theory-lessons.md`.
 - **Found on the way: the Russian site sang the old v5 words** from 04:49 on 2026-12-23 until this fix, while the score and
   the lessons showed v6. The build folder held both songs' stems and the exporter took the first by name. Stems are now
   found by the draft's name, and a test compares each shipped voice with its build. The English song was not affected.
+- **Review fixes:** chord blocks hidden in this lesson; the "Try your ear" question replaced (E also fits the middle's chords,
+  so the old one had no clear answer); "home chord" and "home note" told apart in both lessons; B's last note matched to A's
+  loudness (it was up to 2.4 dB louder, now within 0.6 dB); a voice that does not sing its lead is refused at export.

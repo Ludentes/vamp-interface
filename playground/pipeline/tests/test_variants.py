@@ -120,3 +120,11 @@ def test_the_endings_field_refuses_any_other_note():
     text = make_song.load_recipe("umka-jazz-en").lead.read_text(encoding="utf-8")
     with pytest.raises(VariantError, match="note or rest 2 "):
         check_same_except(text, with_open_endings(text).replace("rise:Bb4", "rise:C5", 1), "endings")
+
+
+def test_open_endings_read_a_line_the_way_the_composer_does():
+    text = make_song.load_recipe("umka-jazz-en").lead.read_text(encoding="utf-8")
+    noted = text.replace("go:G4:3 ~:3", "go:G4:3.0 ~:3 # was go:G4:3", 1)
+    assert "go:A4:3.0 ~:3 # was go:G4:3" in with_open_endings(noted)
+    with pytest.raises(VariantError, match="changes key inside"):
+        with_open_endings(text.replace("rise:Bb4:2", "[K:G] rise:Bb4:2", 1))

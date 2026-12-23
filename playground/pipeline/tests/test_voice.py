@@ -17,17 +17,17 @@ def score(last):
                                  for t, p in zip((1, 2, 4, 5), pitches)]}
 
 
-def voice(freq, gap=0.0):
+def voice(freq, gap=0.0, loud=1.0):
     t = np.arange(7 * SR) / SR
     sings = ((t >= 1) & (t < 3)) | ((t >= 4) & (t < 6))
-    return (np.sin(2 * np.pi * freq * t) * np.where(sings, 1.0, gap))[:, None]
+    return (loud * np.sin(2 * np.pi * freq * t) * np.where(sings, 1.0, gap))[:, None]
 
 
 def test_only_the_changed_phrase_comes_from_the_second_recording():
     a, b = voice(200), voice(300)
     out, [(start, end)] = splice(a, b, SR, score(64), score(66))
     assert start <= SR and 3 * SR <= end <= 4 * SR
-    assert np.array_equal(out[SR:3 * SR], b[SR:3 * SR]) and np.array_equal(out[4 * SR:], a[4 * SR:])
+    assert np.allclose(out[SR:3 * SR], b[SR:3 * SR], atol=1e-3) and np.array_equal(out[4 * SR:], a[4 * SR:])
 
 
 def test_nothing_changed_and_nowhere_to_cut_are_refused():
@@ -59,3 +59,43 @@ def test_the_shipped_voice_is_the_one_this_recipe_sings(song, variant):
     a, b = (decode(p).mean(axis=1) for p in (stem, recipe.out / f"{variant}_voice.m4a"))
     n = min(len(a), len(b))
     assert np.corrcoef(a[:n], b[:n])[0, 1] > 0.99
+
+
+def test_the_changed_note_is_as_loud_as_the_one_it_replaces():
+    out, _ = splice(voice(200), voice(300, loud=0.5), SR, score(64), score(66))
+    level = lambda x: np.sqrt(np.mean(x[int(2.1 * SR):int(2.9 * SR)] ** 2))
+    assert level(out) == pytest.approx(level(voice(200)), rel=0.02)
+
+
+def test_the_last_phrase_of_the_song_can_change_and_another_key_is_refused():
+    a, b, was, now = voice(200), voice(300), score(64), score(64)
+    now["vocal"][3]["pitch"] = 69
+    out, [(start, end)] = splice(a, b, SR, was, now)
+    assert end == len(a) and np.array_equal(out[:3 * SR], a[:3 * SR])
+    for n in now["vocal"]:
+        n["pitch"] += 1
+    with pytest.raises(SpliceError, match="more than the last note"):
+        splice(a, b, SR, was, now)
+
+
+def test_a_voice_that_sings_other_words_than_the_lead_is_refused(tmp_path):
+    other = score(64)
+    make_song.check_sung(score(64), other, tmp_path)
+    other["vocal"][2]["syllable"] = "lo"
+    with pytest.raises(make_song.ExportError, match="note 3"):
+        make_song.check_sung(score(64), other, tmp_path)
+
+
+@pytest.mark.parametrize("song", ["umka-jazz", "umka-jazz-en"])
+def test_the_open_ending_is_the_same_singing_except_in_its_three_phrases(song):
+    out = make_song.SONGS / song
+    if not (out / "open-end_voice.m4a").is_file():
+        pytest.skip("audio is not in git")
+    a, b = (decode(out / f"{v}_voice.m4a").mean(axis=1) for v in ("original", "open-end"))
+    bar, n = 44100 * 4 * 60 / 132, min(len(a), len(b))
+    changed = np.zeros(n, bool)
+    for first, last in ((9, 10), (17, 18), (33, 34)):
+        changed[int((first - 1.1) * bar):int((last + 0.3) * bar)] = True
+    size = lambda x: np.sqrt(np.mean(x ** 2))
+    d, ref = a[:n] - b[:n], size(a)
+    assert size(d[~changed]) < 0.1 * ref and size(d[changed]) > 0.5 * ref

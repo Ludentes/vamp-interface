@@ -97,10 +97,20 @@ def _label(en: str, ru: str) -> dict[str, str]:
     return {"en": en, "ru": ru}
 
 
+def check_sung(sung: dict, written: dict, base: Path) -> None:
+    """Refuse a voice that sings something else than the lead says: another version's words, notes or timing."""
+    a, b = ([(round(v["onset_q"], 3), round(v["dur_q"], 3), v["pitch"], v["syllable"]) for v in s["vocal"]
+             if v["kind"] != "breath"] for s in (sung, written))
+    if a != b:
+        at = next((i for i, (x, y) in enumerate(zip(a, b)) if x != y), min(len(a), len(b)))
+        raise ExportError(f"the voice of {base} does not sing this lead: note {at + 1} is {a[at:at + 1]}, not {b[at:at + 1]}")
+
+
 def built(recipe: Recipe, name: str, lead: Path, base: Path) -> Path:
     """This song's own band for `lead` (today's composer), under the dry vocal of the sung build `base`."""
     build_dir = recipe.work / "builds" / name
     build_band(lead, build_dir, base, recipe.voice_config)
+    check_sung(*(json.loads((d / "logs/score.json").read_text(encoding="utf-8")) for d in (base, build_dir)), base)
     return build_dir
 
 

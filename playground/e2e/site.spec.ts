@@ -104,7 +104,7 @@ for (const lang of ["en", "ru"] as const) {
     await expect(versions).toHaveCount(5);
     for (const names of [false, true]) {
       if (names) await page.getByRole("button", { name: word.names }).click();
-      for (let v = 0; v < 4; v++) {
+      for (let v = 0; v < 5; v++) {
         await versions.nth(v).click();
         await everyPage(page, found);
       }
