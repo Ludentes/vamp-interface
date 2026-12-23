@@ -17,6 +17,7 @@ import re
 from pathlib import Path
 
 from scripts.music_spec.lyrics import RU_VOWELS
+from scripts.music_spec.pronounce_ru import has_hard_e
 
 RU_STRESSED = {"aa", "ee", "ii", "oo", "uu", "yy", "ja", "je", "jo", "ju"}
 HARD_SIBILANTS = {"sh", "zh", "c"}
@@ -112,6 +113,19 @@ def ru_rewrite(raw: list[str], isv: list[bool], syllables: list[str], stress: in
     return out
 
 
+def ru_harden(raw: list[str], isv: list[bool], syllables: list[str]) -> list[str]:
+    """The G2P phonemes with a hard consonant where the word is said with one (флешка: ll je -> l ee)."""
+    vidx = [i for i, v in enumerate(isv) if v]
+    if len(vidx) != len(syllables):
+        return raw
+    out = list(raw)
+    for i, syl in zip(vidx, syllables):
+        if has_hard_e(syl) and i and len(raw[i - 1]) == 2 and raw[i - 1][0] == raw[i - 1][1]:
+            out[i - 1] = raw[i - 1][0]
+            out[i] = {"je": "ee"}.get(raw[i], raw[i])
+    return out
+
+
 def map_symbols(raw: list[str], repl: dict[str, str]) -> list[str]:
     return [repl.get(p, p) for p in raw]
 
@@ -165,9 +179,13 @@ def plan_overrides(song, g2p: dict, effective: dict[int, list[str]], dsdict: Pat
                 # says nothing about what is sung (review finding 5): pin the marked stress with a hint
                 agree = False
                 row["note"] = "read from the voicebank word list; hint pins the marked stress"
+            hard = ru_harden(raw, isv, w.syllables)
+            if hard != raw:
+                agree = False
+                row["note"] = "borrowed word: hard consonant before the written е"
             row["agrees"] = agree
             if not agree:
-                new = ru_rewrite(raw, isv, w.syllables, w.stress)
+                new = ru_rewrite(hard, isv, w.syllables, w.stress)
                 if new is None:
                     row["problem"] = "vowel count differs from syllable count; left to the phonemizer"
                 else:

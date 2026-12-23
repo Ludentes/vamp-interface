@@ -25,6 +25,8 @@ import re
 import unicodedata
 from pathlib import Path
 
+from scripts.music_spec.pronounce_ru import respell
+
 ACUTE = "\u0301"
 MODES = ("plain", "acute", "lengthen")
 VOWELS = set("аеёиоуыэюяaeiouy")
@@ -73,7 +75,7 @@ def convert_line(line: str, mode: str = "acute", only: set[str] | None = None) -
             continue
         pre, core, post = m.groups()
         use = mode if keys is None or _key(core) in keys else "plain"
-        out.append(pre + mark_word(core, use) + post)
+        out.append(pre + mark_word(respell(core), use) + post)
     return " ".join(out).replace(" — ", " - ")
 
 
