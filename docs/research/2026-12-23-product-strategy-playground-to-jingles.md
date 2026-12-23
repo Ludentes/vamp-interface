@@ -148,3 +148,19 @@ My notes (inference):
   recording keeps the change and most of the rest (assumption A14, measurable now).
 - **Opening question:** let people hear it rather than test them. Play two endings and ask what changed. Whoever can name
   it goes to the second door; everyone else goes to the first, without having failed anything.
+
+## Parked (Kirill, 2026-12-23): come back once all other tasks are done
+
+"Let's write this down and come back to it once all other tasks are done." Nothing below starts before that.
+
+Where to pick up:
+
+1. Read the research reports (jingle market; learners and makers; rights) and score the options with the criteria fixed
+   above.
+2. Experiment for the second door (A14): finished recordings of one song with and without the dominant, same settings and
+   seeds. Does the changed chord survive, and how much else moves? Proposed, not approved.
+3. Test of links 2 and 3: one hobby guitarist, one real brief, a blind choice against a one-prompt song. Open question to
+   Kirill: who could that person be?
+4. Try Suno's editing hands-on before claiming any difference from it.
+5. Design the missing part of the playground: a path that ends with the visitor's own 15-second jingle, and the opening
+   question that leads to the two doors.

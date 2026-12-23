@@ -436,3 +436,8 @@ Workarounds we should not need, kept here so they are ready if the main route st
   chords with the raised leading note in non-dominant chords, so iv7 in minor pulls like a dominant. Fix in progress. General
   lesson: check theory claims on the notes that sound, not on the chord symbols.
 - **Lesson idea: one note makes the pull.** B7 against Bm7 before E minor: the same chord with and without its leading note.
+
+## Product strategy: playground makes jingle writers (parked 2026-12-23)
+
+Kirill: come back to it once all other tasks are done. Everything, including the list of next steps, is in *Parked* at the
+end of `docs/research/2026-12-23-product-strategy-playground-to-jingles.md`.
