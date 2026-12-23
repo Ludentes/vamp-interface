@@ -151,3 +151,22 @@ borrowed words in the two songs («планшете», «музей», «пор�
 
 Not proven: that the recognisers would have caught this. Word recall counts «флешки» as right either way, so hard and soft
 consonants stay a listening check.
+
+## What the blues proves (Kirill's question, 2026-12-23)
+
+"What did we prove with Blues? Syncopations, blue notes?"
+
+| Claim | Status | Evidence (b3f, 8 seeds) |
+|---|---|---|
+| ACE sings the written blue third, and does not correct it to major | **Shown** | G natural in E major: 225 of 247 measured notes within 50 cents of the written pitch, 4 raised to G#. The written G# notes are sung as G# in 31 of 32, so the two are kept apart |
+| The blue seventh (D) | **Not sung** | It occurs once in the song (87.4 s); 0 of 8 takes have it |
+| The shuffle survives | **Shown** | Mix swing 2.07 |
+| Pushed syllables (20 % of stresses) are sung as pushes | **Not tested here** | No unpushed twin was covered. The jazz pair shows ACE follows displaced accents |
+| The blue notes are why it sounds good | **Not tested** | The verdict "very good" is about the whole take. The version without blue notes (`blues_ru_v3_plain`) was never sung |
+| ACE plays the written band answers | **Unknown** | See above: chroma match 0.92 against 0.90 |
+
+Method: `scripts/blue_notes.py` in the blues run, median f0 of the separated vocal over each note's middle 60 %. We wrote
+plain semitones, not bends, so nothing here is about notes between the keys.
+
+Next: cover `blues_ru_v3_plain` with the same settings and seeds. It answers the fifth row by ear and would give the
+playground a blue-note lesson.
