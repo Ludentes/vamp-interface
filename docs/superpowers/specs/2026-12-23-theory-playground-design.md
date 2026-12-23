@@ -40,7 +40,8 @@ Both use the new jazz song (`exp_output/fundamentals_acceptance/jazz_rewrite/`).
 - **What does a dominant chord do?** The same song with the chord before each arrival home changed: the dominant (V7), the
   subdominant (IV), and home already there (I, so nothing pulls). Melody, words and rhythm are the same.
 - **What is syncopation?** The same words, chords and pitches with the accents on the beat ("square") and moved off it.
-  A third choice adds the swing feel on and off.
+  The band, its swing and its audio file are identical in both; only the sung line moves. Swing on and off is left for
+  later: feel lives in the style, not in the draft, so it needs a change to the composer.
 
 Order inside a lesson, from the contrasting-cases research:
 1. A one-line question. No explanation yet.
@@ -84,8 +85,8 @@ exporter's test fails if the field is absent or has another value. No text is ge
 
 ## Parts
 
-- **Variant builder** (`playground/pipeline/variants.py`): takes a `.lead` and one change (`dominant=IV`,
-  `rhythm=<other lead>`, `feel=straight`), returns a new draft, and refuses if anything except the named field differs.
+- **Variant builder** (`playground/pipeline/variants.py`): takes a `.lead` and one change (`dominant=IV`, `dominant=I`,
+  `rhythm=<other lead>`), returns a new draft, and refuses if anything except the named field differs.
 - **Exporter** (`playground/pipeline/export.py`): build directory to `song.json` and stems. Reads Roman numerals and
   functions from `scripts/music_spec` harmony code, not its own table.
 - **Player** (`playground/src/player`): loads all variants' stems, starts them on one clock, switches with a 30 ms
@@ -129,3 +130,23 @@ Accounts, saving, payments, uploading songs, free note editing, LLM chat, live r
 - The sung guide sounds synthetic. The voice volume control and a melody-only step help.
 - Swapping V7 for IV under an unchanged melody can clash. The clash is reported in `checks`; if it hides the lesson's
   point, the focus bars are chosen elsewhere.
+
+## Settled after the builder check (2026-12-23)
+
+- **Song not ready:** the code is built and tested against the existing jazz build
+  (`exp_output/fundamentals_acceptance/spike_gap_band/builds/jazz_ru_a1_tr5_pexp60fixvib`), used as a test song only.
+  Lesson texts, focus bars and claims are written once the new song's notes exist. Kirill's ear decides whether they
+  stay, not whether the code is built.
+- **Syncopation:** two variants, square and displaced, over the same swung band. The songwriter delivers the square
+  draft. If the texture engine places the band differently for the two drafts, both use the displaced draft's band stem.
+- **Dominant:** the chord right before each arrival on the local home chord is replaced, bridge included, added outro
+  excluded. In ii–V–I the ii stays; ii–IV–I is still two "away" chords and no pull. If that contrast is weak by ear, the
+  focus bars move to a place where I or vi comes before V.
+- **Chord names:** the exporter reloads the draft for sections and keys, applies the build's transposition, and calls
+  `harmony.analyse`; `score.json` alone has only times and symbols.
+- **Step files:** the songwriter was asked for `steps/*.md` after the brief was written; the brief alone does not show it.
+- **Song view in slice 1:** text in both languages from the step files, plus these players: chords alone, rhythm on one
+  note, melody on piano, band, sung guide with band, and the ACE cover if one exists. The first three are small MIDI
+  files rendered with the same piano.
+- **Ruling: nothing goes online.** Slice 1 ends with a folder that runs from any static host and a local command to try
+  it. — publishing the song and the page is Kirill's step — if wrong, one upload is missing.
