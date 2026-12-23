@@ -1,0 +1,302 @@
+import type { Part, Song } from "../types";
+
+export type Status = "idle" | "loading" | "ready" | "playing" | "error";
+
+export interface PlayerState {
+  status: Status;
+  positionQ: number;
+  variantId: string;
+  loop: [number, number] | null;
+  /** Ids of the variants that have a missing, unreadable or cut-short stem. */
+  failed: string[];
+}
+
+export interface EngineOptions {
+  context: AudioContext;
+  /** Folder of song.json, with a trailing slash; stem files are relative to it. */
+  baseUrl?: string;
+  fetch?: (url: string) => Promise<{ ok: boolean; status: number; arrayBuffer(): Promise<ArrayBuffer> }>;
+}
+
+const CROSSFADE_S = 0.03;
+/** Sources are scheduled this far ahead so that all of them get the same start time. */
+const START_LEAD_S = 0.05;
+/** A decode this much shorter than the declared length counts as cut short. */
+const SHORT_TOLERANCE_S = 0.1;
+
+const PARTS: Part[] = ["band", "voice"];
+
+/** One audio file. Variants that name the same file share it, so it is never faded or doubled. */
+interface Track {
+  part: Part;
+  file: string;
+  buffer: AudioBuffer;
+  fade: GainNode;
+  source: AudioBufferSourceNode | null;
+}
+
+/**
+ * Plays every variant's stems at once, started on one clock time, and lets you hear one of them.
+ * Position comes from the audio clock and loops are done by the audio nodes themselves, so nothing
+ * depends on timers or animation frames (which a background tab throttles).
+ */
+export class PlayerEngine {
+  private readonly context: AudioContext;
+  private readonly baseUrl: string;
+  private readonly fetch: NonNullable<EngineOptions["fetch"]>;
+  private readonly partGain: Record<Part, GainNode>;
+  private readonly listeners = new Set<() => void>();
+
+  private song: Song | null = null;
+  private tracks: Track[] = [];
+  private status: Status = "idle";
+  private variantId = "";
+  private loop: [number, number] | null = null;
+  private failed: string[] = [];
+  /** Where playback is when stopped, or where the running sources began. */
+  private anchorQ = 0;
+  /** Clock time at which the running sources began. */
+  private anchorTime = 0;
+  private loadCount = 0;
+
+  constructor(options: EngineOptions) {
+    this.context = options.context;
+    this.baseUrl = options.baseUrl ?? "";
+    this.fetch = options.fetch ?? ((url) => globalThis.fetch(url));
+    this.partGain = { band: this.context.createGain(), voice: this.context.createGain() };
+    for (const part of PARTS) this.partGain[part].connect(this.context.destination);
+  }
+
+  get state(): PlayerState {
+    return {
+      status: this.status,
+      positionQ: this.position(),
+      variantId: this.variantId,
+      loop: this.loop && [this.loop[0], this.loop[1]],
+      failed: [...this.failed],
+    };
+  }
+
+  /** Length of the song in quarters, from its bar count and metre. */
+  get durationQ(): number {
+    return this.song ? this.song.bars * quartersPerBar(this.song.metre) : 0;
+  }
+
+  subscribe(listener: () => void): () => void {
+    this.listeners.add(listener);
+    return () => this.listeners.delete(listener);
+  }
+
+  async load(song: Song): Promise<void> {
+    const load = ++this.loadCount;
+    this.release();
+    this.song = song;
+    this.status = "loading";
+    this.variantId = song.variants[0]?.id ?? "";
+    this.loop = null;
+    this.failed = [];
+    this.anchorQ = 0;
+    this.emit();
+
+    const wanted = new Map<string, { part: Part; file: string; length: number }>();
+    for (const variant of song.variants) {
+      for (const part of PARTS) {
+        const stem = variant.stems[part];
+        wanted.set(trackKey(part, stem.file), { part, ...stem });
+      }
+    }
+    const decoded = await Promise.all(
+      [...wanted.values()].map(async (stem) => ({ ...stem, buffer: await this.decode(stem.file, stem.length) })),
+    );
+    if (load !== this.loadCount) return;
+
+    for (const { part, file, buffer } of decoded) {
+      if (!buffer) continue;
+      const fade = this.context.createGain();
+      fade.connect(this.partGain[part]);
+      this.tracks.push({ part, file, buffer, fade, source: null });
+    }
+    this.failed = song.variants
+      .filter((v) => PARTS.some((part) => !this.tracks.some((t) => t.part === part && t.file === v.stems[part].file)))
+      .map((v) => v.id);
+    const first = song.variants.find((v) => !this.failed.includes(v.id));
+    if (first) {
+      this.variantId = first.id;
+      for (const track of this.tracks) track.fade.gain.value = this.heard(track) ? 1 : 0;
+      this.status = "ready";
+    } else {
+      this.status = "error";
+    }
+    this.emit();
+  }
+
+  play(): void {
+    if (this.status !== "ready") return;
+    // Must be called within the tap: browsers keep audio suspended until then.
+    void this.context.resume().catch(() => {});
+    if (this.anchorQ >= this.durationQ) this.anchorQ = this.loop?.[0] ?? 0;
+    this.status = "playing";
+    this.start(this.anchorQ);
+    this.emit();
+  }
+
+  pause(): void {
+    if (this.status !== "playing") return;
+    this.anchorQ = this.position();
+    this.status = "ready";
+    this.stopSources();
+    this.emit();
+  }
+
+  /** Move to `q`; with a loop set, a place outside it means the loop's start. */
+  seek(q: number): void {
+    if (this.status !== "ready" && this.status !== "playing") return;
+    let to = Math.min(Math.max(q, 0), this.durationQ);
+    if (this.loop && (to < this.loop[0] || to >= this.loop[1])) to = this.loop[0];
+    this.moveTo(to);
+  }
+
+  setVariant(id: string): void {
+    if (this.status !== "ready" && this.status !== "playing") return;
+    if (this.failed.includes(id) || !this.song?.variants.some((v) => v.id === id)) return;
+    const before = new Map(this.tracks.map((t) => [t, this.heard(t)]));
+    this.variantId = id;
+    for (const track of this.tracks) {
+      const on = this.heard(track);
+      if (on !== before.get(track)) this.ramp(track.fade.gain, on ? 1 : 0);
+    }
+    this.emit();
+  }
+
+  setLoop(range: [number, number] | null): void {
+    if (this.status !== "ready" && this.status !== "playing") return;
+    const at = this.position();
+    if (range) {
+      // A loop running past the end of a stem would shorten that stem's round only, and split them.
+      const shortest = Math.min(...this.tracks.map((t) => t.buffer.duration)) / this.secondsPerQuarter();
+      const from = Math.max(range[0], 0);
+      const to = Math.min(range[1], this.durationQ, shortest);
+      if (!(from < to)) return;
+      this.loop = [from, to];
+      this.moveTo(at >= from && at < to ? at : from);
+    } else {
+      this.loop = null;
+      this.moveTo(at);
+    }
+  }
+
+  setGain(part: Part, v: number): void {
+    this.ramp(this.partGain[part].gain, Math.min(Math.max(v, 0), 1));
+  }
+
+  dispose(): void {
+    this.loadCount++;
+    this.release();
+    this.status = "idle";
+    this.listeners.clear();
+  }
+
+  private async decode(file: string, length: number): Promise<AudioBuffer | null> {
+    try {
+      const response = await this.fetch(this.baseUrl + file);
+      if (!response.ok) return null;
+      const buffer = await this.context.decodeAudioData(await response.arrayBuffer());
+      return buffer.duration < length - SHORT_TOLERANCE_S ? null : buffer;
+    } catch {
+      return null;
+    }
+  }
+
+  private heard(track: Track): boolean {
+    const variant = this.song?.variants.find((v) => v.id === this.variantId);
+    return variant?.stems[track.part].file === track.file;
+  }
+
+  private secondsPerQuarter(): number {
+    return 60 / (this.song?.bpm ?? 60);
+  }
+
+  private position(): number {
+    if (this.status !== "playing") return this.anchorQ;
+    const elapsed = Math.max(0, this.context.currentTime - this.anchorTime);
+    let q = this.anchorQ + elapsed / this.secondsPerQuarter();
+    if (this.loop && q >= this.loop[1]) {
+      const [from, to] = this.loop;
+      q = from + ((q - from) % (to - from));
+    }
+    return Math.min(q, this.durationQ);
+  }
+
+  private moveTo(q: number): void {
+    this.anchorQ = q;
+    if (this.status === "playing") this.start(q);
+    this.emit();
+  }
+
+  /** (Re)start all tracks at `q` on one clock time. */
+  private start(q: number): void {
+    const when = this.context.currentTime + START_LEAD_S;
+    this.stopSources(when);
+    this.anchorQ = q;
+    this.anchorTime = when;
+    const spq = this.secondsPerQuarter();
+    let longest: Track | null = null;
+    for (const track of this.tracks) {
+      const source = this.context.createBufferSource();
+      source.buffer = track.buffer;
+      if (this.loop) {
+        source.loop = true;
+        source.loopStart = this.loop[0] * spq;
+        source.loopEnd = this.loop[1] * spq;
+      }
+      source.connect(track.fade);
+      source.start(when, q * spq);
+      track.source = source;
+      if (!longest || track.buffer.duration > longest.buffer.duration) longest = track;
+    }
+    if (longest?.source) longest.source.onended = () => this.finish();
+  }
+
+  private finish(): void {
+    this.stopSources();
+    this.status = "ready";
+    this.anchorQ = this.loop?.[0] ?? 0;
+    this.emit();
+  }
+
+  private stopSources(when?: number): void {
+    for (const track of this.tracks) {
+      if (!track.source) continue;
+      track.source.onended = null;
+      track.source.stop(when);
+      track.source = null;
+    }
+  }
+
+  private release(): void {
+    this.stopSources();
+    for (const track of this.tracks) track.fade.disconnect();
+    this.tracks = [];
+  }
+
+  private ramp(param: AudioParam, to: number): void {
+    const now = this.context.currentTime;
+    const from = param.value;
+    param.cancelScheduledValues(now);
+    param.setValueAtTime(from, now);
+    param.linearRampToValueAtTime(to, now + CROSSFADE_S);
+  }
+
+  private emit(): void {
+    for (const listener of this.listeners) listener();
+  }
+}
+
+export function quartersPerBar(metre: string): number {
+  const [beats, unit] = metre.split("/").map(Number);
+  return (beats * 4) / unit;
+}
+
+function trackKey(part: Part, file: string): string {
+  return `${part}:${file}`;
+}

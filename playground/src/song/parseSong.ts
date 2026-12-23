@@ -1,0 +1,64 @@
+import type { Song } from "../types";
+
+type Kind = "string" | "number" | "boolean" | "object" | "text" | "array";
+
+/** Check a fetched song.json against `types.ts`; throws one error listing every bad field. */
+export function parseSong(data: unknown): Song {
+  const bad: string[] = [];
+  const record = (v: unknown): Record<string, unknown> =>
+    v !== null && typeof v === "object" ? (v as Record<string, unknown>) : {};
+
+  const need = (owner: unknown, path: string, key: string, kind: Kind) => {
+    const v = record(owner)[key];
+    const ok =
+      kind === "array"
+        ? Array.isArray(v)
+        : kind === "object"
+          ? v !== null && typeof v === "object" && !Array.isArray(v)
+          : kind === "text"
+            ? typeof record(v).en === "string" && typeof record(v).ru === "string"
+            : typeof v === kind;
+    if (!ok) bad.push(path + key);
+    return v;
+  };
+  const each = (owner: unknown, path: string, key: string, check: (item: unknown, path: string) => void) => {
+    const list = need(owner, path, key, "array");
+    if (Array.isArray(list)) list.forEach((item, i) => check(item, `${path}${key}[${i}].`));
+  };
+
+  need(data, "", "bpm", "number");
+  need(data, "", "metre", "string");
+  need(data, "", "bars", "number");
+  need(data, "", "sections", "array");
+  need(data, "", "steps", "array");
+  each(data, "", "variants", (variant, at) => {
+    need(variant, at, "id", "string");
+    need(variant, at, "label", "text");
+    need(variant, at, "changes", "object");
+    need(variant, at, "checks", "array");
+    each(variant, at, "chords", (chord, c) => {
+      need(chord, c, "onset_q", "number");
+      need(chord, c, "symbol", "string");
+      need(chord, c, "roman", "string");
+      need(chord, c, "function", "string");
+    });
+    each(variant, at, "melody", (note, n) => {
+      need(note, n, "onset_q", "number");
+      need(note, n, "dur_q", "number");
+      need(note, n, "pitch", "number");
+      need(note, n, "syllable", "string");
+      need(note, n, "stressed", "boolean");
+    });
+    const stems = need(variant, at, "stems", "object");
+    for (const part of ["band", "voice"]) {
+      const stem = need(stems, `${at}stems.`, part, "object");
+      need(stem, `${at}stems.${part}.`, "file", "string");
+      need(stem, `${at}stems.${part}.`, "length", "number");
+    }
+  });
+  const variants = record(data).variants;
+  if (Array.isArray(variants) && variants.length === 0) bad.push("variants (empty)");
+
+  if (bad.length) throw new Error(`song.json: bad or missing ${bad.join(", ")}`);
+  return data as Song;
+}
