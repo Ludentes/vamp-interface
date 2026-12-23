@@ -53,13 +53,22 @@ export function pageStart(q: number, perBar: number, anchorQ: number): number {
   return Math.max(0, anchorQ + Math.floor((q - anchorQ) / length) * length);
 }
 
-/** Which syllables go on the second line: those the one before, on the first line, would run into. */
-export function secondLine(items: { onset_q: number; syllable: string }[]): boolean[] {
-  let low = false;
-  return items.map((item, i) => {
-    const before = items[i - 1];
-    // A letter takes about a fifth of a quarter at the narrowest score.
-    low = i > 0 && !low && item.onset_q - before.onset_q < before.syllable.length * 0.22 + 0.15;
-    return low;
+/** Quarters a letter takes where the score is narrowest (about 36-42 px to a quarter), and the space kept. */
+const LETTER_Q = 0.23;
+const SPACE_Q = 0.1;
+
+/**
+ * Where each syllable of a segment (`from`, `length` in quarters) is written: at its note, pulled back inside
+ * at the right edge, on the first of the lines where it runs into nothing.
+ */
+export function syllableRows<T extends { onset_q: number; syllable: string }>(items: T[], from: number, length: number) {
+  const ends: number[] = [-Infinity, -Infinity, -Infinity];
+  return items.map((item) => {
+    const width = [...item.syllable].length * LETTER_Q;
+    const at = Math.max(from, Math.min(item.onset_q, from + length - width));
+    let row = ends.findIndex((end) => at >= end + SPACE_Q);
+    if (row < 0) row = ends.indexOf(Math.min(...ends));
+    ends[row] = at + width;
+    return { ...item, at, row };
   });
 }

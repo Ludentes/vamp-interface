@@ -5,7 +5,7 @@ import { parseSong } from "../song/parseSong";
 import { PageTitle } from "./PageTitle";
 import type { Lang, Lesson } from "../types";
 
-const DEFAULT_SONG = "test-jazz";
+const DEFAULT_SONG = "umka-jazz";
 
 interface Found {
   lessons: { id: string; lesson: Lesson; seconds?: number }[];

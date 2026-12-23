@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { fixtureSong } from "../test/fixture";
-import { chordAt, changedChords, movedNotes, chordLevel, pageStart, secondLine } from "./model";
+import { chordAt, changedChords, movedNotes, chordLevel, pageStart, syllableRows } from "./model";
 
 const [a, b] = fixtureSong().variants;
 
@@ -54,10 +54,20 @@ describe("the score model", () => {
     expect(page(3, 20)).toBe(0); // before the focus bars: never a negative page
   });
 
-  it("puts a syllable on the second line when the one before it would run into it", () => {
-    const at = (...items: [number, string][]) => secondLine(items.map(([onset_q, syllable]) => ({ onset_q, syllable })));
-    expect(at([0, "вплан"], [1, "ше"])).toEqual([false, true]);
-    expect(at([0, "всё"], [1, "во"])).toEqual([false, false]);
-    expect(at([0, "мы"], [0.4, "вхо"], [0.8, "дим"])).toEqual([false, true, false]);
+  const rows = (length: number, ...items: [number, string][]) =>
+    syllableRows(items.map(([onset_q, syllable]) => ({ onset_q, syllable })), 0, length);
+
+  it("puts a syllable a line down when the one before it would run into it", () => {
+    expect(rows(8, [0, "вплан"], [1, "ше"]).map((r) => r.row)).toEqual([0, 1]);
+    expect(rows(8, [0, "всё"], [1, "во"]).map((r) => r.row)).toEqual([0, 0]);
+    expect(rows(8, [0, "мы"], [0.4, "вхо"], [0.8, "дим"]).map((r) => r.row)).toEqual([0, 1, 0]);
+    // Both lines taken: a third.
+    expect(rows(8, [0, "брось"], [0.4, "флеш"], [0.8, "ки"]).map((r) => r.row)).toEqual([0, 1, 2]);
+  });
+
+  it("pulls a syllable at the right edge back inside, then keeps it clear of its neighbours", () => {
+    const [before, last] = rows(8, [6.5, "ждём"], [7.5, "стей"]);
+    expect(last.at + 4 * 0.23).toBeLessThanOrEqual(8);
+    expect([before.row, last.row]).toEqual([0, 1]);
   });
 });

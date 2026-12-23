@@ -52,7 +52,7 @@ function SongBody({ song, id, lang }: { song: Song; id: string; lang: Lang }) {
   const chord = chordAt(current, state.positionQ);
   const [names, toggleNames] = useChordNames();
   const compared =
-    song.variants.length > 2 ? t.comparedWith(others.map((o) => versions[song.variants.indexOf(o)].letter).join(t.and)) : undefined;
+    song.variants.length > 2 ? t.comparedWith(others.map((o) => versions[song.variants.indexOf(o)].letter)) : undefined;
 
   // One thing sounds at a time: a step's player stops the others and the whole song.
   const soloStep = (playing: HTMLAudioElement) => {

@@ -101,6 +101,10 @@ export interface Lesson {
   term?: { name: Text; meaning: Text };
   /** Heading of "change it yourself". */
   change_question: Text;
+  /** A last task by ear: a step "Try your ear" with a button that plays the whole song. */
+  check?: Text;
+  /** Leave the chords out of the score, for a lesson that is not about them. */
+  hide_chords?: boolean;
 }
 
 /** A fact an explanation states: `from` is a path in song.json, such as `variants[0].chords[6].roman`. */

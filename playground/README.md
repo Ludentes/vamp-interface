@@ -52,6 +52,8 @@ in `src/types.ts`. Every text is `{ "en": "...", "ru": "..." }`.
 | `explanation` | blocks of `{ "text": ..., "claims": [...] }`, shown after an answer or "skip" |
 | `term` | optional `{ "name": ..., "meaning": ... }`, shown after the score |
 | `change_question` | the line above the choice of version for the whole song |
+| `check` | optional `{ "en": ..., "ru": ... }`: a last step, "Try your ear" / «Проверьте себя», after "change it yourself". Its button plays the whole song from the start in the version that is on |
+| `hide_chords` | optional `true`: the score leaves out the chord row, its legend lines and the current-chord line; notes, beats and syllables stay |
 
 A claim is `{ "from": "variants[0].chords[6].roman", "value": "V7" }`: a path in `song.json` and the value the text
 relies on. `variants[n]` counts the variants **of the song**, not of the lesson. `pnpm test` checks every file in

@@ -1,6 +1,7 @@
 import { mkdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { expect, test, type Page } from "@playwright/test";
+import { faults } from "./faults";
 
 // The real song in public/songs/test-jazz with the test lesson: the real lessons come later.
 const lesson = readFileSync(new URL("../src/test/fixtures/lesson-dominant.json", import.meta.url), "utf8");
@@ -173,3 +174,28 @@ test("three versions: every label stays inside its key (ru)", async ({ page }) =
   await noSidewaysScroll(page);
   await page.screenshot({ path: `${screens}three-ru-${page.viewportSize()!.width}.png`, animations: "disabled" });
 });
+
+// The exporter has three words for a pull. Every chord block of the test song is given each in turn.
+for (const lang of ["en", "ru"] as const) {
+  test(`all three pull labels fit their blocks (${lang})`, async ({ page }) => {
+    await prepare(page, lang);
+    const labels = [
+      { en: "pull", ru: "тянет" },
+      { en: "pull home", ru: "тянет домой" },
+      { en: "pull elsewhere", ru: "тянет в сторону" },
+    ];
+    const song = JSON.parse(readFileSync(new URL("../public/songs/test-jazz/song.json", import.meta.url), "utf8"));
+    for (const label of labels) {
+      const same = structuredClone(song);
+      for (const variant of same.variants) for (const chord of variant.chords) chord.plain = label;
+      await page.unroute("**/songs/test-jazz/song.json");
+      await page.route("**/songs/test-jazz/song.json", (r) => r.fulfill({ json: same }));
+      await page.goto("about:blank");
+      await page.goto("/#/song/test-jazz");
+      await expect(page.locator("[data-label]").first()).toHaveText(new RegExp(`${label[lang]}$`), { timeout: 20_000 });
+      await page.evaluate(() => document.fonts.ready);
+      expect((await faults(page)).filter((f) => f.includes("chord")), label[lang]).toEqual([]);
+    }
+  });
+}
+

@@ -88,9 +88,7 @@ function LessonBody({ lesson, song, lang }: { lesson: LessonData; song: Song; la
   const [names, toggleNames] = useChordNames();
   const compared =
     variants.length > 2
-      ? t.comparedWith(
-          others.map((o) => "ABC"[variants.indexOf(o)]).join(t.and),
-        )
+      ? t.comparedWith(others.map((o) => "ABC"[variants.indexOf(o)]))
       : undefined;
   const usable = state.status === "ready" || state.status === "playing";
 
@@ -163,7 +161,7 @@ function LessonBody({ lesson, song, lang }: { lesson: LessonData; song: Song; la
             ))}
 
             <div className="flex flex-col gap-2">
-              <NowChord chord={chord} names={names} toggle={toggleNames} lang={lang} />
+              {!lesson.hide_chords && <NowChord chord={chord} names={names} toggle={toggleNames} lang={lang} />}
               <ScoreStrip
                 song={song}
                 variant={current}
@@ -171,9 +169,16 @@ function LessonBody({ lesson, song, lang }: { lesson: LessonData; song: Song; la
                 positionQ={state.positionQ}
                 anchorQ={focusFrom}
                 names={names}
+                hideChords={lesson.hide_chords}
                 lang={lang}
               />
-              <ScoreLegend variant={current} others={others} compared={compared} lang={lang} />
+              <ScoreLegend
+                variant={current}
+                others={others}
+                compared={compared}
+                hideChords={lesson.hide_chords}
+                lang={lang}
+              />
             </div>
 
             {current.checks.length > 0 && (
@@ -221,6 +226,24 @@ function LessonBody({ lesson, song, lang }: { lesson: LessonData; song: Song; la
               ))}
             </div>
           </section>
+
+          {lesson.check && (
+            <section className="flex flex-col items-start gap-3 border-t border-border pt-6">
+              <h2 className="font-serif text-xl">{t.tryEar}</h2>
+              <p className="prose-line">{lesson.check[lang]}</p>
+              <Button
+                data-space-plays
+                className="h-auto min-h-11 rounded-full px-5 py-2 whitespace-normal"
+                disabled={!usable}
+                onClick={() => {
+                  setWhole(true);
+                  engine?.playFromStart();
+                }}
+              >
+                {t.playFromStart}
+              </Button>
+            </section>
+          )}
 
           <p>
             <a className="link" href={`#/song/${song.id}`}>

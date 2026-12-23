@@ -42,6 +42,12 @@ describe("parseLesson", () => {
     expect(() => parseLesson(bad)).toThrow(/listen_for.*labels.*choices\[0\]\.reply/s);
   });
 
+  it("takes `check` and `hide_chords`, and checks their types", () => {
+    const good = { ...fixture, check: { en: "Listen again.", ru: "Послушайте ещё раз." }, hide_chords: true };
+    expect(parseLesson(good)).toMatchObject({ hide_chords: true });
+    expect(() => parseLesson({ ...fixture, check: { en: "x" }, hide_chords: "yes" })).toThrow(/check.*hide_chords/s);
+  });
+
   it.each(lessons)("%s: has the right shape and every claim holds for its song", (_name, data) => {
     const lesson: Lesson = parseLesson(data);
     const song = parseSong(JSON.parse(readFileSync(path(`../../public/songs/${lesson.song}/song.json`), "utf8")));
