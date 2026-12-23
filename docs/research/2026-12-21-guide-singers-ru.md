@@ -68,6 +68,7 @@ the breathier render, not sung pitch.
   (GigaAM 0.931, Whisper 0.951) and kappa above the adopted Awata guide. ACE takes: Oktyabrina B first, Oktyabrina A
   as its control.
 - CHiAKi, the commercial-clear option, keeps notes best but loses words and is buzzy; not worth ACE takes as is.
+  **Superseded, 2026-12-23:** with K=3 its covers keep the words (`2026-12-23-chiaki-guide-retest.md`).
 - Awata pexp60fixvib stays the RU guide until the Oktyabrina author answers.
   **Correction, 2026-12-23:** this line called Awata "commercial-safe". It is not: its bundled vocoder is CC BY-NC-SA 4.0 and
   three of its training sets are non-commercial. See `docs/research/2026-12-23-rights-check-pipeline-output.md`.
