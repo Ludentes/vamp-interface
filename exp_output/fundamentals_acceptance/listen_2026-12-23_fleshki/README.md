@@ -4,3 +4,4 @@
 - `jazz_C_new.mp3` against `jazz_C_before.mp3`: the plain rhythm. A different seed, because it says «Умка» most clearly.
 
 Listen for «флешки» near the start and again near the end, and whether anything you liked got lost.
+- `blues_B_new.mp3` against `blues_B_before.mp3`: the blues you called very good. Same seed, new pronunciation («на флешке», second verse).
