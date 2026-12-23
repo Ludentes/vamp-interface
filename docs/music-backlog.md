@@ -461,3 +461,7 @@ both languages, chosen from the browser and switchable. Gaps: the browser tab ti
 pages quote and show the sung words in Cyrillic only. Being fixed now: Latin syllables, meanings, a translation of the song.
 
 Not decided: whether English visitors should get a song sung in English. It would need its own words, guide and takes.
+
+**Decided (Kirill, 2026-12-23): "Full ENglish version as well."** The English site gets its own song sung in English: same
+tune, chords, rhythm and bars as the Russian jazz, so both languages share the lessons; new words, guide, takes and lesson
+quotes. Draft and reviews: `exp_output/fundamentals_acceptance/jazz_en/`.
