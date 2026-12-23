@@ -465,3 +465,9 @@ Not decided: whether English visitors should get a song sung in English. It woul
 **Decided (Kirill, 2026-12-23): "Full ENglish version as well."** The English site gets its own song sung in English: same
 tune, chords, rhythm and bars as the Russian jazz, so both languages share the lessons; new words, guide, takes and lesson
 quotes. Draft and reviews: `exp_output/fundamentals_acceptance/jazz_en/`.
+
+## Missing playground lessons (2026-12-23)
+
+Compared with eight theory courses and books: `docs/research/2026-12-23-missing-theory-lessons.md`. Main gap: the lessons
+start in the middle, with "home" and "key" unexplained by ear. Suggested order: home note, major or minor, phrase endings,
+swing, why a tune sticks, form, words and tune; blue notes any time (audio exists). Not chosen by Kirill yet.

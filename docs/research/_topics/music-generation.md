@@ -381,3 +381,5 @@ CLAUDE.md for now.)
 - **Long vowels and barks (2026-12-23, `2026-12-23-long-vowels-and-barks.md`):** Kirill rejected all three jazz takes:
   long vowels, barks, a dropout. 69 % of the jazz's sung time is on syllables over 1 s (blues 65 %, modal 0 %). The bark
   checked is a lone loud eighth in our own guide. Songs are rewritten rhythm-first; the guide question is parked.
+- **Missing playground lessons (2026-12-23, `2026-12-23-missing-theory-lessons.md`):** checked against eight theory courses
+  and books. The two lessons start in the middle: home note, beat, major/minor and chord come first everywhere else.
