@@ -54,3 +54,13 @@ def test_ace_reads_the_respelled_word(mode, want):
 
 def test_ace_words_that_only_look_similar_stay():
     assert ace_lyrics.convert_line("сп+еш-ки, план-ш+е-те", "plain") == "спешки, планшете"
+
+
+@pytest.mark.parametrize("word,read,want", [("a", ["en/a"], "en/ah"), ("'em", ["en/eh", "en/m"], "en/ah en/m")])
+def test_the_singer_is_told_how_to_say_small_english_words(tmp_path, word, read, want):
+    """The engine takes the bare lyric "a" for its own phoneme en/a (2026-12-23, English jazz)."""
+    p = tmp_path / "dsdict-en.yaml"
+    p.write_text("symbols:\n" + "".join(f"- {{symbol: en/{x}, type: {t}}}\n" for x, t in
+                 (("a", "vowel"), ("ah", "vowel"), ("eh", "vowel"), ("m", "nasal"))) + "replacements:\n", encoding="utf-8")
+    w = NS(index=0, text=word, marked=word, syllables=[word], stress=None, notes=[0])
+    assert stress.plan_overrides(NS(words=[w], lang="en"), {}, {0: read}, p)["hints"] == {0: want}

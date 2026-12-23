@@ -29,6 +29,8 @@ EN_LEXICON = {
     "chopin": "SH OW1 P AE0 N",
     "umka": "UW1 M K AH0",            # Умка (umka_v2 lyrics): not in CMUdict; Russian /u/, stress on the first
     "umka's": "UW1 M K AH0 Z",
+    "a": "AH0",                    # the engine reads the bare lyric "a" as its own phoneme en/a
+    "'em": "AH0 M",                # them, said short: no TH
 }
 
 
