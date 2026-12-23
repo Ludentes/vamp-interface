@@ -58,3 +58,37 @@ Each option 1-5, with the evidence named; no evidence scores 2 at most.
   project and not a funnel.
 - **P2 falls** if A2 or A5 is false.
 - Whatever wins, the next step is one cheap test of its riskiest assumption, not a build.
+
+## Who it is for (Kirill, 2026-12-23, before any research result was read)
+
+Asked whether the user is a business owner who wants a finished jingle or someone who enjoys making it, Kirill answered:
+"Someone who is wondering why they were studying music for couple of years if AI can do it better than them. Someone who
+either is writing jingles or looking into it. Someone who tried the "don't need professional to do it, just ask LLM" and
+found the results wanting and now wants a pro, but everything done 3 times faster and cheaper."
+
+My reading (inference, not Kirill's words): two sides of one market.
+
+- **The maker, who uses the tool:** has a few years of music study, writes jingles or is considering it, and doubts
+  that the skill is still worth anything.
+- **The client, who pays the maker:** tried a one-prompt tool, was disappointed, and wants a professional's result in a
+  third of the time and at a third of the price.
+
+The product would be neither "AI writes your jingle" nor "learn theory", but a tool that makes a trained person's
+judgement count: they decide, the machine does the slow work, and the client gets it sooner.
+
+### What this changes
+
+New option, added before results: **P8, a jingle workbench for trained makers.** The six criteria and their weights stay
+as fixed above. P2 now means playground into P8.
+
+| # | Added or changed assumption | What would show it is false |
+|---|---|---|
+| A1' | A playground attracts people with some training who might make jingles | It attracts beginners. Our two lessons explain a dominant chord, which a trained person already knows |
+| A3' | Makers want to keep the decisions and hand over the slow work | They want either full control in their own studio software or none |
+| A7 | Clients let down by one-prompt tools exist, and go to a person next | They try another tool, settle for the result, or drop the idea |
+| A8 | The slow part of a maker's job is something we do (drafts, versions, demo vocals, checks) | The time goes on the brief, client revisions, mixing or finding clients |
+| A9 | With our tool a maker is about three times faster, at a quality the client accepts | A timed job shows less, or the client prefers the old way |
+| A10 | Lower prices leave the maker better off | Cheaper jobs without more of them mean the maker earns less |
+
+A9 can be measured: the same brief done twice by makers of similar skill, with and without the tool, timed, then judged
+blind by someone who buys such work.
