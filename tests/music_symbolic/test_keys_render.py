@@ -94,3 +94,14 @@ def test_shift_spec_keeps_every_field(tmp_path):   # F5: dataclasses.replace, no
     assert {f.name for f in dataclasses.fields(out)} == {f.name for f in dataclasses.fields(s)}
     assert out.style == s.style and out.lyrics is s.lyrics      # the draft's two rest bars: no intro added
     assert out.keys == [(t, k.transposed(2)) for t, k in s.keys] == [(0.0, KeySpec("G", "dorian"))]
+
+
+def test_shift_spec_moves_the_abc_key_changes_once():
+    """The display key changes sit where the key changes sit: an intro used to move them twice (found by the playground
+    exporter, 2026-12-23: G0 failed on every built song with a bridge in another key)."""
+    from scripts.music_symbolic.score import build_song
+    from scripts.music_spec.spec import load_draft
+    song = build_song(load_draft("data/song_spec/drafts/fundamentals/jazz_ru_a1.abc"), transpose=5)
+    assert len(song.spec.keys) > 1
+    assert [t for t, _ in song.spec.abc_keys] == [t for t, _ in song.spec.keys]
+    assert [k for _, k in song.spec.abc_keys] == [k.abc_key() for _, k in song.spec.keys]
