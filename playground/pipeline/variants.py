@@ -75,20 +75,34 @@ def _readings(spec: Spec) -> list:
     return [r for _, prog in spec.progressions() for r in prog.readings]
 
 
-def arrival_indices(spec: Spec) -> list[int]:
-    """Indices in `spec.chords` of each dominant-function chord that is followed by the local tonic. Across a key
-    change the dominant, read in the old key, must also point at the new home's root."""
+def arrival_pairs(spec: Spec) -> list[tuple[int, int]]:
+    """(dominant, home) indices in `spec.chords`: each dominant-function chord followed by the local tonic. A tonic in
+    second inversion is not home yet (it leans on the chord after it), so it is looked past. Across a key change the
+    dominant, read in the old key, must also point at the new home's root."""
     readings, out = _readings(spec), []
-    for i, (before, home) in enumerate(zip(readings, readings[1:])):
-        if not (before.function == "D" and home.function == "T" and home.degree == 1 and home.alteration == 0):
+
+    def tonic(r) -> bool:
+        return r.function == "T" and r.degree == 1 and r.alteration == 0
+
+    for i, before in enumerate(readings[:-1]):
+        j = i + 1
+        while j < len(readings) and tonic(readings[j]) and readings[j].inversion == 2:
+            j += 1
+        if before.function != "D" or j == len(readings) or not tonic(readings[j]):
             continue
-        if spec.key_at(spec.chords[i].time) != spec.key_at(spec.chords[i + 1].time):
+        home = readings[j]
+        if spec.key_at(spec.chords[i].time) != spec.key_at(spec.chords[j].time):
             step = (name_pc(before.root) - name_pc(home.root)) % 12   # V, subV, vii
             if not (step == 7 or (step == 1 and before.quality == "dom")
                     or (step == 11 and before.quality.startswith("dim"))):
                 continue
-        out.append(i)
+        out.append((i, j))
     return out
+
+
+def arrival_indices(spec: Spec) -> list[int]:
+    """The indices of the dominants of `arrival_pairs`."""
+    return [i for i, _ in arrival_pairs(spec)]
 
 
 def run_start(readings: list, i: int) -> int:
@@ -115,8 +129,8 @@ def _find(text: str):
     if len(sources) != len(spec.chords):
         raise VariantError(f"cannot locate the chords in the lead: {len(sources)} written, {len(spec.chords)} read")
     readings = _readings(spec)
-    found = {i: Arrival(sources[i][0] + 1, sources[i][1], readings[i].symbol, readings[i + 1].symbol,
-                        spec.key_at(spec.chords[i + 1].time).name) for i in arrival_indices(spec)}
+    found = {i: Arrival(sources[i][0] + 1, sources[i][1], readings[i].symbol, readings[j].symbol,
+                        spec.key_at(spec.chords[j].time).name) for i, j in arrival_pairs(spec)}
     _passes(sources, {i: (a.home, a.key) for i, a in found.items()})
     return spec, sources, readings, found
 

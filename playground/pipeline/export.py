@@ -15,7 +15,7 @@ from pathlib import Path
 import numpy as np
 import soundfile as sf
 
-from playground.pipeline.variants import arrival_indices, lead_spec, run_start
+from playground.pipeline.variants import arrival_indices, arrival_pairs, lead_spec, run_start
 from scripts.music_spec.harmony import analyse, name_pc
 from scripts.music_spec.lyrics import norm
 from scripts.music_spec.score_spec import gates
@@ -134,15 +134,15 @@ def _arrival_marks(built: Spec, original: Spec) -> dict[int, dict]:
     marks: dict[int, dict] = {}
     rank = {"approach": 2, "prepare": 1, "home": 0}
     readings_before = original.readings()
-    for i in arrival_indices(original):
+    for i, h in arrival_pairs(original):
         start = run_start(readings_before, i)          # a held dominant is several chords, all replaced together
-        key = original.key_at(original.chords[i + 1].time)
-        root = name_pc(analyse([original.chords[i + 1].symbol], key, get_style(original.style)).readings[0].root)
-        places = [(j, "approach") for j in range(start, i + 1)] + [(i + 1, "home")]
+        key = original.key_at(original.chords[h].time)
+        root = name_pc(analyse([original.chords[h].symbol], key, get_style(original.style)).readings[0].root)
+        places = [(j, "approach") for j in range(start, i + 1)] + [(h, "home")]
         if start > 0 and (built.chords[start - 1].root - root) % 12 == 2:
             places.insert(0, (start - 1, "prepare"))
         first = places[0][0]
-        readings = analyse([c.symbol for c in built.chords[first:i + 2]], key, get_style(built.style)).readings
+        readings = analyse([c.symbol for c in built.chords[first:h + 1]], key, get_style(built.style)).readings
         for j, role in places:
             if j not in marks or rank[role] > rank[marks[j]["role"]]:
                 marks[j] = {"role": role, "key": key.name, "roman": readings[j - first].figure}

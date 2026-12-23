@@ -317,3 +317,27 @@ def test_the_title_comes_from_the_run_record(new_song, tmp_path):
     run = write_run(tmp_path, {"title": {"en": "T", "ru": "П"}}, tmp_path, {})
     path = export_song("t", [v["original"]], [], out, None, run=run)
     assert json.loads(path.read_text())["title"] == {"en": "T", "ru": "П"}
+
+
+# ---- round 3 (page review) ----
+
+def test_a_second_inversion_tonic_is_not_home():
+    text = lead("G7 | C/G | Am7")
+    assert arrivals(text) == []
+    assert pulls(rows(text)) == [("G7", "pull elsewhere")]
+    with pytest.raises(VariantError, match="no dominant"):
+        with_dominant(text, "IV")
+
+
+def test_a_six_four_is_looked_past_to_the_home_after_it():
+    text = lead("Dm7 | G7 | C/G | C")
+    assert [(a.before, a.home) for a in arrivals(text)] == [("G7", "C")]
+    assert pulls(rows(text)) == [("G7", "pull home")]
+    out = with_dominant(text, "I")
+    assert "chords: Dm7 | C | C/G | C" in out and arrivals(out) == []
+    assert [c.get("arrival", {}).get("role") for c in rows(text)] == ["prepare", "approach", None, "home"]
+
+
+def test_a_blues_tonic_seventh_is_home():
+    blues = lead("G7 | C7 | Fmaj7").replace("jazz_standard", "blues")
+    assert pulls(rows(blues))[0] == ("G7", "pull home")
