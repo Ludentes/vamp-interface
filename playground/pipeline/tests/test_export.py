@@ -18,6 +18,12 @@ LEAD = REPO / "data/song_spec/drafts/fundamentals/jazz_ru_a1.lead"
 LYRICS = REPO / "data/song_spec/lyrics/umka_jazz.ru.txt"
 
 
+def titled(folder: Path) -> Path:
+    run = folder / "title.json"
+    run.write_text(json.dumps({"song": {"title": {"en": "T", "ru": "П"}}, "steps": []}))
+    return run
+
+
 @pytest.fixture(scope="module")
 def exported(tmp_path_factory):
     out = tmp_path_factory.mktemp("song")
@@ -70,7 +76,7 @@ def test_a_lead_that_is_not_the_builds_is_refused(tmp_path):
 def test_export_song_lifts_the_shared_fields(exported, tmp_path):
     out, v = exported
     second = copy.deepcopy(v) | {"id": "second"}
-    path = export_song("test", [v, second], [], out, None)
+    path = export_song("test", [v, second], [], out, None, run=titled(out))
     song = json.loads(path.read_text())
     assert (song["id"], song["bpm"], song["metre"], song["bars"], song["length_q"]) == ("test", 120, "4/4", 36, 144.0)
     assert song["sections"][1] == {"name": "a", "onset_q": 8.0}
@@ -84,7 +90,7 @@ def test_export_song_shares_one_band_stem(exported, tmp_path):
         (tmp_path / part).write_bytes(b"x")
     second = copy.deepcopy(v) | {"id": "second"}
     second["stems"]["band"]["file"] = "second_band.m4a"
-    song = json.loads(export_song("test", [v, second], [], tmp_path, ["original", "second"]).read_text())
+    song = json.loads(export_song("test", [v, second], [], tmp_path, ["original", "second"], run=titled(tmp_path)).read_text())
     assert song["variants"][1]["stems"]["band"] == song["variants"][0]["stems"]["band"]
     assert not (tmp_path / "second_band.m4a").exists()
 
@@ -94,7 +100,7 @@ def test_unequal_length_or_tempo_is_refused(exported, tmp_path, key, value):
     _, v = exported
     second = copy.deepcopy(v) | {"id": "second", key: value}
     with pytest.raises(ExportError, match=key):
-        export_song("test", [v, second], [], tmp_path, None)
+        export_song("test", [v, second], [], tmp_path, None, run=titled(tmp_path))
 
 
 def test_stems_over_three_megabytes_are_refused(exported, tmp_path):
@@ -102,7 +108,7 @@ def test_stems_over_three_megabytes_are_refused(exported, tmp_path):
     for part in ("original_band.m4a", "original_voice.m4a"):
         (tmp_path / part).write_bytes(b"x" * 1_600_000)
     with pytest.raises(ExportError, match="3 MB"):
-        export_song("test", [v], [], tmp_path, None)
+        export_song("test", [v], [], tmp_path, None, run=titled(tmp_path))
 
 
 def test_resolve_reads_a_claim_and_fails_on_an_absent_field(exported):

@@ -23,11 +23,12 @@ The tests and the test song need the local build `exp_output/fundamentals_accept
 Times named `*_q` are quarters from the start of the built song, intro included. Stem and step files are relative to the
 folder of `song.json`. All stems start at time zero.
 
-- Top: `id`, `bpm`, `metre` (`"4/4"`), `bars` (a count), `length_q`, `sections[]` (`name`, `onset_q`), `variants[]`,
+- Top: `id`, `title` (`en`, `ru`; from the run record's `song.title`, both required), `bpm`, `metre` (`"4/4"`), `bars` (a count), `length_q`, `sections[]` (`name`, `onset_q`), `variants[]`,
   `steps[]`.
 - `variants[]`: `id`, `label` (`en`, `ru`), `changes` (`{}` for the original, else `decision`, `from`, `to`),
   `chords[]` (`onset_q`, `symbol`, `roman`, `function`: `T`, `S`, `D`, `colour`, `passing`, `embellishing`; `plain`
-  (`en`, `ru`); `arrival`, only on the chords of a way home: `role` (`prepare`, `approach`, `home`), `key` (the home
+  (`en`, `ru`: home, away, pull home, pull elsewhere, colour, passing, ornament; a dominant pulls home only when in
+  this variant it goes to the local tonic); `arrival`, only on the chords of a way home: `role` (`prepare`, `approach`, `home`), `key` (the home
   chord's), `roman` (in that key)),
   `melody[]` (`onset_q`, `dur_q`, `pitch` MIDI, `syllable`, `stressed`), `stems` (`band`, `voice`: `file`,
   `length_s`), `checks[]` (`en`, `ru`, `new`: the original does not have it).

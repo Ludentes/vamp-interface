@@ -15,7 +15,7 @@ from pathlib import Path
 import numpy as np
 import soundfile as sf
 
-from playground.pipeline.variants import arrival_indices, lead_spec
+from playground.pipeline.variants import arrival_indices, lead_spec, run_start
 from scripts.music_spec.harmony import analyse, name_pc
 from scripts.music_spec.lyrics import norm
 from scripts.music_spec.score_spec import gates
@@ -32,7 +32,8 @@ def _text(en: str, ru: str) -> dict[str, str]:
     return {"en": en, "ru": ru}
 
 
-PLAIN = {"T": _text("home", "дом"), "S": _text("away", "в пути"), "D": _text("pull", "тяга"),
+PULL_HOME, PULL_ELSEWHERE = _text("pull home", "тянет домой"), _text("pull elsewhere", "тянет в сторону")
+PLAIN = {"T": _text("home", "дом"), "S": _text("away", "в пути"),   # "D" by where the chord goes: _chords
          "colour": _text("colour", "краска"), "passing": _text("passing", "проходящий"),
          "embellishing": _text("ornament", "украшение")}
 GATES = {
@@ -132,18 +133,32 @@ def _arrival_marks(built: Spec, original: Spec) -> dict[int, dict]:
     before home (whatever this variant puts there) and home, numbered in the home chord's key."""
     marks: dict[int, dict] = {}
     rank = {"approach": 2, "prepare": 1, "home": 0}
+    readings_before = original.readings()
     for i in arrival_indices(original):
+        start = run_start(readings_before, i)          # a held dominant is several chords, all replaced together
         key = original.key_at(original.chords[i + 1].time)
         root = name_pc(analyse([original.chords[i + 1].symbol], key, get_style(original.style)).readings[0].root)
-        places = [(i, "approach"), (i + 1, "home")]
-        if i > 0 and (built.chords[i - 1].root - root) % 12 == 2:
-            places.insert(0, (i - 1, "prepare"))
+        places = [(j, "approach") for j in range(start, i + 1)] + [(i + 1, "home")]
+        if start > 0 and (built.chords[start - 1].root - root) % 12 == 2:
+            places.insert(0, (start - 1, "prepare"))
         first = places[0][0]
         readings = analyse([c.symbol for c in built.chords[first:i + 2]], key, get_style(built.style)).readings
         for j, role in places:
             if j not in marks or rank[role] > rank[marks[j]["role"]]:
                 marks[j] = {"role": role, "key": key.name, "roman": readings[j - first].figure}
     return marks
+
+
+def _chords(built: Spec, original: Spec) -> list[dict]:
+    """The variant's `chords[]`. A dominant pulls home when, in this variant, its run goes to the local tonic (in the
+    key in force there); any other dominant, or one that goes nowhere, pulls elsewhere."""
+    readings = built.readings()
+    home = {j for i in arrival_indices(built) for j in range(run_start(readings, i), i + 1)}
+    marks = _arrival_marks(built, original)
+    return [{"onset_q": c.time, "symbol": c.symbol, "roman": r.figure, "function": r.function,
+             "plain": dict(PLAIN[r.function] if r.function != "D" else PULL_HOME if i in home else PULL_ELSEWHERE)}
+            | ({"arrival": marks[i]} if i in marks else {})
+            for i, (c, r) in enumerate(zip(built.chords, readings))]
 
 
 def export_variant(build_dir: Path, lead: Path, out: Path, variant_id: str, label: dict[str, str], changes: dict,
@@ -170,10 +185,7 @@ def export_variant(build_dir: Path, lead: Path, out: Path, variant_id: str, labe
         original = build_song(base, transpose=form["transpose_semitones"], accomp_rule=form["accomp_rule"]).spec
         if [c.time for c in original.chords] != [c.time for c in built.chords]:
             raise ExportError(f"the chords of {original_lead} do not sit where this variant's do")
-    marks = _arrival_marks(built, original)
-    chords = [{"onset_q": c.time, "symbol": c.symbol, "roman": r.figure, "function": r.function,
-               "plain": dict(PLAIN[r.function])} | ({"arrival": marks[i]} if i in marks else {})
-              for i, (c, r) in enumerate(zip(built.chords, built.readings()))]
+    chords = _chords(built, original)
 
     syllables = iter(draft.lyrics.syllables)
     melody = []
@@ -238,11 +250,19 @@ def _share_band(body: list[dict], share: list[str], out: Path) -> tuple[list[dic
     return body, replaced - {s["file"] for v in body for s in v["stems"].values()}
 
 
+def _title(run: Path) -> dict[str, str]:
+    title = json.loads(Path(run).read_text(encoding="utf-8"))["song"].get("title")
+    if not isinstance(title, dict) or not all(str(title.get(lang) or "").strip() for lang in ("en", "ru")):
+        raise ExportError(f"the run record {run} has no title in both en and ru: {title!r}")
+    return {"en": title["en"], "ru": title["ru"]}
+
+
 def export_song(song_id: str, variants: list[dict], steps: list[dict], out: Path,
-                share_band: list[str] | None) -> Path:
+                share_band: list[str] | None, *, run: Path) -> Path:
     """Write `out/song.json`. Refuses variants of unequal tempo or length: the player's sync depends on them.
-    `share_band`: ids that play one band stem, the first one's."""
+    `share_band`: ids that play one band stem, the first one's. `run`: the song's run record, for its title."""
     out = Path(out)
+    title = _title(run)
     if not variants:
         raise ExportError("a song needs at least one variant")
     first = variants[0]
@@ -264,7 +284,7 @@ def export_song(song_id: str, variants: list[dict], steps: list[dict], out: Path
             raise ExportError(f"variant {v['id']!r}: {size / 1e6:.1f} MB of stems, the limit is 3 MB")
     for name in unused:
         (out / name).unlink(missing_ok=True)
-    song = {"id": song_id, **{k: first[k] for k in SHARED}, "variants": body, "steps": steps}
+    song = {"id": song_id, "title": title, **{k: first[k] for k in SHARED}, "variants": body, "steps": steps}
     path = out / "song.json"
     path.write_text(json.dumps(song, ensure_ascii=False, indent=1), encoding="utf-8")
     return path

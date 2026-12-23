@@ -9,7 +9,7 @@ import numpy as np
 import pytest
 import soundfile as sf
 
-from playground.pipeline.export import ExportError, _checks, _write_stem, export_song, export_variant
+from playground.pipeline.export import ExportError, _checks, _chords, _write_stem, export_song, export_variant
 from playground.pipeline.run_record import parse_step, write_run
 from playground.pipeline.variants import VariantError, arrivals, check_same_except, lead_spec, with_dominant
 from scripts.music_spec.spec import parse_chord
@@ -117,6 +117,12 @@ def new_song(tmp_path_factory):
     return out, variants
 
 
+def titled(folder: Path) -> Path:
+    run = folder / "run.json"
+    run.write_text(json.dumps({"song": {"title": {"en": "T", "ru": "П"}}, "steps": []}))
+    return run
+
+
 def marked(variant, role):
     return [c for c in variant["chords"] if c.get("arrival", {}).get("role") == role]
 
@@ -138,7 +144,7 @@ def test_arrivals_carry_their_own_key_and_numeral(new_song):
 def test_chords_have_a_plain_label(new_song):
     _, v = new_song
     seen = {(c["function"], c["plain"]["en"]) for c in v["original"]["chords"]}
-    assert {("T", "home"), ("D", "pull"), ("S", "away")} <= seen
+    assert {("T", "home"), ("D", "pull home"), ("D", "pull elsewhere"), ("S", "away")} <= seen
     assert all(set(c["plain"]) == {"en", "ru"} for c in v["original"]["chords"])
 
 
@@ -155,7 +161,7 @@ def test_a_changed_variant_needs_the_original(new_song, tmp_path):
 
 def test_only_the_listed_variants_share_a_band(new_song):
     out, v = new_song
-    path = export_song("t", list(v.values()), [], out, ["original", "square"])
+    path = export_song("t", list(v.values()), [], out, ["original", "square"], run=titled(out))
     got = {x["id"]: x["stems"]["band"]["file"] for x in json.loads(path.read_text())["variants"]}
     assert got == {"original": "original_band.m4a", "square": "original_band.m4a",
                    "dominant-iv": "dominant-iv_band.m4a"}
@@ -166,10 +172,10 @@ def test_a_band_cannot_be_shared_across_different_chords(new_song):
     out, v = new_song
     (out / "square_band.m4a").write_bytes(b"x")
     with pytest.raises(ExportError, match="chords"):
-        export_song("t", list(v.values()), [], out, ["original", "dominant-iv"])
+        export_song("t", list(v.values()), [], out, ["original", "dominant-iv"], run=titled(out))
     assert (out / "dominant-iv_band.m4a").is_file() and (out / "square_band.m4a").is_file()
     with pytest.raises(ExportError, match="nobody"):
-        export_song("t", list(v.values()), [], out, ["original", "nobody"])
+        export_song("t", list(v.values()), [], out, ["original", "nobody"], run=titled(out))
 
 
 # ---- checks ----
@@ -255,3 +261,59 @@ def test_steps_are_ordered_by_number(tmp_path):
 def test_a_key_change_does_not_raise_a_false_alarm():
     spec = built_new()
     assert not any("disagree" in c["en"] for c in _checks(spec, spec))
+
+
+# ---- round 2 ----
+
+def rows(text: str, original: str | None = None):
+    built = lead_spec(text)
+    return _chords(built, lead_spec(original) if original else built)
+
+
+def pulls(chords):
+    return [(c["symbol"], c["plain"]["en"]) for c in chords if c["function"] == "D"]
+
+
+def test_a_dominant_says_whether_it_pulls_home_or_elsewhere():
+    got = rows(lead("A7 | Dm7 | G7 | Cmaj7 | G7"))
+    assert pulls(got) == [("A7", "pull elsewhere"), ("G7", "pull home"), ("G7", "pull elsewhere")]   # last: nowhere
+    assert got[2]["plain"] == {"en": "pull home", "ru": "тянет домой"}
+    assert got[0]["plain"] == {"en": "pull elsewhere", "ru": "тянет в сторону"}
+
+
+def test_a_held_dominant_pulls_home_on_every_chord_of_the_run():
+    assert pulls(rows(lead("G7 | G7 | Cmaj7"))) == [("G7", "pull home"), ("G7", "pull home")]
+
+
+def test_across_a_key_change_the_pull_is_judged_in_the_arrivals_key():
+    two = lead("Bbmaj7 | D7", "Bb") + "% b\nkey: Gm\nchords: Gm7\n~:8\n"
+    assert pulls(rows(two)) == [("D7", "pull home")]
+
+
+@pytest.mark.parametrize("to", ["IV", "I"])
+def test_the_new_songs_dominant_variants_have_no_pull_home(to):
+    text = V2.read_text(encoding="utf-8")
+    assert any(p == "pull home" for _, p in pulls(rows(text)))
+    assert {p for _, p in pulls(rows(with_dominant(text, to), text))} <= {"pull elsewhere"}
+
+
+@pytest.mark.parametrize("to", [None, "IV"])
+def test_every_chord_of_a_held_dominant_and_its_ii_are_marked(to):
+    text = lead("Dm7 | G7 | G7 | Cmaj7")
+    got = rows(with_dominant(text, to), text) if to else rows(text)
+    assert [c.get("arrival", {}).get("role") for c in got] == ["prepare", "approach", "approach", "home"]
+
+
+@pytest.mark.parametrize("title", [None, "T", {"en": "T"}, {"en": "T", "ru": " "}])
+def test_a_song_without_a_title_in_both_languages_is_refused(tmp_path, title):
+    run = tmp_path / "run.json"
+    run.write_text(json.dumps({"song": {} if title is None else {"title": title}, "steps": []}))
+    with pytest.raises(ExportError, match="title"):
+        export_song("t", [{}], [], tmp_path, None, run=run)
+
+
+def test_the_title_comes_from_the_run_record(new_song, tmp_path):
+    out, v = new_song
+    run = write_run(tmp_path, {"title": {"en": "T", "ru": "П"}}, tmp_path, {})
+    path = export_song("t", [v["original"]], [], out, None, run=run)
+    assert json.loads(path.read_text())["title"] == {"en": "T", "ru": "П"}

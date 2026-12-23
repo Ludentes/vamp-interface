@@ -91,7 +91,7 @@ def arrival_indices(spec: Spec) -> list[int]:
     return out
 
 
-def _run_start(readings: list, i: int) -> int:
+def run_start(readings: list, i: int) -> int:
     """The first chord of the unbroken run of the dominant at `i` (`G7 | G7sus4 | G7` is one dominant)."""
     while i > 0 and readings[i - 1].function == "D" and name_pc(readings[i - 1].root) == name_pc(readings[i].root):
         i -= 1
@@ -151,7 +151,7 @@ def with_dominant(lead_text: str, to: Literal["IV", "I"]) -> str:
     new = {}
     for i, arrival in found.items():
         chord = arrival.home if to == "I" else _fourth(arrival.home, arrival.key)
-        for j in range(_run_start(readings, i), i + 1):
+        for j in range(run_start(readings, i), i + 1):
             new[j] = chord
     _passes(sources, new)
     lines = lead_text.splitlines(keepends=True)

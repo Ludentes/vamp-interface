@@ -114,7 +114,7 @@ def _artefact(path: Path) -> dict:
 
 
 def write_run(song_dir: Path, meta: dict, steps_dir: Path, artefacts: dict[str, list[Path]]) -> Path:
-    """Write `song_dir/run.json`. `meta`: the song (title, language, style, key, bpm, metre) and optionally
+    """Write `song_dir/run.json`. `meta`: the song (title as {en, ru}, language, style, key, bpm, metre) and optionally
     `commit`, recorded on each step. `artefacts`: step id -> files; a step with files but no step file is kept."""
     song = dict(meta)
     commit = song.pop("commit", None)

@@ -60,7 +60,7 @@ def main() -> None:
     encode(master, OUT / "steps/sung.m4a")
     playable = {**{name: [path] for name, path in midi.items()},
                 "band": [OUT / original["stems"]["band"]["file"]], "sung": [OUT / "steps/sung.m4a"]}
-    meta = {"title": "Jazz test song", "language": "ru", "style": "jazz_standard", "key": "Eb",
+    meta = {"title": {"en": "Jazz test song", "ru": "Тестовая джазовая песня"}, "language": "ru", "style": "jazz_standard", "key": "Eb",
             "bpm": original["bpm"], "metre": original["metre"],
             "commit": subprocess.run(["git", "rev-parse", "HEAD"], cwd=REPO, capture_output=True, text=True,
                                      check=True).stdout.strip()}
@@ -68,7 +68,7 @@ def main() -> None:
                        {"chords": [LEAD, midi["chords"]], "rhythm": [midi["rhythm"]], "melody": [midi["melody"]],
                         "band": sorted((BASE / "final/stems").glob("*_piano.flac"))
                         + sorted((BASE / "final/stems").glob("*_drums.flac")), "sung": [master]})
-    print(export_song("test-jazz", [original, iv], page_steps(record, playable, OUT), OUT, None))
+    print(export_song("test-jazz", [original, iv], page_steps(record, playable, OUT), OUT, None, run=record))
 
 
 if __name__ == "__main__":
