@@ -9,7 +9,7 @@ export function useKeys(engine: PlayerEngine | null, variantIds: string[], perBa
   useEffect(() => {
     if (!engine) return;
     const onKey = (event: KeyboardEvent) => {
-      if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
+      if (event.defaultPrevented || event.repeat || event.altKey || event.ctrlKey || event.metaKey) return;
       const target = event.target as Element;
       if (target.closest("input, textarea, select, audio, [role=radio]")) return;
       const { status, positionQ } = engine.state;

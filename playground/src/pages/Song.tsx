@@ -1,12 +1,15 @@
-import { useEffect, useMemo, useState, type SyntheticEvent } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { UI } from "../i18n";
+import { PageTitle } from "./PageTitle";
+import { StepAudio } from "./StepAudio";
+import { NowChord, useChordNames } from "../score/ChordNames";
 import { Deck, PlayerNotices, Volumes, type Version } from "../player/Deck";
 import { quartersPerBar } from "../player/engine";
 import { useKeys } from "../player/useKeys";
 import { usePlayer } from "../player/usePlayer";
 import { chordAt } from "../score/model";
-import { ScoreStrip } from "../score/ScoreStrip";
+import { ScoreLegend, ScoreStrip } from "../score/ScoreStrip";
 import { parseSong } from "../song/parseSong";
 import { useJson } from "../song/useJson";
 import type { Lang, Song, Step, Text } from "../types";
@@ -42,13 +45,19 @@ function SongBody({ song, id, lang }: { song: Song; id: string; lang: Lang }) {
   useKeys(engine, ids, perBar);
 
   const current = song.variants.find((v) => v.id === state.variantId) ?? song.variants[0];
-  const other = current === song.variants[0] ? song.variants[1] : song.variants[0];
+  const others = useMemo(
+    () => (current === song.variants[0] ? song.variants.slice(1) : [song.variants[0]]),
+    [current, song],
+  );
   const chord = chordAt(current, state.positionQ);
+  const [names, toggleNames] = useChordNames();
+  const compared =
+    song.variants.length > 2 ? t.comparedWith(others.map((o) => versions[song.variants.indexOf(o)].letter).join(t.and)) : undefined;
 
   // One thing sounds at a time: a step's player stops the others and the whole song.
-  const soloStep = (event: SyntheticEvent<HTMLAudioElement>) => {
+  const soloStep = (playing: HTMLAudioElement) => {
     engine?.pause();
-    for (const audio of document.querySelectorAll("audio")) if (audio !== event.currentTarget) audio.pause();
+    for (const audio of document.querySelectorAll("audio")) if (audio !== playing) audio.pause();
   };
   useEffect(() => {
     if (state.status !== "playing") return;
@@ -57,7 +66,10 @@ function SongBody({ song, id, lang }: { song: Song; id: string; lang: Lang }) {
 
   return (
     <>
-      <h1 className="font-serif text-3xl leading-tight sm:text-4xl">{t.stepByStep}</h1>
+      <PageTitle tab={`${(song.title ?? { [lang]: t.stepByStep })[lang]} | ${t.title}`}>
+        {song.title ? song.title[lang] : t.stepByStep}
+      </PageTitle>
+      {song.title && <p className="-mt-4 text-muted-foreground">{t.stepByStep}</p>}
 
       <nav aria-label={t.steps} className="flex flex-wrap gap-x-4 gap-y-1">
         {song.steps.map((step) => (
@@ -82,15 +94,9 @@ function SongBody({ song, id, lang }: { song: Song; id: string; lang: Lang }) {
         </h2>
         <PlayerNotices state={state} versions={versions} lang={lang} />
         <Deck engine={engine} state={state} song={song} versions={versions} lang={lang} />
-        <p data-testid="now" className="text-lg">
-          {chord && (
-            <>
-              {t.now}: <strong>{chord.plain[lang]}</strong> · {chord.roman} ({chord.symbol})
-            </>
-          )}
-        </p>
-        <ScoreStrip song={song} variant={current} other={other} positionQ={state.positionQ} anchorQ={0} lang={lang} />
-        <p className="text-sm text-muted-foreground">{t.legend}</p>
+        <NowChord chord={chord} names={names} toggle={toggleNames} lang={lang} />
+        <ScoreStrip song={song} variant={current} others={others} positionQ={state.positionQ} anchorQ={0} names={names} lang={lang} />
+        <ScoreLegend variant={current} others={others} compared={compared} lang={lang} />
         <LoopForm song={song} lang={lang} engine={engine} state={state} />
         <Volumes volume={volume} setVolume={setVolume} lang={lang} />
       </section>
@@ -109,7 +115,7 @@ function StepSection({
   step: Step;
   base: string;
   lang: Lang;
-  onPlay: (event: SyntheticEvent<HTMLAudioElement>) => void;
+  onPlay: (audio: HTMLAudioElement) => void;
 }) {
   const t = UI[lang];
   const notes = [
@@ -142,13 +148,12 @@ function StepSection({
         </details>
       )}
       {step.files.map((file) => (
-        <audio
+        <StepAudio
           key={file.file}
-          controls
-          preload="metadata"
           src={base + file.file}
-          aria-label={t.listenStep(step.title[lang])}
-          className="w-full max-w-md"
+          name={step.title[lang]}
+          seconds={file.length_s}
+          lang={lang}
           onPlay={onPlay}
         />
       ))}

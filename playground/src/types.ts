@@ -54,6 +54,8 @@ export interface Section {
 
 export interface Song {
   id: string;
+  /** The song's name; older exports have none. */
+  title?: Text;
   /** Length of every variant, in quarters. */
   length_q: number;
   bpm: number;
@@ -85,11 +87,16 @@ export interface Lesson {
   variants: string[];
   /** First and last bar (counted from 1, intro included) where the difference is. */
   focus_bars: [number, number];
+  /** Names the browser tab. */
   title: Text;
   question: Text;
+  /** Said before Play: what to attend to, without giving the answer away. */
+  listen_for?: Text;
+  /** One per variant, in order, meaning first; shown after the answer instead of the song's own labels. */
+  labels?: Text[];
   listening_question: Text;
-  /** Answers to the listening question; none is marked right. */
-  choices: Text[];
+  /** Answers to the listening question; none is marked right, but each may get a reply. */
+  choices: (Text & { reply?: Text })[];
   explanation: { text: Text; claims?: Claim[] }[];
   term?: { name: Text; meaning: Text };
   /** Heading of "change it yourself". */

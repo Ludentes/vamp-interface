@@ -3,12 +3,17 @@ import { initialLang, UI } from "./i18n";
 import { Home } from "./pages/Home";
 import { Lesson } from "./pages/Lesson";
 import { SongView } from "./pages/Song";
+import { noteNavigation } from "./pages/PageTitle";
 import type { Lang } from "./types";
 
 // Routes live in the hash, so that the built folder works on any static host.
 const subscribe = (onChange: () => void) => {
-  window.addEventListener("hashchange", onChange);
-  return () => window.removeEventListener("hashchange", onChange);
+  const changed = () => {
+    noteNavigation();
+    onChange();
+  };
+  window.addEventListener("hashchange", changed);
+  return () => window.removeEventListener("hashchange", changed);
 };
 
 export default function App() {
@@ -19,8 +24,7 @@ export default function App() {
 
   useEffect(() => {
     document.documentElement.lang = lang;
-    document.title = t.title;
-  }, [lang, t]);
+  }, [lang]);
 
   useEffect(() => {
     window.scrollTo(0, 0);

@@ -2,20 +2,20 @@ import { memo, useMemo } from "react";
 import { UI } from "../i18n";
 import { quartersPerBar } from "../player/engine";
 import type { Lang, Song, Variant } from "../types";
-import { changedChords, changedNotes, chordLevel, PAGE_BARS, pageStart } from "./model";
+import { changedChords, chordLevel, movedNotes, PAGE_BARS, pageStart, secondLine } from "./model";
 
 const HALF_BARS = PAGE_BARS / 2;
-/** A syllable this close to the one before it (in quarters) goes on the second line. */
-const CROWDED_Q = 1;
 
 interface Props {
   song: Song;
   variant: Variant;
-  /** The variant the changes are marked against. */
-  other?: Variant;
+  /** The variants the changes are marked against. */
+  others: Variant[];
   positionQ: number;
   /** Where the four-bar pages are lined up: the start of the focus bars. */
   anchorQ: number;
+  /** Show numerals under the plain words. */
+  names: boolean;
   lang: Lang;
 }
 
@@ -24,7 +24,7 @@ interface Props {
  * (height = how far), the sung notes, and the syllables. Two halves of two bars each, side by side
  * on a wide screen and one above the other on a phone, so it never scrolls sideways.
  */
-export function ScoreStrip({ song, variant, other, positionQ, anchorQ, lang }: Props) {
+export function ScoreStrip({ song, variant, others, positionQ, anchorQ, names, lang }: Props) {
   const perBar = quartersPerBar(song.metre);
   const halfQ = HALF_BARS * perBar;
   const start = pageStart(Math.min(positionQ, song.length_q - 0.001), perBar, anchorQ);
@@ -34,7 +34,7 @@ export function ScoreStrip({ song, variant, other, positionQ, anchorQ, lang }: P
         .filter((from) => from < song.length_q)
         .map((from) => (
           <div key={from} className="relative min-w-0">
-            <Segment song={song} variant={variant} other={other} from={from} lang={lang} />
+            <Segment song={song} variant={variant} others={others} from={from} names={names} lang={lang} />
             {positionQ >= from && positionQ < from + halfQ && (
               <div
                 aria-hidden
@@ -52,8 +52,9 @@ export function ScoreStrip({ song, variant, other, positionQ, anchorQ, lang }: P
 const Segment = memo(function Segment({
   song,
   variant,
-  other,
+  others,
   from,
+  names,
   lang,
 }: Omit<Props, "positionQ" | "anchorQ"> & { from: number }) {
   const t = UI[lang];
@@ -66,91 +67,150 @@ const Segment = memo(function Segment({
     return pitches.length ? [Math.min(...pitches), Math.max(...pitches)] : [60, 72];
   }, [song]);
 
-  const chordsChanged = changedChords(variant, other);
-  const notesChanged = changedNotes(variant, other);
+  const chordsChanged = changedChords(variant, others);
+  const moved = movedNotes(variant, others);
   const chords = variant.chords
     .map((chord, i) => ({ chord, end: variant.chords[i + 1]?.onset_q ?? song.length_q }))
     .filter(({ chord, end }) => chord.onset_q < to && end > from);
-  const notes = variant.melody.filter((n) => n.onset_q < to && n.onset_q + n.dur_q > from);
+  const notes = variant.melody
+    .map((n, i) => ({ ...n, index: i }))
+    .filter((n) => n.onset_q < to && n.onset_q + n.dur_q > from);
+  const ghosts = [...moved.values()].flat().filter((n) => n.onset_q >= from && n.onset_q < to);
+
+  // A syllable held over several notes is marked when any of them moved.
+  const movedSyllables = new Set<number>();
+  let syllableIndex = -1;
+  variant.melody.forEach((n, i) => {
+    if (n.syllable !== "_") syllableIndex = i;
+    if (moved.has(i)) movedSyllables.add(syllableIndex);
+  });
 
   const syllables = notes.filter((n) => n.syllable !== "_" && n.onset_q >= from);
-  let lastLow = false;
-  const rows = syllables.map((n, i) => {
-    lastLow = i > 0 && n.onset_q - syllables[i - 1].onset_q < CROWDED_Q && !lastLow;
-    return lastLow;
-  });
+  const rows = secondLine(syllables);
+
+  const beatQ = 4 / Number(song.metre.split("/")[1]);
+  const beats = Array.from({ length: Math.round(length / beatQ) }, (_, i) => from + i * beatQ);
+  const top = (pitch: number) => `${((high - pitch) / Math.max(1, high - low)) * 82}%`;
+  const width = (start: number, end: number) => `calc(${x(from + Math.min(end, to) - start)} - 2px)`;
 
   const bar = from / perBar + 1;
   return (
     <div role="group" aria-label={t.bars(bar, Math.min(bar + HALF_BARS - 1, song.bars))}>
       <div className="flex h-6 text-xs text-muted-foreground">
         {Array.from({ length: HALF_BARS }, (_, i) => (
-          <span key={i} className="flex-1 border-l border-border pl-1 tabular-nums">
+          <span key={i} className="flex-1 pl-1 tabular-nums">
             {bar + i <= song.bars ? bar + i : ""}
           </span>
         ))}
       </div>
 
-      <div className="relative h-28">
-        {chords.map(({ chord, end }) => {
-          const left = Math.max(chord.onset_q, from);
-          const changed = chordsChanged.has(chord.onset_q);
-          const level = chordLevel(chord.function);
-          return (
+      <div className="relative">
+        {/* The grid: every beat, and the bar lines stronger. */}
+        <div aria-hidden className="absolute inset-0">
+          {beats.map((q) => (
             <div
-              key={chord.onset_q}
-              data-changed={changed || undefined}
-              data-level={level}
-              className={`chord chord-${level} absolute flex h-14 flex-col justify-center overflow-hidden px-1.5 leading-tight ${
-                changed ? "chord-changed" : ""
-              }`}
-              style={{ left: x(left), width: `calc(${x(from + Math.min(end, to) - left)} - 2px)`, bottom: `${level * 1.625}rem` }}
-            >
-              <span className="truncate text-[0.95rem] font-semibold">
-                {changed && (
-                  <span aria-hidden className="mr-0.5 text-changed">
-                    ◆
-                  </span>
-                )}
-                {chord.plain[lang]}
-                {changed && <span className="sr-only"> ({t.differs})</span>}
-              </span>
-              <span className="truncate text-xs opacity-80">{chord.roman}</span>
-            </div>
-          );
-        })}
-      </div>
-
-      <div aria-hidden className="relative mt-2 h-20 border-l border-border">
-        {notes.map((n) => {
-          const left = Math.max(n.onset_q, from);
-          return (
-            <div
-              key={n.onset_q}
-              data-changed={notesChanged.has(n.onset_q) || undefined}
-              className={`absolute h-1.5 ${notesChanged.has(n.onset_q) ? "note-changed" : "rounded-full bg-foreground"}`}
-              style={{
-                left: x(left),
-                width: `calc(${x(from + Math.min(n.onset_q + n.dur_q, to) - left)} - 2px)`,
-                top: `${((high - n.pitch) / Math.max(1, high - low)) * 90}%`,
-              }}
+              key={q}
+              data-beat={q % perBar === 0 ? "bar" : "beat"}
+              className={`absolute inset-y-0 ${q % perBar === 0 ? "w-0.5 bg-input" : "w-px bg-border"}`}
+              style={{ left: x(q) }}
             />
-          );
-        })}
+          ))}
+        </div>
+
+        <div className="relative h-28">
+          {chords.map(({ chord, end }) => {
+            const left = Math.max(chord.onset_q, from);
+            const changed = chordsChanged.has(chord.onset_q);
+            const level = chordLevel(chord.function);
+            return (
+              <div
+                key={chord.onset_q}
+                data-changed={changed || undefined}
+                data-level={level}
+                className={`chord chord-${level} absolute flex h-14 flex-col justify-center overflow-hidden px-1.5 leading-tight ${
+                  changed ? "chord-changed" : ""
+                }`}
+                style={{ left: x(left), width: width(left, end), bottom: `${level * 1.625}rem` }}
+              >
+                <span className="line-clamp-2 text-[0.85rem] font-semibold">
+                  {changed && (
+                    <span aria-hidden className="mr-0.5 text-changed">
+                      ◆
+                    </span>
+                  )}
+                  {chord.plain[lang]}
+                  {changed && <span className="sr-only"> ({t.differs})</span>}
+                </span>
+                {names && <span className="truncate text-xs opacity-80">{chord.roman}</span>}
+              </div>
+            );
+          })}
+        </div>
+
+        <div aria-hidden className="relative mt-2 h-24">
+          {ghosts.map((n) => (
+            <div
+              key={`${n.onset_q}:${n.pitch}`}
+              data-ghost
+              className="note-ghost"
+              style={{ left: x(n.onset_q), width: width(n.onset_q, n.onset_q + n.dur_q), top: top(n.pitch) }}
+            />
+          ))}
+          {notes.map((n) => {
+            const left = Math.max(n.onset_q, from);
+            return (
+              <div
+                key={n.index}
+                data-note
+                data-changed={moved.has(n.index) || undefined}
+                className={`note ${moved.has(n.index) ? "note-moved" : ""} ${n.onset_q < from ? "note-tail" : ""}`}
+                style={{ left: x(left), width: width(left, n.onset_q + n.dur_q), top: top(n.pitch) }}
+              />
+            );
+          })}
+        </div>
       </div>
 
       <div className="relative h-11 text-sm">
         {syllables.map((n, i) => (
           <span
-            key={n.onset_q}
-            className={`absolute whitespace-nowrap ${rows[i] ? "top-5" : "top-0"} ${n.stressed ? "font-semibold" : "text-muted-foreground"}`}
+            key={n.index}
+            className={`absolute whitespace-nowrap ${rows[i] ? "top-5" : "top-0"} ${n.stressed ? "font-semibold" : "text-muted-foreground"} ${
+              movedSyllables.has(n.index) ? "text-changed" : ""
+            }`}
             // A word at the right edge is pulled back inside, so the page never scrolls sideways.
             style={{ left: `min(${x(n.onset_q)}, calc(100% - ${n.syllable.length + 0.5}ch))` }}
           >
             {n.syllable}
+            {movedSyllables.has(n.index) && <span className="sr-only"> ({t.differs})</span>}
           </span>
         ))}
       </div>
     </div>
   );
 });
+
+/** What the marks of the score mean; only what is there to be seen. */
+export function ScoreLegend({
+  variant,
+  others,
+  compared,
+  lang,
+}: {
+  variant: Variant;
+  others: Variant[];
+  /** With more than two versions: which ones the marks compare with. */
+  compared?: string;
+  lang: Lang;
+}) {
+  const t = UI[lang];
+  return (
+    <div className="flex flex-col gap-1 text-sm text-muted-foreground">
+      <p>{t.legendTension}</p>
+      <p>{t.legendBeats}</p>
+      {compared && <p>{compared}</p>}
+      {changedChords(variant, others).size > 0 && <p>{t.legendChords}</p>}
+      {movedNotes(variant, others).size > 0 && <p>{t.legendNotes}</p>}
+    </div>
+  );
+}

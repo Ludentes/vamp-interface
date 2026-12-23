@@ -386,3 +386,24 @@ describe("a stalled download", () => {
     expect(ctx.aborted).toHaveLength(1);
   });
 });
+
+describe("playing the whole song from the top", () => {
+  beforeEach(() => engine.load(fixtureSong()));
+
+  it.each([["stopped", false], ["playing inside a loop", true]])("%s: no loop, from 0, playing", (_n, playing) => {
+    engine.setLoop([4, 8]);
+    if (playing) playFor(2);
+    engine.playFromStart();
+    expect(engine.state).toMatchObject({ status: "playing", loop: null });
+    expect(ctx.live).toHaveLength(3);
+    for (const s of ctx.live) expect(s).toMatchObject({ loop: false, started: { offset: 0 } });
+  });
+
+  it("sources replaced before they have started are never heard", () => {
+    playFor(2);
+    engine.seek(8);
+    const unheard = ctx.live;
+    engine.seek(12); // same task: the clock has not moved
+    for (const s of unheard) expect(s.stoppedAt!).toBeLessThanOrEqual(s.started!.when);
+  });
+});

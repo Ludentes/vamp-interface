@@ -4,9 +4,8 @@ import { expect, test, type Page } from "@playwright/test";
 
 // The real song in public/songs/test-jazz with the test lesson: the real lessons come later.
 const lesson = readFileSync(new URL("../src/test/fixtures/lesson-dominant.json", import.meta.url), "utf8");
-const screens = fileURLToPath(
-  new URL("../../.superpowers/sdd/2026-12-23-theory-playground-slice-1/screens/", import.meta.url),
-);
+// Under the git-ignored output folder; copy by hand what a report should keep.
+const screens = fileURLToPath(new URL("../test-results/screens/", import.meta.url));
 
 interface Started {
   source: AudioBufferSourceNode;
@@ -120,10 +119,10 @@ for (const lang of ["en", "ru"] as const) {
     await page.screenshot({ path: `${screens}lesson-score-${lang}-${width}.png`, animations: "disabled" });
 
     // Change it yourself, then on to the song.
-    await page.getByRole("radio").first().check();
+    await page.locator("[aria-labelledby=change-question] button").first().click();
     await noSidewaysScroll(page);
     await page.locator('a[href="#/song/test-jazz"]').click();
-    await expect(page.locator("audio").first()).toBeVisible();
+    await expect(page.locator(".step button").first()).toBeVisible();
     await expect(play).toBeEnabled({ timeout: 20_000 });
     // The step files decode in this browser.
     const length = await page
@@ -138,6 +137,10 @@ for (const lang of ["en", "ru"] as const) {
           }),
       );
     expect(length).toBeGreaterThan(70);
+    // The step's own button plays it.
+    await page.locator(".step button").first().click();
+    await expect.poll(() => page.locator("audio").first().evaluate((a: HTMLAudioElement) => a.currentTime)).toBeGreaterThan(0.2);
+    await page.locator(".step button").first().click();
     for (const summary of await page.locator(".step summary").all()) await summary.click();
     await noSidewaysScroll(page);
     await shot("song");
@@ -145,3 +148,28 @@ for (const lang of ["en", "ru"] as const) {
     expect(errors).toEqual([]);
   });
 }
+
+test("three versions: every label stays inside its key (ru)", async ({ page }) => {
+  await prepare(page, "ru");
+  const three = JSON.parse(lesson);
+  three.variants = ["original", "dominant-iv", "third"];
+  delete three.labels;
+  const song = JSON.parse(readFileSync(new URL("../public/songs/test-jazz/song.json", import.meta.url), "utf8"));
+  song.variants.push({ ...song.variants[1], id: "third" });
+  await page.route("**/lessons/dominant.json", (r) => r.fulfill({ json: three }));
+  await page.route("**/songs/test-jazz/song.json", (r) => r.fulfill({ json: song }));
+  await page.goto("/#/lesson/dominant");
+  await page.getByRole("button", { name: "Сразу к объяснению" }).click({ timeout: 20_000 });
+  const margins = await page.locator(".version-key").evaluateAll((keys) =>
+    keys.map((key) => {
+      const outer = key.getBoundingClientRect();
+      const words = document.createRange();
+      words.selectNodeContents(key.lastElementChild!);
+      return Math.min(...[...words.getClientRects()].map((r) => Math.min(r.left - outer.left, outer.right - r.right)));
+    }),
+  );
+  expect(margins).toHaveLength(3);
+  for (const margin of margins) expect(margin).toBeGreaterThanOrEqual(4);
+  await noSidewaysScroll(page);
+  await page.screenshot({ path: `${screens}three-ru-${page.viewportSize()!.width}.png`, animations: "disabled" });
+});

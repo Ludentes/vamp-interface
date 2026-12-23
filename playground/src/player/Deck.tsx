@@ -29,11 +29,22 @@ export function Deck({
   const t = UI[lang];
   const usable = state.status === "ready" || state.status === "playing";
   const perBar = quartersPerBar(song.metre);
-  const bar = Math.min(Math.floor(state.positionQ / perBar + 1e-6) + 1, song.bars);
+  const barAt = (q: number) => Math.min(Math.floor(q / perBar + 1e-6) + 1, song.bars);
+  const bar = barAt(state.positionQ);
   const [from, to] = state.loop ?? [0, song.length_q];
 
   return (
     <div className="flex flex-col gap-3">
+      <div className="flex items-center gap-3">
+        <Button
+          className="h-11 min-w-28 rounded-full text-base"
+          disabled={!usable}
+          onClick={() => (state.status === "playing" ? engine?.pause() : engine?.play())}
+        >
+          {state.status === "playing" ? t.pause : t.play}
+        </Button>
+        <span className="text-sm tabular-nums text-muted-foreground">{t.bar(bar, song.bars)}</span>
+      </div>
       <div role="group" aria-label={t.versions} className="grid auto-cols-fr grid-flow-col gap-2">
         {versions.map((v) => (
           <button
@@ -47,29 +58,23 @@ export function Deck({
             onClick={() => engine?.setVariant(v.id)}
           >
             <span className="font-serif text-2xl leading-none">{v.letter}</span>
-            {v.label && <span className="text-sm leading-tight">{v.label}</span>}
+            {v.label && <span className="max-w-full text-xs leading-tight sm:text-sm">{v.label}</span>}
           </button>
         ))}
       </div>
-      <div className="flex items-center gap-3">
-        <Button
-          className="h-11 min-w-28 rounded-full text-base"
+      {/* Room for the thumb, so that it stays inside the sticky player. */}
+      <div className="py-1.5">
+        <SeekSlider
+          label={t.position}
+          valueText={(q) => t.bar(barAt(q), song.bars)}
+          minQ={from}
+          maxQ={to}
+          stepQ={perBar}
+          positionQ={state.positionQ}
           disabled={!usable}
-          onClick={() => (state.status === "playing" ? engine?.pause() : engine?.play())}
-        >
-          {state.status === "playing" ? t.pause : t.play}
-        </Button>
-        <span className="text-sm tabular-nums text-muted-foreground">{t.bar(bar, song.bars)}</span>
+          onSeek={(q) => engine?.seek(q)}
+        />
       </div>
-      <SeekSlider
-        label={t.position}
-        minQ={from}
-        maxQ={to}
-        stepQ={perBar}
-        positionQ={state.positionQ}
-        disabled={!usable}
-        onSeek={(q) => engine?.seek(q)}
-      />
     </div>
   );
 }

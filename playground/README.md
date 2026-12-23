@@ -43,10 +43,12 @@ in `src/types.ts`. Every text is `{ "en": "...", "ru": "..." }`.
 | `song` | folder name under `public/songs/` |
 | `variants` | 2 or 3 variant ids of that song; they become A, B, C in this order, and only these are downloaded |
 | `focus_bars` | `[first, last]`, counted from 1 with the intro included; 4 to 8 bars. The lesson starts looping them |
-| `title` | the lesson's name; not shown on the page yet |
-| `question` | the heading, one line |
+| `title` | the lesson's name, shown in the browser tab |
+| `question` | the heading, one line; also how the front page names the lesson |
+| `listen_for` | optional; said before Play: what to attend to, without giving the answer away |
+| `labels` | optional; one per variant, in order, meaning first ("Pulls home (dominant)"). Shown after the answer; without it the song's own labels are used |
 | `listening_question` | asked before anything is explained |
-| `choices` | answers to it; none is scored. Refer to versions as A and B: their real names are hidden until the answer |
+| `choices` | answers to it; none is scored. Each says what it means ("A sounds finished" / «Законченно звучит A»), never a bare letter, which would read as a version switch. Refer to versions as A and B: their names are hidden until the answer. An optional `reply` (en, ru) on a choice is shown to whoever picks it: connect their answer to what A and B do, without scoring it |
 | `explanation` | blocks of `{ "text": ..., "claims": [...] }`, shown after an answer or "skip" |
 | `term` | optional `{ "name": ..., "meaning": ... }`, shown after the score |
 | `change_question` | the line above the choice of version for the whole song |
@@ -59,8 +61,14 @@ Unknown extra fields are ignored.
 
 ## What the page takes from song.json
 
-- The score shows four bars around the playhead: chords as blocks whose height is the distance from home (`function`:
-  `T` home, `S` and others away, `D` pull), labelled with `plain` and then `roman`; sung notes; syllables.
-- A chord or note that the compared variant does not have gets a dashed outline, and chords also a ◆.
+- `title` (optional) heads the song view.
+- The score shows four bars around the playhead: chords as blocks whose height is how much they want to move on
+  (`function`: `T` low, `D` high, the rest between), labelled with `plain`; sung notes on a grid of beats and bars;
+  syllables. `roman` and `symbol` appear only after "Show chord names".
+- A chord that the compared version does not have gets a dashed outline and a ◆. A note that starts at another time or
+  on another pitch gets a diamond head, with an empty outline where the other version has it; a note that only got
+  longer or shorter is not marked. A is compared with all the others, B and C with A.
 - `checks` of the current version are listed under the score; those marked `new` are pointed out.
 - The song view shows `steps[]` in order; `**` is stripped, and a step with `files` gets a player for each.
+
+The browser tests leave screenshots in `test-results/screens/`.

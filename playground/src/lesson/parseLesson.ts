@@ -18,8 +18,23 @@ export function parseLesson(data: unknown): Lesson {
     bad.push("focus_bars");
   }
   for (const key of ["title", "question", "listening_question", "change_question"]) need(data, "", key, "text");
+  if (record(data).listen_for !== undefined) need(data, "", "listen_for", "text");
+  if (record(data).labels !== undefined) {
+    each(data, "", "labels", (label, at) => {
+      for (const lang of ["en", "ru"]) need(label, at, lang, "string");
+    });
+    const labels = record(data).labels;
+    if (Array.isArray(labels) && Array.isArray(variants) && labels.length !== variants.length) {
+      bad.push("labels (one per variant)");
+    }
+  }
   each(data, "", "choices", (choice, at) => {
-    for (const lang of ["en", "ru"]) need(choice, at, lang, "string");
+    if (record(choice).reply !== undefined) need(choice, at, "reply", "text");
+    for (const lang of ["en", "ru"]) {
+      const answer = need(choice, at, lang, "string");
+      // A bare letter looks and reads like a version switch: say what is meant ("A sounds finished").
+      if (typeof answer === "string" && [...answer.trim()].length < 3) bad.push(at + lang);
+    }
   });
   each(data, "", "explanation", (block, at) => {
     need(block, at, "text", "text");

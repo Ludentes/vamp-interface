@@ -40,6 +40,8 @@ interface Track {
   buffer: AudioBuffer;
   fade: GainNode;
   source: AudioBufferSourceNode | null;
+  /** Clock time at which the running source begins. */
+  startsAt: number;
   /** The running source's own fade in and out. */
   envelope: GainNode | null;
 }
@@ -130,7 +132,7 @@ export class PlayerEngine {
       if (!buffer) continue;
       const fade = this.context.createGain();
       fade.connect(this.partGain[part]);
-      this.tracks.push({ part, file, buffer, fade, source: null, envelope: null });
+      this.tracks.push({ part, file, buffer, fade, source: null, envelope: null, startsAt: 0 });
     }
     this.failed = song.variants
       .filter((v) => PARTS.some((part) => !this.tracks.some((t) => t.part === part && t.file === v.stems[part].file)))
@@ -179,6 +181,15 @@ export class PlayerEngine {
     this.status = "ready";
     this.stopSources(this.context.currentTime);
     this.emit();
+  }
+
+  /** The whole song from the top, playing: drops the loop. */
+  playFromStart(): void {
+    if (this.status !== "ready" && this.status !== "playing") return;
+    this.loop = null;
+    this.anchorQ = 0;
+    if (this.status === "ready") this.play();
+    else this.moveTo(0);
   }
 
   /** Move to `q`; with a loop set, a place outside it means the loop's start. */
@@ -321,6 +332,7 @@ export class PlayerEngine {
       source.start(when, q * spq);
       track.source = source;
       track.envelope = envelope;
+      track.startsAt = when;
       if (!longest || track.buffer.duration > longest.buffer.duration) longest = track;
     }
     if (longest?.source) longest.source.onended = () => this.finish();
@@ -338,11 +350,15 @@ export class PlayerEngine {
     for (const track of this.tracks) {
       const { source, envelope } = track;
       if (!source || !envelope) continue;
-      envelope.gain.cancelScheduledValues(at);
-      envelope.gain.setValueAtTime(1, at);
-      envelope.gain.linearRampToValueAtTime(0, at + EDGE_FADE_S);
       source.onended = () => envelope.disconnect();
-      source.stop(at + EDGE_FADE_S);
+      if (at <= track.startsAt) {
+        source.stop(at); // not begun: nothing to fade, and nothing of it may sound
+      } else {
+        envelope.gain.cancelScheduledValues(at);
+        envelope.gain.setValueAtTime(1, at);
+        envelope.gain.linearRampToValueAtTime(0, at + EDGE_FADE_S);
+        source.stop(at + EDGE_FADE_S);
+      }
       track.source = null;
       track.envelope = null;
     }

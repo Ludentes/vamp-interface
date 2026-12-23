@@ -29,6 +29,11 @@ describe("parseSong", () => {
     );
   });
 
+  it("takes a title or none, but not half of one", () => {
+    expect(parseSong({ ...fixtureSong(), title: { en: "A song", ru: "Песня" } }).title?.en).toBe("A song");
+    expect(() => parseSong({ ...fixtureSong(), title: "A song" })).toThrow(/title/);
+  });
+
   it("checks the steps", () => {
     const song = JSON.parse(JSON.stringify(fixtureSong()));
     delete song.steps[0].why;

@@ -27,6 +27,21 @@ describe("parseLesson", () => {
     expect(() => parseLesson(bad)).toThrow(/focus_bars.*question.*explanation\[0\]\.text.*claims\[0\]\.from/s);
   });
 
+  it("refuses answers that are only a letter, which would read as version switches", () => {
+    const bad = { ...fixture, choices: [{ en: "A", ru: "А" }, { en: "B sounds finished", ru: "B" }] };
+    expect(() => parseLesson(bad)).toThrow(/choices\[0\]\.en.*choices\[0\]\.ru.*choices\[1\]\.ru/s);
+  });
+
+  it("checks the optional fields when they are there", () => {
+    const bad = {
+      ...fixture,
+      listen_for: { en: "x" },
+      labels: [{ en: "only one", ru: "один" }],
+      choices: [{ ...fixture.choices[0], reply: { ru: "x" } }],
+    };
+    expect(() => parseLesson(bad)).toThrow(/listen_for.*labels.*choices\[0\]\.reply/s);
+  });
+
   it.each(lessons)("%s: has the right shape and every claim holds for its song", (_name, data) => {
     const lesson: Lesson = parseLesson(data);
     const song = parseSong(JSON.parse(readFileSync(path(`../../public/songs/${lesson.song}/song.json`), "utf8")));

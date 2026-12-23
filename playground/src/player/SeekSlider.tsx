@@ -4,6 +4,7 @@ import { Slider } from "@/components/ui/slider";
 /** The position slider: while dragged the thumb follows the hand, and the player seeks once, on release. */
 export function SeekSlider({
   label,
+  valueText,
   positionQ,
   minQ = 0,
   maxQ,
@@ -12,6 +13,8 @@ export function SeekSlider({
   onSeek,
 }: {
   label: string;
+  /** The place in words, for screen readers. */
+  valueText?: (q: number) => string;
   positionQ: number;
   /** The stretch the slider covers: the loop, or the whole song. */
   minQ?: number;
@@ -24,6 +27,7 @@ export function SeekSlider({
   return (
     <Slider
       thumbLabel={label}
+      thumbValueText={valueText?.(dragged ?? positionQ)}
       min={minQ}
       max={maxQ}
       step={stepQ}

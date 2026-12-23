@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App from "./App";
 import { FakeContext } from "./test/fakeAudio";
@@ -65,6 +65,16 @@ afterEach(() => {
   location.hash = "";
 });
 
+describe("moving between pages", () => {
+  it("puts the focus on the new page's heading", async () => {
+    await open("", { loaded: false });
+    location.hash = "#/lesson/dominant";
+    await settle();
+    await settle();
+    expect(document.activeElement).toBe(screen.getByRole("heading", { level: 1 }));
+  });
+});
+
 describe("home", () => {
   it("offers the lessons by their questions, and the song", async () => {
     await open("", { loaded: false });
@@ -72,6 +82,19 @@ describe("home", () => {
       "#/lesson/dominant",
     );
     expect(screen.getByRole("link", { name: /step by step/i }).getAttribute("href")).toBe("#/song/test");
+  });
+
+  it("says under each lesson how many versions and how long", async () => {
+    await open("", { loaded: false });
+    await settle();
+    expect(screen.getByText("2 versions to compare. The song lasts 0:08.")).toBeTruthy();
+  });
+
+  it("says when a lesson could not be loaded", async () => {
+    serve({ ...FILES, "lessons/index.json": ["dominant", "lost"] });
+    await open("", { loaded: false });
+    expect(screen.getByRole("link", { name: /dominant chord/ })).toBeTruthy();
+    expect(screen.getByRole("alert").textContent).toContain("lost");
   });
 
   it("is in Russian on request, and remembers it", async () => {
@@ -106,12 +129,12 @@ describe("a lesson", () => {
     expect(screen.queryByRole("link", { name: /step by step/i })).toBeNull();
   });
 
-  it.each([["B"], ["I hear no difference"], ["Skip to the explanation"]])("explains after %s", async (answer) => {
+  it.each([["B sounds finished"], ["I hear no difference"], ["Skip to the explanation"]])("explains after %s", async (answer) => {
     await open("#/lesson/dominant");
     const choices = screen.getByRole("group", { name: "Which one sounds finished?" });
     fireEvent.click(screen.getByText(answer, { selector: `#${choices.id} button` }));
     expect(screen.getByText(explanation)).toBeTruthy();
-    expect(button("Version A: Original")).toBeTruthy();
+    expect(button("Version A: Pulls home (dominant)")).toBeTruthy();
     expect(screen.getByRole("link", { name: /step by step/i }).getAttribute("href")).toBe("#/song/test");
   });
 
@@ -141,26 +164,103 @@ describe("a lesson", () => {
     expect(button(/^Version A/).getAttribute("aria-pressed")).toBe("true");
   });
 
-  it("shows the current chord in words first, and marks what differs", async () => {
+  it("shows the current chord in words, and chord names only on request", async () => {
     await open("#/lesson/dominant");
     fireEvent.click(button("Skip to the explanation"));
-    expect(screen.getByTestId("now").textContent).toBe("Now: pull · V7 (Bb7)");
+    const now = () => screen.getByTestId("now").textContent;
+    expect(now()).toBe("Now: pull");
+    expect(document.querySelector("[data-level]")!.textContent).not.toMatch(/ii7/);
     const changed = document.querySelectorAll("[data-changed]");
     expect(changed).toHaveLength(1);
     expect(changed[0].textContent).toContain("pull");
     expect(changed[0].textContent).toContain("◆");
     key("2");
-    expect(screen.getByTestId("now").textContent).toBe("Now: away · IVmaj7 (Abmaj7)");
+    expect(now()).toBe("Now: away");
     expect(screen.getByText(/Bar 2: a clash/)).toBeTruthy();
+    fireEvent.click(button("Show chord names"));
+    expect(button("Show chord names").getAttribute("aria-pressed")).toBe("true");
+    expect(now()).toBe("Now: away · IVmaj7 (Abmaj7)");
+    expect(screen.getAllByRole("group", { name: /^Bar/ })[0].textContent).toMatch(/IVmaj7/);
   });
 
-  it("changes the whole song by choice", async () => {
+  it("puts Play above the version keys, and says what to listen for before it", async () => {
+    await open("#/lesson/dominant");
+    const hint = screen.getByText(/the moment just before each line/);
+    const follows = (a: Node, b: Node) => Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(follows(hint, button("Play"))).toBe(true);
+    expect(follows(button("Play"), button(/^Version A/))).toBe(true);
+  });
+
+  it("after an answer, replies to it and says which version does what", async () => {
+    await open("#/lesson/dominant");
+    expect(document.body.textContent).not.toMatch(/dominant \)|Pulls home|leans towards/);
+    fireEvent.click(screen.getByText("B sounds finished"));
+    expect(screen.getByText(/You answered: B sounds finished/)).toBeTruthy();
+    expect(screen.getByText(/does not lean towards it/)).toBeTruthy();
+    const list = screen.getByRole("list", { name: "Which version is which" });
+    expect(within(list).getAllByRole("listitem").map((li) => li.textContent)).toEqual([
+      "A: Pulls home (dominant)",
+      "B: Stays away (subdominant)",
+    ]);
+  });
+
+  it("says where the player is in words, on the slider", async () => {
+    await open("#/lesson/dominant");
+    expect(screen.getByRole("slider", { name: "Position in the song" }).getAttribute("aria-valuetext")).toBe("Bar 2 of 4");
+  });
+
+  it("does not toggle over and over while a key is held", async () => {
+    await open("#/lesson/dominant");
+    key(" ");
+    fireEvent.keyDown(document.body, { key: " ", repeat: true });
+    expect(ctx.live.length).toBeGreaterThan(0);
+  });
+
+  it("plays on space with the whole-song link focused", async () => {
+    await open("#/lesson/dominant");
+    key(" ", button("Play the whole song"));
+    expect(ctx.live.length).toBeGreaterThan(0);
+  });
+
+  it("with three versions, says what A is compared with", async () => {
+    const song = fixtureSong();
+    song.variants.push({ ...song.variants[0], id: "third" });
+    serve({ ...FILES, "songs/test/song.json": song, "lessons/dominant.json": { ...lesson, variants: ["original", "dominant-iv", "third"], labels: undefined } });
     await open("#/lesson/dominant");
     fireEvent.click(button("Skip to the explanation"));
-    fireEvent.click(screen.getByRole("radio", { name: "IV instead of V" }));
-    expect(button("Version B: IV instead of V").getAttribute("aria-pressed")).toBe("true");
-    expect(button("Back to bars 2–3")).toBeTruthy();
+    expect(screen.getByText("Marked: what differs from B and C.")).toBeTruthy();
+    expect(document.querySelectorAll("[data-changed]")).toHaveLength(1);
+    key("2");
+    expect(screen.getByText("Marked: what differs from A.")).toBeTruthy();
   });
+
+  it("is named in the browser tab by the lesson's title", async () => {
+    await open("#/lesson/dominant");
+    expect(document.title).toBe("Test lesson: the chord before home | Music theory playground");
+  });
+
+  const choice = (label: string) =>
+    within(screen.getByRole("group", { name: /in the whole song/i })).getByRole("button", { name: label });
+
+  it.each([["the version already playing", "Pulls home (dominant)"], ["the other version", "Stays away (subdominant)"]])(
+    "change it yourself, pressing %s: the whole song from the top, playing",
+    async (_name, label) => {
+      await open("#/lesson/dominant");
+      fireEvent.click(button("Skip to the explanation"));
+      fireEvent.click(button("Play"));
+      ctx.currentTime += 1;
+      fireEvent.click(choice(label));
+      expect(choice(label).getAttribute("aria-pressed")).toBe("true");
+      expect(button("Pause")).toBeTruthy();
+      expect(ctx.live[0]).toMatchObject({ loop: false, started: { offset: 0 } });
+      expect(button("Back to bars 2–3")).toBeTruthy();
+      // Keys still work with the choice focused.
+      key("2", choice(label));
+      expect(button(/^Version B/).getAttribute("aria-pressed")).toBe("true");
+      key(" ", choice(label));
+      expect(ctx.live).toHaveLength(0);
+    },
+  );
 
   it("starts on its own A, and downloads only its own versions", async () => {
     const song = fixtureSong();
@@ -172,6 +272,31 @@ describe("a lesson", () => {
     fireEvent.click(button("Play"));
     expect(ctx.level("voice-dominant-iv.m4a")).toBe(1);
     expect(ctx.live.map((s) => s.buffer!.url).join()).not.toContain("extra");
+  });
+
+  it("shows a moved note on the beat grid, in words as well as shape", async () => {
+    const song = fixtureSong();
+    song.variants[1].chords = song.variants[0].chords;
+    song.variants[1].melody = song.variants[0].melody.map((n, i) => (i === 1 ? { ...n, onset_q: 1.5 } : n));
+    serve({ ...FILES, "songs/test/song.json": song, "lessons/dominant.json": { ...lesson, focus_bars: [1, 2] } });
+    await open("#/lesson/dominant");
+    fireEvent.click(button("Skip to the explanation"));
+    expect(document.querySelectorAll("[data-beat]").length).toBeGreaterThanOrEqual(8);
+    expect(document.querySelectorAll('[data-beat="bar"]').length).toBeGreaterThanOrEqual(2);
+    expect(document.querySelectorAll("[data-note][data-changed]")).toHaveLength(1);
+    expect(document.querySelectorAll("[data-ghost]")).toHaveLength(1);
+    expect(screen.getByText("вхо").textContent).toBe("вхо (differs)");
+    expect(screen.getByText(/starts at another time/)).toBeTruthy();
+    expect(screen.queryByText(/◆ marks a chord/)).toBeNull(); // no chord differs here
+    expect(screen.getByText(/thin lines are the beats/i)).toBeTruthy();
+  });
+
+  it("explains the chords by how much they want to move on", async () => {
+    await open("#/lesson/dominant");
+    fireEvent.click(button("Skip to the explanation"));
+    expect(screen.getByText(/the more it wants to move on/i)).toBeTruthy();
+    expect(screen.getByText(/◆ marks a chord/)).toBeTruthy();
+    expect(screen.queryByText(/further from home/)).toBeNull();
   });
 
   it("disables a version whose audio failed and says so", async () => {
@@ -199,6 +324,15 @@ describe("the song view", () => {
     const audio = document.querySelectorAll("audio");
     expect(audio).toHaveLength(1);
     expect(audio[0].getAttribute("src")).toBe("songs/test/steps/chords.m4a");
+    expect(audio[0].controls).toBe(false);
+  });
+
+  it("is headed and named by the song's title when it has one", async () => {
+    serve({ ...FILES, "songs/test/song.json": { ...fixtureSong(), title: { en: "Night museum", ru: "Ночной музей" } } });
+    await open("#/song/test");
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Night museum");
+    expect(screen.getByText("The song, step by step")).toBeTruthy();
+    expect(document.title).toBe("Night museum | Music theory playground");
   });
 
   it("plays the whole song, with a loop over chosen bars", async () => {

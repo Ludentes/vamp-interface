@@ -1,32 +1,56 @@
 import { useEffect, useState } from "react";
 import { UI } from "../i18n";
 import { parseLesson } from "../lesson/parseLesson";
+import { parseSong } from "../song/parseSong";
+import { PageTitle } from "./PageTitle";
 import type { Lang, Lesson } from "../types";
 
 const DEFAULT_SONG = "test-jazz";
 
-async function loadLessons(): Promise<[string, Lesson][]> {
-  const read = async (name: string) => {
-    const response = await fetch(`lessons/${name}.json`);
-    if (!response.ok) throw new Error(`lessons/${name}.json: HTTP ${response.status}`);
-    return response.json();
-  };
-  const ids: string[] = await read("index");
-  const lessons = await Promise.allSettled(ids.map(async (id) => [id, parseLesson(await read(id))] as [string, Lesson]));
-  return lessons.flatMap((result) => (result.status === "fulfilled" ? [result.value] : []));
+interface Found {
+  lessons: { id: string; lesson: Lesson; seconds?: number }[];
+  /** Ids of the lessons in the index that could not be loaded. */
+  lost: string[];
+}
+
+async function read(url: string) {
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`${url}: HTTP ${response.status}`);
+  return response.json();
+}
+
+async function loadLessons(): Promise<Found> {
+  const ids: string[] = await read("lessons/index.json");
+  const results = await Promise.allSettled(
+    ids.map(async (id) => {
+      const lesson = parseLesson(await read(`lessons/${id}.json`));
+      // The length is a nicety: a song that fails here fails properly on the lesson's page.
+      const song = await read(`songs/${lesson.song}/song.json`).then(parseSong).catch(() => null);
+      return { id, lesson, seconds: song ? (song.length_q * 60) / song.bpm : undefined };
+    }),
+  );
+  const found: Found = { lessons: [], lost: [] };
+  results.forEach((result, i) => {
+    if (result.status === "fulfilled") found.lessons.push(result.value);
+    else {
+      console.error(result.reason);
+      found.lost.push(ids[i]);
+    }
+  });
+  return found;
 }
 
 export function Home({ lang }: { lang: Lang }) {
   const t = UI[lang];
-  const [lessons, setLessons] = useState<[string, Lesson][] | null>(null);
+  const [found, setFound] = useState<Found | null>(null);
   useEffect(() => {
     let stale = false;
     loadLessons()
       .catch((error) => {
         console.error(error);
-        return [];
+        return { lessons: [], lost: [] };
       })
-      .then((found) => !stale && setLessons(found));
+      .then((result) => !stale && setFound(result));
     return () => {
       stale = true;
     };
@@ -34,25 +58,35 @@ export function Home({ lang }: { lang: Lang }) {
 
   return (
     <>
-      <h1 className="font-serif text-3xl leading-tight sm:text-4xl">{t.intro}</h1>
-      {lessons === null ? (
+      <PageTitle tab={t.title}>{t.intro}</PageTitle>
+      {found === null ? (
         <p role="status">{t.loadingPage}</p>
-      ) : lessons.length === 0 ? (
+      ) : found.lessons.length === 0 && found.lost.length === 0 ? (
         <p>{t.noLessons}</p>
       ) : (
         <ul className="flex flex-col border-t border-border">
-          {lessons.map(([id, lesson]) => (
-            <li key={id} className="border-b border-border">
-              <a className="block py-5 font-serif text-2xl leading-snug text-primary hover:underline" href={`#/lesson/${id}`}>
+          {found.lessons.map(({ id, lesson, seconds }) => (
+            <li key={id} className="border-b border-border py-5">
+              <a className="block font-serif text-2xl leading-snug text-primary hover:underline" href={`#/lesson/${id}`}>
                 {lesson.question[lang]}
               </a>
+              <p className="pt-1 text-sm text-muted-foreground">
+                {t.lessonFacts(lesson.variants.length)}
+                {seconds !== undefined &&
+                  ` ${t.songLasts(`${Math.floor(seconds / 60)}:${String(Math.round(seconds % 60)).padStart(2, "0")}`)}`}
+              </p>
             </li>
           ))}
         </ul>
       )}
-      {lessons !== null && (
+      {found !== null && found.lost.length > 0 && (
+        <p role="alert" className="text-destructive">
+          {t.lostLesson(found.lost.join(", "))}
+        </p>
+      )}
+      {found !== null && (
         <p>
-          <a className="link" href={`#/song/${lessons[0]?.[1].song ?? DEFAULT_SONG}`}>
+          <a className="link" href={`#/song/${found.lessons[0]?.lesson.song ?? DEFAULT_SONG}`}>
             {t.songView}
           </a>
         </p>

@@ -1,15 +1,61 @@
 {
   "_note": "TEST LESSON for development and browser tests. Not real content: Task 5 writes public/lessons/*.json.",
   "song": "test-jazz",
-  "variants": ["original", "dominant-iv"],
-  "focus_bars": [5, 8],
-  "title": { "en": "Test lesson: the chord before home", "ru": "Пробный урок: аккорд перед домом" },
-  "question": { "en": "What does a dominant chord do?", "ru": "Что делает доминантовый аккорд?" },
-  "listening_question": { "en": "Which one sounds finished?", "ru": "Какой вариант звучит законченно?" },
+  "variants": [
+    "original",
+    "dominant-iv"
+  ],
+  "labels": [
+    {
+      "en": "Pulls home (dominant)",
+      "ru": "Тянет домой (доминанта)"
+    },
+    {
+      "en": "Stays away (subdominant)",
+      "ru": "Остаётся в стороне (субдоминанта)"
+    }
+  ],
+  "focus_bars": [
+    5,
+    8
+  ],
+  "title": {
+    "en": "Test lesson: the chord before home",
+    "ru": "Пробный урок: аккорд перед домом"
+  },
+  "question": {
+    "en": "What does a dominant chord do?",
+    "ru": "Что делает доминантовый аккорд?"
+  },
+  "listen_for": {
+    "en": "Listen to the moment just before each line comes to rest.",
+    "ru": "Прислушайтесь к моменту перед тем, как строка успокаивается."
+  },
+  "listening_question": {
+    "en": "Which one sounds finished?",
+    "ru": "Какой вариант звучит законченно?"
+  },
   "choices": [
-    { "en": "A", "ru": "A" },
-    { "en": "B", "ru": "B" },
-    { "en": "I hear no difference", "ru": "Не слышу разницы" }
+    {
+      "en": "A sounds finished",
+      "ru": "Законченно звучит A",
+      "reply": {
+        "en": "In A the chord before home leans towards it, which many people hear as finishing.",
+        "ru": "В варианте A аккорд перед домом тянется к нему: многие слышат это как завершение."
+      }
+    },
+    {
+      "en": "B sounds finished",
+      "ru": "Законченно звучит B",
+      "reply": {
+        "en": "In B the chord before home does not lean towards it. Listen to A once more just before home.",
+        "ru": "В варианте B аккорд перед домом к нему не тянется. Послушайте ещё раз A прямо перед домом."
+      }
+    },
+    {
+      "en": "I hear no difference",
+      "ru": "Не слышу разницы"
+    }
   ],
   "explanation": [
     {
@@ -18,8 +64,14 @@
         "ru": "Отличается только одно: аккорд прямо перед возвращением домой. В одном варианте он тянет домой, в другом просто находится в стороне."
       },
       "claims": [
-        { "from": "variants[0].chords[6].function", "value": "D" },
-        { "from": "variants[1].chords[6].function", "value": "S" }
+        {
+          "from": "variants[0].chords[6].function",
+          "value": "D"
+        },
+        {
+          "from": "variants[1].chords[6].function",
+          "value": "S"
+        }
       ]
     },
     {
@@ -28,13 +80,22 @@
         "ru": "Музыканты записывают тянущий аккорд как V7, а второй как IVmaj7."
       },
       "claims": [
-        { "from": "variants[0].chords[6].roman", "value": "V7" },
-        { "from": "variants[1].chords[6].roman", "value": "IVmaj7" }
+        {
+          "from": "variants[0].chords[6].roman",
+          "value": "V7"
+        },
+        {
+          "from": "variants[1].chords[6].roman",
+          "value": "IVmaj7"
+        }
       ]
     }
   ],
   "term": {
-    "name": { "en": "Dominant", "ru": "Доминанта" },
+    "name": {
+      "en": "Dominant",
+      "ru": "Доминанта"
+    },
     "meaning": {
       "en": "The chord that leans towards home so strongly that you expect home next.",
       "ru": "Аккорд, который так сильно тянет домой, что дальше ждёшь именно дом."

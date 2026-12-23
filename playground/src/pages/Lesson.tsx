@@ -1,13 +1,15 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { UI } from "../i18n";
+import { PageTitle } from "./PageTitle";
+import { NowChord, useChordNames } from "../score/ChordNames";
 import { parseLesson } from "../lesson/parseLesson";
 import { Deck, PlayerNotices, Volumes, type Version } from "../player/Deck";
 import { quartersPerBar } from "../player/engine";
 import { useKeys } from "../player/useKeys";
 import { usePlayer } from "../player/usePlayer";
 import { chordAt } from "../score/model";
-import { ScoreStrip } from "../score/ScoreStrip";
+import { ScoreLegend, ScoreStrip } from "../score/ScoreStrip";
 import { parseSong } from "../song/parseSong";
 import { useJson } from "../song/useJson";
 import type { Lang, Lesson as LessonData, Song } from "../types";
@@ -59,7 +61,7 @@ function LessonBody({ lesson, song, lang }: { lesson: LessonData; song: Song; la
   const versions: Version[] = variants.map((v, i) => ({
     id: v.id,
     letter: "ABC"[i],
-    label: revealed ? v.label[lang] : undefined,
+    label: revealed ? (lesson.labels?.[i] ?? v.label)[lang] : undefined,
   }));
   useKeys(engine, lesson.variants, perBar);
 
@@ -77,15 +79,28 @@ function LessonBody({ lesson, song, lang }: { lesson: LessonData; song: Song; la
   };
 
   const current = variants.find((v) => v.id === state.variantId) ?? variants[0];
-  const other = current === variants[0] ? variants[1] : variants[0];
+  // A is compared with every other version; B and C with A.
+  const others = useMemo(
+    () => (current === variants[0] ? variants.slice(1) : [variants[0]]),
+    [current, variants],
+  );
   const chord = chordAt(current, state.positionQ);
+  const [names, toggleNames] = useChordNames();
+  const compared =
+    variants.length > 2
+      ? t.comparedWith(
+          others.map((o) => "ABC"[variants.indexOf(o)]).join(t.and),
+        )
+      : undefined;
+  const usable = state.status === "ready" || state.status === "playing";
 
   return (
     <>
-      <h1 className="font-serif text-3xl leading-tight sm:text-4xl">{lesson.question[lang]}</h1>
+      <PageTitle tab={`${lesson.title[lang]} | ${t.title}`}>{lesson.question[lang]}</PageTitle>
 
       {/* Siblings of the rest of the page, so that the keys stay stuck for the whole of it. */}
       <div className="flex flex-col gap-3">
+        {lesson.listen_for && <p className="prose-line text-lg">{lesson.listen_for[lang]}</p>}
         <p className="text-muted-foreground">{t.listen}</p>
         <PlayerNotices state={state} versions={versions} lang={lang} />
       </div>
@@ -95,7 +110,7 @@ function LessonBody({ lesson, song, lang }: { lesson: LessonData; song: Song; la
       <div className="flex flex-col gap-2">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
           {!whole && <span>{t.looping(firstBar, lastBar)}</span>}
-          <button type="button" className="link py-1" onClick={() => playWhole(!whole)}>
+          <button type="button" data-space-plays className="link py-1" onClick={() => playWhole(!whole)}>
             {whole ? t.backToFocus(firstBar, lastBar) : t.wholeSong}
           </button>
         </div>
@@ -107,22 +122,17 @@ function LessonBody({ lesson, song, lang }: { lesson: LessonData; song: Song; la
         <h2 id="listening-question" className="font-serif text-xl">
           {lesson.listening_question[lang]}
         </h2>
-        <div id="answers" role="group" aria-labelledby="listening-question" className="flex flex-wrap gap-2">
+        {/* A list of statements, so that an answer is not mistaken for a version key. */}
+        <div id="answers" role="group" aria-labelledby="listening-question" className="flex flex-col">
           {lesson.choices.map((choice, i) => (
-            <Button
-              key={i}
-              variant={answer === i ? "default" : "outline"}
-              aria-pressed={answer === i}
-              className="h-auto min-h-11 min-w-16 px-5 py-2 whitespace-normal"
-              onClick={() => setAnswer(i)}
-            >
+            <button key={i} type="button" className="answer" aria-pressed={answer === i} onClick={() => setAnswer(i)}>
               {choice[lang]}
-            </Button>
+            </button>
           ))}
           {!revealed && (
-            <Button variant="link" className="h-auto min-h-11 px-2 whitespace-normal" onClick={() => setAnswer(-1)}>
+            <button type="button" className="link self-start py-3 text-sm" onClick={() => setAnswer(-1)}>
               {t.skip}
-            </Button>
+            </button>
           )}
         </div>
       </section>
@@ -133,7 +143,19 @@ function LessonBody({ lesson, song, lang }: { lesson: LessonData; song: Song; la
             <h2 ref={explanationRef} tabIndex={-1} className="font-serif text-2xl outline-none">
               {t.whatChanged}
             </h2>
-            {answer >= 0 && <p className="text-muted-foreground">{t.youAnswered(lesson.choices[answer][lang])}</p>}
+            {answer >= 0 && (
+              <>
+                <p className="text-muted-foreground">{t.youAnswered(lesson.choices[answer][lang])}</p>
+                {lesson.choices[answer].reply && <p className="prose-line">{lesson.choices[answer].reply[lang]}</p>}
+              </>
+            )}
+            <ul aria-label={t.which}>
+              {versions.map((v) => (
+                <li key={v.id}>
+                  <strong>{v.letter}</strong>: {v.label}
+                </li>
+              ))}
+            </ul>
             {lesson.explanation.map((block, i) => (
               <p key={i} className="prose-line">
                 {block.text[lang]}
@@ -141,22 +163,17 @@ function LessonBody({ lesson, song, lang }: { lesson: LessonData; song: Song; la
             ))}
 
             <div className="flex flex-col gap-2">
-              <p data-testid="now" className="text-lg">
-                {chord && (
-                  <>
-                    {t.now}: <strong>{chord.plain[lang]}</strong> · {chord.roman} ({chord.symbol})
-                  </>
-                )}
-              </p>
+              <NowChord chord={chord} names={names} toggle={toggleNames} lang={lang} />
               <ScoreStrip
                 song={song}
                 variant={current}
-                other={other}
+                others={others}
                 positionQ={state.positionQ}
                 anchorQ={focusFrom}
+                names={names}
                 lang={lang}
               />
-              <p className="text-sm text-muted-foreground">{t.legend}</p>
+              <ScoreLegend variant={current} others={others} compared={compared} lang={lang} />
             </div>
 
             {current.checks.length > 0 && (
@@ -183,25 +200,26 @@ function LessonBody({ lesson, song, lang }: { lesson: LessonData; song: Song; la
 
           <section className="flex flex-col gap-2 border-t border-border pt-6">
             <h2 className="font-serif text-xl">{t.changeIt}</h2>
-            <fieldset className="flex flex-col">
-              <legend className="pb-1">{lesson.change_question[lang]}</legend>
-              {variants.map((v) => (
-                <label key={v.id} className="flex min-h-11 items-center gap-3">
-                  <input
-                    type="radio"
-                    name="change"
-                    className="size-5 accent-primary"
-                    checked={state.variantId === v.id}
-                    disabled={state.failed.includes(v.id)}
-                    onChange={() => {
-                      engine?.setVariant(v.id);
-                      playWhole(true);
-                    }}
-                  />
-                  {v.label[lang]}
-                </label>
+            <p id="change-question">{lesson.change_question[lang]}</p>
+            <div role="group" aria-labelledby="change-question" className="flex flex-wrap gap-2">
+              {variants.map((v, i) => (
+                <Button
+                  key={v.id}
+                  variant={state.variantId === v.id ? "default" : "outline"}
+                  aria-pressed={state.variantId === v.id}
+                  data-space-plays
+                  className="h-auto min-h-11 px-4 py-2 whitespace-normal"
+                  disabled={!usable || state.failed.includes(v.id)}
+                  onClick={() => {
+                    setWhole(true);
+                    engine?.setVariant(v.id);
+                    engine?.playFromStart();
+                  }}
+                >
+                  {versions[i].label}
+                </Button>
               ))}
-            </fieldset>
+            </div>
           </section>
 
           <p>
