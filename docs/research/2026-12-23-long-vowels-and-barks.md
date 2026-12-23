@@ -190,3 +190,14 @@ New guides (`jazz_ru_v6_hard`, `jazz_ru_v6_square_hard`), cells v6hd and v6hsq, 
 2638 and 2416 Hz to 1494 and 1244 Hz; 29 of 31 blue thirds are sung as written. One recogniser misheard «а динозавр орёт»
 («один озаворет», recall 0.875 against 0.912); Kirill, asked whether the line sounds clear: "It does" (2026-12-23). So this
 drop in recall was the recogniser's, not the singer's.
+
+## The same blues without blue notes
+
+`blues_ru_v3_plain_hard`, cell b3ph, 8 seeds, same settings. 32 of 126 sung notes differ (G to F# 26 times, G to G# 5, D to C# once),
+at identical times, and the band's answers change with them. ACE sings the plain notes as written too: in the four takes
+measured, 34 of 36 written G# notes are sung as G#. So the melody follows the score in both versions, and the pair is a clean
+comparison for the ear.
+
+- Recall 0.857 against 0.887 with blue notes and the same pronunciation (6 of 8 seeds lower, p 0.23): no clear difference.
+- Pick: seed 3 (recall 0.91), the seed of the blues Kirill accepted. In `listen_2026-12-23_fleshki/blues_no_blue_notes.mp3`.
+- Open, for the ear: do the blue notes make it sound like a blues? If yes, this pair is a playground lesson.

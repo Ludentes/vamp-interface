@@ -1,0 +1,197 @@
+{
+ "tag": "b3fh_s2",
+ "cell": "b3fh",
+ "seed": 2,
+ "guide": "/home/newub/w/vamp-interface/exp_output/pipeline_runs/2026-12-23-blues/guides/blues_ru_v3_hard_f_acc-texture_full.json",
+ "guide_audio": "/home/newub/w/vamp-interface/exp_output/pipeline_runs/2026-12-23-blues/guides/blues_ru_v3_hard_f_acc-texture_full_guide.flac",
+ "score_midi": "/home/newub/w/vamp-interface/exp_output/pipeline_runs/2026-12-23-blues/guides/blues_ru_v3_hard_f_acc-texture_full_score_sung.mid",
+ "lyrics_file": "/home/newub/w/vamp-interface/exp_output/pipeline_runs/2026-12-23-blues/lyrics/umka_blues_v3.ru.txt",
+ "lang": "ru",
+ "ace_lang": "ru",
+ "lyric_mode": "acute",
+ "strength": 1.0,
+ "caption": "blues_shuffle",
+ "caption_text": "slow blues shuffle in 4/4, piano, walking bass, brushed drums, dry close-mic female vocal, minimal reverb, intimate, 92 bpm",
+ "timbre_ref": null,
+ "source": "fsq",
+ "noise_start": 3,
+ "plain": false,
+ "bpm": 92,
+ "seconds": 101.13,
+ "keyscale": "E major",
+ "lyrics": "[verse1]\nВ музе́е пу́льтов ро́вно пять - и ни оди́н не тот.\nНам да́ли пу́льтов - це́лых пять, и ни оди́н не тот.\nНажа́л на кно́пку «ве́рхний свет» - а диноза́вр орёт!\n\n[verse2]\nНошу́ на флэ́шке но́вый фильм, эта́ж за этажо́м.\nОпя́ть на флэ́шке но́вый фильм, эта́ж за этажо́м.\nЗато́ мой до́ктор о́чень рад, что я хожу́ пешко́м.\n\n[verse3]\nЗави́с кио́ск, а где зави́с - никто́ не подсказа́л.\nЗави́с кио́ск, и где иска́ть - никто́ не подсказа́л.\nА в У́мке ви́дно: тре́тий зал. Я с ме́ста не встава́л!",
+ "wall_s": 3.24,
+ "status": "success",
+ "audio": "/home/newub/w/vamp-interface/exp_output/pipeline_runs/2026-12-23-blues/audio/cover/b3fh_s2_00001.flac",
+ "workflow": {
+  "1": {
+   "class_type": "CheckpointLoaderSimple",
+   "inputs": {
+    "ckpt_name": "ace_step_1.5_turbo_aio.safetensors"
+   }
+  },
+  "2": {
+   "class_type": "TextEncodeAceStepAudio1.5",
+   "inputs": {
+    "clip": [
+     "1",
+     1
+    ],
+    "tags": "slow blues shuffle in 4/4, piano, walking bass, brushed drums, dry close-mic female vocal, minimal reverb, intimate, 92 bpm",
+    "lyrics": "[verse1]\nВ музе́е пу́льтов ро́вно пять - и ни оди́н не тот.\nНам да́ли пу́льтов - це́лых пять, и ни оди́н не тот.\nНажа́л на кно́пку «ве́рхний свет» - а диноза́вр орёт!\n\n[verse2]\nНошу́ на флэ́шке но́вый фильм, эта́ж за этажо́м.\nОпя́ть на флэ́шке но́вый фильм, эта́ж за этажо́м.\nЗато́ мой до́ктор о́чень рад, что я хожу́ пешко́м.\n\n[verse3]\nЗави́с кио́ск, а где зави́с - никто́ не подсказа́л.\nЗави́с кио́ск, и где иска́ть - никто́ не подсказа́л.\nА в У́мке ви́дно: тре́тий зал. Я с ме́ста не встава́л!",
+    "seed": 2,
+    "bpm": 92,
+    "duration": 101.13,
+    "timesignature": "4",
+    "language": "ru",
+    "keyscale": "E major",
+    "generate_audio_codes": false,
+    "cfg_scale": 2.0,
+    "temperature": 0.85,
+    "top_p": 0.9,
+    "top_k": 0,
+    "min_p": 0.0
+   }
+  },
+  "3": {
+   "class_type": "ConditioningZeroOut",
+   "inputs": {
+    "conditioning": [
+     "2",
+     0
+    ]
+   }
+  },
+  "5": {
+   "class_type": "ModelSamplingAuraFlow",
+   "inputs": {
+    "model": [
+     "1",
+     0
+    ],
+    "shift": 3.0
+   }
+  },
+  "7": {
+   "class_type": "VAEDecodeAudio",
+   "inputs": {
+    "samples": [
+     "6",
+     0
+    ],
+    "vae": [
+     "1",
+     2
+    ]
+   }
+  },
+  "8": {
+   "class_type": "SaveAudio",
+   "inputs": {
+    "audio": [
+     "7",
+     0
+    ],
+    "filename_prefix": "cover/b3fh_s2"
+   }
+  },
+  "10": {
+   "class_type": "LoadAudio",
+   "inputs": {
+    "audio": "fundamentals/blues_ru_v3_hard_f_acc-texture_full_guide_501d846e.flac"
+   }
+  },
+  "11": {
+   "class_type": "VAEEncodeAudio",
+   "inputs": {
+    "audio": [
+     "10",
+     0
+    ],
+    "vae": [
+     "1",
+     2
+    ]
+   }
+  },
+  "20": {
+   "class_type": "AceStepCoverControl",
+   "inputs": {
+    "model": [
+     "5",
+     0
+    ],
+    "guide": [
+     "11",
+     0
+    ],
+    "cover_strength": 1.0,
+    "timbre_mode": "none",
+    "timbre_crop": "3x10s"
+   }
+  },
+  "4": {
+   "class_type": "EmptyAceStep1.5LatentAudio",
+   "inputs": {
+    "seconds": 101.13,
+    "batch_size": 1
+   }
+  },
+  "6": {
+   "class_type": "KSamplerAdvanced",
+   "inputs": {
+    "model": [
+     "20",
+     0
+    ],
+    "positive": [
+     "2",
+     0
+    ],
+    "negative": [
+     "3",
+     0
+    ],
+    "latent_image": [
+     "11",
+     0
+    ],
+    "add_noise": "enable",
+    "noise_seed": 2,
+    "steps": 8,
+    "cfg": 1.0,
+    "sampler_name": "euler",
+    "scheduler": "simple",
+    "start_at_step": 3,
+    "end_at_step": 10000,
+    "return_with_leftover_noise": "disable"
+   }
+  },
+  "9": {
+   "class_type": "AceStepLyricCoverage",
+   "inputs": {
+    "model": [
+     "5",
+     0
+    ],
+    "clip": [
+     "1",
+     1
+    ],
+    "positive": [
+     "2",
+     0
+    ],
+    "latent": [
+     "6",
+     0
+    ],
+    "lyrics": "[verse1]\nВ музе́е пу́льтов ро́вно пять - и ни оди́н не тот.\nНам да́ли пу́льтов - це́лых пять, и ни оди́н не тот.\nНажа́л на кно́пку «ве́рхний свет» - а диноза́вр орёт!\n\n[verse2]\nНошу́ на флэ́шке но́вый фильм, эта́ж за этажо́м.\nОпя́ть на флэ́шке но́вый фильм, эта́ж за этажо́м.\nЗато́ мой до́ктор о́чень рад, что я хожу́ пешко́м.\n\n[verse3]\nЗави́с кио́ск, а где зави́с - никто́ не подсказа́л.\nЗави́с кио́ск, и где иска́ть - никто́ не подсказа́л.\nА в У́мке ви́дно: тре́тий зал. Я с ме́ста не встава́л!",
+    "language": "ru",
+    "inference_steps": 8,
+    "noise_seed": 42,
+    "save_path": "/home/newub/w/vamp-interface/exp_output/pipeline_runs/2026-12-23-blues/aas/b3fh_s2.json"
+   }
+  }
+ }
+}
