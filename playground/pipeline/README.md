@@ -1,0 +1,37 @@
+# Playground pipeline
+
+Turns a lead sheet and a build into the files the page reads. Run everything from the repo root with `.venv-music`.
+
+```bash
+.venv-music/bin/python -m pytest playground/pipeline/tests -q
+.venv-music/bin/python -m playground.pipeline.make_test_song    # public/songs/test-jazz
+```
+
+The tests and the test song need the local build `exp_output/fundamentals_acceptance/spike_gap_band/builds/jazz_ru_a1_tr5_pexp60fixvib`
+(its audio is git-ignored), sfizz, Salamander and ffmpeg. All CPU.
+
+## Modules
+
+- `variants.py`: a draft with one decision changed; refuses any other difference.
+- `export.py`: build directory to variant and `song.json`; `resolve` for lesson claims.
+- `run_record.py`: `run.json` from step files and artefacts. The step file format is in its docstring.
+- `render_steps.py`: chords, rhythm and melody on the build's piano.
+- `make_test_song.py`: the recipe for the test song; its drafts and run record are in `work/test-jazz/`.
+
+## song.json
+
+Times named `*_q` are quarters from the start of the built song, intro included. Stem and step files are relative to the
+folder of `song.json`. All stems start at time zero.
+
+- Top: `id`, `bpm`, `metre` (`"4/4"`), `bars` (a count), `length_q`, `sections[]` (`name`, `onset_q`), `variants[]`,
+  `steps[]`.
+- `variants[]`: `id`, `label` (`en`, `ru`), `changes` (`{}` for the original, else `decision`, `from`, `to`),
+  `chords[]` (`onset_q`, `symbol`, `roman`, `function`: `T`, `S`, `D`, `colour`, `passing`, `embellishing`),
+  `melody[]` (`onset_q`, `dur_q`, `pitch` MIDI, `syllable`, `stressed`), `stems` (`band`, `voice`: `file`,
+  `length_s`), `checks[]` (`en`, `ru`).
+- A melody `syllable` of `"_"` continues the syllable before it (a melisma). Breaths are left out.
+- Variants may point at the same stem file.
+- `steps[]`: `id`, `title`, `chosen`, `why` (each `en`, `ru`), `alternatives[]` (`what`, `effect`), `files[]`
+  (`file`, `length_s`). `why` and `alternatives` may be empty.
+
+Stems are at mix level, before the master bus: together they are about 5 dB quieter than the mastered file.
