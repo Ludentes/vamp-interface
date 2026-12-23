@@ -3,12 +3,18 @@
     .venv-music/bin/python -m playground.pipeline.make_song
 
 The sung builds of the original and the square draft come from the pipeline run of 2026-12-23 and are only read. The
-dominant variants keep the melody, so they keep the original's voice: only their bands are built. The run record is
-`work/umka-jazz/run.json`. To add a step (the ACE cover, say): a step file in `work/umka-jazz/steps/` and its files in
-`playable` in `main`, copied or encoded into `OUT/steps/`.
+dominant variants keep the melody, so they keep the original's voice: only their bands are built. The step texts a
+visitor reads are `work/umka-jazz/steps/`; the run record is `work/umka-jazz/run.json`.
+
+The last step, "The finished recording", appears once its audio is given:
+
+    .venv-music/bin/python -m playground.pipeline.make_song --recording PATH
+
+The path is kept in `work/umka-jazz/recording.txt`, so later runs need no option.
 """
 from __future__ import annotations
 
+import argparse
 import subprocess
 from pathlib import Path
 
@@ -50,7 +56,24 @@ def variants() -> list[dict]:
     return out
 
 
-def main() -> None:
+def recording(given: str | None, work: Path = WORK) -> Path | None:
+    """The finished recording: `given` (then remembered in `work/recording.txt`) or the remembered one."""
+    note = work / "recording.txt"
+    if given is None and not note.is_file():
+        return None
+    path = Path(given) if given is not None else Path(note.read_text(encoding="utf-8").strip())
+    path = path if path.is_absolute() else (REPO / path if given is None else path.resolve())
+    if not path.is_file():
+        raise FileNotFoundError(f"the finished recording is not there: {path}")
+    if given is not None:
+        note.write_text(f"{path.relative_to(REPO) if path.is_relative_to(REPO) else path}\n", encoding="utf-8")
+    return path
+
+
+def main(argv: list[str] | None = None) -> None:
+    parser = argparse.ArgumentParser(description="export the lessons' song")
+    parser.add_argument("--recording", help="audio of the finished recording: adds the last step")
+    take = recording(parser.parse_args(argv).recording)
     made = variants()
     original = made[0]
     midi = render_midi_steps(BASE, OUT / "steps")
@@ -68,7 +91,13 @@ def main() -> None:
             "key": "Em", "bpm": original["bpm"], "metre": original["metre"],
             "commit": subprocess.run(["git", "rev-parse", "HEAD"], cwd=REPO, capture_output=True, text=True,
                                      check=True).stdout.strip()}
-    record = write_run(WORK, meta, [REWRITE / "steps", WORK / "steps"], artefacts)
+    folders = [WORK / "steps"]
+    if take:
+        encode(take, OUT / "steps/recording.m4a")
+        playable["recording"] = [OUT / "steps/recording.m4a"]
+        artefacts["recording"] = [take]
+        folders.append(WORK / "final")
+    record = write_run(WORK, meta, folders, artefacts)
     print(export_song("umka-jazz", made, page_steps(record, playable, OUT), OUT, ["original", "square"], run=record))
 
 
