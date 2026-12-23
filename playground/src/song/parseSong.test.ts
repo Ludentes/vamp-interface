@@ -19,6 +19,16 @@ describe("parseSong", () => {
     );
   });
 
+  it("checks plain labels, arrivals and rub marks", () => {
+    const song = JSON.parse(JSON.stringify(fixtureSong()));
+    delete song.variants[0].chords[0].plain;
+    song.variants[0].chords[1].arrival = { role: "approach", key: "Eb" };
+    delete song.variants[1].checks[0].new;
+    expect(() => parseSong(song)).toThrow(
+      /chords\[0\]\.plain.*chords\[1\]\.arrival\.roman.*checks\[0\]\.new/s,
+    );
+  });
+
   it("checks the steps", () => {
     const song = JSON.parse(JSON.stringify(fixtureSong()));
     delete song.steps[0].why;

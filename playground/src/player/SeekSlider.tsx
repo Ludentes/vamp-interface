@@ -5,13 +5,18 @@ import { Slider } from "@/components/ui/slider";
 export function SeekSlider({
   label,
   positionQ,
-  lengthQ,
+  minQ = 0,
+  maxQ,
+  stepQ = 1,
   disabled,
   onSeek,
 }: {
   label: string;
   positionQ: number;
-  lengthQ: number;
+  /** The stretch the slider covers: the loop, or the whole song. */
+  minQ?: number;
+  maxQ: number;
+  stepQ?: number;
   disabled?: boolean;
   onSeek: (q: number) => void;
 }) {
@@ -19,9 +24,9 @@ export function SeekSlider({
   return (
     <Slider
       thumbLabel={label}
-      min={0}
-      max={lengthQ}
-      step={1}
+      min={minQ}
+      max={maxQ}
+      step={stepQ}
       value={[dragged ?? positionQ]}
       disabled={disabled}
       onValueChange={([q]) => setDragged(q)}

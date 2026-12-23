@@ -28,7 +28,7 @@ const pointer = (el: Element, type: string, clientX: number) =>
 
 it("moves the thumb while dragging and seeks only on release", () => {
   const seek = vi.fn();
-  render(<SeekSlider label="Position" positionQ={0} lengthQ={100} onSeek={seek} />);
+  render(<SeekSlider label="Position" positionQ={0} maxQ={100} onSeek={seek} />);
   const thumb = screen.getByRole("slider", { name: "Position" });
   const root = thumb.closest("[data-slot=slider]")!;
 

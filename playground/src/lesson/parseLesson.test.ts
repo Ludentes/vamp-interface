@@ -1,0 +1,39 @@
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { describe, expect, it } from "vitest";
+import { parseSong } from "../song/parseSong";
+import fixture from "../test/fixtures/lesson-dominant.json";
+import type { Lesson } from "../types";
+import { parseLesson } from "./parseLesson";
+
+const path = (relative: string) => fileURLToPath(new URL(relative, import.meta.url));
+
+/** `variants[0].chords[6].roman` -> that value of the song, as the exporter's `resolve` reads it. */
+function resolve(song: unknown, from: string): unknown {
+  return (from.match(/\w+/g) ?? []).reduce<unknown>((at, key) => (at as Record<string, unknown>)?.[key], song);
+}
+
+const published = path("../../public/lessons");
+const lessons: [string, unknown][] = [
+  ["the test lesson", fixture],
+  ...(existsSync(published) ? readdirSync(published) : [])
+    .filter((f) => f.endsWith(".json") && f !== "index.json")
+    .map((f): [string, unknown] => [f, JSON.parse(readFileSync(`${published}/${f}`, "utf8"))]),
+];
+
+describe("parseLesson", () => {
+  it("names bad fields", () => {
+    const bad = { ...fixture, focus_bars: [8, 5], question: { en: "?" }, explanation: [{ claims: [{}] }] };
+    expect(() => parseLesson(bad)).toThrow(/focus_bars.*question.*explanation\[0\]\.text.*claims\[0\]\.from/s);
+  });
+
+  it.each(lessons)("%s: has the right shape and every claim holds for its song", (_name, data) => {
+    const lesson: Lesson = parseLesson(data);
+    const song = parseSong(JSON.parse(readFileSync(path(`../../public/songs/${lesson.song}/song.json`), "utf8")));
+    for (const id of lesson.variants) expect(song.variants.map((v) => v.id)).toContain(id);
+    expect(lesson.focus_bars[1]).toBeLessThanOrEqual(song.bars);
+    for (const claim of lesson.explanation.flatMap((block) => block.claims ?? [])) {
+      expect(resolve(song, claim.from), claim.from).toEqual(claim.value);
+    }
+  });
+});

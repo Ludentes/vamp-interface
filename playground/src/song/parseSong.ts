@@ -1,30 +1,9 @@
 import type { Song } from "../types";
-
-type Kind = "string" | "number" | "boolean" | "object" | "text" | "array";
+import { checker } from "./check";
 
 /** Check a fetched song.json against `types.ts`; throws one error listing every bad field. */
 export function parseSong(data: unknown): Song {
-  const bad: string[] = [];
-  const record = (v: unknown): Record<string, unknown> =>
-    v !== null && typeof v === "object" ? (v as Record<string, unknown>) : {};
-
-  const need = (owner: unknown, path: string, key: string, kind: Kind) => {
-    const v = record(owner)[key];
-    const ok =
-      kind === "array"
-        ? Array.isArray(v)
-        : kind === "object"
-          ? v !== null && typeof v === "object" && !Array.isArray(v)
-          : kind === "text"
-            ? typeof record(v).en === "string" && typeof record(v).ru === "string"
-            : typeof v === kind;
-    if (!ok) bad.push(path + key);
-    return v;
-  };
-  const each = (owner: unknown, path: string, key: string, check: (item: unknown, path: string) => void) => {
-    const list = need(owner, path, key, "array");
-    if (Array.isArray(list)) list.forEach((item, i) => check(item, `${path}${key}[${i}].`));
-  };
+  const { need, each, record, bad, done } = checker("song.json");
 
   need(data, "", "id", "string");
   need(data, "", "length_q", "number");
@@ -37,7 +16,7 @@ export function parseSong(data: unknown): Song {
   });
   each(data, "", "steps", (step, at) => {
     need(step, at, "id", "string");
-    for (const key of ["title", "chosen", "why"]) need(step, at, key, "text");
+    for (const key of ["title", "chosen", "why", "sound"]) need(step, at, key, "text");
     each(step, at, "alternatives", (alternative, a) => {
       need(alternative, a, "what", "text");
       need(alternative, a, "effect", "text");
@@ -53,12 +32,17 @@ export function parseSong(data: unknown): Song {
     need(variant, at, "changes", "object");
     each(variant, at, "checks", (check, c) => {
       for (const lang of ["en", "ru"]) need(check, c, lang, "string");
+      need(check, c, "new", "boolean");
     });
     each(variant, at, "chords", (chord, c) => {
       need(chord, c, "onset_q", "number");
       need(chord, c, "symbol", "string");
       need(chord, c, "roman", "string");
       need(chord, c, "function", "string");
+      need(chord, c, "plain", "text");
+      if (record(chord).arrival !== undefined) {
+        for (const key of ["role", "key", "roman"]) need(record(chord).arrival, `${c}arrival.`, key, "string");
+      }
     });
     each(variant, at, "melody", (note, n) => {
       need(note, n, "onset_q", "number");
@@ -77,6 +61,6 @@ export function parseSong(data: unknown): Song {
   const variants = record(data).variants;
   if (Array.isArray(variants) && variants.length === 0) bad.push("variants (empty)");
 
-  if (bad.length) throw new Error(`song.json: bad or missing ${bad.join(", ")}`);
+  done();
   return data as Song;
 }

@@ -19,6 +19,8 @@ export function usePlayer(song: Song | null, baseUrl: string) {
     for (const part of ["voice", "band"] as const) player.setGain(part, volumeRef.current[part]);
     const unsubscribe = player.subscribe(() => setState(player.state));
     setEngine(player);
+    // For the browser tests, which compare it with what the audio nodes were told.
+    if (import.meta.env.DEV) Object.assign(window, { playgroundEngine: player });
     void player.load(song);
     return () => {
       unsubscribe();

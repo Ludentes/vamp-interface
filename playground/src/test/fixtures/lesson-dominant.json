@@ -1,0 +1,47 @@
+{
+  "_note": "TEST LESSON for development and browser tests. Not real content: Task 5 writes public/lessons/*.json.",
+  "song": "test-jazz",
+  "variants": ["original", "dominant-iv"],
+  "focus_bars": [5, 8],
+  "title": { "en": "Test lesson: the chord before home", "ru": "Пробный урок: аккорд перед домом" },
+  "question": { "en": "What does a dominant chord do?", "ru": "Что делает доминантовый аккорд?" },
+  "listening_question": { "en": "Which one sounds finished?", "ru": "Какой вариант звучит законченно?" },
+  "choices": [
+    { "en": "A", "ru": "A" },
+    { "en": "B", "ru": "B" },
+    { "en": "I hear no difference", "ru": "Не слышу разницы" }
+  ],
+  "explanation": [
+    {
+      "text": {
+        "en": "Only one thing differs: the chord right before the song comes home. In one version it pulls towards home, in the other it is merely away from home.",
+        "ru": "Отличается только одно: аккорд прямо перед возвращением домой. В одном варианте он тянет домой, в другом просто находится в стороне."
+      },
+      "claims": [
+        { "from": "variants[0].chords[6].function", "value": "D" },
+        { "from": "variants[1].chords[6].function", "value": "S" }
+      ]
+    },
+    {
+      "text": {
+        "en": "Musicians write the pulling chord as V7 and the other one as IVmaj7.",
+        "ru": "Музыканты записывают тянущий аккорд как V7, а второй как IVmaj7."
+      },
+      "claims": [
+        { "from": "variants[0].chords[6].roman", "value": "V7" },
+        { "from": "variants[1].chords[6].roman", "value": "IVmaj7" }
+      ]
+    }
+  ],
+  "term": {
+    "name": { "en": "Dominant", "ru": "Доминанта" },
+    "meaning": {
+      "en": "The chord that leans towards home so strongly that you expect home next.",
+      "ru": "Аккорд, который так сильно тянет домой, что дальше ждёшь именно дом."
+    }
+  },
+  "change_question": {
+    "en": "In the whole song, what should come before home?",
+    "ru": "Что должно звучать перед домом во всей песне?"
+  }
+}

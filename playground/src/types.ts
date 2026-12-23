@@ -17,6 +17,10 @@ export interface Chord {
   symbol: string;
   roman: string;
   function: string;
+  /** The word for beginners: home, away, pull... Shown before the numeral. */
+  plain: Text;
+  /** Only on the chords of a way home; `key` and `roman` are the home chord's. */
+  arrival?: { role: string; key: string; roman: string };
 }
 
 export interface Note {
@@ -35,7 +39,12 @@ export interface Variant {
   melody: Note[];
   stems: Record<Part, Stem>;
   /** What the composer's validators say about this variant, in plain words. */
-  checks: Text[];
+  checks: Check[];
+}
+
+export interface Check extends Text {
+  /** The original song does not have this rub. */
+  new: boolean;
 }
 
 export interface Section {
@@ -63,17 +72,32 @@ export interface Step {
   chosen: Text;
   /** May be empty in both languages. */
   why: Text;
+  /** May be empty in both languages. */
+  sound: Text;
   alternatives: { what: Text; effect: Text }[];
   files: Stem[];
 }
 
-/** `public/lessons/<id>.json`. Provisional until the lessons are written (Task 5). */
+/** `public/lessons/<id>.json`; `public/lessons/index.json` lists the ids. Described in ../README.md. */
 export interface Lesson {
   song: string;
+  /** Two or three variant ids of the song: A, B, C in this order. */
   variants: string[];
+  /** First and last bar (counted from 1, intro included) where the difference is. */
   focus_bars: [number, number];
+  title: Text;
   question: Text;
   listening_question: Text;
+  /** Answers to the listening question; none is marked right. */
   choices: Text[];
-  explanation: { text: Text; from?: string; value?: unknown }[];
+  explanation: { text: Text; claims?: Claim[] }[];
+  term?: { name: Text; meaning: Text };
+  /** Heading of "change it yourself". */
+  change_question: Text;
+}
+
+/** A fact an explanation states: `from` is a path in song.json, such as `variants[0].chords[6].roman`. */
+export interface Claim {
+  from: string;
+  value: string | number | boolean;
 }
