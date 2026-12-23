@@ -59,3 +59,10 @@ Once a rewritten song passes by ear, these become composer validators in seconds
 This is a technique and not a quotation: our own grouping, melody, words and chords, and no title or artist name in
 files, captions or style names. Possible limits to watch: the jazz profile's push cap (30 %), and whether ACE follows
 displaced accents, which no cover has tested.
+
+## Pause test: band only between phrases (2026-12-23, `exp_output/fundamentals_acceptance/spike_gap_band/report.md`)
+
+Voice-only covers of the corrected old song had a dropout before the outro in 8 of 8 takes, the gap-only band in 5 of 8,
+the carved band without bass in 3 of 8. Only the carved band swings (1.33 against 1.09 and 1.02). Recall was 0.75, 0.72
+and 0.67; the differences are not resolved at 8 seeds. So a voice-only guide trades a few words for holes in the sound,
+which the word score does not see. For songs with rests, a carved band guide is now the first choice to test.
