@@ -84,6 +84,15 @@ def scale_tones(reading: ChordReading, key: KeySpec, style) -> frozenset[int]:
     return _SCALES[k]
 
 
+def _withheld(reading: ChordReading, key: KeySpec | None) -> int | None:
+    """The key's leading note, when the pattern may not add it: it pulls home, so only a dominant gets it from us.
+    A chord that writes it keeps it."""
+    if key is None or reading.function == "D":
+        return None
+    pc = (name_pc(key.tonic) - 1) % 12
+    return None if pc in reading.pcs else pc
+
+
 def _beat_onsets(ctx: Ctx) -> list[float]:
     """The piece's start, then every beat start of the bar inside the piece."""
     out = [ctx.start_q]
@@ -103,21 +112,35 @@ def _beat_starts(m: Metre) -> list:
 
 
 # ---------------------------------------------------------------- walking bass
+HOME_BASS = 39                 # the home chord's bass is the one nearest this: A1 .. G#2, E2 in E, G2 in G
+
+
+def _bass_of(reading: ChordReading, prev: int | None, lo: int, hi: int) -> int:
+    """The chord's bass: nearest `prev`, except the home chord in root position, which keeps one octave wherever
+    the line comes from, so that two harmonisations of a tune arrive at the same note."""
+    pc = name_pc(reading.bass)
+    if reading.function == "T" and reading.degree == 1 and not reading.alteration and not reading.inversion:
+        return _near(pc, None, lo, hi, home=HOME_BASS)
+    return _near(pc, prev, lo, hi, home=36)
+
+
 def walking_bass(ctx: Ctx) -> list[PNote]:
     """Quarters: beat 1 the reading's bass; the middle beats chord tones or chord-scale steps on a line toward the
     last beat; the last beat of the piece a chromatic or diatonic approach (at most two semitones) to the next
     chord's bass; range E1-C3. The song's last bar: the bass held."""
     lo, hi = ctx.lo, ctx.hi
     prev = ctx.prev[-1] if ctx.prev else None
-    p0 = _near(name_pc(ctx.reading.bass), prev, lo, hi, home=36)
+    p0 = _bass_of(ctx.reading, prev, lo, hi)
     if ctx.final:
         return [PNote(ctx.start_q, p0, ctx.end_q - ctx.start_q, BASS_VEL, "LH", "final")]
     beats = _beat_onsets(ctx)
     line = [p0]
     if len(beats) >= 2:
         nxt = ctx.next_reading or ctx.reading
-        target = _near(name_pc(nxt.bass), p0, lo, hi)
+        target = _bass_of(nxt, p0, lo, hi)
         scale = scale_tones(ctx.reading, ctx.key, ctx.style) if ctx.key is not None else frozenset(ctx.reading.pcs)
+        leading = _withheld(ctx.reading, ctx.key)
+        scale = scale - {leading}
         n = len(beats)
         middle = []
         # a chord held into itself: the line dips to the fifth below (or climbs, at the bottom of the range)
@@ -130,7 +153,7 @@ def walking_bass(ctx: Ctx) -> list[PNote]:
             middle.append(min(cands, key=lambda p: (abs(p - aim) + (0 if p % 12 in ctx.reading.pcs else 0.75), p)))
         last = (line + middle)[-1]
         options = [target - 1, target + 1] + [target + d for d in (-2, 2) if (target + d) % 12 in scale]
-        options = [p for p in options if lo <= p <= hi and p != last] or [target]
+        options = [p for p in options if lo <= p <= hi and p != last and p % 12 != leading] or [target]
         approach = min(options, key=lambda p: (abs(p - last), abs(p - target), p))
         line += middle + [approach]
     out = []
@@ -347,7 +370,7 @@ def rootless_voicing(reading: ChordReading, key: KeySpec, style, lo: int = 48, h
     rub = rubs(reading)
     level, best = _place([(root + x) % 12 for x in ivs], lo, hi, prev, melody, rub)
     if len(ivs) < 4 and key is not None:
-        scale = scale_tones(reading, key, style)
+        scale = scale_tones(reading, key, style) - {_withheld(reading, key)}
         for x in _TENSION_ORDER:
             if len(ivs) >= 4:
                 break

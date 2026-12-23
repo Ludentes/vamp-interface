@@ -353,3 +353,64 @@ def test_drum_velocity_scales_the_amplitude():
         assert np.max(np.abs(loud)) > 0.05
     a = drums.render([patterns.DrumHit(0.0, "ride", 90)], lambda q: q * 0.5, sr, sr)
     assert np.array_equal(a, drums.render([(0.0, "ride", 90)], lambda q: q * 0.5, sr, sr))   # a DrumHit unpacks
+
+
+# ---------------------------------------------------------------- the leading note belongs to dominants
+@pytest.mark.parametrize("symbols,key,i,leading,melody", [
+    (["Am7", "Em6"], "E minor", 0, 3, ()),      # iv in minor: no D#
+    (["F#m7b5", "Em6"], "E minor", 0, 3, ()),
+    (["Cmaj7", "Gmaj7"], "G", 0, 6, (62,)),     # IV in major: no F#, even with the ninth sung
+])
+def test_a_chord_that_is_no_dominant_is_not_filled_with_the_leading_note(symbols, key, i, leading, melody):
+    r, k, st = _reading(symbols, key, "jazz_standard", i)
+    assert r.function != "D"
+    for prev in (None, [52, 55, 60, 63], [60, 64, 67, 71]):
+        v = patterns.rootless_voicing(r, k, st, prev=prev, melody=melody)
+        assert v and leading not in {p % 12 for p in v}, v
+
+
+def test_the_dominant_and_a_written_tension_keep_the_leading_note():
+    r, k, st = _reading(["B7", "Em6"], "E minor", "jazz_standard", 0)
+    assert 3 in {p % 12 for p in patterns.rootless_voicing(r, k, st)}            # D#, the third of B7
+    r, k, st = _reading(["Cmaj7#11", "Gmaj7"], "G", "jazz_standard", 0)
+    assert 6 in {p % 12 for p in patterns.rootless_voicing(r, k, st)}            # F#, written
+
+
+HOME = dict(key="E minor", style="jazz_standard", bpm=132,
+            chords="Em7 | F#m7b5 Am7 | Am7 D7 | Gmaj7 Am7 | Em7 | C7 B7 | F#m7b5 Am7 | Em6",
+            pitches=[("E4", "G4", "B4", "E4"), ("G4", "E4", "B3", "E4")])
+
+
+@pytest.fixture(scope="module")
+def home_song(tmp_path_factory):
+    d = tmp_path_factory.mktemp("home")
+    return build_song(lead(d, "home", **HOME))
+
+
+def test_the_walking_bass_takes_the_leading_note_only_under_a_dominant(home_song):
+    at = patterns.readings_by_time(home_song)
+    notes = _walk(home_song)
+    bad = [(n.onset, n.pitch, at(n.onset).symbol) for n in notes
+           if at(n.onset).function != "D" and n.pitch % 12 == (name_pc(home_song.spec.key_at(n.onset).tonic) - 1) % 12]
+    assert notes and not bad, bad
+
+
+def test_the_home_chord_sits_in_one_octave_wherever_the_line_comes_from(home_song):
+    at = patterns.readings_by_time(home_song)
+    ones = {(n.onset, n.pitch) for n in _walk(home_song)
+            if abs(n.onset % 4) < 1e-9 and at(n.onset).symbol in ("Em6", "Em7")}
+    assert len(ones) >= 3 and {p for _, p in ones} == {40}, sorted(ones)         # E2
+
+
+def test_the_bass_does_not_approach_by_the_leading_note_from_a_chord_that_is_no_dominant(home_song):
+    """Wherever the line stands, a non-dominant chord's steps and its approach to the next bass avoid it."""
+    bad = []
+    for c in patterns.contexts(home_song, "jazz_swing", "bass"):
+        if c.reading.function == "D" or c.final:
+            continue
+        leading = (name_pc(c.key.tonic) - 1) % 12
+        for prev in range(*patterns.WALK_RANGE):
+            line = patterns.walking_bass(patterns.Ctx(**{**c.__dict__, "prev": (prev,)}))
+            bad += [(c.reading.symbol, prev, n.pitch) for n in line
+                    if n.pitch % 12 == leading and leading not in c.reading.pcs]
+    assert not bad, bad[:5]
