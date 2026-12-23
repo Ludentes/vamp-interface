@@ -2,7 +2,7 @@ import { useState } from "react";
 import { UI } from "../i18n";
 import type { Chord, Lang } from "../types";
 
-/** Numerals and chord symbols are for those who ask; the choice is remembered. */
+/** Chord symbols are for those who ask; the choice is remembered. */
 export function useChordNames(): [boolean, () => void] {
   const [shown, setShown] = useState(() => localStorage.getItem("chordNames") === "yes");
   const toggle = () => {
@@ -30,12 +30,12 @@ export function NowChord({
         {chord && (
           <>
             {t.now}: <strong>{chord.plain[lang]}</strong>
-            {names && ` · ${chord.roman} (${chord.symbol})`}
+            {names && ` · ${chord.symbol}`}
           </>
         )}
       </p>
-      <button type="button" data-space-plays className="link py-2 text-sm" aria-pressed={names} onClick={toggle}>
-        {t.chordNames}
+      <button type="button" data-space-plays className="link py-2 text-sm" onClick={toggle}>
+        {names ? t.hideChordNames : t.chordNames}
       </button>
     </div>
   );

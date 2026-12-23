@@ -163,6 +163,59 @@ describe("a lesson", () => {
     expect(ctx.live[0]).toMatchObject({ loop: true, loopStart: 2, loopEnd: 6 });
   });
 
+  it.each([["paused", false], ["playing", true]])(
+    "Play the whole song, pressed while %s, plays from the start",
+    async (_name, playing) => {
+      await open("#/lesson/dominant");
+      if (playing) {
+        fireEvent.click(button("Play"));
+        ctx.currentTime += 1;
+      }
+      fireEvent.click(button("Play the whole song"));
+      expect(button("Pause")).toBeTruthy();
+      expect(ctx.live[0]).toMatchObject({ loop: false, started: { offset: 0 } });
+    },
+  );
+
+  it("lists only what this version newly rubs, and nothing where the chords are left out", async () => {
+    const song = fixtureSong();
+    song.variants[1].checks.push({ en: "An old rub.", ru: "Старое трение.", new: false });
+    song.variants[0].checks = [{ en: "An old rub.", ru: "Старое трение.", new: false }];
+    serve({ ...FILES, "songs/test/song.json": song });
+    await open("#/lesson/dominant");
+    fireEvent.click(button("Skip to the explanation"));
+    expect(screen.queryByText(/Where the singing rubs/)).toBeNull();
+    key("2");
+    expect(screen.getByText(/Bar 2: a clash/)).toBeTruthy();
+    expect(screen.queryByText("An old rub.")).toBeNull();
+    cleanup();
+    serve({ ...FILES, "songs/test/song.json": song, "lessons/dominant.json": { ...lesson, hide_chords: true } });
+    await open("#/lesson/dominant");
+    fireEvent.click(button("Skip to the explanation"));
+    key("2");
+    expect(screen.queryByText(/Where the singing rubs|a clash/)).toBeNull();
+  });
+
+  it.each([
+    ["colour", "colour", "colour", /Colour: a chord there for its colour/],
+    ["pull elsewhere", "D", "pull elsewhere", /Pull elsewhere: a pull towards another chord/],
+  ])("explains “%s” only while such a block is on screen", async (_name, fn, plain, line) => {
+    const song = fixtureSong();
+    song.length_q = 32;
+    song.bars = 8;
+    // Bar 5, on the second page of the score.
+    for (const variant of song.variants) {
+      variant.chords.push({ onset_q: 16, symbol: "C", roman: "VI", function: fn as "D", plain: { en: plain, ru: plain } });
+      variant.chords.push({ ...variant.chords[2], onset_q: 20 });
+    }
+    serve({ ...FILES, "songs/test/song.json": song });
+    await open("#/song/test");
+    expect(screen.queryByText(line)).toBeNull();
+    for (let bar = 0; bar < 4; bar++) key("ArrowRight");
+    expect(screen.getByText("Bar 5 of 8")).toBeTruthy();
+    expect(screen.getByText(line)).toBeTruthy();
+  });
+
   it("is played from the keyboard: space, digits and arrows", async () => {
     await open("#/lesson/dominant");
     key(" ");
@@ -193,9 +246,14 @@ describe("a lesson", () => {
     expect(now()).toBe("Now: away");
     expect(screen.getByText(/Bar 2: a clash/)).toBeTruthy();
     fireEvent.click(button("Show chord names"));
-    expect(button("Show chord names").getAttribute("aria-pressed")).toBe("true");
-    expect(now()).toBe("Now: away · IVmaj7 (Abmaj7)");
-    expect(screen.getAllByRole("group", { name: /^Bar/ })[0].textContent).toMatch(/IVmaj7/);
+    // The names the texts use (B7, Am7), not Roman numerals.
+    expect(now()).toBe("Now: away · Abmaj7");
+    const score = screen.getAllByRole("group", { name: /^Bar/ })[0].textContent;
+    expect(score).toMatch(/Abmaj7/);
+    expect(score).not.toMatch(/IVmaj7|ii7/);
+    fireEvent.click(button("Hide chord names"));
+    expect(screen.queryByRole("button", { name: "Hide chord names" })).toBeNull();
+    expect(now()).toBe("Now: away");
   });
 
   it("puts Play above the version keys, and says what to listen for before it", async () => {
@@ -393,7 +451,8 @@ describe("a lesson", () => {
     key("2");
     fireEvent.click(button("Play the whole song from the start"));
     expect(button("Pause")).toBeTruthy();
-    expect(button(/^Version B/).getAttribute("aria-pressed")).toBe("true");
+    // The question speaks of the first version, whichever was on.
+    expect(button(/^Version A/).getAttribute("aria-pressed")).toBe("true");
     expect(ctx.live[0]).toMatchObject({ loop: false, started: { offset: 0 } });
     expect(button("Back to bars 2–3")).toBeTruthy();
   });
@@ -412,6 +471,9 @@ describe("a lesson", () => {
     // Announced to a screen reader, and below the button, so that nothing above it moves.
     expect(screen.getByRole("status").textContent).toBe("The first one does.");
     expect(follows(reveal, screen.getByText("The first one does."))).toBe(true);
+    fireEvent.click(button("Hide the answer"));
+    expect(screen.queryByText("The first one does.")).toBeNull();
+    expect(button("Show the answer")).toBeTruthy();
   });
 
   it("offers no answer when the lesson has none", async () => {
@@ -515,17 +577,35 @@ describe("the song view", () => {
     vi.restoreAllMocks();
   });
 
-  it.each([["en", "B, C, and D"], ["ru", "B, C и D"]])(
-    "lists the compared versions properly (%s)",
-    async (lang, list) => {
-      localStorage.setItem("lang", lang);
-      const song = fixtureSong();
-      song.variants.push({ ...song.variants[1], id: "third" }, { ...song.variants[1], id: "fourth" });
-      serve({ ...FILES, "songs/test/song.json": song });
-      await open("#/song/test");
-      expect(screen.getByText(new RegExp(`${list}\\.$`))).toBeTruthy();
-    },
-  );
+  it.each([
+    ["en", "“IV instead of V”, “Third”, and “Fourth”"],
+    ["ru", "«IV вместо V», «Третий» и «Четвёртый»"],
+  ])("names the versions by what they are, without letters (%s)", async (lang, list) => {
+    localStorage.setItem("lang", lang);
+    const song = fixtureSong();
+    song.variants.push(
+      { ...song.variants[1], id: "third", label: { en: "Third", ru: "Третий" } },
+      { ...song.variants[1], id: "fourth", label: { en: "Fourth", ru: "Четвёртый" } },
+    );
+    serve({ ...FILES, "songs/test/song.json": song });
+    await open("#/song/test");
+    expect(screen.getByText((text) => text.endsWith(`${list}.`))).toBeTruthy();
+    const keys = [...document.querySelectorAll(".version-key")];
+    expect(keys.map((k) => k.textContent)).toEqual(
+      song.variants.map((v) => v.label[lang as "en"]),
+    );
+    expect(keys.map((k) => k.getAttribute("aria-label"))).toEqual(keys.map((k) => k.textContent));
+  });
+
+  it("says what to do when no audio can be loaded", async () => {
+    ctx.broken.add("band.m4a");
+    ctx.broken.add("voice-original.m4a");
+    ctx.broken.add("voice-dominant-iv.m4a");
+    await open("#/song/test");
+    expect(screen.getByRole("alert").textContent).toBe(
+      "The song's audio could not be loaded. Reload the page; if that does not help, this site does not have the audio files.",
+    );
+  });
 
   it("is headed and named by the song's title when it has one", async () => {
     serve({ ...FILES, "songs/test/song.json": { ...fixtureSong(), title: { en: "Night museum", ru: "Ночной музей" } } });

@@ -52,7 +52,7 @@ in `src/types.ts`. Every text is `{ "en": "...", "ru": "..." }`.
 | `explanation` | blocks of `{ "text": ..., "claims": [...] }`, shown after an answer or "skip" |
 | `term` | optional `{ "name": ..., "meaning": ... }`, shown after the score |
 | `change_question` | the line above the choice of version for the whole song |
-| `check` | optional `{ "en": ..., "ru": ... }`: a last step, "Try your ear" / «Проверьте себя», after "change it yourself". Its button plays the whole song from the start in the version that is on |
+| `check` | optional `{ "en": ..., "ru": ... }`: a last step, "Try your ear" / «Проверьте себя», after "change it yourself". Its button plays the whole song from the start in the lesson's first version |
 | `check_answer` | optional `{ "en": ..., "ru": ... }`, only with `check`: the answer to that step, shown on request behind "Show the answer" / «Показать ответ» |
 | `hide_chords` | optional `true`: the score leaves out the chord row, its legend lines and the current-chord line; notes, beats and syllables stay |
 
@@ -71,7 +71,10 @@ Unknown extra fields are ignored.
 - A chord that the compared version does not have gets a dashed outline and a ◆. A note that starts at another time or
   on another pitch gets a diamond head, with an empty outline where the other version has it; a note that only got
   longer or shorter is not marked. A is compared with all the others, B and C with A.
-- `checks` of the current version are listed under the score; those marked `new` are pointed out.
+- Under a lesson's score are the current version's `checks` marked `new`; none when `hide_chords`, and none on the song
+  page. The song page has no A/B letters: its versions go by their labels.
+- The legend explains the «краска» / "colour" and «тянет в сторону» / "pull elsewhere" blocks only while one is on screen
+  (matched on `plain.en`). Chord names, when asked for, are the `symbol`.
 - The song view shows `steps[]` in order; `**` is stripped, and a step with `files` gets a player for each. A step
   shows its title, one line and its audio; `chosen`, `why`, `sound` and `alternatives` open on request.
 - The line is the step's `summary` (`{en, ru}`, optional) if it has one. Without it, a hand-written line from

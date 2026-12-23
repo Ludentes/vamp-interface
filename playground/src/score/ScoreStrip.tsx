@@ -1,7 +1,7 @@
 import { memo, useMemo } from "react";
 import { UI } from "../i18n";
 import { quartersPerBar } from "../player/engine";
-import type { Lang, Song, Variant } from "../types";
+import type { Chord, Lang, Song, Variant } from "../types";
 import { changedChords, chordLevel, movedNotes, PAGE_BARS, pageStart, syllableRows } from "./model";
 
 const HALF_BARS = PAGE_BARS / 2;
@@ -150,7 +150,7 @@ const Segment = memo(function Segment({
                     {chord.plain[lang]}
                     {changed && <span className="sr-only"> ({t.differs})</span>}
                   </span>
-                  {names && <span className="relative z-[1] truncate text-xs opacity-80">{chord.roman}</span>}
+                  {names && <span className="relative z-[1] truncate text-xs opacity-80">{chord.symbol}</span>}
                 </div>
               );
             })}
@@ -203,12 +203,15 @@ const Segment = memo(function Segment({
 export function ScoreLegend({
   variant,
   others,
+  onScreen,
   compared,
   hideChords,
   lang,
 }: {
   variant: Variant;
   others: Variant[];
+  /** The chords of the page that is shown. */
+  onScreen: Chord[];
   /** With more than two versions: which ones the marks compare with. */
   compared?: string;
   hideChords?: boolean;
@@ -218,6 +221,8 @@ export function ScoreLegend({
   return (
     <div className="flex flex-col gap-1 text-sm text-muted-foreground">
       {!hideChords && <p>{t.legendTension}</p>}
+      {!hideChords && onScreen.some((c) => c.plain.en === "colour") && <p>{t.legendColour}</p>}
+      {!hideChords && onScreen.some((c) => c.plain.en === "pull elsewhere") && <p>{t.legendElsewhere}</p>}
       <p>{t.legendBeats}</p>
       {!hideChords && changedChords(variant, others).size > 0 && <p>{t.legendChords}</p>}
       {movedNotes(variant, others).size > 0 && <p>{t.legendNotes}</p>}

@@ -9,8 +9,8 @@ export const STEP_LINES: Record<string, Record<string, Text & { from: string }>>
   "umka-jazz": {
     idea_and_form: {
       from: "the same tune with new words, a different middle, and the verse again",
-      en: "A museum gets ready for guests with Umka: a verse, new words to it, a different middle, the verse again.",
-      ru: "Музей готовится к гостям, ему помогает Умка: куплет, он же с новыми словами, середина и снова куплет.",
+      en: "A museum gets ready for guests with the Umka system: a verse, a second verse to the same tune, a different middle, the verse again.",
+      ru: "Музей готовится к гостям, ему помогает система Умка: куплет, второй куплет на ту же мелодию, середина и снова куплет.",
     },
     key_and_chords: {
       from: "The verses are in E minor",
@@ -18,7 +18,7 @@ export const STEP_LINES: Record<string, Record<string, Text & { from: string }>>
       ru: "Куплеты в ми миноре, середина в соль мажоре.",
     },
     rhythm_picture: {
-      from: "starts somewhere new each time",
+      from: "somewhere new each time",
       en: "Swing, with a strong syllable that keeps moving in the first half of each verse line.",
       ru: "Свинг; в первой половине каждой строки куплета сильный слог всё время смещается.",
     },
@@ -29,8 +29,8 @@ export const STEP_LINES: Record<string, Record<string, Text & { from: string }>>
     },
     melody: {
       from: "two notes, high then low",
-      en: "A tune built from a two-note figure, high then low.",
-      ru: "Мелодия из фигуры в две ноты: высокая и низкая.",
+      en: "A tune built from pairs of notes: first a high one, then a low one.",
+      ru: "Мелодия сложена из пар нот: сначала высокая, потом низкая.",
     },
     checks: {
       from: "a computer went through the written song",

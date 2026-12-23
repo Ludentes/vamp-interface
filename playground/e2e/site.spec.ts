@@ -7,8 +7,8 @@ import { faults } from "./faults";
 const screens = fileURLToPath(new URL("../test-results/screens/final/", import.meta.url));
 const SONG = "umka-jazz";
 const WORD = {
-  en: { play: "Play", pause: "Pause", names: "Show chord names", listen: /^Listen: /, bar: /^Bar/, more: "Read more", answer: "Show the answer", stop: /^Pause: / },
-  ru: { play: "Играть", pause: "Пауза", names: "Показать названия аккордов", listen: /^Послушать: /, bar: /^Такт/, more: "Подробнее", answer: "Показать ответ", stop: /^Пауза: / },
+  en: { play: "Play", pause: "Pause", names: "Show chord names", listen: /^Listen: /, bar: /^Bar/, more: "Read more", whole: "Play the whole song", fromStart: "Play the whole song from the start", firstBar: /^Bar 1 of /, answer: "Show the answer", hideAnswer: "Hide the answer", stop: /^Pause: / },
+  ru: { play: "Играть", pause: "Пауза", names: "Показать названия аккордов", listen: /^Послушать: /, bar: /^Такт/, more: "Подробнее", whole: "Играть всю песню", fromStart: "Сыграть всю песню сначала", firstBar: /^Такт 1 из /, answer: "Показать ответ", hideAnswer: "Скрыть ответ", stop: /^Пауза: / },
 };
 
 async function visit(page: Page, lang: "en" | "ru") {
@@ -155,9 +155,9 @@ for (const lang of ["en", "ru"] as const) {
       const reveal = page.getByRole("button", { name: word.answer });
       if (await reveal.count()) {
         await reveal.click();
-        await expect(reveal).toHaveAttribute("aria-expanded", "true");
+        await expect(page.getByRole("button", { name: word.hideAnswer })).toHaveAttribute("aria-expanded", "true");
         for (const fault of await faults(page)) found.add(fault);
-        await reveal.evaluate((el) => el.scrollIntoView({ block: "center" }));
+        await page.getByRole("button", { name: word.hideAnswer }).evaluate((el) => el.scrollIntoView({ block: "center" }));
         await shot(`${id}-check-answer`, false);
       }
 
@@ -170,6 +170,23 @@ for (const lang of ["en", "ru"] as const) {
         await expect(pause).toBeVisible();
         await everyPage(page, found);
       }
+      await pause.click();
+
+      // "Play the whole song" from a paused lesson starts at bar 1.
+      await page.goto("/");
+      await page.locator(`a[href="#/lesson/${id}"]`).click();
+      await expect(play).toBeEnabled({ timeout: 20_000 });
+      await page.getByRole("button", { name: word.whole, exact: true }).click();
+      await expect(pause).toBeVisible();
+      await expect(page.getByText(word.firstBar)).toBeVisible();
+      await pause.click();
+      // The last step's button plays the first version, also after the last one was chosen.
+      await page.locator("#answers .answer").first().click();
+      const keys = page.locator(".version-key");
+      await keys.last().click();
+      await page.getByRole("button", { name: word.fromStart }).click();
+      await expect(keys.first()).toHaveAttribute("aria-pressed", "true");
+      await expect(page.getByText(word.firstBar)).toBeVisible();
       await pause.click();
       expect([...found]).toEqual([]);
       expect(errors).toEqual([]);

@@ -1,4 +1,5 @@
-import type { Chord, Note, Variant } from "../types";
+import { quartersPerBar } from "../player/engine";
+import type { Chord, Note, Variant, Song } from "../types";
 
 export const PAGE_BARS = 4;
 
@@ -71,4 +72,14 @@ export function syllableRows<T extends { onset_q: number; syllable: string }>(it
     ends[row] = at + width;
     return { ...item, at, row };
   });
+}
+
+/** The chords the score has on screen: those of the page around `positionQ`. */
+export function chordsOnPage(song: Song, variant: Variant, positionQ: number, anchorQ: number): Chord[] {
+  const perBar = quartersPerBar(song.metre);
+  const from = pageStart(Math.min(positionQ, song.length_q - 0.001), perBar, anchorQ);
+  const to = from + PAGE_BARS * perBar;
+  return variant.chords.filter(
+    (chord, i) => chord.onset_q < to && (variant.chords[i + 1]?.onset_q ?? song.length_q) > from,
+  );
 }

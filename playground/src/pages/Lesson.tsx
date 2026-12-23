@@ -8,7 +8,7 @@ import { Deck, PlayerNotices, Volumes, type Version } from "../player/Deck";
 import { quartersPerBar } from "../player/engine";
 import { useKeys } from "../player/useKeys";
 import { usePlayer } from "../player/usePlayer";
-import { chordAt } from "../score/model";
+import { chordAt, chordsOnPage } from "../score/model";
 import { ScoreLegend, ScoreStrip } from "../score/ScoreStrip";
 import { parseSong } from "../song/parseSong";
 import { useJson } from "../song/useJson";
@@ -73,9 +73,13 @@ function LessonBody({ lesson, song, lang }: { lesson: LessonData; song: Song; la
     if (revealed) explanationRef.current?.focus({ preventScroll: true });
   }, [revealed]);
 
-  const playWhole = (yes: boolean) => {
-    setWhole(yes);
-    engine?.setLoop(yes ? null : [focusFrom, focusTo]);
+  const playFromTop = () => {
+    setWhole(true);
+    engine?.playFromStart();
+  };
+  const backToFocus = () => {
+    setWhole(false);
+    engine?.setLoop([focusFrom, focusTo]);
   };
 
   const current = variants.find((v) => v.id === state.variantId) ?? variants[0];
@@ -85,6 +89,8 @@ function LessonBody({ lesson, song, lang }: { lesson: LessonData; song: Song; la
     [current, variants],
   );
   const chord = chordAt(current, state.positionQ);
+  // Only what this version did differently; with the chords left out, a clash with one says nothing.
+  const rubs = lesson.hide_chords ? [] : current.checks.filter((c) => c.new);
   const [names, toggleNames] = useChordNames();
   const compared =
     variants.length > 2
@@ -108,7 +114,7 @@ function LessonBody({ lesson, song, lang }: { lesson: LessonData; song: Song; la
       <div className="flex flex-col gap-2">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
           {!whole && <span>{t.looping(firstBar, lastBar)}</span>}
-          <button type="button" data-space-plays className="link py-1" onClick={() => playWhole(!whole)}>
+          <button type="button" data-space-plays className="link py-1" onClick={whole ? backToFocus : playFromTop}>
             {whole ? t.backToFocus(firstBar, lastBar) : t.wholeSong}
           </button>
         </div>
@@ -169,6 +175,7 @@ function LessonBody({ lesson, song, lang }: { lesson: LessonData; song: Song; la
               <ScoreLegend
                 variant={current}
                 others={others}
+                onScreen={chordsOnPage(song, current, state.positionQ, focusFrom)}
                 compared={compared}
                 hideChords={lesson.hide_chords}
                 lang={lang}
@@ -177,14 +184,14 @@ function LessonBody({ lesson, song, lang }: { lesson: LessonData; song: Song; la
 
             <Explanation blocks={lesson.explanation} lang={lang} />
 
-            {current.checks.length > 0 && (
-              <details className="text-sm" open={current.checks.some((c) => c.new)}>
+            {rubs.length > 0 && (
+              <details className="text-sm" open>
                 <summary className="cursor-pointer py-1">{t.rubs}</summary>
                 <ul className="list-disc pl-5">
-                  {current.checks.map((check, i) => (
+                  {rubs.map((check, i) => (
                     <li key={i}>
                       {check[lang]}
-                      {check.new && <span className="text-changed"> ◆ {t.newRub}</span>}
+                      <span className="text-changed"> ◆ {t.newRub}</span>
                     </li>
                   ))}
                 </ul>
@@ -212,9 +219,8 @@ function LessonBody({ lesson, song, lang }: { lesson: LessonData; song: Song; la
                   className="h-auto min-h-11 px-4 py-2 whitespace-normal"
                   disabled={!usable || state.failed.includes(v.id)}
                   onClick={() => {
-                    setWhole(true);
                     engine?.setVariant(v.id);
-                    engine?.playFromStart();
+                    playFromTop();
                   }}
                 >
                   {versions[i].label}
@@ -232,8 +238,9 @@ function LessonBody({ lesson, song, lang }: { lesson: LessonData; song: Song; la
                 className="h-auto min-h-11 rounded-full px-5 py-2 whitespace-normal"
                 disabled={!usable}
                 onClick={() => {
-                  setWhole(true);
-                  engine?.playFromStart();
+                  // The question speaks of the first version, whichever is on.
+                  engine?.setVariant(variants[0].id);
+                  playFromTop();
                 }}
               >
                 {t.playFromStart}
@@ -299,7 +306,7 @@ function CheckAnswer({ answer, lang }: { answer: Text; lang: Lang }) {
   return (
     <div className="flex flex-col items-start">
       <button type="button" className="link py-2" aria-expanded={shown} onClick={() => setShown(!shown)}>
-        {UI[lang].showAnswer}
+        {shown ? UI[lang].hideAnswer : UI[lang].showAnswer}
       </button>
       {/* Present before it is filled, so that screen readers announce it. */}
       <p role="status" className="prose-line">

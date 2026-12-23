@@ -6,8 +6,8 @@ import { SeekSlider } from "./SeekSlider";
 
 export interface Version {
   id: string;
-  /** "A", "B", "C". */
-  letter: string;
+  /** "A", "B", "C" in a lesson; the song page has none, its versions go by their labels. */
+  letter?: string;
   /** What the version is; left out while it would give the lesson away. */
   label?: string;
 }
@@ -45,19 +45,25 @@ export function Deck({
         </Button>
         <span className="text-sm tabular-nums text-muted-foreground">{t.bar(bar, song.bars)}</span>
       </div>
-      <div role="group" aria-label={t.versions} className="grid auto-cols-fr grid-flow-col gap-2">
+      <div role="group" aria-label={t.versions} className={
+          versions.length > 3
+            ? // Four keys of a phone's width each would break their words: two rows there.
+              "grid grid-cols-2 gap-2 sm:auto-cols-fr sm:grid-flow-col sm:grid-cols-none"
+            : "grid auto-cols-fr grid-flow-col gap-2"
+        }
+      >
         {versions.map((v) => (
           <button
             key={v.id}
             type="button"
             data-space-plays
             className="version-key"
-            aria-label={v.label ? `${t.version(v.letter)}: ${v.label}` : t.version(v.letter)}
+            aria-label={v.letter ? [t.version(v.letter), v.label].filter(Boolean).join(": ") : v.label}
             aria-pressed={v.id === state.variantId}
             disabled={!usable || state.failed.includes(v.id)}
             onClick={() => engine?.setVariant(v.id)}
           >
-            <span className="font-serif text-2xl leading-none">{v.letter}</span>
+            {v.letter && <span className="font-serif text-2xl leading-none">{v.letter}</span>}
             {v.label && <span
                 className={`max-w-full leading-tight sm:text-sm ${versions.length > 2 ? "text-[0.6875rem]" : "text-xs"}`}
               >

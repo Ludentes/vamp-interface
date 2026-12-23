@@ -9,7 +9,7 @@ import { Deck, PlayerNotices, Volumes, type Version } from "../player/Deck";
 import { quartersPerBar } from "../player/engine";
 import { useKeys } from "../player/useKeys";
 import { usePlayer } from "../player/usePlayer";
-import { chordAt } from "../score/model";
+import { chordAt, chordsOnPage } from "../score/model";
 import { ScoreLegend, ScoreStrip } from "../score/ScoreStrip";
 import { parseSong } from "../song/parseSong";
 import { useJson } from "../song/useJson";
@@ -42,7 +42,7 @@ function SongBody({ song, id, lang }: { song: Song; id: string; lang: Lang }) {
   const { engine, state, volume, setVolume } = usePlayer(song, base);
   const perBar = quartersPerBar(song.metre);
   const ids = useMemo(() => song.variants.map((v) => v.id), [song]);
-  const versions: Version[] = song.variants.map((v, i) => ({ id: v.id, letter: "ABCDEF"[i], label: v.label[lang] }));
+  const versions: Version[] = song.variants.map((v) => ({ id: v.id, label: v.label[lang] }));
   useKeys(engine, ids, perBar);
 
   const current = song.variants.find((v) => v.id === state.variantId) ?? song.variants[0];
@@ -53,7 +53,7 @@ function SongBody({ song, id, lang }: { song: Song; id: string; lang: Lang }) {
   const chord = chordAt(current, state.positionQ);
   const [names, toggleNames] = useChordNames();
   const compared =
-    song.variants.length > 2 ? t.comparedWith(others.map((o) => versions[song.variants.indexOf(o)].letter)) : undefined;
+    song.variants.length > 2 ? t.comparedWith(others.map((o) => t.quoted(o.label[lang]))) : undefined;
 
   // One thing sounds at a time: a step's player stops the others and the whole song.
   const soloStep = (playing: HTMLAudioElement) => {
@@ -97,7 +97,7 @@ function SongBody({ song, id, lang }: { song: Song; id: string; lang: Lang }) {
         <Deck engine={engine} state={state} song={song} versions={versions} lang={lang} />
         <NowChord chord={chord} names={names} toggle={toggleNames} lang={lang} />
         <ScoreStrip song={song} variant={current} others={others} positionQ={state.positionQ} anchorQ={0} names={names} lang={lang} />
-        <ScoreLegend variant={current} others={others} compared={compared} lang={lang} />
+        <ScoreLegend variant={current} others={others} onScreen={chordsOnPage(song, current, state.positionQ, 0)} compared={compared} lang={lang} />
         <LoopForm song={song} lang={lang} engine={engine} state={state} />
         <Volumes volume={volume} setVolume={setVolume} lang={lang} />
       </section>
