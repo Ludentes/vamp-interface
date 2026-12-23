@@ -22,3 +22,8 @@ Controller's rulings:
 - «Этаж ~», «никто ~»: two-note scraps between rests are the nearest thing to the barks Kirill rejected. Join them to a
   neighbour if no syllable goes over 1.0 s; otherwise give them a fuller shape.
 - The critic's replacements are material and not orders.
+
+## Added after v3: the Kimi reader (5 findings, on v2)
+All five match the other reader or were already fixed in v3: the museum is named in line 1, a button is pressed before the
+dinosaur, stanzas 2 and 3 have their own tunes, «вставал» rises. It judged the last joke the strongest.
+Round 2 (fresh reader, on v3): ready, three optional Minors, none taken.
