@@ -13,3 +13,9 @@ Controller's rulings:
   take the tune changes if the checks still pass. Kirill rejected long vowels and barks, so ear-safety wins over symmetry.
 - «сорок залов»: keep only if nothing better appears; it is a picture and not a claim.
 - Replacements offered by the critic are material and not orders: they must also be good Russian and fit the rhythm.
+
+## Added: the Kimi reader (3 findings)
+- «Браво… тебе сюда»: Blocker, same as the other reader. Its replacement is rejected: it keeps «шаг направо… шаг налево».
+- «меньше бега»: both readers. Its «хлопот» is mis-stressed: the genitive plural is «хлоп+от», so it does not fit.
+- «откр+ытые»: «ы» on the bridge's highest note is awkward: put an open vowel there.
+- It likes «держит весь музей» as the hook; the other reader does not. Writer's choice, with a reason.
