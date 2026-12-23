@@ -10,7 +10,6 @@ import json
 import re
 import subprocess
 import tempfile
-from dataclasses import replace
 from pathlib import Path
 
 import numpy as np
@@ -109,9 +108,6 @@ def _rubs(spec: Spec) -> list[tuple[int, object, float]]:
 
 
 def _gates(spec: Spec) -> set[str]:
-    # build_song shifts the ABC key changes by the intro twice (score._shift_spec), which G0 would report as the
-    # song's own fault; restate them from the declared keys, which are shifted once
-    spec = replace(spec, abc_keys=[(t, k.abc_key()) for t, k in spec.keys])
     return {name for name, why in gates(spec).items() if why}
 
 
