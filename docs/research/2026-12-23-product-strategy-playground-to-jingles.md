@@ -123,3 +123,28 @@ nobody writes anything. The missing piece is a path that ends with a visitor's o
 Cheapest test of links 2 and 3 together: one hobby player, one real brief, our pipeline run by hand behind them. They
 make every decision. Then someone who might buy a jingle chooses blind between theirs and a one-prompt song from the same
 brief. One person proves nothing in general, but a failure would show where the chain breaks.
+
+## Two doors (Kirill, 2026-12-23, before any research result was read)
+
+"If you already know what the dominant cord is we show you why our product is different from "1 prompt AI", if you don't
+we teach you."
+
+One product, one opening question, two ways in, both ending at the workbench:
+
+- **You don't know:** the lessons, each one a decision in the visitor's own short piece.
+- **You know:** a demonstration that the knowledge is worth something here. Change the chord before the end, keep
+  everything else, hear the result.
+
+My notes (inference):
+
+- **The second door does not exist yet.** The first exists in part: two lessons, nothing written by the visitor.
+- **The difference must be shown, not claimed.** Same brief, a one-prompt song beside ours, then one precise change
+  asked of both.
+- **"You can't edit a one-prompt song" is not safe to say.** The prior-art scan found that Suno Studio 2.0 offers MIDI
+  clips and stem splitting. The claim has to be narrower: here each decision is named, explained, checked and yours to
+  overrule. To be checked hands-on before it is used.
+- **Our own weak point is the same one.** An exact one-change comparison holds for the score and the sung guide. In the
+  finished recording other things change as well. The second door must either stay on the guide or show that a finished
+  recording keeps the change and most of the rest (assumption A14, measurable now).
+- **Opening question:** let people hear it rather than test them. Play two endings and ask what changed. Whoever can name
+  it goes to the second door; everyone else goes to the first, without having failed anything.
