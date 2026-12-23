@@ -1,5 +1,7 @@
 """Every sung syllable's length in seconds, and the brief's hard rules on the compiled draft.
 Usage (repo root): .venv-music/bin/python exp_output/fundamentals_acceptance/jazz_rewrite/check_rules.py DRAFT.abc
+Word melody (review round 2): inside a word, the unstressed syllable right after the stressed one may not be sung higher;
+the one right before it may be higher only if the stressed syllable is at least twice as long (a falling close).
 Two stricter tests of ours: no phrase ends on a note shorter than a quarter (a stab); no single-note phrase."""
 import re
 import statistics as st
@@ -15,7 +17,7 @@ toks = syllable_tokens(sp); syl = sp.lyrics.syllables; felt = sp.felt_onsets(); 
 assert len(toks) == len(syl)
 R = []
 for (t, n, run), s in zip(toks, syl):
-    R.append(dict(t=t, on=n.onset, end=run[-1].onset + run[-1].dur, s=s, push=id(n) in felt, line=s.line,
+    R.append(dict(t=t, p=n.pitch, on=n.onset, end=run[-1].onset + run[-1].dur, s=s, push=id(n) in felt, line=s.line,
                   w=sp.metric_weight(felt.get(id(n), n.onset))))
 for i, r in enumerate(R):
     r["sec"] = (r["end"] - r["on"]) * spq
@@ -35,6 +37,11 @@ for i, r in enumerate(R):
         if c > 1: bad.append(f"{name}: consonant cluster on an off-beat eighth")
     print(f"line {r['line']+1:2d}  q{r['on']:6.1f}  beat {r['on'] % 4 + 1:3.1f}  {r['t']:6s} {'stress' if r['s'].stressed else '      '} "
           f"{'push' if r['push'] else '    '} {r['sec']:.2f} s" + (f"   rest {r['after']*spq:.2f} s" if 0 < r['after'] < 9 else ""))
+for a, b in zip(R, R[1:]):   # word melody: pitch must not pull the stress to a neighbour
+    if a["s"].word != b["s"].word or a["s"].stressed == b["s"].stressed: continue
+    hi, lo = (b, a) if a["s"].stressed else (a, b)   # (unstressed, stressed)
+    if hi["p"] > lo["p"] and (hi is b or lo["sec"] < 2 * hi["sec"] - E):
+        bad.append(f"line {a['line'] + 1} '{a['t']}-{b['t']}': the unstressed '{hi['t']}' is sung higher than the stressed '{lo['t']}'")
 rates, ph = [], []
 for r in R:
     ph.append(r)

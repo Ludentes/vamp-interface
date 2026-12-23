@@ -26,10 +26,10 @@ answers it. Every short syllable sits next to others, because a short syllable a
 - Every strong syllable on the beat — it marches along with the drums and the wink is gone; you can hear it in the square version, with the same words, chords and notes
 - Both halves shifted — with nothing steady to compare with, the shift just sounds like a mistake
 - Equal short syllables throughout — it sounds like someone reciting a list
-- A weak last syllable as long as the strong one — the previous version did this, and the ending of «флешки» stuck out
+- A weak last syllable as long as the strong one — an earlier version did this, and the ending of «флешки» stuck out
 
 ## Alternatives (ru)
 - Все сильные слоги на удар — песня марширует вместе с барабанами, лукавство пропадает; это слышно в ровной версии с теми же словами, аккордами и нотами
 - Сдвинуть обе половины — сравнить не с чем, и сдвиг звучит просто как ошибка
 - Все слоги одинаково короткие — похоже на чтение списка вслух
-- Слабый последний слог такой же длинный, как сильный — так было в прошлой версии, и окончание «флешки» торчало
+- Слабый последний слог такой же длинный, как сильный — так было в одной из прошлых версий, и окончание «флешки» торчало

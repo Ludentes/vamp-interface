@@ -7,3 +7,4 @@
 - Draft 3 = `jazz_ru_v2`: all validators and hard rules pass. Square contrast version built from the same tables.
 - Score stage run for both, no audio. rhythm.md, steps/ and report.md written after the drafts, from the working notes.
 - Fix round after lyric review 1: v3 words, two tune changes, square version, all checks rerun, step files bilingual.
+- Fix round after lyric review 2: v4 words, new pitches in the square answers, word-melody check added (fails on v2 and v3), all checks rerun, steps updated.

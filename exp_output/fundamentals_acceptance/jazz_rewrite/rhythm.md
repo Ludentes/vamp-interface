@@ -1,5 +1,7 @@
 # Rhythm picture
 
+**v4:** same rhythm as v3.
+
 **v3 change.** After the lyric review, the Slip ends 3 + 2 with an eighth of rest, not 2 + 2 with a quarter of rest: the weak last
 syllable («-ки») moves off beat 3 and is shorter than the stressed one. In v3 the Slip is `~1, 2 1, 2 1, 2 1, 3 2, ~1`; the square
 version is `2 2 2 2 1 1 3 2 ~1`; the song's last note is 3 eighths, not 4. Everything below describes v2 and otherwise still holds.
