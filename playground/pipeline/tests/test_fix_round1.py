@@ -91,7 +91,7 @@ def make_build(draft: Path, into: Path) -> Path:
     seconds = score["form"]["song_quarters"] * 60 / int(score["bpm"]) + 1
     (into / "final/stems").mkdir(parents=True, exist_ok=True)
     for part in ("piano", "drums", "vocal"):
-        sf.write(into / f"final/stems/s_{part}.flac", np.zeros((int(seconds * 8000), 2)), 8000)
+        sf.write(into / f"final/stems/{draft.stem}_{part}.flac", np.zeros((int(seconds * 8000), 2)), 8000)
     return into
 
 

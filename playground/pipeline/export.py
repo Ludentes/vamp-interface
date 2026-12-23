@@ -68,8 +68,10 @@ def encode(src: Path, dst: Path) -> None:
 
 
 def _stem(build_dir: Path, part: str) -> Path | None:
-    found = sorted((build_dir / "final/stems").glob(f"*_{part}.flac"))
-    return found[0] if found else None
+    """The build's own stem, by the name of the draft it was built from: the folder may still hold an older song's."""
+    draft = Path(json.loads((build_dir / "logs/score.json").read_text(encoding="utf-8"))["draft"]).stem
+    path = build_dir / "final/stems" / f"{draft}_{part}.flac"
+    return path if path.is_file() else None
 
 
 def _write_stem(sources: list[Path], dst: Path, need_s: float) -> dict:
