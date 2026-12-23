@@ -1,0 +1,6 @@
+# «Флэшки» fixed: new takes beside the ones you liked
+
+- `jazz_A_new.mp3` against `jazz_A_before.mp3`: the strutting rhythm. Same seed, new pronunciation.
+- `jazz_C_new.mp3` against `jazz_C_before.mp3`: the plain rhythm. A different seed, because it says «Умка» most clearly.
+
+Listen for «флешки» near the start and again near the end, and whether anything you liked got lost.

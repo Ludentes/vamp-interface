@@ -170,3 +170,16 @@ plain semitones, not bends, so nothing here is about notes between the keys.
 
 Next: cover `blues_ru_v3_plain` with the same settings and seeds. It answers the fifth row by ear and would give the
 playground a blue-note lesson.
+
+## «Флэшки»: the corrected jazz takes
+
+New guides (`jazz_ru_v6_hard`, `jazz_ru_v6_square_hard`), cells v6hd and v6hsq, same settings, 8 seeds each.
+
+- **The consonant changed in the covers, not only in the guide.** F2 at the start of the vowel after «л» was 2392-2555 Hz in the
+  three old takes measured and is 1165-2313 Hz in the four new ones (two places per take; `scripts/hard_l.py`,
+  `results/hard_l_v6h.txt`). So a hard or soft consonant can be measured, although the recognisers write «флешки» either way.
+  Some mid-vowel values are formant-tracking errors; only the start is used.
+- **Nothing else got worse:** median recall 0.903 (before 0.888, p 0.40) and 0.896 for the plain rhythm; no dropouts before the
+  last sung note, no skipped lines.
+- **Picks:** v6hd_s7 and v6hsq_s7, each with «Умка» heard by both recognisers. For listening beside the old ones:
+  `exp_output/fundamentals_acceptance/listen_2026-12-23_fleshki/`.
