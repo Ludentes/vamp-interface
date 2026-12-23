@@ -14,7 +14,7 @@ The `nocturne` and `electro_swing` textures stay in accomp.py and are not ported
 """
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Callable
 
 from scripts.music_spec.harmony import ChordReading, KeySpec, chord_scale, name_pc
@@ -58,6 +58,7 @@ class Ctx:
     prev: tuple = ()                 # the part's last sounding pitches (low to high)
     riff: str | None = None
     final: bool = False
+    after_reading: ChordReading | None = None    # the chord of the piece after the next one
 
 
 # ---------------------------------------------------------------- helpers
@@ -129,21 +130,26 @@ def _bass_of(reading: ChordReading, prev: int | None, lo: int, hi: int) -> int:
     return _near(pc, prev, lo, hi, home=36)
 
 
+def _downbeat(reading: ChordReading, after: ChordReading | None, prev: int | None, lo: int, hi: int) -> int:
+    """The bass a piece starts on: _bass_of, but a chord held into the home chord takes home's octave already."""
+    held = after is not None and after.bass == reading.bass and _is_home(after)
+    return _bass_of(after if held else reading, prev, lo, hi)
+
+
 def walking_bass(ctx: Ctx) -> list[PNote]:
     """Quarters: beat 1 the reading's bass; the middle beats chord tones or chord-scale steps on a line toward the
     last beat; the last beat of the piece a chromatic or diatonic approach (at most two semitones) to the next
     chord's bass; range E1-C3. The song's last bar: the bass held."""
     lo, hi = ctx.lo, ctx.hi
     prev = ctx.prev[-1] if ctx.prev else None
-    held = ctx.next_reading is not None and ctx.next_reading.bass == ctx.reading.bass and _is_home(ctx.next_reading)
-    p0 = _bass_of(ctx.next_reading if held else ctx.reading, prev, lo, hi)   # held into home: home's octave
+    p0 = _downbeat(ctx.reading, ctx.next_reading, prev, lo, hi)
     if ctx.final:
         return [PNote(ctx.start_q, p0, ctx.end_q - ctx.start_q, BASS_VEL, "LH", "final")]
     beats = _beat_onsets(ctx)
     line = [p0]
     if len(beats) >= 2:
         nxt = ctx.next_reading or ctx.reading
-        target = _bass_of(nxt, p0, lo, hi)
+        target = _downbeat(nxt, ctx.after_reading, p0, lo, hi)   # the very note the next piece will start on
         scale = scale_tones(ctx.reading, ctx.key, ctx.style) if ctx.key is not None else frozenset(ctx.reading.pcs)
         leading = _withheld(ctx.reading, ctx.key)
         scale = scale - {leading}
@@ -560,7 +566,7 @@ def contexts(song, texture: str, part: str | None = None) -> list[Ctx]:
             nxt = at(b) if b < song.end_q - 1e-9 else None
             out.append(Ctx(at(a), nxt, m, i, hyper_weight(i - intro_bars), lo, hi, a, b, b0, song.spec.key_at(a), style, melody,
                            (), riff, abs(b0 - last_bar) < 1e-9))
-    return out
+    return [replace(c, after_reading=n.next_reading) for c, n in zip(out, out[1:])] + out[-1:]
 
 
 def render(song, texture: str) -> tuple[list[PNote], list[DrumHit]]:

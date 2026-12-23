@@ -426,3 +426,44 @@ def test_a_chord_held_into_the_home_chord_takes_its_octave(home_song):
         line = patterns.walking_bass(patterns.Ctx(**{**ctx.__dict__, "reading": early, "next_reading": arrival,
                                                      "prev": (prev,)}))
         assert line[0].pitch == 40, (prev, line[0].pitch)
+
+
+def _two_keys(tmp_path, first, second):
+    """A draft whose first four bars are read in G and the rest in E minor (bar 4 may hold the home chord early)."""
+    song = dict(HOME, chords=first, key="G", pitches=[("E4", "G4", "B4", "E4")])
+    lead(tmp_path, "two", **song)
+    text = (tmp_path / "two.lead").read_text(encoding="utf-8")
+    text += f"% home\nkey: E minor\nchords: {second}\n~:32\n"
+    abc, side = compose.build(text)
+    (tmp_path / "two.abc").write_text(abc, encoding="utf-8")
+    (tmp_path / "two.lyrics.json").write_text(json.dumps(side, ensure_ascii=False), encoding="utf-8")
+    return build_song(load_draft(tmp_path / "two.abc"), transpose=0)    # keep E and G: two octaves in range
+
+
+HELD = [("Gmaj7 | Am7 D7 | Cmaj7 | F#m7b5 Em7", "Em7 | Am7 | B7 | Em6"),
+        ("Gmaj7 | Am7 D7 | Cmaj7 | Am7 Em7", "Em7 | Am7 | B7 | Em6"),
+        ("Gmaj7 | Am7 D7 | Am7 | Em7", "Em7 | F#m7b5 | B7 | Em6"),
+        ("Gmaj7 | Cmaj7 | B7 | F#m7b5 Em7", "Em6 | Am7 | B7 | Em6")]
+
+
+def _approaches(song):
+    """(chord, approach, the bass actually played next) wherever a piece has room for an approach."""
+    notes = sorted(_walk(song), key=lambda n: n.onset)
+    out = []
+    for c in patterns.contexts(song, "jazz_swing", "bass"):
+        inside = [n for n in notes if c.start_q - 1e-9 <= n.onset < c.end_q - 1e-9]
+        after = next((n for n in notes if n.onset >= c.end_q - 1e-9), None)
+        if len(inside) >= 2 and after is not None:
+            out.append((c.reading.symbol, inside[-1].pitch, after.pitch))
+    return out
+
+
+@pytest.mark.parametrize("first,second", HELD)
+def test_every_approach_steps_into_the_bass_that_is_played_next(tmp_path, first, second):
+    steps = _approaches(_two_keys(tmp_path, first, second))
+    assert steps and all(abs(b - a) <= 2 for _, a, b in steps), [s for s in steps if abs(s[2] - s[1]) > 2]
+
+
+@pytest.mark.parametrize("name", list(FIXTURES))
+def test_approaches_step_into_the_next_bass_in_the_fixtures(songs, name):
+    assert all(abs(b - a) <= 2 for _, a, b in _approaches(songs[name]))
