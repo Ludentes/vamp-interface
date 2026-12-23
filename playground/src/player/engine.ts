@@ -15,12 +15,19 @@ export interface EngineOptions {
   context: AudioContext;
   /** Folder of song.json, with a trailing slash; stem files are relative to it. */
   baseUrl?: string;
-  fetch?: (url: string) => Promise<{ ok: boolean; status: number; arrayBuffer(): Promise<ArrayBuffer> }>;
+  fetch?: (
+    url: string,
+    init?: { signal?: AbortSignal },
+  ) => Promise<{ ok: boolean; status: number; arrayBuffer(): Promise<ArrayBuffer> }>;
+  /** A stem that is not downloaded and decoded within this time is given up. */
+  stemTimeoutMs?: number;
 }
 
 const CROSSFADE_S = 0.03;
 /** Sources are scheduled this far ahead so that all of them get the same start time. */
 const START_LEAD_S = 0.05;
+/** Sources are faded in and out over this time, so that a pause or a jump does not click. */
+const EDGE_FADE_S = 0.01;
 /** A decode this much shorter than the declared length counts as cut short. */
 const SHORT_TOLERANCE_S = 0.1;
 
@@ -33,6 +40,8 @@ interface Track {
   buffer: AudioBuffer;
   fade: GainNode;
   source: AudioBufferSourceNode | null;
+  /** The running source's own fade in and out. */
+  envelope: GainNode | null;
 }
 
 /**
@@ -58,13 +67,20 @@ export class PlayerEngine {
   /** Clock time at which the running sources began. */
   private anchorTime = 0;
   private loadCount = 0;
+  private playCount = 0;
+  /** True from play() until the context has answered resume(). */
+  private resuming = false;
+  private pendingLoop: [number, number] | null = null;
+  private readonly stemTimeoutMs: number;
 
   constructor(options: EngineOptions) {
     this.context = options.context;
     this.baseUrl = options.baseUrl ?? "";
-    this.fetch = options.fetch ?? ((url) => globalThis.fetch(url));
+    this.fetch = options.fetch ?? ((url, init) => globalThis.fetch(url, init));
+    this.stemTimeoutMs = options.stemTimeoutMs ?? 30_000;
     this.partGain = { band: this.context.createGain(), voice: this.context.createGain() };
     for (const part of PARTS) this.partGain[part].connect(this.context.destination);
+    this.context.addEventListener("statechange", this.onStateChange);
   }
 
   get state(): PlayerState {
@@ -114,7 +130,7 @@ export class PlayerEngine {
       if (!buffer) continue;
       const fade = this.context.createGain();
       fade.connect(this.partGain[part]);
-      this.tracks.push({ part, file, buffer, fade, source: null });
+      this.tracks.push({ part, file, buffer, fade, source: null, envelope: null });
     }
     this.failed = song.variants
       .filter((v) => PARTS.some((part) => !this.tracks.some((t) => t.part === part && t.file === v.stems[part].file)))
@@ -124,16 +140,33 @@ export class PlayerEngine {
       this.variantId = first.id;
       for (const track of this.tracks) track.fade.gain.value = this.heard(track) ? 1 : 0;
       this.status = "ready";
+      const range = this.pendingLoop && this.clampLoop(this.pendingLoop);
+      if (range) {
+        this.loop = range;
+        this.anchorQ = range[0];
+      }
     } else {
       this.status = "error";
     }
+    this.pendingLoop = null;
     this.emit();
   }
 
   play(): void {
     if (this.status !== "ready") return;
     // Must be called within the tap: browsers keep audio suspended until then.
-    void this.context.resume().catch(() => {});
+    this.resuming = true;
+    const attempt = ++this.playCount;
+    const answered = (granted: boolean) => {
+      if (attempt !== this.playCount) return;
+      this.resuming = false;
+      if (granted) this.onStateChange();
+      else this.pause();
+    };
+    this.context.resume().then(
+      () => answered(true),
+      () => answered(false),
+    );
     if (this.anchorQ >= this.durationQ) this.anchorQ = this.loop?.[0] ?? 0;
     this.status = "playing";
     this.start(this.anchorQ);
@@ -144,7 +177,7 @@ export class PlayerEngine {
     if (this.status !== "playing") return;
     this.anchorQ = this.position();
     this.status = "ready";
-    this.stopSources();
+    this.stopSources(this.context.currentTime);
     this.emit();
   }
 
@@ -168,17 +201,20 @@ export class PlayerEngine {
     this.emit();
   }
 
+  /** Before the song is loaded the range is remembered and applied once it is. */
   setLoop(range: [number, number] | null): void {
-    if (this.status !== "ready" && this.status !== "playing") return;
-    const at = this.position();
+    if (this.status === "idle" || this.status === "loading") {
+      this.pendingLoop = range && [range[0], range[1]];
+      return;
+    }
+    if (this.status === "error") return;
+    // New sources take over a moment from now; take the place the old ones will have reached by then.
+    const at = this.positionAt(this.context.currentTime + (this.status === "playing" ? START_LEAD_S : 0));
     if (range) {
-      // A loop running past the end of a stem would shorten that stem's round only, and split them.
-      const shortest = Math.min(...this.tracks.map((t) => t.buffer.duration)) / this.secondsPerQuarter();
-      const from = Math.max(range[0], 0);
-      const to = Math.min(range[1], this.durationQ, shortest);
-      if (!(from < to)) return;
-      this.loop = [from, to];
-      this.moveTo(at >= from && at < to ? at : from);
+      const loop = this.clampLoop(range);
+      if (!loop) return;
+      this.loop = loop;
+      this.moveTo(at >= loop[0] && at < loop[1] ? at : loop[0]);
     } else {
       this.loop = null;
       this.moveTo(at);
@@ -190,6 +226,8 @@ export class PlayerEngine {
   }
 
   dispose(): void {
+    this.context.removeEventListener("statechange", this.onStateChange);
+    this.playCount++;
     this.loadCount++;
     this.release();
     this.status = "idle";
@@ -197,15 +235,36 @@ export class PlayerEngine {
   }
 
   private async decode(file: string, length: number): Promise<AudioBuffer | null> {
-    try {
-      const response = await this.fetch(this.baseUrl + file);
+    const abort = new AbortController();
+    const timer = setTimeout(() => abort.abort(), this.stemTimeoutMs);
+    const work = async () => {
+      const response = await this.fetch(this.baseUrl + file, { signal: abort.signal });
       if (!response.ok) return null;
       const buffer = await this.context.decodeAudioData(await response.arrayBuffer());
       return buffer.duration < length - SHORT_TOLERANCE_S ? null : buffer;
+    };
+    const timedOut = new Promise<null>((resolve) => abort.signal.addEventListener("abort", () => resolve(null)));
+    try {
+      return await Promise.race([work(), timedOut]);
     } catch {
       return null;
+    } finally {
+      clearTimeout(timer);
     }
   }
+
+  private clampLoop(range: [number, number]): [number, number] | null {
+    // A loop running past the end of a stem would shorten that stem's round only, and split them.
+    const shortest = Math.min(...this.tracks.map((t) => t.buffer.duration)) / this.secondsPerQuarter();
+    const from = Math.max(range[0], 0);
+    const to = Math.min(range[1], this.durationQ, shortest);
+    return from < to ? [from, to] : null;
+  }
+
+  private readonly onStateChange = (): void => {
+    // A suspended, interrupted or closed context makes no sound: do not claim to be playing.
+    if (!this.resuming && this.context.state !== "running") this.pause();
+  };
 
   private heard(track: Track): boolean {
     const variant = this.song?.variants.find((v) => v.id === this.variantId);
@@ -217,8 +276,13 @@ export class PlayerEngine {
   }
 
   private position(): number {
+    return this.positionAt(this.context.currentTime);
+  }
+
+  /** Where playback is at clock time `time`, given the running sources. */
+  private positionAt(time: number): number {
     if (this.status !== "playing") return this.anchorQ;
-    const elapsed = Math.max(0, this.context.currentTime - this.anchorTime);
+    const elapsed = Math.max(0, time - this.anchorTime);
     let q = this.anchorQ + elapsed / this.secondsPerQuarter();
     if (this.loop && q >= this.loop[1]) {
       const [from, to] = this.loop;
@@ -249,33 +313,43 @@ export class PlayerEngine {
         source.loopStart = this.loop[0] * spq;
         source.loopEnd = this.loop[1] * spq;
       }
-      source.connect(track.fade);
+      const envelope = this.context.createGain();
+      envelope.gain.setValueAtTime(0, when);
+      envelope.gain.linearRampToValueAtTime(1, when + EDGE_FADE_S);
+      source.connect(envelope);
+      envelope.connect(track.fade);
       source.start(when, q * spq);
       track.source = source;
+      track.envelope = envelope;
       if (!longest || track.buffer.duration > longest.buffer.duration) longest = track;
     }
     if (longest?.source) longest.source.onended = () => this.finish();
   }
 
   private finish(): void {
-    this.stopSources();
+    this.stopSources(this.context.currentTime);
     this.status = "ready";
     this.anchorQ = this.loop?.[0] ?? 0;
     this.emit();
   }
 
-  private stopSources(when?: number): void {
+  /** Fade the running sources out from clock time `at`, then stop them. */
+  private stopSources(at: number): void {
     for (const track of this.tracks) {
-      if (!track.source) continue;
-      track.source.onended = null;
-      track.source.stop(when);
+      const { source, envelope } = track;
+      if (!source || !envelope) continue;
+      envelope.gain.cancelScheduledValues(at);
+      envelope.gain.setValueAtTime(1, at);
+      envelope.gain.linearRampToValueAtTime(0, at + EDGE_FADE_S);
+      source.onended = () => envelope.disconnect();
+      source.stop(at + EDGE_FADE_S);
       track.source = null;
+      track.envelope = null;
     }
   }
 
   private release(): void {
-    this.stopSources();
-    for (const track of this.tracks) track.fade.disconnect();
+    this.stopSources(this.context.currentTime);
     this.tracks = [];
   }
 

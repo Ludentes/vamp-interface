@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import type { Song } from "../types";
+import { useEffect, useRef, useState } from "react";
+import type { Part, Song } from "../types";
 import { PlayerEngine, type PlayerState } from "./engine";
 
 const IDLE: PlayerState = { status: "idle", positionQ: 0, variantId: "", loop: null, failed: [] };
@@ -8,11 +8,15 @@ const IDLE: PlayerState = { status: "idle", positionQ: 0, variantId: "", loop: n
 export function usePlayer(song: Song | null, baseUrl: string) {
   const [engine, setEngine] = useState<PlayerEngine | null>(null);
   const [state, setState] = useState<PlayerState>(IDLE);
+  // Volumes (0..1) belong to the listener, not to one song's engine.
+  const [volume, setVolumes] = useState<Record<Part, number>>({ voice: 1, band: 1 });
+  const volumeRef = useRef(volume);
 
   useEffect(() => {
     if (!song) return;
     const context = new AudioContext();
     const player = new PlayerEngine({ context, baseUrl });
+    for (const part of ["voice", "band"] as const) player.setGain(part, volumeRef.current[part]);
     const unsubscribe = player.subscribe(() => setState(player.state));
     setEngine(player);
     void player.load(song);
@@ -35,5 +39,11 @@ export function usePlayer(song: Song | null, baseUrl: string) {
     return () => cancelAnimationFrame(frame);
   }, [engine, state.status]);
 
-  return { engine, state };
+  const setVolume = (part: Part, v: number) => {
+    volumeRef.current = { ...volumeRef.current, [part]: v };
+    setVolumes(volumeRef.current);
+    engine?.setGain(part, v);
+  };
+
+  return { engine, state, volume, setVolume };
 }

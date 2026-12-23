@@ -19,23 +19,36 @@ describe("parseSong", () => {
     );
   });
 
+  it("checks the steps", () => {
+    const song = JSON.parse(JSON.stringify(fixtureSong()));
+    delete song.steps[0].why;
+    song.steps[0].alternatives[0].effect = "plain";
+    song.steps[0].files[0].length_s = null;
+    expect(() => parseSong(song)).toThrow(
+      /steps\[0\]\.why.*steps\[0\]\.alternatives\[0\]\.effect.*steps\[0\]\.files\[0\]\.length_s/s,
+    );
+  });
+
   it("refuses a song with no variants", () => {
     expect(() => parseSong({ ...fixtureSong(), variants: [] })).toThrow(/variants/);
   });
 });
 
-// The exporter's own output, once it has been written.
+// The exporter's own output. song.json is tracked; its audio is git-ignored.
 const exported = fileURLToPath(new URL("../../public/songs/test-jazz/song.json", import.meta.url));
+const read = () => parseSong(JSON.parse(readFileSync(exported, "utf8")));
+const files = () => {
+  const song = read();
+  const stems = song.variants.flatMap((v) => Object.values(v.stems));
+  return [...stems, ...song.steps.flatMap((s) => s.files)].map((s) => fileURLToPath(new URL(s.file, `file://${exported}`)));
+};
 
-describe.skipIf(!existsSync(exported))("the exporter's test-jazz", () => {
-  it("matches the page's types and has its stem files", () => {
-    const song = parseSong(JSON.parse(readFileSync(exported, "utf8")));
-    for (const variant of song.variants) {
-      for (const stem of Object.values(variant.stems)) {
-        const file = fileURLToPath(new URL(stem.file, `file://${exported}`));
-        expect(existsSync(file), `${variant.id}: ${stem.file}`).toBe(true);
-        expect(statSync(file).size).toBeGreaterThan(0);
-      }
-    }
+describe("the exporter's test-jazz", () => {
+  it("matches the page's types", () => {
+    expect(read().variants.length).toBeGreaterThan(1);
+  });
+
+  it.skipIf(!files().every((f) => existsSync(f)))("has audio that is not empty", () => {
+    for (const file of files()) expect(statSync(file).size, file).toBeGreaterThan(0);
   });
 });

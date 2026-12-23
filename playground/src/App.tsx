@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
+import { SeekSlider } from "./player/SeekSlider";
 import { initialLang, UI } from "./i18n";
 import { quartersPerBar } from "./player/engine";
 import { usePlayer } from "./player/usePlayer";
 import { parseSong } from "./song/parseSong";
-import type { Lang, Part, Song } from "./types";
+import type { Lang, Song } from "./types";
 
 /** `?song=<id>` picks the song; files come from public/songs/<id>/. */
 function songId(): string {
@@ -67,13 +68,14 @@ export default function App() {
 
 function Player({ song, baseUrl, lang }: { song: Song; baseUrl: string; lang: Lang }) {
   const t = UI[lang];
-  const { engine, state } = usePlayer(song, baseUrl);
-  const [volume, setVolume] = useState<Record<Part, number>>({ voice: 100, band: 100 });
+  const { engine, state, volume, setVolume } = usePlayer(song, baseUrl);
   const [bars, setBars] = useState({ from: "1", to: String(Math.min(4, song.bars)) });
 
   const usable = state.status === "ready" || state.status === "playing";
   const perBar = quartersPerBar(song.metre);
   const bar = Math.min(Math.floor(state.positionQ / perBar) + 1, song.bars);
+  const [from, to] = [Number(bars.from), Number(bars.to)];
+  const validLoop = Number.isInteger(from) && Number.isInteger(to) && from >= 1 && from <= to && to <= song.bars;
   const broken = song.variants.filter((v) => state.failed.includes(v.id)).map((v) => v.label[lang]);
 
   return (
@@ -116,14 +118,12 @@ function Player({ song, baseUrl, lang }: { song: Song; baseUrl: string; lang: La
           </Button>
           <span className="tabular-nums">{t.bar(bar, song.bars)}</span>
         </div>
-        <Slider
-          thumbLabel={t.position}
-          min={0}
-          max={song.length_q}
-          step={1}
-          value={[state.positionQ]}
+        <SeekSlider
+          label={t.position}
+          positionQ={state.positionQ}
+          lengthQ={song.length_q}
           disabled={!usable}
-          onValueChange={([q]) => engine?.seek(q)}
+          onSeek={(q) => engine?.seek(q)}
         />
       </div>
 
@@ -133,7 +133,7 @@ function Player({ song, baseUrl, lang }: { song: Song; baseUrl: string; lang: La
         onSubmit={(event) => {
           event.preventDefault();
           if (state.loop) engine?.setLoop(null);
-          else engine?.setLoop([(Number(bars.from) - 1) * perBar, Number(bars.to) * perBar]);
+          else if (validLoop) engine?.setLoop([(from - 1) * perBar, to * perBar]);
         }}
       >
         {(["from", "to"] as const).map((end) => (
@@ -150,9 +150,10 @@ function Player({ song, baseUrl, lang }: { song: Song; baseUrl: string; lang: La
             />
           </label>
         ))}
-        <Button type="submit" variant={state.loop ? "default" : "outline"} disabled={!usable}>
+        <Button type="submit" variant={state.loop ? "default" : "outline"} disabled={!usable || (!state.loop && !validLoop)}>
           {state.loop ? t.loopOff : t.loopOn}
         </Button>
+        {!state.loop && !validLoop && <p className="w-full text-sm text-destructive">{t.badLoop(song.bars)}</p>}
       </form>
 
       {(["voice", "band"] as const).map((part) => (
@@ -161,12 +162,9 @@ function Player({ song, baseUrl, lang }: { song: Song; baseUrl: string; lang: La
           <Slider
             thumbLabel={t[part]}
             max={100}
-            value={[volume[part]]}
+            value={[volume[part] * 100]}
             disabled={!usable}
-            onValueChange={([v]) => {
-              setVolume({ ...volume, [part]: v });
-              engine?.setGain(part, v / 100);
-            }}
+            onValueChange={([v]) => setVolume(part, v / 100)}
           />
         </div>
       ))}

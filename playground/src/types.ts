@@ -53,7 +53,18 @@ export interface Song {
   sections: Section[];
   bars: number;
   variants: Variant[];
-  steps: unknown[];
+  steps: Step[];
+}
+
+/** One row of the song view: a pipeline step, what it chose, and what can be played after it. */
+export interface Step {
+  id: string;
+  title: Text;
+  chosen: Text;
+  /** May be empty in both languages. */
+  why: Text;
+  alternatives: { what: Text; effect: Text }[];
+  files: Stem[];
 }
 
 /** `public/lessons/<id>.json`. Provisional until the lessons are written (Task 5). */

@@ -35,7 +35,18 @@ export function parseSong(data: unknown): Song {
     need(section, at, "name", "string");
     need(section, at, "onset_q", "number");
   });
-  need(data, "", "steps", "array");
+  each(data, "", "steps", (step, at) => {
+    need(step, at, "id", "string");
+    for (const key of ["title", "chosen", "why"]) need(step, at, key, "text");
+    each(step, at, "alternatives", (alternative, a) => {
+      need(alternative, a, "what", "text");
+      need(alternative, a, "effect", "text");
+    });
+    each(step, at, "files", (file, f) => {
+      need(file, f, "file", "string");
+      need(file, f, "length_s", "number");
+    });
+  });
   each(data, "", "variants", (variant, at) => {
     need(variant, at, "id", "string");
     need(variant, at, "label", "text");

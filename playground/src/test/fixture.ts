@@ -26,6 +26,15 @@ export function fixtureSong(): Song {
     sections: [{ name: "A", onset_q: 0 }],
     bars: 4,
     variants: [variant("original", "Original", "Оригинал"), variant("dominant-iv", "IV instead of V", "IV вместо V")],
-    steps: [],
+    steps: [
+      {
+        id: "chords",
+        title: { en: "Chords", ru: "Аккорды" },
+        chosen: { en: "Sevenths that lead home.", ru: "Септаккорды, которые ведут домой." },
+        why: { en: "", ru: "" },
+        alternatives: [{ what: { en: "Triads", ru: "Трезвучия" }, effect: { en: "Plainer.", ru: "Проще." } }],
+        files: [{ file: "steps/chords.m4a", length_s: 8 }],
+      },
+    ],
   };
 }

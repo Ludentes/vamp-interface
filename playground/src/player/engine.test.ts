@@ -97,9 +97,9 @@ describe("playing", () => {
     expect(ctx.level("voice-original.m4a")).toBe(0);
     expect(ctx.level("voice-dominant-iv.m4a")).toBe(1);
     expect(ctx.level("band.m4a")).toBe(1);
-    const ramps = ctx.gains.flatMap((g) => g.gain.ramps);
-    expect(ramps).toHaveLength(2); // the shared band is not faded
-    for (const ramp of ramps) expect(ramp.at - ctx.currentTime).toBeCloseTo(0.03);
+    // Two voice fades of 30 ms; the shared band is not faded.
+    const fades = ctx.gains.flatMap((g) => g.gain.ramps).filter((r) => Math.abs(r.at - ctx.currentTime - 0.03) < 1e-6);
+    expect(fades).toHaveLength(2);
   });
 
   it("pauses and resumes from the same place", () => {
@@ -172,7 +172,7 @@ describe("loop", () => {
   it("set while playing inside the range keeps the position", () => {
     playFor(5);
     engine.setLoop([4, 8]);
-    expect(engine.state.positionQ).toBeCloseTo(5);
+    expect(engine.state.positionQ).toBeCloseTo(5.1); // where the new sources take over, 50 ms on
     expect(ctx.live.every((s) => s.loop)).toBe(true);
   });
 
@@ -193,7 +193,7 @@ describe("loop", () => {
     playFor(5);
     engine.setLoop(null);
     expect(engine.state.loop).toBeNull();
-    expect(engine.state.positionQ).toBeCloseTo(5);
+    expect(engine.state.positionQ).toBeCloseTo(5.1);
     expect(ctx.live.every((s) => !s.loop)).toBe(true);
   });
 
@@ -256,5 +256,133 @@ describe("reloading", () => {
     song.variants = [song.variants[1]];
     await Promise.all([first, engine.load(song)]);
     expect(engine.state.variantId).toBe("dominant-iv");
+  });
+});
+
+describe("an audio context that will not run", () => {
+  beforeEach(() => engine.load(fixtureSong()));
+
+  it("pauses when the context leaves running, so that Play is offered", async () => {
+    playFor(4);
+    await Promise.resolve(); // resume() has answered
+    ctx.setState("interrupted");
+    expect(engine.state.status).toBe("ready");
+    expect(engine.state.positionQ).toBeCloseTo(4);
+    expect(ctx.live).toHaveLength(0);
+  });
+
+  it("ignores the state while the first resume is pending", async () => {
+    ctx.resumes = "hold";
+    engine.play();
+    ctx.setState("suspended");
+    expect(engine.state.status).toBe("playing");
+    ctx.settleResume();
+    await Promise.resolve();
+    expect(engine.state.status).toBe("playing");
+    ctx.setState("suspended");
+    expect(engine.state.status).toBe("ready");
+  });
+
+  it("goes back to ready when resume is refused", async () => {
+    ctx.resumes = "refuse";
+    engine.play();
+    await new Promise((r) => setTimeout(r, 0));
+    expect(engine.state.status).toBe("ready");
+    expect(ctx.live).toHaveLength(0);
+  });
+
+  it("stops listening when disposed", () => {
+    expect(ctx.listening).toBe(1);
+    engine.dispose();
+    expect(ctx.listening).toBe(0);
+  });
+});
+
+describe("no clicks, no repeats", () => {
+  beforeEach(() => engine.load(fixtureSong()));
+
+  /** The envelope gain between a source and its file's fade. */
+  const envelope = (s: (typeof ctx.sources)[number]) => (s.outputs[0] as (typeof ctx.gains)[number]).gain;
+
+  it("fades out before the sources stop on pause", () => {
+    playFor(4);
+    const playing = ctx.live;
+    engine.pause();
+    for (const s of playing) {
+      expect(s.stoppedAt! - ctx.currentTime).toBeGreaterThan(0.004);
+      expect(envelope(s).valueAt(ctx.currentTime)).toBeCloseTo(1);
+      expect(envelope(s).valueAt(s.stoppedAt!)).toBeCloseTo(0);
+    }
+  });
+
+  it("crossfades old and new sources on a restart", () => {
+    playFor(4);
+    const old = ctx.live;
+    engine.seek(10);
+    const fresh = ctx.live;
+    const when = fresh[0].started!.when;
+    for (const s of old) {
+      expect(envelope(s).valueAt(when)).toBeCloseTo(1);
+      expect(envelope(s).valueAt(s.stoppedAt!)).toBeCloseTo(0);
+      expect(s.stoppedAt!).toBeGreaterThan(when);
+    }
+    for (const s of fresh) {
+      expect(envelope(s).valueAt(when)).toBeCloseTo(0);
+      expect(envelope(s).valueAt(when + 0.02)).toBeCloseTo(1);
+    }
+  });
+
+  it.each([
+    ["on", null, [0, 16]],
+    ["off", [0, 16], null],
+  ] as const)("turning the loop %s carries on from where playback will be", (_name, before, after) => {
+    engine.setLoop(before && [before[0], before[1]]);
+    playFor(5);
+    const now = ctx.currentTime;
+    engine.setLoop(after && [after[0], after[1]]);
+    const { when, offset } = ctx.live[0].started!;
+    // The old sources sound until `when`; by then they are (when - now) further on than 2.5 s.
+    expect(offset).toBeCloseTo(2.5 + (when - now));
+  });
+
+  it("switches back half way through a crossfade from the level it had reached", () => {
+    playFor(4);
+    engine.setVariant("dominant-iv");
+    ctx.currentTime += 0.015;
+    expect(ctx.level("voice-original.m4a", ctx.currentTime)).toBeCloseTo(0.5);
+    engine.setVariant("original");
+    expect(ctx.level("voice-original.m4a", ctx.currentTime)).toBeCloseTo(0.5);
+    expect(ctx.level("voice-dominant-iv.m4a", ctx.currentTime)).toBeCloseTo(0.5);
+    expect(ctx.level("voice-original.m4a")).toBe(1);
+    expect(ctx.level("voice-dominant-iv.m4a")).toBe(0);
+  });
+});
+
+describe("a loop asked for before the song has loaded", () => {
+  it("is applied once loading finishes", async () => {
+    const done = engine.load(fixtureSong());
+    engine.setLoop([4, 8]);
+    await done;
+    expect(engine.state.loop).toEqual([4, 8]);
+    expect(engine.state.positionQ).toBe(4);
+  });
+
+  it("can be asked for before load, and does not carry to the next song", async () => {
+    engine.setLoop([4, 8]);
+    await engine.load(fixtureSong());
+    expect(engine.state.loop).toEqual([4, 8]);
+    await engine.load(fixtureSong());
+    expect(engine.state.loop).toBeNull();
+  });
+});
+
+describe("a stalled download", () => {
+  it("is given up after the timeout and only disables its variant", async () => {
+    engine = new PlayerEngine({ context: ctx as unknown as AudioContext, fetch: ctx.fetch, stemTimeoutMs: 20 });
+    ctx.stalled.add("voice-dominant-iv.m4a");
+    await engine.load(fixtureSong());
+    expect(engine.state.status).toBe("ready");
+    expect(engine.state.failed).toEqual(["dominant-iv"]);
+    expect(ctx.aborted).toHaveLength(1);
   });
 });

@@ -92,6 +92,18 @@ describe("the player screen", () => {
     expect(ctx.live[0]).toMatchObject({ loop: true, loopStart: 2, loopEnd: 6 });
   });
 
+  it("does not offer an impossible loop", async () => {
+    serve(fixtureSong());
+    render(<App />);
+    await settle();
+    release();
+    await settle();
+    fireEvent.change(screen.getByLabelText("From bar"), { target: { value: "3" } });
+    fireEvent.change(screen.getByLabelText("To bar"), { target: { value: "2" } });
+    expect(button("Loop these bars").disabled).toBe(true);
+    expect(screen.getByText(/from 1 to 4/)).toBeTruthy();
+  });
+
   it("is in Russian on request", async () => {
     serve(fixtureSong());
     render(<App />);
