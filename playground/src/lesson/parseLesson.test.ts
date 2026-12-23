@@ -42,6 +42,14 @@ describe("parseLesson", () => {
     expect(() => parseLesson(bad)).toThrow(/listen_for.*labels.*choices\[0\]\.reply/s);
   });
 
+  it("takes `check_answer` only along with `check`, as text in both languages", () => {
+    const check = { en: "Which one?", ru: "Какой?" };
+    const check_answer = { en: "The first.", ru: "Первый." };
+    expect(parseLesson({ ...fixture, check, check_answer }).check_answer).toEqual(check_answer);
+    expect(() => parseLesson({ ...fixture, check: undefined, check_answer })).toThrow(/check_answer/);
+    expect(() => parseLesson({ ...fixture, check, check_answer: { en: "x" } })).toThrow(/check_answer/);
+  });
+
   it("takes `check` and `hide_chords`, and checks their types", () => {
     const good = { ...fixture, check: { en: "Listen again.", ru: "Послушайте ещё раз." }, hide_chords: true };
     expect(parseLesson(good)).toMatchObject({ hide_chords: true });

@@ -12,7 +12,7 @@ import { chordAt } from "../score/model";
 import { ScoreLegend, ScoreStrip } from "../score/ScoreStrip";
 import { parseSong } from "../song/parseSong";
 import { useJson } from "../song/useJson";
-import type { Lang, Lesson as LessonData, Song } from "../types";
+import type { Lang, Lesson as LessonData, Song, Text } from "../types";
 
 export function Lesson({ id, lang }: { id: string; lang: Lang }) {
   const t = UI[lang];
@@ -154,12 +154,6 @@ function LessonBody({ lesson, song, lang }: { lesson: LessonData; song: Song; la
                 </li>
               ))}
             </ul>
-            {lesson.explanation.map((block, i) => (
-              <p key={i} className="prose-line">
-                {block.text[lang]}
-              </p>
-            ))}
-
             <div className="flex flex-col gap-2">
               {!lesson.hide_chords && <NowChord chord={chord} names={names} toggle={toggleNames} lang={lang} />}
               <ScoreStrip
@@ -180,6 +174,8 @@ function LessonBody({ lesson, song, lang }: { lesson: LessonData; song: Song; la
                 lang={lang}
               />
             </div>
+
+            <Explanation blocks={lesson.explanation} lang={lang} />
 
             {current.checks.length > 0 && (
               <details className="text-sm" open={current.checks.some((c) => c.new)}>
@@ -242,6 +238,7 @@ function LessonBody({ lesson, song, lang }: { lesson: LessonData; song: Song; la
               >
                 {t.playFromStart}
               </Button>
+              {lesson.check_answer && <CheckAnswer answer={lesson.check_answer} lang={lang} />}
             </section>
           )}
 
@@ -253,5 +250,61 @@ function LessonBody({ lesson, song, lang }: { lesson: LessonData; song: Song; la
         </>
       )}
     </>
+  );
+}
+
+/** How many paragraphs a narrow screen shows before it asks. */
+const SHOWN = 3;
+
+function Explanation({ blocks, lang }: { blocks: LessonData["explanation"]; lang: Lang }) {
+  const [more, setMore] = useState(false);
+  const first = useRef<HTMLParagraphElement>(null);
+  // The button goes once pressed; reading carries on from the first paragraph it opened.
+  useEffect(() => {
+    if (more) first.current?.focus({ preventScroll: true });
+  }, [more]);
+  const paragraph = (block: LessonData["explanation"][number], i: number) => (
+    <p key={i} ref={i === SHOWN ? first : undefined} tabIndex={i === SHOWN ? -1 : undefined} className="prose-line">
+      {block.text[lang]}
+    </p>
+  );
+  return (
+    <div data-explanation className="flex flex-col gap-4">
+      {blocks.slice(0, SHOWN).map(paragraph)}
+      {blocks.length > SHOWN && (
+        <>
+          {!more && (
+            <button
+              type="button"
+              className="link self-start py-2 sm:hidden"
+              aria-expanded={false}
+              aria-controls="more-explanation"
+              onClick={() => setMore(true)}
+            >
+              {UI[lang].readMore}
+            </button>
+          )}
+          <div id="more-explanation" className={more ? "flex flex-col gap-4" : "flex flex-col gap-4 max-sm:hidden"}>
+            {blocks.slice(SHOWN).map((block, i) => paragraph(block, i + SHOWN))}
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
+/** The answer to "Try your ear": below its button, and announced when it appears. */
+function CheckAnswer({ answer, lang }: { answer: Text; lang: Lang }) {
+  const [shown, setShown] = useState(false);
+  return (
+    <div className="flex flex-col items-start">
+      <button type="button" className="link py-2" aria-expanded={shown} onClick={() => setShown(!shown)}>
+        {UI[lang].showAnswer}
+      </button>
+      {/* Present before it is filled, so that screen readers announce it. */}
+      <p role="status" className="prose-line">
+        {shown && answer[lang]}
+      </p>
+    </div>
   );
 }

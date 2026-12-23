@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { UI } from "../i18n";
 import { PageTitle } from "./PageTitle";
 import { StepAudio } from "./StepAudio";
+import { stepLine } from "../content/stepLines";
 import { NowChord, useChordNames } from "../score/ChordNames";
 import { Deck, PlayerNotices, Volumes, type Version } from "../player/Deck";
 import { quartersPerBar } from "../player/engine";
@@ -84,7 +85,7 @@ function SongBody({ song, id, lang }: { song: Song; id: string; lang: Lang }) {
 
       <ol className="flex flex-col">
         {song.steps.map((step) => (
-          <StepSection key={step.id} step={step} base={base} lang={lang} onPlay={soloStep} />
+          <StepSection key={step.id} songId={song.id} step={step} base={base} lang={lang} onPlay={soloStep} />
         ))}
       </ol>
 
@@ -107,11 +108,13 @@ function SongBody({ song, id, lang }: { song: Song; id: string; lang: Lang }) {
 const said = (text: Text, lang: Lang) => text[lang].replaceAll("**", "").trim();
 
 function StepSection({
+  songId,
   step,
   base,
   lang,
   onPlay,
 }: {
+  songId: string;
   step: Step;
   base: string;
   lang: Lang;
@@ -127,26 +130,7 @@ function StepSection({
       <h2 id={`step-${step.id}`} tabIndex={-1} className="scroll-mt-4 font-serif text-xl outline-none">
         {step.title[lang]}
       </h2>
-      <p className="prose-line">{said(step.chosen, lang)}</p>
-      {notes.map(([name, text]) => (
-        <div key={name}>
-          <h3 className="text-sm font-semibold">{name}</h3>
-          <p className="prose-line text-muted-foreground">{text}</p>
-        </div>
-      ))}
-      {step.alternatives.length > 0 && (
-        <details>
-          <summary className="cursor-pointer py-1 text-sm font-semibold">{t.alternatives}</summary>
-          <ul className="flex flex-col gap-2 pt-1">
-            {step.alternatives.map((alternative, i) => (
-              <li key={i} className="prose-line">
-                <span>{said(alternative.what, lang)}</span>
-                <span className="block text-muted-foreground">{said(alternative.effect, lang)}</span>
-              </li>
-            ))}
-          </ul>
-        </details>
-      )}
+      <p className="prose-line">{said(stepLine(songId, step), lang)}</p>
       {step.files.map((file) => (
         <StepAudio
           key={file.file}
@@ -157,6 +141,35 @@ function StepSection({
           onPlay={onPlay}
         />
       ))}
+      {/* Last in the step, so that opening it moves nothing above it. */}
+      <details>
+        <summary className="link w-fit py-1 text-sm">
+          {t.reasonsShort}
+          <span className="sr-only">: {step.title[lang]}</span>
+        </summary>
+        <div className="flex flex-col gap-3 pt-2">
+          <p className="prose-line">{said(step.chosen, lang)}</p>
+          {notes.map(([name, text]) => (
+            <div key={name}>
+              <h3 className="text-sm font-semibold">{name}</h3>
+              <p className="prose-line text-muted-foreground">{text}</p>
+            </div>
+          ))}
+          {step.alternatives.length > 0 && (
+            <div>
+              <h3 className="text-sm font-semibold">{t.alternatives}</h3>
+              <ul className="flex flex-col gap-2 pt-1">
+                {step.alternatives.map((alternative, i) => (
+                  <li key={i} className="prose-line">
+                    <span>{said(alternative.what, lang)}</span>
+                    <span className="block text-muted-foreground">{said(alternative.effect, lang)}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </div>
+      </details>
     </li>
   );
 }

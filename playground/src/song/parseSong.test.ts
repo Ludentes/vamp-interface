@@ -44,6 +44,14 @@ describe("parseSong", () => {
     );
   });
 
+  it("takes a step's summary or none, but not half of one", () => {
+    const song = JSON.parse(JSON.stringify(fixtureSong()));
+    song.steps[0].summary = { en: "Short.", ru: "Коротко." };
+    expect(parseSong(song).steps[0].summary?.en).toBe("Short.");
+    song.steps[0].summary = { en: "Short." };
+    expect(() => parseSong(song)).toThrow(/steps\[0\]\.summary/);
+  });
+
   it("refuses a song with no variants", () => {
     expect(() => parseSong({ ...fixtureSong(), variants: [] })).toThrow(/variants/);
   });

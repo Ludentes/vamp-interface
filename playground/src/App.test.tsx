@@ -90,6 +90,15 @@ describe("home", () => {
     expect(screen.getByText("2 versions to compare. The song lasts 0:08.")).toBeTruthy();
   });
 
+  it("gives the length of the recording, which is what the player shows", async () => {
+    const song = fixtureSong();
+    song.variants[0].stems.band = { file: "band.m4a", length_s: 69.058 };
+    serve({ ...FILES, "songs/test/song.json": song });
+    await open("", { loaded: false });
+    await settle();
+    expect(screen.getByText(/The song lasts 1:09\./)).toBeTruthy();
+  });
+
   it("says when a lesson could not be loaded", async () => {
     serve({ ...FILES, "lessons/index.json": ["dominant", "lost"] });
     await open("", { loaded: false });
@@ -208,6 +217,44 @@ describe("a lesson", () => {
       "A: Pulls home (dominant)",
       "B: Stays away (subdominant)",
     ]);
+  });
+
+  const follows = (a: Node, b: Node) => Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
+
+  it("shows the reply, then the score, then the explanation", async () => {
+    await open("#/lesson/dominant");
+    fireEvent.click(screen.getByText("B sounds finished"));
+    const reply = screen.getByText(/does not lean towards it/);
+    const score = screen.getAllByRole("group", { name: /^Bar/ })[0];
+    expect(follows(reply, score)).toBe(true);
+    expect(follows(score, screen.getByText(explanation))).toBe(true);
+  });
+
+  const five = ["One.", "Two.", "Three.", "Four.", "Five."].map((w) => ({ text: { en: w, ru: w } }));
+
+  it("on a narrow screen keeps paragraphs after the third behind Read more", async () => {
+    serve({ ...FILES, "lessons/dominant.json": { ...lesson, explanation: five } });
+    await open("#/lesson/dominant");
+    fireEvent.click(button("Skip to the explanation"));
+    // The hiding is by width, in CSS; a wide screen shows everything and has no button.
+    const hidden = (text: string) => screen.getByText(text).closest(".max-sm\\:hidden") !== null;
+    expect(["One.", "Two.", "Three."].map(hidden)).toEqual([false, false, false]);
+    expect(["Four.", "Five."].map(hidden)).toEqual([true, true]);
+    const more = button("Read more");
+    expect(more.className).toContain("sm:hidden");
+    expect(more.getAttribute("aria-expanded")).toBe("false");
+    expect(follows(screen.getByText("Three."), more)).toBe(true);
+    expect(follows(more, screen.getByText("Four."))).toBe(true);
+    fireEvent.click(more);
+    expect(hidden("Four.")).toBe(false);
+    expect(screen.queryByRole("button", { name: "Read more" })).toBeNull();
+    expect(document.activeElement).toBe(screen.getByText("Four."));
+  });
+
+  it("offers no Read more for a short explanation", async () => {
+    await open("#/lesson/dominant");
+    fireEvent.click(button("Skip to the explanation"));
+    expect(screen.queryByRole("button", { name: "Read more" })).toBeNull();
   });
 
   it("says where the player is in words, on the slider", async () => {
@@ -351,6 +398,29 @@ describe("a lesson", () => {
     expect(button("Back to bars 2–3")).toBeTruthy();
   });
 
+  it("answers Try your ear only on request", async () => {
+    const check = { en: "Which one ends at home?", ru: "Какой кончается дома?" };
+    const check_answer = { en: "The first one does.", ru: "Первый." };
+    serve({ ...FILES, "lessons/dominant.json": { ...lesson, check, check_answer } });
+    await open("#/lesson/dominant");
+    fireEvent.click(button("Skip to the explanation"));
+    expect(screen.queryByText("The first one does.")).toBeNull();
+    const reveal = button("Show the answer");
+    expect(reveal.getAttribute("aria-expanded")).toBe("false");
+    fireEvent.click(reveal);
+    expect(reveal.getAttribute("aria-expanded")).toBe("true");
+    // Announced to a screen reader, and below the button, so that nothing above it moves.
+    expect(screen.getByRole("status").textContent).toBe("The first one does.");
+    expect(follows(reveal, screen.getByText("The first one does."))).toBe(true);
+  });
+
+  it("offers no answer when the lesson has none", async () => {
+    serve({ ...FILES, "lessons/dominant.json": { ...lesson, check: { en: "Listen.", ru: "Слушайте." } } });
+    await open("#/lesson/dominant");
+    fireEvent.click(button("Skip to the explanation"));
+    expect(screen.queryByRole("button", { name: "Show the answer" })).toBeNull();
+  });
+
   it("has no such step without it", async () => {
     await open("#/lesson/dominant");
     fireEvent.click(button("Skip to the explanation"));
@@ -386,17 +456,42 @@ describe("a lesson", () => {
 });
 
 describe("the song view", () => {
-  it("shows each step's choice, with players only where there is audio", async () => {
+  const steps = () => [...document.querySelectorAll<HTMLElement>(".step")];
+
+  it("shows each step as its title, one line and its audio; the rest opens on request", async () => {
     const song = fixtureSong();
+    Object.assign(song.steps[0], {
+      summary: { en: "Four-note chords.", ru: "Аккорды из четырёх нот." },
+      why: { en: "They colour the way home.", ru: "Они красят дорогу домой." },
+    });
     song.steps.push({ ...song.steps[0], id: "idea", title: { en: "Idea", ru: "Идея" }, files: [] });
     serve({ ...FILES, "songs/test/song.json": song });
     await open("#/song/test");
-    expect(screen.getAllByText("Sevenths that lead home.")).toHaveLength(2);
-    expect(screen.getAllByText("Triads")).toHaveLength(2);
+    const [first] = steps();
+    const more = first.querySelector("details")!;
+    expect(more.open).toBe(false);
+    expect(more.querySelector("summary")!.textContent).toBe("Reasons and other options: Chords");
+    for (const text of ["Sevenths that lead home.", "They colour the way home.", "Triads", "Plainer."]) {
+      expect(more.textContent).toContain(text);
+    }
+    const line = within(first).getByText("Four-note chords.");
+    expect(line.closest("details")).toBeNull();
+    // Nothing that opens sits above what the reader was looking at.
+    const listen = button("Listen: Chords");
+    expect(line.compareDocumentPosition(listen) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(listen.compareDocumentPosition(more) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     const audio = document.querySelectorAll("audio");
     expect(audio).toHaveLength(1);
     expect(audio[0].getAttribute("src")).toBe("songs/test/steps/chords.m4a");
     expect(audio[0].controls).toBe(false);
+  });
+
+  it("without a written line, takes the first sentence of what was decided", async () => {
+    const song = fixtureSong();
+    song.steps[0].chosen = { en: "Sevenths that lead home. They add colour.", ru: "Септаккорды. Они красят." };
+    serve({ ...FILES, "songs/test/song.json": song });
+    await open("#/song/test");
+    expect(within(steps()[0]).getByText("Sevenths that lead home.")).toBeTruthy();
   });
 
   it("keeps a step usable when the whole song starts while it is loading", async () => {

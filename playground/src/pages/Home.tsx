@@ -3,6 +3,7 @@ import { UI } from "../i18n";
 import { parseLesson } from "../lesson/parseLesson";
 import { parseSong } from "../song/parseSong";
 import { PageTitle } from "./PageTitle";
+import { clock } from "./StepAudio";
 import type { Lang, Lesson } from "../types";
 
 const DEFAULT_SONG = "umka-jazz";
@@ -26,7 +27,9 @@ async function loadLessons(): Promise<Found> {
       const lesson = parseLesson(await read(`lessons/${id}.json`));
       // The length is a nicety: a song that fails here fails properly on the lesson's page.
       const song = await read(`songs/${lesson.song}/song.json`).then(parseSong).catch(() => null);
-      return { id, lesson, seconds: song ? (song.length_q * 60) / song.bpm : undefined };
+      // The length of the recording, not of the bars: the players show the file, with its last chord ringing.
+      const stems = song?.variants.find((v) => v.id === lesson.variants[0])?.stems;
+      return { id, lesson, seconds: stems && Math.max(stems.band.length_s, stems.voice.length_s) };
     }),
   );
   const found: Found = { lessons: [], lost: [] };
@@ -73,7 +76,7 @@ export function Home({ lang }: { lang: Lang }) {
               <p className="pt-1 text-sm text-muted-foreground">
                 {t.lessonFacts(lesson.variants.length)}
                 {seconds !== undefined &&
-                  ` ${t.songLasts(`${Math.floor(seconds / 60)}:${String(Math.round(seconds % 60)).padStart(2, "0")}`)}`}
+                  ` ${t.songLasts(clock(seconds))}`}
               </p>
             </li>
           ))}

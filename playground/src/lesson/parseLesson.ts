@@ -20,6 +20,10 @@ export function parseLesson(data: unknown): Lesson {
   for (const key of ["title", "question", "listening_question", "change_question"]) need(data, "", key, "text");
   if (record(data).listen_for !== undefined) need(data, "", "listen_for", "text");
   if (record(data).check !== undefined) need(data, "", "check", "text");
+  if (record(data).check_answer !== undefined) {
+    need(data, "", "check_answer", "text");
+    if (record(data).check === undefined) bad.push("check_answer (without check)");
+  }
   if (record(data).hide_chords !== undefined) need(data, "", "hide_chords", "boolean");
   if (record(data).labels !== undefined) {
     each(data, "", "labels", (label, at) => {

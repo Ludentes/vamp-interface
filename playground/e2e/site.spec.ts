@@ -7,8 +7,8 @@ import { faults } from "./faults";
 const screens = fileURLToPath(new URL("../test-results/screens/final/", import.meta.url));
 const SONG = "umka-jazz";
 const WORD = {
-  en: { play: "Play", pause: "Pause", names: "Show chord names", listen: /^Listen: /, stop: /^Pause: / },
-  ru: { play: "Играть", pause: "Пауза", names: "Показать названия аккордов", listen: /^Послушать: /, stop: /^Пауза: / },
+  en: { play: "Play", pause: "Pause", names: "Show chord names", listen: /^Listen: /, bar: /^Bar/, more: "Read more", answer: "Show the answer", stop: /^Pause: / },
+  ru: { play: "Играть", pause: "Пауза", names: "Показать названия аккордов", listen: /^Послушать: /, bar: /^Такт/, more: "Подробнее", answer: "Показать ответ", stop: /^Пауза: / },
 };
 
 async function visit(page: Page, lang: "en" | "ru") {
@@ -49,6 +49,18 @@ for (const lang of ["en", "ru"] as const) {
     await expect(play).toBeEnabled({ timeout: 20_000 });
     await page.evaluate(() => document.fonts.ready);
 
+    await expect(page.locator(".step details[open]")).toHaveCount(0);
+    await shot("song-closed");
+    // Opening a step's reasons moves nothing that was on screen, and works from the keyboard.
+    const reasons = page.locator(".step summary").nth(1);
+    await reasons.evaluate((el) => el.scrollIntoView({ block: "center" }));
+    const top = () => reasons.evaluate((el) => el.getBoundingClientRect().top);
+    const before = await top();
+    await reasons.focus();
+    await page.keyboard.press("Enter");
+    await expect(page.locator(".step details[open]")).toHaveCount(1);
+    expect(Math.abs((await top()) - before)).toBeLessThan(2);
+    await page.keyboard.press("Enter");
     for (const summary of await page.locator(".step summary").all()) await summary.click();
     const listen = page.locator(".step").getByRole("button", { name: word.listen });
     const steps = await listen.count();
@@ -113,16 +125,41 @@ for (const lang of ["en", "ru"] as const) {
         await play.click();
         await choices.nth(answer).click();
         await expect(page.locator("#change-question")).toBeVisible();
+        const score = page.getByRole("group", { name: word.bar }).first();
+        const paragraphs = page.locator("#more-explanation");
+        const phone = page.viewportSize()!.width < 640;
+        await expect(paragraphs).toBeVisible({ visible: !phone });
+        // Reading starts with the score in sight: bring the first paragraph to the bottom of the window.
+        await page.locator("[data-explanation] p").first().evaluate((el) => el.scrollIntoView({ block: "end" }));
+        await expect(score).toBeInViewport();
+        await page.evaluate(() => scrollTo(0, 0));
         for (const fault of await faults(page)) found.add(fault);
         await shot(`${id}-answer${answer + 1}`);
+        if (phone) {
+          await page.getByRole("button", { name: word.more }).click();
+          await expect(paragraphs).toBeVisible();
+          await shot(`${id}-answer${answer + 1}-more`);
+        }
         await pause.click();
       } while (++answer < answers);
 
-      await page.locator("[data-testid=now]").evaluate((el) => el.scrollIntoView({ block: "center" }));
+      await page.getByRole("group", { name: word.bar }).first().evaluate((el) => el.scrollIntoView({ block: "center" }));
       await shot(`${id}-score`, false);
-      await page.getByRole("button", { name: word.names }).click();
-      for (const fault of await faults(page)) found.add(fault);
-      await shot(`${id}-score-names`, false);
+      // A lesson may leave the chords out of its score; then there are no names to show.
+      const names = page.getByRole("button", { name: word.names });
+      if (await names.count()) {
+        await names.click();
+        for (const fault of await faults(page)) found.add(fault);
+        await shot(`${id}-score-names`, false);
+      }
+      const reveal = page.getByRole("button", { name: word.answer });
+      if (await reveal.count()) {
+        await reveal.click();
+        await expect(reveal).toHaveAttribute("aria-expanded", "true");
+        for (const fault of await faults(page)) found.add(fault);
+        await reveal.evaluate((el) => el.scrollIntoView({ block: "center" }));
+        await shot(`${id}-check-answer`, false);
+      }
 
       const tries = page.locator("[aria-labelledby=change-question] button");
       const count = await tries.count();

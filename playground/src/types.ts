@@ -71,6 +71,8 @@ export interface Song {
 export interface Step {
   id: string;
   title: Text;
+  /** One line of what was decided, for the song view. */
+  summary?: Text;
   chosen: Text;
   /** May be empty in both languages. */
   why: Text;
@@ -103,6 +105,8 @@ export interface Lesson {
   change_question: Text;
   /** A last task by ear: a step "Try your ear" with a button that plays the whole song. */
   check?: Text;
+  /** The answer to `check`, shown on request. Only with `check`. */
+  check_answer?: Text;
   /** Leave the chords out of the score, for a lesson that is not about them. */
   hide_chords?: boolean;
 }

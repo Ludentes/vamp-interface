@@ -18,6 +18,7 @@ export function parseSong(data: unknown): Song {
   each(data, "", "steps", (step, at) => {
     need(step, at, "id", "string");
     for (const key of ["title", "chosen", "why", "sound"]) need(step, at, key, "text");
+    if (record(step).summary !== undefined) need(step, at, "summary", "text");
     each(step, at, "alternatives", (alternative, a) => {
       need(alternative, a, "what", "text");
       need(alternative, a, "effect", "text");

@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { UI } from "../i18n";
 import type { Lang } from "../types";
 
-const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+export const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 
 /** One step's recording, with the page's own controls. `seconds` comes from song.json. */
 export function StepAudio({
