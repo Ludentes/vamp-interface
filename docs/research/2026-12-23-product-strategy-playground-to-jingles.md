@@ -92,3 +92,34 @@ as fixed above. P2 now means playground into P8.
 
 A9 can be measured: the same brief done twice by makers of similar skill, with and without the tool, timed, then judged
 blind by someone who buys such work.
+
+## What the playground is for (Kirill, 2026-12-23, before any research result was read)
+
+"The playground makes someone who likes music into someone who writes it. It is a way to create those jingle writers the
+final product is for out of a guy who knows how to strum 3 cords on a guiar."
+
+This corrects my reading above. The playground is not there to find trained makers; it makes them. The objection that it
+attracts beginners is withdrawn: beginners who already play a little are the intended entry.
+
+The strategy as a chain, each link able to fail:
+
+1. Someone who plays three chords comes and stays (A1'').
+2. They go from hearing a difference to writing something of their own (A11).
+3. What they write with the tool is good enough that a client prefers it to a one-prompt AI song (A12).
+4. They want to do it for other people, and clients reach them (A13).
+
+| # | Assumption | What would show it is false |
+|---|---|---|
+| A1'' | Hobby players want to write, and something stops them that we can remove | They are happy playing other people's songs, or stop for lack of time |
+| A11 | Playing with one decision at a time leads to making a whole short piece | People enjoy the lessons and never write anything |
+| A12 | A newcomer with the tool beats one prompt, in a blind choice by a buyer | The buyer cannot tell, or prefers the prompt |
+| A13 | Some of them want paid work, and can get it | It stays a hobby; or clients want a portfolio they do not have |
+
+A1' is replaced by A1''. The person with years of study remains a second way in, at link 3.
+
+What follows for the product (my inference): today's two lessons stop at link 1. They let a visitor hear and choose, but
+nobody writes anything. The missing piece is a path that ends with a visitor's own 15-second jingle.
+
+Cheapest test of links 2 and 3 together: one hobby player, one real brief, our pipeline run by hand behind them. They
+make every decision. Then someone who might buy a jingle chooses blind between theirs and a one-prompt song from the same
+brief. One person proves nothing in general, but a failure would show where the chain breaks.
