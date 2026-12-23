@@ -2,7 +2,7 @@
 # Тональность и аккорды (ru)
 
 ## Chosen (en)
-The key is the home note of a song together with the family of notes around it. The verses are in E minor; "minor" is the darker, slyer of the two common colours. The middle moves to G major, the brighter colour, which uses almost the same notes.
+The key is the home note of a song together with the family of notes around it. The verses are in E minor; “minor” is the darker, slyer of the two common colours. The middle moves to G major, the brighter colour, which uses almost the same notes.
 
 A chord is several notes sounded together. Turn on the chord names at the bottom of the page, under the whole song, to see them. The chord that pulls towards home is called the dominant; in the verses it is B7. The last two chords of the middle, F#m7b5 and B7, lead back to the verse.
 

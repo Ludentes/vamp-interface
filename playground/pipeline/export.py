@@ -260,19 +260,22 @@ def _share_band(body: list[dict], share: list[str], out: Path) -> tuple[list[dic
     return body, replaced - {s["file"] for v in body for s in v["stems"].values()}
 
 
-def _title(run: Path) -> dict[str, str]:
-    title = json.loads(Path(run).read_text(encoding="utf-8"))["song"].get("title")
+def _head(run: Path) -> dict:
+    """What song.json takes from the run record: the title and, when it is named, the language sung."""
+    song = json.loads(Path(run).read_text(encoding="utf-8"))["song"]
+    title = song.get("title")
     if not isinstance(title, dict) or not all(str(title.get(lang) or "").strip() for lang in ("en", "ru")):
         raise ExportError(f"the run record {run} has no title in both en and ru: {title!r}")
-    return {"en": title["en"], "ru": title["ru"]}
+    head = {"title": {"en": title["en"], "ru": title["ru"]}}
+    return head | ({"language": song["language"]} if song.get("language") else {})
 
 
 def export_song(song_id: str, variants: list[dict], steps: list[dict], out: Path,
                 share_band: list[str] | None, *, run: Path) -> Path:
     """Write `out/song.json`. Refuses variants of unequal tempo or length: the player's sync depends on them.
-    `share_band`: ids that play one band stem, the first one's. `run`: the song's run record, for its title."""
+    `share_band`: ids that play one band stem, the first one's. `run`: the song's run record, for its title and language."""
     out = Path(out)
-    title = _title(run)
+    head = _head(run)
     if not variants:
         raise ExportError("a song needs at least one variant")
     first = variants[0]
@@ -294,7 +297,7 @@ def export_song(song_id: str, variants: list[dict], steps: list[dict], out: Path
             raise ExportError(f"variant {v['id']!r}: {size / 1e6:.1f} MB of stems, the limit is 3 MB")
     for name in unused:
         (out / name).unlink(missing_ok=True)
-    song = {"id": song_id, "title": title, **{k: first[k] for k in SHARED}, "variants": body, "steps": steps}
+    song = {"id": song_id, **head, **{k: first[k] for k in SHARED}, "variants": body, "steps": steps}
     path = out / "song.json"
     path.write_text(json.dumps(song, ensure_ascii=False, indent=1), encoding="utf-8")
     return path

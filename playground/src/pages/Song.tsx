@@ -11,22 +11,41 @@ import { useKeys } from "../player/useKeys";
 import { usePlayer } from "../player/usePlayer";
 import { chordAt, chordsOnPage } from "../score/model";
 import { ScoreLegend, ScoreStrip } from "../score/ScoreStrip";
-import { parseSong } from "../song/parseSong";
-import { useJson } from "../song/useJson";
-import type { Lang, Song, Step, Text } from "../types";
+import { loadLessons } from "../lesson/loadLessons";
+import { isSong, songIds } from "../lesson/songRef";
+import { useSong } from "../song/useSong";
+import { SungNote } from "./SungNote";
+import type { Lang, Song, SongRef, Step, Text } from "../types";
 
 export function SongView({ id, lang }: { id: string; lang: Lang }) {
   const t = UI[lang];
-  const { data, failed } = useJson(`songs/${id}/song.json`, parseSong);
+  const ref = useSongRef(id);
+  const { data, id: songId, failed } = useSong(ref ? songIds(ref, lang) : []);
   if (failed) {
     return (
       <p role="alert" className="text-destructive">
-        {t.noSong(id)}
+        {t.noSong(songId)}
       </p>
     );
   }
   if (!data) return <p role="status">{t.loading}</p>;
-  return <SongBody key={data.id} song={data} id={id} lang={lang} />;
+  return <SongBody key={songId} song={data} id={songId} lang={lang} />;
+}
+
+/** The address names one song; a lesson that uses it says what it is in the other language. */
+function useSongRef(id: string): SongRef | null {
+  const [found, setFound] = useState<{ id: string; ref: SongRef } | null>(null);
+  useEffect(() => {
+    let stale = false;
+    loadLessons()
+      .then(({ lessons }) => lessons.map((l) => l.lesson.song).find((ref) => typeof ref !== "string" && isSong(ref, id)))
+      .catch(() => undefined)
+      .then((ref) => !stale && setFound({ id, ref: ref ?? id }));
+    return () => {
+      stale = true;
+    };
+  }, [id]);
+  return found?.id === id ? found.ref : null;
 }
 
 /** Scroll within the page without touching the address, which holds the route. */
@@ -71,6 +90,7 @@ function SongBody({ song, id, lang }: { song: Song; id: string; lang: Lang }) {
         {song.title ? song.title[lang] : t.stepByStep}
       </PageTitle>
       {song.title && <p className="-mt-4 text-muted-foreground">{t.stepByStep}</p>}
+      <SungNote song={song} lang={lang} />
 
       <nav aria-label={t.steps} className="flex flex-wrap gap-x-4 gap-y-1">
         {song.steps.map((step) => (

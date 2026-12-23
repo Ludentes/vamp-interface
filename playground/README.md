@@ -40,7 +40,7 @@ in `src/types.ts`. Every text is `{ "en": "...", "ru": "..." }`.
 
 | Field | Meaning |
 |---|---|
-| `song` | folder name under `public/songs/` |
+| `song` | the id of a folder under `public/songs/`, or `{"en": id, "ru": id}` to play another song on the English page. Such songs must have the same variants, bars and chords. If the English one is missing, the Russian one plays and the page says it is sung in Russian |
 | `variants` | 2 or 3 variant ids of that song; they become A, B, C in this order, and only these are downloaded |
 | `focus_bars` | `[first, last]`, counted from 1 with the intro included; 4 to 8 bars. The lesson starts looping them |
 | `title` | the lesson's name, shown in the browser tab |
@@ -64,6 +64,10 @@ Unknown extra fields are ignored.
 
 ## What the page takes from song.json
 
+- Switching language on a lesson or song page loads the other song from scratch (playback stops, the lesson starts over
+  on the same bars). The song page finds the pair in the lessons' `song` fields.
+- `language` (`"ru"` or `"en"`, what is sung; taken as `ru` when absent) decides whether the English page says the song
+  is sung in Russian.
 - `title` (optional) heads the song view.
 - The score shows four bars around the playhead: chords as blocks whose height is how much they want to move on
   (`function`: `T` low, `D` high, the rest between), labelled with `plain`; sung notes on a grid of beats and bars;

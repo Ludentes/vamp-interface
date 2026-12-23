@@ -1,46 +1,37 @@
 import { useEffect, useState } from "react";
 import { UI } from "../i18n";
-import { parseLesson } from "../lesson/parseLesson";
+import { loadLessons } from "../lesson/loadLessons";
+import { songIds } from "../lesson/songRef";
 import { parseSong } from "../song/parseSong";
 import { PageTitle } from "./PageTitle";
 import { clock } from "./StepAudio";
-import type { Lang, Lesson } from "../types";
+import { SungNote } from "./SungNote";
+import type { Lang, Lesson, Song } from "../types";
 
 const DEFAULT_SONG = "umka-jazz";
 
 interface Found {
-  lessons: { id: string; lesson: Lesson; seconds?: number }[];
+  lang: Lang;
+  lessons: { id: string; lesson: Lesson; song?: { id: string; data: Song } }[];
   /** Ids of the lessons in the index that could not be loaded. */
   lost: string[];
 }
 
-async function read(url: string) {
-  const response = await fetch(url);
-  if (!response.ok) throw new Error(`${url}: HTTP ${response.status}`);
-  return response.json();
-}
-
-async function loadLessons(): Promise<Found> {
-  const ids: string[] = await read("lessons/index.json");
-  const results = await Promise.allSettled(
-    ids.map(async (id) => {
-      const lesson = parseLesson(await read(`lessons/${id}.json`));
-      // The length is a nicety: a song that fails here fails properly on the lesson's page.
-      const song = await read(`songs/${lesson.song}/song.json`).then(parseSong).catch(() => null);
-      // The length of the recording, not of the bars: the players show the file, with its last chord ringing.
-      const stems = song?.variants.find((v) => v.id === lesson.variants[0])?.stems;
-      return { id, lesson, seconds: stems && Math.max(stems.band.length_s, stems.voice.length_s) };
-    }),
-  );
-  const found: Found = { lessons: [], lost: [] };
-  results.forEach((result, i) => {
-    if (result.status === "fulfilled") found.lessons.push(result.value);
-    else {
-      console.error(result.reason);
-      found.lost.push(ids[i]);
+/** The lessons, each with the song this language's reader will hear. */
+async function load(lang: Lang): Promise<Found> {
+  const { lessons, lost } = await loadLessons();
+  const withSongs = lessons.map(async ({ id, lesson }) => {
+    for (const songId of songIds(lesson.song, lang)) {
+      // The length and the note are niceties: a song that fails here fails properly on the lesson's page.
+      const data = await fetch(`songs/${songId}/song.json`)
+        .then((response) => response.json())
+        .then(parseSong)
+        .catch(() => null);
+      if (data) return { id, lesson, song: { id: songId, data } };
     }
+    return { id, lesson };
   });
-  return found;
+  return { lang, lessons: await Promise.all(withSongs), lost };
 }
 
 export function Home({ lang }: { lang: Lang }) {
@@ -48,16 +39,20 @@ export function Home({ lang }: { lang: Lang }) {
   const [found, setFound] = useState<Found | null>(null);
   useEffect(() => {
     let stale = false;
-    loadLessons()
-      .catch((error) => {
+    load(lang)
+      .catch((error): Found => {
         console.error(error);
-        return { lessons: [], lost: [] };
+        return { lang, lessons: [], lost: [] };
       })
       .then((result) => !stale && setFound(result));
     return () => {
       stale = true;
     };
-  }, []);
+  }, [lang]);
+  // The links and lengths are of one language's songs; the first that is not in English is noted, once.
+  const current = found?.lang === lang ? found : null;
+  const russian = current?.lessons.find(({ song }) => song && (song.data.language ?? "ru") === "ru")?.song;
+  const first = current?.lessons[0];
 
   return (
     <>
@@ -68,7 +63,11 @@ export function Home({ lang }: { lang: Lang }) {
         <p>{t.noLessons}</p>
       ) : (
         <ul className="flex flex-col border-t border-border">
-          {found.lessons.map(({ id, lesson, seconds }) => (
+          {found.lessons.map(({ id, lesson, song }) => {
+            // The length of the recording, not of the bars: the players show the file, with its last chord ringing.
+            const stems = found.lang === lang ? song?.data.variants.find((v) => v.id === lesson.variants[0])?.stems : undefined;
+            const seconds = stems && Math.max(stems.band.length_s, stems.voice.length_s);
+            return (
             <li key={id} className="border-b border-border py-5">
               <a className="block text-balance font-serif text-2xl leading-snug text-primary hover:underline" href={`#/lesson/${id}`}>
                 {lesson.question[lang]}
@@ -79,17 +78,19 @@ export function Home({ lang }: { lang: Lang }) {
                   ` ${t.songLasts(clock(seconds))}`}
               </p>
             </li>
-          ))}
+            );
+          })}
         </ul>
       )}
+      {russian && <SungNote song={russian.data} lang={lang} />}
       {found !== null && found.lost.length > 0 && (
         <p role="alert" className="text-destructive">
           {t.lostLesson(found.lost.join(", "))}
         </p>
       )}
-      {found !== null && (
+      {current !== null && (
         <p>
-          <a className="link" href={`#/song/${found.lessons[0]?.lesson.song ?? DEFAULT_SONG}`}>
+          <a className="link" href={`#/song/${first?.song?.id ?? (first ? songIds(first.lesson.song, lang)[0] : DEFAULT_SONG)}`}>
             {t.songView}
           </a>
         </p>

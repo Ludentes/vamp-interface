@@ -6,6 +6,7 @@ export function parseSong(data: unknown): Song {
   const { need, each, record, bad, done } = checker("song.json");
 
   need(data, "", "id", "string");
+  if (record(data).language !== undefined) need(data, "", "language", "string");
   if (record(data).title !== undefined) need(data, "", "title", "text");
   need(data, "", "length_q", "number");
   need(data, "", "bpm", "number");

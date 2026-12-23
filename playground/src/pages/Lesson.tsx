@@ -10,20 +10,21 @@ import { useKeys } from "../player/useKeys";
 import { usePlayer } from "../player/usePlayer";
 import { chordAt, chordsOnPage } from "../score/model";
 import { ScoreLegend, ScoreStrip } from "../score/ScoreStrip";
-import { parseSong } from "../song/parseSong";
+import { songIds } from "../lesson/songRef";
 import { useJson } from "../song/useJson";
+import { useSong } from "../song/useSong";
+import { SungNote } from "./SungNote";
 import type { Lang, Lesson as LessonData, Song, Text } from "../types";
 
 export function Lesson({ id, lang }: { id: string; lang: Lang }) {
   const t = UI[lang];
   const lesson = useJson(`lessons/${id}.json`, parseLesson);
-  const songId = lesson.data?.song;
-  const song = useJson(songId ? `songs/${songId}/song.json` : "", parseSong);
+  const song = useSong(lesson.data ? songIds(lesson.data.song, lang) : []);
 
   if (lesson.failed || song.failed) {
     return (
       <p role="alert" className="text-destructive">
-        {lesson.failed ? t.noLesson(id) : t.noSong(songId!)}
+        {lesson.failed ? t.noLesson(id) : t.noSong(song.id)}
       </p>
     );
   }
@@ -35,10 +36,21 @@ export function Lesson({ id, lang }: { id: string; lang: Lang }) {
       </p>
     );
   }
-  return <LessonBody key={id} lesson={lesson.data} song={song.data} lang={lang} />;
+  // Another song is another lesson body: nothing is carried over.
+  return <LessonBody key={`${id}/${song.id}`} songId={song.id} lesson={lesson.data} song={song.data} lang={lang} />;
 }
 
-function LessonBody({ lesson, song, lang }: { lesson: LessonData; song: Song; lang: Lang }) {
+function LessonBody({
+  lesson,
+  song,
+  songId,
+  lang,
+}: {
+  lesson: LessonData;
+  song: Song;
+  songId: string;
+  lang: Lang;
+}) {
   const t = UI[lang];
   // Only the lesson's versions, in its order: A first, and nothing else is downloaded.
   const own = useMemo(
@@ -46,7 +58,7 @@ function LessonBody({ lesson, song, lang }: { lesson: LessonData; song: Song; la
     [lesson, song],
   );
   const variants = own.variants;
-  const { engine, state, volume, setVolume } = usePlayer(own, `songs/${song.id}/`);
+  const { engine, state, volume, setVolume } = usePlayer(own, `songs/${songId}/`);
   /** null: not answered yet; -1: skipped. */
   const [answer, setAnswer] = useState<number | null>(null);
   const [whole, setWhole] = useState(false);
@@ -106,6 +118,7 @@ function LessonBody({ lesson, song, lang }: { lesson: LessonData; song: Song; la
       <div className="flex flex-col gap-3">
         {lesson.listen_for && <p className="prose-line text-lg">{lesson.listen_for[lang]}</p>}
         <p className="text-muted-foreground">{t.listen}</p>
+        <SungNote song={song} lang={lang} />
         <PlayerNotices state={state} versions={versions} lang={lang} />
       </div>
       <section aria-label={t.player} className="deck -my-5">
@@ -250,7 +263,7 @@ function LessonBody({ lesson, song, lang }: { lesson: LessonData; song: Song; la
           )}
 
           <p>
-            <a className="link" href={`#/song/${song.id}`}>
+            <a className="link" href={`#/song/${songId}`}>
               {t.songView}
             </a>
           </p>

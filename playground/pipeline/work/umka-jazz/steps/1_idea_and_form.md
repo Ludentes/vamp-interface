@@ -16,7 +16,7 @@ Each part shows one picture. The staff are told to put down the remotes and flas
 В каждой части одна картинка. Сотрудникам говорят бросить пульты и флешки. Входит гость, и витрина загорается. Пропадает связь, а видео играет дальше. К десяти ждут гостей, и Умка будит весь музей.
 
 ## Why (en)
-A listener likes to have something to come back to. So the last part opens with the very first words, «Бросьте пульты, бросьте флешки» ("Drop the remotes, drop the flash drives"). The rush at the start turns into a calm opening at the end.
+A listener likes to have something to come back to. So the last part opens with the very first words, “Бросьте пульты, бросьте флешки” (“Drop the remotes, drop the flash drives”). The rush at the start turns into a calm opening at the end.
 
 Umka is named once, in the very last line, so that the name arrives as an answer.
 

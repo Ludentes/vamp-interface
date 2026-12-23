@@ -42,6 +42,13 @@ describe("parseLesson", () => {
     expect(() => parseLesson(bad)).toThrow(/listen_for.*labels.*choices\[0\]\.reply/s);
   });
 
+  it("takes a song, or one for each language", () => {
+    const song = { en: "umka-jazz-en", ru: "umka-jazz" };
+    expect(parseLesson({ ...fixture, song }).song).toEqual(song);
+    expect(() => parseLesson({ ...fixture, song: { en: "x" } })).toThrow(/song/);
+    expect(() => parseLesson({ ...fixture, song: 3 })).toThrow(/song/);
+  });
+
   it("takes `check_answer` only along with `check`, as text in both languages", () => {
     const check = { en: "Which one?", ru: "Какой?" };
     const check_answer = { en: "The first.", ru: "Первый." };

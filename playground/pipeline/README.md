@@ -5,6 +5,8 @@ Turns a lead sheet and a build into the files the page reads. Run everything fro
 ```bash
 .venv-music/bin/python -m pytest playground/pipeline/tests -q
 .venv-music/bin/python -m playground.pipeline.make_song                         # public/songs/umka-jazz, the lessons' song
+.venv-music/bin/python -m playground.pipeline.make_song --texts-only            # step texts only; no audio touched
+.venv-music/bin/python -m playground.pipeline.make_song --song umka-jazz-en     # the second song, once it has a recipe
 .venv-music/bin/python -m playground.pipeline.make_test_song    # public/songs/test-jazz, the tests' song
 ```
 
@@ -22,7 +24,9 @@ The tests and the test song need the local build `exp_output/fundamentals_accept
 - `run_record.py`: `run.json` from step files and artefacts. The step file format is in its docstring.
 - `render_steps.py`: chords, rhythm and melody on the build's piano.
 - `make_test_song.py`: the recipe for the test song; its drafts and run record are in `work/test-jazz/`.
-- `make_song.py`: the recipe for `umka-jazz`; drafts, own step files and run record in `work/umka-jazz/`. To add a
+- `make_song.py`: exports a song described by `work/<id>/recipe.json` (fields in its docstring); drafts, own step files
+  and run record are in `work/<id>/`. A second song (`umka-jazz-en`) needs its own recipe, `steps/` and `final/`, and
+  `same_form_as`, which refuses a song whose variants, bars, sections or chords differ. To add a
   step (the ACE cover), add a step file in `work/umka-jazz/steps/` and its files in `playable`.
 
 ## song.json
@@ -30,7 +34,7 @@ The tests and the test song need the local build `exp_output/fundamentals_accept
 Times named `*_q` are quarters from the start of the built song, intro included. Stem and step files are relative to the
 folder of `song.json`. All stems start at time zero.
 
-- Top: `id`, `title` (`en`, `ru`; from the run record's `song.title`, both required), `bpm`, `metre` (`"4/4"`), `bars` (a count), `length_q`, `sections[]` (`name`, `onset_q`), `variants[]`,
+- Top: `id`, `title` (`en`, `ru`; from the run record's `song.title`, both required), `language` (what is sung), `bpm`, `metre` (`"4/4"`), `bars` (a count), `length_q`, `sections[]` (`name`, `onset_q`), `variants[]`,
   `steps[]`.
 - `variants[]`: `id`, `label` (`en`, `ru`), `changes` (`{}` for the original, else `decision`, `from`, `to`),
   `chords[]` (`onset_q`, `symbol`, `roman`, `function`: `T`, `S`, `D`, `colour`, `passing`, `embellishing`; `plain`

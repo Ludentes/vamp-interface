@@ -5,7 +5,8 @@ import type { Lesson } from "../types";
 export function parseLesson(data: unknown): Lesson {
   const { need, each, record, bad, done } = checker("lesson");
 
-  need(data, "", "song", "string");
+  // One song, or one for each language.
+  if (typeof record(data).song !== "string") need(data, "", "song", "text");
   const variants = need(data, "", "variants", "array");
   if (Array.isArray(variants) && (variants.length < 2 || variants.length > 3)) bad.push("variants (2 or 3)");
   const focus = record(data).focus_bars;

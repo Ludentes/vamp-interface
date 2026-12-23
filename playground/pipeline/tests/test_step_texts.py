@@ -1,6 +1,7 @@
 """The step texts a visitor reads on the song page: both languages, no internal history, true of the exported song."""
 import json
 import re
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -106,6 +107,7 @@ def test_the_song_page_names_the_versions_as_the_lessons_do():
 
 
 def test_a_checkout_without_the_sung_builds_says_so_and_stops(tmp_path, monkeypatch):
-    monkeypatch.setattr(make_song, "BASE", tmp_path / "nowhere")
+    real = make_song.load_recipe("umka-jazz")
+    monkeypatch.setattr(make_song, "load_recipe", lambda _id: replace(real, base=tmp_path / "nowhere"))
     with pytest.raises(SystemExit, match="only on the computer where the song was made"):
         make_song.main([])

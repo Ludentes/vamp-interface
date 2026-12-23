@@ -37,6 +37,26 @@ async function everyPage(page: Page, found: Set<string>) {
   }
 }
 
+test("the browser tab is named in the page's language, on every page", async ({ page }) => {
+  const { errors } = await visit(page, "en");
+  const pages = [
+    ["/", "Music theory playground", "Теория музыки на слух"],
+    ["/#/lesson/dominant", "The chord before the end | Music theory playground", "Аккорд перед концом | Теория музыки на слух"],
+    [`/#/song/${SONG}`, "The museum wakes | Music theory playground", "Музей просыпается | Теория музыки на слух"],
+  ];
+  for (const [url, en, ru] of pages) {
+    await page.goto(url);
+    await expect(page).toHaveTitle(en);
+    // The only song so far is the Russian one, and the English page says so.
+    await expect(page.getByText("The song is sung in Russian.")).toHaveCount(1);
+    await page.getByRole("button", { name: "Русский" }).click();
+    await expect(page).toHaveTitle(ru);
+    await page.getByRole("button", { name: "English" }).click();
+    await expect(page).toHaveTitle(en);
+  }
+  expect(errors).toEqual([]);
+});
+
 for (const lang of ["en", "ru"] as const) {
   test(`the song view: every step, every version, every page of the score (${lang})`, async ({ page }) => {
     test.setTimeout(90_000);

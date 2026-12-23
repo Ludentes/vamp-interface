@@ -1,4 +1,4 @@
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useLayoutEffect, useState, useSyncExternalStore } from "react";
 import { initialLang, UI } from "./i18n";
 import { Home } from "./pages/Home";
 import { Lesson } from "./pages/Lesson";
@@ -25,6 +25,11 @@ export default function App() {
   useEffect(() => {
     document.documentElement.lang = lang;
   }, [lang]);
+
+  // The tab's name while a page has none of its own yet. A layout effect, so that the page's title, set after, wins.
+  useLayoutEffect(() => {
+    document.title = t.title;
+  }, [t, hash]);
 
   useEffect(() => {
     window.scrollTo(0, 0);

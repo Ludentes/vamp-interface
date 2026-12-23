@@ -18,8 +18,8 @@ Words that are easy to say are easy to sing and to catch the first time. In the 
 Что легко сказать, то легко спеть и расслышать с первого раза. В последней строке Умка стоит рядом со светом и экранами, и понятно, что это система, а не медвежонок из мультфильма.
 
 ## Alternatives (en)
-- «Светят экраны, как свечи» ("The screens glow like candles") in the middle — a pretty picture, but candles are weak and flicker, and here nothing goes dim
-- «Умка видит весь музей» ("Umka sees the whole museum") as the last line — true, but it would sound like a security camera
+- “Светят экраны, как свечи” (“The screens glow like candles”) in the middle — a pretty picture, but candles are weak and flicker, and here nothing goes dim
+- “Умка видит весь музей” (“Umka sees the whole museum”) as the last line — true, but it would sound like a security camera
 
 ## Alternatives (ru)
 - «Светят экраны, как свечи» в середине — красиво, но свечи слабые и дрожат, а здесь ничего не тускнеет

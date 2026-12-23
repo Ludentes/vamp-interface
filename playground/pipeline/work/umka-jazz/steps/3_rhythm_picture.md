@@ -26,7 +26,7 @@ Short syllables always come next to others. A short syllable alone between two s
 Короткие слоги всегда стоят рядом с другими. Одинокий короткий слог между двумя паузами звучит как выкрик.
 
 ## Alternatives (en)
-- Every strong syllable on the beat — the line marches along with the drums and the wink is gone; choose the version "All stresses on beats" under the whole song to hear it
+- Every strong syllable on the beat — the line marches along with the drums and the wink is gone; choose the version “All stresses on beats” under the whole song to hear it
 - Both halves shifted — with nothing steady to compare with, the shift would sound like a mistake
 
 ## Alternatives (ru)

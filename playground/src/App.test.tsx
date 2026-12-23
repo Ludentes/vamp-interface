@@ -517,6 +517,131 @@ describe("a lesson", () => {
   });
 });
 
+describe("one lesson, two songs", () => {
+  /** The same song sung in English: its own id, title and files. */
+  const english = () => {
+    const song = fixtureSong();
+    song.id = "test-en";
+    song.language = "en";
+    song.title = { en: "The museum wakes, sung", ru: "Английская" };
+    for (const variant of song.variants) {
+      variant.stems = {
+        band: { file: "en-band.m4a", length_s: 8 },
+        voice: { file: "en-voice.m4a", length_s: 8 },
+      };
+    }
+    return song;
+  };
+  const paired = { ...lesson, song: { en: "test-en", ru: "test" } };
+  const both = () =>
+    serve({
+      ...FILES,
+      "songs/test/song.json": { ...fixtureSong(), title: { en: "Sung in the original", ru: "Русская" } },
+      "songs/test-en/song.json": english(),
+      "lessons/dominant.json": paired,
+    });
+  const loaded = async () => {
+    await settle();
+    release();
+    await settle();
+    await settle();
+  };
+  const playing = () => ctx.live.map((s) => s.buffer!.url).join();
+  const note = () => screen.queryAllByText(/The song is sung in Russian/);
+
+  it("plays the song of the page's language", async () => {
+    both();
+    await open("#/lesson/dominant");
+    await settle();
+    fireEvent.click(button("Play"));
+    expect(playing()).toContain("songs/test-en/");
+    expect(note()).toHaveLength(0);
+  });
+
+  it("switching language stops playback and starts the lesson over on the other song, at the same bars", async () => {
+    both();
+    await open("#/lesson/dominant");
+    await settle();
+    fireEvent.click(button("Skip to the explanation"));
+    fireEvent.click(button("Play the whole song"));
+    expect(ctx.live.length).toBeGreaterThan(0);
+    fireEvent.click(button("Русский"));
+    expect(ctx.live).toHaveLength(0);
+    await loaded();
+    expect(location.hash).toBe("#/lesson/dominant");
+    expect(screen.queryByRole("heading", { name: "Что изменилось" })).toBeNull();
+    fireEvent.click(button("Играть"));
+    expect(playing()).toContain("songs/test/");
+    expect(playing()).not.toContain("test-en");
+    expect(ctx.live[0]).toMatchObject({ loop: true, loopStart: 2, loopEnd: 6 });
+  });
+
+  it("plays the Russian song when the English one is missing, and says so once", async () => {
+    serve({ ...FILES, "lessons/dominant.json": paired });
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    await open("#/lesson/dominant");
+    await loaded();
+    expect(note()).toHaveLength(1);
+    fireEvent.click(button("Play"));
+    expect(playing()).toContain("songs/test/");
+    vi.restoreAllMocks();
+  });
+
+  it.each(["", "#/lesson/dominant", "#/song/test"])("says once that a Russian song is sung in Russian (%s)", async (page) => {
+    await open(page);
+    await settle();
+    expect(note()).toHaveLength(1);
+    fireEvent.click(button("Русский"));
+    await settle();
+    expect(note()).toHaveLength(0);
+    expect(document.body.textContent).not.toContain("поётся по-русски");
+  });
+
+  it("on the front page, links to the song of the page's language", async () => {
+    both();
+    await open("", { loaded: false });
+    await settle();
+    const link = () => screen.getByRole("link", { name: /step by step|шаг за шагом/i }).getAttribute("href");
+    expect(link()).toBe("#/song/test-en");
+    expect(note()).toHaveLength(0);
+    fireEvent.click(button("Русский"));
+    await settle();
+    expect(link()).toBe("#/song/test");
+  });
+
+  it.each(["#/song/test", "#/song/test-en"])("shows the song of the page's language at %s", async (page) => {
+    both();
+    await open(page);
+    await loaded();
+    const h1 = () => screen.getByRole("heading", { level: 1 }).textContent;
+    expect(h1()).toBe("The museum wakes, sung");
+    fireEvent.click(button("Play"));
+    fireEvent.click(button("Русский"));
+    expect(ctx.live).toHaveLength(0);
+    await loaded();
+    expect(h1()).toBe("Русская");
+    expect(location.hash).toBe(page);
+  });
+});
+
+describe("the browser tab", () => {
+  it.each([
+    ["", "Music theory playground", "Теория музыки на слух"],
+    ["#/lesson/dominant", "Test lesson: the chord before home | Music theory playground", `${lesson.title.ru} | Теория музыки на слух`],
+    ["#/song/test", "The song, step by step | Music theory playground", "Песня шаг за шагом | Теория музыки на слух"],
+    ["#/lesson/nope", "Music theory playground", "Теория музыки на слух"],
+  ])("is named in the page's language (%s)", async (page, en, ru) => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    await open(page);
+    await settle();
+    expect(document.title).toBe(en);
+    fireEvent.click(button("Русский"));
+    await settle();
+    expect(document.title).toBe(ru);
+    vi.restoreAllMocks();
+  });
+});
+
 describe("the song view", () => {
   const steps = () => [...document.querySelectorAll<HTMLElement>(".step")];
 

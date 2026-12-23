@@ -27,7 +27,7 @@ LEAD = REPO / "data/song_spec/drafts/fundamentals/jazz_ru_a1.lead"
 VOICE_CONFIG = REPO / "exp_output/fundamentals_acceptance/scripts/cfg_ru_pexp60fix.json"
 
 
-def build_band(lead: Path, build_dir: Path, base: Path = BASE) -> None:
+def build_band(lead: Path, build_dir: Path, base: Path = BASE, voice_config: Path = VOICE_CONFIG) -> None:
     """build.py for every stage the band needs: score..tempo, piano, mix; never `vocal`. `base`: the sung build of the
     unchanged song, whose key and dry vocal are reused."""
     abc, side = build(lead.read_text(encoding="utf-8"))
@@ -39,7 +39,7 @@ def build_band(lead: Path, build_dir: Path, base: Path = BASE) -> None:
         if first == "mix":
             shutil.copyfile(base / "audio/vocal_dry.wav", build_dir / "audio/vocal_dry.wav")
         subprocess.run([sys.executable, "-m", "scripts.music_symbolic.build", str(draft), "--out", str(build_dir),
-                        "--voice-config", str(VOICE_CONFIG), "--tempo", "flat", "--transpose", str(transpose),
+                        "--voice-config", str(voice_config), "--tempo", "flat", "--transpose", str(transpose),
                         "--from", first, "--to", last], cwd=REPO, check=True)
 
 

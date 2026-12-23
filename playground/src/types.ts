@@ -54,6 +54,8 @@ export interface Section {
 
 export interface Song {
   id: string;
+  /** The language it is sung in; a song that names none is in Russian. */
+  language?: string;
   /** The song's name; older exports have none. */
   title?: Text;
   /** Length of every variant, in quarters. */
@@ -82,9 +84,12 @@ export interface Step {
   files: Stem[];
 }
 
+/** A song id, or one for each language of the page. */
+export type SongRef = string | Record<Lang, string>;
+
 /** `public/lessons/<id>.json`; `public/lessons/index.json` lists the ids. Described in ../README.md. */
 export interface Lesson {
-  song: string;
+  song: SongRef;
   /** Two or three variant ids of the song: A, B, C in this order. */
   variants: string[];
   /** First and last bar (counted from 1, intro included) where the difference is. */

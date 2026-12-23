@@ -4,7 +4,7 @@
 ## Chosen (en)
 The melody is the tune the voice sings. Its building block is a tiny figure of two notes, high then low, repeated at different heights while the rhythm shifts under it.
 
-The first line of each verse jumps up on its last word, like a question. The second comes down to E, the home note, like an answer. The middle moves in small steps and reaches the highest note of the song twice, on «замЕтит» and «распАхнуты».
+The first line of each verse jumps up on its last word, like a question. The second comes down to E, the home note, like an answer. The middle moves in small steps and reaches the highest note of the song twice, on “замЕтит” and “распАхнуты”.
 
 The whole tune fits within one octave, the distance from a note to the next note of the same name. Inside a word, the stressed syllable is never sung lower than the weak one after it.
 
@@ -22,7 +22,7 @@ When the tune is simple, the ear can follow the moving rhythm. A high note draws
 Когда мелодия простая, ухо успевает следить за подвижным ритмом. Высокая нота притягивает ударение, поэтому высокие ноты достаются слогам, на которые оно и так падает.
 
 ## Alternatives (en)
-- A tune that climbs note by note in the steady half of each line — smoother, but the climb would drag the stress to the end of a word, as in «планшетЕ» for «планшЕте»
+- A tune that climbs note by note in the steady half of each line — smoother, but the climb would drag the stress to the end of a word, as in “планшетЕ” for “планшЕте”
 - A first line that sinks at the end — the good news would sound tired
 
 ## Alternatives (ru)
