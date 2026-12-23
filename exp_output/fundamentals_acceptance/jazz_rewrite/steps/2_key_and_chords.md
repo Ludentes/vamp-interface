@@ -1,16 +1,28 @@
-# Step: key and chords
+# Key and chords (en)
+# Тональность и аккорды (ru)
 
-**Chosen.** G minor for the A sections, B flat major for the bridge (same key signature), back to G minor.
-- A, first line: `Gm7 | Am7b5 D7 | Cm7 F7 | Bbmaj7 D7`, a glimpse of the major, then a question.
-- A, second line: `Gm7 | Eb7 D7 | Am7b5 D7 | Gm6`. Eb7 slides down a half step into D7; Gm6 closes darkly, without a plain triad.
-- Bridge: `Bbmaj7 | Cm7 F7 | Ebmaj7 | Cm7 F7`, then the same with `Am7b5 D7` at the end, which pulls back to G minor.
+## Chosen (en)
+The verses are in a minor key (G minor), which sounds a little sly. The middle moves to its bright twin, B flat major, which uses the same
+set of notes. The last chords of the middle lead back to the minor. The final chord is minor with one extra note, so the
+ending is soft and slightly smoky.
 
-**Alternatives**
-- B flat major throughout, as the brief first suggested: sunnier, but the bridge then has no change of light.
-- A held minor chord under the whole Slip: more hypnotic. Rejected: too close to the obvious old-time strut, and the
-  chords moving under the shifting accents help the ear find the bar.
+## Chosen (ru)
+Куплеты в миноре (соль минор), он звучит немного лукаво. Середина переходит в его светлого близнеца, си-бемоль мажор:
+ноты те же, настроение другое. Последние аккорды середины возвращают в минор. Последний аккорд минорный с одной добавленной
+нотой, поэтому конец мягкий и чуть дымный.
 
-**Why this one.** Minor gives the strut an edge, and the bridge brightens without new sharps or flats.
+## Why (en)
+A strutting rhythm needs a bit of edge, and minor gives it. The bright middle feels like opening a window, and the return to
+minor feels like coming home.
 
-**What the alternative changes in the sound.** Major A sections turn the wink into cheerfulness. Neither alternative is
-saved as data: both need a different melody, so they are not a one-thing change.
+## Why (ru)
+Походке с пританцовкой нужна дерзость, её даёт минор. Светлая середина похожа на открытое окно, а возвращение в минор на
+дорогу домой.
+
+## Alternatives (en)
+- The whole song in major — sunnier and friendlier, but the middle would no longer change the light
+- One chord held under the shifting rhythm — more hypnotic, but the ear loses count of the beat, because moving chords help it keep its place
+
+## Alternatives (ru)
+- Вся песня в мажоре — солнечнее и приветливее, но середина уже не меняла бы свет
+- Один аккорд под всем сдвинутым ритмом — гипнотичнее, но ухо теряет счёт: смена аккордов помогает не сбиться

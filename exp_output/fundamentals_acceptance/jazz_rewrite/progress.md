@@ -6,3 +6,4 @@
 - Draft 2 (eight 4-bar lines): only the bridge skeleton fails. Archived.
 - Draft 3 = `jazz_ru_v2`: all validators and hard rules pass. Square contrast version built from the same tables.
 - Score stage run for both, no audio. rhythm.md, steps/ and report.md written after the drafts, from the working notes.
+- Fix round after lyric review 1: v3 words, two tune changes, square version, all checks rerun, step files bilingual.

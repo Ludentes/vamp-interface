@@ -1,14 +1,34 @@
-# Step: idea and form
+# Idea and form (en)
+# Идея и форма (ru)
 
-**Chosen.** 32 bars, AABA. Each 4-bar line is a two-bar statement that slips off the beat plus a two-bar square answer.
-One picture per section: put down the remotes; the light follows your steps; the network drops and nothing stops; who
-watches at night? Umka is named once, as the answer to that question, in the last line.
+## Chosen (en)
+A one-minute song in four parts: a verse, the same tune with new words, a contrasting middle, and the verse again.
+Each part shows one picture. Staff are told to put down the remotes and the flash drives. A guest walks in and the showcase lights up.
+The network drops and nobody notices. In the last part it is morning, guests are coming, and Umka wakes the museum.
+The last part opens with the very first words, «Бросьте пульты, бросьте флешки».
+Umka is named once, in the last line.
 
-**Alternatives**
-- Sixteen 2-bar lines (saved: `drafts/draft1_two_bar_lines/`). Same rhythm, but the checker heard 15 of 16 lines as fragments.
-- Name Umka in every section. Rejected: it becomes a jingle, and the closing riddle loses its answer.
+## Chosen (ru)
+Песня на минуту из четырёх частей: куплет, та же мелодия с новыми словами, непохожая середина и снова куплет.
+В каждой части одна картинка. Сотрудникам говорят бросить пульты и флешки. Входит гость, и витрина загорается.
+Пропадает связь, и никто этого не замечает. В конце утро, скоро гости, и Умка будит музей.
+Последняя часть начинается теми же словами, что и песня: «Бросьте пульты, бросьте флешки».
+Умка назван один раз, в последней строке.
 
-**Why this one.** Statement and answer is what makes the shifted accents readable: the ear needs the square half.
+## Why (en)
+A listener needs something to come back to. The returning first words are easy to remember, and the ending answers them: the
+rush at the start becomes a quiet coffee at the end.
 
-**What the alternative changes in the sound.** With 2-bar lines the music halts every four seconds; with 4-bar lines the
-first half leans into the second.
+## Why (ru)
+Слушателю нужно к чему-то вернуться. Повтор первых слов легко запомнить, а конец на них отвечает: беготня в начале
+сменяется спокойным кофе в конце.
+
+## Alternatives (en)
+- New words at the start of every part — this was the previous version; nothing came back, so there was nothing to hum afterwards
+- Twice as many lines, each half as long — the music stopped every four seconds and the lines sounded like scraps
+- Umka named in every part — it starts to sound like a jingle, and the last line loses its surprise
+
+## Alternatives (ru)
+- Новые слова в начале каждой части — так было в прошлой версии; ничего не возвращалось, и напеть было нечего
+- Вдвое больше строк, каждая вдвое короче — музыка останавливалась каждые четыре секунды, строки звучали обрывками
+- Назвать Умку в каждой части — получается рекламная песенка, и последняя строка уже не удивляет

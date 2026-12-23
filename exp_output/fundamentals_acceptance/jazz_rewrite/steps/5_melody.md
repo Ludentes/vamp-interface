@@ -1,16 +1,32 @@
-# Step: melody
+# Melody (en)
+# Мелодия (ru)
 
-**Chosen.** A falling two-note figure, high on the accent and low after it, restated at new heights while the accent
-slips (Bb-G, D-Bb, C-A, Bb-A). The first answer climbs to D and asks; the second walks down C-Bb-A-G and closes. The
-bridge moves by step (D-C-D-F), then repeats the shape a step higher up to G, the top note, on «замЕтит» and «открЫтые».
-Range one octave, G4 to G5 as written; with `--tessitura 67` it is sung E4 to E5.
+## Chosen (en)
+A tiny figure of two notes, high then low, repeated at different heights while the rhythm shifts under it. The first
+line of a verse climbs at the end, like a question. The second walks down to the home note, like an answer. The middle moves in small steps
+and reaches the song's highest note twice, on «замЕтит» and «распАхнуты».
+The final note is now as short as the other line endings.
 
-**Alternatives**
-- First answer ending on A (`drafts/draft1_two_bar_lines/`): it sank where the words list good news.
-- Bridge second half falling from G straight away (`drafts/draft2_bridge_leaps/`): a sixth's jump between phrases, and
-  the top note on an unstressed or weak word.
+## Chosen (ru)
+Маленькая фигура из двух нот, высокая и низкая, повторяется на разной высоте, пока ритм под ней сдвигается. Первая строка
+куплета в конце поднимается, как вопрос. Вторая спускается к главной ноте, как ответ. Середина идёт небольшими шагами и дважды
+доходит до самой высокой ноты, на словах «замЕтит» и «распАхнуты».
+Последняя нота теперь такая же короткая, как концы других строк.
 
-**Why this one.** The figure is simple enough that the ear follows the moving accent, not the notes. Most notes stay on
-the bottom three pitches because no sung note may fall below E4 at the chosen height.
+## Why (en)
+When the tune is simple, the ear can follow the moving rhythm. Most notes stay close together and fairly low in the song's range, near the
+pitch of talking.
 
-**What the alternative changes in the sound.** The older bridge starts at its peak and deflates; this one grows.
+## Why (ru)
+Когда мелодия простая, ухо успевает следить за подвижным ритмом. Почти все ноты лежат рядом и в нижней части диапазона
+песни, близко к обычной речи.
+
+## Alternatives (en)
+- Start the second half of the middle on its highest note — the tune peaks at once and then sinks; now it grows towards the top
+- Let the first line of a verse sink at the end — good news sounded tired
+- Hold the last note longer — grander, but this listener dislikes long vowels
+
+## Alternatives (ru)
+- Начать вторую половину середины с самой высокой ноты — мелодия сразу на вершине и дальше сдувается; теперь она к ней растёт
+- Опустить конец первой строки куплета — хорошая новость звучала устало
+- Тянуть последнюю ноту дольше — торжественнее, но этот слушатель не любит долгих гласных
