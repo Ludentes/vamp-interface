@@ -5,7 +5,7 @@ import { faults } from "./faults";
 
 // The real site, with nothing replaced, used as a visitor would.
 const screens = fileURLToPath(new URL("../test-results/screens/final/", import.meta.url));
-const SONG = "umka-jazz";
+const SONG = { en: "umka-jazz-en", ru: "umka-jazz" };
 const WORD = {
   en: { play: "Play", pause: "Pause", names: "Show chord names", listen: /^Listen: /, bar: /^Bar/, more: "Read more", whole: "Play the whole song", fromStart: "Play the whole song from the start", firstBar: /^Bar 1 of /, answer: "Show the answer", hideAnswer: "Hide the answer", stop: /^Pause: / },
   ru: { play: "Играть", pause: "Пауза", names: "Показать названия аккордов", listen: /^Послушать: /, bar: /^Такт/, more: "Подробнее", whole: "Играть всю песню", fromStart: "Сыграть всю песню сначала", firstBar: /^Такт 1 из /, answer: "Показать ответ", hideAnswer: "Скрыть ответ", stop: /^Пауза: / },
@@ -39,16 +39,17 @@ async function everyPage(page: Page, found: Set<string>) {
 
 test("the browser tab is named in the page's language, on every page", async ({ page }) => {
   const { errors } = await visit(page, "en");
-  const pages = [
+  const pages: [string, string, string][] = [
     ["/", "Music theory playground", "Теория музыки на слух"],
     ["/#/lesson/dominant", "The chord before the end | Music theory playground", "Аккорд перед концом | Теория музыки на слух"],
-    [`/#/song/${SONG}`, "The museum wakes | Music theory playground", "Музей просыпается | Теория музыки на слух"],
+    [`/#/song/${SONG.en}`, "The museum wakes | Music theory playground", "Музей просыпается | Теория музыки на слух"],
+    [`/#/song/${SONG.ru}`, "The museum wakes | Music theory playground", "Музей просыпается | Теория музыки на слух"],
   ];
   for (const [url, en, ru] of pages) {
     await page.goto(url);
     await expect(page).toHaveTitle(en);
-    // The only song so far is the Russian one, and the English page says so.
-    await expect(page.getByText("The song is sung in Russian.")).toHaveCount(1);
+    // Each language has its own song, and either song's address opens the one of the page's language.
+    await expect(page.getByText("The song is sung in Russian.")).toHaveCount(0);
     await page.getByRole("button", { name: "Русский" }).click();
     await expect(page).toHaveTitle(ru);
     await page.getByRole("button", { name: "English" }).click();
@@ -64,7 +65,7 @@ for (const lang of ["en", "ru"] as const) {
     await page.goto("/");
     await expect(page.locator('a[href="#/lesson/syncopation"]')).toBeVisible();
     await shot("home");
-    await page.locator(`a[href="#/song/${SONG}"]`).click();
+    await page.locator(`a[href="#/song/${SONG[lang]}"]`).click();
     const play = page.locator("section[aria-labelledby=whole-song] button.rounded-full");
     await expect(play).toBeEnabled({ timeout: 20_000 });
     await page.evaluate(() => document.fonts.ready);

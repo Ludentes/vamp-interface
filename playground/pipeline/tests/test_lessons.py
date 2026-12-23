@@ -46,7 +46,9 @@ def test_every_claim_resolves(name):
 
 @pytest.mark.parametrize("name", LESSONS)
 def test_texts_are_in_both_languages_without_numerals_or_a_false_promise(name):
-    for text in texts(lesson(name)):
+    data = lesson(name)
+    assert data.pop("song") == {"en": "umka-jazz-en", "ru": "umka-jazz"}              # ids, not texts
+    for text in texts(data):
         assert text["en"].strip() and re.search("[а-яё]", text["ru"], re.I)
         both = text["en"] + text["ru"]
         assert not re.search(r"\b(V7|IV|ii|I)\b(?!')", text["ru"])

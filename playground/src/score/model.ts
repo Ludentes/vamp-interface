@@ -56,6 +56,7 @@ export function pageStart(q: number, perBar: number, anchorQ: number): number {
 
 /** Quarters a letter takes where the score is narrowest (about 36-42 px to a quarter), and the space kept. */
 const LETTER_Q = 0.23;
+const WIDE_LETTER_Q = 0.35;
 const SPACE_Q = 0.1;
 
 /**
@@ -65,7 +66,7 @@ const SPACE_Q = 0.1;
 export function syllableRows<T extends { onset_q: number; syllable: string }>(items: T[], from: number, length: number) {
   const ends: number[] = [-Infinity, -Infinity, -Infinity];
   return items.map((item) => {
-    const width = [...item.syllable].length * LETTER_Q;
+    const width = [...item.syllable].reduce((sum, c) => sum + (/[mw]/i.test(c) ? WIDE_LETTER_Q : LETTER_Q), 0);
     const at = Math.max(from, Math.min(item.onset_q, from + length - width));
     let row = ends.findIndex((end) => at >= end + SPACE_Q);
     if (row < 0) row = ends.indexOf(Math.min(...ends));

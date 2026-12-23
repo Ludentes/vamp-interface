@@ -65,11 +65,15 @@ describe("parseLesson", () => {
 
   it.each(lessons)("%s: has the right shape and every claim holds for its song", (_name, data) => {
     const lesson: Lesson = parseLesson(data);
-    const song = parseSong(JSON.parse(readFileSync(path(`../../public/songs/${lesson.song}/song.json`), "utf8")));
-    for (const id of lesson.variants) expect(song.variants.map((v) => v.id)).toContain(id);
-    expect(lesson.focus_bars[1]).toBeLessThanOrEqual(song.bars);
-    for (const claim of lesson.explanation.flatMap((block) => block.claims ?? [])) {
-      expect(resolve(song, claim.from), claim.from).toEqual(claim.value);
+    const ids = typeof lesson.song === "string" ? [lesson.song] : Object.values(lesson.song);
+    expect(ids.length).toBeGreaterThan(0);
+    for (const songId of ids) {
+      const song = parseSong(JSON.parse(readFileSync(path(`../../public/songs/${songId}/song.json`), "utf8")));
+      for (const id of lesson.variants) expect(song.variants.map((v) => v.id)).toContain(id);
+      expect(lesson.focus_bars[1]).toBeLessThanOrEqual(song.bars);
+      for (const claim of lesson.explanation.flatMap((block) => block.claims ?? [])) {
+        expect(resolve(song, claim.from), `${songId} ${claim.from}`).toEqual(claim.value);
+      }
     }
   });
 });

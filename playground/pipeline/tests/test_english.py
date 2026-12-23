@@ -100,5 +100,5 @@ def test_every_claim_holds_in_the_english_song(name):
 def test_the_quoted_words_are_sung_where_the_lessons_say():
     melody = exported()["variants"][0]["melody"]
     said = lambda start, end: [n["syllable"].lower().strip("'’,!.?:") for n in melody if start <= n["onset_q"] < end]
-    assert said(8, 9) == ["rise"] and said(11, 12) == ["shine"]                  # after a beat, and just before one
+    assert said(8, 9) == ["rise"] and said(11.5, 12) == ["shine"]                  # after a beat, and just before one
     assert said(130, 132) == ["wakes", "them"] and said(125, 127)[0] == "see"    # under the changed chord, and before

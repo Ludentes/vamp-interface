@@ -61,6 +61,8 @@ describe("the score model", () => {
     expect(rows(8, [0, "вплан"], [1, "ше"]).map((r) => r.row)).toEqual([0, 1]);
     expect(rows(8, [0, "всё"], [1, "во"]).map((r) => r.row)).toEqual([0, 0]);
     expect(rows(8, [0, "мы"], [0.4, "вхо"], [0.8, "дим"]).map((r) => r.row)).toEqual([0, 1, 0]);
+    // An m is wider than the average letter ("um" and "Shine" touched in the English song).
+    expect(rows(8, [3.044, "um"], [3.6335, "Shine"]).map((r) => r.row)).toEqual([0, 1]);
     // Both lines taken: a third.
     expect(rows(8, [0, "брось"], [0.4, "флеш"], [0.8, "ки"]).map((r) => r.row)).toEqual([0, 1, 2]);
   });

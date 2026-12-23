@@ -113,6 +113,10 @@ Press **Русский** at the top right and go through both lessons and the so
 
 - Every sentence reads as written by a Russian speaker. Mark any that sounds translated.
 - No English is left over.
+- The song changes with the language: English pages play the English-sung song, Russian pages the Russian one. Switching
+  stops the sound and keeps you on the same page.
+- In the finished English recording, the name should be sung "OOM-ka" and the word "mu-SE-um". No check of ours can tell;
+  only your ears can.
 - Long words do not spill out of buttons.
 
 ## Known before you start
