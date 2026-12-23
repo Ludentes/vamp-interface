@@ -58,6 +58,59 @@ export const STEP_LINES: Record<string, Record<string, Text & { from: string }>>
       ru: "Песню исполнила музыкальная модель; из дублей выбрали один.",
     },
   },
+  // Sung in English, and read only on the English page: the Russian page plays the Russian song.
+  "umka-jazz-en": {
+    idea_and_form: {
+      from: "the same tune with new words, a different middle",
+      en: "A museum wakes up for its guests with the Umka system: a verse, new words to the same tune, a different middle, the verse again.",
+      ru: "A museum wakes up for its guests with the Umka system: a verse, new words to the same tune, a different middle, the verse again.",
+    },
+    key_and_chords: {
+      from: "The verses are in E minor",
+      en: "Verses in E minor, the middle in G major.",
+      ru: "Verses in E minor, the middle in G major.",
+    },
+    rhythm_picture: {
+      from: "somewhere new each time",
+      en: "Swing, with a strong syllable that keeps moving in the first half of each verse line.",
+      ru: "Swing, with a strong syllable that keeps moving in the first half of each verse line.",
+    },
+    lyrics: {
+      from: "Short phrases, the way people talk",
+      en: "Short spoken phrases, fitted to a rhythm that was already decided.",
+      ru: "Short spoken phrases, fitted to a rhythm that was already decided.",
+    },
+    melody: {
+      from: "two notes, high then low",
+      en: "A tune built from pairs of notes: first a high one, then a low one.",
+      ru: "A tune built from pairs of notes: first a high one, then a low one.",
+    },
+    checks: {
+      from: "a computer went through the written song",
+      en: "A computer checked the written song syllable by syllable before anyone sang.",
+      ru: "A computer checked the written song syllable by syllable before anyone sang.",
+    },
+    band: {
+      from: "a piano and drums",
+      en: "A small swing band: piano and drums.",
+      ru: "A small swing band: piano and drums.",
+    },
+    voice: {
+      from: "A synthetic singer",
+      en: "A synthetic singer: a sketch, not a performance.",
+      ru: "A synthetic singer: a sketch, not a performance.",
+    },
+    sung_guide: {
+      from: "The synthetic voice and the band mixed together",
+      en: "The synthetic voice and the band together: the song as written.",
+      ru: "The synthetic voice and the band together: the song as written.",
+    },
+    recording: {
+      from: "one of them was chosen",
+      en: "A music model performed the song; one of its takes was chosen.",
+      ru: "A music model performed the song; one of its takes was chosen.",
+    },
+  },
 };
 
 const firstSentence = (text: string) => {
