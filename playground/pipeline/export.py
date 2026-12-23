@@ -113,6 +113,14 @@ def _gates(spec: Spec) -> set[str]:
     return {name for name, why in gates(spec).items() if why}
 
 
+_SOLFEGE = dict(zip("CDEFGAB", ("до", "ре", "ми", "фа", "соль", "ля", "си")))
+
+
+def _solfege(name: str) -> str:
+    """A note's letter name as a Russian reader says it: F# -> фа-диез."""
+    return _SOLFEGE[name[0]] + {"#": "-диез", "b": "-бемоль", "-": "-бемоль"}.get(name[1:2], "")
+
+
 def _checks(built: Spec, original: Spec) -> list[dict]:
     """What the composer's gates and the rub rule say, on the built song (the page's key and bar numbers). `new`:
     the original does not have it."""
@@ -124,7 +132,7 @@ def _checks(built: Spec, original: Spec) -> list[dict]:
         bar = next(k for k, (s, l, _) in enumerate(built.bars) if s - 1e-9 <= at < s + l - 1e-9) + 1
         name = re.sub(r"-?\d+$", "", built.key_at(at).spell(built.notes[i].pitch))
         out.append(_text(f"Bar {bar}: the sung {name} rubs against the chord {chord.symbol}.",
-                         f"Такт {bar}: спетая нота {name} царапает аккорд {chord.symbol}.")
+                         f"Такт {bar}: спетая нота {_solfege(name)} спорит с аккордом {chord.symbol}.")
                    | {"new": (i, chord.symbol) not in had_rubs})
     return out
 

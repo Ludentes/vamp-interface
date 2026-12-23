@@ -3,6 +3,9 @@
 For someone who does not write code. You need headphones and Google Chrome. It takes about fifteen minutes.
 Nothing here is on the internet: the page runs on this computer.
 
+The guide gives the English button names. If your Chrome is set to Russian, the site opens in Russian by itself: press
+**English** at the top right first, and check the Russian afterwards (see *Russian*).
+
 ## Starting it
 
 Open a terminal and paste these lines:
@@ -17,8 +20,9 @@ pnpm preview
 The last line prints an address, usually `http://localhost:4173`. Open it in Chrome. Leave the terminal open; press
 Ctrl+C there when you are done.
 
-If the page opens but says a song could not be loaded, the audio has not been made on this computer. Run this once,
-then start again:
+If the page opens but says a song could not be loaded, the audio has not been made on this computer. Making it needs
+the sung builds and the finished recording, which are not in git: they are only on the computer where the song was made.
+There, run this once, then start again:
 
 ```bash
 cd ~/w/vamp-interface
@@ -34,16 +38,22 @@ Do this for each of the two lessons.
 3. Press **Play**. A short piece of the song repeats. Press **B** (and **C**) while it plays: the music carries on
    from the same place, without a restart, a click or a jump.
 4. Pick an answer. No answer is marked right or wrong. A reply about your choice appears, then the names of the
-   versions, the explanation, the score and the term.
-5. In the score, press **Show chord names** and hide them again.
-6. Under **Change it yourself**, press each button: the whole song plays from the start in that version.
-7. Follow the link to the song step by step.
+   versions, the score, the explanation and the term. On a narrow screen **Read more** opens the rest of the
+   explanation.
+5. In the dominant lesson press **Show chord names**: names such as B7 and Am7 appear. Press **Hide chord names**.
+6. Press **Play the whole song**, once while the loop is playing and once while paused: both times the song starts from
+   the beginning. Then press the button that takes you back to the bars.
+7. Under **Change it yourself**, press each button: the whole song plays from the start in that version.
+8. Under **Try your ear**, choose another version first, then press the button: the song starts from the beginning in
+   version A. **Show the answer** opens the answer and then hides it.
+9. Follow the link to the song step by step.
 
 On the song page:
 
-- Each step has a title, what was chosen and why. **What else was possible** opens a list. The words are
-  for a reader who has not studied music: mark any term that is used before it is explained.
-- Press play on a few steps (chords, rhythm, melody, band, voice, sung guide). Only one thing sounds at a time.
+- Each step shows a title, one line and, for most steps, a player. **Reasons and other options** opens what was
+  chosen, why, and what else was possible. The words are for a reader who has not studied music: mark any term that is
+  used before it is explained.
+- Press play on a few steps (chords, rhythm, melody, band, voice, sung guide, finished recording). Only one thing sounds at a time.
 - At the bottom, play the whole song and switch between the four versions.
 - Type bar numbers under the score and press the loop button.
 
@@ -57,7 +67,9 @@ differ for under a second, under the word «будит». Follow the piano's low
 - C: the home chord is already there on «будит».
 - Is the difference audible to you at all? If you need several tries, write that down: it matters more than anything
   else in this check. In particular, does B sound like the chord before «будит» simply held on?
-- Last step, **Try your ear**: in A, can you count eight places after the introduction where a pull lands on home?
+- Last step, **Try your ear**: in A a pull lands on home eight times after the introduction. Can you catch a few by
+  following the piano's low notes? Do not expect to count exactly eight: some other places sound like arrivals too, and
+  the answer says which.
 
 **Syncopation lesson.** The loop is the first eight bars: two bars of the band alone, then the first line and a half.
 The score shows no chords here.
@@ -75,14 +87,14 @@ Note if voice and band seem out of step with each other.
 
 | Do this | You should see |
 |---|---|
-| Press a version button while the song is still loading | The buttons are greyed out until loading ends |
+| Press a version button while the song is still loading (from the same computer it loads too fast: first press F12, open Network and choose a slow connection) | The buttons are greyed out until loading ends |
 | Play, switch to another browser tab for a minute, come back | Voice and band still together |
 | Move the position slider while the loop is on | Playback stays inside the repeated bars |
 | Press **Skip to the explanation** instead of answering | The explanation appears |
 | Press Space, the keys 1, 2, 3, and the left and right arrows | Play and pause, choose a version, move by a bar |
 | Start a step's player while the whole song plays | The whole song stops |
 | Open an address that does not exist, such as `http://localhost:4173/#/lesson/nothing` | A message, not a blank page |
-| Turn down **Voice** or **Band** under Volume | Only that part gets quieter |
+| Open **Volume** and turn down **Voice volume** or **Band volume** | Only that part gets quieter |
 
 ## Phone
 

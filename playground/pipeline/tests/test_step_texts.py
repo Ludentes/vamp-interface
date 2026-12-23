@@ -78,3 +78,34 @@ def test_the_finished_recording_step_is_ready():
     step = parse_step((make_song.WORK / "final/10_recording.md").read_text(encoding="utf-8"))
     assert step["title"] == {"en": "The finished recording", "ru": "Готовая запись"}
     assert step["why"]["ru"] and 1 <= len(step["alternatives"]) <= 2
+
+
+def test_the_rhythm_step_says_where_the_shifted_syllables_really_land():
+    """The first verse line: 0.6 after a beat, on one, just ahead of one, on one."""
+    stressed = [n["onset_q"] % 1 for n in ORIGINAL["melody"] if n["stressed"]][:4]
+    assert [round(x, 1) for x in stressed] == [0.6, 0.0, 0.6, 0.0]
+    chosen = STEPS["rhythm_picture"]["chosen"]
+    assert "чуть раньше следующего удара" in chosen["ru"] and "just ahead of a beat" in chosen["en"]
+
+
+def test_the_checks_step_promises_nothing_the_page_does_not_show():
+    chosen = STEPS["checks"]["chosen"]
+    assert "by the score" not in chosen["en"] and "у нот" not in chosen["ru"]
+
+
+def test_the_rubs_name_notes_in_the_readers_language():
+    ru = [c["ru"] for v in SONG["variants"] for c in v["checks"]]
+    assert ru and not any(re.search(r"нота [A-G]|царапает", t) for t in ru)
+
+
+def test_the_song_page_names_the_versions_as_the_lessons_do():
+    for name, at in (("dominant", 1), ("dominant", 2), ("syncopation", 1)):
+        lesson = json.loads((PUBLIC / f"lessons/{name}.json").read_text(encoding="utf-8"))
+        label = next(v for v in SONG["variants"] if v["id"] == lesson["variants"][at])["label"]
+        assert label == lesson["labels"][at]
+
+
+def test_a_checkout_without_the_sung_builds_says_so_and_stops(tmp_path, monkeypatch):
+    monkeypatch.setattr(make_song, "BASE", tmp_path / "nowhere")
+    with pytest.raises(SystemExit, match="only on the computer where the song was made"):
+        make_song.main([])

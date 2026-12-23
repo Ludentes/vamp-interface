@@ -85,7 +85,28 @@ def test_after_the_intro_home_is_reached_by_a_pull_eight_times():
     arrivals = [b["onset_q"] for a, b in zip(chords, chords[1:])
                 if a["plain"]["en"] == "pull home" and b["plain"]["en"] == "home" and b["onset_q"] >= 8]
     check = lesson("dominant")["check"]
-    assert len(arrivals) == 8 and "eight" in check["en"] and "восемь" in check["ru"]
+    assert len(arrivals) == 8 and "eight" in check["en"].lower() and "восемь" in check["ru"].lower()
+    answer = lesson("dominant")["check_answer"]
+    named = [int(n) for n in re.findall(r"\d+", answer["ru"].split(".")[0])]
+    assert named == [int(t // 4) + 1 for t in arrivals]
+
+
+def test_the_places_that_sound_like_arrivals_but_are_not_counted_are_explained():
+    """D7 to Gmaj7 outside the middle pull, and the last chord is reached from the subdominant."""
+    chords = SONG["variants"][0]["chords"]
+    stops = [int(b["onset_q"] // 4) + 1 for a, b in zip(chords, chords[1:])
+             if a["symbol"] == "D7" and b["symbol"] == "Gmaj7" and b["plain"]["en"] == "colour"]
+    last = int(chords[-1]["onset_q"] // 4) + 1
+    answer = lesson("dominant")["check_answer"]
+    assert stops == [6, 14, 30] and last == 36 and chords[-2]["function"] == "S"
+    assert "6, 14 и 30" in answer["ru"] and "6, 14 and 30" in answer["en"] and "36" in answer["ru"] + answer["en"]
+
+
+def test_no_russian_sentence_starts_with_a_bare_version_letter():
+    """«В B» reads as «В В» on screen."""
+    for name in LESSONS:
+        for text in texts(lesson(name)):
+            assert not re.search(r"(^|[.!?:] )В [ABC]\b", text["ru"]), text["ru"]
 
 
 @pytest.mark.parametrize("name", LESSONS)

@@ -58,11 +58,11 @@ def variants() -> list[dict]:
     original = export_variant(built("original", copies["original"], BASE), LEAD, OUT, "original",
                               _label("As written", "Как написано"), {})
     square = export_variant(built("square", copies["square"], SQUARE_BUILD), SQUARE, OUT, "square",
-                            _label("Stresses on the beat", "Ударения точно в долю"),
+                            _label("All stresses on beats", "Все ударения на долях"),
                             {"decision": "rhythm", "from": "off the beat", "to": "on the beat"}, original_lead=LEAD)
     out = [original, square]
-    for to, name, label in (("IV", "dominant-iv", _label("Home, gently", "Домой мягко")),
-                            ("I", "dominant-i", _label("Home early", "Дом раньше времени"))):
+    for to, name, label in (("IV", "dominant-iv", _label("No strong pull (subdominant)", "Без сильной тяги (субдоминанта)")),
+                            ("I", "dominant-i", _label("Home comes early", "Дом раньше времени"))):
         lead = drafts / f"jazz_ru_v5_{name.replace('-', '_')}.lead"
         lead.write_text(with_dominant(text, to), encoding="utf-8")
         out.append(export_variant(built(name, lead, BASE), lead, OUT, name, label,
@@ -88,7 +88,15 @@ def recording(given: str | None, work: Path = WORK) -> Path | None:
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description="export the lessons' song")
     parser.add_argument("--recording", help="audio of the finished recording: adds the last step")
-    take = recording(parser.parse_args(argv).recording)
+    given = parser.parse_args(argv).recording
+    try:
+        take = recording(given)
+        for build_dir in (BASE, SQUARE_BUILD):
+            if not (build_dir / "audio/vocal_dry.wav").is_file():
+                raise FileNotFoundError(f"no sung build at {build_dir}")
+    except FileNotFoundError as e:
+        raise SystemExit(f"make_song: {e}\nThe export needs the sung builds and the finished recording. They are not in "
+                         "git: they are only on the computer where the song was made.") from None
     made = variants()
     original = made[0]
     own = WORK / "builds/original"
