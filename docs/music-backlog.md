@@ -21,7 +21,7 @@ when it is done.
      alignment. Re-drafted at 90 bpm: 0.69, 1 line skipped (`spike_blues_tempo`), short of the bar. Next: a
      denser blues line (more syllables, or a 2-bar vocal phrase plus a 2-bar fill), and a composer gate warning above
      11 s per sung line or below 1.0 notes/s.
-  3. Jazz line 5 stress (see below).
+  3. Jazz: line 5 stress fixed (2026-12-23), then the whole song rejected by ear; rewrite text and rhythm (see below).
   4. Re-make the blues and jazz finals with the adopted recipe and build the listening pack (`scripts/make_pairs.py`).
   5. Record the GPU acceptance tasks 45/48/51 in the ledger and finish the branch.
 - **Second GPU for covers: the .25 shard (Kirill, 2026-12-22): ready.** The driver is
@@ -35,7 +35,9 @@ when it is done.
 
 ## Next for covers
 
-- **Jazz line 5 stress (2026-12-22):** after the «Пропа́ла» stress fix the jazz draft's melody puts one stressed syllable on a weak beat (text stress_fit 1.0 → 0.95); recompose that line or accept.
+- **Rewrite jazz, then blues, rhythm-first (2026-12-23):** Kirill's verdict; rules in
+  `docs/research/2026-12-23-long-vowels-and-barks.md`. After one passes by ear: composer validators for syllable length
+  in seconds and for lone short pickups; a dropout check in `picks.py`.
 - **Guide clearance by construction (2026-12-22, built in 55f26a40; jazz GPU check in `exp_output/fundamentals_acceptance/spike_carve/`):** guide.py carves the band under the voice per time-frequency cell (margin about 10 dB) and gates voice-vs-band at 300–3400 Hz and 3–8 kHz on sung windows; design in `2026-12-22-ace-cover-input-math.md`, *Preventing overlaps in future guides*.
 - **Band-guide word loss: input-channel curves (2026-12-22, `docs/research/2026-12-22-ace-cover-input-math.md`).** In order:
   (1) channel-split 2×2 on jazz (codes from voice or band × start latent from voice or band) to find which channel loses

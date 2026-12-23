@@ -1,0 +1,50 @@
+---
+status: live
+topic: music-generation
+---
+
+# Long vowels, barks and dropouts: the jazz listening verdict (2026-12-23)
+
+Kirill on `exp_output/fundamentals_acceptance/listen_jazz_groove/`:
+- A (voice-only guide): "19th second full loss of audio is very strange. Generally mediocre but this is more about how
+  words sound and general rythm for this."
+- B (band guide, vocal +4 dB): "several barking sounrd (literal barks). For exampl on 0:34"
+- C (same take as made): "also has barks. General long vowels are not good. We need to fully rewrite text and more
+  importantly chnage the rythm picture."
+
+So none of the three guide types rescues this song. The words-against-groove question is parked: the song itself is
+rewritten first.
+
+## What the measurements say
+
+**Long syllables** (from the `.lead` drafts, ties included):
+
+| Song | Median syllable | Longest | Share of sung time on syllables > 1 s | Voice-only (modal: band) K=3 recall |
+|---|---|---|---|---|
+| Modal | 0.62 s | 0.94 s | 0 % | 0.95 |
+| Jazz | 0.75 s | 4.0 s | 69 % | 0.81 |
+| Blues (60 bpm) | 1.0 s | 3.5 s | 65 % | 0.49 |
+
+Three songs are a pattern and not a proof, but the ear and the word scores agree. It also gives a second reading of the
+blues result: a faster tempo shortened the held syllables as well as the lines, so "line too slow" and "syllables too
+long" are not separated yet.
+
+**The bark at 0:34** is in our guide. "Про-" is a lone eighth (0.25 s) after a rest and before the closed "п". In the
+guide its 0.1 s levels go −40, −12, −44 dB, and ACE copies the shape. Every line of this draft opens with the same
+figure: rest, one eighth at full level, then a long hold. Checked at 0:34 only; the other barks are assumed to be the
+same figure.
+
+**The dropout at 0:19** is a silence copied from the voice-only guide (`diagnosis_recall/dropouts.py`): four in that
+take, and dropouts in 2 of the 8 voice-only takes. The take was picked on word recall alone; the picks need a dropout
+check.
+
+## Rules for the next drafts (first values, to be calibrated by ear)
+
+- No syllable longer than about 1 s; a line's last syllable is at most about 1.2 s.
+- No lone short note between a rest and a long note. A pickup is at least two syllables, or it leads into a note at most
+  about 3 times its length.
+- More syllables, in speech-like groups: about 2–4 per second inside a phrase.
+- Length comes from more words or from band bars, never from a stretched vowel.
+- Rank takes with a dropout check as well as word recall.
+
+Once a rewritten song passes by ear, these become composer validators in seconds, not beats, so they hold at any tempo.

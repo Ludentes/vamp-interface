@@ -378,3 +378,6 @@ CLAUDE.md for now.)
   types, instrumental sections, dynamics, modulation within a section, melody craft and an ACE line-density gate.
   Estimates: trance 2–3 days for a vocal song, metal 3–4 days plus a male range, hip-hop about 1 week plus a
   guide-voice spike. The bottleneck is now the guide voice and ACE acceptance per style, not theory.
+- **Long vowels and barks (2026-12-23, `2026-12-23-long-vowels-and-barks.md`):** Kirill rejected all three jazz takes:
+  long vowels, barks, a dropout. 69 % of the jazz's sung time is on syllables over 1 s (blues 65 %, modal 0 %). The bark
+  checked is a lone loud eighth in our own guide. Songs are rewritten rhythm-first; the guide question is parked.
