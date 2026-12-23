@@ -10,7 +10,7 @@ def test_run_record_lists_checksums_and_missing_files(tmp_path):
     (steps / "02-chords.md").write_text(
         "# Chords\n\n## Chosen\nii-V-I\n\n## Chosen (ru)\nii-V-I по-русски\n\n## Why\nIt pulls home.\n\n"
         "## Alternatives\n- IV — no pull\n- I — already home\n")
-    (steps / "01-idea.md").write_text("# Idea\n\nA museum at night.\n")
+    (steps / "01-idea.md").write_text("# Idea\n\n## Chosen\nA museum at night.\n\n## Why\nQuiet.\n")
     audio = tmp_path / "chords.m4a"
     audio.write_bytes(b"abc")
     meta = {"title": "T", "language": "ru", "style": "jazz_standard", "key": "Eb", "bpm": 120, "metre": "4/4",

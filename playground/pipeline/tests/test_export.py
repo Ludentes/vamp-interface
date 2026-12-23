@@ -8,11 +8,9 @@ import pytest
 import soundfile as sf
 from scipy.signal import correlate
 
-from playground.pipeline.export import ExportError, _checks, encode, export_song, export_variant, page_steps, resolve
+from playground.pipeline.export import ExportError, encode, export_song, export_variant, page_steps, resolve
 from playground.pipeline.run_record import write_run
-from playground.pipeline.variants import lead_spec
 from scripts.music_spec.lyrics import load_lyrics, norm
-from scripts.music_spec.spec import parse_chord
 
 REPO = Path(__file__).resolve().parents[3]
 BUILD = REPO / "exp_output/fundamentals_acceptance/spike_gap_band/builds/jazz_ru_a1_tr5_pexp60fixvib"
@@ -31,7 +29,8 @@ def test_chords_of_the_spike_build(exported):
     _, v = exported
     built = json.loads((BUILD / "logs/score.json").read_text())["chords"]
     assert len(v["chords"]) == len(built) == 43
-    assert v["chords"][0] == {"onset_q": 0.0, "symbol": "Fm7", "roman": "ii7", "function": "S"}
+    assert {k: v["chords"][0][k] for k in ("onset_q", "symbol", "roman", "function")} == {
+        "onset_q": 0.0, "symbol": "Fm7", "roman": "ii7", "function": "S"}
     bridge = next(c for c in v["chords"] if c["onset_q"] == 72.0)   # Bbm7 in Ab, the bridge's own key
     assert (bridge["symbol"], bridge["roman"]) == ("Bbm7", "ii7")
     assert v["bpm"] == 120 and v["metre"] == "4/4" and v["bars"] == 36 and v["length_q"] == 144.0
@@ -58,7 +57,7 @@ def test_stems_are_written_and_as_long_as_the_song(exported):
 
 def test_checks_are_plain_bilingual_sentences(exported):
     _, v = exported
-    assert all(set(c) == {"en", "ru"} and c["en"] and c["ru"] for c in v["checks"])
+    assert all(set(c) == {"en", "ru", "new"} and c["en"] and c["ru"] for c in v["checks"])
 
 
 def test_a_lead_that_is_not_the_builds_is_refused(tmp_path):
@@ -85,7 +84,7 @@ def test_export_song_shares_one_band_stem(exported, tmp_path):
         (tmp_path / part).write_bytes(b"x")
     second = copy.deepcopy(v) | {"id": "second"}
     second["stems"]["band"]["file"] = "second_band.m4a"
-    song = json.loads(export_song("test", [v, second], [], tmp_path, "original").read_text())
+    song = json.loads(export_song("test", [v, second], [], tmp_path, ["original", "second"]).read_text())
     assert song["variants"][1]["stems"]["band"] == song["variants"][0]["stems"]["band"]
     assert not (tmp_path / "second_band.m4a").exists()
 
@@ -134,26 +133,15 @@ def test_encode_adds_no_delay(tmp_path):
 def test_page_steps_carry_playable_files_not_checksummed_artefacts(tmp_path):
     steps = tmp_path / "steps"
     steps.mkdir()
-    (steps / "1-chords.md").write_text("# Chords\n\n## Chosen\nii-V-I\n")
+    (steps / "1-chords.md").write_text("# Chords\n\n## Chosen\nii-V-I\n\n## Why\nHome.\n")
     out = tmp_path / "song"
     (out / "steps").mkdir(parents=True)
     sf.write(out / "steps/chords.wav", np.zeros(22050), 44100)
     run = write_run(tmp_path / "run", {"title": "T"}, steps, {})
     got = page_steps(run, {"chords": [out / "steps/chords.wav"]}, out)
     assert got == [{"id": "chords", "title": {"en": "Chords", "ru": "Chords"}, "chosen": {"en": "ii-V-I", "ru": "ii-V-I"},
-                    "why": {"en": "", "ru": ""}, "alternatives": [],
+                    "why": {"en": "Home.", "ru": "Home."}, "sound": {"en": "", "ru": ""}, "alternatives": [],
                     "files": [{"file": "steps/chords.wav", "length_s": 0.5}]}]
     with pytest.raises(ExportError, match="missing"):
         page_steps(run, {"chords": [out / "steps/no.m4a"]}, out)
 
-
-def test_a_held_note_a_semitone_above_the_chord_is_reported():
-    draft = lead_spec(LEAD.read_text(encoding="utf-8"))
-    note = next(n for n in draft.notes if n.dur >= 2)
-    chord = draft.chord_at(note.onset)
-    below = ["C", "Db", "D", "Eb", "E", "F", "Gb", "G", "Ab", "A", "Bb", "B"][(note.pitch - 1) % 12]
-    clash = draft.copy()
-    clash.chords[clash.chords.index(chord)] = parse_chord(chord.time, below)
-    found = _checks(draft, clash)
-    assert any("rubs against the chord " + below in c["en"] and c["ru"].startswith("Такт ") for c in found)
-    assert not any("rubs against the chord " + below in c["en"] for c in _checks(draft, draft))

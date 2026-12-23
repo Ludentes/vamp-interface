@@ -75,52 +75,95 @@ def _readings(spec: Spec) -> list:
     return [r for _, prog in spec.progressions() for r in prog.readings]
 
 
-def _find(text: str) -> list[tuple[Arrival, int, int, int, str]]:
-    """(arrival, line index, start column, end column, home symbol), one per source chord."""
-    spec, sources = lead_spec(text), _chord_sources(text)
-    if len(sources) != len(spec.chords):
-        raise VariantError(f"cannot locate the chords in the lead: {len(sources)} written, {len(spec.chords)} read")
-    readings, found, seen = _readings(spec), [], set()
+def arrival_indices(spec: Spec) -> list[int]:
+    """Indices in `spec.chords` of each dominant-function chord that is followed by the local tonic. Across a key
+    change the dominant, read in the old key, must also point at the new home's root."""
+    readings, out = _readings(spec), []
     for i, (before, home) in enumerate(zip(readings, readings[1:])):
         if not (before.function == "D" and home.function == "T" and home.degree == 1 and home.alteration == 0):
             continue
-        li, index, start, end = sources[i]
-        if (li, index) in seen:
-            continue
-        seen.add((li, index))
-        key = spec.key_at(spec.chords[i + 1].time).name
-        found.append((Arrival(li + 1, index, before.symbol, home.symbol, key), li, start, end, home.symbol))
-    return found
+        if spec.key_at(spec.chords[i].time) != spec.key_at(spec.chords[i + 1].time):
+            step = (name_pc(before.root) - name_pc(home.root)) % 12   # V, subV, vii
+            if not (step == 7 or (step == 1 and before.quality == "dom")
+                    or (step == 11 and before.quality.startswith("dim"))):
+                continue
+        out.append(i)
+    return out
+
+
+def _run_start(readings: list, i: int) -> int:
+    """The first chord of the unbroken run of the dominant at `i` (`G7 | G7sus4 | G7` is one dominant)."""
+    while i > 0 and readings[i - 1].function == "D" and name_pc(readings[i - 1].root) == name_pc(readings[i].root):
+        i -= 1
+    return i
+
+
+def _passes(sources: list, values: dict[int, object]) -> None:
+    """Refuse when one written chord is read differently in different passes of a repeated section."""
+    by_source: dict = {}
+    for i, src in enumerate(sources):
+        by_source.setdefault(src[:2], set()).add(values.get(i))
+    for (li, _), seen in by_source.items():
+        if len(seen) > 1:
+            raise VariantError(f"the passes of the repeat disagree about the chord on line {li + 1}: "
+                               "it leads home in one and not in another")
+
+
+def _find(text: str):
+    """-> (spec, chord sources, readings, {chord index: Arrival} for every pass)."""
+    spec, sources = lead_spec(text), _chord_sources(text)
+    if len(sources) != len(spec.chords):
+        raise VariantError(f"cannot locate the chords in the lead: {len(sources)} written, {len(spec.chords)} read")
+    readings = _readings(spec)
+    found = {i: Arrival(sources[i][0] + 1, sources[i][1], readings[i].symbol, readings[i + 1].symbol,
+                        spec.key_at(spec.chords[i + 1].time).name) for i in arrival_indices(spec)}
+    _passes(sources, {i: (a.home, a.key) for i, a in found.items()})
+    return spec, sources, readings, found
 
 
 def arrivals(lead_text: str) -> list[Arrival]:
     """Each place where a dominant-function chord is followed by the local tonic. A repeated section is one place
     in the source."""
-    return [f[0] for f in _find(lead_text)]
+    unique = {}
+    for arrival in _find(lead_text)[3].values():
+        unique.setdefault((arrival.line, arrival.chord_index), arrival)
+    return list(unique.values())
 
 
 def _fourth(home: str, key_name: str) -> str:
-    """The subdominant chord with the home chord's colour: maj7 stays maj7, a minor key's m7 stays m7."""
+    """The subdominant chord with the home chord's colour: m7 in a minor key; maj7 in a major one, also before a
+    sixth chord (IV6 and iv6 have the notes of the ii chord). Another colour (triad, blues 7) is kept."""
     key = parse_key(key_name)
     root = re.sub(r"-?\d+$", "", key.spell(60 + (name_pc(key.tonic) + 5) % 12))
+    if key.is_minor_third:
+        return root + "m7"
     quality = re.fullmatch(r"[A-G](?:bb|##|b|#)?(.*?)(?:/.*)?", home).group(1)
-    return root + quality
+    return root + ("maj7" if quality in ("6", "69", "6/9") else quality)
 
 
 def with_dominant(lead_text: str, to: Literal["IV", "I"]) -> str:
-    """The lead with the chord before each arrival home replaced by IV or by the home chord itself."""
+    """The lead with each dominant that leads home (its whole run) replaced by IV or by the home chord itself."""
     if to not in ("IV", "I"):
         raise VariantError(f"dominant can become IV or I, not {to!r}")
-    found = _find(lead_text)
+    _, sources, readings, found = _find(lead_text)
     if not found:
         raise VariantError("no dominant before home in this draft: there is nothing to change")
+    new = {}
+    for i, arrival in found.items():
+        chord = arrival.home if to == "I" else _fourth(arrival.home, arrival.key)
+        for j in range(_run_start(readings, i), i + 1):
+            new[j] = chord
+    _passes(sources, new)
     lines = lead_text.splitlines(keepends=True)
-    # right to left, so earlier columns on a line stay valid
-    for arrival, li, start, end, home in sorted(found, key=lambda f: (f[1], f[2]), reverse=True):
-        new = home if to == "I" else _fourth(home, arrival.key)
-        lines[li] = lines[li][:start] + new + lines[li][end:]
+    edits = {(li, start, end): new[i] for i, (li, _, start, end) in enumerate(sources) if i in new}
+    for (li, start, end), chord in sorted(edits.items(), reverse=True):   # right to left: columns stay valid
+        lines[li] = lines[li][:start] + chord + lines[li][end:]
     out = "".join(lines)
     check_same_except(lead_text, out, "chords")
+    left = arrivals(out)
+    if left:
+        raise VariantError(f"a dominant still leads home after the change: {left[0].before} before {left[0].home} "
+                           f"on line {left[0].line}")
     return out
 
 
@@ -147,6 +190,8 @@ def check_same_except(a: str, b: str, field: Literal["chords", "rhythm"]) -> Non
     _first_difference("section", sec_a, sec_b)
     if field == "chords":
         _first_difference("note or rest (length, pitch, syllable, line)", ev_a, ev_b)
+        if [c.split() for c in chords_a] == [c.split() for c in chords_b]:
+            raise VariantError("the draft is identical to the original: no chord differs")
         return
     _first_difference("chord bar", [c.split() for c in chords_a], [c.split() for c in chords_b])
     sung_a, sung_b = [e for e in ev_a if e[1] is not None], [e for e in ev_b if e[1] is not None]
@@ -156,3 +201,5 @@ def check_same_except(a: str, b: str, field: Literal["chords", "rhythm"]) -> Non
                 raise VariantError(f"{what} of note {i + 1} differs: {x!r} became {y!r}")
     if len(sung_a) != len(sung_b):
         raise VariantError(f"syllable count differs: {len(sung_a)} became {len(sung_b)}")
+    if ev_a == ev_b:
+        raise VariantError("the draft is identical to the original: no onset or length differs")

@@ -52,7 +52,8 @@ def main() -> None:
     original = export_variant(BASE, LEAD, OUT, "original", {"en": "Dominant (V7)", "ru": "Доминанта (V7)"}, {})
     iv = export_variant(build_iv, lead_iv, OUT, "dominant-iv",
                         {"en": "Subdominant (IV)", "ru": "Субдоминанта (IV)"},
-                        {"decision": "dominant", "from": "V", "to": "IV"}, voice_from=original)
+                        {"decision": "dominant", "from": "V", "to": "IV"}, voice_from=original,
+                        original_lead=LEAD)
 
     midi = render_midi_steps(BASE, OUT / "steps")
     master = next((BASE / "final").glob("*.flac"))

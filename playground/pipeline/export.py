@@ -10,20 +10,47 @@ import json
 import re
 import subprocess
 import tempfile
+from dataclasses import replace
 from pathlib import Path
 
 import numpy as np
 import soundfile as sf
 
-from playground.pipeline.variants import lead_spec
+from playground.pipeline.variants import arrival_indices, lead_spec
+from scripts.music_spec.harmony import analyse, name_pc
 from scripts.music_spec.lyrics import norm
 from scripts.music_spec.score_spec import gates
 from scripts.music_spec.spec import Spec
+from scripts.music_spec.styles import get_style
 from scripts.music_symbolic.score import build_song
 
 SHARED = ("bpm", "metre", "sections", "bars", "length_q")   # moved to the top of song.json
 MAX_STEM_BYTES = 3_000_000                                   # per variant, design *When things go wrong*
 RUB_MIN_Q = 1.0                                              # a shorter clash passes by
+
+
+def _text(en: str, ru: str) -> dict[str, str]:
+    return {"en": en, "ru": ru}
+
+
+PLAIN = {"T": _text("home", "дом"), "S": _text("away", "в пути"), "D": _text("pull", "тяга"),
+         "colour": _text("colour", "краска"), "passing": _text("passing", "проходящий"),
+         "embellishing": _text("ornament", "украшение")}
+GATES = {
+    "G0_parse": _text("The song's files disagree about its key, metre or timing.",
+                      "Файлы песни расходятся в тональности, размере или ритме."),
+    "G1_lyrics": _text("The words do not fit the sung notes.", "Слова не ложатся на спетые ноты."),
+    "G2_range": _text("The melody is too wide for one voice.", "Мелодия слишком широка для одного голоса."),
+    "G3_key": _text("Too much of the melody is outside the key and the chords.",
+                    "Слишком много мелодии вне тональности и аккордов."),
+    "G4_chords": _text("Some sung bars have no chord under them.", "Под некоторыми спетыми тактами нет аккорда."),
+    "G5_singable": _text("Part of the line is hard to sing: too fast, too big a jump, or no room to breathe.",
+                         "Часть мелодии трудно спеть: слишком быстро, слишком большой скачок или негде вдохнуть."),
+    "G6_pushes": _text("Too many stressed syllables come ahead of the beat.",
+                       "Слишком много ударных слогов опережают долю."),
+}
+OTHER_GATE = _text("The composer's check of this version found a problem.",
+                   "Проверка композитора нашла в этой версии проблему.")
 
 
 class ExportError(ValueError):
@@ -55,40 +82,82 @@ def _write_stem(sources: list[Path], dst: Path, need_s: float) -> dict:
             if sr != rate or len(y) != len(mix):
                 raise ExportError(f"stems differ in length or rate: {sources}")
             mix = mix + y
+    peak = float(np.abs(mix).max(initial=0.0))
+    if peak > 1.0:
+        raise ExportError(f"stem {sources[0].name} would clip: the sum of {len(sources)} stems peaks at {peak:.2f}")
     length = len(mix) / rate
     if length < need_s:
         raise ExportError(f"stem {sources[0].name} is cut short: {length:.2f} s for a {need_s:.2f} s song")
     with tempfile.TemporaryDirectory() as td:
         wav = Path(td) / "stem.wav"
-        sf.write(wav, np.clip(mix, -1.0, 1.0), rate, subtype="PCM_24")
+        sf.write(wav, mix, rate, subtype="PCM_24")
         encode(wav, dst)
     return {"file": dst.name, "length_s": round(length, 3)}
 
 
-def _checks(draft: Spec, built: Spec) -> list[dict]:
-    """The composer's gates on the draft, and every held sung note a semitone above a tone of the chord under it."""
-    out = [{"en": f"Composer rule {name} is broken: {why}", "ru": f"Нарушено правило композитора {name}: {why}"}
-           for name, why in gates(draft).items() if why]
-    ends = [c.time for c in built.chords[1:]] + [built.end]
-    for note in built.notes:
-        for chord, end in zip(built.chords, ends):
+def _rubs(spec: Spec) -> list[tuple[int, object, float]]:
+    """(note index, chord, time) of every held sung note a semitone above a tone of the chord under it."""
+    ends = [c.time for c in spec.chords[1:]] + [spec.end]
+    out = []
+    for i, note in enumerate(spec.notes):
+        for chord, end in zip(spec.chords, ends):
             overlap = min(note.onset + note.dur, end) - max(note.onset, chord.time)
             pc = note.pitch % 12
-            if overlap < RUB_MIN_Q - 1e-6 or pc in chord.pcs or (pc - 1) % 12 not in chord.pcs:
-                continue
-            at = max(note.onset, chord.time)
-            bar = next(i for i, (s, l, _) in enumerate(built.bars) if s - 1e-9 <= at < s + l - 1e-9) + 1
-            name = re.sub(r"-?\d+$", "", built.key_at(at).spell(note.pitch))
-            out.append({"en": f"Bar {bar}: the sung {name} rubs against the chord {chord.symbol}.",
-                        "ru": f"Такт {bar}: спетая нота {name} царапает аккорд {chord.symbol}."})
+            if overlap >= RUB_MIN_Q - 1e-6 and pc not in chord.pcs and (pc - 1) % 12 in chord.pcs:
+                out.append((i, chord, max(note.onset, chord.time)))
     return out
 
 
+def _gates(spec: Spec) -> set[str]:
+    # build_song shifts the ABC key changes by the intro twice (score._shift_spec), which G0 would report as the
+    # song's own fault; restate them from the declared keys, which are shifted once
+    spec = replace(spec, abc_keys=[(t, k.abc_key()) for t, k in spec.keys])
+    return {name for name, why in gates(spec).items() if why}
+
+
+def _checks(built: Spec, original: Spec) -> list[dict]:
+    """What the composer's gates and the rub rule say, on the built song (the page's key and bar numbers). `new`:
+    the original does not have it."""
+    had_gates = _gates(original)
+    had_rubs = {(i, chord.symbol) for i, chord, _ in _rubs(original)}
+    out = [GATES.get(name, OTHER_GATE) | {"new": name not in had_gates}
+           for name in sorted(_gates(built))]
+    for i, chord, at in _rubs(built):
+        bar = next(k for k, (s, l, _) in enumerate(built.bars) if s - 1e-9 <= at < s + l - 1e-9) + 1
+        name = re.sub(r"-?\d+$", "", built.key_at(at).spell(built.notes[i].pitch))
+        out.append(_text(f"Bar {bar}: the sung {name} rubs against the chord {chord.symbol}.",
+                         f"Такт {bar}: спетая нота {name} царапает аккорд {chord.symbol}.")
+                   | {"new": (i, chord.symbol) not in had_rubs})
+    return out
+
+
+def _arrival_marks(built: Spec, original: Spec) -> dict[int, dict]:
+    """{chord index: {"role", "key", "roman"}} for each place the original arrives home: the preparing ii, the chord
+    before home (whatever this variant puts there) and home, numbered in the home chord's key."""
+    marks: dict[int, dict] = {}
+    rank = {"approach": 2, "prepare": 1, "home": 0}
+    for i in arrival_indices(original):
+        key = original.key_at(original.chords[i + 1].time)
+        root = name_pc(analyse([original.chords[i + 1].symbol], key, get_style(original.style)).readings[0].root)
+        places = [(i, "approach"), (i + 1, "home")]
+        if i > 0 and (built.chords[i - 1].root - root) % 12 == 2:
+            places.insert(0, (i - 1, "prepare"))
+        first = places[0][0]
+        readings = analyse([c.symbol for c in built.chords[first:i + 2]], key, get_style(built.style)).readings
+        for j, role in places:
+            if j not in marks or rank[role] > rank[marks[j]["role"]]:
+                marks[j] = {"role": role, "key": key.name, "roman": readings[j - first].figure}
+    return marks
+
+
 def export_variant(build_dir: Path, lead: Path, out: Path, variant_id: str, label: dict[str, str], changes: dict,
-                   voice_from: dict | None = None) -> dict:
+                   voice_from: dict | None = None, original_lead: Path | None = None) -> dict:
     """The variant object of the design's *Data the page reads*, its stems written into `out`. It also carries the
     SHARED fields, which export_song checks and lifts. `voice_from`: an exported variant whose voice stem this one
-    reuses (the sung line must be the same; the build's own voice is then ignored)."""
+    reuses (the sung line must be the same; the build's own voice is then ignored). `original_lead`: the unchanged
+    draft, required when `changes` is not empty; arrivals and "new" checks are judged against it."""
+    if changes and original_lead is None:
+        raise ExportError(f"variant {variant_id!r} changes something: pass original_lead")
     build_dir, out = Path(build_dir), Path(out)
     score = json.loads((build_dir / "logs/score.json").read_text(encoding="utf-8"))
     form = score["form"]
@@ -99,8 +168,16 @@ def export_variant(build_dir: Path, lead: Path, out: Path, variant_id: str, labe
             or abs(song.end_q - form["song_quarters"]) > 1e-6:
         raise ExportError(f"the lead {lead} does not match the build {build_dir}")
 
-    chords = [{"onset_q": c.time, "symbol": c.symbol, "roman": r.figure, "function": r.function}
-              for c, r in zip(built.chords, built.readings())]
+    original = built
+    if original_lead is not None:
+        base = lead_spec(Path(original_lead).read_text(encoding="utf-8"), Path(original_lead).stem)
+        original = build_song(base, transpose=form["transpose_semitones"], accomp_rule=form["accomp_rule"]).spec
+        if [c.time for c in original.chords] != [c.time for c in built.chords]:
+            raise ExportError(f"the chords of {original_lead} do not sit where this variant's do")
+    marks = _arrival_marks(built, original)
+    chords = [{"onset_q": c.time, "symbol": c.symbol, "roman": r.figure, "function": r.function,
+               "plain": dict(PLAIN[r.function])} | ({"arrival": marks[i]} if i in marks else {})
+              for i, (c, r) in enumerate(zip(built.chords, built.readings()))]
 
     syllables = iter(draft.lyrics.syllables)
     melody = []
@@ -142,14 +219,33 @@ def export_variant(build_dir: Path, lead: Path, out: Path, variant_id: str, labe
         stems["voice"] = dict(voice_from["stems"]["voice"])
 
     return {"id": variant_id, "label": label, "changes": changes, "chords": chords, "melody": melody,
-            "stems": stems, "checks": _checks(draft, built),
+            "stems": stems, "checks": _checks(built, original),
             "bpm": bpm, "metre": score["meter"][0][1], "sections": sections, "bars": form["bars"],
             "length_q": song.end_q}
 
 
+def _share_band(body: list[dict], share: list[str], out: Path) -> tuple[list[dict], set[str]]:
+    """The first id's band stem given to the others named. -> (variants, files nobody points at any more). Nothing
+    is deleted here: every refusal comes first."""
+    by_id = {v["id"]: v for v in body}
+    unknown = [i for i in share if i not in by_id]
+    if unknown or not share:
+        raise ExportError(f"cannot share a band: no variant {unknown}")
+    source = by_id[share[0]]
+    harmony = [(c["onset_q"], c["symbol"]) for c in source["chords"]]
+    for i in share[1:]:
+        if [(c["onset_q"], c["symbol"]) for c in by_id[i]["chords"]] != harmony:
+            raise ExportError(f"variant {i!r} has other chords than {share[0]!r}: it cannot use its band")
+    band = source["stems"]["band"]
+    replaced = {by_id[i]["stems"]["band"]["file"] for i in share}
+    body = [v | {"stems": v["stems"] | {"band": dict(band)}} if v["id"] in share else v for v in body]
+    return body, replaced - {s["file"] for v in body for s in v["stems"].values()}
+
+
 def export_song(song_id: str, variants: list[dict], steps: list[dict], out: Path,
-                share_band_from: str | None) -> Path:
-    """Write `out/song.json`. Refuses variants of unequal tempo or length: the player's sync depends on them."""
+                share_band: list[str] | None) -> Path:
+    """Write `out/song.json`. Refuses variants of unequal tempo or length: the player's sync depends on them.
+    `share_band`: ids that play one band stem, the first one's."""
     out = Path(out)
     if not variants:
         raise ExportError("a song needs at least one variant")
@@ -159,14 +255,9 @@ def export_song(song_id: str, variants: list[dict], steps: list[dict], out: Path
             if v[key] != first[key]:
                 raise ExportError(f"variant {v['id']!r} has {key} {v[key]!r}, {first['id']!r} has {first[key]!r}")
     body = [{k: v[k] for k in v if k not in SHARED} for v in variants]
-    if share_band_from is not None:
-        band = next((v["stems"]["band"] for v in body if v["id"] == share_band_from), None)
-        if band is None:
-            raise ExportError(f"no variant {share_band_from!r} to take the band from")
-        unused = {v["stems"]["band"]["file"] for v in body} - {band["file"]}
-        body = [v | {"stems": v["stems"] | {"band": dict(band)}} for v in body]
-        for name in unused:
-            (out / name).unlink(missing_ok=True)
+    unused: set[str] = set()
+    if share_band is not None:
+        body, unused = _share_band(body, share_band, out)
     for v in body:
         paths = [out / s["file"] for s in v["stems"].values()]
         missing = [p.name for p in paths if not p.is_file()]
@@ -175,6 +266,8 @@ def export_song(song_id: str, variants: list[dict], steps: list[dict], out: Path
         size = sum(p.stat().st_size for p in paths)
         if size >= MAX_STEM_BYTES:
             raise ExportError(f"variant {v['id']!r}: {size / 1e6:.1f} MB of stems, the limit is 3 MB")
+    for name in unused:
+        (out / name).unlink(missing_ok=True)
     song = {"id": song_id, **{k: first[k] for k in SHARED}, "variants": body, "steps": steps}
     path = out / "song.json"
     path.write_text(json.dumps(song, ensure_ascii=False, indent=1), encoding="utf-8")
@@ -192,7 +285,7 @@ def _seconds(path: Path) -> float:
 def page_steps(run: Path, playable: dict[str, list[Path]], out: Path) -> list[dict]:
     """song.json's `steps[]`: the run record's text, and for each step the files under `out` the page can play."""
     steps = json.loads(Path(run).read_text(encoding="utf-8"))["steps"]
-    return [{k: s[k] for k in ("id", "title", "chosen", "why", "alternatives")}
+    return [{k: s[k] for k in ("id", "title", "chosen", "why", "sound", "alternatives")}
             | {"files": [{"file": Path(p).relative_to(out).as_posix(), "length_s": _seconds(p)}
                          for p in playable.get(s["id"], [])]} for s in steps]
 

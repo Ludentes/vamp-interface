@@ -26,12 +26,14 @@ folder of `song.json`. All stems start at time zero.
 - Top: `id`, `bpm`, `metre` (`"4/4"`), `bars` (a count), `length_q`, `sections[]` (`name`, `onset_q`), `variants[]`,
   `steps[]`.
 - `variants[]`: `id`, `label` (`en`, `ru`), `changes` (`{}` for the original, else `decision`, `from`, `to`),
-  `chords[]` (`onset_q`, `symbol`, `roman`, `function`: `T`, `S`, `D`, `colour`, `passing`, `embellishing`),
+  `chords[]` (`onset_q`, `symbol`, `roman`, `function`: `T`, `S`, `D`, `colour`, `passing`, `embellishing`; `plain`
+  (`en`, `ru`); `arrival`, only on the chords of a way home: `role` (`prepare`, `approach`, `home`), `key` (the home
+  chord's), `roman` (in that key)),
   `melody[]` (`onset_q`, `dur_q`, `pitch` MIDI, `syllable`, `stressed`), `stems` (`band`, `voice`: `file`,
-  `length_s`), `checks[]` (`en`, `ru`).
+  `length_s`), `checks[]` (`en`, `ru`, `new`: the original does not have it).
 - A melody `syllable` of `"_"` continues the syllable before it (a melisma). Breaths are left out.
 - Variants may point at the same stem file.
-- `steps[]`: `id`, `title`, `chosen`, `why` (each `en`, `ru`), `alternatives[]` (`what`, `effect`), `files[]`
-  (`file`, `length_s`). `why` and `alternatives` may be empty.
+- `steps[]`: `id`, `title`, `chosen`, `why`, `sound` (each `en`, `ru`), `alternatives[]` (`what`, `effect`), `files[]`
+  (`file`, `length_s`). `sound` and `alternatives` may be empty.
 
 Stems are at mix level, before the master bus: together they are about 5 dB quieter than the mastered file.
