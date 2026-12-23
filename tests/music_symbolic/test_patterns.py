@@ -414,3 +414,15 @@ def test_the_bass_does_not_approach_by_the_leading_note_from_a_chord_that_is_no_
             bad += [(c.reading.symbol, prev, n.pitch) for n in line
                     if n.pitch % 12 == leading and leading not in c.reading.pcs]
     assert not bad, bad[:5]
+
+
+def test_a_chord_held_into_the_home_chord_takes_its_octave(home_song):
+    """Home reached early, while the section before still reads it as vi: no octave jump at the barline."""
+    early = _reading(["Em7", "Gmaj7"], "G", "jazz_standard", 0)[0]
+    arrival = _reading(["Em7", "Am7"], "E minor", "jazz_standard", 0)[0]
+    assert early.degree == 6 and arrival.degree == 1
+    ctx = patterns.contexts(home_song, "jazz_swing", "bass")[0]
+    for prev in (28, 30, 33):
+        line = patterns.walking_bass(patterns.Ctx(**{**ctx.__dict__, "reading": early, "next_reading": arrival,
+                                                     "prev": (prev,)}))
+        assert line[0].pitch == 40, (prev, line[0].pitch)

@@ -115,11 +115,16 @@ def _beat_starts(m: Metre) -> list:
 HOME_BASS = 39                 # the home chord's bass is the one nearest this: A1 .. G#2, E2 in E, G2 in G
 
 
+def _is_home(reading: ChordReading) -> bool:
+    """The local key's tonic chord in root position."""
+    return reading.function == "T" and reading.degree == 1 and not reading.alteration and not reading.inversion
+
+
 def _bass_of(reading: ChordReading, prev: int | None, lo: int, hi: int) -> int:
     """The chord's bass: nearest `prev`, except the home chord in root position, which keeps one octave wherever
     the line comes from, so that two harmonisations of a tune arrive at the same note."""
     pc = name_pc(reading.bass)
-    if reading.function == "T" and reading.degree == 1 and not reading.alteration and not reading.inversion:
+    if _is_home(reading):
         return _near(pc, None, lo, hi, home=HOME_BASS)
     return _near(pc, prev, lo, hi, home=36)
 
@@ -130,7 +135,8 @@ def walking_bass(ctx: Ctx) -> list[PNote]:
     chord's bass; range E1-C3. The song's last bar: the bass held."""
     lo, hi = ctx.lo, ctx.hi
     prev = ctx.prev[-1] if ctx.prev else None
-    p0 = _bass_of(ctx.reading, prev, lo, hi)
+    held = ctx.next_reading is not None and ctx.next_reading.bass == ctx.reading.bass and _is_home(ctx.next_reading)
+    p0 = _bass_of(ctx.next_reading if held else ctx.reading, prev, lo, hi)   # held into home: home's octave
     if ctx.final:
         return [PNote(ctx.start_q, p0, ctx.end_q - ctx.start_q, BASS_VEL, "LH", "final")]
     beats = _beat_onsets(ctx)
