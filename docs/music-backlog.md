@@ -9,6 +9,8 @@ Work we know about but have not started. Newest decisions live in `docs/research
 this file is the to-do list. Move an item to the topic index (and a dated doc) when it starts, and delete it here
 when it is done.
 
+**Big picture (2026-12-24):** `docs/research/2026-12-24-what-is-left.md`: playground, number guide, pipeline, and a suggested order.
+
 ## In progress
 
 - **Priority (Kirill, 2026-12-22): a complete, decent pipeline first, then the theory playground.** "Decent" here,
