@@ -9,7 +9,7 @@ I = {k: v["inputs"] for k, v in json.loads(take.read_text())["workflow"].items()
 with torch.no_grad():
     _, _, vae = nodes.CheckpointLoaderSimple().load_checkpoint(I["1"]["ckpt_name"]); ae = vae.first_stage_model
     raw = subprocess.run(["ffmpeg", "-v", "error", "-i", f"{C}/input/{I['10']['audio']}", "-f", "f32le", "-ac", "2", "-ar", "48000", "-"], capture_output=True, check=True).stdout
-    y = torch.from_numpy(np.frombuffer(raw, np.float32).reshape(-1, 2).T.copy())[None]; o["guide_audio"] = y[0]
+    y = torch.from_numpy(np.frombuffer(raw, np.float32).reshape(-1, 2).T.copy())[None]; cut = y.shape[-1] % 1920 // 2; y = y[..., cut:]; o["guide_audio"], o["cut"] = y[0], cut      # ComfyUI drops half of the odd rest at the start
     mm.load_model_gpu(vae.patcher); x = y[..., :y.shape[-1] // 1920 * 1920].to("cuda", torch.float32); ae.float()
     x = vae.process_input(x); enc = ae.encoder; dec = ae.decoder; o["enc_shapes"], o["dec_shapes"] = [], []
     hs = [l.register_forward_hook(lambda m, i, r, n=type(l).__name__: o["enc_shapes"].append((n, tuple(i[0].shape), tuple(r.shape)))) for l in enc.layers]

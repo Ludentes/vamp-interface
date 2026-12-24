@@ -488,6 +488,8 @@ Parameter book: `docs/number-guide/parameters.md` (136 settings; ranked never-tr
 Heun sampler, extra steps and chunk mask 2 were tested on 2026-12-24 and closed: no gain (`docs/research/2026-12-24-ace-sampler-experiments.md`). Next candidates: DCW, word push, repaint.
 Rounding of the guide's codes (2026-12-24): ComfyUI differs from ACE's authors. Numbers are mixed (jazz a little better, blues worse), so it waits for Kirill's ear; if they like it, make it a per-song switch in our node. A bug report to ComfyUI needs Kirill's word.
 
+Two small fixes waiting (`docs/number-guide/findings.md`): guides a whole number of latent frames long (ComfyUI cuts 18 ms off the start today), and no random noise in the melody score.
+
 ## One guide, with an "under the hood" part (Kirill, 2026-12-24)
 
 Kirill: "I still want the full vector "voyage". So it can stay as separate doc we work on first." Then: "It can (an arguably should) be one guide. Just not depth. More like under the hood part for LLM enthusiasts."

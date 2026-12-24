@@ -97,8 +97,16 @@ Unless a line says otherwise, a measurement is from one take of one song. *(sour
 
 ## The covers sing on time; the reading head is the one that is late
 
-- **Measured** (Russian jazz, 8 seeds, about 290 letters each). The recogniser hears each letter in the cover 0.03 s *before* the same letter in the guide's voice (median). Its grid is 0.04 s, so this is "on time". Late reading heads (0.05-0.2 s after the score) are therefore not caused by late singing.
+- **Measured** (Russian jazz, 8 seeds, about 290 letters each). The recogniser hears each letter in the cover 0.03 s *before* the same letter in the guide's voice (median). Its grid is 0.04 s, and 0.018 s of it is ComfyUI's cut (above), so this is "on time". Late reading heads (0.05-0.2 s after the score) are therefore not caused by late singing.
 - The spread is small too: eight of ten letters lie between 0.08-0.12 s early and 0.01-0.04 s late.
+
+## ComfyUI cuts 18 ms off the start of our jazz guides
+
+- **Measured and read from code.** A latent frame is 1920 samples. Our jazz guide has 3,150,545, so 1745 are left over. ComfyUI (`comfy/sd.py`, `vae_encode_crop_pixels`) cuts such a rest from *both* ends: 872 samples, 18.2 ms, are gone from the start. Encoding the guide from sample 872 gives exactly the latent of the real run (cosine 1.0000);
+  from sample 0 only 0.77.
+- **Effect.** The whole cover runs 18 ms ahead of the guide and the score: all jazz guides since 2026-12-23. The blues guides lose 5 or 10 ms. This eats most of the 20 ms by which we place the singer behind the beat, but the band moves with the voice, so inside the song nothing shifts. It matters when a cover is
+  laid over our own stems, and it explains part of the "0.03 s early" below.
+- **Fix (proposed):** make every guide a whole number of frames long, by adding silence at the end. One line in `scripts/music_symbolic/guide.py`. Old songs can then not be made again bit for bit from a new guide, so it should start with the next song.
 
 ## Our melody score trembles
 
