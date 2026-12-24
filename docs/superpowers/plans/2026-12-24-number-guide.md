@@ -66,3 +66,16 @@ Kirill, 2026-12-24: "We have /audit-writeup skill. Let's use something similar".
    (measured / from a source / inferred / guess), the evidence, and what would prove it wrong. A hedge in the table must also stand in the chapter's own sentence.
 4. **Adversarial review** of the reworked chapter and its claims, by a reviewer who has not seen the earlier reports: solid, soft, overstated, understated or circular.
 5. **Triage:** must fix before Kirill reads; fix by hedging; defer with a note. The number checker runs again at the end.
+
+## The parameter book
+
+Kirill, 2026-12-24: "We need a book of all parameters - where they come from, what they affect, how to use them." It replaces the planned controls table. File: `docs/number-guide/parameters.md`.
+
+- **Scope:** every setting we can turn, along the path: score and style profile, guide singer, band and mix, sound to latent, codes, words and caption, generator, latent to sound,
+  final loudness, judges and their thresholds, seeds; and training (LoRA). Also settings the models have that we never touch, marked as such.
+- **One entry:** name; plain meaning; where it is set (file and line) and who chose the value (model authors, ComfyUI, us, a test); our value; allowed range; what it changes in the sound; what else it
+  moves with it; evidence (our test with its number, a paper, or none); how to use it: when to turn it up or down, and the sign that it went too far.
+- **Status:** tested by us / known from the authors / inferred / never tried. "Never tried" is as useful as the rest: it is the list of possible improvements.
+- **Kept true by a script:** the values are checked against the code and the recipe, so the book cannot quietly go out of date.
+- **Start page:** "I hear this problem, which knob?" (lost word, dull voice, wrong notes, too close to the guide, clicks, band too loud).
+- The chapters link to the book and do not repeat it. The production recipe stays the only source for run settings; the book explains them.
