@@ -47,6 +47,15 @@ def lyric_text(path: str, mode: str) -> str:
     return C.ace_lyrics.load_ace_lyrics(Path(path), mode)
 
 
+def encode_node(jitter, audio_id):
+    """The guide's encoder. jitter: off (default) | a whole number (seeds the noise) | stock (ComfyUI's unseeded noise, not repeatable)."""
+    inp = {"audio": [audio_id, 0], "vae": ["1", 2]}
+    if jitter == "stock":
+        return {"class_type": "VAEEncodeAudio", "inputs": inp}
+    return {"class_type": "AceStepEncodeGuide", "inputs": {**inp, "jitter": "off" if jitter == "off" else "seeded",
+                                                          "jitter_seed": 0 if jitter == "off" else int(jitter)}}
+
+
 def workflow(a, seed, tag):
     g = json.loads(Path(a.guide).read_text())
     lyr = lyric_text(a.lyrics, a.lyric_mode)
@@ -62,14 +71,14 @@ def workflow(a, seed, tag):
           "7": {"class_type": "VAEDecodeAudio", "inputs": {"samples": ["6", 0], "vae": ["1", 2]}},
           "8": {"class_type": "SaveAudio", "inputs": {"audio": ["7", 0], "filename_prefix": f"cover/{tag}"}},
           **({} if a.plain else {"10": {"class_type": "LoadAudio", "inputs": {"audio": stage_input(Path(g["audio"]))}},
-          "11": {"class_type": "VAEEncodeAudio", "inputs": {"audio": ["10", 0], "vae": ["1", 2]}}})}
+          "11": encode_node(a.jitter, "10")})}
     inp = {"model": ["5", 0], "guide": ["11", 0], "cover_strength": a.strength,
            "timbre_mode": "reference" if a.timbre_ref else "none", "timbre_crop": "3x10s"}
     if a.source != "fsq":
         inp["source"] = a.source
     if a.timbre_ref:
         wf["13"] = {"class_type": "LoadAudio", "inputs": {"audio": stage_input(Path(a.timbre_ref))}}
-        wf["14"] = {"class_type": "VAEEncodeAudio", "inputs": {"audio": ["13", 0], "vae": ["1", 2]}}
+        wf["14"] = encode_node(a.jitter, "13")
         inp["timbre"] = ["14", 0]
     wf["20"] = {"class_type": "AceStepCoverControl", "inputs": inp}
     if a.plain:
@@ -95,7 +104,7 @@ def workflow(a, seed, tag):
             "score_midi": g["score_midi"], "lyrics_file": str(Path(a.lyrics).resolve()), "lang": a.lang, "ace_lang": a.ace_lang or a.lang,
             "lyric_mode": a.lyric_mode, "strength": a.strength, "caption": a.caption, "caption_text": tags,
             "timbre_ref": a.timbre_ref, "source": a.source,
-            "noise_start": a.noise_start, "plain": a.plain, "bpm": bpm, "seconds": seconds, "keyscale": keyscale,
+            "noise_start": a.noise_start, "jitter": a.jitter, "plain": a.plain, "bpm": bpm, "seconds": seconds, "keyscale": keyscale,
             "lyrics": lyr}
     return wf, meta
 
@@ -114,6 +123,7 @@ def main(argv=None):
     ap.add_argument("--timbre-ref", default=None)
     ap.add_argument("--source", choices=["fsq", "raw"], default="fsq")
     ap.add_argument("--noise-start", type=int, default=0, help="start from the noised guide at this step (0 = noise)")
+    ap.add_argument("--jitter", default="off", help="the encoder's hidden noise: off (repeatable), a whole number (seeded) or stock (unseeded)")
     ap.add_argument("--seeds", default="1-4")
     ap.add_argument("--cell", default=None)
     ap.add_argument("--no-aas", action="store_true")

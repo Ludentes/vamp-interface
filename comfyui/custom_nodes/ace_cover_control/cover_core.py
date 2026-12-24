@@ -27,6 +27,7 @@ from __future__ import annotations
 
 import logging
 import math
+from contextlib import contextmanager
 from dataclasses import dataclass, field
 from typing import Callable, Optional
 
@@ -37,7 +38,30 @@ SEG = 250           # 10 s at 25 Hz
 REF_FRAMES = 750    # 30 s at 25 Hz
 TIMBRE_MODES = ("none", "reference", "guide")
 TIMBRE_CROPS = ("3x10s", "first_30s", "full")
+JITTER_MODES = ("off", "seeded")
 log = logging.getLogger("ace_cover_control")
+
+
+# ------------------------------------------------------------------ encoder jitter
+@contextmanager
+def encoder_jitter(ae, mode: str, seed: int):
+    """Make the audio encoder repeatable while the block runs. ComfyUI's encoder returns mean + random noise and never
+    seeds it (comfy/ldm/audio/autoencoder.py vae_sample), so the same take seed gives a slightly different take.
+    off = return the mean; seeded = keep the noise but draw it from `seed`. The model and the global random state
+    are put back afterwards."""
+    if mode not in JITTER_MODES:
+        raise ValueError(f"jitter {mode!r} not in {JITTER_MODES}")
+    if not hasattr(ae, "sample_latent"):
+        raise ValueError(f"cannot control the jitter of {type(ae).__name__}: it has no sample_latent switch")
+    before = ae.sample_latent
+    try:
+        ae.sample_latent = mode == "seeded"
+        with torch.random.fork_rng(enabled=mode == "seeded"):
+            if mode == "seeded":
+                torch.manual_seed(seed)
+            yield
+    finally:
+        ae.sample_latent = before
 
 
 # ------------------------------------------------------------------ schedule

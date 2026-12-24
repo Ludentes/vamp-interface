@@ -405,3 +405,50 @@ def test_bf16_fsq_index_roundtrip_is_lossy_so_node_uses_quantized():
     st = core.CoverState(guide=torch.full((1, 64, 10), 2.0), timbre=torch.zeros(1, 64, 750))
     _, _, ctx = _call(core.make_prepare_condition(StubDM(), st, silence), t=10)
     assert torch.all(ctx[..., :64] == 102.0)
+
+
+# ------------------------------------------------------------------ encoder jitter (repeatable covers)
+class _FakeAE:
+    """Like ComfyUI's AudioOobleckVAE: encode samples around the mean unless sample_latent is off."""
+    sample_latent = True
+
+    def encode(self, x):
+        return x + 0.1 * torch.randn_like(x) if self.sample_latent else x
+
+
+def test_jitter_off_returns_the_mean_and_restores_the_model():
+    ae, x = _FakeAE(), torch.arange(6.0)
+    with core.encoder_jitter(ae, "off", 0):
+        assert torch.equal(ae.encode(x), x)
+    assert ae.sample_latent is True
+
+
+def test_jitter_seeded_repeats_and_differs_by_seed():
+    ae, x, got = _FakeAE(), torch.zeros(6), []
+    for s in (1, 1, 2):
+        with core.encoder_jitter(ae, "seeded", s):
+            got.append(ae.encode(x))
+    assert torch.equal(got[0], got[1]) and not torch.equal(got[0], got[2])
+
+
+def test_jitter_leaves_the_global_random_state_alone():
+    ae = _FakeAE()
+    torch.manual_seed(5); want = torch.rand(3)
+    torch.manual_seed(5)
+    with core.encoder_jitter(ae, "seeded", 1):
+        ae.encode(torch.zeros(4))
+    assert torch.equal(torch.rand(3), want)
+
+
+def test_jitter_restores_after_an_error_and_refuses_what_it_cannot_control():
+    ae = _FakeAE()
+    with pytest.raises(RuntimeError):
+        with core.encoder_jitter(ae, "off", 0):
+            raise RuntimeError
+    assert ae.sample_latent is True
+    with pytest.raises(ValueError):
+        with core.encoder_jitter(ae, "maybe", 0):
+            pass
+    with pytest.raises(ValueError):
+        with core.encoder_jitter(object(), "off", 0):
+            pass

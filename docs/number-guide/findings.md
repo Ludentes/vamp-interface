@@ -6,13 +6,17 @@ was tried. **Measured** = we have the number. **Inferred** = follows from code o
 
 All measurements: one take per song, one step of the generator, unless a line says otherwise. Scripts in `scripts/number_guide/`.
 
-## The same seed does not give the same take
+## The same seed did not always give the same take (fixed)
 
-- **Measured.** ACE's audio encoder adds a small random jitter to the guide's latent (0.00045 against a signal of 1.02), and ComfyUI does not seed it.
-  The jitter flips 30 of the guide's 1,968 code digits, the generator amplifies it step by step (velocity difference 0.13 at the first step, 0.24 at the
-  last), and two runs with the same seed and settings give takes that correlate 0.96. With the jitter seeded, a re-run is identical.
-- **Why it matters.** Our "seed-matched" comparisons were never fully matched. Small differences between arms carry this extra noise.
-- **Use it.** Switch the jitter off (use the encoder's mean) or seed it in our own node. **To do.** Then measure how much the word score moves from jitter alone.
+- **Measured.** ComfyUI's audio encoder adds a small noise ("jitter") to the guide's latent (0.0003 against a signal of 1.02) and never seeds it. The noise continues from whatever the
+  server ran before. So the same take, asked for after a different job, came out different; asked for after the same job, it came out identical (tested on a live server with restarts).
+- **How much.** Eight seeds of the Russian jazz, with three versions of the jitter: the finished latents are 0.98-0.995 alike (cosine) and the sound correlates 0.93-0.97. Two different take
+  seeds are only about 0.62 alike. The scores are in `exp_output/number_guide/jitter/`.
+- **Our old comparisons.** I first wrote that they were "never fully matched". That was too strong: inside one batch, seeds run in the same order, so two arms mostly got the same jitter.
+  The first seed of a batch, and any single take made again later, did not.
+- **Fixed 2026-12-24.** New node `AceStepEncodeGuide` (in `ace_cover_control`) with `jitter` = off or seeded, and `run_cover.py --jitter off | <number> | stock`, off by default and saved
+  with every take. Off and seeded both gave bit-identical audio after restarts and after different jobs. Takes made before this date used `stock`; to repeat one as closely as possible
+  use `--jitter stock`, but an exact copy is not guaranteed. Exact repeats also need the same computer and library versions.
 
 ## Seven heads read the lyrics, the rest mostly park
 

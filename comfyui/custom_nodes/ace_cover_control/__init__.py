@@ -12,15 +12,16 @@ cover_noise_strength (start from the noised guide) needs no patch: use KSamplerA
 latent and start_at_step from cover_core.noise_start_step().
 
 Use: TextEncodeAceStepAudio1.5 with generate_audio_codes = False (the LM is not needed; the guide is the plan),
-VAEEncodeAudio(guide) -> guide, VAEEncodeAudio(voice) -> timbre, this node on the model, KSampler cfg 1.0.
+AceStepEncodeGuide(guide) -> guide, AceStepEncodeGuide(voice) -> timbre (stock VAEEncodeAudio works too, but adds
+unseeded noise, so a take cannot be repeated exactly), this node on the model, KSampler cfg 1.0.
 Model-free logic and its upstream citations: cover_core.py.
 """
 import logging
 
 import comfy.ldm.ace.ace_step15 as ace15
 
-from .cover_core import (TIMBRE_CROPS, TIMBRE_MODES, CoverState, make_prepare_condition, make_wrapper,
-                         timbre_latent)
+from .cover_core import (JITTER_MODES, TIMBRE_CROPS, TIMBRE_MODES, CoverState, encoder_jitter, make_prepare_condition,
+                         make_wrapper, timbre_latent)
 
 log = logging.getLogger("ace_cover_control")
 
@@ -75,5 +76,28 @@ class AceStepCoverControl:
         return (m,)
 
 
-NODE_CLASS_MAPPINGS = {"AceStepCoverControl": AceStepCoverControl}
-NODE_DISPLAY_NAME_MAPPINGS = {"AceStepCoverControl": "ACE-Step 1.5 Cover Control (guide + timbre + strength)"}
+class AceStepEncodeGuide:
+    CATEGORY = "audio/ace"
+    RETURN_TYPES = ("LATENT",)
+    FUNCTION = "encode"
+    DESCRIPTION = "VAEEncodeAudio with its hidden noise under control, so the same seed gives the same cover."
+
+    @classmethod
+    def INPUT_TYPES(cls):
+        return {"required": {
+            "audio": ("AUDIO",),
+            "vae": ("VAE",),
+            "jitter": (list(JITTER_MODES), {"default": "off", "tooltip": "off = the encoder's mean, no noise; seeded = "
+                                            "the stock noise, but repeatable."}),
+            "jitter_seed": ("INT", {"default": 0, "min": 0, "max": 0xffffffffffffffff, "tooltip": "Used by seeded only."}),
+        }}
+
+    def encode(self, audio, vae, jitter, jitter_seed):
+        from comfy_extras.nodes_audio import VAEEncodeAudio
+        with encoder_jitter(vae.first_stage_model, jitter, jitter_seed):
+            return tuple(VAEEncodeAudio.execute(vae, audio).args)
+
+
+NODE_CLASS_MAPPINGS = {"AceStepCoverControl": AceStepCoverControl, "AceStepEncodeGuide": AceStepEncodeGuide}
+NODE_DISPLAY_NAME_MAPPINGS = {"AceStepCoverControl": "ACE-Step 1.5 Cover Control (guide + timbre + strength)",
+                              "AceStepEncodeGuide": "ACE-Step 1.5 Encode Guide (repeatable)"}
