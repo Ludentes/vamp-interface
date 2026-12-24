@@ -35,16 +35,15 @@ Try the first setting, change one thing at a time, and compare eight seeds. On o
 
 In the order I would try them. All need a comparison on eight seeds, then an ear.
 
-1. **[Sampler](#sampler): Heun instead of Euler.** One word in our workflow. It looks ahead before every step, so five steps follow the path more exactly, at about twice the time.
-2. **[Steps](#steps): more steps after the same start.** Our five steps jump from noise level 0.5 to 0.3 to 0.
-3. **[Chunk mask](#chunk-mask): 2 instead of 1.** The authors send 2 ("decide yourself"), ComfyUI sends 1. We do not know what it changes.
-4. **[DCW correction (group)](#dcw-correction-group).** A small correction after each step. The authors switch it on for our model; ComfyUI does not have it, so we run without it.
-5. **Push the words** in the seven heads that read them (see `findings.md`). Aimed at lost words.
-6. **[Repaint (group)](#repaint-group).** Sing one lost line again instead of throwing the take away.
-7. **[ACE model file](#ace-model-file): the larger model** with 4 billion parameters.
-8. **[Speed limit and smoothing (group)](#speed-limit-and-smoothing-group).** A limit and a smoothing the authors suggest.
-9. **A small LoRA** on the word attention of layers 2-6: [Which layers learn](#which-layers-learn).
-10. **[Retake variation](#retake-variation).** Close cousins of a take you like.
+1. **[DCW correction (group)](#dcw-correction-group).** A small correction after each step. The authors switch it on for our model; ComfyUI does not have it, so we run without it.
+2. **Push the words** in the seven heads that read them (see `findings.md`). Aimed at lost words.
+3. **[Repaint (group)](#repaint-group).** Sing one lost line again instead of throwing the take away.
+4. **[ACE model file](#ace-model-file): the larger model** with 4 billion parameters.
+5. **[Speed limit and smoothing (group)](#speed-limit-and-smoothing-group).** A limit and a smoothing the authors suggest.
+6. **A small LoRA** on the word attention of layers 2-6: [Which layers learn](#which-layers-learn).
+7. **[Retake variation](#retake-variation).** Close cousins of a take you like.
+
+**Tried on 2026-12-24 and closed** (`docs/research/2026-12-24-ace-sampler-experiments.md`): the Heun [Sampler](#sampler) and twice as many [Steps](#steps) give the same song for twice the work; [Chunk mask](#chunk-mask) 2 destroys the song.
 
 ## Where our own papers disagree
 
@@ -59,7 +58,7 @@ Found while collecting. Each needs a decision or a correction.
 
 ## All settings at a glance
 
-136 settings: 60 tested, 9 authors, 24 inferred, 43 never tried. 14 of them do nothing in our workflow.
+136 settings: 63 tested, 9 authors, 24 inferred, 40 never tried. 14 of them do nothing in our workflow.
 
 **Score/style profile**
 
@@ -140,7 +139,7 @@ Found while collecting. Each needs a decision or a correction.
 | [Cover strength](#cover-strength) | 1.0 | tested |
 | [Codes (group)](#codes-group) | 5 a second; digit sizes 8, 8, 8, 5, 5, 5 | authors |
 | [Different guides for codes and start](#different-guides-for-codes-and-start) | same guide for both | tested |
-| [Chunk mask](#chunk-mask) | 1.0 everywhere (ComfyUI) | never tried |
+| [Chunk mask](#chunk-mask) | 1.0 everywhere (ComfyUI) | tested |
 
 **Words and caption**
 
@@ -162,8 +161,8 @@ Found while collecting. Each needs a decision or a correction.
 |---|---|---|
 | [ACE model file](#ace-model-file) | ace_step_1.5_turbo_aio.safetensors (the small, 2 billion number, turbo model) | never tried |
 | [Noised start K](#noised-start-k) | 3 in all latest runs; the recipe's default is 2, with both for a new song; the driver's default is 0 | tested |
-| [Steps](#steps) | 8 (with K=3 only 5 really run) | never tried |
-| [Sampler](#sampler) | euler | never tried |
+| [Steps](#steps) | 8 (with K=3 only 5 really run) | tested |
+| [Sampler](#sampler) | euler | tested |
 | [Scheduler](#scheduler) | simple: 1.0, 0.955, 0.9, 0.833, 0.75, 0.643, 0.5, 0.3 | never tried |
 | [Guidance (cfg)](#guidance-cfg) | 1.0 = off | authors |
 | [End step and leftover noise](#end-step-and-leftover-noise) | 10000 (run to the end); leftover noise off; add_noise on | tested |
@@ -806,8 +805,8 @@ A hidden noise the audio encoder adds to the guide. *tested*
 - **How to use it:** off for work; a number for repeatable noise; stock only to get close to an old take.
 - **Too far when:** You cannot repeat a take you liked.
 - **Evidence:** 0.0003 against 1.02: size of the noise and of the guide's latent (1 guide). `docs/number-guide/findings.md:11`
-- **Evidence:** 0.93-0.97: sound correlation between jitter versions of the same seed (8 seeds). `docs/number-guide/findings.md:13`
-- **Evidence:** bit-identical: repeats after restarts (live server test). `docs/number-guide/findings.md:21`
+- **Evidence:** 0.93-0.97: sound correlation between jitter versions of the same seed (8 seeds). `docs/number-guide/findings.md:14`
+- **Evidence:** bit-identical: repeats after restarts (live server test). `docs/number-guide/findings.md:22`
 - **Note:** An earlier version of findings.md gave the noise as 0.00045; the current text says 0.0003, as 2026-12-21-ace-direct-conditioning.md did.
 
 ### Jitter seed
@@ -820,7 +819,7 @@ The number behind repeatable jitter. *tested*
 - **Works together with:** [Encoder jitter](#encoder-jitter).
 - **How to use it:** Use --jitter 7 to get a close cousin of a good take.
 - **Too far when:** -.
-- **Evidence:** 0.98-0.995: latents across jitter versions (8 seeds). `docs/number-guide/findings.md:13`
+- **Evidence:** 0.98-0.995: latents across jitter versions (8 seeds). `docs/number-guide/findings.md:14`
 
 ### Latent grid
 
@@ -889,15 +888,16 @@ Codes from one guide, the noised start from another. *tested*
 
 ### Chunk mask
 
-A row of numbers telling ACE which frames to write anew. *never tried*
+A row of numbers telling ACE which frames to write anew. *tested*
 
 - **Our value:** 1.0 everywhere (ComfyUI).
-- **Elsewhere:** upstream: 2.0 (auto).
-- **Range:** 0, 1, 2.
+- **Elsewhere:** 1; the authors' code writes 2 into a true/false tensor, where it becomes 1.
+- **Range:** 0, 1.
 - **Set in** `~/w/ComfyUI/comfy/ldm/ace/ace_step15.py:1137`, **used in** `~/w/ComfyUI/custom_nodes/ace_cover_control/cover_core.py:182`; chosen by ComfyUI.
-- **Changes:** Unknown; the authors feed 2.0 (model decides) for a full song.
-- **How to use it:** One seed-matched test in our node: 1.0 against 2.0.
-- **Too far when:** Unknown.
+- **Changes:** Whether the generator works at all: 2 destroys the song.
+- **How to use it:** Keep 1. Use 0 only for parts to keep, when repaint is built.
+- **Too far when:** No words and no tune.
+- **Evidence:** recall 0.00 against 0.94, SongEval 1.70 against 4.11: 2 against 1 (8 seeds). `docs/research/2026-12-24-ace-sampler-experiments.md:38`
 - **Evidence:** 1.0 against 2.0: noted as open since the first review. `exp_output/ace_cover/report.md:45`
 
 ## Words and caption
@@ -915,7 +915,7 @@ The text describing the music. *tested*
 - **Too far when:** Invented band, reverb.
 - **Evidence:** +0.2 recall: neutral against band caption, old jazz (8 seeds). `docs/research/2026-12-22-ace-cover-input-math.md:55`
 - **Evidence:** 0.50 against 0.51: the same in blues (8 seeds). `docs/research/2026-12-22-ace-cover-input-math.md:326`
-- **Evidence:** 1-2 %: share of attention in the layers that read words (1 take per song). `docs/number-guide/findings.md:50`
+- **Evidence:** 1-2 %: share of attention in the layers that read words (1 take per song). `docs/number-guide/findings.md:70`
 - **Note:** The explanation in 2026-12-22-ace-cover-input-math.md (caption steals attention) was weakened on 2026-12-24. The driver's default caption names Chopin, against the no-names rule.
 
 ### Dry voice phrase
@@ -1053,7 +1053,7 @@ Skip the first K steps and begin from the guide's own sound mixed with noise. *t
 
 ### Steps
 
-How many times the generator refines the sound. *never tried*
+How many times the generator refines the sound. *tested*
 
 - **Our value:** 8 (with K=3 only 5 really run).
 - **Elsewhere:** 8 (turbo accepts 1-20).
@@ -1061,20 +1061,22 @@ How many times the generator refines the sound. *never tried*
 - **Set in** `exp_output/final_v3/scripts/run_ace.py:30`, **used in** `exp_output/fundamentals_acceptance/scripts/run_cover.py:95`; chosen by the model's authors.
 - **Changes:** Detail and time.
 - **Works together with:** [Noised start K](#noised-start-k), [Shift](#shift).
-- **How to use it:** Try 16 with K scaled so the start noise stays the same.
-- **Too far when:** Unknown.
+- **How to use it:** Keep 8. More steps from the same start noise gave the same song.
+- **Too far when:** Twice the work without gain.
+- **Evidence:** recall 0.93 against 0.94, SongEval 4.06 against 4.11: 16 steps against 8, same start noise (8 seeds). `docs/research/2026-12-24-ace-sampler-experiments.md:37`
 
 ### Sampler
 
-The rule for one step. *never tried*
+The rule for one step. *tested*
 
 - **Our value:** euler.
 - **Elsewhere:** euler.
 - **Range:** upstream euler or heun; ComfyUI has dozens.
 - **Set in** `exp_output/fundamentals_acceptance/scripts/run_cover.py:95`, **used in** `ACE-Step-1.5/acestep/models/turbo/modeling_acestep_v15_turbo.py:2189`; chosen by the model's authors.
 - **Changes:** Accuracy of each step.
-- **How to use it:** Try heun: two looks per step, same number of steps.
-- **Too far when:** Twice the time without gain.
+- **How to use it:** Keep euler. Heun gave the same song.
+- **Too far when:** Twice the work without gain.
+- **Evidence:** recall 0.93 against 0.94, SongEval 4.07 against 4.11: Heun against Euler (8 seeds). `docs/research/2026-12-24-ace-sampler-experiments.md:36`
 
 ### Scheduler
 
@@ -1454,7 +1456,7 @@ The number that picks the starting noise, so each seed is another take. *tested*
 - **How to use it:** Same seeds in both arms of a test.
 - **Too far when:** A single seed proves nothing.
 - **Evidence:** 0.08-0.20: spread of the word score between seeds (16 seeds). `exp_output/music_eval/report.md:133`
-- **Evidence:** 0.62: likeness of two seeds' latents (8 seeds). `docs/number-guide/findings.md:14`
+- **Evidence:** 0.62: likeness of two seeds' latents (8 seeds). `docs/number-guide/findings.md:15`
 
 ### Takes per song
 
@@ -1510,7 +1512,7 @@ Size of the small add-on network, and its volume (alpha divided by rank). *never
 - **Changes:** How much it can learn.
 - **How to use it:** Our survey suggests 64 / 128 through Side-Step.
 - **Too far when:** Too big: copies its songs.
-- **Evidence:** 8 directions hold 84 %, 64 hold 97 %: gradient of one lyric matrix (1 song, 1 step). `docs/number-guide/findings.md:56`
+- **Evidence:** 8 directions hold 83 %, 64 hold 97 %: gradient of one lyric matrix (1 song, 1 step). `docs/number-guide/findings.md:75`
 - **Evidence:** half strength: ComfyUI loading a file without alpha; read from code. `docs/research/2026-12-21-ace-lora-survey.md:21`
 - **Note:** Defaults 8/16 (configs.py) against 64/128 (2026-12-21-ace-lora-survey.md, community trainer).
 
@@ -1523,7 +1525,7 @@ Where the add-on is attached. *never tried*
 - **Changes:** Words, voice or style.
 - **How to use it:** For words only: cross-attention in layers 2-6 (idea).
 - **Too far when:** Whole sound drifts.
-- **Evidence:** 10 % of the usual size: layers 2-6 only; an idea. `docs/number-guide/findings.md:40`
+- **Evidence:** 10 % of the usual size: layers 2-6 only; an idea. `docs/number-guide/findings.md:46`
 
 ### LoRA dropout
 
@@ -1575,7 +1577,7 @@ Songs per step. *never tried*
 - **Changes:** Memory.
 - **How to use it:** Leave.
 - **Too far when:** Out of memory.
-- **Evidence:** 9.8 GB: one song forward and back with recomputing (1 run). `docs/number-guide/findings.md:58`
+- **Evidence:** 9.8 GB: one song forward and back with recomputing (1 run). `docs/number-guide/findings.md:78`
 
 ### Which noise levels it trains on
 
@@ -1729,7 +1731,7 @@ Make ACE listen harder to the words: raise word attention, or guide on lyrics on
 - **Works together with:** [Guidance (cfg)](#guidance-cfg), [Which layers learn](#which-layers-learn).
 - **How to use it:** Raise it in the seven reading heads only (layers 2-6).
 - **Too far when:** Shouted or repeated words.
-- **Evidence:** 81 %: attention of the best head on the sung word (1 take). `docs/number-guide/findings.md:26`
+- **Evidence:** 76 %: attention of the best head on the sung word (1 take). `docs/number-guide/findings.md:28`
 
 ### Author's final volume and fades
 
