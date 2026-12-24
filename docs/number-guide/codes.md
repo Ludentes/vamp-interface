@@ -89,17 +89,23 @@ The table shows what ACE's *authors* do. **ComfyUI, the program we use, does som
 
 Two tests say the authors' way is the trained one: the planner's habits above, and silence. Silence should give code 35,847, a number ComfyUI itself uses for silence. The authors' rounding gives it in 99.3 % of the codes, ComfyUI's never. A reviewer then loaded ACE's weights into the authors' own library and got the same two results.
 
-So in all our covers almost every code was different from the right one: only 0.6 % of the codes are equal. But 46 % of the single digits are right, and no digit misses by more than one. So the hints stayed close (cosine 0.91).
+So all our covers were made with other codes than the right ones. In this guide only 0.6 % of the codes are equal. But 46 % of the single digits are right, and no digit misses by more than one. So the hints stayed close (cosine 0.91).
 
 **Did the right codes make better covers?** We fixed the rule before looking. Three songs, 8 seeds, only the rounding changed:
 
-| Song | Words | Notes right | Metallic buzz (limit 8) |
+| Song | Words | Notes right | "Buzz": high harmonics over noise (limit 8, provisional) |
 |---|---|---|---|
 | Russian jazz | 94 → 94 % | 89 → 91 % | 7.3 → 8.8 dB |
 | Russian blues | 89 → **85 %** | 87 → **80 %** | 7.8 → 9.6 dB |
 | English jazz | 91 → 89 % | 88 → 91 % | 7.0 → 8.9 dB |
 
-No. Buzz rose in all three songs and passed the limit. The blues also lost its tune, and words for one recogniser (89 → 85 %) but hardly for the other (89 → 88 %). On the good side, ringing fell in both jazz songs. So by our rule nothing changes until Kirill has listened (`listen_2026-12-24_rounding/`). We do not know why the right codes do not help. All our other settings were chosen with the wrong ones. Details: `docs/research/2026-12-24-comfyui-code-rounding.md`.
+The result is mixed.
+
+- **Against:** the blues lost its tune, and words for one recogniser (89 → 85 %) but hardly for the other (89 → 88 %). "Buzz" rose in all three songs and passed the limit. But this measure is weak: it may mean buzz, or simply a clearer voice (see [judges](judges.md)).
+- **For:** both jazz songs have less ringing, and in English more notes start on time and on pitch.
+- We compared about ten measures in three songs, so one or two may differ by chance.
+
+By our rule nothing changes until Kirill has listened (`listen_2026-12-24_rounding/`). We do not know why the right codes do not help. All our other settings were chosen with the wrong ones. Details: `docs/research/2026-12-24-comfyui-code-rounding.md`.
 
 ## What does a code know?
 

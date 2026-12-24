@@ -54,7 +54,7 @@ Every network here is a longer chain of the same kind.
 | Recogniser | write the right letters | CTC, below *(source)* |
 | Taste model | give the marks people gave | predict the marks *(source)*; the exact loss is not given |
 
-**Every network had its own school.** None was trained on *our* goal: this song, these words, these notes. That is why the chain has weak joints, and why we must test it as a whole.
+**Every network had its own school.** None was trained on *our* goal: this song, these words, these notes. That is one likely reason for weak joints, and a good reason to test the chain as a whole.
 
 *In an LLM:* a chatbot has one network and one chain. First it learns to predict text, then it is rewarded for good answers. The second step works on the final goal. Our chain has no such step.
 
@@ -123,7 +123,7 @@ Then we moved the latent against the push and listened with numbers:
 
 **Check the first promise:** size of the push 0.963, size of the latent 49.7, step 1 %: 0.963 · 49.7 · 0.01 = 0.479. In dB (times 10 / ln 10 = 4.343): 2.08. ✓ "Size" is the square root of the sum of squares, here over the 46 frames (1.84 s) around the word.
 
-So a step of one percent of this 1.8 s piece gives two decibels. Most of it lands in five frames, and there it is about 3 %. An equalizer does that too, and more simply. The interesting part is that **any** goal we can write as a formula on the sound can be pushed into the latent: less ringing, or a recogniser that is surer of a word. The risk is known: such a push can make a speech recogniser read any sentence from a sound that hardly changed *(source)*. It pleases the recogniser and not the ear.
+So a step of one percent of this 1.8 s piece gives two decibels. Most of it lands in five frames, and there it is about 3 %. An equalizer does that too, and more simply. The interesting part: any goal we can write as a formula on the sound has such a push, for example less ringing, or a recogniser that is surer of a word. We tried only this one easy goal; whether the others help is open. The risk is known: such a push can make a speech recogniser read any sentence from a sound that hardly changed *(source)*. It pleases the recogniser and not the ear.
 
 ## Where the push stops, and what stands in for it
 
@@ -148,7 +148,7 @@ So a step of one percent of this 1.8 s piece gives two decibels. Most of it land
 
 Eight takes, keep the best one: the average of a score rises, and no gradient is needed. In one test ACE's own word score picked the take: its recall was 0.92, the average take had 0.84 (songs made from text alone, not covers).
 
-**By hand.** If one take in four is good, then with 8 takes the chance that none is good is 0.75⁸ = 0.10. So in 90 % of the cases there is a good one. The price: 8 times the work, and nothing is remembered for the next song.
+**By hand.** If one take in four is good, then with 8 takes the chance that none is good is 0.75⁸ = 0.10. So in 90 % of the cases there is a good one. But this holds only if the takes fail *independently*, and they do not: most lost words are the same in every take ([judges](judges.md)). For those, change the line. The price: 8 times the work, and nothing is remembered for the next song.
 
 The gradient is the opposite: expensive once, and remembered. **LoRA is the way to remember.** Our kept takes could be part of its training data. Only part: a take the model made itself teaches it little new, as the [generator chapter](generator.md) shows, so songs from outside are needed too.
 

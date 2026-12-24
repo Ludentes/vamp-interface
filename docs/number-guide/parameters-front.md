@@ -33,15 +33,15 @@ Try the first setting, change one thing at a time, and compare eight seeds. On o
 
 ## The settings nobody has turned
 
-In the order I would try them. All need a comparison on eight seeds, then an ear.
+Not ranked here; the ranked list of all ideas is on the [front page](README.md#ideas-ranked). All need a comparison on eight seeds, then an ear.
 
-1. **[[dcw]].** A small correction after each step. The authors switch it on for our model; ComfyUI does not have it, so we run without it.
-2. **Push the words** in the seven heads that read them (see `findings.md`). Aimed at lost words.
-3. **[[repaint]].** Sing one lost line again instead of throwing the take away.
-4. **[[checkpoint]]: the larger model** with 4 billion parameters.
-5. **[[velocity_limits]].** A limit and a smoothing the authors suggest.
-6. **A small LoRA** on the word attention of layers 2-6: [[lora_targets]].
-7. **[[retake]].** Close cousins of a take you like.
+- **[[dcw]].** A small correction after each step. The authors switch it on for our model; ComfyUI does not have it, so we run without it.
+- **Push the words** in the seven heads that read them (see `findings.md`). A guess; first check whether low attention predicts lost words.
+- **[[repaint]].** Sing one lost line again instead of throwing the take away.
+- **[[checkpoint]]: the larger model** with 4 billion parameters.
+- **[[velocity_limits]].** A limit and a smoothing the authors suggest.
+- **A small LoRA** on the word attention of layers 2-6: [[lora_targets]].
+- **[[retake]].** Close cousins of a take you like.
 
 **Tried on 2026-12-24 and closed** (`docs/research/2026-12-24-ace-sampler-experiments.md`): the Heun [[sampler]] and twice as many [[steps]] give the same song for twice the work; [[chunk_mask]] 2 destroys the song.
 

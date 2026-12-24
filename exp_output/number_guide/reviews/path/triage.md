@@ -43,3 +43,15 @@ The rework is done. Next: one adversarial review.
 
 - Reader, "taste" items: moving "How ACE itself was trained" (the generator chapter is approved as it is); two hand examples (mel column, 5 x 64 to 6 numbers).
 - Mermaid diagrams were checked by reading only; no renderer is installed here. Labels that began like a list ("1. ", "+ ") are gone.
+
+## adversarial
+
+33 points: 10 must fix, 21 should fix, 2 taste. All ten and the "should fix" ones are worked in.
+
+- Ideas: one ranked list only (README); order changed to its proposal. "Keep the clearest guide render" dropped. Word push and alarm moved down, with the evidence against them.
+- Melody gate: "the gate or the songs: open" instead of "the gate is wrong".
+- Buzz: described as a weak, provisional measure. Awata against CHiAKi: all measures shown, blues row added.
+- New in findings.md: the same words are lost in every take; facts we had and did not use.
+- Stress marks: 0.22 alike in what the generator reads (0.55 is before the last normalisation); checked in the trace. The same for «фл»: 0.72, not 0.93.
+
+Still open, not text: does low attention predict lost words; do several guide renders give different covers; does the jump of the stress mark matter; how many slides our takes have.

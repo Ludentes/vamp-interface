@@ -33,15 +33,15 @@ Try the first setting, change one thing at a time, and compare eight seeds. On o
 
 ## The settings nobody has turned
 
-In the order I would try them. All need a comparison on eight seeds, then an ear.
+Not ranked here; the ranked list of all ideas is on the [front page](README.md#ideas-ranked). All need a comparison on eight seeds, then an ear.
 
-1. **[DCW correction (group)](#dcw-correction-group).** A small correction after each step. The authors switch it on for our model; ComfyUI does not have it, so we run without it.
-2. **Push the words** in the seven heads that read them (see `findings.md`). Aimed at lost words.
-3. **[Repaint (group)](#repaint-group).** Sing one lost line again instead of throwing the take away.
-4. **[ACE model file](#ace-model-file): the larger model** with 4 billion parameters.
-5. **[Speed limit and smoothing (group)](#speed-limit-and-smoothing-group).** A limit and a smoothing the authors suggest.
-6. **A small LoRA** on the word attention of layers 2-6: [Which layers learn](#which-layers-learn).
-7. **[Retake variation](#retake-variation).** Close cousins of a take you like.
+- **[DCW correction (group)](#dcw-correction-group).** A small correction after each step. The authors switch it on for our model; ComfyUI does not have it, so we run without it.
+- **Push the words** in the seven heads that read them (see `findings.md`). A guess; first check whether low attention predicts lost words.
+- **[Repaint (group)](#repaint-group).** Sing one lost line again instead of throwing the take away.
+- **[ACE model file](#ace-model-file): the larger model** with 4 billion parameters.
+- **[Speed limit and smoothing (group)](#speed-limit-and-smoothing-group).** A limit and a smoothing the authors suggest.
+- **A small LoRA** on the word attention of layers 2-6: [Which layers learn](#which-layers-learn).
+- **[Retake variation](#retake-variation).** Close cousins of a take you like.
 
 **Tried on 2026-12-24 and closed** (`docs/research/2026-12-24-ace-sampler-experiments.md`): the Heun [Sampler](#sampler) and twice as many [Steps](#steps) give the same song for twice the work; [Chunk mask](#chunk-mask) 2 destroys the song.
 
@@ -58,7 +58,7 @@ Found while collecting. Each needs a decision or a correction.
 
 ## All settings at a glance
 
-137 settings: 64 tested, 9 authors, 24 inferred, 40 never tried. 14 of them do nothing in our workflow.
+137 settings: 65 tested, 9 authors, 24 inferred, 39 never tried. 14 of them do nothing in our workflow.
 
 **Score/style profile**
 
@@ -243,7 +243,7 @@ Found while collecting. Each needs a decision or a correction.
 | Setting | Ours | Status |
 |---|---|---|
 | [DCW correction (group)](#dcw-correction-group) | missing in our graph | never tried |
-| [Heun](#heun) | euler | never tried |
+| [Heun](#heun) | euler | tested |
 | [Random steps (sde)](#random-steps-sde) | ode | never tried |
 | [Own step list](#own-step-list) | none | never tried |
 | [Speed limit and smoothing (group)](#speed-limit-and-smoothing-group) | missing in our graph | never tried |
@@ -896,7 +896,7 @@ How six numbers become one of 64,000 codes: squash twice (ComfyUI) or squash onc
 - **Set in** `~/w/ComfyUI/comfy/ldm/ace/ace_step15.py:794`, **used in** `~/w/ComfyUI/custom_nodes/ace_cover_control/cover_core.py:155`; chosen by ComfyUI.
 - **Changes:** Which notes and sounds the hints describe: only 0.6 % of the codes agree.
 - **Works together with:** [Cover strength](#cover-strength).
-- **How to use it:** Keep ComfyUI's until Kirill has listened. The authors' way helped two jazz songs a little and hurt the blues.
+- **How to use it:** Keep ComfyUI's until Kirill has listened. The authors' way helped the tune in two jazz songs a little, hurt the blues and raised the buzz in all three.
 - **Too far when:** Blues: words .89 to .85 and notes right 87 to 80 % with the authors' way.
 - **Evidence:** .89 against .85: ComfyUI's against the authors', Russian blues (8 seeds). `docs/research/2026-12-24-comfyui-code-rounding.md:39`
 
@@ -1526,7 +1526,7 @@ Size of the small add-on network, and its volume (alpha divided by rank). *never
 - **Changes:** How much it can learn.
 - **How to use it:** Our survey suggests 64 / 128 through Side-Step.
 - **Too far when:** Too big: copies its songs.
-- **Evidence:** 8 directions hold 83 %, 64 hold 97 %: gradient of one lyric matrix (1 song, 1 step). `docs/number-guide/findings.md:75`
+- **Evidence:** 8 directions hold 83 %, 64 hold 97 %: gradient of one lyric matrix (1 song, 1 step). `docs/number-guide/findings.md:103`
 - **Evidence:** half strength: ComfyUI loading a file without alpha; read from code. `docs/research/2026-12-21-ace-lora-survey.md:21`
 - **Note:** Defaults 8/16 (configs.py) against 64/128 (2026-12-21-ace-lora-survey.md, community trainer).
 
@@ -1591,7 +1591,7 @@ Songs per step. *never tried*
 - **Changes:** Memory.
 - **How to use it:** Leave.
 - **Too far when:** Out of memory.
-- **Evidence:** 9.8 GB: one song forward and back with recomputing (1 run). `docs/number-guide/findings.md:78`
+- **Evidence:** 9.8 GB: one song forward and back with recomputing (1 run). `docs/number-guide/findings.md:106`
 
 ### Which noise levels it trains on
 
@@ -1654,14 +1654,14 @@ After each step, corrects low and high parts of the latent separately. *never tr
 
 ### Heun
 
-A second look in each step. *never tried*
+A second look in each step. *tested*
 
 - **Our value:** euler.
 - **Elsewhere:** euler.
 - **Set in** `ACE-Step-1.5/acestep/inference.py:153`, **used in** `ACE-Step-1.5/acestep/models/turbo/modeling_acestep_v15_turbo.py:2073`; chosen by the model's authors.
 - **Changes:** Cleaner path in few steps.
 - **Works together with:** [Sampler](#sampler).
-- **How to use it:** Set sampler_name to heun in our graph; no code needed.
+- **How to use it:** Tried on 2026-12-24: the same song for twice the work. Keep euler.
 - **Too far when:** Twice the time.
 
 ### Random steps (sde)

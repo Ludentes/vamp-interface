@@ -35,7 +35,7 @@ The first three each have a reader of their own in front, which turns phonemes i
 | **In** | 122 notes with syllables | seconds |
 | **Out** | one voice, 44,100 samples a second | same start times; the phrase below begins at 1.75 s |
 
- The phrase «бросьте пульты, бросьте флешки» is 314 frames: 314 · 512 = 160,768 samples, 3.65 seconds.
+The phrase «бросьте пульты, бросьте флешки» is 314 frames: 314 · 512 = 160,768 samples, 3.65 seconds.
 
 ## How long is each sound?
 
@@ -111,11 +111,14 @@ As a check we fed the stored mel and our rebuilt pitch line into the vocoder. Th
 
 | Setting | Test (8 seeds) | Result |
 |---|---|---|
-| Singer: Awata or CHiAKi | Russian jazz | words 0.910 → 0.932; note starts on time 0.80 → 0.70 |
-| | English | words 0.859 → 0.902 |
-| Softer CHiAKi (less tension *and* more breath) | Russian jazz | metallic buzz 7.1 → 6.3 dB (lower is better) |
+| Singer: Awata → CHiAKi | Russian jazz | words 0.910 → 0.932; note starts 0.80 → 0.70; tune (kappa) 0.42 → 0.34; high harmonics 3.5 → 7.1 dB; taste 3.72 → 4.11 |
+| | Russian blues | words 0.869 → 0.900; note starts 0.80 → 0.73; **tune 0.48 → 0.30**; high harmonics 4.9 → 7.7 dB; taste 4.13 → 4.15 |
+| | English jazz | words 0.859 → 0.902; note starts 0.77 → 0.72; tune 0.48 → 0.46; high harmonics 4.1 → 7.1 dB; taste 4.00 → 4.16 |
+| Softer CHiAKi (less tension *and* more breath) | Russian jazz | high harmonics 7.1 → 6.3 dB |
 
-In the Russian jazz the difference in words is small enough to be chance. The note starts are not: CHiAKi's are already looser in the guide (0.83 against Awata's 0.91), and the covers show it. More: [`guide_singer`](parameters.md#guide-singer), [`tension`](parameters.md#tension).
+"High harmonics" is the measure we call buzz; the judges chapter explains why it is not a safe one. So CHiAKi is not better in everything. In the words the differences are small enough to be chance. The note starts are not: CHiAKi's are already looser in the guide (0.83 against Awata's 0.91). The weakest place is the blues: there only 79-86 % of the notes in the covers have a readable pitch (Awata 94-97 %). We use CHiAKi because Kirill likes it, and because songs made with Awata may not be sold.
+
+**The guide's own clarity does not decide the cover's.** The recogniser finds only 67 % of the words in CHiAKi's guide, but 93 % in the covers. With Awata: 90 and 91 %. ACE takes the words from the lyrics; the guide brings notes and time. More: [`guide_singer`](parameters.md#guide-singer), [`tension`](parameters.md#tension).
 
 **A hard l.** Our earlier singer, Awata, sang «флешки» with a soft l. We gave the singer a hard l by hand, and at the same time wrote «флэ́шки» in ACE's lyrics. A soft l shows in the second **resonance** of the vowel's start: the mouth makes a peak near 2,500 Hz. In the covers this peak moved from 2392-2555 Hz (three takes) to 1165-2313 Hz (four takes). So the sound changed, though not equally in every take. We changed two things at once, so we do not know which one did it. CHiAKi gets the same hard l; its covers measure 1479-2258 Hz.
 
@@ -135,7 +138,7 @@ The acoustic network and the vocoder were trained apart. The three small ones ma
 | Idea | Why | Effort | Status |
 |---|---|---|---|
 | Fix the noise, so a render can be repeated | the same score should give the same guide | medium: random numbers are drawn inside four of the model files, [`diffsinger_noise`](parameters.md#singers-own-randomness) | idea |
-| Render 4 guides, keep the clearest | renders differ, and the recogniser is cheap | small | idea |
+| Do several renders of one guide give different covers at all? | renders differ, but perhaps only in their fine grain | small | open question. Keeping the *clearest* guide makes no sense: its clarity does not predict the cover |
 | Tighter note starts for CHiAKi | 0.70 against Awata's 0.80 | small: move starts, check lengths | idea |
 
 ## Sources

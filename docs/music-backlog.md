@@ -488,7 +488,8 @@ Parameter book: `docs/number-guide/parameters.md` (136 settings; ranked never-tr
 Heun sampler, extra steps and chunk mask 2 were tested on 2026-12-24 and closed: no gain (`docs/research/2026-12-24-ace-sampler-experiments.md`). Next candidates: DCW, word push, repaint.
 Rounding of the guide's codes (2026-12-24): ComfyUI differs from ACE's authors. Numbers are mixed (jazz a little better, blues worse), so it waits for Kirill's ear; if they like it, make it a per-song switch in our node. A bug report to ComfyUI needs Kirill's word.
 
-Two small fixes waiting (`docs/number-guide/findings.md`): guides a whole number of latent frames long (ComfyUI cuts 18 ms off the start today), and no random noise in the melody score.
+**Order after the reviews (2026-12-24):** the ranked list is in `docs/number-guide/README.md`. First repair the measures (gate on notes, no random noise in the pitch reading, list of words only spelled differently), then the line rule in the composer (at most 11 s per line, at least 1 note per second) and guides a whole number of latent frames long (ComfyUI cuts 18 ms off the start today).
+Words lost in most takes («будит», «экраны», «Умка», «гостю»; «музее», «киоск») need another line, not more seeds.
 
 ## One guide, with an "under the hood" part (Kirill, 2026-12-24)
 

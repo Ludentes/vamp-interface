@@ -27,7 +27,7 @@ flowchart LR
 | [Words](words.md) | text into vectors | 4 tokens × 2048 |
 | [Generator](generator.md) | noise becomes music in 5 steps | about 33 frames × 64, new |
 | [Latent, back](latent.md) | numbers become sound | 1.3 s of stereo sound |
-| [Judges](judges.md) | heard, measured, kept or dropped | ф л е ш к и; 95.5 % of all words found |
+| [Judges](judges.md) | heard, measured, kept or dropped | ф л е ш к и; 95.5 % of all words found (the best of 8 takes; the middle one has 94 %) |
 | [Learning](learning.md) | the way back | one push for every number |
 
 **Short on time?** Read the generator chapter. In every other chapter read *You are here* and the table *In and out*.
@@ -52,23 +52,24 @@ Tables of numbers are written time first: 1640 × 64 is 1640 moments with 64 num
 ## Three things to take away
 
 1. **Words and tune travel on different roads.** The words enter through seven attention heads of 384. Switch them off, and the voice sings our tune without our words.
-2. **Most of a take is settled at the first of five steps**, by the guide and the seed together. The guide brings the tune and the place of the words; the seed brings much of the rest. So two things matter most: what we give the generator, and which seeds we keep.
-3. **No part was trained for our goal.** Each network had its own school. We join them, test the whole, and keep the best takes.
+2. **Most of a take is settled at the first of five steps**, by the guide and the seed together. The guide brings the tune and the place of the words; the seed brings much of the rest *(inferred)*. Choosing a good seed helps, but not against everything: most lost words are the *same* words in every take. Those need another line, not another seed.
+3. **No part was trained on our whole chain.** Each network had its own school. We join them, test the whole, and keep the best takes.
 
 ## Ideas, ranked
 
-What we found on the way and could use. Effort is ours, not computer time.
+What we found on the way and could use. This is the only ranked list; the order is our judgement, not a measurement. Effort is ours, not computer time.
 
-| Rank | Idea | Why it looks good | Effort | Chapter |
+| Rank | Idea | Why | Effort | Chapter |
 |---|---|---|---|---|
-| 1 | Push a chosen word harder in the seven reading heads | without these heads there are no words (measured); that a harder push helps is a guess | small | [generator](generator.md) |
-| 2 | Set the melody gate (the pass mark for the tune) from songs Kirill likes | good songs fail it today | small | [judges](judges.md) |
-| 3 | Several guide renders, keep the clearest | two renders with the same settings differ as much as the largest change we tested | small | [singer](singer.md) |
-| 4 | Rounding of the codes as a switch per song | buzz rose in all three songs, but the tune got worse only in the blues | small, after Kirill's ear | [codes](codes.md) |
-| 5 | The authors' per-step correction (DCW) | they switch it on for our model, ComfyUI lacks it | medium | [parameters](parameters.md) |
-| 6 | Lost-word alarm from the heads | tells *where*, without a recogniser | medium | [generator](generator.md) |
-| 7 | Sing one line again (repaint) | saves a good take with one bad line | medium | [parameters](parameters.md) |
-| 8 | Small LoRA on liked takes | the only idea that changes the model itself | large | [learning](learning.md) |
+| 1 | Repair our measures: judge the tune note by note, take the random noise out of the pitch reading, list the words that are only *spelled* differently | every later test is read with them; the tune score fails songs we like, and we do not know who is right | small | [judges](judges.md) |
+| 2 | A line rule in the composer: at most 11 s per sung line, at least 1 note per second. And rewrite words that fail in most takes | the largest gain in words we have measured (blues, 51 → 81 %) | small | [score](score.md) |
+| 3 | Kirill's ear on the waiting pairs: rounding, CHiAKi in the blues, K = 2 or 3 | three decisions wait for it | none | [codes](codes.md) |
+| 4 | The authors' small correction after each step (DCW) | they switch it on for our model, ComfyUI lacks it | medium | [parameters](parameters.md#dcw-correction-group) |
+| 5 | Sing one line again (repaint) | the only idea here for one bad line in a good take | medium | [parameters](parameters.md#repaint-group) |
+| 6 | Push a chosen word harder in the seven reading heads | a guess, with evidence against it: «Умка» already gets much attention and is still misheard. First check whether attention predicts lost words at all | small | [generator](generator.md) |
+| 7 | Small LoRA on liked songs | the only idea that changes the model itself | large | [learning](learning.md) |
+
+Guides of full length (the 18 ms cut in the [latent chapter](latent.md)) can go in with the next song.
 
 **Tried and closed:** a second look in each step (Heun), twice as many steps, and telling ACE to repaint everything (chunk mask 2). All measured, no gain.
 
@@ -79,7 +80,7 @@ What we found on the way and could use. Effort is ours, not computer time.
 | x | the state: the song while it is being made, 1640 × 64 |
 | t | how noisy the state is: 1 noise, 0 music |
 | v | velocity: which way to move the state |
-| K | how many of the 8 steps we skip at the start (3) |
+| K | how many of the 8 steps we skip at the start. Here 3. Our own rule once kept 2, by a narrow margin; since 2026-12-23 we use 3 for its better numbers, and Kirill has not compared the two by ear |
 | q, k, c | query, key, content of an attention head |
 | w | a share of attention, 0 to 1 |
 | W | a matrix of learned numbers |

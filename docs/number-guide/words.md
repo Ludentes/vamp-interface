@@ -66,7 +66,7 @@ Then ACE's own **lyric encoder** starts: 8 layers of self-attention, 405 million
 
 ![How alike copies of one token stay, layer by layer](img/words-layers.png)
 
-*What to notice: all lines start at 1, because copies of a token are equal. The stress marks drift apart, reach 0.34 after the seventh layer and end at 0.55: each takes on something of its own word *(inferred)*. The two «фл» stay at 0.93: same word, same neighbours.*
+*What to notice: all lines start at 1, because copies of a token are equal. The stress marks drift apart, reach 0.34 after the seventh layer and 0.55 after the last. One more step brings all rows to a similar scale, and there, in what the generator reads, they are only 0.22 alike: each takes on something of its own word *(inferred)*. The two «фл» stay at 0.93, or 0.72 after that last step: same word, other lines around it.*
 
 How much do other words matter? We changed the text and compared the four rows of our word with the originals (1 = same):
 
@@ -77,7 +77,7 @@ How much do other words matter? We changed the text and compared the four rows o
 | the word before: бро́сьте → си́ние | 0.950 | 0.972 | −0.17 | 0.990 |
 | no other words at all | 0.21 | 0.20 | 0.06 | 0.28 |
 
-The letters keep most of themselves when one neighbour changes. **The stress mark may become something unrelated.** Whenever it changes, it lands at about the same likeness, −0.12 to −0.18, as if it had two states and jumped between them *(inferred)*. That matters: a stress mark is the token most heads of the generator stare at. We do not know yet what the jump does to the song.
+The letters keep most of themselves when one neighbour changes. **The stress mark may become something unrelated.** As long as other words are around, each change that moves it lands at about the same likeness, −0.12 to −0.18, as if it had two states and jumped between them *(inferred)*. This may matter: a stress mark is the token most heads of the generator stare at. Or it may not: when we emptied that token, the song did not suffer (see [generator](generator.md)). What the jump does to a song is not tested.
 
 ## The caption goes through the whole language model
 
@@ -87,7 +87,7 @@ One matrix (2.1 million numbers) brings 1024 numbers to 2048, and the caption jo
 
 **A sign of the two roads:** in the memory a lyric row has a typical length of 6.2, a caption row 173. The generator evens this out for the *keys*, so a long row does not win attention by its length. The *contents* keep their length: a caption row carries about 30 times more than a lyric row.
 
-**What does the caption do?** In the layers that read the words, only 1-2 % of the attention goes to the caption, and 8 % in the last layer. Because its contents are long, this small share still brings an answer about as large as the words' one (0.6 to 1.2 times, layers 2 to 6). Much of it is the same at every moment. The seven heads that read our words almost ignore the caption. It sets voice, instruments and room. It does not set swing (see [the score](score.md)).
+**What does the caption do?** In the layers that read the words, only 1-2 % of the attention goes to the caption, and 8 % in the last layer. Because its contents are long, this small share still brings an answer about as large as the words' one (0.6 to 1.2 times, layers 2 to 6). Much of it is the same at every moment. The seven heads that read our words almost ignore the caption. It sets instruments and room, as far as we tested, and probably the voice. It does not set swing (see [the score](score.md)).
 
 ## Turn the knob
 
@@ -99,7 +99,7 @@ One matrix (2.1 million numbers) brings 1024 numbers to 2048, and the caption jo
 | Neutral caption (no instruments named) | an old jazz, 8 seeds | words +0.2 |
 | | a blues, 8 seeds | 0.51 → 0.50: no difference |
 
-Stress marks help when ACE is unsure. When the guide already holds the word in place, they do little, and they cost nothing. Settings: [`lyric_mode`](parameters.md#stress-marks-in-the-lyrics), [`caption`](parameters.md#caption).
+Stress marks helped clearly when ACE had no guide in the start (K = 0). With the guide in the start they did little: the blues row is one early run, and we have not tested a current song. We keep them. Settings: [`lyric_mode`](parameters.md#stress-marks-in-the-lyrics), [`caption`](parameters.md#caption).
 
 ## The way back
 

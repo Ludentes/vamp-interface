@@ -78,10 +78,25 @@ Unless a line says otherwise, a measurement is from one take of one song. *(sour
 - **Measured** (lyric encoder only). «пу́льты» → «но́ты» makes the row of the stress mark in «флэ́шки» unrelated to what it was (cosine −0.18), while its letters stay at 0.998. «пу́льты» → «ка́рты» does nothing. All changes that move it give −0.12 to −0.18, as if the mark had two states. Most heads of the generator stare at a stress mark or a sign.
 - **Use it (guess).** It may be one reason why a small change of text gives a different take. Test: the two texts, same seeds, compare whole takes. `reviews/path/maths-b/probe_lyrics.py`, `probe_more.py`.
 
+## The same words are lost in every take
+
+- **Measured** (3 songs, 8 seeds, main recogniser). 61-78 % of all losses are words that are lost in at least 4 of 8 takes: «будит», «экраны», «Умка», «гостю»; «музее», «киоск», «и»; "Umka's", "'em". Some are only spelling («будит» written «будет»).
+- **Use it.** More seeds do not save such words; another line may. List them after every batch, check them once by ear, take the spelling cases out of the score. Recall 0.94 is near the top of this ruler, so "no difference in words" at that level says little. `reviews/path/adversarial/probe_lost_words.py`.
+
+## Facts we had and did not use
+
+Found by the hostile review of this guide in our own documents.
+
+- **The guide's clarity does not predict the cover's** (CHiAKi: 0.67 in the guide, 0.93 in the covers). So do not choose guide renders by the recogniser.
+- **Short lines save words:** same blues, same 60 bpm, lines of about 9 s instead of 16 s: 0.51 → 0.81. Rule: at most 11 s per line, at least 1 note per second. Still not in the composer's code.
+- **CHiAKi is weak in the blues:** only 79-86 % of the notes in the covers have a readable pitch, against 94-97 % with Awata.
+- **The buzz number has no clean direction** (`exp_output/music_eval/report.md`). Do not decide with it alone.
+
 ## The melody score punishes consonants
 
 - **Measured with made-up voices.** Kappa counts every frame of a note, also where the voice has no pitch. Perfect pitch but 18 % silence in each note gives 0.72, 25 % gives 0.59. Our jazz take has 18 % such frames. Being 80 ms late costs nothing; a 0.1 s slide into each note gives 0.73.
-- **Use it.** Count only frames with a voice, or lower the gate. Together with the fixed noise it needs one version step of the test bench. `reviews/path/maths-b/probe_kappa.py`.
+- **But it does not show that the gate is wrong:** 0.72 passes the limit of 0.50. Only with a slide of 1.5 semitones into every note does a right tune fall to 0.46. Older covers of ours reach 0.69-0.80, and the blues fell from 0.48 to 0.30 with the change to CHiAKi, so the gate may hear a real weakness.
+- **Use it.** A gate on notes ("notes right"), checked on good and bad takes. Together with the fixed noise it needs one version step of the test bench. `reviews/path/maths-b/probe_kappa.py`.
 
 ## Training
 
@@ -137,12 +152,12 @@ Unless a line says otherwise, a measurement is from one take of one song. *(sour
 
 - **Measured with ACE's tokenizer**, after another word: «флэ́шки» → « фл», «э», stress, «шки». «фле́шки» → « ф», «ле», stress, «шки». «флешки» without stress → « фл», «еш», «ки». At the start of a line «флэ́шки» → «ф», «л», «э», stress, «шки».
   So a stress mark or a respelling gives the model different pieces, not just a hint about sound. A word that keeps failing can be moved from the start of a line to its middle, or respelled *(idea, not tested)*.
-- **Measured.** The first and the last «флэ́шки» of the song enter the lyric encoder as the same numbers and leave it 0.93 alike. The neighbours change the word a little.
+- **Measured.** The first and the last «флэ́шки» of the song enter the lyric encoder as the same numbers and leave its last layer 0.93 alike (0.72 after the final normalisation, which the generator reads). So the rest of the song does change the word.
 
 ## Settings nobody has turned
 
-The parameter inventory found 43 settings with no trace of a test (three of them tested since): ACE's own per-step correction (DCW), repainting one line, the larger model, and more. The ranked
-list is on the front page of `parameters.md`.
+The parameter inventory found 43 settings with no trace of a test (three of them tested since): ACE's own per-step correction (DCW), repainting one line, the larger model, and more. They stand on
+the first page of `parameters.md`; the ranked list of all ideas is in `README.md`.
 
 ## Open questions
 

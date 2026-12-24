@@ -125,7 +125,7 @@ The generator was trained later, on finished latents. So **the generator never h
 
 | Idea | Why | Effort | Status |
 |---|---|---|---|
-| Check the guide after encoding and decoding: are the words still clear? | what the encoder loses, ACE never sees | small: we have the recogniser | idea |
+| Check the guide after encoding and decoding: are pitch and note starts still clear? | what the encoder loses, ACE never sees | small | idea. Not for the words: those come from the lyrics |
 | Cut and join takes in the latent, in pauses | one good line from another seed | medium | idea; reach measured above |
 
 ## Sources

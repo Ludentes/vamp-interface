@@ -33,8 +33,10 @@ Every claim the chapter leans on. **Status:** measured (we have the number) / so
 | long-vowels | score | Long vowels cost words | weak: a blues with 65 % long syllables kept 49 % of the words, but a jazz with 69 % kept 81 % | `2026-12-23-long-vowels-and-barks.md` | the same song with short vowels losing as many words |
 | render-noise | singer | Two renders with the same settings differ as much as a render from ours | measured, one phrase | `singer.json`, 0.57 and 0.57 | another phrase with a clearly smaller difference |
 | rough-closer | singer | The rough picture is closer because it lacks random detail, not because it is better | inferred | 0.42 against 0.57 | listeners preferring the rough picture |
-| singer-copied | singer | The singer's note starts reach the cover; the hard l does too, or it comes from the lyrics | note starts: 8 seeds; hard l: 3 old and 4 new takes, guide and lyrics changed together | `2026-12-23-long-vowels-and-barks.md`, `2026-12-23-chiaki-guide-retest.md` | soft guide with «флэ́шки» in the lyrics giving a hard l: then it is the lyrics |
-| carve-words | mix | Clearing the consonant range brings the words back | measured, one song, 8 seeds | `2026-12-22-ace-cover-input-math.md` | an uncarved loud cymbal with good recall |
+| guide-clarity | singer | The guide's own word score does not predict the cover's | measured, one jazz, 2 singers, 8 seeds | `2026-12-23-chiaki-guide-retest.md` | several guides where the clearer one wins |
+| note-starts | singer | The singer's loose note starts reach the cover | measured, 3 songs, 8 seeds | same | |
+| hard-l | singer | The hard l comes from the guide or from the lyrics | open: 3 old and 4 new takes, both changed together | `2026-12-23-long-vowels-and-barks.md`, `2026-12-23-chiaki-guide-retest.md` | soft guide with «флэ́шки» in the lyrics giving a hard l: then it is the lyrics |
+| carve-words | mix | Clearing the consonant range brings the words back; carving is not better than turning the band down | measured, one song, 8 seeds | `2026-12-22-ace-cover-input-math.md` | an uncarved loud cymbal with good recall |
 | bass-swing | mix | Removing the bass brings back the swing | measured, one jazz, though the measure may hear ACE's own bass; in one blues the bass did no harm | same, and `2026-12-23-long-vowels-and-barks.md` | already limited: a jazz setting, not a rule |
 | cymbal | mix | ACE does not copy the three highest cymbal tones; for 4.4 kHz it is open | measured, 3 songs, 8 seeds | `mix/cymbal.json` | lines above control in new covers |
 | cloud-thin | latent | The random point of the VAE hardly changes the codes, but it does change the take a little | measured | widths about 0.0003; 99.5-100 % same codes; finished latents 0.98-0.995 alike | |
@@ -42,16 +44,19 @@ Every claim the chapter leans on. **Status:** measured (we have the number) / so
 | copy-uneven | latent | The decoder follows the wave below 1 kHz and rewrites it above 4 kHz | measured, one guide | `vae.json`, `snr_by_range` | |
 | frame-reach | latent | One frame rules about 0.1 s | measured, one frame | `vae.json` | a frame elsewhere reaching much further |
 | code-bug | codes | ComfyUI rounds differently from ACE's authors, and theirs is the trained way | code + two tests; repeated by a reviewer with the authors' library | `rounding.json`, `reviews/path/maths-b/probe_fsq.py` | a build of ACE trained with two squashes |
-| code-better | codes | The right codes make better covers | **refuted for our settings**, 3 songs, 8 seeds | `2026-12-24-comfyui-code-rounding.md` | Kirill's ear may still say otherwise |
+| code-better | codes | The right codes make better covers | **mixed, not adopted**: worse blues, jazz level or slightly better; 3 songs, 8 seeds | `2026-12-24-comfyui-code-rounding.md` | Kirill's ear may still say otherwise |
 | code-pitch | codes | Slots 0 and 2 carry part of the note, not the octave | measured with ComfyUI's rounding | `2026-12-21-ace-direct-conditioning.md` | the probe repeated with the right rounding |
 | cut-change | words | A stress mark or one letter changes the pieces ACE gets | measured | tokenizer | |
 | stress-jump | words | A word two places away can make the row of a stress mark unrelated to what it was | measured, 3 changes; effect on the song unknown | `probe_lyrics.py`, `probe_more.py` | |
 | caption-loud | words | The caption gets little attention but its answer is about as large as the words' | measured, one take, first step | `probe_caption.py` | |
 | lyrics-raw | words | The lyrics use only Qwen3's table, the caption the whole model | code | `comfy/text_encoders/ace15.py` | |
 | russian-rare | words | Few lessons for Russian pieces is one reason for weak Russian | guess | none | a frequent Russian piece failing as often |
-| on-time | judges | The covers sing on time | measured, 1 song, 8 seeds | `word_timing.json` | another song late by more than 0.05 s |
+| same-words | judges | Most lost words are lost in most takes, so more seeds do not save them | measured, 3 songs, 8 seeds | `reviews/path/adversarial/probe_lost_words.py` | another song with losses spread evenly |
+| line-length | score | Long, sparse lines lose their words | measured, one blues, 8 seeds; note length changed too | `spike_blues_phrase/report.md` | a dense long line failing as often |
+| buzz-measure | judges | Our buzz number is not proof of buzz | measured on damaged sounds | `exp_output/music_eval/report.md` | |
+| on-time | judges | The covers sing as much on time as the guide | measured, 1 song, 8 seeds | `word_timing.json` | another song late by more than 0.05 s |
 | ruler | judges | The melody score of one file moves by about 0.04 | measured, 3 files, 5 runs | `pitch_dither.json` | |
-| gate-melody | judges | The melody gate is too strict | inferred: good songs fail it, and consonants count as wrong notes | `parameters-front.md`, `probe_kappa.py` | songs above 0.50 that Kirill clearly prefers |
+| gate-melody | judges | The melody gate or our recent songs are wrong | open | `parameters-front.md`, `probe_kappa.py`, `probe_kappa_combo.py` | songs above 0.50 that Kirill clearly prefers |
 | ste-dead | learning | With the authors' rounding a number past the limit gets no push on this path | code + measured | `learning.json`, slot 0 | a non-zero push |
 | decoder-push | learning | A goal on the sound can be pushed into the latent | measured, one goal, one place | `learning.json` | |
 | fool-judge | learning | Pushing a word through the recogniser may fool it without helping the ear | guess for songs; shown for speech by others | arXiv 1801.01944 | a repaired word that Kirill hears |

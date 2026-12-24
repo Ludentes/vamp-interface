@@ -72,6 +72,16 @@ It strongly prefers the usual spelling. It cannot tell us whether ACE sang «ф�
 
 Skipped lines are found in another way: there we compare in order, and similar words count partly. A line counts as skipped if less than about a third of it was found.
 
+**Lost words are mostly the same words in every take.** In 8 takes of each song:
+
+| Song | Lost in most takes | Share of all losses from words lost in 4 or more takes |
+|---|---|---|
+| Russian jazz | «будит» 7, «экраны» 6, «Умка» 5, «гостю» 5 | 62 % |
+| Russian blues | «музее» 8, «киоск» 8, «и» 8, «а» 7, «за» 6 | 78 % |
+| English jazz | "Umka's" 8, "'em" 8, "ten", "at" and "Umka" 7 | 61 % |
+
+New seeds rarely save such a word; a new line may. And some are not lost at all: «будит» is only *written* «будет». So 94 % is close to the best this ruler can show.
+
 *In an LLM:* Whisper has a language model inside, and it bends unclear sound towards likely words. GigaAM has the same habit, only much weaker. So a good score can flatter us, and strange words like product names suffer. That is why two recognisers judge every Russian take. English takes have only one.
 
 ## Are the notes right?
@@ -92,17 +102,22 @@ Two numbers for the whole song:
 
 **The ruler trembles.** We measured the same file five times and got 0.33, 0.37, 0.37, 0.38, 0.38. The pitch program adds a little random noise on purpose, up to 0.2 semitones, to hide its coarse steps. So a difference of 0.04 between two takes means nothing. Medians of eight takes are safer.
 
-Our gate asks for 0.50, and our good songs reach 0.30 to 0.48. So **the gate is wrong or too strict for this music**. One reason: a frame without pitch counts as a miss, and consonants and gaps have no pitch. A reviewer tested it with made-up voices: a *perfect* singer who is silent for 18 % of each note, as in this take, gets only 0.72. Slides into the notes cost about as much. Being 80 ms late costs nothing. We found this while writing the parameter book; it still needs a decision.
+Our gate asks for 0.50, and our recent songs reach only 0.30 to 0.48. **Is the gate wrong, or are the songs? We do not know.**
+
+- *The gate may be right.* It was checked: right tunes gave at least 0.67, wrong ones at most 0.11. Older covers of ours had 0.69 to 0.80. And in the blues kappa fell from 0.48 to 0.30 when CHiAKi replaced Awata, with fewer readable notes.
+- *The gate may be wrong.* Frames without pitch count as misses, and consonants have no pitch. We tested made-up voices with every note right. Silent for 18 % of each note, as in this take: 0.72, which passes. A slide of 1.5 semitones into every note as well: 0.46, which fails. How many slides our takes have, nobody has counted.
+
+A better gate asks for each note: is its middle pitch right? That is "notes right" above. A shuffled tune gets about 20 % there, and it showed the damage in the blues rounding test. We found this while writing the parameter book; it still needs a decision.
 
 ## Does it sing on time?
 
 We compared the moment of every recognised letter in the cover with the same letter in the guide voice, about 290 letters per take, 8 takes. The recogniser's delay is the same on both sides, so it cancels.
 
-**Median: 0.03 s early**, less than one step of the recogniser. Eight letters of ten lie between about 0.1 s early and 0.04 s late. The covers sing on time. So the late reading head in the [generator chapter](generator.md) is not a late singer.
+**Median: 0.03 s early**, less than one step of the recogniser; 0.018 s of it is ComfyUI's cut at the start. Eight letters of ten lie between about 0.1 s early and 0.04 s late. So the covers sing as much on time as the *guide*. Against the written *score* only 70 % of the note starts are on time, and most of that looseness is already in the guide. So the late reading head in the [generator chapter](generator.md) is not a late singer.
 
 ## Buzz, ringing, clicks
 
-- **Metallic buzz.** Between 4 and 8 kHz a natural voice is partly noise. In a buzzing one the harmonics stand out. At 4.32 s the harmonics of 398 Hz stand at +1.7 dB, the space between them at −11.1 dB: a gap of 12.8 dB in this one frame. The middle over the whole song is 7.6. The limit is 8.
+- **"Metallic buzz": high harmonics over noise.** Between 4 and 8 kHz a natural voice is partly noise. In a synthetic one the harmonics stand out. At 4.32 s the harmonics of 398 Hz stand at +1.7 dB, the space between them at −11.1 dB: a gap of 12.8 dB in this one frame. The middle over the whole song is 7.6. The limit is 8, and it is provisional: it separates our synthetic singer from ACE's voices. **Do not trust it alone.** On damaged test sounds added noise pushed it up, a truly metallic damage pushed it *down*, and vibrato blinds it. A high value may mean buzz, a clearer voice or a more synthetic one.
 - **Ringing:** the highest peak of the average spectrum above its surroundings. Here 6.9 dB, limit 12.
 - **Clicks:** predict each sample from the 24 before it. Where the prediction fails 30 times worse than usual, there is a click. Here one, at 41.8 s. Limit 3.
 
@@ -110,7 +125,7 @@ We compared the moment of every recognised letter in the cover with the same let
 
 SongEval listens to the whole song and gives five marks from 1 to 5. It learned from 2,399 songs rated by 16 trained musicians *(source)*. Ours: 4.12 on average (coherence 4.20, musicality 4.11, memorability 4.25, clarity 4.01, naturalness 4.04).
 
-We use it to spot damage, not to choose the best song. Two settings of one guide differed by 0.02 to 0.06, two guide singers by up to 0.39. Kirill's ear decides.
+We use it to spot damage, not to choose the best song: on 8 songs its marks tended to run *against* Kirill's taste (too few songs to be sure), and extra reverb raised them. Two settings of one guide differed by 0.02 to 0.06, two guide singers by up to 0.39. Kirill's ear decides.
 
 Its page allows non-commercial use only, so it stays optional in anything we publish.
 
@@ -122,10 +137,10 @@ No judge teaches ACE. We only keep or drop takes. This is **best of N**: in one 
 
 | Idea | Why | Effort | Status |
 |---|---|---|---|
-| Do not count consonants as wrong notes | a perfect singer should get a perfect score | small; raises the version of the test bench | found by the review |
+| A gate on notes instead of frames | does not punish consonants and slides | small; raises the version of the test bench. Check it on good *and* bad takes | in the backlog |
+| List words that are only spelled differently, and check them once by ear | the ruler counts them as lost | small | new |
 | Remove the random noise from the pitch measurement | same file, same score | small; raises the version of the test bench | found today ([findings](findings.md)) |
-| Fix the melody gate | our good songs fail it | small: set it from songs Kirill likes | open |
-| Lost-word alarm from the seven reading heads | cheaper than a recogniser; knows *where* | medium | idea; compare a word with itself across takes |
+| Lost-word alarm from the seven reading heads | could catch a skipped line | medium | weak for single words: with a carved band ACE's own word score was as high as with the voice alone (0.90, 0.89), but the words were not (65, 82 %) |
 | Measure the hard е directly | the recogniser is deaf to it | small | done once by hand |
 | Judge the first guess, not the finished take | most of a take is settled after one step | medium | idea |
 

@@ -116,7 +116,7 @@ A larger K keeps more of the guide. Measured on another Russian song of ours, 8 
 | K = 2 | 10 % | 92.1 % | 86.8 % | 16 | 0.855 |
 | K = 3 | 17 % | 98.4 % | 92.7 % | 4 | 0.875 |
 
-In this song K = 3 holds tune and words better and copies a little more of the guide's band. In the English version the notes gain as much, the words hardly change (95.0 → 95.6 %). By the rule we had fixed before the test, K = 2 stayed the default: K = 3 missed one check in each song by a little. And on our first blues and jazz, where the guide's band covered the voice, neither K saved the words. To hear it: `exp_output/music_symbolic/finals/mp3_k3_ab/` has pairs with hidden labels. All other settings are in `parameters.md`.
+In this song K = 3 holds tune and words better and copies a little more of the guide's band. In the English version the notes gain as much, the words hardly change (95.0 → 95.6 %). By the rule we had fixed before the test, K = 2 stayed the default: K = 3 missed one check in each song by a little. **Since 2026-12-23 we use K = 3 all the same**, for its better numbers. That goes against our own rule, and Kirill has not judged the blind pairs yet. And on our first blues and jazz, where the guide's band covered the voice, neither K saved the words. To hear it: `exp_output/music_symbolic/finals/mp3_k3_ab/` has pairs with hidden labels. All other settings are in `parameters.md`.
 
 ## Inside one step
 
@@ -210,11 +210,11 @@ First number of the answer: 0.719·0.516 + 0.116·(−1.422) + 0.071·1.117 + 0.
 | silence in the start, hints kept | 3 % | 1 % |
 | neither | 1 % | 1 % |
 
-That may be one reason why K = 3 keeps words better than K = 2 *(inferred)*.
+That may be one reason why K = 3 keeps words better than K = 2 *(inferred)*. A limit: ACE never sees silence in the start in our work, so part of the fall to 3 % may be confusion. Two heads, one take, one step.
 
 ### Seven heads read the words
 
-The generator has 24 × 16 = 384 such heads. **Seven of them follow the sung words closely**, in layers 2 to 6. Almost no others do.
+The generator has 24 × 16 = 384 such heads. **Seven of them follow the sung words closely**, in layers 2 to 6. In Russian almost no others do.
 
 ![Where all 384 heads look](img/all-heads.png)
 
@@ -363,14 +363,14 @@ It flows from the latent back to any matrix here. It does not flow through our s
 
 | Idea | Basis | Next step |
 |---|---|---|
-| Watch the seven reading heads to catch a lost word without a recogniser | the heads are needed (measured, three songs); the alarm is inferred | compare a word with the same word in other takes: short words like «не» get little attention even when nothing is wrong |
-| Push a chosen word («Умка») harder in those seven heads | guess; done in image models | one small experiment |
+| Watch the seven reading heads to catch a lost word without a recogniser | the heads are needed (measured, three songs); the alarm is inferred | first test on takes we have: does low attention predict a lost word? In covers with a carved band ACE's own word score saw nothing wrong while words were lost, so it may catch skipped lines only |
+| Push a chosen word harder in those seven heads | guess; done in image models. Against it: «Умка» already gets much attention (0.61) and is lost in 5 of 8 takes | the same test first; without a link there is nothing to push |
 | Drop bad takes after the first step | inferred; done in image models | first check that a lost word already shows after one step |
 | A words-only LoRA in layers 2–6 | inferred | needs training pairs. One matrix on one song took 9.8 GB in 16-bit, 11 GB in 32-bit |
 | A voice without our words: scat chorus or intro | by-product of the head test; more clicks | Kirill's ear |
 | Make covers repeatable | **done** 2026-12-24 | `--jitter off` is the default |
 
-More ideas, and the mistakes we made on the way: `findings.md`. Settings nobody has turned: `parameters.md`.
+More ideas, and the mistakes we made on the way: `findings.md`. The ranked list: [README](README.md#ideas-ranked). Settings nobody has turned: `parameters.md`.
 
 ## Sources
 

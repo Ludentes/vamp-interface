@@ -44,7 +44,7 @@ flowchart LR
 3. A jazz singer sits a little behind the band. We add 20 ms: 0.020 · 132 / 60 = 0.044 beats. Now **13.044**.
 4. One beat lasts 60 / 132 = 0.4545 s. So 13.044 · 0.4545 = **5.929 s**.
 
-The full song has two bars of intro, the guide file only one. So the file begins 4 · 0.4545 = 1.818 s later, and on its clock the note starts at 5.929 − 1.818 = **4.111 s**. All chapters use this clock. (ComfyUI cuts another 18 ms from the start; the [latent chapter](latent.md) tells why.)
+The full song has two bars of intro, the guide file only one. So the file begins 4 · 0.4545 = 1.818 s later, and on its clock the note starts at 5.929 − 1.818 = **4.111 s**. The singer and mix chapters use this clock too. From the latent chapter on, everything is 18 ms earlier, because ComfyUI cuts the start of the guide.
 
 **How high.** The draft says Bb4, MIDI 70. We move the song down 3 semitones, because ACE's Russian voice misses low notes (see the table below); this puts the middle of the tune at G4: 70 − 3 = 67, G4. The number of vibrations per second:
 
@@ -88,20 +88,22 @@ The computer does not know this. Our composer rules allow a note outside the cho
 |---|---|---|
 | Swing in the guide | electro-swing covers, 4 seeds | guide swung at 1.5 → covers swing 1.55-1.74. Asking for swing in the caption only → 0.98-1.07, so none |
 | Low notes | Russian voice, notes below about E4, 8 seeds | only 6-15 % of the low notes were on pitch. With a little of the guide mixed into the start (K = 2, see [generator](generator.md)): 63-86 % |
-| Slow lines | our slow blues, its guide at 60 bpm and squeezed to 90 bpm, 8 seeds | words recognised: 60 bpm 51 %, 90 bpm 74 %. Squeezing also shortens every vowel, so we cannot say which of the two helped |
+| Length of a line | our slow blues, 8 seeds each | long lines at 60 bpm (16 s each): 51 % of the words. The same guide squeezed to 90 bpm (11 s): 74 %. **Same 60 bpm, but shorter lines (about 9 s): 81 %** |
 
-**ACE takes swing from the guide, not from the caption.** How much arrives depends on the band in the guide: in an older jazz a guide at 1.39 gave covers at 1.45 with the full band, but only 1.08 with the voice alone (see [the mix](mix.md)). More: [`swing_ratio`](parameters.md#swing-ratio), [`tessitura`](parameters.md#tessitura-median-note-of-the-tune), [`line_density`](parameters.md#line-length-and-notes-per-second).
+**ACE takes swing from the guide, not from the caption.** How much arrives depends on the band in the guide: in an older jazz a guide at 1.39 gave covers at 1.45 with the full band, but only 1.08 with the voice alone (see [the mix](mix.md)). That is the swing of the whole song; the *voice* kept its swing, and ACE's own band played straight. In our new jazz a voice-only guide gave 1.32. More: [`swing_ratio`](parameters.md#swing-ratio), [`tessitura`](parameters.md#tessitura-median-note-of-the-tune), [`line_density`](parameters.md#line-length-and-notes-per-second).
 
 ## Where it breaks
 
-- **Long vowels.** In our first slow blues 65 % of the singing time went to syllables longer than one second, and only 49 % of the words were understood. But our jazz of that day had even more long syllables (69 %) and kept 81 % of its words. So long vowels alone do not explain it; slow lines may do part of the damage, and we have not separated the two. Kirill does not like long vowels in any case. Rule: rhythm first, words second.
+- **Long, sparse lines.** This is the clearest lesson of the score. ACE loses the words of a line that takes long and has few syllables. **Rule: at most 11 seconds per sung line, at least 1 note per second.** Shorter lines also have shorter notes, so the two are not fully separated.
+- **Long vowels.** In our first slow blues 65 % of the singing time went to syllables longer than one second, and only 49 % of the words were understood. But our jazz of that day had even more long syllables (69 %) and kept 81 % of its words. And inside that blues the length of a word's longest note did not predict whether it was lost: lines with notes of 4 s kept every word. So long vowels by themselves are not the cause. Kirill does not like them, and that is reason enough. Rule: rhythm first, words second.
 - **No gradient.** The score is made by rules and a language model, not by training inside this pipeline. No later mistake flows back into it. If ACE loses a word, *we* must change the line. The chapter on learning shows what stands in for the gradient.
 
 ## What we could improve
 
 | Idea | Why | Effort | Status |
 |---|---|---|---|
-| Warn about long vowels before singing | Kirill dislikes them, and they may cost words | small | rule exists ([`max_syllable`](parameters.md#longest-syllable)); not yet a hard stop |
+| Warn about lines over 11 s or under 1 note per second | the largest gain in words we have measured | small | rule in a document, not in code ([`line_density`](parameters.md#line-length-and-notes-per-second)) |
+| Warn about long vowels before singing | Kirill dislikes them | small | rule exists ([`max_syllable`](parameters.md#longest-syllable)); not yet a hard stop |
 | Take ACE's results per line back to the composer | lines with many words or low notes fail more often | medium | idea |
 | Feed notes to ACE directly, without a singer | no synthetic voice to copy | large | studied, no working way yet: `docs/research/2026-12-21-ace-direct-conditioning.md` |
 
