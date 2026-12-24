@@ -38,16 +38,18 @@ These are explanations after the fact. The new takes test the changed places, no
 |---|---|---|
 | Blues 1.1 | В музее пультов ровно пять | У нас в музее пультов пять |
 | Blues 2.1 | новый фильм, этаж за этажом | новый фильм наверх, весь день бегом |
-| Blues 2.2 | новый фильм, этаж за этажом | новый фильм, опять весь день бегом |
+| Blues 2.2 | новый фильм, этаж за этажом | новый фильм наверх — и вниз бегом |
 | Blues 3.1 | Завис киоск, а где завис | Погас экран. Какой экран |
 | Blues 3.2 | Завис киоск, и где искать | Погас экран. Куда бежать |
-| Blues 3.3 | А в Умке видно: третий зал | Спросили Умку: третий зал |
-| English 1 | Umka's tablet runs the show | Now let Umka run the show |
-| English 2 | Old remotes? … free 'em | Ten remotes? … free them |
+| Blues 3.3 | А в Умке видно: третий зал | Программа «Умка»: третий зал |
+| English 1 | Umka's tablet runs the show | Watch how Umka runs the show |
+| English 2 | Old remotes? … free 'em | Ten remotes? You'll never need them |
 | English 6 | each with its story still in it | each with a story within it |
 | English 7 | Doors at ten, the guests come through | Doors swing open, guests come through |
-| English 8 (v3) | see 'em, Umka wakes them all for you | see them, run by Umka, just for you |
+| English 8 (v3) | see 'em, Umka wakes them all for you | see them, lit by Umka, just for you |
 | English 8 (v3b) | the same | see them, Umka wakes them all for you |
+
+Five of these are the word reviewer's (`exp_output/fundamentals_acceptance/blues_rewrite/review/v4-words.md`), taken before any take with new words existed. The first versions had «Спросили Умку» (one asks a person, so the cartoon bear is back), "let Umka" (sounds like "let 'em"), "free them" ("freedom"), «фильм, опять» («пять» again) and "run by Umka" ("drop by").
 
 ## Test and pass rule
 
