@@ -24,6 +24,8 @@
 
 ## How to run
 
+PDFs for the phone: `uv run --no-project --with beautifulsoup4 --with lxml python scripts/number_guide/build_pdf.py` writes `docs/number-guide/pdf/` (not in git).
+
 ```bash
 PY=/home/newub/w/ComfyUI/.venv/bin/python; N=exp_output/number_guide; J=exp_output/pipeline_runs/2026-12-23-jazz
 # covers with something changed inside (half a minute for 40); OUT needs takes/ audio/ results/harness/ logs/

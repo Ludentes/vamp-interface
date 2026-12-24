@@ -50,7 +50,6 @@ Not ranked here; the ranked list of all ideas is on the [front page](README.md#i
 Found while collecting. Each needs a decision or a correction.
 
 - **Guide in the start (K):** the recipe says 2 by default and "try both". All songs since 2026-12-23 used 3 only. By numbers 3 is better for melody and words. The blind listening set was never judged.
-- **English singer:** the recipe still says Awata, whose songs may not be sold. CHiAKi scored at least as well on words.
 - **Seed ranking (`picks.py`):** it ignores lost words and the product's name, and reads K from the file name.
 - **Time signature:** the guide builder loses it on the way to the generator. A song in 3/4 would be sent as 4/4. Harmless so far: all our covers are in 4.
 - **Driver defaults** differ from the recipe (K 0, plain lyrics, four seeds, a caption that names a composer). Always pass the recipe's values.

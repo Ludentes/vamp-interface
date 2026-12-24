@@ -50,7 +50,6 @@ Not ranked here; the ranked list of all ideas is on the [front page](README.md#i
 Found while collecting. Each needs a decision or a correction.
 
 - **Guide in the start (K):** the recipe says 2 by default and "try both". All songs since 2026-12-23 used 3 only. By numbers 3 is better for melody and words. The blind listening set was never judged.
-- **English singer:** the recipe still says Awata, whose songs may not be sold. CHiAKi scored at least as well on words.
 - **Seed ranking (`picks.py`):** it ignores lost words and the product's name, and reads K from the file name.
 - **Time signature:** the guide builder loses it on the way to the generator. A song in 3/4 would be sent as 4/4. Harmless so far: all our covers are in 4.
 - **Driver defaults** differ from the recipe (K 0, plain lyrics, four seeds, a caption that names a composer). Always pass the recipe's values.
@@ -94,8 +93,8 @@ Found while collecting. Each needs a decision or a correction.
 
 | Setting | Ours | Status |
 |---|---|---|
-| [Guide singer](#guide-singer) | Russian: CHiAKi v1.8.1; English: Awata Weak v3 | tested |
-| [Pitch expression (pexp)](#pitch-expression-pexp) | 60 (Russian), 100 (English) | tested |
+| [Guide singer](#guide-singer) | CHiAKi v1.8.1 in both languages | tested |
+| [Pitch expression (pexp)](#pitch-expression-pexp) | 60 | tested |
 | [Use the singer's pitch model](#use-the-singers-pitch-model) | true | tested |
 | [Vowel fix for Awata](#vowel-fix-for-awata) | ru/x and ru/y, Awata only; not used for CHiAKi | tested |
 | [Added vibrato (group)](#added-vibrato-group) | depth 20 cents (each note 16-24), 5-6 Hz, on notes of a quarter or longer, over the last 70 % of the note, … | tested |
@@ -520,7 +519,7 @@ Umka or Oomka in the text for ACE. *tested*
 
 The synthetic voice that sings the score for ACE to follow. *tested*
 
-- **Our value:** Russian: CHiAKi v1.8.1; English: Awata Weak v3.
+- **Our value:** CHiAKi v1.8.1 in both languages.
 - **Set in** `exp_output/guide_singers_ru/scripts/cfg_chi_pexp60.json:1`, **used in** `scripts/music_symbolic/ou_headless/Program.cs:7`; chosen by us.
 - **Changes:** Timing, tone colour copied into the cover, and whether you may sell the song.
 - **Works together with:** [Pitch expression (pexp)](#pitch-expression-pexp), [Noised start K](#noised-start-k).
@@ -529,13 +528,13 @@ The synthetic voice that sings the score for ACE to follow. *tested*
 - **Evidence:** .910 against .932: Awata against CHiAKi, Russian jazz K=3 (8 seeds). `docs/research/2026-12-23-chiaki-guide-retest.md:29`
 - **Evidence:** .80 against .70: note starts, same songs (8 seeds). `docs/research/2026-12-23-chiaki-guide-retest.md:33`
 - **Evidence:** .859 against .902: English, Awata against CHiAKi (8 seeds). `docs/research/2026-12-23-chiaki-guide-retest.md:59`
-- **Note:** 2026-12-21-guide-singers-ru.md rejected CHiAKi and called Awata commercial-safe; both corrected 2026-12-23. The recipe's English row still names Awata, which may not be sold, though the 2026-12-24 English test puts CHiAKi at least level on words. 2026-12-21-ace-steered-pipeline.md still says Awata's licence allows commercial use.
+- **Note:** 2026-12-21-guide-singers-ru.md rejected CHiAKi and called Awata commercial-safe; both corrected 2026-12-23. The English row named Awata until a blind test on 2026-12-24. 2026-12-21-ace-steered-pipeline.md still says Awata's licence allows commercial use.
 
 ### Pitch expression (pexp)
 
 How much the singer's own pitch model bends the notes: 0 flat, 100 full. *tested*
 
-- **Our value:** 60 (Russian), 100 (English).
+- **Our value:** 60.
 - **Elsewhere:** OpenUtau 100.
 - **Range:** 0-100.
 - **Set in** `exp_output/guide_singers_ru/scripts/cfg_chi_pexp60.json:1`, **used in** `scripts/music_symbolic/ou_headless/Program.cs:84`; chosen by our tests.
@@ -642,7 +641,7 @@ How many passes the singing program makes for sound, variance and pitch. *author
 Each render of the guide draws new noise; there is no seed. *inferred*
 
 - **Our value:** unseeded.
-- **Set in** `docs/music-backlog.md:168`; chosen by the model's authors.
+- **Set in** `docs/music-backlog.md:170`; chosen by the model's authors.
 - **Changes:** Two builds of one song are never the same.
 - **How to use it:** Render the voice once and reuse it for every comparison (build_voice.sh BASE_DRAFT).
 - **Too far when:** A/B tests that differ only by luck.
@@ -1255,7 +1254,7 @@ Split the cover and turn the voice up. *tested*
 Share of lyric words a speech recogniser hears. *tested*
 
 - **Our value:** at least 0.70.
-- **Set in** `scripts/music_eval/gates.py:14`, **used in** `scripts/music_eval/gates.py:47`; chosen by our tests.
+- **Set in** `scripts/music_eval/gates.py:14`, **used in** `scripts/music_eval/gates.py:48`; chosen by our tests.
 - **Changes:** Which takes are thrown out.
 - **How to use it:** Rank by it; do not trust differences under 0.1.
 - **Too far when:** Good takes rejected because the recogniser misheard.
@@ -1266,7 +1265,7 @@ Share of lyric words a speech recogniser hears. *tested*
 Same for Russian. *tested*
 
 - **Our value:** at least 0.55 (provisional).
-- **Set in** `scripts/music_eval/gates.py:15`, **used in** `scripts/music_eval/gates.py:47`; chosen by our tests.
+- **Set in** `scripts/music_eval/gates.py:15`, **used in** `scripts/music_eval/gates.py:48`; chosen by our tests.
 - **Changes:** Which takes are thrown out.
 - **How to use it:** As above. Current songs reach 0.9, so 0.55 no longer filters anything.
 - **Too far when:** As above.
@@ -1277,7 +1276,7 @@ Same for Russian. *tested*
 Lines missing or sung twice. *tested*
 
 - **Our value:** 0.
-- **Set in** `scripts/music_eval/gates.py:16`, **used in** `scripts/music_eval/gates.py:47`; chosen by our tests.
+- **Set in** `scripts/music_eval/gates.py:16`, **used in** `scripts/music_eval/gates.py:48`; chosen by our tests.
 - **Changes:** Which takes are thrown out.
 - **How to use it:** Listen before rejecting: hooks get misheard.
 - **Too far when:** Recogniser errors counted as losses.
@@ -1288,7 +1287,7 @@ Lines missing or sung twice. *tested*
 Share of the readable notes whose middle pitch is within half a semitone. *tested*
 
 - **Our value:** at least 0.75.
-- **Set in** `scripts/music_eval/gates.py:20`, **used in** `scripts/music_eval/gates.py:47`; chosen by our tests.
+- **Set in** `scripts/music_eval/gates.py:20`, **used in** `scripts/music_eval/gates.py:48`; chosen by our tests.
 - **Changes:** Which takes are thrown out.
 - **Works together with:** [Pitch expression (pexp)](#pitch-expression-pexp).
 - **How to use it:** Compare takes by the number itself; the gate only finds a wrong tune.
@@ -1300,7 +1299,7 @@ Share of the readable notes whose middle pitch is within half a semitone. *teste
 Longest pause in the singing, dead air, silent end, first word, voice present. *tested*
 
 - **Our value:** 8 s, 2 s, 5 s, 15 s, 5 s.
-- **Set in** `scripts/music_eval/gates.py:24`, **used in** `scripts/music_eval/gates.py:47`; chosen by our tests.
+- **Set in** `scripts/music_eval/gates.py:24`, **used in** `scripts/music_eval/gates.py:48`; chosen by our tests.
 - **Changes:** Which takes are thrown out.
 - **How to use it:** Write a different limit for songs with long band breaks.
 - **Too far when:** Songs with real solos rejected.
@@ -1311,7 +1310,7 @@ Longest pause in the singing, dead air, silent end, first word, voice present. *
 The beginning may not be much quieter than the song. *tested*
 
 - **Our value:** at least -4 dB (provisional).
-- **Set in** `scripts/music_eval/gates.py:28`, **used in** `scripts/music_eval/gates.py:47`; chosen by our tests.
+- **Set in** `scripts/music_eval/gates.py:28`, **used in** `scripts/music_eval/gates.py:48`; chosen by our tests.
 - **Changes:** Which takes are thrown out.
 - **How to use it:** Treat as a hint: 53 of 64 early takes failed it.
 - **Too far when:** Good quiet intros fail.
@@ -1322,7 +1321,7 @@ The beginning may not be much quieter than the song. *tested*
 Voice not too high. *tested*
 
 - **Our value:** 76 (E5), provisional.
-- **Set in** `scripts/music_eval/gates.py:29`, **used in** `scripts/music_eval/gates.py:47`; chosen by our tests.
+- **Set in** `scripts/music_eval/gates.py:29`, **used in** `scripts/music_eval/gates.py:48`; chosen by our tests.
 - **Changes:** Which takes are thrown out.
 - **How to use it:** Catches octave jumps only.
 - **Too far when:** -.
@@ -1333,7 +1332,7 @@ Voice not too high. *tested*
 How long the voice rings on. *tested*
 
 - **Our value:** 400 ms each.
-- **Set in** `scripts/music_eval/gates.py:30`, **used in** `scripts/music_eval/gates.py:47`; chosen by our tests.
+- **Set in** `scripts/music_eval/gates.py:30`, **used in** `scripts/music_eval/gates.py:48`; chosen by our tests.
 - **Changes:** Which takes are thrown out.
 - **How to use it:** Fix with the caption or a drier guide.
 - **Too far when:** Echoey voice.
@@ -1344,7 +1343,7 @@ How long the voice rings on. *tested*
 Sharp narrow tones in the voice. *tested*
 
 - **Our value:** 12 dB.
-- **Set in** `scripts/music_eval/gates.py:32`, **used in** `scripts/music_eval/gates.py:47`; chosen by our tests.
+- **Set in** `scripts/music_eval/gates.py:32`, **used in** `scripts/music_eval/gates.py:48`; chosen by our tests.
 - **Changes:** Which takes are thrown out.
 - **How to use it:** More pitch movement in the guide lowers it.
 - **Too far when:** Metallic voice.
@@ -1355,7 +1354,7 @@ Sharp narrow tones in the voice. *tested*
 Too clean harmonics high up, as in synthetic voices. *tested*
 
 - **Our value:** 8 dB (provisional).
-- **Set in** `scripts/music_eval/gates.py:33`, **used in** `scripts/music_eval/gates.py:47`; chosen by our tests.
+- **Set in** `scripts/music_eval/gates.py:34`, **used in** `scripts/music_eval/gates.py:48`; chosen by our tests.
 - **Changes:** Which takes are thrown out.
 - **How to use it:** Hint only.
 - **Too far when:** Synthetic sheen.
@@ -1367,7 +1366,7 @@ Too clean harmonics high up, as in synthetic voices. *tested*
 Sudden ticks. *tested*
 
 - **Our value:** 3 (provisional).
-- **Set in** `scripts/music_eval/gates.py:34`, **used in** `scripts/music_eval/gates.py:47`; chosen by our tests.
+- **Set in** `scripts/music_eval/gates.py:35`, **used in** `scripts/music_eval/gates.py:48`; chosen by our tests.
 - **Changes:** Which takes are thrown out.
 - **How to use it:** Hint only.
 - **Too far when:** Ticks.
@@ -1491,7 +1490,7 @@ The starting noise is made on the processor, so it is equal on every machine. *t
 - **Changes:** Repeats across computers.
 - **How to use it:** Compare only takes from the same computer.
 - **Too far when:** Same seed, slightly different take.
-- **Evidence:** 0.967: same seed on two computers (1 take). `docs/music-backlog.md:30`
+- **Evidence:** 0.967: same seed on two computers (1 take). `docs/music-backlog.md:32`
 
 ### Vibrato seed
 
@@ -1738,7 +1737,7 @@ Make ACE listen harder to the words: raise word attention, or guide on lyrics on
 - **Our value:** missing in our graph.
 - **Elsewhere:** does not exist upstream.
 - **Range:** gain 1.2-2; guidance 1.5-3 (our guesses).
-- **Set in** `docs/music-backlog.md:47`; chosen by the model's authors.
+- **Set in** `docs/music-backlog.md:49`; chosen by the model's authors.
 - **Changes:** Lost words.
 - **Works together with:** [Guidance (cfg)](#guidance-cfg), [Which layers learn](#which-layers-learn).
 - **How to use it:** Raise it in the seven reading heads only (layers 2-6).
@@ -1806,7 +1805,7 @@ Feed ACE the codes, or the guide's raw latent. *never tried*
 - **Changes:** How much of the guide's sound comes through.
 - **How to use it:** Do not pass raw: our node has no such input and the run fails. Upstream calls it cover-nofsq.
 - **Too far when:** The cover would sound like the guide.
-- **Evidence:** untried: backlog note. `docs/music-backlog.md:134`
+- **Evidence:** untried: backlog note. `docs/music-backlog.md:136`
 
 ### Length rule for plain ACE
 
