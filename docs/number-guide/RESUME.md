@@ -17,12 +17,10 @@
 
 ## Waiting for Kirill's ear
 
-- `exp_output/fundamentals_acceptance/listen_2026-12-24_english_voices/`: three guide voices, blind: which sounds most natural?
 - `exp_output/fundamentals_acceptance/listen_2026-12-24_new_words/`: the blues with new words (the English is heard).
 - `exp_output/fundamentals_acceptance/listen_2026-12-24_rounding/`: three pairs, two ways to round the codes. Start with the blues.
 - `exp_output/fundamentals_acceptance/listen_2026-12-24_heads_off/`: does the wordless version sound like singing?
 - `exp_output/fundamentals_acceptance/listen_2026-12-24_chiaki_blues_english/`: does CHiAKi sound weak or cut short in the blues?
-- Which CHiAKi: plain or softer?
 
 ## How to run
 

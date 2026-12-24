@@ -506,4 +506,4 @@ Kirill: "I still want the full vector "voyage". So it can stay as separate doc w
 - **First piece to try:** "Where do the words live?" (seven heads off: the words vanish, the tune stays).
 - Audio and numbers made in advance, so no GPU for the site. Nothing goes online without Kirill's word.
 
-**English covers sound "a bit synthetic", more than the Russian (Kirill, 2026-12-24; not critical).** Lead: the guide singer's sound (buzz: Awata lowest, then CHiAKi softer, then plain). Test: the new English words with the three voices, by ear. Also: set the buzz limit again for bench 1.5. `docs/research/2026-12-24-rewrite-lost-words.md`.
+**English covers sound "a bit synthetic", more than the Russian (Kirill, 2026-12-24; not critical).** Heard blind with three guide voices: CHiAKi plain good and without tremble (now the English default), Awata good and softer decent, both with a slight tremble. The buzz number does not follow the ear. Next, if wanted: guides without vibrato on short notes. Also: set the buzz limit again for bench 1.5. `docs/research/2026-12-24-rewrite-lost-words.md`.
