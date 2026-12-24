@@ -82,5 +82,5 @@ Kirill, 2026-12-24: "We need a book of all parameters - where they come from, wh
 
 ## Place in the interactive guide
 
-Kirill, 2026-12-24: the full vector "voyage" stays a separate document and comes first. Later the interactive music guide gets an "under the hood" part for LLM enthusiasts, made from it: one guide. So each chapter should also say where
+Kirill, 2026-12-24: the full vector "voyage" stays a separate document and comes first. Later the interactive music guide gets an "under the hood" part for LLM enthusiasts with a computer science or maths background, made from it: one guide. So each chapter should also say where
 the same idea appears in LLMs, in one or two sentences, and keep its examples small enough to become interactive. Details: `docs/music-backlog.md`, *One guide, with an "under the hood" part*.

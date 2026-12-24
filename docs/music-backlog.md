@@ -494,7 +494,8 @@ Kirill: "I still want the full vector "voyage". So it can stay as separate doc w
 **Order:** first the full number guide as a document (`docs/number-guide/`), whole path, every network. Then the interactive guide.
 
 - **The guide:** for people learning music, refreshing it, or learning our software. This is the playground with lessons, already started. It is complete without the other part.
-- **Under the hood:** a part of the same guide for LLM enthusiasts: how the networks turn numbers into the sung word they just heard. Made from the number guide. Optional, and not called a level or depth.
+- **Under the hood:** a part of the same guide for LLM enthusiasts with a computer science or maths background (Kirill). So matrices, dot products and derivatives need no
+  introduction; machine-learning words and musical words do. It covers how the networks turn numbers into the sung word they just heard. Made from the number guide. Optional, and not called a level or depth.
 - Same songs, same player. A lesson can link to the matching place under the hood, and back.
 - The song is a way into LLMs: tokens, embeddings, attention, softmax, residuals, training and LoRA are the same ideas. Our generator is not an LLM, but it reads the caption with one (Qwen3), and ACE's song planner, which we keep
   switched off, is one. Say clearly what is shared and what is not (noise to music against next word).
