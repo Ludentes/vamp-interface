@@ -2,20 +2,20 @@
 
 ## Where we are
 
-- **Pilot chapter** `generator.md`: reviewed four times (maths, reader, sources, adversarial), number checks pass. **Ready for Kirill to read.** Nothing else of the guide is written before that.
-- **Reviews:** `exp_output/number_guide/reviews/` (the adversarial one was stopped by a reboot; its notes are complete enough and all points are handled).
-- **Parameter book** `parameters.md`, **findings** `findings.md`, **claims** `claims.md`.
-- **Later:** one interactive music guide with an "under the hood" part for people with a CS or maths background, made from these chapters (`docs/music-backlog.md`).
+- **All chapters are written** (Kirill, 2026-12-24: "Let's write the rest of the chapters and then review"): `README.md` is the front page, then score, singer, mix, latent, codes, words, generator, judges, learning. Number checks pass.
+- **Now: reviews** (maths against code, reader, sources, then adversarial), reports in `exp_output/number_guide/reviews/path/`. Then one rework, then Kirill reads.
+- **Found while writing:** ComfyUI rounds the codes differently from ACE's authors (`docs/research/2026-12-24-comfyui-code-rounding.md`); our melody score has random noise (`findings.md`).
 
 ## Next steps, in order
 
-1. Kirill reads the pilot; change what does not work for them; then the other chapters by the plan.
-2. Next experiments, if Kirill wants: DCW, word push in the seven heads. (Heun, more steps and chunk mask 2 are done: no gain.)
-3. Lost-word alarm: compare a word with itself across takes.
-4. CHiAKi as the sung voice in the playground, and the credits page.
+1. Finish the reviews and the rework.
+2. Kirill reads; change what does not work for them.
+3. Next experiments, if Kirill wants: word push in the seven heads, DCW, rounding as a switch (after their ear), a fixed seed in the pitch measurement.
+4. CHiAKi as the sung voice in the playground, and the credits page. Then the one interactive guide with the "under the hood" part.
 
 ## Waiting for Kirill's ear
 
+- `exp_output/fundamentals_acceptance/listen_2026-12-24_rounding/`: three pairs, two ways to round the codes. Start with the blues.
 - `exp_output/fundamentals_acceptance/listen_2026-12-24_heads_off/`: does the wordless version sound like singing?
 - `exp_output/fundamentals_acceptance/listen_2026-12-24_chiaki_blues_english/`: does CHiAKi sound weak or cut short in the blues?
 - Which CHiAKi: plain or softer?
@@ -31,6 +31,9 @@ COVER_ARCH=$PWD/OUT python3 exp_output/fundamentals_acceptance/scripts/score.py 
 # the chapter's numbers
 .venv-music/bin/python scripts/number_guide/figures_generator.py $N/chiA_s6 docs/number-guide/img $N/other/seeds/finals_5_7_8.pt
 .venv-music/bin/python scripts/number_guide/check_generator.py $N/chiA_s6
+# the other chapters: traces, pictures, number check, links (each trace script says how to run it at its top)
+/home/newub/w/ComfyUI/.venv/bin/python scripts/number_guide/figures_path.py $N docs/number-guide/img
+python3 scripts/number_guide/check_path.py && python3 scripts/number_guide/fix_links.py
 # the parameter book after a code change
 (cd $N/parameters && python3 build_inventory.py && python3 check_inventory.py) && python3 scripts/number_guide/build_parameter_book.py
 ```

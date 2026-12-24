@@ -3,9 +3,9 @@
 **Status:** surveyed 2026-07-16, delta 2026-12-06; first shard runs and a
 pipeline redesign 2026-12-20.
 **Current belief (2026-12-21):** **ACE-Step 1.5 makes the final audio; our score pipeline steers it** (duration rule from the lyrics, style tags, and cover mode with a melody guide rendered from our score via our `ace_cover_control` node). Takes are judged by the validated harness `scripts/music_eval/`. Lyrics v3/v3b were rewritten from scratch (no people). Read `2026-12-21-ace-steered-pipeline.md` first; the paragraph below is the superseded 2026-12-20 belief.
-**Inside the generator (2026-12-24):** `docs/number-guide/`: `generator.md` (how it works and learns, pilot chapter), `findings.md` (what we can use), `claims.md` (how sure we are), `parameters.md` (every
+**Inside the generator (2026-12-24):** `docs/number-guide/`: `README.md` (front page; one chapter per stage: score, singer, mix, latent, codes, words, generator, judges, learning), `findings.md` (what we can use), `claims.md` (how sure we are), `parameters.md` (every
 setting). Seven of ACE's 384 cross-attention heads carry the words: switched off, no word is left and the tune stays (Russian jazz, 8 seeds). Covers are now exactly repeatable (`--jitter off`).
-ComfyUI rounds the guide to other codes than ACE's authors; the correct way helps two jazz songs a little and hurts the blues, so the recipe stays (`2026-12-24-comfyui-code-rounding.md`).
+ComfyUI rounds the guide to other codes than ACE's authors; the correct way helps the tune of two jazz songs a little, hurts the blues and raises buzz in all three, so the recipe stays (`2026-12-24-comfyui-code-rounding.md`).
 **Previous belief (2026-12-20):** for *making songs* we are moving off the
 generate → separate → voice-convert → remix pipeline to a **studio-style
 pipeline driven by a symbolic song spec**. The spec is MusicXML plus a JSON

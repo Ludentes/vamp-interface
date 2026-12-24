@@ -91,7 +91,7 @@ Unless a line says otherwise, a measurement is from one take of one song. *(sour
 
 - **Read from code and confirmed by two tests.** When the guide is rounded into codes, ComfyUI squashes the numbers twice; the authors squash once and then clip. So two of the eight values in a slot can never appear in our covers. Only 0.6 % of
   our codes are the ones the authors' code gives. Silence and ACE's own planner both show that the authors' way is the trained one.
-- **Measured** (three songs, 8 seeds). Correct codes make both jazz songs slightly cleaner (ringing 6.7 → 5.7 and 7.2 → 6.6 dB), but the blues loses words (0.89 → 0.85) and tune (notes right 87 → 80 %). By the rule written before, **we keep what we have**
+- **Measured** (three songs, 8 seeds). Correct codes lower the ringing in both jazz songs (6.7 → 5.7 and 7.2 → 6.6 dB) and raise the metallic buzz in all three songs, over our provisional limit. The blues loses words (0.89 → 0.85) and tune (notes right 87 → 80 %). By the rule written before, **we keep what we have**
   and Kirill compares by ear: `listen_2026-12-24_rounding/`. Why the blues suffers is not known.
 - **Use it:** choose the rounding per song, like a seed, once it is a switch in our node. Details: `docs/research/2026-12-24-comfyui-code-rounding.md`.
 
@@ -99,6 +99,18 @@ Unless a line says otherwise, a measurement is from one take of one song. *(sour
 
 - **Measured** (Russian jazz, 8 seeds, about 290 letters each). The recogniser hears each letter in the cover 0.03 s *before* the same letter in the guide's voice (median). Its grid is 0.04 s, so this is "on time". Late reading heads (0.05-0.2 s after the score) are therefore not caused by late singing.
 - The spread is small too: eight of ten letters lie between 0.08-0.12 s early and 0.01-0.04 s late.
+
+## Our melody score trembles
+
+- **Measured.** The same file scored five times gives kappa 0.33-0.38 (Russian jazz), 0.28-0.31 (blues), 0.44 every time (English). Cause, read from code: the pitch tracker (torchcrepe) adds random noise of up to 20 cents to every value. With a fixed seed all five runs agree.
+- **What it means.** Differences of about 0.04 in kappa between two single takes are chance. Medians of 8 seeds are steadier, and "notes right" and pitch accuracy hardly move (0.004). Words, clicks, ringing and taste are not touched. The kappa drop of the blues in the rounding test (0.31 → 0.25) is larger than this and stands
+  next to "notes right" falling 87 → 80 %.
+- **Fix (not done yet):** a fixed seed, or no noise, inside `scripts/music_eval/pitch.py`, and a new version number of the test bench. Script: `scripts/number_guide/pitch_dither.py`.
+
+## ACE does not copy our tinny cymbal
+
+- **Measured.** The guide's ride cymbal is five steady tones (3150, 4410, 5370, 6830, 8120 Hz). The one at 8120 Hz lies just above the band we carve, so it reaches ACE untouched. In the guide the three highest stand 25-35 dB above their surroundings. In the covers 0-3 dB
+  is left (three songs, 8 seeds), no more than at control frequencies. ACE puts its own cymbals there, so this is not where ringing comes from. No fix needed.
 
 ## One letter or one stress mark changes how a word is cut
 

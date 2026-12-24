@@ -1,6 +1,6 @@
 # The generator: from noise to a sung word
 
-Pilot chapter of the number guide. We follow one sung word, «флешки», through ACE's generator: first forward, as it is made, then backward, as the generator learns.
+A chapter of the [number guide](README.md). We follow one sung word, «флешки», through ACE's generator: first forward, as it is made, then backward, as the generator learns.
 
 **Where the numbers come from.** One take of our Russian jazz (`chiA_s6`), made again with every number saved. It is a close twin of the take you heard, not an exact copy. «флеш» is sung on G4 with
 its vowel at 4.11 s. «ки» follows one semitone lower, on F#4, with its vowel at 4.83 s.

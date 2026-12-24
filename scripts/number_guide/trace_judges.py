@@ -7,6 +7,7 @@ from scripts.music_eval import pitch as P, audio as A, asr
 wav, mid, har, out = sys.argv[1:5]; J = {}; a, b = 3.98, 5.29; H = json.load(open(har)); segs = H["vocal_segments"]
 v, _ = A.separate(wav); f0, per = P.f0_track(v, A.SR); f = P.mask_to_segments(f0, segs); m = 69 + 12 * np.log2(f / 440); N = P.read_midi_notes(mid); J["notes"] = [n for n in N if a < (n[0] + n[1]) / 2 < b]
 J["sr"] = A.SR; J["pitch_frames"] = [[round(t, 2), None if np.isnan(m[int(round(t * 100))]) else round(float(f[int(round(t * 100))]), 1), None if np.isnan(m[int(round(t * 100))]) else round(float(m[int(round(t * 100))]), 2), round(float(per[int(round(t * 100))]), 2)] for t in np.arange(4.0, 5.3, .1)]
+J["pitch_fine"] = [[round(k / 100, 2), None if np.isnan(m[k]) else round(float(m[k]), 2)] for k in range(390, 532)]
 for n in J["notes"]: x = m[int(n[0] * 100):int(n[1] * 100)]; x = x[~np.isnan(x)]; J.setdefault("note_medians", []).append([n[2], round(float(np.median(x)), 2), len(x), round(float((abs(x - n[2]) < .5).mean()), 3)])
 J["melody"] = P.melody(f, N)
 # recogniser letters: the CTC head's best symbol every 40 ms

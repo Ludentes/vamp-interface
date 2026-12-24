@@ -42,11 +42,13 @@ This touches every cover made in ComfyUI, stock node or ours, because both make 
 
 "Notes right" has no p-value. In the blues the two ranges over 8 seeds do not touch (0.738-0.841 against 0.865-0.937).
 
+**Buzz goes up in every song.** Our measure of metallic buzz (`hf_hnr_db`, how tonal the voice is at the top; lower is better, limit 8) rises from 7.25 to 8.77, from 7.80 to 9.57 and from 6.99 to 8.91, each p .01. All three medians cross the limit. The limit is provisional: it was set from one verdict by ear.
+
 ## Decision, by the rule above
 
 **Not adopted. The recipe stays as it is.** The blues lost words and tune. Both versions go to Kirill's ear: `exp_output/fundamentals_acceptance/listen_2026-12-24_rounding/`.
 
-- The two jazz songs lean the other way: a little more of the tune (in English pitch accuracy .63 → .66, note starts .73 → .76, both p .01) and less ringing.
+- The two jazz songs lean the other way: a little more of the tune (in English pitch accuracy .63 → .66, note starts .73 → .76, both p .01) and less ringing. Ringing and buzz disagree, so the numbers cannot say which sounds cleaner.
 - **We do not know why the blues suffers.** Correct codes should help. Guesses, none tested: our other settings were chosen with ComfyUI's rounding in place; the blues guide sits on more extreme values; the blues guide's blue notes and slides fit the codes worse.
 - Many numbers were compared, so a single p of .02 is weak. The blues verdict rests on words, notes and tune all moving the same way.
 
