@@ -37,6 +37,13 @@ def wer(ref: list[str], hyp: list[str]) -> float:
     return edit_distance(ref, hyp) / max(len(ref), 1)
 
 
+def marked_lines(path: str | Path) -> list[str]:
+    """The sung lines of lyric_lines, with our stress '+' and syllable '-' marks still in place."""
+    return [ln for raw in Path(path).read_text(encoding="utf-8").splitlines()
+            if (ln := raw.strip()) and not ln.startswith("#") and not ln.lower().startswith("lang:")
+            and not re.fullmatch(r"\[[^\]]*\]", ln)]
+
+
 def lyric_lines(path: str | Path) -> list[str]:
     """Sung lines of a lyric file. Skips blank lines, '#' comments, 'lang:' and [section] tags (also tags with
     text inside, e.g. '[Verse 1 - soft female vocal]'); strips the stress '+' and syllable '-' marks of our own

@@ -19,10 +19,26 @@ Melody fidelity (score = monophonic vocal MIDI, times in seconds through the fil
 """
 from __future__ import annotations
 
+import contextlib
+
 import numpy as np
 
 HOP_S = 0.01
+MIN_NOTE_FRAMES = 5       # a note is readable with at least this many voiced 10 ms frames
 VOICED_P = 0.5
+
+
+@contextlib.contextmanager
+def no_dither():
+    """torchcrepe adds random noise (up to 20 cents) to every pitch, to hide its 20-cent steps. Without it the same
+    file always gives the same numbers, and a value is at most 10 cents off instead of 30."""
+    from torchcrepe import convert
+    old = convert.dither
+    convert.dither = lambda cents: cents
+    try:
+        yield
+    finally:
+        convert.dither = old
 
 
 def f0_track(vocal: np.ndarray, sr: int) -> tuple[np.ndarray, np.ndarray]:
@@ -34,9 +50,10 @@ def f0_track(vocal: np.ndarray, sr: int) -> tuple[np.ndarray, np.ndarray]:
         import torchcrepe
         dev = "cuda" if torch.cuda.is_available() else "cpu"
         x = torch.from_numpy(y16)[None]
-        f0, per = torchcrepe.predict(x, 16000, hop_length=160, fmin=65.0, fmax=1100.0, model="full",
-                                     decoder=torchcrepe.decode.viterbi, return_periodicity=True, batch_size=256,
-                                     device=dev)
+        with no_dither():
+            f0, per = torchcrepe.predict(x, 16000, hop_length=160, fmin=65.0, fmax=1100.0, model="full",
+                                         decoder=torchcrepe.decode.viterbi, return_periodicity=True, batch_size=256,
+                                         device=dev)
         per = torchcrepe.filter.median(per, 3)
         f0, per = f0[0].cpu().numpy(), per[0].cpu().numpy()
     except ImportError:
@@ -227,8 +244,21 @@ def _dtw_acc(vm: np.ndarray, sc: np.ndarray, k: int, band: float) -> tuple[float
     return hit / max(n, 1), float(np.mean(slope != 0))
 
 
+def note_hits(vm: np.ndarray, notes, off_s: float, k: float) -> tuple[float, float]:
+    """(share of the readable notes whose middle sung pitch is within half a semitone of note + k, share of notes that
+    are readable). Consonants, gaps and slides at the start of a note do not count against the singer."""
+    right = readable = 0
+    for a, b, p in notes:
+        x = vm[max(0, int(round((a + off_s) / HOP_S))):max(0, int(round((b + off_s) / HOP_S)))]
+        x = x[~np.isnan(x)]
+        if len(x) >= MIN_NOTE_FRAMES:
+            readable += 1
+            right += abs(float(np.median(x)) - p - k) < 0.5
+    return right / max(readable, 1), readable / max(len(notes), 1)
+
+
 def melody(f0: np.ndarray, notes, band: float = 0.25, shuffles: int = 3, seed: int = 0) -> dict:
-    """See the module docstring. Two alignments:
+    """See the module docstring. notes_right / notes_readable: note_hits (since 1.5). Two alignments:
     - global offset only (no warp, +-5 s): pitch_acc_50c, pitch_acc_50c_transp, chroma_acc_50c, voicing_recall,
       onset_f1_100ms. Warping cannot inflate these; a take sung at another tempo scores low here.
     - DTW: dtw_acc_transp, and dtw_chance_transp = the same DTW against the score's own notes in shuffled order
@@ -268,6 +298,11 @@ def melody(f0: np.ndarray, notes, band: float = 0.25, shuffles: int = 3, seed: i
     acc, offd = _dtw_acc(vm, sc, k, band)
     rng = np.random.default_rng(seed)
     pitches = np.array([p for _, _, p in notes])
+    right, readable = note_hits(vm, notes, best_off * HOP_S, k)
+    rng_notes = np.random.default_rng(seed)           # its own draw: the shuffles for kappa stay as in 1.4
+    luck = [note_hits(vm, [(a_, b_, int(q)) for (a_, b_, _), q in zip(notes, rng_notes.permutation(pitches))],
+                      best_off * HOP_S, k)[0] for _ in range(20)]
+    out.update(notes_right=round(right, 3), notes_readable=round(readable, 3), notes_right_shuffled=round(float(np.mean(luck)), 3))
     chance = [_dtw_acc(vm, score_contour([(a_, b_, int(q)) for (a_, b_, _), q in zip(notes, rng.permutation(pitches))],
                                         dur_f, HOP_S), k, band)[0] for _ in range(shuffles)]
     ch = float(np.mean(chance))

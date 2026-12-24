@@ -1,0 +1,6 @@
+- read design doc, new files and diffs
+- ran the new tests (both pass); read callers
+- ran Russian pair probe and all real rounding texts
+- ran place, English and note probes (44 cached takes)
+- both test suites pass; prototyped two fixes
+- report written: code-review.md

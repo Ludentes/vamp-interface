@@ -43,6 +43,7 @@ from scripts.music_spec.spec import parse_chord  # noqa: E402
 from scripts.music_symbolic.patterns import TEXTURES  # noqa: E402
 
 SR = 48000
+GUIDE_BLOCK = 1920 * 10   # samples: 10 latent frames of ACE
 ELECTRO_DRUMS_DB = -6.0   # drums under the vocal (design ruling: "drums mixed 6 dB under the vocal")
 ACC_KINDS = ("steady", "build", "electro", "texture", "none")
 CARVE_MARGIN_DB = 10.0    # band at least this far under the voice in every time-frequency cell where the voice sings
@@ -327,6 +328,12 @@ def meta_for(score: dict, **fields) -> dict:
             "chords": score["chords"]}
 
 
+def whole_length(samples: int) -> int:
+    """The next multiple of 10 latent frames (0.4 s). ACE's frames are 1920 samples, its codes 5 frames, its tokens 2.
+    ComfyUI cuts any rest from both ends, so an uneven guide loses up to 20 ms at its start."""
+    return -(-samples // GUIDE_BLOCK) * GUIDE_BLOCK
+
+
 def main():
     build, name, out = Path(sys.argv[1]).resolve(), sys.argv[2], Path(sys.argv[3]).resolve()
     acc_kind = sys.argv[sys.argv.index("--acc") + 1] if "--acc" in sys.argv else "steady"
@@ -358,7 +365,7 @@ def main():
     shift_bars = max(0, math.floor(notes[0][0] / bar_s + 1e-6) - 1)   # one bar (+ pickup) before the voice
     t_from = shift_bars * bar_s
     t_end = (math.ceil(notes[-1][1] / bar_s - 1e-6) + 2) * bar_s      # two bars after the last note
-    total = int((t_end - t_from + 2.0) * SR)
+    total = whole_length(int((t_end - t_from + 2.0) * SR))
     if acc_kind == "steady":
         acc = steady(score["chords"], beat_s, t_from, t_end, total)
     elif acc_kind in ("build", "electro", "texture"):

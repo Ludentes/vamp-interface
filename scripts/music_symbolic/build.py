@@ -164,7 +164,7 @@ def score_meter(spec) -> list:
 
 
 def stage_score(ctx: Ctx) -> dict:
-    from scripts.music_symbolic import accomp, feel, midi_io, patterns
+    from scripts.music_symbolic import accomp, feel, lines, midi_io, patterns
     from scripts.music_symbolic.score import write_musicxml
     song = ctx.song
     xml = ctx.out / "score" / f"{ctx.draft.stem}.musicxml"
@@ -218,6 +218,9 @@ def stage_score(ctx: Ctx) -> dict:
         "accompaniment_rules": rules, "musicxml": str(xml), "musicxml_roundtrip_problems": problems,
         "roundtrip_readings": readings,
     }
+    data["line_rule"] = lines.report(song.vocal, song.spec.bpm)
+    for w in data["line_rule"]["warnings"]:
+        print(f"[score] WARNING {w}", flush=True)
     ctx.log("score", data)
     # the *_blocked counts are reported, not gated (a rule with no clear place under the melody): first in the
     # result, so the console line (cut at 600 characters) shows them (final re-review N2)

@@ -15,7 +15,11 @@ GATES = {
     "intelligibility_ru": ("intelligibility", "intelligibility.word_recall", ">=", 0.55, ("ru",), "provisional"),
     "no_skipped_line": ("completeness", "completeness.skipped_lines", "<=", 0, None, "content"),
     "no_repeated_line": ("completeness", "completeness.repeated_lines", "<=", 0, None, "content"),
-    "melody_shape": ("melody", "melody.dtw_kappa", ">=", 0.50, None, "gate"),
+    # 1.5: replaces melody_shape (dtw_kappa >= 0.50), which failed songs the listener accepted; wrong tunes reach 0.34 at
+    # most (docs/research/2026-12-24-measure-repair.md). Results made before 1.5 have no notes_right: the gate is skipped.
+    "melody_notes": ("melody", "melody.notes_right", ">=", 0.75, None, "gate"),
+    # so that a voice with three right notes and silence does not pass; set after the data (accepted takes >= 0.96)
+    "melody_notes_readable": ("melody", "melody.notes_readable", ">=", 0.75, None, "provisional"),
     "vocal_present": ("structure", "structure.vocal_time_s", ">=", 5.0, None, "gate"),
     "longest_vocal_gap": ("structure", "structure.longest_vocal_gap_s", "<=", 8.0, None, "gate"),
     "dead_air": ("structure", "structure.longest_dead_air_s", "<=", 2.0, None, "gate"),

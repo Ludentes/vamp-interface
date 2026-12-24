@@ -137,7 +137,7 @@ def test_swing_build_lays_the_vocal_back_20ms(tmp_path):
 def test_v3_build_log_unchanged(tmp_path):
     """A v3 draft's score.json, parsed, equals the committed build log once the keys added since are removed:
     meter (Task 24), roundtrip_readings (Task 16), feel (this task), and style, texture and drums (the electro-swing
-    work; the v3 logs predate it). The musicxml path is compared by file name (the log names its own build dir)."""
+    work; the v3 logs predate it), line_rule (2026-12-24). The musicxml path is compared by file name (the log names its own build dir)."""
     cwd = os.getcwd()
     os.chdir(REPO)       # the committed log names the draft by its repo-relative path
     try:
@@ -148,7 +148,7 @@ def test_v3_build_log_unchanged(tmp_path):
     new = json.loads((tmp_path / "out/logs/score.json").read_text())
     old = json.loads((REPO / "exp_output/final_v3/builds/v3_en_c1/logs/score.json").read_text())
     assert new["feel"] == "straight"
-    for k in ("meter", "roundtrip_readings", "feel", "style", "texture", "drums"):
+    for k in ("meter", "roundtrip_readings", "feel", "style", "texture", "drums", "line_rule"):
         new.pop(k, None)
     new["musicxml"], old["musicxml"] = Path(new["musicxml"]).name, Path(old["musicxml"]).name
     assert new == old

@@ -25,10 +25,12 @@ from . import gates as G
 from . import pitch as P
 from . import spectral as SP
 from .audio import SR, asr_chunks, load, separate, sha256, vocal_segments
-from .textnorm import cer, lyric_lines, normalise, recall
+from .sounds import compare as by_sound
+from .textnorm import cer, lyric_lines, marked_lines, normalise, recall
 
-VERSION = "1.4"   # 1.1 start/energy arc; 1.2 time-resolved reverb; 1.3 code-review fixes (melody, gates, reuse);
-#                  1.4 LPC click detector, internal dead air + trailing silence
+VERSION = "1.5"   # 1.1 start/energy arc; 1.2 time-resolved reverb; 1.3 code-review fixes (melody, gates, reuse);
+#                  1.4 LPC click detector, internal dead air + trailing silence;
+#                  1.5 no random noise in the pitch, notes_right, words by sound (2026-12-24-measure-repair.md)
 
 
 def default_asr(lang: str) -> list[str]:
@@ -50,7 +52,7 @@ def score_notes(path: str | None):
         return P.read_midi_notes(f.name)
 
 
-def intelligibility(vocal16, chunks, lang, lines, backends) -> tuple[dict, dict]:
+def intelligibility(vocal16, chunks, lang, lines, backends, marked=None) -> tuple[dict, dict]:
     from . import asr as A
     ref = [w for ln in lines for w in normalise(ln, lang)]
     line_words = [normalise(ln, lang) for ln in lines]
@@ -61,10 +63,11 @@ def intelligibility(vocal16, chunks, lang, lines, backends) -> tuple[dict, dict]
         c = comp.analyse(line_words, hyp, tr["times"])
         out[b] = {"word_recall": round(recall(ref, hyp), 3), "cer": round(cer(ref, hyp), 3),
                   "ref_words": len(ref), "hyp_words": len(hyp), "clips_dropped": tr["clips_dropped"],
-                  "clips_total": tr["clips_total"], "device": tr["device"], "hyp": " ".join(hyp)}
+                  "clips_total": tr["clips_total"], "device": tr["device"], "hyp": " ".join(hyp), **by_sound(marked or lines, hyp, lang)}
         compl[b] = c
     primary = backends[0]
-    return ({"primary": primary, "word_recall": out[primary]["word_recall"], "cer": out[primary]["cer"], "asr": out},
+    return ({"primary": primary, "word_recall": out[primary]["word_recall"], "cer": out[primary]["cer"],
+             **{k: out[primary][k] for k in ("word_recall_sound", "lost_words", "same_sound_words")}, "asr": out},
             {"primary": primary, **{k: compl[primary][k] for k in ("skipped_lines", "garbled_lines", "repeated_lines",
                                                                     "line_coverage_mean", "n_lines")},
              "by_asr": compl})
@@ -108,7 +111,7 @@ def evaluate(audio: str, lang: str | None = None, lyrics: str | None = None, sco
         lines = lyric_lines(lyrics)
         v16 = librosa.resample(vocal, orig_sr=SR, target_sr=16000)
         chunks = asr_chunks(segs, len(vocal) / SR)
-        d["intelligibility"], d["completeness"] = intelligibility(v16, chunks, lang, lines, asr or default_asr(lang))
+        d["intelligibility"], d["completeness"] = intelligibility(v16, chunks, lang, lines, asr or default_asr(lang), marked_lines(lyrics))
     notes = score_notes(score)
     if notes:
         d["melody"] = P.melody(f0v, notes)
@@ -149,6 +152,10 @@ def summary_md(res: dict, label: str = "") -> str:
     L += ["", "**Failed:** " + (", ".join(res["gates"]["failed"]) or "none"),
           "(tiers: gate = validated; provisional = threshold from one human verdict; content = lyric-sheet fidelity, "
           "not sound quality)", ""]
+    q = d.get("intelligibility") or {}
+    if q.get("lost_words"):
+        L.append("Words not found: " + ", ".join(q["lost_words"]) + ". Of these, only written differently (check by ear): "
+                 + (", ".join(q["same_sound_words"]) or "none"))
     if "completeness" in d:
         bad = [r for r in d["completeness"]["by_asr"][d["completeness"]["primary"]]["lines"] if r["status"] != "ok"]
         if bad:
