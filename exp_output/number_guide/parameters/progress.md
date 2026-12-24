@@ -1,0 +1,20 @@
+# Parameter inventory progress
+- started: read plan and recipe
+- read: run_cover, node, ace15 (ComfyUI), upstream inference/training configs, guide.py, stages_audio, build, voice, styles, gates
+- read main evidence docs (k3, chiaki, long vowels, ru/en cover, input math, steered, stress, harness, pauses, backlog)
+- encoder jitter setting added to the tree by the coordinator; line refs are re-resolved from current files
+- written: score/style profile (17 entries)
+- written: lyrics (5 entries)
+- written: guide singer (11 entries)
+- written: guide band and mix (13 entries)
+- written: sound-to-latent (4 entries)
+- written: codes (5 entries)
+- written: words and caption (12 entries)
+- written: generator/sampler (12 entries)
+- written: latent-to-sound (4 entries)
+- written: final loudness (6 entries)
+- written: judges and thresholds (18 entries)
+- written: seeds (5 entries)
+- written: training/LoRA (11 entries)
+- written: settings we never touch (13 entries)
+- checker run clean: 136 entries, 114 evidence items; LOOK lines read by hand and fine

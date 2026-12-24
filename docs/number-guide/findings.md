@@ -8,7 +8,8 @@ All measurements: one take per song, one step of the generator, unless a line sa
 
 ## The same seed did not always give the same take (fixed)
 
-- **Measured.** ComfyUI's audio encoder adds a small noise ("jitter") to the guide's latent (0.0003 against a signal of 1.02) and never seeds it. The noise continues from whatever the
+- **Measured.** ComfyUI's audio encoder adds a small noise ("jitter") to the guide's latent (0.0003 against a signal of 1.02) and never seeds it. (ACE's own code also samples
+  this noise; it is normal for this kind of encoder.) The noise continues from whatever the
   server ran before. So the same take, asked for after a different job, came out different; asked for after the same job, it came out identical (tested on a live server with restarts).
 - **How much.** Eight seeds of the Russian jazz, with three versions of the jitter: the finished latents are 0.98-0.995 alike (cosine) and the sound correlates 0.93-0.97. Two different take
   seeds are only about 0.62 alike.
@@ -57,6 +58,11 @@ All measurements: one take per song, one step of the generator, unless a line sa
   LoRA can work here. With more varied examples it will be less concentrated.
 - **Measured.** One song, all 24 layers, forward and backward, fits in 9.8 GB when activations are recomputed. A LoRA is practical on our GPU.
 - **From the paper.** ACE's authors used clean lyric attention as a reward in reinforcement learning. The same reward could rank our takes, or train a LoRA (**guess**).
+
+## Settings nobody has turned
+
+The parameter inventory found 43 settings with no trace of a test: the sampler, the step list, the chunk mask, ACE's own per-step correction (DCW), repainting one line, and more. The ranked
+list is on the front page of `parameters.md`.
 
 ## Open questions
 
