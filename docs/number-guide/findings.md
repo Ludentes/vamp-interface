@@ -27,15 +27,21 @@ Unless a line says otherwise, a measurement is from one take of one song. *(sour
 - **Measured** (`attention_heads.py`; Russian jazz, blues, English jazz; jazz at the first step we run, the other two at the third). Of 384 cross-attention heads, seven follow the sung words: layer 2 head 6;
   layer 3 heads 10 and 11; layer 4 head 3; layer 5 heads 8 and 9; layer 6 head 8. In the jazz each picks the right word for 86-100 % of the 64 words; the best holds 76 % of its attention on the word being sung.
   They are the heads ACE's own lyric score reads; our script found them without that list. In English they are less clear: layer 4 head 3 is right for 42 %.
-- **Measured: the song needs them.** Russian jazz, 8 seeds, the seven switched off: word recall 0.94 → 0.00 in every take, all 8 lines lost with both recognisers. The melody stays
-  (kappa 0.37 → 0.38, pitch 0.58 → 0.60). Two sets of seven random heads from the same layers changed nothing (0.93, p .38 and .31). Clicks rise from 1 to 6.5 and SongEval falls a little (4.11 → 4.03). One song only. Tool: `cover_lab.py`;
-  table: `exp_output/number_guide/heads_off/results/table.md`; to hear it: `exp_output/fundamentals_acceptance/listen_2026-12-24_heads_off/`.
-- **By-product: a scat singer.** With the seven heads off, a voice still sings the tune on nonsense syllables. Usable for a wordless chorus or an intro (**guess**; needs an ear, and there are more clicks).
+- **Measured: the song needs them, on three songs** (8 seeds each, `cover_lab.py`; tables in `exp_output/number_guide/heads_off*/results/`). The seven off: word recall 0.94 → 0.00 (Russian jazz), 0.89 → 0.03 (blues),
+  0.91 → 0.14 (English); every line lost. The tune stays: notes right 88 / 85 / 89 % against 88 / 88 / 89 % normally and 17-21 % for a shuffled tune (`tune_check.py`).
+  Clicks rise (1 → 6.5, 6 → 12, 2 → 8).
+- **The control had to be made fairer.** My first control, seven random heads, happened to pick weak ones (the reviewer measured 3-6 times less output than the seven). The seven strongest other heads in layers 3, 5 and 6 (5.1, 5.4,
+  3.13, 6.0, 6.12, 6.1, 5.5) add at least as much, and without them recall is 0.90 / 0.89 / 0.89 (p .12, 1.0, .16). **Rule:** a control must be as big as the thing it controls.
+- **Without the words the model invents its own.** English takes came out with fluent made-up lyrics ("did i get so lost in your dream"), Russian ones with syllables. Whisper wrote nothing for the Russian jazz only because its filter
+  threw the clips away, so that zero is not a second witness.
+- **By-product: a scat singer.** Usable for a wordless chorus or an intro (**guess**; needs an ear, more clicks).
+- **The list fits Russian better.** In English layer 1 head 9 (.57), layer 4 head 5 (.52), layer 6 head 5 (.52) and layer 2 head 7 (.50) find the right word more often than layer 4 head 3 (.42).
 - **Measured: they find their place from the guide in the start.** Share on the sung word (layer 3 head 10): 76 % with guide and hints, 35 % with silent hints, 3 % with silence in the start and hints kept.
 - **Heads come in pairs that share keys and content** (3.10 with 3.11, 5.8 with 5.9). A change to a key touches both; to change one head, act on its query or score.
 - **Ideas.**
   - **Lost-word alarm (inferred; similar alarms work in speech synthesis, not tested for singing).** Watch the seven heads word by word. It would work for names like «Умка», which recognisers mishear.
-    Test: does low attention on a word predict the misses we have already heard? A single number for the whole song, like ACE's own score, would hide one lost word.
+    Test: does low attention on a word predict the misses we have already heard? **Trap:** short words («не», «зал», «сам») get the least attention even in a good take, and «Умка» gets plenty (0.61, 49th of 64) while the
+    recogniser hears it in only 3 of 8 takes. So compare a word with itself across takes, never with other words. A single number for the whole song, like ACE's own score, would hide one lost word.
   - **Word push (guess; done in image models).** Raise the score of chosen word tokens in these seven heads only.
   - **Small LoRA (inferred).** Cross-attention in layers 2-6 only: 10 % of the usual size.
   - **Which head choice is best?** For speech recognisers, a better choice of heads made word timing much better than the built-in one *(source)*. Ours may improve too.
@@ -56,7 +62,7 @@ Unless a line says otherwise, a measurement is from one take of one song. *(sour
 
 - **Measured.** After the first of our five steps the generator's guess has cosine 0.935 with the finished latent (0.93-0.94 for four seeds). The same guess has only 0.63-0.64 with the finished takes of other seeds, so
   this is about the take, not only about the shared guide.
-- **Use it (inferred; works in image models).** Judge a take after one step and spend the time on more seeds. First check whether single words are settled that early. Covers take about a second each now, and scoring takes longer than
+- **Use it (inferred; works in image models).** Judge a take after one step and spend the time on more seeds. Around single words the first guess is 0.88-0.98 like the end (lowest: «весь»), so words are mostly fixed too. Still open: does a lost word already show? Covers take about a second each now, and scoring takes longer than
   making them, so the gain is in cheaper scoring, not in faster generation.
 
 ## The caption hardly competes with the lyrics for attention

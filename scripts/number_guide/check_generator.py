@@ -32,4 +32,9 @@ E_ = B["grad_W_energy_in_top_r"]; has(f"one direction holds {E_['1']*100:.0f} % 
 r = 14336; has(f"{r*48:,}", "LoRA per rank"); has(f"{r*48*8/1e6:.1f} M | {r*48*64/1e6:.1f} M | {r*48*64/1575.46e4:.1f} %", "LoRA all"); has(f"{r*5*8/1e6:.1f} M | {r*5*64/1e6:.1f} M | {r*5*64/1575.46e4:.1f} %", "LoRA words only")
 h = {(x["layer"], x["head"]): x for x in H}; has(f"{h[(2, 4)]['stare']*100:.0f} % of its attention sits on the stress mark", "layer 2 head 4"); true({k for k, x in h.items() if x["right_word"] > .85} == {(2, 6), (3, 10), (3, 11), (4, 3), (5, 8), (5, 9), (6, 8)}, "the seven reading heads")
 true(1640 * 64 == 104960, "N"); w = Z["rows"][0]["w"]; true(round(round(w, 3) * round(1 - w, 3), 3) == .202, "softmax slope")
+import statistics as st                                            # the switched-off heads, from the scores themselves
+def rec(d, a): return st.median(json.loads((D.parent / d / f"results/harness/{a}_s{s}.json").read_text())["dims"]["intelligibility"]["word_recall"] for s in range(1, 9)) * 100
+for name, d in (("Russian jazz", "heads_off"), ("Russian blues", "heads_off_blues"), ("English jazz", "heads_off_en")):
+    u = json.loads((D.parent / d / "results/tune.json").read_text()); row = re.search(rf"\| {name} \|(.*)\|", C); got = [int(x) for x in re.findall(r"(\d+) %", row[1])] if row else []
+    want = [rec(d, "base"), rec(d, "strong7"), rec(d, "read7"), u["base"]["notes_right"] * 100, u["read7"]["notes_right"] * 100, u["read7"]["same_notes_shuffled"] * 100]; true(len(got) == 6 and all(abs(x - y) <= .51 for x, y in zip(got, want)), f"heads-off row {name}: {got} vs {[round(x, 1) for x in want]}")
 print(f"{n} checks, {len(bad)} wrong"); print("\n".join(bad)); sys.exit(bool(bad))

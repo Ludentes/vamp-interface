@@ -7,11 +7,11 @@ Every claim the chapter leans on. **Status:** measured (we have the number) / so
 | start-mix | Our start is 0.833 noise + 0.167 guide | measured | `quoted.json`, frame 108; all frames in the maths review | a different split in the trace |
 | euler | Each state is the last one plus (next t − t)·v | measured | the five rows; rounding only | a row that does not lead to the next |
 | first-step | Most of the song is settled at the first step | measured, four seeds of one song | 0.935 to its own end, 0.63-0.64 to other seeds | equal likeness to other seeds; another song below about 0.8 |
-| words-settled | Single words are settled at the first step | **open** | none; cosine over the song can hide one word | |
-| k-control | K = 3 holds melody and words better than K = 2 | measured, two songs, 8 seeds | `2026-12-21-ace-k3-production.md` | a song where K = 2 wins by more than seed noise |
+| words-settled | The sound around single words is mostly fixed at the first step | measured, one take | 0.88-0.98 per word, `reviews/adversarial-probes/p2.out` | a lost word that still comes back in later steps |
+| k-control | K = 3 holds the tune better than K = 2; words better in the Russian song only | measured, one song in two languages, 8 seeds | `2026-12-21-ace-k3-production.md`; our rule of that day still kept K = 2 | a song where K = 2 wins by more than seed noise |
 | k-ear | K = 3 sounds better | **open** | blind set never judged | |
-| seven-read | Seven heads follow the sung words | measured, three songs; weaker in English | `heads.json` | other heads as good on a new song |
-| seven-needed | The song needs those seven for its words | measured, one song, 8 seeds | `exp_output/number_guide/heads_off/` | random heads hurting as much |
+| seven-read | Seven heads follow the sung words | measured, three songs; in English four other heads beat layer 4 head 3 | `heads.json`, `other/*_heads_step3.json` | already partly met in English: the list is not exact for every language |
+| seven-needed | The words come in through those seven; the tune does not | measured, three songs, 8 seeds, control of equal size | `heads_off*/results/table.md`, `tune.json` | strong other heads hurting words as much; words surviving without the seven on a new song |
 | place-from-guide | They find their place mostly from the guide in the start | measured, two heads, one take | maths review, probe 5 | the same table on another song turned round |
 | k-why | That is a reason why K = 3 keeps words better | inferred | the two rows above | same attention at K = 2 and 3 with different word loss |
 | sink-empty | Heads lean on a token with little content | measured | 0.60 against 10.04 | |

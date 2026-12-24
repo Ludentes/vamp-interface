@@ -1,19 +1,17 @@
-# Resume here (written 2026-12-24, before a reboot)
+# Resume here (2026-12-24)
 
 ## Where we are
 
-- **Pilot chapter** `generator.md`: rewritten after three reviews, number checks pass. **Kirill has not read it yet.** Nothing else of the guide is written before that.
-- **Adversarial review** of the rewritten chapter was running at the reboot. Its notes: `.superpowers/sdd/2026-12-24-number-guide/adversarial-progress.md`, probes beside it. First point it raised: the random
-  heads we switched off as a control add much less to the song than the seven reading heads do, so the control may be too weak. A fairer control switches off heads that add as much.
-- **Earlier reviews:** `exp_output/number_guide/reviews/`.
-- **Parameter book** `parameters.md`: built, 136 settings. **Findings** `findings.md`, **claims** `claims.md`.
-- **Covers are repeatable** (`run_cover.py --jitter off`, the default).
+- **Pilot chapter** `generator.md`: reviewed four times (maths, reader, sources, adversarial), number checks pass. **Ready for Kirill to read.** Nothing else of the guide is written before that.
+- **Reviews:** `exp_output/number_guide/reviews/` (the adversarial one was stopped by a reboot; its notes are complete enough and all points are handled).
+- **Parameter book** `parameters.md`, **findings** `findings.md`, **claims** `claims.md`.
+- **Later:** one interactive music guide with an "under the hood" part for people with a CS or maths background, made from these chapters (`docs/music-backlog.md`).
 
 ## Next steps, in order
 
-1. Finish the adversarial review: read its notes; if there is no final report, start a fresh reviewer from the notes. Run the fairer control with `cover_lab.py` (`off:L.H,...` takes any heads).
-2. Fix the chapter once, run `check_generator.py`, tell Kirill it is ready to read.
-3. If Kirill says yes: three experiments on the Russian jazz, eight seeds each: Heun sampler, extra steps after the same start, chunk mask 2. **Asked twice, not answered.** `cover_lab.py` needs an arm for each.
+1. Kirill reads the pilot; change what does not work for them; then the other chapters by the plan.
+2. If Kirill says yes: three experiments on the Russian jazz, eight seeds each: Heun sampler, extra steps after the same start, chunk mask 2. `cover_lab.py` needs an arm for each.
+3. Lost-word alarm: compare a word with itself across takes.
 4. CHiAKi as the sung voice in the playground, and the credits page.
 
 ## Waiting for Kirill's ear

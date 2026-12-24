@@ -61,6 +61,8 @@ flowchart LR
   E -->|"after step 5"| F["final latent<br/>1640×64"]
 ```
 
+*In an LLM:* the text grows one token at a time, and a finished token stays. Here all 820 sound tokens exist from the start and become clearer together, five times over.
+
 ### Our start: 83 % noise, 17 % guide
 
 The full walk has 8 steps, at t = 1, 0.955, 0.9, **0.833, 0.75, 0.643, 0.5, 0.3**, and then 0. We skip the first three. The number of skipped steps is **K**, here K = 3. We can skip them because we do not start from pure noise: the starting state
@@ -103,18 +105,18 @@ At any step we can ask: "if you had to finish now, what would the song be?" The 
 The last 1.000 is true by definition: the last step walks all the way to the guess.
 
 Is 0.935 a lot? Compare: the first guess against finished takes from *other seeds* gives only 0.63 to 0.64. The song against itself, shifted by a few seconds, gives 0.24 to 0.29. So after one step this take already looks like itself and not like its sisters. **Most of the song is settled at the first
-step.** We have not checked whether single words are settled too.
+step.** Single words follow: around each of the 64 sung words the first guess is 0.88 to 0.98 like the end. This says the *sound* there is mostly fixed. It does not say that a listener would already understand the word.
 
 ### Control: how much guide in the start
 
-A larger K keeps more of the guide. Measured on another Russian song of ours, 8 seeds, before and after:
+A larger K keeps more of the guide. Measured on another Russian song of ours, 8 seeds:
 
 | Start | Guide in the start | Notes hit | Words recognised | Lines skipped, all 8 takes | Likeness to the guide's band |
 |---|---|---|---|---|---|
 | K = 2 | 10 % | 92.1 % | 86.8 % | 16 | 0.855 |
 | K = 3 | 17 % | 98.4 % | 92.7 % | 4 | 0.875 |
 
-K = 3 holds the song better and copies a little more of the guide's band. To hear it: `exp_output/music_symbolic/finals/mp3_k3_ab/` has pairs with hidden labels. All other settings are in `parameters.md`.
+In this song K = 3 holds tune and words better and copies a little more of the guide's band. In the English version the notes gain as much, the words hardly change (95.0 → 95.6 %). By the rule we had fixed before the test, K = 2 stayed the default: K = 3 missed one check in each song by a little. And on our first blues and jazz, where the guide's band covered the voice, neither K saved the words. To hear it: `exp_output/music_symbolic/finals/mp3_k3_ab/` has pairs with hidden labels. All other settings are in `parameters.md`.
 
 ## Inside one step
 
@@ -138,6 +140,8 @@ flowchart TB
 - **Cross-attention** brings in the words. We work through it below.
 - **Feed-forward** changes each token alone. Most of the learned numbers live here: 37.7 million of a layer's 62.9 million.
 - **Residual.** Each block *adds* its answer to the token, like a note in the margin. The original text stays. This matters again on the way back.
+
+*In an LLM:* the layer is built the same way, with self-attention, feed-forward and residuals. Two things are extra here: cross-attention to the words, and the volume knob below. And our sound tokens may look ahead in time; an LLM's tokens may only look back.
 
 **Time as a volume knob.** `t` gives every layer a shift, a scale and a gate for self-attention, and the same three for feed-forward:
 
@@ -216,18 +220,24 @@ The generator has 24 × 16 = 384 such heads. **Seven of them follow the sung wor
 
 *What to notice, left: seven bright cells. Right: most heads give 10 to 25 % to one favourite token. For 289 of the 384 it is the same one, a stress mark.*
 
-Looking is not proof of needing. So we switched heads off and made 8 takes each time:
+Looking is not proof of needing. So we switched the seven off (their answers become 0) and made the same 8 takes again, for three songs. As a control we switched off the seven *strongest other* heads in the same layers instead:
 
-| Switched off | Words recognised (Russian recogniser) | Lines lost, of 8 | Melody score | Likeness to the normal take |
-|---|---|---|---|---|
-| nothing | 94 % | 0 | 0.37 | 1 |
-| **the seven reading heads** | **0 %** | **8** | 0.38 | 0.82–0.86 |
-| seven random heads, set A | 93 % | 0 | 0.37 | 0.97–0.99 |
-| seven random heads, set B | 93 % | 0 | 0.37 | 0.99–1.00 |
-| content of the stress mark (next section) | 92 % | 0 | 0.38 | 0.98–1.00 |
+| Song | Words recognised: normal | strong others off | **the seven off** | Notes right: normal | **the seven off** | same notes, shuffled |
+|---|---|---|---|---|---|---|
+| Russian jazz | 94 % | 90 % | **0 %** | 88 % | 88 % | 17 % |
+| Russian blues | 89 % | 89 % | **3 %** | 88 % | 85 % | 21 % |
+| English jazz | 91 % | 89 % | **14 %** | 89 % | 89 % | 17 % |
 
-*Medians of 8 seeds, Russian jazz.* Without the seven heads not one word is left in any of the 8 takes. The tune stays: the pitch measures find the same melody, and the recogniser hears loose syllables like «да ба ди ю ко на». So in this song the words come in through these seven heads, and the melody does not.
+*Medians of 8 seeds. "Notes right": the sung pitch is within half a semitone of our score. The last column shows what a wrong tune would get.*
+
+**The words come in through these seven heads. The tune does not.** Without them a voice still sings our melody, in nonsense syllables or in words of its own. The recogniser wrote down for the English song: "did i get so lost in your dream". Its few "right" words are mostly chance hits. The takes also have more clicks (1 → 6.5 in the
+Russian jazz), so switching heads off is a test, not a recipe.
+
+One limit: in English the list fits less well. Layer 4 head 3 finds the right word less often there than four heads that are not among the seven.
+
 Listen: `exp_output/fundamentals_acceptance/listen_2026-12-24_heads_off/`.
+
+*In an LLM:* attention heads work with the same formula, and there too a few heads do one clear job. An LLM's heads look back at the text so far. Ours look across, from sound to words.
 
 ### Where the other heads look
 
@@ -240,7 +250,7 @@ Layer 2 head 4 is a good example. On average 46 % of its attention sits on the s
 Softmax must give away 100 %, even when a head has nothing to add. So many heads lean on a token with little content: what head 4 could copy from the stress mark is 0.60 long, against 10.04 for a typical token. The same happens in language models, where it is called an **attention sink** *(source)*. In our
 blues the favourite is a full stop, in English a comma.
 
-Little content is not the whole cause. When we shortened other tokens to the same length, no head moved to them: the key attracts, the small content makes it harmless.
+Little content is not the whole cause. When we shortened other tokens to the same length, no head moved to them: the key attracts, the small content makes it harmless. And the song does not miss it: with this token's content set to zero, 92 % of the words were recognised instead of 94 %, no more than chance.
 
 ## The way back: how the generator learns
 
@@ -253,6 +263,8 @@ $$L = \frac1N\sum\,(v - target)^2 \qquad target = noise - music \qquad N = 1640\
 We ran one real training example, with our own take as the song. At t = 0.5 the loss was **0.624**. For scale: a network that always answers 0 would get 1.92. The loss cannot reach 0, because nobody can tell exactly which part of a mix was noise.
 
 The song is one the model made itself, so there is little new to learn from it. A real recording would give other numbers, probably larger.
+
+*In an LLM:* the loss compares the predicted chances for the next token with the real next token (cross-entropy). Ours compares two lists of numbers (squared error). Everything after the loss works the same way.
 
 ### Sending the blame back
 
@@ -317,6 +329,8 @@ $$y = W h + \frac{\alpha}{r}\,B\,(A\,h) \qquad A: r\times2048 \quad B: 2048\time
 *Left picture: one direction holds 64 % of the gradient, 8 hold 83 %, 64 hold 97 % (counted in squared size).* This fits the idea that a thin correction can be enough, but it does not prove it. It is one song and one step. LoRA starts from random directions and has to find the good ones: our random A caught 0.3 % of this gradient.
 In published tests on code and maths, full training needed far more directions *(source)*.
 
+*In an LLM:* this is the same LoRA, with the same formula and usually the same four matrices.
+
 **Size for our generator.** The released trainer corrects four matrices (query, key, content, output) in both attentions of all 24 layers. Query and output: 2048 + 2048 = 4096 numbers each per unit of rank. Key and content: 2048 + 1024 = 3072 each, because two heads share one key and one content. Together 14,336. Times 2 attentions, times 24
 layers: 688,128.
 
@@ -349,10 +363,11 @@ It flows from the latent back to any matrix here. It does not flow through our s
 
 | Idea | Basis | Next step |
 |---|---|---|
-| Watch the seven reading heads to catch a lost word without a recogniser | the heads are needed (measured); the alarm itself is inferred | compare with words we know were lost |
+| Watch the seven reading heads to catch a lost word without a recogniser | the heads are needed (measured, three songs); the alarm is inferred | compare a word with the same word in other takes: short words like «не» get little attention even when nothing is wrong |
 | Push a chosen word («Умка») harder in those seven heads | guess; done in image models | one small experiment |
-| Drop bad takes after the first step | inferred; done in image models | first check that single words are settled that early |
+| Drop bad takes after the first step | inferred; done in image models | first check that a lost word already shows after one step |
 | A words-only LoRA in layers 2–6 | inferred | needs training pairs. One matrix on one song took 9.8 GB in 16-bit, 11 GB in 32-bit |
+| A voice without our words: scat chorus or intro | by-product of the head test; more clicks | Kirill's ear |
 | Make covers repeatable | **done** 2026-12-24 | `--jitter off` is the default |
 
 More ideas, and the mistakes we made on the way: `findings.md`. Settings nobody has turned: `parameters.md`.

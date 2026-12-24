@@ -1,7 +1,7 @@
-# The song without its seven reading heads (same seed, equal loudness)
+# Songs without the seven heads that read the lyrics (same seed, equal loudness)
 
-- `normal.mp3`: Russian jazz, CHiAKi guide, seed 6
-- `seven_reading_heads_off.mp3`: the seven heads that follow the lyrics add nothing: no words left, the tune stays
-- `seven_random_heads_off.mp3`: seven other heads of the same layers off, as a control
+- Russian jazz, seed 6: `normal.mp3`, `seven_reading_heads_off.mp3`, and `seven_random_heads_off.mp3` as a control
+- English jazz, seed 6: `english_normal.mp3`, `english_seven_heads_off.mp3`. The model makes up its own lyrics: the recogniser wrote "did i get so lost in your dream"
+- Russian blues, seed 4: `blues_normal.mp3`, `blues_seven_heads_off.mp3`
 
-Does the wordless version sound like singing, and could it serve as a scat chorus?
+Start with the English pair. Does the version without our words sound like singing? Could it serve as a scat chorus?
