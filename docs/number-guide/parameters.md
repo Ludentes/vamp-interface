@@ -50,7 +50,6 @@ Not ranked here; the ranked list of all ideas is on the [front page](README.md#i
 Found while collecting. Each needs a decision or a correction.
 
 - **Guide in the start (K):** the recipe says 2 by default and "try both". All songs since 2026-12-23 used 3 only. By numbers 3 is better for melody and words. The blind listening set was never judged.
-- **Melody gate:** it asks for a kappa of 0.50. Our recent songs, with either singer, have medians of 0.30-0.48. Either the gate or the songs are wrong.
 - **English singer:** the recipe still says Awata, whose songs may not be sold. CHiAKi scored at least as well on words.
 - **Seed ranking (`picks.py`):** it ignores lost words and the product's name, and reads K from the file name.
 - **Time signature:** the guide builder loses it on the way to the generator. A song in 3/4 would be sent as 4/4. Harmless so far: all our covers are in 4.
@@ -68,7 +67,7 @@ Found while collecting. Each needs a decision or a correction.
 | [Lowest sung note](#lowest-sung-note) | E4 (rule in the recipe; no code enforces it) | tested |
 | [Allowed voice range](#allowed-voice-range) | 57-81 (A3-A5) | inferred |
 | [Allowed tempo](#allowed-tempo) | common practice 50-140, electro 115-130, jazz 55-240 | tested |
-| [Line length and notes per second](#line-length-and-notes-per-second) | warn above 11 s per line or below 1.0 notes per second (a rule in a doc, not yet in code) | tested |
+| [Line length and notes per second](#line-length-and-notes-per-second) | warn above 11 s per line or below 1.0 notes per second (the build prints a warning) | tested |
 | [Longest syllable](#longest-syllable) | about 1 s; line end about 1.2 s (a rule in a doc, not in code) | inferred |
 | [Shortest syllable of the product name](#shortest-syllable-of-the-product-name) | 0.4 s (a rule to test, not in code) | tested |
 | [Shortest sung syllable](#shortest-sung-syllable) | 0.15 s; electro 0.11 s | inferred |
@@ -196,7 +195,7 @@ Found while collecting. Each needs a decision or a correction.
 | [Word score, English](#word-score-english) | at least 0.70 | tested |
 | [Word score, Russian](#word-score-russian) | at least 0.55 (provisional) | tested |
 | [Skipped or repeated lines](#skipped-or-repeated-lines) | 0 | tested |
-| [Melody match (kappa)](#melody-match-kappa) | at least 0.50 | tested |
+| [Notes right](#notes-right) | at least 0.75 | tested |
 | [Gaps and silence (group)](#gaps-and-silence-group) | 8 s, 2 s, 5 s, 15 s, 5 s | tested |
 | [Start loudness](#start-loudness) | at least -4 dB (provisional) | tested |
 | [Highest register](#highest-register) | 76 (E5), provisional | tested |
@@ -261,7 +260,7 @@ How high the tune sits: the build moves the song so its middle note lands here. 
 
 - **Our value:** 67 (G4) by the recipe; 64 (E4) in the code when nothing is passed.
 - **Range:** MIDI note.
-- **Set in** `scripts/music_symbolic/score.py:51`, **used in** `scripts/music_symbolic/build.py:312`; chosen by our tests.
+- **Set in** `scripts/music_symbolic/score.py:51`, **used in** `scripts/music_symbolic/build.py:315`; chosen by our tests.
 - **Changes:** Whether ACE sings low notes at pitch, and how bright or strained the voice is.
 - **Works together with:** [Noised start K](#noised-start-k), [Allowed voice range](#allowed-voice-range).
 - **How to use it:** Pass --tessitura 67, or --transpose, and check that no sung note is below E4.
@@ -314,7 +313,7 @@ Beats per minute a style accepts. *tested*
 
 How long one sung line lasts and how densely it is filled. *tested*
 
-- **Our value:** warn above 11 s per line or below 1.0 notes per second (a rule in a doc, not yet in code).
+- **Our value:** warn above 11 s per line or below 1.0 notes per second (the build prints a warning).
 - **Set in** `docs/research/2026-12-22-ace-cover-input-math.md:347`; chosen by our tests.
 - **Changes:** Whether ACE places the line at all.
 - **Works together with:** [Allowed tempo](#allowed-tempo).
@@ -443,7 +442,7 @@ Step share of the skeleton 0.75, largest leap 12 semitones, range 15, stressed s
 A breath sound before a phrase if there is a rest. *inferred*
 
 - **Our value:** on; rest of at least half a beat; at most half a beat long.
-- **Set in** `scripts/music_symbolic/score.py:25`, **used in** `scripts/music_symbolic/build.py:310`; chosen by us.
+- **Set in** `scripts/music_symbolic/score.py:25`, **used in** `scripts/music_symbolic/build.py:313`; chosen by us.
 - **Changes:** Human feel; small bursts before phrases.
 - **How to use it:** --no-breaths for a test.
 - **Too far when:** Breaths heard as clicks or bursts.
@@ -658,7 +657,7 @@ What plays under the guide singer. *tested*
 - **Our value:** carved band: jazz without bass, blues with the bass; texture guide.
 - **Elsewhere:** guide.py default: steady.
 - **Range:** steady, build, electro, texture, none.
-- **Set in** `exp_output/pipeline_runs/2026-12-23-jazz/scripts/build_voice.sh:20`, **used in** `scripts/music_symbolic/guide.py:47`; chosen by our tests.
+- **Set in** `exp_output/pipeline_runs/2026-12-23-jazz/scripts/build_voice.sh:20`, **used in** `scripts/music_symbolic/guide.py:48`; chosen by our tests.
 - **Changes:** Groove, words, and holes in the pauses.
 - **Works together with:** [Carving depth](#carving-depth), [Swing ratio](#swing-ratio).
 - **How to use it:** Jazz: nobass_guide.py. Blues: fullband_guide.py. Check dropouts on the guide first.
@@ -673,7 +672,7 @@ What plays under the guide singer. *tested*
 Where the voice sings, the band is turned down until it is this much quieter. *tested*
 
 - **Our value:** 10 dB.
-- **Set in** `scripts/music_symbolic/guide.py:48`, **used in** `scripts/music_symbolic/guide.py:19`; chosen by us.
+- **Set in** `scripts/music_symbolic/guide.py:49`, **used in** `scripts/music_symbolic/guide.py:19`; chosen by us.
 - **Changes:** Words against groove.
 - **Works together with:** [Band in the guide](#band-in-the-guide), [Carving shape (group)](#carving-shape-group).
 - **How to use it:** Only 10 dB was ever tried; test 6 and 15.
@@ -685,7 +684,7 @@ Where the voice sings, the band is turned down until it is this much quieter. *t
 Which pitches and times are carved: 250-8000 Hz, averaged over 9 bins, spread 50 ms each way, floor -40 dB. *tested*
 
 - **Our value:** 250-8000 Hz / 9 / 19 hops / -40 dB.
-- **Set in** `scripts/music_symbolic/guide.py:52`, **used in** `scripts/music_symbolic/guide.py:53`; chosen by us.
+- **Set in** `scripts/music_symbolic/guide.py:53`, **used in** `scripts/music_symbolic/guide.py:54`; chosen by us.
 - **Changes:** How natural the ducking sounds.
 - **How to use it:** Range from 0 Hz was tried once (bass ducked too).
 - **Too far when:** Audible pumping.
@@ -696,7 +695,7 @@ Which pitches and times are carved: 250-8000 Hz, averaged over 9 bins, spread 50
 Checks that the voice leads the band by 6 dB in three bands, in all but 10 % of 0.2 s windows. *inferred*
 
 - **Our value:** 6 dB, 10 %, 0.2 s, bands 300-3400, 1500-4000, 3000-8000 Hz.
-- **Set in** `scripts/music_symbolic/guide.py:62`, **used in** `scripts/music_symbolic/guide.py:63`; chosen by us.
+- **Set in** `scripts/music_symbolic/guide.py:63`, **used in** `scripts/music_symbolic/guide.py:64`; chosen by us.
 - **Changes:** Stops a guide that would lose the words.
 - **Works together with:** [Carving depth](#carving-depth).
 - **How to use it:** Read `clearance` in the guide file.
@@ -708,7 +707,7 @@ Checks that the voice leads the band by 6 dB in three bands, in all but 10 % of 
 The band is scaled to half its peak before carving; voice at 0.89 peak. *tested*
 
 - **Our value:** 0.5.
-- **Set in** `scripts/music_symbolic/guide.py:386`, **used in** `scripts/music_symbolic/guide.py:105`; chosen by us.
+- **Set in** `scripts/music_symbolic/guide.py:393`, **used in** `scripts/music_symbolic/guide.py:106`; chosen by us.
 - **Changes:** Loudness balance ACE hears.
 - **How to use it:** Leave; carve instead.
 - **Too far when:** Loud: words go. Silent: holes.
@@ -719,7 +718,7 @@ The band is scaled to half its peak before carving; voice at 0.89 peak. *tested*
 Drums sit this far under the voice. *tested*
 
 - **Our value:** 6 dB under.
-- **Set in** `scripts/music_symbolic/guide.py:46`, **used in** `scripts/music_symbolic/stages_audio.py:19`; chosen by us.
+- **Set in** `scripts/music_symbolic/guide.py:47`, **used in** `scripts/music_symbolic/stages_audio.py:19`; chosen by us.
 - **Changes:** Beat strength; cymbal noise covers consonants.
 - **Works together with:** [Drum sounds and patterns (group)](#drum-sounds-and-patterns-group).
 - **How to use it:** Lower the cymbals, not the kick, if words go.
@@ -762,7 +761,7 @@ How hard the piano plays between sung lines in the blues. *inferred*
 Room sound. *inferred*
 
 - **Our value:** voice dry; the piano stem carries a plate reverb (1.0 s, -22 dB).
-- **Set in** `scripts/music_symbolic/stages_audio.py:279`, **used in** `scripts/music_symbolic/build.py:320`; chosen by us.
+- **Set in** `scripts/music_symbolic/stages_audio.py:279`, **used in** `scripts/music_symbolic/build.py:323`; chosen by us.
 - **Changes:** ACE copies the room.
 - **Works together with:** [Caption](#caption).
 - **How to use it:** Keep the voice dry.
@@ -774,7 +773,7 @@ Room sound. *inferred*
 One bar of band first, two bars after, plus 2 s fade. *tested*
 
 - **Our value:** 1 bar / 2 bars / 2 s.
-- **Set in** `scripts/music_symbolic/guide.py:361`, **used in** `scripts/music_symbolic/guide.py:369`; chosen by us.
+- **Set in** `scripts/music_symbolic/guide.py:368`, **used in** `scripts/music_symbolic/guide.py:376`; chosen by us.
 - **Changes:** How soon the singing starts.
 - **How to use it:** One bar is enough.
 - **Too far when:** Long silent start or cut ending.
@@ -785,7 +784,7 @@ One bar of band first, two bars after, plus 2 s fade. *tested*
 Same sound left and right, 48 kHz. *never tried*
 
 - **Our value:** mono copied to both sides.
-- **Set in** `scripts/music_symbolic/guide.py:396`, **used in** `scripts/music_symbolic/guide.py:394`; chosen by us.
+- **Set in** `scripts/music_symbolic/guide.py:403`, **used in** `scripts/music_symbolic/guide.py:401`; chosen by us.
 - **Changes:** Perhaps how wide the cover is.
 - **Works together with:** [Noised start K](#noised-start-k).
 - **How to use it:** Try real stereo piano once.
@@ -1256,7 +1255,7 @@ Split the cover and turn the voice up. *tested*
 Share of lyric words a speech recogniser hears. *tested*
 
 - **Our value:** at least 0.70.
-- **Set in** `scripts/music_eval/gates.py:14`, **used in** `scripts/music_eval/gates.py:43`; chosen by our tests.
+- **Set in** `scripts/music_eval/gates.py:14`, **used in** `scripts/music_eval/gates.py:47`; chosen by our tests.
 - **Changes:** Which takes are thrown out.
 - **How to use it:** Rank by it; do not trust differences under 0.1.
 - **Too far when:** Good takes rejected because the recogniser misheard.
@@ -1267,7 +1266,7 @@ Share of lyric words a speech recogniser hears. *tested*
 Same for Russian. *tested*
 
 - **Our value:** at least 0.55 (provisional).
-- **Set in** `scripts/music_eval/gates.py:15`, **used in** `scripts/music_eval/gates.py:43`; chosen by our tests.
+- **Set in** `scripts/music_eval/gates.py:15`, **used in** `scripts/music_eval/gates.py:47`; chosen by our tests.
 - **Changes:** Which takes are thrown out.
 - **How to use it:** As above. Current songs reach 0.9, so 0.55 no longer filters anything.
 - **Too far when:** As above.
@@ -1278,31 +1277,30 @@ Same for Russian. *tested*
 Lines missing or sung twice. *tested*
 
 - **Our value:** 0.
-- **Set in** `scripts/music_eval/gates.py:16`, **used in** `scripts/music_eval/gates.py:43`; chosen by our tests.
+- **Set in** `scripts/music_eval/gates.py:16`, **used in** `scripts/music_eval/gates.py:47`; chosen by our tests.
 - **Changes:** Which takes are thrown out.
 - **How to use it:** Listen before rejecting: hooks get misheard.
 - **Too far when:** Recogniser errors counted as losses.
 - **Evidence:** caught exactly: songs with lines cut or doubled on purpose (test set). `exp_output/music_eval/report.md:95`
 
-### Melody match (kappa)
+### Notes right
 
-How well the sung tune follows the score, 0 chance, 1 perfect. *tested*
+Share of the readable notes whose middle pitch is within half a semitone. *tested*
 
-- **Our value:** at least 0.50.
-- **Set in** `scripts/music_eval/gates.py:18`, **used in** `scripts/music_eval/gates.py:43`; chosen by our tests.
+- **Our value:** at least 0.75.
+- **Set in** `scripts/music_eval/gates.py:20`, **used in** `scripts/music_eval/gates.py:47`; chosen by our tests.
 - **Changes:** Which takes are thrown out.
 - **Works together with:** [Pitch expression (pexp)](#pitch-expression-pexp).
-- **How to use it:** Use note hits next to it.
-- **Too far when:** Natural pitch movement and narrow tunes score low.
-- **Evidence:** right tune at least 0.67, wrong at most 0.11: right against wrong melody (test set). `exp_output/music_eval/report.md:96`
-- **Note:** The jazz, blues and English covers people like score 0.30-0.48 (2026-12-23-chiaki-guide-retest.md), so they fail this gate; the electro guide itself reads only 0.517.
+- **How to use it:** Compare takes by the number itself; the gate only finds a wrong tune.
+- **Too far when:** Loose timing passes.
+- **Evidence:** accepted takes 0.81-0.98, wrong tunes at most 0.34: right against wrong tune, rule written before (52 takes). `docs/research/2026-12-24-measure-repair.md:54`
 
 ### Gaps and silence (group)
 
 Longest pause in the singing, dead air, silent end, first word, voice present. *tested*
 
 - **Our value:** 8 s, 2 s, 5 s, 15 s, 5 s.
-- **Set in** `scripts/music_eval/gates.py:20`, **used in** `scripts/music_eval/gates.py:43`; chosen by our tests.
+- **Set in** `scripts/music_eval/gates.py:24`, **used in** `scripts/music_eval/gates.py:47`; chosen by our tests.
 - **Changes:** Which takes are thrown out.
 - **How to use it:** Write a different limit for songs with long band breaks.
 - **Too far when:** Songs with real solos rejected.
@@ -1313,7 +1311,7 @@ Longest pause in the singing, dead air, silent end, first word, voice present. *
 The beginning may not be much quieter than the song. *tested*
 
 - **Our value:** at least -4 dB (provisional).
-- **Set in** `scripts/music_eval/gates.py:24`, **used in** `scripts/music_eval/gates.py:43`; chosen by our tests.
+- **Set in** `scripts/music_eval/gates.py:28`, **used in** `scripts/music_eval/gates.py:47`; chosen by our tests.
 - **Changes:** Which takes are thrown out.
 - **How to use it:** Treat as a hint: 53 of 64 early takes failed it.
 - **Too far when:** Good quiet intros fail.
@@ -1324,7 +1322,7 @@ The beginning may not be much quieter than the song. *tested*
 Voice not too high. *tested*
 
 - **Our value:** 76 (E5), provisional.
-- **Set in** `scripts/music_eval/gates.py:25`, **used in** `scripts/music_eval/gates.py:43`; chosen by our tests.
+- **Set in** `scripts/music_eval/gates.py:29`, **used in** `scripts/music_eval/gates.py:47`; chosen by our tests.
 - **Changes:** Which takes are thrown out.
 - **How to use it:** Catches octave jumps only.
 - **Too far when:** -.
@@ -1335,7 +1333,7 @@ Voice not too high. *tested*
 How long the voice rings on. *tested*
 
 - **Our value:** 400 ms each.
-- **Set in** `scripts/music_eval/gates.py:26`, **used in** `scripts/music_eval/gates.py:43`; chosen by our tests.
+- **Set in** `scripts/music_eval/gates.py:30`, **used in** `scripts/music_eval/gates.py:47`; chosen by our tests.
 - **Changes:** Which takes are thrown out.
 - **How to use it:** Fix with the caption or a drier guide.
 - **Too far when:** Echoey voice.
@@ -1346,7 +1344,7 @@ How long the voice rings on. *tested*
 Sharp narrow tones in the voice. *tested*
 
 - **Our value:** 12 dB.
-- **Set in** `scripts/music_eval/gates.py:28`, **used in** `scripts/music_eval/gates.py:43`; chosen by our tests.
+- **Set in** `scripts/music_eval/gates.py:32`, **used in** `scripts/music_eval/gates.py:47`; chosen by our tests.
 - **Changes:** Which takes are thrown out.
 - **How to use it:** More pitch movement in the guide lowers it.
 - **Too far when:** Metallic voice.
@@ -1357,7 +1355,7 @@ Sharp narrow tones in the voice. *tested*
 Too clean harmonics high up, as in synthetic voices. *tested*
 
 - **Our value:** 8 dB (provisional).
-- **Set in** `scripts/music_eval/gates.py:29`, **used in** `scripts/music_eval/gates.py:43`; chosen by our tests.
+- **Set in** `scripts/music_eval/gates.py:33`, **used in** `scripts/music_eval/gates.py:47`; chosen by our tests.
 - **Changes:** Which takes are thrown out.
 - **How to use it:** Hint only.
 - **Too far when:** Synthetic sheen.
@@ -1369,7 +1367,7 @@ Too clean harmonics high up, as in synthetic voices. *tested*
 Sudden ticks. *tested*
 
 - **Our value:** 3 (provisional).
-- **Set in** `scripts/music_eval/gates.py:30`, **used in** `scripts/music_eval/gates.py:43`; chosen by our tests.
+- **Set in** `scripts/music_eval/gates.py:34`, **used in** `scripts/music_eval/gates.py:47`; chosen by our tests.
 - **Changes:** Which takes are thrown out.
 - **How to use it:** Hint only.
 - **Too far when:** Ticks.
@@ -1510,7 +1508,7 @@ Random choices of the vibrato script. *never tried*
 Random choices of the piano performer. *never tried*
 
 - **Our value:** 0.
-- **Set in** `scripts/music_symbolic/build.py:308`, **used in** `scripts/music_symbolic/build.py:245`; chosen by us.
+- **Set in** `scripts/music_symbolic/build.py:311`, **used in** `scripts/music_symbolic/build.py:248`; chosen by us.
 - **Changes:** Nothing for flat-tempo band textures.
 - **How to use it:** Leave.
 - **Too far when:** -.

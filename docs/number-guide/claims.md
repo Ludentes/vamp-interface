@@ -55,8 +55,8 @@ Every claim the chapter leans on. **Status:** measured (we have the number) / so
 | line-length | score | Long, sparse lines lose their words | measured, one blues, 8 seeds; note length changed too | `spike_blues_phrase/report.md` | a dense long line failing as often |
 | buzz-measure | judges | Our buzz number is not proof of buzz | measured on damaged sounds | `exp_output/music_eval/report.md` | |
 | on-time | judges | The covers sing as much on time as the guide | measured, 1 song, 8 seeds | `word_timing.json` | another song late by more than 0.05 s |
-| ruler | judges | The melody score of one file moves by about 0.04 | measured, 3 files, 5 runs | `pitch_dither.json` | |
-| gate-melody | judges | The melody gate or our recent songs are wrong | open | `parameters-front.md`, `probe_kappa.py`, `probe_kappa_combo.py` | songs above 0.50 that Kirill clearly prefers |
+| ruler | judges | The melody score of one file moved by about 0.04 (until test bench 1.5) | measured, 3 files, 5 runs | `pitch_dither.json` | |
+| gate-melody | judges | 75 % of the notes right separates right tunes from wrong ones | measured, 52 takes of 3 songs, rule written before | `2026-12-24-measure-repair.md`, `calibration.json` | a wrong tune above 75 %, or a take Kirill likes below it |
 | ste-dead | learning | With the authors' rounding a number past the limit gets no push on this path | code + measured | `learning.json`, slot 0 | a non-zero push |
 | decoder-push | learning | A goal on the sound can be pushed into the latent | measured, one goal, one place | `learning.json` | |
 | fool-judge | learning | Pushing a word through the recogniser may fool it without helping the ear | guess for songs; shown for speech by others | arXiv 1801.01944 | a repaired word that Kirill hears |

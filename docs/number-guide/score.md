@@ -102,7 +102,7 @@ The computer does not know this. Our composer rules allow a note outside the cho
 
 | Idea | Why | Effort | Status |
 |---|---|---|---|
-| Warn about lines over 11 s or under 1 note per second | the largest gain in words we have measured | small | rule in a document, not in code ([`line_density`](parameters.md#line-length-and-notes-per-second)) |
+| Warn about lines over 11 s or under 1 note per second | the largest gain in words we have measured | small | done: the build warns ([`line_density`](parameters.md#line-length-and-notes-per-second)) |
 | Warn about long vowels before singing | Kirill dislikes them | small | rule exists ([`max_syllable`](parameters.md#longest-syllable)); not yet a hard stop |
 | Take ACE's results per line back to the composer | lines with many words or low notes fail more often | medium | idea |
 | Feed notes to ACE directly, without a singer | no synthetic voice to copy | large | studied, no working way yet: `docs/research/2026-12-21-ace-direct-conditioning.md` |

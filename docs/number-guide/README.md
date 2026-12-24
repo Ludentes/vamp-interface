@@ -61,15 +61,14 @@ What we found on the way and could use. This is the only ranked list; the order 
 
 | Rank | Idea | Why | Effort | Chapter |
 |---|---|---|---|---|
-| 1 | Repair our measures: judge the tune note by note, take the random noise out of the pitch reading, list the words that are only *spelled* differently | every later test is read with them; the tune score fails songs we like, and we do not know who is right | small | [judges](judges.md) |
-| 2 | A line rule in the composer: at most 11 s per sung line, at least 1 note per second. And rewrite words that fail in most takes | the largest gain in words we have measured (blues, 51 → 81 %) | small | [score](score.md) |
-| 3 | Kirill's ear on the waiting pairs: rounding, CHiAKi in the blues, K = 2 or 3 | three decisions wait for it | none | [codes](codes.md) |
-| 4 | The authors' small correction after each step (DCW) | they switch it on for our model, ComfyUI lacks it | medium | [parameters](parameters.md#dcw-correction-group) |
-| 5 | Sing one line again (repaint) | the only idea here for one bad line in a good take | medium | [parameters](parameters.md#repaint-group) |
-| 6 | Push a chosen word harder in the seven reading heads | a guess, with evidence against it: «Умка» already gets much attention and is still misheard. First check whether attention predicts lost words at all | small | [generator](generator.md) |
-| 7 | Small LoRA on liked songs | the only idea that changes the model itself | large | [learning](learning.md) |
+| 1 | Rewrite the places that fail in most takes: blues «киоск, и где», «за», «Умке»; English "'em", "ten at", "Umka" | more seeds do not save them | small | [judges](judges.md) |
+| 2 | Kirill's ear on the waiting pairs: rounding, CHiAKi in the blues, K = 2 or 3 | three decisions wait for it | none | [codes](codes.md) |
+| 3 | The authors' small correction after each step (DCW) | they switch it on for our model, ComfyUI lacks it | medium | [parameters](parameters.md#dcw-correction-group) |
+| 4 | Sing one line again (repaint) | the only idea here for one bad line in a good take | medium | [parameters](parameters.md#repaint-group) |
+| 5 | Push a chosen word harder in the seven reading heads | a guess, with evidence against it: «Умка» already gets much attention and is still misheard. First check whether attention predicts lost words at all | small | [generator](generator.md) |
+| 6 | Small LoRA on liked songs | the only idea that changes the model itself | large | [learning](learning.md) |
 
-Guides of full length (the 18 ms cut in the [latent chapter](latent.md)) can go in with the next song.
+**Done on 2026-12-24** ([results](../research/2026-12-24-measure-repair.md)): the measures are repaired (tune judged note by note, no random noise, words that only look lost are listed). The composer warns about lines over 11 s or under 1 note per second. New guides have full length, so nothing is cut at the start.
 
 **Tried and closed:** a second look in each step (Heun), twice as many steps, and telling ACE to repaint everything (chunk mask 2). All measured, no gain.
 

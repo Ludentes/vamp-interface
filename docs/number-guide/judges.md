@@ -95,19 +95,25 @@ A network (CREPE) reads the pitch 100 times a second. Within our word:
 
 Two numbers for the whole song:
 
-- **Notes right:** 88 % of the notes are sung within half a semitone (middle value of 8 takes; scoring the same files again gave 89 %).
-- **Kappa:** agreement beyond luck. The voice agrees with the tune in 65.7 % of the frames of the notes, after the best stretching of time (up to 16 s) and in the best key. All this freedom helps a wrong tune too. A shuffled tune would get 45.3 %. So kappa = (0.657 − 0.453) / (1 − 0.453) = **0.37**.
+- **Notes right:** the middle pitch of the note is within half a semitone. In 8 takes with these settings the median is 88 % of the readable notes. A shuffled tune gets about 20 %.
+- **Kappa:** agreement beyond luck, frame by frame. The voice agrees with the tune in 65.7 % of the frames of the notes, after the best stretching of time (up to 16 s) and in the best key. All this freedom helps a wrong tune too. A shuffled tune would get 45.3 %. So kappa = (0.657 − 0.453) / (1 − 0.453) = **0.37**.
 
 **By hand:** 100 % agreement gives kappa 1. As good as luck gives 0.
 
-**The ruler trembles.** We measured the same file five times and got 0.33, 0.37, 0.37, 0.38, 0.38. The pitch program adds a little random noise on purpose, up to 0.2 semitones, to hide its coarse steps. So a difference of 0.04 between two takes means nothing. Medians of eight takes are safer.
+**The ruler trembled.** We measured the kappa of one file five times and got 0.33, 0.37, 0.37, 0.38, 0.38. The pitch program adds a little random noise on purpose, up to 0.2 semitones, to hide its coarse steps. Since version 1.5 our test bench switches it off: same file, same number.
 
-Our gate asks for 0.50, and our recent songs reach only 0.30 to 0.48. **Is the gate wrong, or are the songs? We do not know.**
+**The gate changed too.** It asked for a kappa of 0.50, and songs Kirill had accepted failed it. Kappa counts every frame, and consonants and slides have no right pitch. A made-up voice with every note right, but silent for 18 % of each note and sliding in from 1.5 semitones below, gets only 0.46.
 
-- *The gate may be right.* It was checked: right tunes gave at least 0.67, wrong ones at most 0.11. Older covers of ours had 0.69 to 0.80. And in the blues kappa fell from 0.48 to 0.30 when CHiAKi replaced Awata, with fewer readable notes.
-- *The gate may be wrong.* Frames without pitch count as misses, and consonants have no pitch. We tested made-up voices with every note right. Silent for 18 % of each note, as in this take: 0.72, which passes. A slide of 1.5 semitones into every note as well: 0.46, which fails. How many slides our takes have, nobody has counted.
+Now the gate asks for **at least 75 % of the notes right**. We wrote this limit and four conditions down before we looked:
 
-A better gate asks for each note: is its middle pitch right? That is "notes right" above. A shuffled tune gets about 20 % there, and it showed the damage in the blues rounding test. We found this while writing the parameter book; it still needs a decision.
+| Condition | Result |
+|---|---|
+| Same file, same number | yes |
+| The four takes Kirill accepted pass | 81 to 98 % |
+| Wrong tunes fail | 34 % at most |
+| 30 % of the notes damaged: at least 9 of 10 takes fail | 51 of 51 |
+
+*What it cannot do:* it finds a wrong tune, not a loose one. Covers made without the guide in the start mostly pass, with 77 % in the middle. A second, provisional check wants 75 % of the notes to be readable at all: otherwise three right notes and then silence would pass. ([The test](../research/2026-12-24-measure-repair.md))
 
 ## Does it sing on time?
 
@@ -137,9 +143,9 @@ No judge teaches ACE. We only keep or drop takes. This is **best of N**: in one 
 
 | Idea | Why | Effort | Status |
 |---|---|---|---|
-| A gate on notes instead of frames | does not punish consonants and slides | small; raises the version of the test bench. Check it on good *and* bad takes | in the backlog |
-| List words that are only spelled differently, and check them once by ear | the ruler counts them as lost | small | new |
-| Remove the random noise from the pitch measurement | same file, same score | small; raises the version of the test bench | found today ([findings](findings.md)) |
+| A gate on notes instead of frames | does not punish consonants and slides | small | done, version 1.5 of the test bench |
+| List words that are only spelled differently, and check them once by ear | the ruler counts them as lost: «будит», written «будет», in 13 of 16 takes | small | done; the ear is still to come |
+| Remove the random noise from the pitch measurement | same file, same score | small | done |
 | Lost-word alarm from the seven reading heads | could catch a skipped line | medium | weak for single words: with a carved band ACE's own word score was as high as with the voice alone (0.90, 0.89), but the words were not (65, 82 %) |
 | Measure the hard е directly | the recogniser is deaf to it | small | done once by hand |
 | Judge the first guess, not the finished take | most of a take is settled after one step | medium | idea |
@@ -147,7 +153,7 @@ No judge teaches ACE. We only keep or drop takes. This is **best of N**: in one 
 ## Sources
 
 - GigaAM v4, the version we run: `gigaam-v4-readme` in `docs/research/sources/2026-12-24-number-guide/`. (The paper arXiv 2506.01192 describes the older v2.) Whisper: arXiv 2212.04356.
-- CREPE: arXiv 1802.06182, run through `torchcrepe`, which adds the noise. SongEval: arXiv 2505.10793; its README says CC BY-NC-SA, its LICENSE file Apache 2.0, so we follow the stricter one.
+- CREPE: arXiv 1802.06182, run through `torchcrepe`, which adds the noise (we switch it off). SongEval: arXiv 2505.10793; its README says CC BY-NC-SA, its LICENSE file Apache 2.0, so we follow the stricter one.
 - Best of 8: `docs/research/2026-12-20-ace-lyric-coverage.md`. Test bench: `scripts/music_eval/`. Made-up voices: `exp_output/number_guide/reviews/path/maths-b/probe_kappa.py`.
 
 Next: [learning](learning.md).

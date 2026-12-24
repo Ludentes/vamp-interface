@@ -19,8 +19,8 @@ when it is done.
      `exp_output/fundamentals_acceptance/spike_combine/`, ideas in `2026-12-22-ace-cover-input-math.md`).
   2. Blues words: diagnosed (`spike_blues_words`). The 16 s, sparse lines at 60 bpm are too slow for ACE's lyric
      alignment. Re-drafted at 90 bpm: 0.69, 1 line skipped (`spike_blues_tempo`), short of the bar. Next: a
-     denser blues line (more syllables, or a 2-bar vocal phrase plus a 2-bar fill), and a composer gate warning above
-     11 s per sung line or below 1.0 notes/s.
+     denser blues line (more syllables, or a 2-bar vocal phrase plus a 2-bar fill). The composer warns above
+     11 s per sung line or below 1.0 notes/s since 2026-12-24.
   3. Jazz: line 5 stress fixed (2026-12-23), then the whole song rejected by ear; rewrite text and rhythm (see below).
   4. Re-make the blues and jazz finals with the adopted recipe and build the listening pack (`scripts/make_pairs.py`).
   5. Record the GPU acceptance tasks 45/48/51 in the ledger and finish the branch.
@@ -202,9 +202,8 @@ sound right*):
 
 ## Melody gate for humanised guides
 
-- DTW kappa reads natural in-note pitch movement as melody error (pitched EN guide 0.70 with every note on pitch).
-  Candidate: a note-level gate (median pitch per score note within 50 c, `exp_output/guide_pitch_p1/probes/take_note_hits.py`),
-  in vamp-interface's harness and in songfirst. Needed: the listener chose pexp100vib (kappa 0.71) over the baseline (kappa 0.85, "synthetic").
+- Done in vamp-interface (2026-12-24, test bench 1.5): the gate counts notes, not frames (`docs/research/2026-12-24-measure-repair.md`). Still to do: songfirst.
+- A take ranking on the new numbers, with dropouts and the product's name (`picks.py` ranks by kappa).
 - Pitched EN takes fail the provisional start-level gate in 3 of 4; cause unknown.
 
 ## Publishing
@@ -489,7 +488,8 @@ Heun sampler, extra steps and chunk mask 2 were tested on 2026-12-24 and closed:
 Rounding of the guide's codes (2026-12-24): ComfyUI differs from ACE's authors. Numbers are mixed (jazz a little better, blues worse), so it waits for Kirill's ear; if they like it, make it a per-song switch in our node. A bug report to ComfyUI needs Kirill's word.
 
 **Order after the reviews (2026-12-24):** the ranked list is in `docs/number-guide/README.md`. First repair the measures (gate on notes, no random noise in the pitch reading, list of words only spelled differently), then the line rule in the composer (at most 11 s per line, at least 1 note per second) and guides a whole number of latent frames long (ComfyUI cuts 18 ms off the start today).
-Words lost in most takes («будит», «экраны», «Умка», «гостю»; «музее», «киоск») need another line, not more seeds.
+**Done the same day:** measures, line rule and guide length (`docs/research/2026-12-24-measure-repair.md`).
+Places that need other words, not more seeds: blues «киоск, и где», «за», «Умке», «завис»; English "'em", "ten at", "Umka", "Umka's". «Будит» and «экраны» in the jazz mostly only look lost: one check by ear.
 
 ## One guide, with an "under the hood" part (Kirill, 2026-12-24)
 

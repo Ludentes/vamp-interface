@@ -29,7 +29,7 @@ flowchart LR
 | **In** | sound: 3,148,800 samples × 2 | 48,000 samples a second |
 | **Out** | latent: 1640 frames × 64 | one frame = 40 ms |
 
-**18 ms get lost here.** The guide has 3,150,545 samples, and that is not a whole number of frames: 1745 are left over. ComfyUI cuts the rest from *both* ends, so 872 samples, 18 ms, are gone from the start. The whole cover runs that much ahead of our score. We found this while writing: two chapters showed different numbers for the same frame. The cure is a guide of full length ([findings](findings.md)). The times below are on the clock of the cover.
+**18 ms get lost here.** The guide has 3,150,545 samples, and that is not a whole number of frames: 1745 are left over. ComfyUI cuts the rest from *both* ends, so 872 samples, 18 ms, are gone from the start. The whole cover runs that much ahead of our score. We found this while writing: two chapters showed different numbers for the same frame. Guides built since then have full length ([findings](findings.md)). The times below are on the clock of the cover.
 
 One second of stereo sound is 96,000 numbers. One second of latent is 25 · 64 = 1600. That is 60 times less.
 

@@ -5,13 +5,13 @@
 - **All chapters are written** (Kirill, 2026-12-24: "Let's write the rest of the chapters and then review"): `README.md` is the front page, then score, singer, mix, latent, codes, words, generator, judges, learning. Number checks pass.
 - **Reviews are done**: newcomer, two maths reviews, sources, then a hostile one; reports and `triage.md` in `exp_output/number_guide/reviews/path/`. All accepted points are in the text. **The guide is ready for Kirill to read**, starting at `README.md`.
 - **One ranked idea list:** `README.md`, *Ideas, ranked*.
-- **Found while writing:** ComfyUI rounds the codes differently from ACE's authors (`docs/research/2026-12-24-comfyui-code-rounding.md`); our melody score has random noise (`findings.md`); ComfyUI cuts 18 ms off the start of our jazz guides; most lost words are the same in every take.
+- **Found while writing:** ComfyUI rounds the codes differently from ACE's authors (`docs/research/2026-12-24-comfyui-code-rounding.md`); our melody score had random noise and ComfyUI cut 18 ms off the start of our jazz guides (both fixed for new work); most lost words are the same in every take.
 
 ## Next steps, in order
 
 1. Kirill reads; change what does not work for them.
-2. Repair the measures (test bench): a gate on notes, no random noise in the pitch reading, a list of words that are only spelled differently. Raises the bench version.
-3. The line rule in the composer (at most 11 s per line, at least 1 note per second); guides of full length.
+2. Done: measures, line rule, guide length (`docs/research/2026-12-24-measure-repair.md`).
+3. Rewrite the places that fail in most takes (list there), and a take ranking on the new numbers.
 4. Then DCW, repaint. Word push only if low attention predicts lost words.
 5. CHiAKi as the sung voice in the playground, and the credits page. Then the one interactive guide with the "under the hood" part.
 

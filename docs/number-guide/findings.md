@@ -88,7 +88,7 @@ Unless a line says otherwise, a measurement is from one take of one song. *(sour
 Found by the hostile review of this guide in our own documents.
 
 - **The guide's clarity does not predict the cover's** (CHiAKi: 0.67 in the guide, 0.93 in the covers). So do not choose guide renders by the recogniser.
-- **Short lines save words:** same blues, same 60 bpm, lines of about 9 s instead of 16 s: 0.51 → 0.81. Rule: at most 11 s per line, at least 1 note per second. Still not in the composer's code.
+- **Short lines save words:** same blues, same 60 bpm, lines of about 9 s instead of 16 s: 0.51 → 0.81. Rule: at most 11 s per line, at least 1 note per second. Since 2026-12-24 the build warns about it.
 - **CHiAKi is weak in the blues:** only 79-86 % of the notes in the covers have a readable pitch, against 94-97 % with Awata.
 - **The buzz number has no clean direction** (`exp_output/music_eval/report.md`). Do not decide with it alone.
 
@@ -96,7 +96,7 @@ Found by the hostile review of this guide in our own documents.
 
 - **Measured with made-up voices.** Kappa counts every frame of a note, also where the voice has no pitch. Perfect pitch but 18 % silence in each note gives 0.72, 25 % gives 0.59. Our jazz take has 18 % such frames. Being 80 ms late costs nothing; a 0.1 s slide into each note gives 0.73.
 - **But it does not show that the gate is wrong:** 0.72 passes the limit of 0.50. Only with a slide of 1.5 semitones into every note does a right tune fall to 0.46. Older covers of ours reach 0.69-0.80, and the blues fell from 0.48 to 0.30 with the change to CHiAKi, so the gate may hear a real weakness.
-- **Use it.** A gate on notes ("notes right"), checked on good and bad takes. Together with the fixed noise it needs one version step of the test bench. `reviews/path/maths-b/probe_kappa.py`.
+- **Done.** The gate now asks for 75 % of the notes right. It was checked on good and bad takes with a rule written before (`docs/research/2026-12-24-measure-repair.md`). Kappa is still reported. `reviews/path/maths-b/probe_kappa.py`.
 
 ## Training
 
@@ -134,11 +134,11 @@ Found by the hostile review of this guide in our own documents.
   from sample 0 only 0.77.
 - **Effect.** The whole cover runs 18 ms ahead of the guide and the score: all jazz guides since 2026-12-23. The blues guides lose 5 or 10 ms. This eats most of the 20 ms by which we place the singer behind the beat, but the band moves with the voice, so inside the song nothing shifts. It matters when a cover is
   laid over our own stems, and it explains part of the "0.03 s early" below.
-- **Fix (proposed):** make every guide a whole number of frames long, by adding silence at the end. One line in `scripts/music_symbolic/guide.py`. Old songs can then not be made again bit for bit from a new guide, so it should start with the next song.
+- **Fixed for new guides:** `scripts/music_symbolic/guide.py` makes every guide a multiple of 10 frames long (0.4 s). Old guides stay as they are, because with a new length the same seed gives another take.
 
 ## Our melody score trembles
 
-- **Measured.** The same file scored five times gives kappa 0.33-0.38 (Russian jazz), 0.28-0.31 (blues), 0.44 every time (English). Cause, read from code: the pitch tracker (torchcrepe) adds random noise of up to 20 cents to every value. With a fixed seed all five runs agree.
+- **Measured.** The same file scored five times gives kappa 0.33-0.38 (Russian jazz), 0.28-0.31 (blues), 0.44 every time (English). Cause, read from code: the pitch tracker (torchcrepe) adds random noise of up to 20 cents to every value. With a fixed seed all five runs agree. **Fixed:** test bench 1.5 switches the noise off.
 - **What it means.** Differences of about 0.04 in kappa between two single takes are chance. Medians of 8 seeds are steadier, and "notes right" and pitch accuracy hardly move (0.004). Words, clicks, ringing and taste are not touched. The kappa drop of the blues in the rounding test (0.31 → 0.25) is larger than this and stands
   next to "notes right" falling 87 → 80 %.
 - **Fix (not done yet):** a fixed seed, or no noise, inside `scripts/music_eval/pitch.py`, and a new version number of the test bench. Script: `scripts/number_guide/pitch_dither.py`.
