@@ -22,11 +22,17 @@ flowchart LR
   A -.->|"possible: measured below"| D
   D -.->|"trained"| C
   C -.->|"with a trick"| E
-  E -.-x|"stops: separate training"| M
-  G -.-x|"stops: choices, new noise"| S
+  E -.->|"possible, never done"| M
+  M -.->|"possible, never done"| G
+  G -.-x|"wall: choices"| S
 ```
 
-*Solid: forward. Dotted: the push. An x is a wall.*
+*Solid: forward. Dotted: the push. An x is a wall: nothing can pass.*
+
+| | What | Clock |
+|---|---|---|
+| **In** | a loss: one number at the end | |
+| **Out** | one push for every number before it | the same clocks as on the way forward |
 
 ## The chain rule in one line
 
@@ -38,14 +44,15 @@ Every network here is a longer chain of the same kind.
 
 | Network | Its task in training | Loss |
 |---|---|---|
-| Guide singer: length, pitch, tension | do what the recorded singer did | difference, squared or similar *(source)* |
-| Guide singer: acoustic network | walk from noise to the recorded mel | flow loss + 0.2 · error of the rough picture *(source)* |
-| Vocoder | sound like a recording | fool a judge + 2 · judge's features + 45 · mel difference *(source: HiFi-GAN; CHiAKi's own settings are not published)* |
-| Encoder and decoder | give the sound back | spectrum + fool a judge + thin cloud *(source)* |
+| Guide singer: length | give each sound the recorded length | squared difference *(source)* |
+| Guide singer: pitch, tension, breath | walk from noise to the recorded curve | flow loss *(source)* |
+| Guide singer: acoustic network | walk from noise to the recorded mel | flow loss + 0.2 · error of the rough picture *(source: DiffSinger's default)* |
+| Vocoder | sound like a recording | fool several discriminators + 45 · mel difference + extra sound losses *(source: the notes of CHiAKi's vocoder)* |
+| Encoder and decoder | give the sound back | spectrum + fool a discriminator + cloud *(source: Stable Audio Open; ACE confirms the last two)* |
 | Codes | keep what the generator needs | no own loss that we know of; the push comes from behind |
 | Generator | walk from noise to the song | flow loss, then distillation *(source)* |
 | Recogniser | write the right letters | CTC, below *(source)* |
-| Taste model | give the marks people gave | difference to the marks *(source)* |
+| Taste model | give the marks people gave | predict the marks *(source)*; the exact loss is not given |
 
 **Every network had its own school.** None was trained on *our* goal: this song, these words, these notes. That is why the chain has weak joints, and why we must test it as a whole.
 
@@ -53,13 +60,13 @@ Every network here is a longer chain of the same kind.
 
 ## Two losses worth knowing
 
-### A judge as a teacher (GAN)
+### A network as a teacher (GAN)
 
-A spectrum loss alone makes a dull sound: if two sharp versions are possible, the middle of both costs least. So a second network learns to tell recordings (1) from copies (0), and the first learns to be taken for a recording.
+A spectrum loss alone makes a dull sound: if two sharp versions are possible, the middle of both costs least. So a second network, the **discriminator**, learns to tell recordings (1) from copies (0), and the first learns to be taken for a recording.
 
-**By hand.** The judge gives our copy 0.3. The loss is (0.3 − 1)² = 0.49. The push on the judge's answer is 2 · (0.3 − 1) = −1.4: "be more like a recording". This push travels back *through the judge*, which knows what gave the copy away, into the vocoder. Then the judge gets its own lesson, and so on.
+**By hand.** The discriminator gives our copy 0.3. The loss is (0.3 − 1)² = 0.49. The push on its answer is 2 · (0.3 − 1) = −1.4: "be more like a recording". This push travels back *through the discriminator*, which knows what gave the copy away, into the vocoder. Then the discriminator gets its own lesson, and so on.
 
-*This answers a question from above:* yes, a judge can teach, if the push can travel through it.
+So a network that judges can also teach, if the push can travel through it. Our measuring programs of the [judges chapter](judges.md) are not used this way.
 
 ### Letters without a timetable (CTC)
 
@@ -90,7 +97,7 @@ Rounding is flat between its jumps: slope 0, so nothing would ever learn. The **
 
 Each row is a small chain: −0.2695 · 0.982 · 1 = −0.265. Rounding itself counts as slope 1.
 
-**Slot 0 cannot learn.** Its raw number 4.531 is far past the limit. The value is 1, and stays 1 if the raw number moves a little. In our guide 31 % of all slot values are past the limit, and 61 % in slot 0. For these this path is closed. The network must have learned them at a time when they were still inside *(inferred)*.
+**No push gets through slot 0.** Its raw number 4.531 is far past the limit. The value is 1, and stays 1 if the raw number moves a little. In our guide 31 % of all slot values are past the limit, and 61 % in slot 0. For these this path is closed. The matrix in front of slot 0 still learns, because all codes share it: 128 of our 328 codes are inside the limit there and give it a push. Only code 21 has no say.
 
 ## Through a frozen network: could we steer the sound?
 
@@ -99,7 +106,7 @@ The generator was trained on latents only. But the decoder is made of filters an
 **The goal:** in the vowel, 4.2 to 4.4 s, make the range 2-4 kHz louder. This is where a voice gets its presence. Loss = −ln(energy there). The push arrives at all 64 channels of the frames around the word.
 
 - 95 % of it lands in the five frames of those 200 ms. The decoder is local, as the [latent chapter](latent.md) showed from the other side.
-- The strongest channels are 19, 29, 14 and 56. Three of these were also among the four that changed the word most when erased.
+- The strongest channels are 19, 29, 14 and 56. Three of these were also among the four that changed the sound most when frame 108 was erased.
 
 Then we moved the latent against the push and listened with numbers:
 
@@ -114,30 +121,36 @@ Then we moved the latent against the push and listened with numbers:
 
 *What to notice: for small steps the gradient keeps its word. For big ones it promises too much, just as with LoRA in the generator chapter.*
 
-**Check the first promise:** size of the push 0.963, size of the latent 49.7, step 1 %: 0.963 · 49.7 · 0.01 = 0.479. In dB (times 4.343): 2.08. ✓
+**Check the first promise:** size of the push 0.963, size of the latent 49.7, step 1 %: 0.963 · 49.7 · 0.01 = 0.479. In dB (times 10 / ln 10 = 4.343): 2.08. ✓ "Size" is the square root of the sum of squares, here over the 46 frames (1.84 s) around the word.
 
-So one percent of change in the right direction gives two decibels. An equalizer does that too, and more simply. The interesting part is that **any** goal we can write as a formula on the sound can be pushed into the latent: less ringing, or a recogniser that is surer of a word. The risk is known from images: the push finds changes that please the judge
-and not the ear.
+So a step of one percent of this 1.8 s piece gives two decibels. Most of it lands in five frames, and there it is about 3 %. An equalizer does that too, and more simply. The interesting part is that **any** goal we can write as a formula on the sound can be pushed into the latent: less ringing, or a recogniser that is surer of a word. The risk is known: such a push can make a speech recogniser read any sentence from a sound that hardly changed *(source)*. It pleases the recogniser and not the ear.
 
 ## Where the push stops, and what stands in for it
+
+**It cannot pass:**
 
 | Wall | Why | What we use instead |
 |---|---|---|
 | Score | notes and words are choices, not numbers that can move a little | rules, a language model, Kirill |
-| Guide singer → ACE | made by other people, trained apart | compare singers and settings on 8 seeds |
-| New noise in every render | the same input gives another output | fix the seed; compare pairs |
 | Rounding | staircase | straight-through |
-| Five generator steps | possible, but five times 24 layers must be kept in memory | keep or drop takes |
 | Recogniser's text | a finished text has no slope; its letter chances do | recall as a score |
 | "I like it" | nobody can differentiate Kirill | listening sets with hidden names |
 
+**It could pass, but nobody does it:**
+
+| Place | What is in the way | What we use instead |
+|---|---|---|
+| Guide singer → ACE | separate programs, made by other people | compare singers and settings on 8 seeds |
+| New noise in every render | once drawn, noise is only a number that is added; it must be held still | generator: fix the seed; singer: save the audio |
+| Five generator steps | five times 24 layers must be kept in memory | keep or drop takes |
+
 ### Best of N is learning too
 
-Eight takes, keep the best one: the average of a score rises, and no gradient is needed. In one test ACE's own word score picked the take: its recall was 0.92, the average take had 0.84.
+Eight takes, keep the best one: the average of a score rises, and no gradient is needed. In one test ACE's own word score picked the take: its recall was 0.92, the average take had 0.84 (songs made from text alone, not covers).
 
 **By hand.** If one take in four is good, then with 8 takes the chance that none is good is 0.75⁸ = 0.10. So in 90 % of the cases there is a good one. The price: 8 times the work, and nothing is remembered for the next song.
 
-The gradient is the opposite: expensive once, and remembered. **LoRA is the way to remember.** Our kept takes are the training data it would need.
+The gradient is the opposite: expensive once, and remembered. **LoRA is the way to remember.** Our kept takes could be part of its training data. Only part: a take the model made itself teaches it little new, as the [generator chapter](generator.md) shows, so songs from outside are needed too.
 
 ### Comparing settings is a gradient by hand
 
@@ -147,9 +160,18 @@ Change one setting, measure 8 seeds, keep the better side. That is a slope measu
 
 | Idea | Why | Effort | Status |
 |---|---|---|---|
-| Push a weak word through decoder and recogniser into the latent | would repair one word without a new take | medium: all parts can carry a push | idea. Danger: fooling the recogniser without helping the ear |
+| Push a weak word through decoder and recogniser into the latent | would repair one word without a new take | medium: the recogniser hears the separated voice, so the push must cross the separation network too | idea. Danger: fooling the recogniser without helping the ear |
 | Give up a take early | after one step most is settled | medium | idea |
 | Small LoRA on our best takes | remembers what best-of-N finds | large | needs more liked songs |
 | Reward for word attention, as ACE's authors describe | our model did not get that lesson | large | their scoring code is public |
+
+## Sources
+
+Text copies are in `docs/research/sources/`, most of them under `2026-12-24-number-guide`.
+
+- DiffSinger's code and settings; CHiAKi's vocoder notes and training settings. HiFi-GAN: arXiv 2010.05646.
+- Encoder and decoder: arXiv 2407.14358, 2602.00744. Generator and the reward for word attention: arXiv 2602.00744, section 4.
+- CTC: Graves and others, 2006. SongEval: arXiv 2505.10793. Straight-through: arXiv 1308.3432.
+- A recogniser fooled on purpose: Carlini and Wagner, arXiv 1801.01944.
 
 Back to the [front page](README.md).

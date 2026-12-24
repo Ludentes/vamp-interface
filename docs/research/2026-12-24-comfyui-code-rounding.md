@@ -46,11 +46,11 @@ This touches every cover made in ComfyUI, stock node or ours, because both make 
 
 ## Decision, by the rule above
 
-**Not adopted. The recipe stays as it is.** The blues lost words and tune. Both versions go to Kirill's ear: `exp_output/fundamentals_acceptance/listen_2026-12-24_rounding/`.
+**Not adopted. The recipe stays as it is.** The blues lost tune, and words for one recogniser (GigaAM .89 → .85, p .02) but not for the other (Whisper .89 → .88, p .44). Both versions go to Kirill's ear: `exp_output/fundamentals_acceptance/listen_2026-12-24_rounding/`.
 
 - The two jazz songs lean the other way: a little more of the tune (in English pitch accuracy .63 → .66, note starts .73 → .76, both p .01) and less ringing. Ringing and buzz disagree, so the numbers cannot say which sounds cleaner.
 - **We do not know why the blues suffers.** Correct codes should help. Guesses, none tested: our other settings were chosen with ComfyUI's rounding in place; the blues guide sits on more extreme values; the blues guide's blue notes and slides fit the codes worse.
-- Many numbers were compared, so a single p of .02 is weak. The blues verdict rests on words, notes and tune all moving the same way.
+- Many numbers were compared, so a single p of .02 is weak. The blues verdict rests mainly on notes and tune; the loss of words is not confirmed by the second recogniser. **Checked by a reviewer** with ACE's weights in the authors' library (`vector_quantize_pytorch` 1.27.21): same codes, silence 99.3 % against 0 %. Which version the authors trained with is unknown.
 
 ## What to know from now on
 

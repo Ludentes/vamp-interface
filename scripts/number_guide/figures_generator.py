@@ -20,7 +20,7 @@ ax[0].set_ylabel("word token: first word (bottom) to last (top)"); fig.tight_lay
 g = np.zeros((24, 16)); st = np.zeros((24, 16))
 for r in Hd["heads"]: g[r["layer"], r["head"]] = r["on"]; st[r["layer"], r["head"]] = r["stare"]
 fig, ax = plt.subplots(1, 2, figsize=(9, 5))
-for x, m, n in zip(ax, (g, st), ("On the word being sung (average over the song)", "On the head's favourite single token")):
+for x, m, n in zip(ax, (g, st), ("Attention on the sung word", "Attention on one favourite token")):
     im = x.imshow(m, cmap="viridis", vmin=0, vmax=.8, aspect="auto"); x.set_title(n, loc="left"); x.set_xlabel("head"); x.set_ylabel("layer"); x.set_yticks(range(0, 24, 2)); x.set_xticks(range(0, 16, 2))
 fig.colorbar(im, ax=ax, shrink=.7); fig.savefig(O / "all-heads.png", bbox_inches="tight"); plt.close()
 # 4. the state after every step

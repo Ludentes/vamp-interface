@@ -13,7 +13,7 @@ for i in range(i0, i0 + 6): ax[1].axvline(e[i], color="w", lw=.7); ax[0].axvline
 save(fig, "singer-word.png")
 # mix: voice, band before, band after
 f = np.linspace(0, 24000, 513); hop = 256 / 48000; M = np.load(N / "mix/mix.npz"); a, b = int(3.98 / hop), int(5.29 / hop); fig, ax = plt.subplots(1, 3, figsize=(10, 3.4), sharey=True); k = f <= 10000
-for x, m, n in zip(ax, (M["V"], M["B"], M["C"]), ("voice", "band before carving", "band after carving")): im = x.imshow(20 * np.log10(m[k][:, a:b] + 1e-4), origin="lower", aspect="auto", cmap="magma", vmin=-50, vmax=30, extent=[3.98, 5.29, 0, 10]); x.set_title(n, loc="left"); x.set_xlabel("time, s"); x.axhline(8, color="w", lw=.6, ls=":"); x.axhline(.25, color="w", lw=.6, ls=":")
+for x, m, n in zip(ax, (M["V"], M["B"], M["C"]), ("voice", "band before carving", "band after carving")): im = x.imshow(20 * np.log10(m[k][:, a:b] + 1e-4), origin="lower", aspect="auto", cmap="magma", vmin=-50, vmax=30, extent=[3.98, 5.29, 0, 10]); x.set_title(n, loc="left"); x.set_xlabel("time, s"); x.axhline(8, color="w", lw=1.2, ls=(0, (2, 2))); x.axhline(.25, color="w", lw=1.2, ls=(0, (2, 2)))
 ax[0].set_ylabel("frequency, kHz"); fig.colorbar(im, ax=ax, label="dB", shrink=.9); fig.savefig(O / "mix-carving.png", bbox_inches="tight"); plt.close(fig)
 # latent: reach of one frame, and channels of the word
 import torch

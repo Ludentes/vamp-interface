@@ -1,6 +1,6 @@
 # Codes: the guide in 16 bits
 
-The generator gets the guide twice: a little of its latent in the start, and the **codes**. A code squeezes 200 ms of sound into one of 64,000 values. It keeps roughly *what* is played and drops *how* it sounds.
+The generator gets the guide twice: a little of its latent in the start, and the **codes**. A code squeezes 200 ms of sound into one of 64,000 values. It keeps the gist: mostly which notes, plus a rough trace of the words and the band. The fine sound is lost.
 
 **Where the numbers come from.** Code 21 of our guide, 4.20 to 4.40 s, the vowel of «флеш», followed step by step.
 
@@ -26,14 +26,20 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  F["5 frames<br/>5×64"] --> P["read and sum up<br/>1×2048"] --> Z["6 numbers"] --> R{{"round"}} --> I["6 digits = 1 code"] --> U["1×2048"] --> H["5 hint frames<br/>5×64"]
+  F["5 frames<br/>5×64"] --> B["5×2048"] --> P["read and sum up<br/>1×2048"] --> Z["6 numbers"] --> R{{"round"}} --> I["6 digits = 1 code"] --> Q["6 values"] --> U["1×2048"] --> H["5 hint frames<br/>5×64"]
 ```
 
-1640 frames / 5 = 328 codes for the song. Each step looks only at its own 200 ms. When we changed one digit of code 21, the hints outside its five frames did not move at all.
+| | Shape | Clock |
+|---|---|---|
+| **In** | latent of the guide, 1640 × 64 | one frame = 40 ms |
+| **Between** | 328 codes | one code = 200 ms |
+| **Out** | hints, 1640 × 64 | one frame = 40 ms |
+
+1640 frames / 5 = 328 codes for the song. Our word covers codes 19 to 26; we follow code 21. Each step looks only at its own 200 ms. When we changed one digit of code 21, the hints outside its five frames did not move at all.
 
 ## From five frames to six numbers
 
-A small attention network (105 million numbers, two layers) reads the five frames. A sixth, learned token sits in front and collects a summary. That summary has 2048 numbers and is multiplied by a 6 × 2048 matrix:
+A small attention network (105 million numbers, two layers) reads the five frames. A sixth, learned token sits in front and collects a summary. That summary has 2048 numbers and is multiplied by a 6 × 2048 matrix (plus a bias):
 
 **(4.531, 0.155, −0.367, 0.271, −1.016, 0.953)**
 
@@ -64,13 +70,13 @@ Six digits make one number, like digits of a price, only with other bases:
 
 7·1 + 4·8 + 2·64 + 3·512 + 0·2560 + 4·12,800 = **52,903**
 
-There are 8·8·8·5·5·5 = 64,000 codes. That is 16 bits per 200 ms, or 80 bits per second. An MP3 at 320k has 4000 times more.
+There are 8·8·8·5·5·5 = 64,000 codes. That is 16 bits per 200 ms, or 80 bits per second.
 
-*In an LLM:* a code is exactly a token from a vocabulary of 64,000. That is the reason for codes: ACE's planner is a language model, and language models write tokens.
+*In an LLM:* a code is exactly a token from a vocabulary of 64,000. That is one reason for codes: ACE's planner is a language model, and language models write tokens. The other: a cover uses them as the sketch of a song.
 
 ## The mistake we found
 
-The table shows what ACE's *authors* do. **ComfyUI, the program we use, does something else.** In place of the limit it squashes a second time. tanh(1.142) = 0.815, so slot 0 lands on 6.35 of 7, and the digit is 6. No number, however large, can reach 7. The digit 0 is out of reach too. In the same way the outer digits of the 5-level slots get rarer.
+The table shows what ACE's *authors* do. **ComfyUI, the program we use, does something else.** In place of the limit it squashes a second time. tanh(1.142) = 0.815, so slot 0 lands on 6.35 of 7, and the digit is 6. No number, however large, can reach 7. The digit 0 is out of reach too. So these slots only ever hold 1 to 6. In the same way the outer digits of the 5-level slots get rarer.
 
 | Code 21 | digits | number |
 |---|---|---|
@@ -79,11 +85,11 @@ The table shows what ACE's *authors* do. **ComfyUI, the program we use, does som
 
 ![Digits of slot 0: the planner, the authors' rounding, ComfyUI's rounding](img/codes-digits.png)
 
-*What to notice: the planner, trained by the authors, loves 0 and 7 (orange). In our covers they never appear.*
+*What to notice: the planner, trained by the authors, loves 0 and 7 (orange). In our covers they never appear. With the authors' rounding (middle) our guide uses 7 even more than the planner does; its raw numbers in this slot are large.*
 
-Two tests say the authors' way is the trained one: the planner's habits above, and silence. Silence should give code 35,847, a number ComfyUI itself uses for silence. The authors' rounding gives it in 99.3 % of the frames, ComfyUI's never.
+Two tests say the authors' way is the trained one: the planner's habits above, and silence. Silence should give code 35,847, a number ComfyUI itself uses for silence. The authors' rounding gives it in 99.3 % of the codes, ComfyUI's never. A reviewer then loaded ACE's weights into the authors' own library and got the same two results.
 
-So all our covers were made with slightly wrong codes: only 0.6 % of the codes are equal. The hints still point nearly the same way (cosine 0.91), because most digits miss by one.
+So in all our covers almost every code was different from the right one: only 0.6 % of the codes are equal. But 46 % of the single digits are right, and no digit misses by more than one. So the hints stayed close (cosine 0.91).
 
 **Did the right codes make better covers?** We fixed the rule before looking. Three songs, 8 seeds, only the rounding changed:
 
@@ -93,20 +99,20 @@ So all our covers were made with slightly wrong codes: only 0.6 % of the codes a
 | Russian blues | 89 → **85 %** | 87 → **80 %** | 7.8 → 9.6 dB |
 | English jazz | 91 → 89 % | 88 → 91 % | 7.0 → 8.9 dB |
 
-No. The blues got worse, so by our rule nothing changes until Kirill has listened (`listen_2026-12-24_rounding/`). We do not know why the right codes do not help. All our other settings were chosen with the wrong ones. Details: `docs/research/2026-12-24-comfyui-code-rounding.md`.
+No. Buzz rose in all three songs and passed the limit. The blues also lost its tune, and words for one recogniser (89 → 85 %) but hardly for the other (89 → 88 %). On the good side, ringing fell in both jazz songs. So by our rule nothing changes until Kirill has listened (`listen_2026-12-24_rounding/`). We do not know why the right codes do not help. All our other settings were chosen with the wrong ones. Details: `docs/research/2026-12-24-comfyui-code-rounding.md`.
 
 ## What does a code know?
 
 From an earlier probe with 31 clips and test scales, made with ComfyUI's rounding:
 
-- **Slots 0 and 2 carry the note.** From these two digits alone the note can be guessed right in 48 % of the cases; from the other four in 18 %; blind guessing gives 14 %.
-- **But not the octave.** The digits repeat after 6 or 12 semitones. So the codes say "G", not "which G". ACE then picks the range it likes. That is why low notes jumped up before we gave ACE a bit of the guide's latent in the start.
-- **The rest is texture:** words, attack, band.
-- The exact code almost never repeats. In our 328 codes, 291 are different.
+- **Slots 0 and 2 carry part of the note.** From these two digits alone the note can be guessed right in 48 % of the cases; from the other four in 18 %; blind guessing gives 14 %.
+- **But not the octave.** The digits repeat after 6 or 12 semitones. So the codes cannot tell the octave, and sometimes not even two notes six semitones apart, like G and C#. ACE then picks the range it likes. That is why low notes jumped up before we gave ACE a bit of the guide's latent in the start.
+- **The other four carry texture:** voice, words, attack, band.
+- The exact code almost never repeats. Of our 328 codes, 291 are different (authors' rounding; 289 with ComfyUI's).
 
 ## Back to 64 channels
 
-The six values are multiplied by a 2048 × 6 matrix, copied five times, marked "frame 1…5", and a second small network (105 million numbers) writes five frames. For frame 105 the first numbers are −0.175, 1.992, 0.855, …
+The six values are multiplied by a 2048 × 6 matrix (plus a bias), copied five times, marked "frame 1…5", and a second small network (105 million numbers) writes five frames. For frame 105 the first numbers are −0.175, 1.992, 0.855, … with the authors' rounding. Our cover got −0.547, 1.688, 0.691.
 
 **The hints are not a copy of the latent.** Their likeness to the guide's own latent is only 0.21. They are a language of their own, and the generator learned to read it.
 
@@ -116,23 +122,30 @@ How much does a digit matter? We moved each digit of code 21 by one:
 |---|---|---|---|---|---|---|
 | Hints still alike | 0.935 | 0.985 | 0.992 | 0.974 | 0.973 | 0.973 |
 
-Slot 0 weighs most here, one of the two that carry the note.
+Slot 0 weighs most here. But slot 2, the other one that carries the note, weighs least. So this table does *not* show where the note is. The steps also differ: one digit is 0.29 in the first three slots and 0.5 in the others.
 
 ## Turn the knob
 
-**Cover strength** says for how many steps ACE may see the hints ([`cover_strength`](parameters.md#cover-strength)). At 1.0 always. At 0.5 the words fell apart in an early test. We keep 1.0.
+**Cover strength** says for how many steps ACE may see the hints ([`cover_strength`](parameters.md#cover-strength)). At 1.0 always. At 0.5 the words fell apart in an early test (without any of the guide in the start). We keep 1.0.
 
 ## The way back
 
-Rounding is a staircase: flat, then a jump. Its slope is 0 almost everywhere, so no gradient comes through. The trick is the **straight-through estimator**: on the way back, pretend the rounding was not there. The [learning chapter](learning.md) shows it with the numbers of code 21, including a digit that *cannot* learn.
+Rounding is a staircase: flat, then a jump. Its slope is 0 almost everywhere, so no gradient comes through. The trick is the **straight-through estimator**: on the way back, pretend the rounding was not there. The [learning chapter](learning.md) shows it with the numbers of code 21, including a slot where no push gets through.
 
 ## What we could improve
 
 | Idea | Why | Effort | Status |
 |---|---|---|---|
-| Rounding as a switch per song | jazz and blues react differently | small | waits for Kirill's ear ([`code_rounding`](parameters.md#rounding-of-the-guides-codes)) |
+| Rounding as a switch per song | the tune got worse in the blues, not in the jazz songs | small | waits for Kirill's ear ([`code_rounding`](parameters.md#rounding-of-the-guides-codes)) |
 | Repeat the pitch-digit probe with the right rounding | our picture of the slots comes from the wrong one | small | open |
 | Write the note digits ourselves | no synthetic voice in the codes | large | studied; the octave stays unsolved |
 | Tell ComfyUI's makers | everybody's covers are affected | small, but public | needs Kirill's word |
+
+## Sources
+
+- ACE-Step 1.5, codes and planner: arXiv 2602.00744, sections 3.2-3.4. FSQ: arXiv 2309.15505. Straight-through: arXiv 1308.3432. [CLS]: BERT, arXiv 1810.04805.
+- Authors' rounding: `modeling_acestep_v15_turbo.py` and the library `vector_quantize_pytorch` 1.27.21. Their files ask for 1.27.15 or newer; which version they trained with is not known. The silence test covers this gap.
+- ComfyUI's rounding: `ComfyUI/comfy/ldm/ace/ace_step15.py`. A reviewer's check with both: `exp_output/number_guide/reviews/path/maths-b/probe_fsq.py`.
+- Our tests: `docs/research/2026-12-24-comfyui-code-rounding.md`, `2026-12-21-ace-direct-conditioning.md`, `2026-12-21-ace-steered-pipeline.md`.
 
 Next: [words and caption](words.md).

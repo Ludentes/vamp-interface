@@ -1,0 +1,4 @@
+- codes.md + rounding note: FSQ checked against the real library (probe_fsq.py); finding confirmed; gradient of code 21 redone
+- words.md: lyric encoder and cross-attention probes (probe_lyrics, probe_caption, probe_more)
+- judges.md: kappa, vocab, dither checked (probe_kappa, probe_gigaam_vocab)
+- learning.md + README.md: singer losses, walls, first step; report.md written

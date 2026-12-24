@@ -70,6 +70,19 @@ Unless a line says otherwise, a measurement is from one take of one song. *(sour
 - **Measured.** Caption tokens get 1-2 % of cross-attention in the layers that read the words and 8 % in the last. `2026-12-22-ace-cover-input-math.md` said the caption takes attention from the lyrics through the shared
   softmax. That explanation of the neutral-caption gain is weak. The gain itself stands; its cause is open.
 
+- **Corrected by the review.** Only the keys are brought to one length, not the contents. Caption contents are about 30 times longer, so the small share still brings an answer 0.6 to 1.2 times as large as the words' (layers 2-6). 58-95 % of it is the same at every moment, and it points against the words' answer, so much of it cancels. In the seven
+  reading heads it is really small (0-0.23 times). So the caption may well disturb the *other* heads: a possible reason for the neutral-caption gain, not tested. `reviews/path/maths-b/probe_caption.py`.
+
+## A word two places away can change a stress mark completely
+
+- **Measured** (lyric encoder only). «пу́льты» → «но́ты» makes the row of the stress mark in «флэ́шки» unrelated to what it was (cosine −0.18), while its letters stay at 0.998. «пу́льты» → «ка́рты» does nothing. All changes that move it give −0.12 to −0.18, as if the mark had two states. Most heads of the generator stare at a stress mark or a sign.
+- **Use it (guess).** It may be one reason why a small change of text gives a different take. Test: the two texts, same seeds, compare whole takes. `reviews/path/maths-b/probe_lyrics.py`, `probe_more.py`.
+
+## The melody score punishes consonants
+
+- **Measured with made-up voices.** Kappa counts every frame of a note, also where the voice has no pitch. Perfect pitch but 18 % silence in each note gives 0.72, 25 % gives 0.59. Our jazz take has 18 % such frames. Being 80 ms late costs nothing; a 0.1 s slide into each note gives 0.73.
+- **Use it.** Count only frames with a voice, or lower the gate. Together with the fixed noise it needs one version step of the test bench. `reviews/path/maths-b/probe_kappa.py`.
+
 ## Training
 
 - **Measured on one example.** The gradient of the word-query matrix in layer 3 is concentrated: one direction holds 64 % of it, 8 hold 83 %, 64 hold 97 %. About half of that is a part all sound tokens share. It fits the idea of LoRA and does not
@@ -91,7 +104,7 @@ Unless a line says otherwise, a measurement is from one take of one song. *(sour
 
 - **Read from code and confirmed by two tests.** When the guide is rounded into codes, ComfyUI squashes the numbers twice; the authors squash once and then clip. So two of the eight values in a slot can never appear in our covers. Only 0.6 % of
   our codes are the ones the authors' code gives. Silence and ACE's own planner both show that the authors' way is the trained one.
-- **Measured** (three songs, 8 seeds). Correct codes lower the ringing in both jazz songs (6.7 → 5.7 and 7.2 → 6.6 dB) and raise the metallic buzz in all three songs, over our provisional limit. The blues loses words (0.89 → 0.85) and tune (notes right 87 → 80 %). By the rule written before, **we keep what we have**
+- **Measured** (three songs, 8 seeds). Correct codes lower the ringing in both jazz songs (6.7 → 5.7 and 7.2 → 6.6 dB) and raise the metallic buzz in all three songs, over our provisional limit. The blues loses tune, and words for one recogniser (0.89 → 0.85; the other says 0.89 → 0.88, p .44) (notes right 87 → 80 %). By the rule written before, **we keep what we have**
   and Kirill compares by ear: `listen_2026-12-24_rounding/`. Why the blues suffers is not known.
 - **Use it:** choose the rounding per song, like a seed, once it is a switch in our node. Details: `docs/research/2026-12-24-comfyui-code-rounding.md`.
 

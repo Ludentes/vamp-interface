@@ -1,7 +1,7 @@
 # Triage of the chapter reviews
 
-Reports in: reader, maths-a (score, singer, mix, latent), citations. Still open: maths-b (codes, words, judges, learning, README).
-No chapter is edited until maths-b reports; then one rework, then one adversarial review.
+All four reports are in: reader, maths-a (score, singer, mix, latent), maths-b (codes, words, judges, learning, README), citations.
+The rework is done. Next: one adversarial review.
 
 ## Accepted, must be fixed
 
@@ -32,3 +32,14 @@ No chapter is edited until maths-b reports; then one rework, then one adversaria
 - Paste the lists of `citations/sources-per-chapter.md`; cite the GigaAM v4 README, not the v2 paper.
 - Rerun check_path, check_generator, fix_links; redraw latent-reach, mix-carving, all-heads.
 - Look for other checks that compute the expected value in the same way as the chapter's sentence.
+
+## maths-b
+
+- All 6 wrong and 8 misleading accepted and fixed. Its probes were run again before their numbers went into the chapters (`probe_*.out`); they agree.
+- One wording not taken over: "turned round completely" for the stress mark. Cosine -0.18 means unrelated, not opposite.
+- W3, W4 and the made-up voices gave new entries in findings.md (stress mark, caption contents, melody score).
+
+## Left out on purpose
+
+- Reader, "taste" items: moving "How ACE itself was trained" (the generator chapter is approved as it is); two hand examples (mel column, 5 x 64 to 6 numbers).
+- Mermaid diagrams were checked by reading only; no renderer is installed here. Labels that began like a list ("1. ", "+ ") are gone.

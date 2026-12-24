@@ -25,10 +25,17 @@ flowchart LR
 
 ```mermaid
 flowchart TB
-  N["notes and phonemes"] --> D1["1. length of each phoneme<br/>3.8 M numbers"] --> P["2. pitch line<br/>5.9 M"] --> V["3. tension and breath<br/>11.8 M"] --> A["4. acoustic network<br/>51.2 M"] -->|"mel 314×128"| H["5. vocoder<br/>14.2 M"] -->|"160,768 samples"| W["voice"]
+  N["notes and phonemes"] --> D1["length of each phoneme<br/>3.8 M numbers"] --> P["pitch line<br/>5.9 M"] --> V["tension and breath<br/>11.8 M"] --> A["acoustic network<br/>51.1 M"] -->|"mel 314×128"| H["vocoder<br/>14.2 M"] -->|"160,768 samples"| W["voice"]
 ```
 
-The first four each have a small reader of their own in front, which turns phonemes into vectors (13.6 M each for the first three). The phrase «бросьте пульты, бросьте флешки» is 314 frames: 314 · 512 = 160,768 samples, 3.65 seconds.
+The first three each have a reader of their own in front, which turns phonemes into vectors: 13.6 M more each. (The acoustic network has one inside.) Together 128 M.
+
+| | Shape | Clock |
+|---|---|---|
+| **In** | 122 notes with syllables | seconds |
+| **Out** | one voice, 44,100 samples a second | same start times; the phrase below begins at 1.75 s |
+
+ The phrase «бросьте пульты, бросьте флешки» is 314 frames: 314 · 512 = 160,768 samples, 3.65 seconds.
 
 ## How long is each sound?
 
@@ -39,7 +46,9 @@ The score says when the *vowel* starts. The first network decides how much time 
 | Frames | 7 | 4 | 41 | 12 | 9 | 40 |
 | Length, about | 81 ms | 46 ms | 476 ms | 139 ms | 104 ms | 464 ms |
 
-So «ф» begins at 3.98 s, and the vowel comes on time, at 4.11 s. 7 + 4 = 11 frames, 128 ms, of preparation. Singers do the same.
+Together 113 frames = 57,856 samples = 1.31 s.
+
+So «ф» begins at 3.98 s, and the vowel comes on time, at 4.11 s. 7 + 4 = 11 frames, about 130 ms, of preparation. Singers do the same.
 
 ## How high, exactly?
 
@@ -47,11 +56,11 @@ Real singers do not jump from note to note. The sung pitch is a sum:
 
 $$pitch = note + glide + deviation + vibrato$$
 
-At 4.34 s, in the middle of the vowel: 67 + 0 + 0.044 − 0.013 = **67.031**, or 392.7 Hz.
+**Glide** is the short slide from one note to the next, 80 ms. At 4.35 s, in the middle of the vowel: 67 + 0 + 0.044 − 0.013 = **67.031**, or 392.7 Hz.
 
 - **Deviation** comes from the pitch network. It is worth a look: at 4.2 s it dips about one semitone under the note and then climbs. Singers call this a **scoop**. Nobody wrote it in the score.
-- We let 60 % of the network's deviation through (setting [`pexp`](parameters.md#pitch-expression-pexp)). At 100 % the tune line is more human, but fewer notes sit on pitch: 89 % within 15 cents, against 100 %.
-- **Vibrato** is ours: 5.6 Hz, 23 cents deep, in the last 70 % of the note, because a wobble from the start sounds nervous.
+- We ask the network for 60 % expressiveness (setting [`pexp`](parameters.md#pitch-expression-pexp)). This is an *input* of the network, not a volume knob on its answer: 0 % stays close to the written notes, 100 % sings fully in the singer's own style. At the full setting only 89 % of the notes lie within 15 cents of the score; at our setting all of them do (one song).
+- **Vibrato** is ours: 5.6 Hz, 23 cents to each side, in the last 70 % of the note. The late start is our choice.
 
 ![Pitch and mel picture of the word](img/singer-word.png)
 
@@ -61,7 +70,7 @@ At 4.34 s, in the middle of the vowel: 67 + 0 + 0.044 − 0.013 = **67.031**, or
 
 Every frame gets a **condition**: a list of 384 numbers. It is a sum of simple parts: which phoneme, how high, how tense, how breathy, whose voice.
 
-**The pitch part, for real.** The network takes x = ln(1 + 392.7 / 700) = 0.4453 and calculates for each of the 384 places: weight · x + bias. For the first place:
+**The pitch part, for real.** The network takes x = ln(1 + 392.7 / 700) = 0.4453 and calculates for each of the 384 places: weight · x + bias. (Bias: a fixed learned number added at the end.) For the first place:
 
 −0.1199 · 0.4453 + 0.0098 = **−0.0436**
 
@@ -73,7 +82,9 @@ The first four numbers of the pitch part are (−0.0436, 0.0192, 0.0561, −0.00
 
 ### Two passes: rough, then fine
 
-A quick network draws a rough mel. Then a flow network, like ACE's generator, adds detail: it mixes the rough picture with noise and walks back in 20 steps. It starts at 30 % noise, not 100 %. DiffSinger's authors call this **shallow diffusion** *(source)*: a simple network alone gives a blurry picture, and starting half-way saves time.
+A quick network draws a rough mel. Then a flow network, like ACE's generator, adds detail: it mixes the rough picture with noise and walks back in 20 steps. It starts at 30 % noise, not 100 %. DiffSinger's authors call this **shallow diffusion** *(source)*: a simple network alone gives a blurry picture, and starting part of the way saves time.
+
+*By hand,* 30 % noise means 0.3 · noise + 0.7 · rough. A cell with rough value −2.0 and noise 0.5: 0.3 · 0.5 + 0.7 · (−2.0) = −1.25.
 
 We rendered the phrase again and compared mels. The number is the typical difference per cell, in log units:
 
@@ -81,47 +92,59 @@ We rendered the phrase again and compared mels. The number is the typical differ
 |---|---|
 | rough picture only | 0.42 |
 | 1 step | 0.51 |
-| 20 steps | 0.57 |
-| the same settings, only other noise: two renders of ours | 0.57 |
+| 20 steps, as in our guide, new noise | 0.57 |
+| *for comparison:* two such new renders with each other, two renders of ours | 0.57 |
 
-The surprise is in the last line. **Two renders with the same settings differ as much as anything else in this table.** The noise is new each time. The rough picture is *closer* to our version than a full second render, because it has no random detail. "Closer" is not "better": blurry is always near the middle.
+The surprise is in the last line. **Two renders with the same settings differ as much as the largest change in this table.** Only the noise is new. (Pitch and tension were held fixed here; a full rebuild differs more.) The rough picture is *closer* to our version than a full second render, because it has no random detail. "Closer" is not "better": blurry is always near the middle.
 
-*In practice:* save the guide's audio. The same score rendered again gives a slightly different guide, and a guide decides the cover.
+*In practice:* save the guide's audio. OpenUtau, the program that runs the singer, returns its stored sound if nothing in a phrase changed. But build the song again from the score, clear the store or change computers, and the networks draw new noise.
 
 ## From picture to sound
 
-The vocoder gets the mel **and** the pitch. It builds a wave with that pitch and shapes it with small filters until its mel fits the picture. Each frame of 128 numbers becomes 512 samples. The samples at 4.34 s start 0.249, 0.246, 0.237, 0.221, 0.207, …
+The vocoder gets the mel **and** the pitch. It builds a wave with that pitch and shapes it with small filters, in one pass. Training has set the filters so that the result fits the mel. Each frame of 128 numbers becomes 512 samples. The samples at 4.35 s start 0.249, 0.246, 0.237, 0.221, 0.207, …
 
-As a check we fed the stored mel and our rebuilt pitch line into the vocoder. The result correlates 0.82 with the stored sound. It is not 1 because the wave's phase follows tiny pitch differences, and our rebuilt line is not exact.
+As a check we fed the stored mel and our rebuilt pitch line into the vocoder. The result correlates 0.82 with the stored sound. It is not 1, probably because the wave's phase follows tiny pitch differences and our rebuilt line is not exact *(inferred)*. The vocoder also draws a little noise of its own: the same input twice gives 0.998.
 
 ## Turn the knob: what reaches the cover?
+
+"Words" is the share of our words a recogniser finds, "note starts" the share that is on time; the [judges chapter](judges.md) explains both.
 
 | Setting | Test (8 seeds) | Result |
 |---|---|---|
 | Singer: Awata or CHiAKi | Russian jazz | words 0.910 → 0.932; note starts on time 0.80 → 0.70 |
 | | English | words 0.859 → 0.902 |
-| Softer CHiAKi (less tension) | same songs | metallic buzz 7.1 → 6.3 dB |
+| Softer CHiAKi (less tension *and* more breath) | Russian jazz | metallic buzz 7.1 → 6.3 dB (lower is better) |
 
-So the singer matters, although nobody will hear it. CHiAKi's looser note starts show up in the covers. More: [`guide_singer`](parameters.md#guide-singer), [`tension`](parameters.md#tension).
+In the Russian jazz the difference in words is small enough to be chance. The note starts are not: CHiAKi's are already looser in the guide (0.83 against Awata's 0.91), and the covers show it. More: [`guide_singer`](parameters.md#guide-singer), [`tension`](parameters.md#tension).
 
-**One letter mattered too.** CHiAKi sang «флешки» with a soft l. We gave it the phonemes by hand, with a hard l. In the covers the start of the vowel (its second resonance) moved from 2392-2555 Hz to 1165-2313 Hz: ACE copied the new pronunciation.
+**A hard l.** Our earlier singer, Awata, sang «флешки» with a soft l. We gave the singer a hard l by hand, and at the same time wrote «флэ́шки» in ACE's lyrics. A soft l shows in the second **resonance** of the vowel's start: the mouth makes a peak near 2,500 Hz. In the covers this peak moved from 2392-2555 Hz (three takes) to 1165-2313 Hz (four takes). So the sound changed, though not equally in every take. We changed two things at once, so we do not know which one did it. CHiAKi gets the same hard l; its covers measure 1479-2258 Hz.
 
 ## How the singer learned
 
-Each network has its own loss, on recordings of a real singer *(source: DiffSinger's code and settings)*:
+Each network has its own loss *(source: DiffSinger's code and its default settings; CHiAKi's own settings for the first three we have not seen)*:
 
-- **lengths, pitch, tension:** the difference from the recorded singer;
-- **acoustic network:** the flow loss from the [generator chapter](generator.md), plus 0.2 times the error of the rough picture. No vocoder and no ear is in this loss;
-- **vocoder:** a judge network must not be able to tell the result from a recording, and the mel must match (see [learning](learning.md)).
+- **lengths:** the squared difference from the recorded lengths;
+- **pitch, tension, breath:** the **flow loss** of the [generator chapter](generator.md): walk from noise to the recorded curve. So the pitch line, scoop included, is also a random draw;
+- **acoustic network:** the flow loss, plus 0.2 times the error of the rough picture. No vocoder and no ear is in this loss;
+- **vocoder:** another network must not be able to tell the result from a recording, and the mel must match (see [learning](learning.md)). It learned from several singers, not only from CHiAKi *(source: its notes)*.
 
-Training of the next network does not reach back into the one before. We use all five frozen.
+The acoustic network and the vocoder were trained apart. The three small ones may have been trained together; that is not published. We use all of them frozen.
 
 ## What we could improve
 
 | Idea | Why | Effort | Status |
 |---|---|---|---|
-| Fix the noise, so a render can be repeated | the same score should give the same guide | medium: a change in OpenUtau, [`diffsinger_noise`](parameters.md#singers-own-randomness) | idea |
+| Fix the noise, so a render can be repeated | the same score should give the same guide | medium: random numbers are drawn inside four of the model files, [`diffsinger_noise`](parameters.md#singers-own-randomness) | idea |
 | Render 4 guides, keep the clearest | renders differ, and the recogniser is cheap | small | idea |
 | Tighter note starts for CHiAKi | 0.70 against Awata's 0.80 | small: move starts, check lengths | idea |
+
+## Sources
+
+Text copies are in `docs/research/sources/` (dates in the names).
+
+- DiffSinger, shallow diffusion: arXiv 2105.02446; its code and settings: `2026-12-21-diffsinger-architecture`, `2026-12-20-conditioned-vocal`.
+- CHiAKi's vocoder, recipe and data: `2026-12-24-number-guide`, `chiaki-vocoder-notes` and `chiaki-vocoder-training-config`. HiFi-GAN: arXiv 2010.05646.
+- CHiAKi's settings: the voicebank's `dsconfig.yaml` and `readme.txt`.
+- Our tests: `docs/research/2026-12-23-chiaki-guide-retest.md`; hard l: `docs/research/2026-12-23-long-vowels-and-barks.md`.
 
 Next: [the mix](mix.md).
