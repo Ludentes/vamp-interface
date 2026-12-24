@@ -24,6 +24,22 @@ Line 1, 132 bpm. «флеш» = G4 (MIDI 67), written 13.044 beats in, 1.59 beat
 6. **Driving and improving:** one table of every control with its measured effect, and a ranked list of ideas and training options.
 7. **Front page:** a map of the whole path, a symbol table, and a glossary of musical and machine-learning terms.
 
+## Examples and diagrams (Kirill, 2026-12-24: "Let's make sure to have examples, diagrams, etc")
+
+Every chapter must have all of these; the reviewer checks for them:
+
+- **A "you are here" map:** the whole path with this station lit, and the shapes going in and out.
+- **A diagram of the operation itself:** blocks and arrows with real shapes on every arrow.
+- **A picture of the real data for «флешки»,** drawn from the trace: waveform, spectrum, pitch line against the written notes, the 64
+  latent rows, the code digits, the attention map from sound to lyric letters, the state after each generator step.
+- **A toy example small enough to do by hand** (2x2 or 3x3 numbers), then the same operation with the real numbers.
+- **A before/after example of the control:** what changes when we turn it, from runs we have already measured. Sound clips are named by path, as audio
+  stays out of git.
+- **For training:** a diagram with the forward arrows and the gradient arrows, and one hand-worked update step.
+
+Diagrams of structure are Mermaid (text, easy to change). Pictures of data are made by scripts in `scripts/number_guide/` from the saved
+trace, so they are redrawn when the trace changes. Every figure has a caption saying what to notice.
+
 ## Checks
 
 - A script recomputes every worked number in a chapter from the saved trace and fails if the text disagrees.
