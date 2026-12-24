@@ -453,7 +453,8 @@ Report: `docs/research/2026-12-23-rights-check-pipeline-output.md`. Checked agai
 - **Replacement to test:** CHiAKi, whose terms allow paid work and use as a guide, with credit. Known problem from our
   RU test: it loses words and sounds buzzy. It may matter less now that the covers start from a noised guide: retest.
   **Retested 2026-12-23** (`docs/research/2026-12-23-chiaki-guide-retest.md`): covers keep the words as well as Awata's (.91-.93
-  against .91), no skipped lines; note starts are looser. Waiting for Kirill's ear. Then: English, blues, playground stems.
+  against .91), no skipped lines; note starts are looser. **Kirill, 2026-12-24: "I like CHiAKi"**: default RU guide voice. Next: English and blues
+  (running), then the playground's sung stems, where the guide voice itself is heard and CHiAKi's words are weaker.
 - SongEval and MuQ are non-commercial too, even as checks: leave them out of any paid service.
 
 ## Playground languages (Kirill, 2026-12-23)

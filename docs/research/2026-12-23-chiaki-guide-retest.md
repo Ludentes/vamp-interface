@@ -12,7 +12,7 @@ topic: music-generation
 band?
 
 **Answer.** By the measures, no. Covers from CHiAKi keep the words as well as covers from Awata, although the CHiAKi
-guide itself is much harder to understand. Kirill's ear decides the rest.
+guide itself is much harder to understand. **Kirill's ear, 2026-12-24: "I like CHiAKi"** (they did not say which take).
 
 ## Setup
 
