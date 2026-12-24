@@ -7,7 +7,7 @@ topic: music-generation
 
 Kirill: "I have another strategy. I plan to give our playground to different people. If they can save the results and report (as automatic and comfortable for saving as possible) we can get better results."
 
-It answers the finding of the same day that one listen from one person is not reliable (`2026-12-24-rewrite-lost-words.md`). Status: proposal, nothing built, nothing online.
+It answers the finding of the same day that one listen from one person is not reliable (`2026-12-24-rewrite-lost-words.md`). Status: place decided, not built.
 
 ## Where the playground stands
 
@@ -39,6 +39,23 @@ So ten friends can show only a very clear preference, or a fault that several ma
 - Answers need a small receiving program on a server, since the page itself is static.
 - Kirill decides when anything goes online.
 
-## Open
+## Decided: the office network
 
-How people open it: a private link on Kirill's own server, or only on devices Kirill hands over. The first needs the receiver online; the second can save on the device.
+Kirill: "I'll run it at work on office network. With a couple of boxes with GPUs available in the network."
+
+- **One small server** serves the page and receives the answers, in one file database on that box. It needs no GPU. Everybody opens one address; nothing goes to the internet.
+- **Checked in the code:** the player uses only plain browser audio, nothing that needs https, so an ordinary office address works. The random number must not come from `crypto.randomUUID` (https only); `getRandomValues` works.
+- **GPU boxes, first version: work ahead, not live.** They make and score takes in advance, so each question can be asked with several seeds. That removes the weakness of today's test (one seed). One cover takes 3-5 s on our 5090; other cards not measured.
+- **GPU boxes, second version:** a visitor changes something and hears a new take. It needs a queue, checks before playing, and a limit per person. Only after the first version is used.
+- **What office listeners can tell:** faults, and which of two versions sounds better. They know the product and each other, so they are weaker judges of whether a stranger would like the song. Headphones or loudspeaker is asked once: a slight tremble is hard to hear on a laptop.
+- **Anonymous among colleagues:** with few people, even a random number plus the time can point to a person. So the report shows only totals, and time is stored by day.
+- The voice terms still count inside a company: CHiAKi with the credit, not Awata.
+
+## First version
+
+1. Server: page plus answers, tests for lost connection and double sending.
+2. "Help us choose" page: blind pairs from a list file, hidden repeat, "no difference".
+3. "Something sounds wrong" button in every player.
+4. Lesson answers saved too.
+5. Report: one command, totals and marked seconds.
+6. First questions: CHiAKi with and without added vibrato; blues old and new words; K = 2 or 3; the two ways of rounding the codes. Three seeds each.
