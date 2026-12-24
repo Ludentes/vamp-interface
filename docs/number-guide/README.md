@@ -68,7 +68,7 @@ What we found on the way and could use. This is the only ranked list; the order 
 | 5 | Push a chosen word harder in the seven reading heads | a guess, with evidence against it: «Умка» already gets much attention and is still misheard. First check whether attention predicts lost words at all | small | [generator](generator.md) |
 | 6 | Small LoRA on liked songs | the only idea that changes the model itself | large | [learning](learning.md) |
 
-**Done on 2026-12-24** ([results](../research/2026-12-24-measure-repair.md)): the measures are repaired (tune judged note by note, no random noise, words that only look lost are listed). The composer warns about lines over 11 s or under 1 note per second. New guides have full length, so nothing is cut at the start.
+**Done on 2026-12-24** ([results](../research/2026-12-24-measure-repair.md)): the measures are repaired (tune judged note by note, no random noise, words that only look lost are listed). The composer warns about lines over 11 s or under 1 note per second. New guides have full length, so nothing is cut at the start. Idea 1 is tested ([results](../research/2026-12-24-rewrite-lost-words.md)): new words on the same notes raised the blues from 0.906 to 0.975 words heard; the English name "Umka" is still not recognised.
 
 **Tried and closed:** a second look in each step (Heun), twice as many steps, and telling ACE to repaint everything (chunk mask 2). All measured, no gain.
 

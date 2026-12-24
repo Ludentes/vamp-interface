@@ -489,7 +489,7 @@ Rounding of the guide's codes (2026-12-24): ComfyUI differs from ACE's authors. 
 
 **Order after the reviews (2026-12-24):** the ranked list is in `docs/number-guide/README.md`. First repair the measures (gate on notes, no random noise in the pitch reading, list of words only spelled differently), then the line rule in the composer (at most 11 s per line, at least 1 note per second) and guides a whole number of latent frames long (ComfyUI cuts 18 ms off the start today).
 **Done the same day:** measures, line rule and guide length (`docs/research/2026-12-24-measure-repair.md`).
-Places that need other words, not more seeds: blues «киоск, и где», «за», «Умке», «завис»; English "'em", "ten at", "Umka", "Umka's". «Будит» and «экраны» in the jazz mostly only look lost: one check by ear.
+Done 2026-12-24 (`docs/research/2026-12-24-rewrite-lost-words.md`; left: «а динозавр орёт», the English "Umka", and the bench reads "10" as not "ten"). Places that need other words, not more seeds: blues «киоск, и где», «за», «Умке», «завис»; English "'em", "ten at", "Umka", "Umka's". «Будит» and «экраны» in the jazz mostly only look lost: one check by ear.
 
 ## One guide, with an "under the hood" part (Kirill, 2026-12-24)
 

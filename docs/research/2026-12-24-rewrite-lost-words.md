@@ -59,3 +59,49 @@ Four settings stay as in the recipe: K = 3, strength 1.0, jitter off, 8 seeds; t
 - **A song's new words are adopted** if every new place passes, or is lost in fewer takes than the old place in the control, and the median word recall by sound and the median of right notes are not more than 0.03 below the control, with no more skipped lines and no more dropouts.
 - **English line 8:** the version in which "Umka" is heard in more takes; on a tie, v3b, because it is closer to the old text.
 - The ear decides last.
+
+## Results
+
+40 covers: 8 per column, none with a skipped line or a failed gate. Tables: `exp_output/pipeline_runs/2026-12-24-rewrite/results/places.md` and `rank.md`.
+
+| Median | Blues old | Blues new | English old | English v3 | English v3b |
+|---|---|---|---|---|---|
+| Word recall by sound | 0.906 | **0.975** | 0.902 | 0.933 | 0.944 |
+| Notes right | 0.865 | 0.857 | 0.867 | 0.881 | 0.881 |
+| SongEval | 4.10 | 4.12 | 4.23 | 4.22 | 4.17 |
+| Holes in the sound, 8 takes together | 4 in 3 takes | 5 in 3 takes | 0 | 0 | 0 |
+
+Difference in recall, permutation test over all splits: blues p = .0005, English v3 p = .018, v3b p = .37 (two of its takes are weak).
+
+| Blues place | Old, lost in | New, lost in |
+|---|---|---|
+| 1.1 У нас в музее пультов пять | 5 of 8 | 0 |
+| 2.1 наверх, весь день бегом | 6 | 0 |
+| 2.2 наверх — и вниз бегом | 8 | 0 |
+| 3.1 Погас экран. Какой экран | 2 | 2 («игра») |
+| 3.2 Погас экран. Куда бежать | 7 | 0 |
+| 3.3 Программа «Умка» | 5 | 1 |
+
+| English place | Old, lost in | New, lost in (v3 / v3b) |
+|---|---|---|
+| 1 Watch how Umka runs | 6 of 8 | **7 / 7** ("anka", "unka", "uncle") |
+| 2 Ten remotes | 4 | 1 / 0 (the script counts 3 for v3: twice the recogniser wrote "10") |
+| 2 You'll never need them | 6 | 0 / 0 |
+| 6 with a story within it | 1 | 0 / 0 |
+| 7 Doors swing open, guests | 8 | 1 / 6 ("sling", "guess the show") |
+| 8 see them | 7 | 0 / 0 |
+| 8 Umka, last line | 7 | 6 / 6 ("uncle") |
+
+**Verdict by the rule above:**
+
+- **Blues v4: adopted, waiting for the ear.** All six places pass (at most 2 of 8). One point is not clean: the rule says "no more dropouts", and there is one hole more over eight takes, in the same number of takes. The best take has none.
+- **English: not adopted as it stands.** The first "Umka" is still lost. Every other place is lost in fewer takes. The two endings tie on the name, so v3b by the rule. The line 7 difference between v3 and v3b is odd, because their words there are the same: with 8 takes such numbers can differ a lot.
+- **The name in English is not a problem of its neighbours.** Two new places with other neighbours did not help. Even in the guide's clean voice the recogniser writes "unka" and "bunker", or loses the name (`results/voice/`). It does not know the word, and "mk" easily becomes "nk". So these numbers cannot say whether a listener hears "Umka": that needs an ear. An earlier test with the spelling "Oomka" did not help either.
+
+**Still weak:** «а динозавр орёт» in the blues: «орёт» is lost in 6 of 8 old and 6 of 8 new takes. It was just under the limit in the rounding test, so it was not on the list. It is the next place to rewrite.
+
+**Tools:** `scripts/music_eval/rank.py` ranks takes (skipped lines, name, holes, gates, lost words, notes right); it replaces `picks.py` for new songs. `exp_output/pipeline_runs/2026-12-24-rewrite/scripts/places.py` counts lost places.
+
+**To fix in the bench:** the recogniser's "10" does not match "ten".
+
+Listening: `exp_output/fundamentals_acceptance/listen_2026-12-24_new_words/`.

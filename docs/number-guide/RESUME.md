@@ -11,12 +11,13 @@
 
 1. Kirill reads; change what does not work for them.
 2. Done: measures, line rule, guide length (`docs/research/2026-12-24-measure-repair.md`).
-3. Rewrite the places that fail in most takes (list there), and a take ranking on the new numbers.
+3. Done: new words and a take ranking (`docs/research/2026-12-24-rewrite-lost-words.md`). Blues adopted, waiting for the ear; English waits for the ear on the name "Umka". Left: «а динозавр орёт».
 4. Then DCW, repaint. Word push only if low attention predicts lost words.
 5. CHiAKi as the sung voice in the playground, and the credits page. Then the one interactive guide with the "under the hood" part.
 
 ## Waiting for Kirill's ear
 
+- `exp_output/fundamentals_acceptance/listen_2026-12-24_new_words/`: new words in the blues and the English song.
 - `exp_output/fundamentals_acceptance/listen_2026-12-24_rounding/`: three pairs, two ways to round the codes. Start with the blues.
 - `exp_output/fundamentals_acceptance/listen_2026-12-24_heads_off/`: does the wordless version sound like singing?
 - `exp_output/fundamentals_acceptance/listen_2026-12-24_chiaki_blues_english/`: does CHiAKi sound weak or cut short in the blues?

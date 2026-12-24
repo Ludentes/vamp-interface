@@ -7,6 +7,8 @@ pipeline redesign 2026-12-20.
 setting). Seven of ACE's 384 cross-attention heads carry the words: switched off, no word is left and the tune stays (Russian jazz, 8 seeds). Covers are now exactly repeatable (`--jitter off`).
 ComfyUI rounds the guide to other codes than ACE's authors; the correct way helps the tune of two jazz songs a little, hurts the blues, and our weak buzz measure rises in all three, so the recipe stays (`2026-12-24-comfyui-code-rounding.md`).
 
+**New words where covers lose them (2026-12-24):** same music, 8 seeds: blues 0.906 to 0.975 words heard by sound (adopted, waiting for the ear); English better except the name "Umka", which the recogniser cannot write. Word rules in the recipe; take ranking `scripts/music_eval/rank.py`. `2026-12-24-rewrite-lost-words.md`.
+
 **Measures repaired (2026-12-24, test bench 1.5):** the tune gate counts notes (at least 75 % right) instead of frames, the pitch reading has no random noise, words that only look lost are listed; the build warns about long, sparse lines; new guides have full length (`2026-12-24-measure-repair.md`).
 Most lost words are the same words in every take, and the guide's own clarity does not predict the cover's; long sparse lines lose words (rule: at most 11 s per line, at least 1 note per second). See `findings.md`.
 **Previous belief (2026-12-20):** for *making songs* we are moving off the
