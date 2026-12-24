@@ -11,7 +11,10 @@ All measurements: one take per song, one step of the generator, unless a line sa
 - **Measured.** ComfyUI's audio encoder adds a small noise ("jitter") to the guide's latent (0.0003 against a signal of 1.02) and never seeds it. The noise continues from whatever the
   server ran before. So the same take, asked for after a different job, came out different; asked for after the same job, it came out identical (tested on a live server with restarts).
 - **How much.** Eight seeds of the Russian jazz, with three versions of the jitter: the finished latents are 0.98-0.995 alike (cosine) and the sound correlates 0.93-0.97. Two different take
-  seeds are only about 0.62 alike. The scores are in `exp_output/number_guide/jitter/`.
+  seeds are only about 0.62 alike.
+- **What it does to our scores** (harness; same seed with other jitter, against another seed; median difference, largest in brackets):
+  word recall 0.007 (0.03) against 0.030 (0.10); melody kappa 0.015 (0.06) against 0.053 (0.19); SongEval 0.02 (0.09) against 0.14 (0.46). So jitter is about a quarter of the seed noise or
+  less. Median recall is 0.94 with jitter off and 0.93 with it on: no difference we can see on eight seeds. **Rule:** on one take, a recall difference below about 0.03 can be jitter alone.
 - **Our old comparisons.** I first wrote that they were "never fully matched". That was too strong: inside one batch, seeds run in the same order, so two arms mostly got the same jitter.
   The first seed of a batch, and any single take made again later, did not.
 - **Fixed 2026-12-24.** New node `AceStepEncodeGuide` (in `ace_cover_control`) with `jitter` = off or seeded, and `run_cover.py --jitter off | <number> | stock`, off by default and saved
