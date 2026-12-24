@@ -4,6 +4,9 @@ Arms:
   base             nothing changed
   off:L.H,L.H,...  these cross-attention heads (layer.head, from 0) add nothing
   rand7:N          seven random heads of layers 2-6 off, drawn with seed N, never one of the seven reading heads
+  heun             the Heun sampler, same steps
+  steps:N          N steps instead of 8, starting at the same noise level (start step K*N/8)
+  mask:X           the chunk mask is X everywhere (ComfyUI sends 1, the authors 2)
   novalue:T        memory token T keeps its key (heads can still look at it) but its content is zero
 Arm name in files = the arm with ':' ',' '.' as '-', or NAME=ARM. Writes audio/, takes/ (harness input) and results/arms.json."""
 import copy, json, os, random, subprocess, sys
@@ -30,6 +33,11 @@ def install(dec, arm):
     if kind == "novalue":
         def h(mod, i, o): o = o.clone(); o[:, int(v)] = 0; return o
         return [l.cross_attn.v_proj.register_forward_hook(h) for l in dec.layers], {"token": int(v)}
+    if kind == "heun": return [], {"sampler": {"sampler_name": "heun"}}
+    if kind == "steps": return [], {"sampler": {"steps": int(v)}}
+    if kind == "mask":
+        def h(mod, args, kw): c = kw["context_latents"].clone(); c[..., 64:] = float(v); return args, {**kw, "context_latents": c}
+        return [dec.register_forward_pre_hook(h, with_kwargs=True)], {"mask": float(v)}
     raise SystemExit(f"unknown arm {arm}")
 takes = [json.loads(Path(f"{pre}{s}.json").read_text()) for s in range(1, 9)]; I = {k: v["inputs"] for k, v in takes[0]["workflow"].items()}; info = {}; F = {}
 with torch.no_grad():
@@ -42,7 +50,10 @@ with torch.no_grad():
         for a in arms:
             name, _, arm = a.rpartition("="); name = name or arm.translate(str.maketrans(":,.", "---"))
             m = ACC.AceStepCoverControl().patch(m0, g, W["20"]["cover_strength"], W["20"]["timbre_mode"], W["20"]["timbre_crop"])[0]; hooks, info[name] = install(m.model.diffusion_model.decoder, arm)
-            lat = nodes.KSamplerAdvanced().sample(model=m, positive=cond, negative=neg, latent_image=g, **{k: v for k, v in W["6"].items() if k not in ("model", "positive", "negative", "latent_image")})[0]
+            sm = {**{k: v for k, v in W["6"].items() if k not in ("model", "positive", "negative", "latent_image")}, **info[name].get("sampler", {})}
+            if sm["steps"] != W["6"]["steps"]: q, r = divmod(W["6"]["start_at_step"] * sm["steps"], W["6"]["steps"]); assert r == 0, "no step at the same noise level"; sm["start_at_step"] = q
+            seen = []; ph = m.model.diffusion_model.decoder.register_forward_pre_hook(lambda md, ar, kw: seen.append(round(float(kw["timestep"].flatten()[0]), 4)), with_kwargs=True); hooks = [*hooks, ph]
+            lat = nodes.KSamplerAdvanced().sample(model=m, positive=cond, negative=neg, latent_image=g, **sm)[0]; info[name]["noise_levels"] = seen
             for h in hooks: h.remove()
             au = nodes_audio.VAEDecodeAudio.execute(vae, {"samples": lat["samples"]}).args[0]; tag = f"{name}_s{t['seed']}"; f = out / "audio" / f"{tag}.flac"
             subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ac", "2", "-ar", str(au["sample_rate"]), "-i", "-", str(f)], input=np.ascontiguousarray(au["waveform"][0].float().cpu().numpy().T, np.float32).tobytes(), check=True)
