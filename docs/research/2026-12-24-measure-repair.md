@@ -95,4 +95,4 @@ Command: `bash scripts/music_eval/uvrun.sh python -m scripts.music_eval.word_rep
 
 - Results made before version 1.5 have no `notes_right`; the gate is skipped there. Score a take again before comparing it with new ones. Kappa, pitch accuracy and register can move a little, because the noise is gone; `word_recall` is unchanged.
 - `picks.py` in old experiment folders still ranks by kappa and does not see dropouts. The next song needs a ranking on the new numbers.
-- The buzz limit is unchanged and provisional. It is a hint, not proof.
+- The buzz limit is unchanged and provisional. It is a hint, not proof. **Found later the same day:** bench 1.5 reads buzz 0.7 to 1.9 dB higher than 1.4 on the same takes, so the limit of 8 is too strict now and old and new buzz numbers cannot be compared (`2026-12-24-rewrite-lost-words.md`).

@@ -105,3 +105,14 @@ Difference in recall, permutation test over all splits: blues p = .0005, English
 **To fix in the bench:** the recogniser's "10" does not match "ten".
 
 Listening: `exp_output/fundamentals_acceptance/listen_2026-12-24_new_words/`.
+
+## Kirill's verdict on the English, and the synthetic voice (2026-12-24)
+
+"I hear Umka. Voices are a bit synthetic though (more so than russian). Not critical but still"
+
+- **The name is clear to a listener**, so the English words are adopted (v3b; heard take `en_v3b_s2`). The recogniser cannot write "Umka": in English, a lost name is no reason to reject a take.
+- **More synthetic than the Russian.** Our buzz number (`hf_hnr_db`, how far the harmonics stand out at 4-8 kHz; higher = more synthetic, a hint only) does not show this between the languages: medians 9.1 (English v3b) and 9.0 (blues v4). It does put the heard English take high in its group (10.1; group 8.6-10.1).
+- **A lead: the guide's voice.** Old English words, bench 1.4, medians of 8 takes: Awata 4.1, CHiAKi softer 5.6, CHiAKi plain 7.1. In the blues Awata 4.9, CHiAKi plain 7.7. So covers carry the guide singer's sound, as found on 2026-12-21. Not shown: that a lower number sounds better here. Next test, if wanted: the new English words with CHiAKi plain, CHiAKi softer and Awata, by ear. Awata only as a comparison: it may not be sold.
+- **Why English suffers more is not known.** Guesses, untested: the voice bank's English sounds; the higher tempo and shorter notes; the swing caption.
+
+**Correction to bench 1.5:** switching off the pitch reader's random noise also raised the buzz number. Nine takes scored with both versions rise by 0.7 to 1.9 dB (`results/buzz_check/`): the order of the three groups stays. So buzz numbers from 1.4 and 1.5 must not be compared, and the limit of 8, set on the old scale, now fails takes it used to pass. It needs a new limit from takes judged by ear.

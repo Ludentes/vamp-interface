@@ -30,6 +30,7 @@ GATES = {
     "reverb_decay": ("room", "room.decay_ms", "<=", 400.0, None, "gate"),
     "reverb_late": ("room", "room.decay_ms_late", "<=", 400.0, None, "gate"),
     "metallic_ringing": ("timbre", "timbre.peak_ringing_db", "<=", 12.0, None, "gate"),
+    # set on the 1.4 scale; 1.5 reads 0.7-1.9 dB higher, so this is too strict until it is set again by ear
     "metallic_buzz": ("timbre", "timbre.hf_hnr_db", "<=", 8.0, None, "provisional"),
     "clicks": ("artifacts", "artifacts.clicks", "<=", 3, None, "provisional"),
 }
