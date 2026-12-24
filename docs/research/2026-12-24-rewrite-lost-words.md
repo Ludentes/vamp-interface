@@ -138,3 +138,18 @@ Kirill, blind: "A and C are good. B is decent. B and C have a very slight trembl
 - **A is the same take as `english_new_words.mp3`, which had sounded "a bit synthetic" an hour earlier.** So the first remark is not explained by the tremble in B and C alone.
 - **Measured** (`scripts/tremble.py`, `tremble_notes.py`): shaking of pitch and loudness on held notes. Over all notes the takes do not differ (pitch at 3-20 Hz, median 15.5, 15.8 and 14.7 cents), so our numbers do not confirm the tremble. On a few short notes (0.45 s) B and C do shake more than A, mostly at about 6 Hz: 6.4, 19.4, 26.7, 48.5 s. These are the top of 42 notes, picked after looking, so only places to listen to.
 - **Guess, untested:** we add vibrato of 5-6 Hz to every guide note of a quarter or longer (`add_vibrato.py`). At 132 bpm a quarter lasts 0.45 s, room for two or three waves: that can sound like a tremble instead of vibrato. But A's guide has the same added vibrato, so it cannot be the whole cause. Test: guides with vibrato only on notes over about 0.7 s, or with none. Kirill's verdict of 2026-12-21 already said the added vibrato is not needed in English.
+
+### One listen is not enough
+
+Kirill, on hearing that A was the same take: "Hmm. This maybe a proof that one listen from me is not reliable."
+
+It is one case, not a proof, but a clear warning. The same take was "a bit synthetic" next to the Russian songs and "good" next to two other English voices. The comparison around it changed (and 0.2 dB of loudness), not the take. So a verdict is partly about what was heard beside it. This holds for any listener.
+
+**Rule from now on, for choices between close versions:**
+
+- Blind, same seed, same loudness, as in this test.
+- One version is in the set twice, under two letters. If the two get different verdicts, the set decides nothing.
+- A setting changes only when a second set, with another seed and another order, says the same.
+- Big faults (a bark, a hole, a wrong word) still need only one listen: they can be checked at the named second.
+
+**Settings that rest on one listen, so provisional:** CHiAKi plain in English (it also has the licence on its side), plain before softer, the pitch-model settings of both languages, and the tremble in B and C. Not affected: words and tune, which are counted by programs over 8 takes.
