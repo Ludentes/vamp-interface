@@ -474,3 +474,9 @@ quotes. Draft and reviews: `exp_output/fundamentals_acceptance/jazz_en/`.
 Compared with eight theory courses and books: `docs/research/2026-12-23-missing-theory-lessons.md`. Main gap: the lessons
 start in the middle, with "home" and "key" unexplained by ear. Suggested order: home note, major or minor, phrase endings,
 swing, why a tune sticks, form, words and tune; blue notes any time (audio exists). Not chosen by Kirill yet.
+
+## The number guide (Kirill, 2026-12-24)
+
+A long mathematical guide to the whole pipeline: the path of one vector from written note to finished sound, every network and
+operation, control, improvement, training, backward pass and LoRA. Brainstorm first, then plan, then write. Outline and open
+decisions: `docs/superpowers/specs/2026-12-24-number-guide-outline.md`.
