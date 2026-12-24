@@ -480,3 +480,6 @@ swing, why a tune sticks, form, words and tune; blue notes any time (audio exist
 A long mathematical guide to the whole pipeline: the path of one vector from written note to finished sound, every network and
 operation, control, improvement, training, backward pass and LoRA. Brainstorm first, then plan, then write. Outline and open
 decisions: `docs/superpowers/specs/2026-12-24-number-guide-outline.md`.
+
+Pilot chapter: `docs/number-guide/generator.md`. Improvements found on the way are collected in `docs/number-guide/findings.md`; first in line: seed or switch off the
+encoder's jitter in our cover node, then test whether the seven lyric-reading heads can warn about lost words.

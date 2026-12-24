@@ -32,6 +32,9 @@ Every chapter must have all of these; the reviewer checks for them:
 - **A diagram of the operation itself:** blocks and arrows with real shapes on every arrow.
 - **A picture of the real data for «флешки»,** drawn from the trace: waveform, spectrum, pitch line against the written notes, the 64
   latent rows, the code digits, the attention map from sound to lyric letters, the state after each generator step.
+- **Actual vectors from the networks** (Kirill, 2026-12-24: "I want real numbers. Down to actual vectors from networks if possible"): printed
+  slices of the real tensors with their indices (which frame, channel, layer, head), enough to redo the step by hand; the full tensors
+  stay in the trace files, whose paths are given.
 - **A toy example small enough to do by hand** (2x2 or 3x3 numbers), then the same operation with the real numbers.
 - **A before/after example of the control:** what changes when we turn it, from runs we have already measured. Sound clips are named by path, as audio
   stays out of git.

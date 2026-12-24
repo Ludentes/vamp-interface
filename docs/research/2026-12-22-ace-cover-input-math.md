@@ -53,6 +53,7 @@ noised start K, N = 8 Euler steps, shift 3, cfg 1.0, timbre reference silence, L
 - **Caption and lyrics share one softmax.** In every cross-attention, the caption tokens and the lyric tokens are keys
   in the same softmax, so attention mass spent on "walking bass, brushes, jazz piano" is taken from the lyric tokens.
   This fits the neutral-caption arm (+0.2 recall, `spike_jazz_words`). It is a real but small effect.
+  **Checked 2026-12-24:** caption tokens get only 1-2 % of the attention in the layers that read the words, so this is a weak explanation of the gain (`docs/number-guide/findings.md`).
 - **Caption vs guide.** A caption that names a band, over a vocal-only guide, makes ACE invent the band, but not the
   swing (plain ACE does not swing from the caption, 0.98–1.07). The swing came from the band in the guide (cover swing
   1.45 with the band, about 1.08 voice-only). So the band carries the groove and also costs the words. That is the

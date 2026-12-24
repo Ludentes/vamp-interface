@@ -48,7 +48,26 @@ guide itself is much harder to understand. **Kirill's ear, 2026-12-24: "I like C
   notes and the timing. A guide singer should not be rejected on its own word score without takes.
 - **Weak point:** note starts match the score less well in both CHiAKi arms, and already in the guides (.83 against .91).
   The likely cause is consonant timing or softer attacks; not examined. Listen for a looser strut.
-- One song, one language, one style. English, and blues with the bass in the guide, are not tested.
+- This section is about the jazz; blues and English are below.
+
+## Blues and English (2026-12-24)
+
+Same settings, 8 seeds each, a fresh Awata control on the same computer (`b3L`, `en2L`). Blues keeps the bass in the guide.
+
+| Medians | Blues Awata | Blues CHiAKi plain | Blues CHiAKi softer | English Awata | English CHiAKi plain | English CHiAKi softer |
+|---|---|---|---|---|---|---|
+| Word recall (GigaAM for Russian, Whisper for English) | .869 | .900 | .887 | .859 | .902 | .902 |
+| Skipped lines | 0 | 0 | 0 | 0 | 0 | 0 |
+| Melody kappa | .48 | .30 | .30 | .48 | .46 | .46 |
+| Note starts, F1 | .80 | .73 | .72 | .77 | .72 | .73 |
+| High-band harmonics to noise, dB | 4.9 | 7.7 | 6.5 | 4.1 | 7.1 | 5.6 |
+| SongEval mean | 4.13 | 4.15 | 4.16 | 4.00 | 4.16 | 4.13 |
+
+- **English:** words at least as clear as Awata's (softer version better in 6 of 8 seeds, worse in none, p .03; plain p .13), melody holds.
+- **Blues:** words as clear (p .66, .88), but the melody score falls. Counted note by note on seeds 1-4: 88-95 % of readable notes are right (Awata 92-98 %), but only 79-86 % of the notes
+  have a readable pitch (Awata 94-97 %). So the fall is mostly weak or short voicing, with a few more wrong notes. Whether that is audible needs an ear. Cause not examined.
+- Seeds are not perfectly matched between arms: see *The same seed does not give the same take* in `docs/number-guide/findings.md`.
+- «Умка»/"Umka" is still often misheard in both languages with either voice.
 
 ## Listening set
 
