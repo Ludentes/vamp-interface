@@ -1,6 +1,6 @@
 """Build blues_ru_v3 (or its contrast without blue notes) from its stage tables: run the staged validators, write the
 .lead, compile it, then write the band's answers into the compiled ABC's instrumental voice.
-Usage (repo root): .venv-music/bin/python -m exp_output.fundamentals_acceptance.blues_rewrite.build_song_v3 [plain]
+Usage (repo root): .venv-music/bin/python -m exp_output.fundamentals_acceptance.blues_rewrite.build_song_v3 [plain] [v4]
 The .lead format has no instrumental notes, so recompiling the .lead with compose.py alone LOSES the answers."""
 import json
 import sys
@@ -10,9 +10,10 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[2]))
 from scripts.music_spec import compose, staged as S  # noqa: E402
 
-REL = "exp_output/fundamentals_acceptance/blues_rewrite/umka_blues_v3.ru.txt"
-PLAIN = sys.argv[1:] == ["plain"]
-NAME = "blues_ru_v3_plain" if PLAIN else "blues_ru_v3"
+VER = "v4" if "v4" in sys.argv[1:] else "v3"          # v4: new words on the same music
+REL = f"exp_output/fundamentals_acceptance/blues_rewrite/umka_blues_{VER}.ru.txt"
+PLAIN = "plain" in sys.argv[1:]
+NAME = f"blues_ru_{VER}_plain" if PLAIN else f"blues_ru_{VER}"
 BPM = 92
 CHOP = "~1 1 1 1 2 1 ~1 | 1 1 2 "           # call: da-da-da-DAA-da, stop, DA-da-DAA
 PUSH = "~1 1 1 1 2 1 2 1 2 "                # the same call run together: the sixth syllable leans over the barline
