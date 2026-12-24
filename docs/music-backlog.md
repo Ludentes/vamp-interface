@@ -486,3 +486,14 @@ jitter is now under control (`--jitter`, off by default). Next: test whether the
 
 Parameter book: `docs/number-guide/parameters.md` (136 settings; ranked never-tried list and the places where our own documents disagree are at the top).
 Cheapest next tests, each on eight seeds: Heun sampler, extra steps after the same start, chunk mask 2.
+
+## Idea: one playground, two depths (Kirill, 2026-12-24)
+
+Kirill: "Is there a way to combine 2 playgrounds - the music one and the math one?" There is no separate maths playground in our folders; read as the theory playground plus the number guide.
+
+- **Shape:** one site, one song, one player. Lessons stay musical. An optional "under the hood" layer shows the same moment of the same song as numbers. Musicians never have to open it.
+- **First lesson to try: "Where do the words live?"** Hear the song, switch off the seven reading heads, hear the words vanish while the tune stays; follow the staircase picture under the playhead. Then the small attention sum with sliders.
+- **Natural pairs:** pitch and frequency ratios; swing and the ratio of two eighths; the home note and counting where notes land; seeds and noise; how much guide (K) and mixing two signals.
+- **How:** audio and numbers are made in advance from the saved traces, so the site needs no GPU. Hand-size sums run live in the browser.
+- **Before it goes online:** Kirill's word, the singer's credit, both languages.
+- **Not decided.** Comes after Kirill has read the pilot chapter.
