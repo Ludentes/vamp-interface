@@ -1,0 +1,16 @@
+files/linguistic-dur float M 13.58 {'CumSum': 1, 'Sin': 8}
+    [('fs2.encoder', 7.09), ('/encoder/layers.0/op/self_attn/Constant_23_output_0', 1.57), ('onnx::MatMul_1838', 0.59), ('onnx::MatMul_1865', 0.59), ('onnx::MatMul_1892', 0.59), ('onnx::MatMul_1919', 0.59), ('onnx::MatMul_1807', 0.44)] in ['tokens', 'languages', 'word_div', 'word_dur'] out ['encoder_out', 'x_masks']
+files/dur float M 3.79 {}
+    [('fs2.dur_predictor', 3.74), ('fs2.midi_embed', 0.05), ('onnx::MatMul_142', 0.0), ('/dur_predictor/conv.0/conv', 0.0), ('/dur_predictor/Constant_output_0', 0.0), ('/dur_predictor/Constant_5_output_0', 0.0)] in ['encoder_out', 'x_masks', 'ph_midi', 'spk_embed'] out ['ph_dur_pred']
+files/linguistic-pitch float M 13.58 {'Sin': 8}
+    [('fs2.encoder', 7.09), ('/encoder/layers.0/op/self_attn/Constant_23_output_0', 1.57), ('onnx::MatMul_1713', 0.59), ('onnx::MatMul_1740', 0.59), ('onnx::MatMul_1767', 0.59), ('onnx::MatMul_1794', 0.59), ('onnx::MatMul_1682', 0.44)] in ['tokens', 'languages', 'ph_dur'] out ['encoder_out', 'x_masks']
+files/pitch float M 5.9 {'CumSum': 3, 'RandomUniformLike': 1, 'RandomNormalLike': 1, 'Loop': 1, 'Sin': 1}
+    [('pitch_predictor.velocity_fn', 1.42), ('396', 0.29), ('397', 0.29), ('399', 0.29), ('400', 0.29), ('402', 0.29), ('403', 0.29)] in ['encoder_out', 'ph_dur', 'note_midi', 'note_dur', 'pitch', 'expr', 'retake', 'spk_embed', 'steps'] out ['pitch_pred']
+files/linguistic-variance float M 13.58 {'Sin': 8}
+    [('fs2.encoder', 7.09), ('/encoder/layers.0/op/self_attn/Constant_23_output_0', 1.57), ('onnx::MatMul_1717', 0.59), ('onnx::MatMul_1744', 0.59), ('onnx::MatMul_1771', 0.59), ('onnx::MatMul_1798', 0.59), ('onnx::MatMul_1686', 0.44)] in ['tokens', 'languages', 'ph_dur'] out ['encoder_out', 'x_masks']
+files/variance float M 11.8 {'CumSum': 4, 'RandomUniformLike': 2, 'RandomNormalLike': 2, 'Loop': 2, 'Sin': 2}
+    [('variance_predictor.velocity_fn', 1.42), ('br_variance_predictor.velocity_fn', 1.42), ('396', 0.29), ('397', 0.29), ('399', 0.29), ('400', 0.29), ('402', 0.29)] in ['encoder_out', 'ph_dur', 'pitch', 'breathiness', 'tension', 'retake', 'spk_embed', 'steps'] out ['breathiness_pred', 'tension_pred']
+files/acoustic float M 51.14 {'CumSum': 8, 'Sin': 9, 'RandomUniformLike': 1, 'RandomNormalLike': 1, 'Loop': 1}
+    [('fs2.encoder', 7.09), ('diffusion.velocity_fn', 5.2), ('aux_decoder.decoder', 1.88), ('/fs2/encoder/layers.0/op/self_attn/Constant_23_output_0', 1.57), ('433', 1.18), ('434', 1.18), ('436', 1.18)] in ['tokens', 'languages', 'durations', 'f0', 'tension', 'breathiness', 'gender', 'velocity', 'spk_embed', 'depth', 'steps'] out ['mel']
+dsvocoder/chiaki_vocoder_2026.12.1 float M 14.17 {'CumSum': 1, 'RandomUniform': 1, 'Sin': 1, 'Resize': 1, 'RandomNormalLike': 1, 'LeakyRelu': 86, 'ConvTranspose': 5}
+    [('generator.resblocks', 11.01), ('generator.ups', 2.66), ('generator.conv_pre', 0.46), ('generator.noise_convs', 0.04), ('generator.conv_post', 0.0), ('onnx::MatMul_655', 0.0), ('generator.m_source', 0.0)] in ['mel', 'f0'] out ['waveform']

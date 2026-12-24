@@ -34,3 +34,13 @@ with torch.no_grad():
 torch.save(o, out); print(o["enc_shapes"]); print(o["dec_shapes"]); print("params", o["params"], "std median", float(o["std"].median()), "max", float(o["std"].max()), "mean rms", float(o["mean"].std()))
 g = o["guide_audio"][:, :o["rec_guide"].shape[-1]]; r = o["rec_guide"]; print("reconstruction SNR dB", float(10 * torch.log10(g.pow(2).mean() / (g - r).pow(2).mean())), "corr", float(torch.corrcoef(torch.stack([g.flatten(), r.flatten()]))[0, 1]))
 d = o["frame108_effect"]; w = torch.nonzero(d > 1e-3 * d.max()).flatten(); print("frame 108 reaches", (float(w.min()) / 48000, float(w.max()) / 48000), "peak at", float(d.argmax()) / 48000, "frame is", 108 / 25); print("channel effect", sorted(((round(e, 4), i) for i, e in enumerate(eff)), reverse=True)[:8], sorted(eff)[:3])
+# every number the chapter quotes
+r = lambda v: [round(float(x), 4) for x in v]; G, S2, n = o["guide_audio"], o["rec_guide"], 108 * 1920; seg = G[:, n - 3:n + 4]; W1 = o["conv1_w"][0]; e2 = (o["frame108_effect"] ** 2).cumsum(0); at = lambda q: float((e2 < q * e2[-1]).sum()) / 48000
+def band_snr(lo, hi):
+    A, B = (torch.fft.rfft(x.mean(0)) for x in (G[:, :S2.shape[-1]], S2)); f = torch.fft.rfftfreq(S2.shape[-1], 1 / 48000); m = (f >= lo) & (f < hi); return round(float(10 * torch.log10(A[m].abs().pow(2).sum() / (A[m] - B[m]).abs().pow(2).sum())), 1)
+def spectrum_db(floor=-50, n_fft=2048, hop=512):
+    """Middle difference in dB between guide and copy, over the cells within `floor` dB of the loudest one."""
+    A, B = (torch.stft(x.mean(0), n_fft, hop, window=torch.hann_window(n_fft), return_complex=True).abs() for x in (G[:, :S2.shape[-1]], S2)); m = A > A.max() * 10 ** (floor / 20); return round(float((20 * torch.log10((A + 1e-5) / (B + 1e-5))).abs()[m].median()), 2)
+J = {"spectrum_db": spectrum_db(), "spectrum_db_by_floor": {str(k): spectrum_db(k) for k in (-30, -40, -50, -60)}, "cut": o["cut"], "seg_l": r(seg[0]), "seg_r": r(seg[1]), "w_l": r(W1[0]), "w_r": r(W1[1]), "b": round(float(o["conv1_b"][0]), 4), "out": round(float(o["conv1_out"][0, 64]), 4), "alpha": round(float(o["snake_alpha"].flatten()[0]), 4), "beta": round(float(o["snake_beta"].flatten()[0]), 4), "mean108": [round(float(x), 3) for x in T["guide_latent"][0, :6, 108]], "std108": r(o["std"][:6, 108]),
+     "effect_5_95": [at(.05), at(.95)], "channel_effect": r(o["channel_effect"]), "params": o["params"], "snr_by_range": {f"{a}-{b}": band_snr(a, b) for a, b in ((0, 24000), (300, 1000), (1000, 4000), (4000, 8000), (8000, 16000))}}
+out.with_name("vae.json").write_text(json.dumps(J, indent=1)); print(json.dumps(J))

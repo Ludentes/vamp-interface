@@ -1,0 +1,22 @@
+{'guide_audio': (2, 3150545), 'enc_shapes': 'list', 'dec_shapes': 'list', 'mean': (64, 1640), 'std': (64, 1640), 'rec_guide': (2, 3148800), 'song': (2, 3148800), 'conv1_w': (128, 2, 7), 'conv1_b': (128,), 'conv1_out': (128, 128), 'snake_alpha': (128,), 'snake_beta': (128,), 'frame108_effect': (3148800,), 'channel_effect': 'list', 'params': 'tuple', 'noise_song_rms': 'float', 'process_out': 'str'}
+energy 5-95% 4.298291666666667 4.399229166666666 amp-cum 5-95 [4.229854166666667, 4.458833333333334] energy inside frame 0.6802925545010448 peak 4.327270833333333
+thr 0.01 4.130125 4.6545
+thr 0.001 4.0265 4.6732708333333335
+thr 0.0001 3.987625 4.692520833333333
+thr 1e-05 3.986645833333333 4.693395833333334
+thr 0 3.9865625 4.693416666666667
+SNR 6.701816164470116 rec L-R diff 0.0002793322981013854 rms 0.08168276317354387
+best gain 0.8814306815509139 7.006750968894931 corr 0.894866497876123
+0 300 band SNR 6.5 coherence 0.907 energy share 0.055
+300 1000 band SNR 18.1 coherence 0.993 energy share 0.625
+1000 4000 band SNR 7.9 coherence 0.92 energy share 0.217
+4000 8000 band SNR -2.3 coherence 0.244 energy share 0.034
+8000 16000 band SNR -1.6 coherence 0.009 energy share 0.064
+cells within -20 dB of max: median |dB| 0.31 mean 0.41 share 0.0
+cells within -40 dB of max: median |dB| 1.5 mean 4.79 share 0.02
+cells within -60 dB of max: median |dB| 5.33 mean 10.19 share 0.19
+cells within -200 dB of max: median |dB| 8.27 mean 12.25 share 0.98
+std median 0.0002790443249978125 max 0.004322753753513098 mean std 1.0112093687057495 channel means abs max 2.3387322425842285 final?
+enc [('ParametrizedConv1d', (1, 2, 3148800), (1, 128, 3148800)), ('EncoderBlock', (1, 128, 3148800), (1, 128, 1574400)), ('EncoderBlock', (1, 128, 1574400), (1, 256, 393600)), ('EncoderBlock', (1, 256, 393600), (1, 512, 98400)), ('EncoderBlock', (1, 512, 98400), (1, 1024, 16400)), ('EncoderBlock', (1, 1024, 16400), (1, 2048, 1640)), ('SnakeBeta', (1, 2048, 1640), (1, 2048, 1640)), ('ParametrizedConv1d', (1, 2048, 1640), (1, 128, 1640))]
+dec [('ParametrizedConv1d', (1, 64, 1640), (1, 2048, 1640)), ('DecoderBlock', (1, 2048, 1640), (1, 1024, 16400)), ('DecoderBlock', (1, 1024, 16400), (1, 512, 98400)), ('DecoderBlock', (1, 512, 98400), (1, 256, 393600)), ('DecoderBlock', (1, 256, 393600), (1, 128, 1574400)), ('DecoderBlock', (1, 128, 1574400), (1, 128, 3148800)), ('SnakeBeta', (1, 128, 3148800), (1, 128, 3148800)), ('ParametrizedConv1d', (1, 128, 3148800), (1, 2, 3148800)), ('Identity', (1, 2, 3148800), (1, 2, 3148800))]
+noise rms 0.24063259363174438 <function VAE.__init__.<locals>.<lambda> at 0x7569aeffb100>

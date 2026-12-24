@@ -1,0 +1,4 @@
+- started; read chapters, guide.py, feel.py, autoencoder.py, trace scripts
+- score, singer evidence docs compared; ONNX param counts (p1), scoop + vocoder probe (p2) done; mix probe next
+- mix, latent done; report.md written
+- done
