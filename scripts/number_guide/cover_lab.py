@@ -7,6 +7,7 @@ Arms:
   heun             the Heun sampler, same steps
   steps:N          N steps instead of 8, starting at the same noise level (start step K*N/8)
   mask:X           the chunk mask is X everywhere (ComfyUI sends 1, the authors 2)
+  round:clip       the guide's codes rounded as ACE's authors do (clip, not a second tanh)
   novalue:T        memory token T keeps its key (heads can still look at it) but its content is zero
 Arm name in files = the arm with ':' ',' '.' as '-', or NAME=ARM. Writes audio/, takes/ (harness input) and results/arms.json."""
 import copy, json, os, random, subprocess, sys
@@ -25,11 +26,18 @@ def heads_off(dec, hs):
             return (x,)
         return h
     return [dec.layers[l].cross_attn.o_proj.register_forward_pre_hook(zero([h for a, h in hs if a == l])) for l in sorted({l for l, _ in hs})]
-def install(dec, arm):
+class Undo:                                                                   # looks like a hook handle
+    def __init__(self, f): self.remove = f
+def authors_rounding(tokenizer):
+    q = tokenizer.quantizer.layers[0]; assert len(tokenizer.quantizer.layers) == 1
+    def bound(z): n = q._levels.to(z) - 1; return 2 / n * (n * (z.clamp(-1, 1) + 1) / 2 + .5).floor() - 1
+    q.bound = bound; return Undo(lambda: q.__dict__.pop("bound"))
+def install(dec, arm, dm=None):
     kind, _, v = arm.partition(":")
     if kind == "base": return [], {}
     if kind == "off": hs = [tuple(map(int, x.split("."))) for x in v.split(",")]; return heads_off(dec, hs), {"heads": hs}
     if kind == "rand7": hs = sorted(random.Random(int(v)).sample([(l, h) for l in range(2, 7) for h in range(16) if (l, h) not in READ], 7)); return heads_off(dec, hs), {"heads": hs}
+    if arm == "round:clip": return [authors_rounding(dm.tokenizer)], {}
     if kind == "novalue":
         def h(mod, i, o): o = o.clone(); o[:, int(v)] = 0; return o
         return [l.cross_attn.v_proj.register_forward_hook(h) for l in dec.layers], {"token": int(v)}
@@ -49,7 +57,7 @@ with torch.no_grad():
         W = {k: v["inputs"] for k, v in t["workflow"].items()}; cond = nodes_ace.TextEncodeAceStepAudio15.execute(clip=clip, **{k: v for k, v in W["2"].items() if k != "clip"}).args[0]; neg = nodes.ConditioningZeroOut().zero_out(cond)[0]
         for a in arms:
             name, _, arm = a.rpartition("="); name = name or arm.translate(str.maketrans(":,.", "---"))
-            m = ACC.AceStepCoverControl().patch(m0, g, W["20"]["cover_strength"], W["20"]["timbre_mode"], W["20"]["timbre_crop"])[0]; hooks, info[name] = install(m.model.diffusion_model.decoder, arm)
+            m = ACC.AceStepCoverControl().patch(m0, g, W["20"]["cover_strength"], W["20"]["timbre_mode"], W["20"]["timbre_crop"])[0]; hooks, info[name] = install(m.model.diffusion_model.decoder, arm, m.model.diffusion_model)
             sm = {**{k: v for k, v in W["6"].items() if k not in ("model", "positive", "negative", "latent_image")}, **info[name].get("sampler", {})}
             if sm["steps"] != W["6"]["steps"]: q, r = divmod(W["6"]["start_at_step"] * sm["steps"], W["6"]["steps"]); assert r == 0, "no step at the same noise level"; sm["start_at_step"] = q
             seen = []; ph = m.model.diffusion_model.decoder.register_forward_pre_hook(lambda md, ar, kw: seen.append(round(float(kw["timestep"].flatten()[0]), 4)), with_kwargs=True); hooks = [*hooks, ph]
