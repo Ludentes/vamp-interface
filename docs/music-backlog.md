@@ -486,6 +486,7 @@ jitter is now under control (`--jitter`, off by default). Next: test whether the
 
 Parameter book: `docs/number-guide/parameters.md` (136 settings; ranked never-tried list and the places where our own documents disagree are at the top).
 Heun sampler, extra steps and chunk mask 2 were tested on 2026-12-24 and closed: no gain (`docs/research/2026-12-24-ace-sampler-experiments.md`). Next candidates: DCW, word push, repaint.
+Rounding of the guide's codes (2026-12-24): ComfyUI differs from ACE's authors. Numbers are mixed (jazz a little better, blues worse), so it waits for Kirill's ear; if they like it, make it a per-song switch in our node. A bug report to ComfyUI needs Kirill's word.
 
 ## One guide, with an "under the hood" part (Kirill, 2026-12-24)
 

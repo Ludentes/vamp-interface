@@ -22,3 +22,36 @@ This touches every cover made in ComfyUI, stock node or ours, because both make 
 3. **Covers.** Same takes, same seeds, jitter off, only the rounding changed (`cover_lab.py`, arm `authors=round:clip`): Russian jazz, Russian blues, English jazz, 8 seeds each.
    - **Adopt** if tests 1 and 2 support the authors' rounding and no song gets worse in word recall, notes right, SongEval or clicks with p < .05. It is a bug fix, so it does not need to be better, only not worse.
    - If a song gets worse, both versions go to Kirill's ear, and the recipe stays as it is until then.
+
+## Results
+
+**Tests 1 and 2 say the authors' rounding is the right one.** The silence latent becomes 35847 in 99.3 % of the codes with their rounding and never with ComfyUI's (it gives 35918). ACE's planner uses digits 0 and 7 all the time: in 300 codes, 78 zeros and 62 sevens in the first slot.
+
+**Our guide changes a lot:** only 0.6 % of its codes stay the same. The hints made from them stay 0.91 alike (cosine), because most digits move by one step.
+
+**Covers** (medians of 8 seeds, p from a paired test):
+
+| Song | Rounding | Words | Notes right | Tune (kappa) | Ringing, dB | Clicks | SongEval |
+|---|---|---|---|---|---|---|---|
+| Russian jazz | ComfyUI | 0.94 | 0.892 | 0.37 | 6.69 | 1 | 4.11 |
+| | authors | 0.94 (p .59) | 0.914 | 0.40 (p .20) | **5.65 (p .01)** | 1 (p .66) | 4.05 (p .21) |
+| Russian blues | ComfyUI | 0.89 | 0.873 | 0.31 | 6.95 | 6 | 4.14 |
+| | authors | **0.85 (p .02)** | **0.797** | **0.25 (p .01)** | 7.70 (p .41) | 8 (p .06) | 4.13 (p .18) |
+| English jazz | ComfyUI | 0.91 | 0.876 | 0.46 | 7.21 | 2 | 4.16 |
+| | authors | 0.89 (p .44) | 0.909 | 0.49 (p .12) | **6.60 (p .02)** | 2 (p .59) | 4.22 (p .26) |
+
+"Notes right" has no p-value. In the blues the two ranges over 8 seeds do not touch (0.738-0.841 against 0.865-0.937).
+
+## Decision, by the rule above
+
+**Not adopted. The recipe stays as it is.** The blues lost words and tune. Both versions go to Kirill's ear: `exp_output/fundamentals_acceptance/listen_2026-12-24_rounding/`.
+
+- The two jazz songs lean the other way: a little more of the tune (in English pitch accuracy .63 → .66, note starts .73 → .76, both p .01) and less ringing.
+- **We do not know why the blues suffers.** Correct codes should help. Guesses, none tested: our other settings were chosen with ComfyUI's rounding in place; the blues guide sits on more extreme values; the blues guide's blue notes and slides fit the codes worse.
+- Many numbers were compared, so a single p of .02 is weak. The blues verdict rests on words, notes and tune all moving the same way.
+
+## What to know from now on
+
+- Everything we measured about codes before today (which digits carry pitch, for example) was measured with ComfyUI's rounding.
+- A second trap in the same class, known since 2026-12-20 and avoided by our node: ComfyUI also returns the code's *number*, but computes it in 16-bit. At 4.2 s it returns 42752 instead of 42662. Only 0.3 % of the numbers are exact. Covers use the values, not the number, so they are safe. Anyone who saves the numbers and decodes them later gets a different guide (0.74 alike).
+- Telling the ComfyUI makers would be a public post, so it waits for Kirill's word.

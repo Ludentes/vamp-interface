@@ -87,6 +87,25 @@ Unless a line says otherwise, a measurement is from one take of one song. *(sour
   do not come from too few steps.
 - **Measured.** Chunk mask 2 destroys the song. The authors' code means to send it but really sends 1, as ComfyUI does. Details: `docs/research/2026-12-24-ace-sampler-experiments.md`.
 
+## ComfyUI turns our guide into other codes than ACE's authors would
+
+- **Read from code and confirmed by two tests.** When the guide is rounded into codes, ComfyUI squashes the numbers twice; the authors squash once and then clip. So two of the eight values in a slot can never appear in our covers. Only 0.6 % of
+  our codes are the ones the authors' code gives. Silence and ACE's own planner both show that the authors' way is the trained one.
+- **Measured** (three songs, 8 seeds). Correct codes make both jazz songs slightly cleaner (ringing 6.7 → 5.7 and 7.2 → 6.6 dB), but the blues loses words (0.89 → 0.85) and tune (notes right 87 → 80 %). By the rule written before, **we keep what we have**
+  and Kirill compares by ear: `listen_2026-12-24_rounding/`. Why the blues suffers is not known.
+- **Use it:** choose the rounding per song, like a seed, once it is a switch in our node. Details: `docs/research/2026-12-24-comfyui-code-rounding.md`.
+
+## The covers sing on time; the reading head is the one that is late
+
+- **Measured** (Russian jazz, 8 seeds, about 290 letters each). The recogniser hears each letter in the cover 0.03 s *before* the same letter in the guide's voice (median). Its grid is 0.04 s, so this is "on time". Late reading heads (0.05-0.2 s after the score) are therefore not caused by late singing.
+- The spread is small too: eight of ten letters lie between 0.08-0.12 s early and 0.01-0.04 s late.
+
+## One letter or one stress mark changes how a word is cut
+
+- **Measured with ACE's tokenizer**, after another word: «флэ́шки» → « фл», «э», stress, «шки». «фле́шки» → « ф», «ле», stress, «шки». «флешки» without stress → « фл», «еш», «ки». At the start of a line «флэ́шки» → «ф», «л», «э», stress, «шки».
+  So a stress mark or a respelling gives the model different pieces, not just a hint about sound. A word that keeps failing can be moved from the start of a line to its middle, or respelled *(idea, not tested)*.
+- **Measured.** The first and the last «флэ́шки» of the song enter the lyric encoder as the same numbers and leave it 0.93 alike. The neighbours change the word a little.
+
 ## Settings nobody has turned
 
 The parameter inventory found 43 settings with no trace of a test (three of them tested since): ACE's own per-step correction (DCW), repainting one line, the larger model, and more. The ranked
@@ -94,5 +113,5 @@ list is on the front page of `parameters.md`.
 
 ## Open questions
 
-- The reading head moves to a syllable 0.05-0.2 s after the score says it starts, and catches up over the steps. Is the head late, or is the cover singing late? CHiAKi covers have looser note starts than Awata's, so compare.
+- The reading head moves to a syllable 0.05-0.2 s after the score says it starts, and catches up over the steps. The singing is on time (above), so why is the head late?
 - Why that stress mark, out of many? Three other tokens have even shorter vectors and are nobody's favourite.

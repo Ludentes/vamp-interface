@@ -58,7 +58,7 @@ Found while collecting. Each needs a decision or a correction.
 
 ## All settings at a glance
 
-136 settings: 63 tested, 9 authors, 24 inferred, 40 never tried. 14 of them do nothing in our workflow.
+137 settings: 64 tested, 9 authors, 24 inferred, 40 never tried. 14 of them do nothing in our workflow.
 
 **Score/style profile**
 
@@ -139,6 +139,7 @@ Found while collecting. Each needs a decision or a correction.
 | [Cover strength](#cover-strength) | 1.0 | tested |
 | [Codes (group)](#codes-group) | 5 a second; digit sizes 8, 8, 8, 5, 5, 5 | authors |
 | [Different guides for codes and start](#different-guides-for-codes-and-start) | same guide for both | tested |
+| [Rounding of the guide's codes](#rounding-of-the-guides-codes) | ComfyUI's | tested |
 | [Chunk mask](#chunk-mask) | 1.0 everywhere (ComfyUI) | tested |
 
 **Words and caption**
@@ -885,6 +886,19 @@ Codes from one guide, the noised start from another. *tested*
 - **How to use it:** No gain found; leave.
 - **Too far when:** Words and band disagree.
 - **Evidence:** 0.716 and 0.694 against 0.705: two ways to split, against one guide (8 seeds). `docs/research/2026-12-22-ace-cover-input-math.md:236`
+
+### Rounding of the guide's codes
+
+How six numbers become one of 64,000 codes: squash twice (ComfyUI) or squash once and clip (ACE's authors). *tested*
+
+- **Our value:** ComfyUI's.
+- **Elsewhere:** authors: squash and clip.
+- **Set in** `~/w/ComfyUI/comfy/ldm/ace/ace_step15.py:794`, **used in** `~/w/ComfyUI/custom_nodes/ace_cover_control/cover_core.py:155`; chosen by ComfyUI.
+- **Changes:** Which notes and sounds the hints describe: only 0.6 % of the codes agree.
+- **Works together with:** [Cover strength](#cover-strength).
+- **How to use it:** Keep ComfyUI's until Kirill has listened. The authors' way helped two jazz songs a little and hurt the blues.
+- **Too far when:** Blues: words .89 to .85 and notes right 87 to 80 % with the authors' way.
+- **Evidence:** .89 against .85: ComfyUI's against the authors', Russian blues (8 seeds). `docs/research/2026-12-24-comfyui-code-rounding.md:39`
 
 ### Chunk mask
 

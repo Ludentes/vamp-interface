@@ -1667,6 +1667,36 @@
   "status": "tested"
  },
  {
+  "id": "code_rounding",
+  "stage": "codes",
+  "name": "Rounding of the guide's codes",
+  "plain_meaning": "How six numbers become one of 64,000 codes: squash twice (ComfyUI) or squash once and clip (ACE's authors).",
+  "our_value": "ComfyUI's",
+  "default_elsewhere": "authors: squash and clip",
+  "range": null,
+  "set_at": "/home/newub/w/ComfyUI/comfy/ldm/ace/ace_step15.py:794",
+  "set_match": "bracket = (levels_minus_1 * (torch.tanh(z) + 1) / 2.) + 0.5",
+  "used_at": "/home/newub/w/ComfyUI/custom_nodes/ace_cover_control/cover_core.py:155",
+  "used_match": "q, _ = dm.tokenizer.tokenize(",
+  "chosen_by": "comfyui",
+  "affects": "Which notes and sounds the hints describe: only 0.6 % of the codes agree.",
+  "interacts_with": [
+   "cover_strength"
+  ],
+  "evidence": [
+   {
+    "doc": "docs/research/2026-12-24-comfyui-code-rounding.md:39",
+    "match": "| | authors | **0.85 (p .02)**",
+    "number": ".89 against .85",
+    "compared": "ComfyUI's against the authors', Russian blues",
+    "n": "8 seeds"
+   }
+  ],
+  "how_to_use": "Keep ComfyUI's until Kirill has listened. The authors' way helped two jazz songs a little and hurt the blues.",
+  "too_far_sign": "Blues: words .89 to .85 and notes right 87 to 80 % with the authors' way.",
+  "status": "tested"
+ },
+ {
   "id": "chunk_mask",
   "stage": "codes",
   "name": "Chunk mask",
