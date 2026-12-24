@@ -487,13 +487,21 @@ jitter is now under control (`--jitter`, off by default). Next: test whether the
 Parameter book: `docs/number-guide/parameters.md` (136 settings; ranked never-tried list and the places where our own documents disagree are at the top).
 Cheapest next tests, each on eight seeds: Heun sampler, extra steps after the same start, chunk mask 2.
 
-## Idea: one playground, two depths (Kirill, 2026-12-24)
+## Two guides on one set of songs (Kirill, 2026-12-24)
 
-Kirill: "Is there a way to combine 2 playgrounds - the music one and the math one?" There is no separate maths playground in our folders; read as the theory playground plus the number guide.
+Kirill: "I still want the full vector "voyage". So it can stay as separate doc we work on first. Then 2 depth guide. Though depth is not the right word. The audience for the music one is for people learning music
+or refreshing it or using this guide to learn how to use our software. The second one is more about math and LLMs."
 
-- **Shape:** one site, one song, one player. Lessons stay musical. An optional "under the hood" layer shows the same moment of the same song as numbers. Musicians never have to open it.
-- **First lesson to try: "Where do the words live?"** Hear the song, switch off the seven reading heads, hear the words vanish while the tune stays; follow the staircase picture under the playhead. Then the small attention sum with sliders.
-- **Natural pairs:** pitch and frequency ratios; swing and the ratio of two eighths; the home note and counting where notes land; seeds and noise; how much guide (K) and mixing two signals.
-- **How:** audio and numbers are made in advance from the saved traces, so the site needs no GPU. Hand-size sums run live in the browser.
-- **Before it goes online:** Kirill's word, the singer's credit, both languages.
-- **Not decided.** Comes after Kirill has read the pilot chapter.
+**Order:** first the full number guide as a document (`docs/number-guide/`), whole path, every network. Then the interactive guides.
+
+| | Music guide | Maths guide |
+|---|---|---|
+| For | people learning music, refreshing it, or learning our software | people curious about the maths, neural networks and LLMs |
+| Question | why does this sound right, and how do I make it? | how does a network turn numbers into a sung word? |
+| Status | playground with lessons, started | made from the number guide, later |
+
+- They are **two guides, not two levels** of one: neither is the "advanced" version of the other. They share songs, the player and links between matching moments.
+- The maths guide can use the song as a way into LLMs: tokens, embeddings, attention, softmax, residuals, training and LoRA are the same ideas. Our generator is not an LLM, but it reads the caption with one (Qwen3), and ACE's
+  song planner, which we keep switched off, is one. Say clearly what is shared and what is not (noise to music against next word).
+- **First interactive piece to try:** "Where do the words live?" (seven heads off: the words vanish, the tune stays).
+- Audio and numbers made in advance, so no GPU for the site. Nothing goes online without Kirill's word.

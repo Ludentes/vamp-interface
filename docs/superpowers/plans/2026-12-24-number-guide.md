@@ -79,3 +79,8 @@ Kirill, 2026-12-24: "We need a book of all parameters - where they come from, wh
 - **Kept true by a script:** the values are checked against the code and the recipe, so the book cannot quietly go out of date.
 - **Start page:** "I hear this problem, which knob?" (lost word, dull voice, wrong notes, too close to the guide, clicks, band too loud).
 - The chapters link to the book and do not repeat it. The production recipe stays the only source for run settings; the book explains them.
+
+## Place among the guides
+
+Kirill, 2026-12-24: the full vector "voyage" stays a separate document and comes first. An interactive maths guide (about maths and LLMs) is made from it later, beside the music guide, for a different audience. So each chapter should
+also say where the same idea appears in LLMs, in one or two sentences, and keep its examples small enough to become interactive. Details: `docs/music-backlog.md`, *Two guides on one set of songs*.
