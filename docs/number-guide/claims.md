@@ -1,0 +1,26 @@
+# Claims of the generator chapter
+
+Every claim the chapter leans on. **Status:** measured (we have the number) / source (authors or a paper) / code (read from the code) / inferred / guess. The labels never change; a dropped claim stays here with a note.
+
+| Label | Claim | Status | Evidence | What would prove it wrong |
+|---|---|---|---|---|
+| start-mix | Our start is 0.833 noise + 0.167 guide | measured | `quoted.json`, frame 108; all frames in the maths review | a different split in the trace |
+| euler | Each state is the last one plus (next t − t)·v | measured | the five rows; rounding only | a row that does not lead to the next |
+| first-step | Most of the song is settled at the first step | measured, four seeds of one song | 0.935 to its own end, 0.63-0.64 to other seeds | equal likeness to other seeds; another song below about 0.8 |
+| words-settled | Single words are settled at the first step | **open** | none; cosine over the song can hide one word | |
+| k-control | K = 3 holds melody and words better than K = 2 | measured, two songs, 8 seeds | `2026-12-21-ace-k3-production.md` | a song where K = 2 wins by more than seed noise |
+| k-ear | K = 3 sounds better | **open** | blind set never judged | |
+| seven-read | Seven heads follow the sung words | measured, three songs; weaker in English | `heads.json` | other heads as good on a new song |
+| seven-needed | The song needs those seven for its words | measured, one song, 8 seeds | `exp_output/number_guide/heads_off/` | random heads hurting as much |
+| place-from-guide | They find their place mostly from the guide in the start | measured, two heads, one take | maths review, probe 5 | the same table on another song turned round |
+| k-why | That is a reason why K = 3 keeps words better | inferred | the two rows above | same attention at K = 2 and 3 with different word loss |
+| sink-empty | Heads lean on a token with little content | measured | 0.60 against 10.04 | |
+| sink-cause | The small content alone is the cause | **refuted** | shortened tokens attract nobody | |
+| sink-harmless | The song does not need that token's content | measured, one song, 8 seeds | `heads_off`, arm `park` | word loss with the content removed |
+| sure-head | A sure head hardly changes where it looks, but still learns what it copies | code (calculus) | w(1 − w); head 10 still got 7.9 % of the query gradient | |
+| lowrank | The gradient lies in few directions | measured, one song, one step, one matrix | 64 / 83 / 97 % at rank 1 / 8 / 64 | a varied set needing hundreds of directions |
+| lowrank-why | That is why LoRA works | **dropped**: evidence for and against | citation report, 2C | |
+| half-strength | The trainer's LoRA loads at half strength in ComfyUI | code | maths review, C1 | loading one with α and seeing the full effect |
+| lora-dull | A LoRA may make the fast model duller | inferred; one community report on images | citation report, 2I | a LoRA with no loss of sharpness |
+| history | How ACE was trained; no reward step in our model | source | report section 4, model card | |
+| distil-engine | The stronger-following signal does most of the work in distillation | source, image models; ACE gives no recipe | 2511.22677 | |

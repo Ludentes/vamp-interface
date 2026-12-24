@@ -6,7 +6,7 @@ the guide JSON). Forgetting this made the alignment heads look broken.
 follow = mean attention on the word being sung, minus the same head's attention on that word when OTHER words are sung (the control; a head
 that always looks at one place scores 0). lift = attention on a word while it is sung, divided by the head's average on that word over the song;
 right_word = share of sung words that have the highest lift at their own time, so a constant stare at one word cannot win. stare = the largest attention any one token gets averaged over the whole song.
-Uses the full-song attention of the third evaluated step.
+Uses the full-song attention of the step the trace kept (full_step; the first step we run. Traces older than 2026-12-24 02:00 kept the third).
 """
 import json, re, sys
 from pathlib import Path

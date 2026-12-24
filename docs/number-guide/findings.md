@@ -4,7 +4,7 @@ Kirill, 2026-12-24: "We are doing this hunting for possible improvements so if w
 "Stuff like head 4 peculiarities is exactly why we are doing this. Let's make sure to document this". This file is mutable: add as we go, mark what
 was tried. **Measured** = we have the number. **Inferred** = follows from code or numbers, not tested. **Guess** = an idea.
 
-All measurements: one take per song, one step of the generator, unless a line says otherwise. Scripts in `scripts/number_guide/`.
+Unless a line says otherwise, a measurement is from one take of one song. *(source)* = a paper or the authors say so. Scripts in `scripts/number_guide/`.
 
 ## The same seed did not always give the same take (fixed)
 
@@ -22,42 +22,58 @@ All measurements: one take per song, one step of the generator, unless a line sa
   with every take. Off and seeded both gave bit-identical audio after restarts and after different jobs. Takes made before this date used `stock`; to repeat one as closely as possible
   use `--jitter stock`, but an exact copy is not guaranteed. Exact repeats also need the same computer and library versions.
 
-## Seven heads read the lyrics, the rest mostly park
+## Seven heads read the lyrics
 
-- **Measured** (`attention_heads.py`; Russian jazz, blues, English jazz). The generator has 384 cross-attention heads. Seven do nearly all the reading:
-  layer 2 head 6; layer 3 heads 10 and 11; layer 4 head 3; layer 5 heads 8 and 9; layer 6 head 8. The best puts 81 % of its attention on the word being
-  sung (76 % blues, 60 % English) and picks the right word for all 64 words of the jazz. They are the heads ACE's own lyric score reads.
-- **Measured: layer 2 head 4.** It puts 44 % of its attention on one token, the stress mark in the first «флэ́шки», through the whole song, whatever is being sung.
-  285 of the 384 heads have that same token as their favourite. In the blues 300 heads favour a full stop; in English 273 favour a comma.
-- **Why.** Softmax must hand out 100 % even when a head has nothing to say. The favourite token always has one of the shortest encoder vectors in the song
-  (0.97 against a median of 6.87), and the vector a head would add from it is about a fifth of the usual length. So parking there adds almost nothing. This is
-  known in language models as an attention sink; that the short vector is the cause is **inferred**.
-- **How we nearly got it wrong.** I first reported head 4 as following the word: it did look at the word while it was sung. It also looked there the rest of the time. Always
-  compare with the attention at other times. The second error: the score's clock starts 1.82 s before the cover's, so all heads looked broken until the times were shifted.
+- **Measured** (`attention_heads.py`; Russian jazz, blues, English jazz; jazz at the first step we run, the other two at the third). Of 384 cross-attention heads, seven follow the sung words: layer 2 head 6;
+  layer 3 heads 10 and 11; layer 4 head 3; layer 5 heads 8 and 9; layer 6 head 8. In the jazz each picks the right word for 86-100 % of the 64 words; the best holds 76 % of its attention on the word being sung.
+  They are the heads ACE's own lyric score reads; our script found them without that list. In English they are less clear: layer 4 head 3 is right for 42 %.
+- **Measured: the song needs them.** Russian jazz, 8 seeds, the seven switched off: word recall 0.94 → 0.00 in every take, all 8 lines lost with both recognisers. The melody stays
+  (kappa 0.37 → 0.38, pitch 0.58 → 0.60). Two sets of seven random heads from the same layers changed nothing (0.93, p .38 and .31). Clicks rise from 1 to 6.5 and SongEval falls a little (4.11 → 4.03). One song only. Tool: `cover_lab.py`;
+  table: `exp_output/number_guide/heads_off/results/table.md`; to hear it: `exp_output/fundamentals_acceptance/listen_2026-12-24_heads_off/`.
+- **By-product: a scat singer.** With the seven heads off, a voice still sings the tune on nonsense syllables. Usable for a wordless chorus or an intro (**guess**; needs an ear, and there are more clicks).
+- **Measured: they find their place from the guide in the start.** Share on the sung word (layer 3 head 10): 76 % with guide and hints, 35 % with silent hints, 3 % with silence in the start and hints kept.
+- **Heads come in pairs that share keys and content** (3.10 with 3.11, 5.8 with 5.9). A change to a key touches both; to change one head, act on its query or score.
 - **Ideas.**
-  - **Lost-word alarm (inferred).** Attention of the seven heads on each word, while it should be sung, may tell us a word is being lost without any speech recogniser. It would work for names
-    like «Умка», which recognisers mishear. Test: does low attention on a word predict the misses we have already heard?
-  - **Word emphasis (guess).** Raise the score of chosen lyric tokens in these seven heads only, to push a weak word through.
-  - **Small LoRA (inferred).** If the aim is words, train cross-attention in layers 2-6 only: 10 % of the usual LoRA size, and less room to spoil the sound.
-  - **Do our stress marks cost anything? (guess)** The parking token was a stress mark in the jazz. In the other two songs it was punctuation, so marks are not needed for parking.
+  - **Lost-word alarm (inferred; similar alarms work in speech synthesis, not tested for singing).** Watch the seven heads word by word. It would work for names like «Умка», which recognisers mishear.
+    Test: does low attention on a word predict the misses we have already heard? A single number for the whole song, like ACE's own score, would hide one lost word.
+  - **Word push (guess; done in image models).** Raise the score of chosen word tokens in these seven heads only.
+  - **Small LoRA (inferred).** Cross-attention in layers 2-6 only: 10 % of the usual size.
+  - **Which head choice is best?** For speech recognisers, a better choice of heads made word timing much better than the built-in one *(source)*. Ours may improve too.
 
-## The song is almost decided at the first step
+## Many other heads lean on one empty token
 
-- **Measured.** We run five steps. After the first, the generator's guess of the finished latent already has cosine 0.935 with the final one; after the second 0.969.
-- **Use it (inferred).** A bad take could be thrown away after one step and the time spent on more seeds. Needs a cheap check at that point: the lost-word alarm above.
+- **Measured: layer 2 head 4.** On average 46 % of its attention (7-78 %) sits on one token, the stress mark in the first «флэ́шки», whatever is sung. 289 of the 384 heads have that token as their favourite, though most
+  give it only 10-25 %. In the blues 300 heads favour a full stop; in English 273 favour a comma.
+- **Known elsewhere** as an attention sink: language models do this with first tokens, full stops and commas *(source)*.
+- **Tested: is the small content the cause? Only partly.** What this head could copy from the token is 0.60 long (typical 10.04; over all heads about a quarter of the typical length). When we made the token's vector normal, 264 heads
+  (third step, 285 before) still favoured it and head 4 fell from 44 % to 23 %. When we shortened other tokens, no head moved to them. A token set to exactly zero drew 44 heads. So the key attracts; the small content makes it harmless.
+- **Tested: does the song need that token's content?** No, not in this song. With its content set to zero in all layers: recall 0.92 against 0.94 (p .44), melody the same, latents 0.98-0.995 alike, which is as small as the encoder's jitter.
+- **What it means for us.** Nothing to repair. In some image models such tokens do carry meaning *(source)*, so test before removing any.
+- **How we nearly got it wrong.** I first reported head 4 as following the word: it did look at the word while it was sung. It also looked there the rest of the time. Always compare with the attention at other times.
+  The second error: the score's clock starts 1.82 s before the cover's, so all heads looked broken until the times were shifted.
+
+## Most of the song is decided at the first step
+
+- **Measured.** After the first of our five steps the generator's guess has cosine 0.935 with the finished latent (0.93-0.94 for four seeds). The same guess has only 0.63-0.64 with the finished takes of other seeds, so
+  this is about the take, not only about the shared guide.
+- **Use it (inferred; works in image models).** Judge a take after one step and spend the time on more seeds. First check whether single words are settled that early. Covers take about a second each now, and scoring takes longer than
+  making them, so the gain is in cheaper scoring, not in faster generation.
 
 ## The caption hardly competes with the lyrics for attention
 
-- **Measured.** Caption tokens get 1 % of cross-attention in the first layers and 8 % in the last. `2026-12-22-ace-cover-input-math.md` said the caption takes attention from the lyrics
-  through the shared softmax. In the layers that read the words the caption's share is only 1-2 %, so that explanation of the neutral-caption gain is weak. The gain itself was measured
-  and stands; its cause is open.
+- **Measured.** Caption tokens get 1-2 % of cross-attention in the layers that read the words and 8 % in the last. `2026-12-22-ace-cover-input-math.md` said the caption takes attention from the lyrics through the shared
+  softmax. That explanation of the neutral-caption gain is weak. The gain itself stands; its cause is open.
 
-## Training signal
+## Training
 
-- **Measured on one example.** The gradient of the lyric-query matrix in layer 3 is mostly low rank: one direction holds 66 % of its energy, 8 hold 84 %, 64 hold 97 %. That is the reason a small
-  LoRA can work here. With more varied examples it will be less concentrated.
-- **Measured.** One song, all 24 layers, forward and backward, fits in 9.8 GB when activations are recomputed. A LoRA is practical on our GPU.
-- **From the paper.** ACE's authors used clean lyric attention as a reward in reinforcement learning. The same reward could rank our takes, or train a LoRA (**guess**).
+- **Measured on one example.** The gradient of the word-query matrix in layer 3 is concentrated: one direction holds 64 % of it, 8 hold 83 %, 64 hold 97 %. About half of that is a part all sound tokens share. It fits the idea of LoRA and does not
+  prove it: full training on code and maths needed far more directions *(source)*. LoRA's authors name a new language as a case where a small rank may fail, which matters for Russian.
+- **Read from code: the half-strength trap.** ComfyUI does not read the trainer's α, so a LoRA made with the usual α/r = 2 loads at half strength. Set strength 2.
+- **Measured.** One song, all 24 layers, forward and backward, LoRA on one matrix: 9.8 GB (16-bit), 11 GB (32-bit). A LoRA on all layers needs somewhat more; it should fit on our card.
+- **Measured.** In 16-bit arithmetic a small training step can look good or bad by rounding alone: loss changes below about 0.0001 are noise. Compare losses in 32-bit.
+- **Idea (source: image models).** Train the LoRA on ACE's slow model and load it into the fast one, so the fast model keeps its sharpness.
+- **From the report.** ACE's authors rewarded word attention that covers all words, moves forward and is strong. Our model did not get this training. They also suggest such scores for ranking takes, and their scoring code is
+  public: `acestep/core/scoring/dit_score.py`.
 
 ## Settings nobody has turned
 
@@ -66,5 +82,5 @@ list is on the front page of `parameters.md`.
 
 ## Open questions
 
-- In the traced word the reading head moves to a syllable 0.05-0.2 s after the score says it starts. Is that how the head works, or is the cover singing late? CHiAKi covers have looser note
-  starts than Awata's, so compare the two.
+- The reading head moves to a syllable 0.05-0.2 s after the score says it starts, and catches up over the steps. Is the head late, or is the cover singing late? CHiAKi covers have looser note starts than Awata's, so compare.
+- Why that stress mark, out of many? Three other tokens have even shorter vectors and are nobody's favourite.

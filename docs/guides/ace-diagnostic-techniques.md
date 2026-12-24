@@ -130,3 +130,12 @@ conditioned*.
 - Whether code disturbance on sung windows predicts cover recall across songs. If it does, it becomes a CPU preflight
   gate before GPU runs. Data so far is in `docs/research/2026-12-22-ace-cover-input-math.md`.
 - The channel-split 2×2 on jazz.
+
+## Switch a part off and make the same covers again
+
+Attention pictures show where a head looks, not whether the song needs it. `scripts/number_guide/cover_lab.py` makes the same eight takes with chosen heads off, with random heads off (always include this control), or with one word
+token's content removed; `lab_table.py` compares them seed by seed. 40 covers take half a minute, the scoring several minutes. First result: `docs/number-guide/findings.md`, *Seven heads read the lyrics*.
+
+## Which heads read the words
+
+`scripts/number_guide/trace_generator.py` saves a take's inside, `attention_heads.py` ranks all heads. Two traps: compare with the attention while *other* words are sung, and shift the score's clock to the cover's (the intro is trimmed).

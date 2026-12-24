@@ -1,6 +1,7 @@
 """One real training step on one real matrix, for the number guide's backward half. A demonstration: nothing is saved back.
 
   /home/newub/w/ComfyUI/.venv/bin/python scripts/number_guide/trace_backward.py TRACE_DIR LAYER [RANK] [ALPHA]
+Runs in 32-bit: in the 16-bit arithmetic we generate with, loss changes below about 1e-4 drown in rounding (BF16=1 to see that).
 The training pair is our own traced take (self-distillation): x0 = its final latent, with the same lyrics, caption and guide codes. We noise it
 at t, ask the generator for the velocity, take the flow-matching loss, and send the gradient back into (1) the full lyric-query matrix
 W_q of the cross-attention in LAYER and (2) LoRA factors A, B put on that matrix. Then we take one plain step on B and measure the loss again.
@@ -17,7 +18,8 @@ import comfy.model_management as mm                   # noqa: E402
 
 T = torch.load(D / "trace.pt", weights_only=False)
 model, _, _ = nodes.CheckpointLoaderSimple().load_checkpoint("ace_step_1.5_turbo_aio.safetensors")
-dec = model.model.diffusion_model.decoder.to("cuda", torch.bfloat16); dev = "cuda"; bf = torch.bfloat16
+dec = model.model.diffusion_model.decoder; dev = "cuda"; bf = torch.bfloat16 if os.environ.get("BF16") else torch.float32
+dec = dec.to(dev, bf)
 for p in dec.parameters(): p.requires_grad_(False)
 for l in dec.layers:                                  # keep only layer inputs in memory; recompute the rest on the way back
     f = l.forward; l.forward = (lambda f: lambda **kw: checkpoint(lambda: f(**kw), use_reentrant=False))(f)
@@ -40,7 +42,7 @@ def loss_at(t, train=False):
 t = 0.5; mm.soft_empty_cache(); loss, v = loss_at(t, True); v.retain_grad(); loss.backward()
 gW, gA_, gB = dW.grad.clone(), A.grad.clone(), B.grad.clone(); gv = v.grad.float()
 a, b = T["token_span"]; X = grab["x"][0]
-out = {"take": "chiA_s6", "layer": LAY, "rank": R, "alpha": ALPHA, "t": t, "loss_before": loss.item(), "W_shape": list(W.shape), "W_frob": W.norm().item(),
+out = {"take": D.name, "precision": str(bf), "loss_if_v_is_zero": float(((x1 - x0) ** 2).mean()), "x0_mean_square": float((x0 ** 2).mean()), "layer": LAY, "rank": R, "alpha": ALPHA, "t": t, "loss_before": loss.item(), "W_shape": list(W.shape), "W_frob": W.norm().item(),
        "grad_W_frob": gW.norm().item(), "grad_A_frob": gA_.norm().item(), "grad_B_frob": gB.norm().item(), "peak_gb": torch.cuda.max_memory_allocated() / 1e9,
        "check_grad_B_equals_scaled_gradW_At": float((gB - ALPHA / R * gW @ A.detach().T).norm() / gB.norm()), "check_dL_dv": float((gv - 2 * (v.detach().float() - (x1 - x0)) / v.numel()).norm() / gv.norm())}
 out["grad_W_share_by_head"] = [round(float(z), 4) for z in (gW.view(16, 128, -1) ** 2).sum((1, 2)) / (gW ** 2).sum()]; s = torch.linalg.svdvals(gW); out["grad_W_top_singular"] = s[:8].tolist(); out["grad_W_energy_in_top_r"] = {k: float((s[:k] ** 2).sum() / (s ** 2).sum()) for k in (1, 4, 8, 16, 64)}

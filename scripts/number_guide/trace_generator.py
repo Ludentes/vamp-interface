@@ -23,7 +23,8 @@ def read(p, rate=48000):                              # ffmpeg, because ComfyUI'
     return np.frombuffer(raw, np.float32).reshape(-1, 2).copy(), rate
 f16 = lambda t: t.detach().float().cpu().half()
 f32 = lambda t: t.detach().float().cpu()
-TR = {"steps": []}
+FULL = 0                                              # the step whose full-song attention is kept: the first we run
+TR = {"steps": [], "full_step": FULL}
 
 with torch.no_grad():
     model, clip, vae = nodes.CheckpointLoaderSimple().load_checkpoint(I["1"]["ckpt_name"])
@@ -70,12 +71,12 @@ with torch.no_grad():
             k = md.k_norm(md.k_proj(mem).view(B, L, 8, 128)).transpose(1, 2).float().repeat_interleave(2, dim=1)
             w = torch.softmax(q @ k.transpose(-1, -2) / 128 ** .5, -1)[0]                 # [16, T, L]
             val = md.v_proj(mem).view(B, L, 8, 128).transpose(1, 2).float().repeat_interleave(2, dim=1)
-            if len(TR["steps"]) == 2:                    # how long is the vector each head would add per token, and what it does add (all frames)
+            if len(TR["steps"]) == FULL:                    # how long is the vector each head would add per token, and what it does add (all frames)
                 TR.setdefault("val_norm", {})[i] = f16(val[0].norm(dim=-1)); TR.setdefault("head_out_norm", {})[i] = f16((w @ val[0]).norm(dim=-1).mean(-1))
             for hl, hh in ((3, 10), (2, 4)):             # raw vectors for the worked examples: a head that follows the words, one that stares
                 if i == hl: cur.setdefault("hand", {})[(hl, hh)] = {"x": f32(x[0, a:b]), "q": f32(q[0, hh, a:b]), "k": f32(k[0, hh]), "val": f32(val[0, hh]), "w": f32(w[hh, a:b]), "out": f32(w[hh, a:b] @ val[0, hh])}
             cur["xattn"][i] = f16(w[:, a:b]); cur["xq"][i] = f16(w.max(-1).values.mean(-1))
-            if len(TR["steps"]) == 2: TR.setdefault("xattn_full", {})[i] = f16(w)       # third evaluated step, all frames
+            if len(TR["steps"]) == FULL: TR.setdefault("xattn_full", {})[i] = f16(w)       # one step, all frames
         return h
     for i, l in enumerate(dec.layers):
         hooks += [l.register_forward_hook(layer_post(i), with_kwargs=True), l.cross_attn.register_forward_pre_hook(xattn_pre(i), with_kwargs=True)]
