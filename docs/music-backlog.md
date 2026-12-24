@@ -487,21 +487,16 @@ jitter is now under control (`--jitter`, off by default). Next: test whether the
 Parameter book: `docs/number-guide/parameters.md` (136 settings; ranked never-tried list and the places where our own documents disagree are at the top).
 Cheapest next tests, each on eight seeds: Heun sampler, extra steps after the same start, chunk mask 2.
 
-## Two guides on one set of songs (Kirill, 2026-12-24)
+## One guide, with an "under the hood" part (Kirill, 2026-12-24)
 
-Kirill: "I still want the full vector "voyage". So it can stay as separate doc we work on first. Then 2 depth guide. Though depth is not the right word. The audience for the music one is for people learning music
-or refreshing it or using this guide to learn how to use our software. The second one is more about math and LLMs."
+Kirill: "I still want the full vector "voyage". So it can stay as separate doc we work on first." Then: "It can (an arguably should) be one guide. Just not depth. More like under the hood part for LLM enthusiasts."
 
-**Order:** first the full number guide as a document (`docs/number-guide/`), whole path, every network. Then the interactive guides.
+**Order:** first the full number guide as a document (`docs/number-guide/`), whole path, every network. Then the interactive guide.
 
-| | Music guide | Maths guide |
-|---|---|---|
-| For | people learning music, refreshing it, or learning our software | people curious about the maths, neural networks and LLMs |
-| Question | why does this sound right, and how do I make it? | how does a network turn numbers into a sung word? |
-| Status | playground with lessons, started | made from the number guide, later |
-
-- They are **two guides, not two levels** of one: neither is the "advanced" version of the other. They share songs, the player and links between matching moments.
-- The maths guide can use the song as a way into LLMs: tokens, embeddings, attention, softmax, residuals, training and LoRA are the same ideas. Our generator is not an LLM, but it reads the caption with one (Qwen3), and ACE's
-  song planner, which we keep switched off, is one. Say clearly what is shared and what is not (noise to music against next word).
-- **First interactive piece to try:** "Where do the words live?" (seven heads off: the words vanish, the tune stays).
+- **The guide:** for people learning music, refreshing it, or learning our software. This is the playground with lessons, already started. It is complete without the other part.
+- **Under the hood:** a part of the same guide for LLM enthusiasts: how the networks turn numbers into the sung word they just heard. Made from the number guide. Optional, and not called a level or depth.
+- Same songs, same player. A lesson can link to the matching place under the hood, and back.
+- The song is a way into LLMs: tokens, embeddings, attention, softmax, residuals, training and LoRA are the same ideas. Our generator is not an LLM, but it reads the caption with one (Qwen3), and ACE's song planner, which we keep
+  switched off, is one. Say clearly what is shared and what is not (noise to music against next word).
+- **First piece to try:** "Where do the words live?" (seven heads off: the words vanish, the tune stays).
 - Audio and numbers made in advance, so no GPU for the site. Nothing goes online without Kirill's word.
