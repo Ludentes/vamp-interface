@@ -1426,14 +1426,14 @@
     "n": "1 guide"
    },
    {
-    "doc": "docs/number-guide/findings.md:13",
+    "doc": "docs/number-guide/findings.md:14",
     "match": "the finished latents are 0.98-0.995 alike",
     "number": "0.93-0.97",
     "compared": "sound correlation between jitter versions of the same seed",
     "n": "8 seeds"
    },
    {
-    "doc": "docs/number-guide/findings.md:21",
+    "doc": "docs/number-guide/findings.md:22",
     "match": "Off and seeded both gave bit-identical audio",
     "number": "bit-identical",
     "compared": "repeats after restarts",
@@ -1464,7 +1464,7 @@
   ],
   "evidence": [
    {
-    "doc": "docs/number-guide/findings.md:13",
+    "doc": "docs/number-guide/findings.md:14",
     "match": "the finished latents are 0.98-0.995 alike",
     "number": "0.98-0.995",
     "compared": "latents across jitter versions",
@@ -1672,16 +1672,23 @@
   "name": "Chunk mask",
   "plain_meaning": "A row of numbers telling ACE which frames to write anew.",
   "our_value": "1.0 everywhere (ComfyUI)",
-  "default_elsewhere": "upstream: 2.0 (auto)",
-  "range": "0, 1, 2",
+  "default_elsewhere": "1; the authors' code writes 2 into a true/false tensor, where it becomes 1",
+  "range": "0, 1",
   "set_at": "/home/newub/w/ComfyUI/comfy/ldm/ace/ace_step15.py:1137",
   "set_match": "chunk_masks = torch.ones_like(x)",
   "used_at": "/home/newub/w/ComfyUI/custom_nodes/ace_cover_control/cover_core.py:182",
   "used_match": "context = torch.cat([src, chunk_masks",
   "chosen_by": "comfyui",
-  "affects": "Unknown; the authors feed 2.0 (model decides) for a full song.",
+  "affects": "Whether the generator works at all: 2 destroys the song.",
   "interacts_with": [],
   "evidence": [
+   {
+    "doc": "docs/research/2026-12-24-ace-sampler-experiments.md:38",
+    "match": "| `mask2` | **0.00** (p .01)",
+    "number": "recall 0.00 against 0.94, SongEval 1.70 against 4.11",
+    "compared": "2 against 1",
+    "n": "8 seeds"
+   },
    {
     "doc": "exp_output/ace_cover/report.md:45",
     "match": "ComfyUI fills the chunk mask with 1.0",
@@ -1690,9 +1697,9 @@
     "n": "0"
    }
   ],
-  "how_to_use": "One seed-matched test in our node: 1.0 against 2.0.",
-  "too_far_sign": "Unknown.",
-  "status": "never_tried"
+  "how_to_use": "Keep 1. Use 0 only for parts to keep, when repaint is built.",
+  "too_far_sign": "No words and no tune.",
+  "status": "tested"
  },
  {
   "id": "caption",
@@ -1727,7 +1734,7 @@
     "n": "8 seeds"
    },
    {
-    "doc": "docs/number-guide/findings.md:50",
+    "doc": null,
     "match": "Caption tokens get 1 %",
     "number": "1-2 %",
     "compared": "share of attention in the layers that read words",
@@ -2142,10 +2149,18 @@
    "noise_start",
    "shift"
   ],
-  "evidence": [],
-  "how_to_use": "Try 16 with K scaled so the start noise stays the same.",
-  "too_far_sign": "Unknown.",
-  "status": "never_tried",
+  "evidence": [
+   {
+    "doc": "docs/research/2026-12-24-ace-sampler-experiments.md:37",
+    "match": "| `steps16` | 0.93 (p .59)",
+    "number": "recall 0.93 against 0.94, SongEval 4.06 against 4.11",
+    "compared": "16 steps against 8, same start noise",
+    "n": "8 seeds"
+   }
+  ],
+  "how_to_use": "Keep 8. More steps from the same start noise gave the same song.",
+  "too_far_sign": "Twice the work without gain.",
+  "status": "tested",
   "confirmed_in_run": "exp_output/pipeline_runs/2026-12-23-jazz/takes/chiA_s6.json: KSamplerAdvanced.steps = 8"
  },
  {
@@ -2188,10 +2203,18 @@
   "chosen_by": "authors",
   "affects": "Accuracy of each step.",
   "interacts_with": [],
-  "evidence": [],
-  "how_to_use": "Try heun: two looks per step, same number of steps.",
-  "too_far_sign": "Twice the time without gain.",
-  "status": "never_tried",
+  "evidence": [
+   {
+    "doc": "docs/research/2026-12-24-ace-sampler-experiments.md:36",
+    "match": "| `heun` | 0.93 (p .50)",
+    "number": "recall 0.93 against 0.94, SongEval 4.07 against 4.11",
+    "compared": "Heun against Euler",
+    "n": "8 seeds"
+   }
+  ],
+  "how_to_use": "Keep euler. Heun gave the same song.",
+  "too_far_sign": "Twice the work without gain.",
+  "status": "tested",
   "confirmed_in_run": "exp_output/pipeline_runs/2026-12-23-jazz/takes/chiA_s6.json: KSamplerAdvanced.sampler_name = \"euler\""
  },
  {
@@ -3104,7 +3127,7 @@
     "n": "16 seeds"
    },
    {
-    "doc": "docs/number-guide/findings.md:14",
+    "doc": "docs/number-guide/findings.md:15",
     "match": "seeds are only about 0.62 alike",
     "number": "0.62",
     "compared": "likeness of two seeds' latents",
@@ -3229,7 +3252,7 @@
   "interacts_with": [],
   "evidence": [
    {
-    "doc": "docs/number-guide/findings.md:56",
+    "doc": null,
     "match": "one direction holds 66 %",
     "number": "8 directions hold 84 %, 64 hold 97 %",
     "compared": "gradient of one lyric matrix",
@@ -3265,7 +3288,7 @@
   "interacts_with": [],
   "evidence": [
    {
-    "doc": "docs/number-guide/findings.md:40",
+    "doc": "docs/number-guide/findings.md:46",
     "match": "Small LoRA (inferred)",
     "number": "10 % of the usual size",
     "compared": "layers 2-6 only; an idea",
@@ -3374,7 +3397,7 @@
   "interacts_with": [],
   "evidence": [
    {
-    "doc": "docs/number-guide/findings.md:58",
+    "doc": null,
     "match": "fits in 9.8 GB",
     "number": "9.8 GB",
     "compared": "one song forward and back with recomputing",
@@ -3670,7 +3693,7 @@
   ],
   "evidence": [
    {
-    "doc": "docs/number-guide/findings.md:26",
+    "doc": null,
     "match": "The generator has 384 cross-attention heads",
     "number": "81 %",
     "compared": "attention of the best head on the sung word",

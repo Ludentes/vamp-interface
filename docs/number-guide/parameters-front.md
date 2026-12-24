@@ -35,16 +35,15 @@ Try the first setting, change one thing at a time, and compare eight seeds. On o
 
 In the order I would try them. All need a comparison on eight seeds, then an ear.
 
-1. **[[sampler]]: Heun instead of Euler.** One word in our workflow. It looks ahead before every step, so five steps follow the path more exactly, at about twice the time.
-2. **[[steps]]: more steps after the same start.** Our five steps jump from noise level 0.5 to 0.3 to 0.
-3. **[[chunk_mask]]: 2 instead of 1.** The authors send 2 ("decide yourself"), ComfyUI sends 1. We do not know what it changes.
-4. **[[dcw]].** A small correction after each step. The authors switch it on for our model; ComfyUI does not have it, so we run without it.
-5. **Push the words** in the seven heads that read them (see `findings.md`). Aimed at lost words.
-6. **[[repaint]].** Sing one lost line again instead of throwing the take away.
-7. **[[checkpoint]]: the larger model** with 4 billion parameters.
-8. **[[velocity_limits]].** A limit and a smoothing the authors suggest.
-9. **A small LoRA** on the word attention of layers 2-6: [[lora_targets]].
-10. **[[retake]].** Close cousins of a take you like.
+1. **[[dcw]].** A small correction after each step. The authors switch it on for our model; ComfyUI does not have it, so we run without it.
+2. **Push the words** in the seven heads that read them (see `findings.md`). Aimed at lost words.
+3. **[[repaint]].** Sing one lost line again instead of throwing the take away.
+4. **[[checkpoint]]: the larger model** with 4 billion parameters.
+5. **[[velocity_limits]].** A limit and a smoothing the authors suggest.
+6. **A small LoRA** on the word attention of layers 2-6: [[lora_targets]].
+7. **[[retake]].** Close cousins of a take you like.
+
+**Tried on 2026-12-24 and closed** (`docs/research/2026-12-24-ace-sampler-experiments.md`): the Heun [[sampler]] and twice as many [[steps]] give the same song for twice the work; [[chunk_mask]] 2 destroys the song.
 
 ## Where our own papers disagree
 

@@ -485,7 +485,7 @@ Pilot chapter: `docs/number-guide/generator.md`. Improvements found on the way a
 jitter is now under control (`--jitter`, off by default). Next: test whether the seven lyric-reading heads can warn about lost words.
 
 Parameter book: `docs/number-guide/parameters.md` (136 settings; ranked never-tried list and the places where our own documents disagree are at the top).
-Cheapest next tests, each on eight seeds: Heun sampler, extra steps after the same start, chunk mask 2.
+Heun sampler, extra steps and chunk mask 2 were tested on 2026-12-24 and closed: no gain (`docs/research/2026-12-24-ace-sampler-experiments.md`). Next candidates: DCW, word push, repaint.
 
 ## One guide, with an "under the hood" part (Kirill, 2026-12-24)
 

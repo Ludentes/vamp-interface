@@ -10,7 +10,7 @@
 ## Next steps, in order
 
 1. Kirill reads the pilot; change what does not work for them; then the other chapters by the plan.
-2. If Kirill says yes: three experiments on the Russian jazz, eight seeds each: Heun sampler, extra steps after the same start, chunk mask 2. `cover_lab.py` needs an arm for each.
+2. Next experiments, if Kirill wants: DCW, word push in the seven heads. (Heun, more steps and chunk mask 2 are done: no gain.)
 3. Lost-word alarm: compare a word with itself across takes.
 4. CHiAKi as the sung voice in the playground, and the credits page.
 

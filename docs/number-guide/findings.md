@@ -81,9 +81,15 @@ Unless a line says otherwise, a measurement is from one take of one song. *(sour
 - **From the report.** ACE's authors rewarded word attention that covers all words, moves forward and is strong. Our model did not get this training. They also suggest such scores for ranking takes, and their scoring code is
   public: `acestep/core/scoring/dit_score.py`.
 
+## Five steps are enough
+
+- **Measured** (Russian jazz, 8 seeds). The Heun sampler (9 network runs) and 16 steps from the same start (10 runs) give the same song as our 5 runs: latents 0.99 alike, words and notes the same, SongEval 0.02-0.03 lower. So sound problems
+  do not come from too few steps.
+- **Measured.** Chunk mask 2 destroys the song. The authors' code means to send it but really sends 1, as ComfyUI does. Details: `docs/research/2026-12-24-ace-sampler-experiments.md`.
+
 ## Settings nobody has turned
 
-The parameter inventory found 43 settings with no trace of a test: the sampler, the step list, the chunk mask, ACE's own per-step correction (DCW), repainting one line, and more. The ranked
+The parameter inventory found 43 settings with no trace of a test (three of them tested since): ACE's own per-step correction (DCW), repainting one line, the larger model, and more. The ranked
 list is on the front page of `parameters.md`.
 
 ## Open questions
