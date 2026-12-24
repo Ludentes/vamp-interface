@@ -3,7 +3,8 @@
 Kirill, 2026-12-24: "I want a number guide. A path of a tensor/vector so to say. A long mathematical explanation how we
 produce music involving every neural network and every math operation with rationale, logic, musical terms as well as
 potential for improvement, driving, control and training. Also backward (training) propagation logic. LoRA capability."
-Asked to brainstorm first, then plan, then write. Status: outline for discussion, nothing agreed.
+Asked to brainstorm first, then plan, then write. Status: reader and the one-word path agreed by Kirill (2026-12-24); plan in
+`docs/superpowers/plans/2026-12-24-number-guide.md`.
 
 ## Proposed idea: follow one sung word
 
@@ -63,9 +64,10 @@ Parameter counts marked * were read from our checkpoint file on 2026-12-24.
 Every number comes from our files, a saved trace or a cited source. The worked numbers are produced by a script in the repo that
 checks them, so the guide can be regenerated when a voice or setting changes. One file per station, no numbered headings.
 
-## Decisions for Kirill, one at a time
+## Decisions
 
-1. Reader and starting level. **Open.**
-2. Real traced numbers from one song (proposed), or symbols only.
-3. Form: documents only, or later also an interactive page beside the playground.
-4. English only (repo default), or Russian too.
+- **Reader: Kirill** (agreed). Codes, knows what a matrix is; every machine-learning and musical term explained at first use.
+- **One sung word, real traced numbers** (agreed). The word is «флешки» in line 1 of the Russian jazz, sung by CHiAKi, cover take
+  `chiA_s6`. Why this word (my choice): two notes a semitone apart (G4, F#4), so a small pitch error is visible; it starts off the beat, so
+  swing is visible; ф, ш and к live in the 3-8 kHz band where the drums used to bury the words; and it carries the hard «э» fix.
+- **Form** (my choice): markdown with equations and figures in `docs/number-guide/`, in English. An interactive page can come later.

@@ -1,0 +1,38 @@
+# The number guide: plan
+
+**Goal:** a mathematical guide that follows the word «флешки» from written notes to finished sound and back through training.
+**Spec:** `docs/superpowers/specs/2026-12-24-number-guide-outline.md`.
+**Where:** chapters in `docs/number-guide/`, trace scripts in `scripts/number_guide/`, tensors in `exp_output/number_guide/`
+(git-ignored; a small JSON of the quoted numbers is committed).
+
+## The word, in numbers we already have
+
+Line 1, 132 bpm. «флеш» = G4 (MIDI 67), written 13.044 beats in, 1.59 beats long; «ки» = F#4 (66), 1 beat. The vowel «э» starts at
+5.929 s, exactly on its note; «ф» starts 0.13 s earlier. The word lasts about 1.3 s: about 33 of ACE's latent frames, or 6 to 7 codes.
+
+## Order of work
+
+1. **Sources.** Read and save the papers and training code for the parts we have no notes on: the audio VAE, the vocoder, finite scalar
+   quantisation, flow matching, turbo distillation, ACE-Step 1.5's own report and trainer, LoRA, and each judge. Output: a source card each.
+2. **Trace.** Re-run take `chiA_s6` with hooks and save, for the word's time span: guide singer inputs and outputs, mix spectrum, VAE
+   latent, codes and digits, text tokens, the generator's state at each of the 5 steps, one layer's attention, the decoded audio, and
+   every judge's reading. **Check:** the traced run must reproduce the saved take, or the numbers describe a different song.
+3. **Pilot chapter: the generator.** The hardest chapter and the heart of the guide, forward and backward, including LoRA on one real
+   matrix. **Gate: Kirill reads it and says whether level, length and tone are right.** Nothing else is written before that.
+4. **Forward chapters,** in path order: score, guide singer, band and mix, VAE, codes, words and caption, judges.
+5. **Backward chapters:** chain rule on a real layer, each network's loss, where the gradient stops, what can stand in for it.
+6. **Driving and improving:** one table of every control with its measured effect, and a ranked list of ideas and training options.
+7. **Front page:** a map of the whole path, a symbol table, and a glossary of musical and machine-learning terms.
+
+## Checks
+
+- A script recomputes every worked number in a chapter from the saved trace and fails if the text disagrees.
+- Every claim about how a network was trained names a source. Anything we infer is marked as inferred.
+- Each chapter gets a fresh reviewer: one pass on the maths against the code, one pass as the reader (undefined terms, skipped steps).
+- LoRA and training results are labelled as designs until we have run them. The guide itself trains nothing.
+
+## Risks
+
+- **Trace may not reproduce the take** bit for bit on the GPU: then state the difference and trace a new take, kept as the reference.
+- **Turbo distillation may be undocumented:** then say so, and explain what the released trainer does instead.
+- **Going stale:** a setting changes, the numbers do not. The check script reruns from a new trace.
