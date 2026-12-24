@@ -55,3 +55,14 @@ trace, so they are redrawn when the trace changes. Every figure has a caption sa
 - **Trace may not reproduce the take** bit for bit on the GPU: then state the difference and trace a new take, kept as the reference.
 - **Turbo distillation may be undocumented:** then say so, and explain what the released trainer does instead.
 - **Going stale:** a setting changes, the numbers do not. The check script reruns from a new trace.
+
+## Audit of every chapter
+
+Kirill, 2026-12-24: "We have /audit-writeup skill. Let's use something similar". Each chapter goes through these passes, adapted from that skill for a teaching text:
+
+1. **Maths against code** and **a reader's read**, on the first draft, by two fresh reviewers.
+2. **Citation check:** does each source say what we say it says? Which general claims need a source or have counter-evidence?
+3. **Rework**, once, with all three reports. Every load-bearing claim gets a row in `docs/number-guide/claims.md`: a stable label (no numbers that shift), the claim, its status
+   (measured / from a source / inferred / guess), the evidence, and what would prove it wrong. A hedge in the table must also stand in the chapter's own sentence.
+4. **Adversarial review** of the reworked chapter and its claims, by a reviewer who has not seen the earlier reports: solid, soft, overstated, understated or circular.
+5. **Triage:** must fix before Kirill reads; fix by hedging; defer with a note. The number checker runs again at the end.
