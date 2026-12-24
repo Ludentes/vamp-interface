@@ -116,3 +116,15 @@ Listening: `exp_output/fundamentals_acceptance/listen_2026-12-24_new_words/`.
 - **Why English suffers more is not known.** Guesses, untested: the voice bank's English sounds; the higher tempo and shorter notes; the swing caption.
 
 **Correction to bench 1.5:** switching off the pitch reader's random noise also raised the buzz number. Nine takes scored with both versions rise by 0.7 to 1.9 dB (`results/buzz_check/`): the order of the three groups stays. So buzz numbers from 1.4 and 1.5 must not be compared, and the limit of 8, set on the old scale, now fails takes it used to pass. It needs a new limit from takes judged by ear.
+
+## Three guide voices on the new English words
+
+Kirill: "Please do". Same words, notes, settings and seeds; `scripts/voices.sh` in the run folder. Medians of 8 takes, bench 1.5; no skipped lines, holes or failed gates in any.
+
+| Guide voice | Buzz (lower = less synthetic, a hint) | Ringing, dB | Words by sound | Notes right | SongEval |
+|---|---|---|---|---|---|
+| CHiAKi plain | 9.1 | 7.2 | 0.944 | 0.881 | 4.17 |
+| CHiAKi softer | 7.8 | 7.5 | 0.933 | 0.897 | 4.19 |
+| Awata | 5.3 | 6.5 | 0.962 | 0.879 | 4.06 |
+
+The buzz order is the same as on the old words, and every Awata take is under every CHiAKi take. Words and tune hardly change. The ear decides: blind set A, B, C with seed 2 of each in `exp_output/fundamentals_acceptance/listen_2026-12-24_english_voices/`.
