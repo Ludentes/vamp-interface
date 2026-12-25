@@ -141,12 +141,13 @@ const Segment = memo(function Segment({
                   }`}
                   style={{ left: x(left), width: width(left, end), bottom: `${level * 1.625}rem` }}
                 >
+                  {/* In the corner: in the line it took the room of the word's last letter. */}
+                  {changed && (
+                    <span aria-hidden className="absolute top-0.5 right-1 z-[1] text-[0.625rem] leading-none text-changed">
+                      ◆
+                    </span>
+                  )}
                   <span data-label className="relative z-[1] line-clamp-2 text-[0.8rem] font-semibold">
-                    {changed && (
-                      <span aria-hidden className="mr-0.5 text-changed">
-                        ◆
-                      </span>
-                    )}
                     {chord.plain[lang]}
                     {changed && <span className="sr-only"> ({t.differs})</span>}
                   </span>

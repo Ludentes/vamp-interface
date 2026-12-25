@@ -210,7 +210,7 @@ export const UI = {
     better: (letter: string) => `Лучше ${letter}`,
     noDifference: "Разницы нет",
     noneOfThese: "Ничего из этого",
-    genres: { pop: "Поп", disco: "Диско", bossa: "Босанова", funk: "Фанк", reggae: "Регги", rock: "Рок" },
+    genres: { pop: "Поп", disco: "Диско", bossa: "Босса-нова", funk: "Фанк", reggae: "Регги", rock: "Рок" },
     nextQuestion: "Дальше",
     finish: "Готово",
     soundsWrong: "Что-то звучит не так",

@@ -242,9 +242,9 @@ def test_only_the_key_note_chord_is_called_home(lang):
 
 @BOTH
 def test_swing_moves_only_the_notes_between_the_beats(lang):
-    a, b = versions("swing", lang)
+    b, a = versions("swing", lang)                        # here the song as written is version B
     assert not changed(a, b) and [c["symbol"] for c in a["chords"]] == [c["symbol"] for c in b["chords"]]
-    late = 0.0440                                                                       # the voice's own delay in A
+    late = 0.0440                                                                       # the voice's own delay with swing
     for x, y in zip(a["melody"], b["melody"]):
         assert y["onset_q"] * 2 % 1 == 0
         assert abs(x["onset_q"] - y["onset_q"] - late - (0.0895 if y["onset_q"] % 1 else 0)) < 0.002
@@ -253,7 +253,7 @@ def test_swing_moves_only_the_notes_between_the_beats(lang):
 
 @BOTH
 def test_the_figure_opens_six_lines_of_the_verses_and_never_returns_without_the_motif(lang):
-    a, b = versions("motif", lang)
+    b, a = versions("motif", lang)                        # here the song as written is version B
     def figure_bars(v):
         found = []
         for i, note in enumerate(v["melody"]):
@@ -270,7 +270,7 @@ def test_the_figure_opens_six_lines_of_the_verses_and_never_returns_without_the_
 
 @BOTH
 def test_only_the_middle_part_differs_in_the_form_lesson(lang):
-    a, b = versions("form", lang)
+    b, a = versions("form", lang)                        # here the song as written is version B
     assert {bar(x) for x, _ in changed(a, b)} <= set(range(19, 27)) and not changed(a, b, "onset_q")
     outside = [[(c["onset_q"], c["symbol"]) for c in v["chords"] if not 19 <= bar(c) <= 26] for v in (a, b)]
     assert outside[0] == outside[1]
@@ -340,3 +340,16 @@ def test_the_band_onsets_sit_on_the_written_beats():
     beats = np.arange(8, 128) * 60 / SONG["bpm"]
     errors = [found[np.argmin(np.abs(found - t))] - t for t in beats]
     assert abs(np.median([e for e in errors if abs(e) < 0.06])) < 0.02
+
+
+@pytest.mark.parametrize("name", LESSONS)
+def test_the_check_does_not_name_a_version_its_button_does_not_play(name):
+    """The button under the check starts the first version, A: "play the whole song in B" would play the wrong one."""
+    check = lesson(name).get("check", {"en": "", "ru": ""})
+    assert not re.search(r"song in [BC]\b", check["en"]) and not re.search(r"песню в варианте [BC]\b", check["ru"])
+
+
+@pytest.mark.parametrize("name, plain", [("swing", "In A the two are equal"), ("motif", "In B every line of the verses starts with the same"),
+                                         ("form", "In B it moves from E minor to G major")])
+def test_the_letters_in_the_text_follow_the_order_of_the_versions(name, plain):
+    assert lesson(name)["variants"][1] == "original" and any(plain in e["text"]["en"] for e in lesson(name)["explanation"])

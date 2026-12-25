@@ -1,0 +1,11 @@
+# Progress
+- texts, scores, builders and band MIDI read for all eight lessons (dump.py, band_midi.py, levels.py)
+- open leads: phrase-ends voicing of Em6 at bar 10; blues "lost" sung with no piano chord sounding; major middle bars 19-21 band; motif B endings repeat; words A "long notes"; genre voice claim against captions
+- phrase-ends measured: under "go" version A's band has 0.2 % energy on E (home_under_word.out)
+- major-minor: middle bars 19-21 piano voicings an octave apart (band_midi)
+- blue-notes: no piano chord under "lost"; pitches of the voice right in both languages
+- swing: cymbal offbeat 41 ms after the middle in A, 0 ms in B
+- motif, form, words-tune: score facts right; three wording findings
+- genre: captions match; all three captions asked for the same voice; raw CLAP says bossa first for most takes
+- old content review read last; all its must-fix wordings are in the published texts
+- report written
