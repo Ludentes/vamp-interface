@@ -33,6 +33,15 @@ Builds the "first version" of `docs/research/2026-12-24-listeners-through-the-pl
 - The answers file stays out of git.
 - My calls, open to change: port 8300; at most 500 waiting answers in a browser.
 
+## "Help us choose"
+
+- **First questions** (Umka songs made with CHiAKi, seeds 1-8): plain or softer guide voice, our or the authors' rounding (each over a blues, a jazz song in Russian and one in English), a guide with held chords or with the voice alone (six genres). Old against new words is left out: a listener would judge the words, not the sound.
+- **Excerpts of 17 to 21 seconds**, cut at the same second between sung lines, all at -20 LUFS.
+- **An answer counts after three seconds of each recording.** Seconds heard and what the person listens on are saved with it.
+- **One person is one vote a question**, however many rounds. The repeat is no vote; it shows how steady people are.
+- The page and the file names do not tell which side is which. The key stays on the computer that makes the report.
+- Genre answers are counted as answers, not as people, and say so.
+
 ## Not in this slice
 
-Seconds listened (comes with "Help us choose", where it matters), limits per person, live takes, https.
+Limits per person, live takes, https.

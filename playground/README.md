@@ -34,6 +34,17 @@ browser, language, answers, the day. The browser keeps an answer until the serve
 Design: `../docs/superpowers/specs/2026-12-25-playground-answers-design.md`. Tests: `.venv-music/bin/python -m pytest
 playground/server/tests` from the repository's root, and `e2e/answers.spec.ts` (after `pnpm build`).
 
+## "Help us choose"
+
+```bash
+.venv-music/bin/python -m playground.pipeline.make_choose    # from the repository's root; then pnpm build
+```
+
+Blind questions at `#/choose`: three pairs, two "which genre do you hear?", and the first pair once more with its sides
+swapped. `choose/questions.json` says what is asked, with which recordings, seeds and seconds. The script cuts the excerpts, makes them
+equally loud and names them by a hash; `choose/key.json` (not in git) tells the report what each one is. Keep that file:
+without it the answers mean nothing. The front page shows the link only where answers are saved and excerpts exist.
+
 ## Pages
 
 - `#/` the lessons and a link to the song view.

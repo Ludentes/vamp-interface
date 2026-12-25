@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
+import { parseQuestions } from "../choose/session";
 import { UI } from "../i18n";
 import { loadLessons } from "../lesson/loadLessons";
 import { songIds } from "../lesson/songRef";
+import { useJson } from "../song/useJson";
 import { parseSong } from "../song/parseSong";
 import { PageTitle } from "./PageTitle";
 import { clock } from "./StepAudio";
@@ -34,8 +36,10 @@ async function load(lang: Lang): Promise<Found> {
   return { lang, lessons: await Promise.all(withSongs), lost };
 }
 
-export function Home({ lang }: { lang: Lang }) {
+export function Home({ lang, saves }: { lang: Lang; saves: boolean }) {
   const t = UI[lang];
+  // Only where answers are kept, and only if there is something to ask.
+  const questions = useJson(saves ? "choose/index.json" : "", parseQuestions);
   const [found, setFound] = useState<Found | null>(null);
   useEffect(() => {
     let stale = false;
@@ -87,6 +91,14 @@ export function Home({ lang }: { lang: Lang }) {
         <p role="alert" className="text-destructive">
           {t.lostLesson(found.lost.join(", "))}
         </p>
+      )}
+      {questions.data && (
+        <section className="flex flex-col gap-1 border-l-4 border-primary pl-4">
+          <a className="font-serif text-2xl text-primary hover:underline" href="#/choose">
+            {t.choose}
+          </a>
+          <p className="text-sm text-muted-foreground">{t.chooseHome}</p>
+        </section>
       )}
       {current !== null && (
         <p>

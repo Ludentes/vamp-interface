@@ -94,7 +94,7 @@ def test_many_at_once(site):
 def test_report_counts_people_and_their_last_answer(site):
     post(site[0], answer("aaaaaaaa1"), answer("aaaaaaaa2", answer="B sounds finished")); post(site[0], answer("aaaaaaaa3"), listener="1" * 32)
     text = report.report(site[1])
-    assert "2 people" in text and "| lesson | dominant | A sounds finished | 1 |" in text and "| lesson | dominant | B sounds finished | 1 |" in text
+    assert "2 people" in text and "| dominant | ru | A sounds finished | 1 |" in text and "| dominant | ru | B sounds finished | 1 |" in text
     assert "0" * 32 not in text
 
 

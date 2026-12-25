@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useState, useSyncExternalStore } from "react";
 import { useSavesAnswers } from "./answers";
 import { initialLang, UI } from "./i18n";
+import { Choose } from "./pages/Choose";
 import { Credits } from "./pages/Credits";
 import { Home } from "./pages/Home";
 import { Lesson } from "./pages/Lesson";
@@ -21,7 +22,7 @@ const subscribe = (onChange: () => void) => {
 export default function App() {
   const [lang, setLang] = useState<Lang>(initialLang);
   const hash = useSyncExternalStore(subscribe, () => location.hash);
-  const [, page, id] = /^#\/(lesson|song)\/([\w-]+)/.exec(hash) ?? /^#\/(credits)$/.exec(hash) ?? [];
+  const [, page, id] = /^#\/(lesson|song)\/([\w-]+)/.exec(hash) ?? /^#\/(credits|choose)$/.exec(hash) ?? [];
   const t = UI[lang];
   const saves = useSavesAnswers();
 
@@ -65,8 +66,10 @@ export default function App() {
           <SongView key={id} id={id} lang={lang} />
         ) : page === "credits" ? (
           <Credits lang={lang} />
+        ) : page === "choose" ? (
+          <Choose lang={lang} />
         ) : (
-          <Home lang={lang} />
+          <Home lang={lang} saves={saves} />
         )}
       </main>
       <footer className="flex flex-col gap-1 border-t border-border pt-2 text-sm">
