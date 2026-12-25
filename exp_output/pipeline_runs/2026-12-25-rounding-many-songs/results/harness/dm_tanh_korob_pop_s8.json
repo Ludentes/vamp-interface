@@ -1,0 +1,508 @@
+{
+ "file": "/home/newub/w/vamp-interface/exp_output/pipeline_runs/2026-12-25-rounding-many-songs/audio/dm_tanh_korob_pop_s8.flac",
+ "sha256": "69b7fabf6b6b797f48fcfeb2e630ee62b8bf962faf1ce11e774aae95e7277904",
+ "lang": "ru",
+ "lyrics": "/home/newub/w/vamp-interface/exp_output/pipeline_runs/2026-12-25-known-tunes/lyrics/korob.ru.txt",
+ "score": "/home/newub/w/vamp-interface/exp_output/pipeline_runs/2026-12-25-known-tunes/guides/korob_v_acc-none_full_score_sung.mid",
+ "version": "1.5",
+ "inputs": {
+  "audio": "69b7fabf6b6b797f48fcfeb2e630ee62b8bf962faf1ce11e774aae95e7277904",
+  "lang": "ru",
+  "lyrics": "64f8ea66556b855e367471ab22eb675c012bc1ef22caa0b16dd9043381bcf4e0",
+  "score": "7b967e0370048c073b1df839978dc6cd57adf5a6310a809b3efe39b40dc04ff2",
+  "asr": [
+   "gigaam",
+   "whisper"
+  ]
+ },
+ "dims": {
+  "structure": {
+   "duration_s": 38.4,
+   "intro_s": 3.44,
+   "outro_s": 5.66,
+   "longest_vocal_gap_s": 0.0,
+   "vocal_gaps_over_3s": 0,
+   "vocal_gap_time_over_1p5s": 0.0,
+   "vocal_time_s": 29.3,
+   "longest_dead_air_s": 1.75,
+   "leading_silence_s": 0.2,
+   "trailing_silence_s": 0.05,
+   "tail_fade_db": -19.6
+  },
+  "start": {
+   "first_vocal_s": 3.44,
+   "arc_db": [
+    -7.0,
+    -3.2,
+    0.3
+   ]
+  },
+  "register": {
+   "voiced_s": 21.5,
+   "f0_p10_midi": 60.06,
+   "f0_median_midi": 71.06,
+   "f0_p90_midi": 77.06,
+   "f0_p95_midi": 79.06,
+   "f0_p10_note": "C4",
+   "f0_median_note": "B4",
+   "f0_p90_note": "F5",
+   "f0_p95_note": "G5",
+   "f0_median_hz": 495.6,
+   "share_above_E5": 0.211,
+   "share_above_A5": 0.018
+  },
+  "room": {
+   "decay_ms": 269.4,
+   "tail_db": -11.7,
+   "phrase_ends": 1,
+   "decay_ms_early": null,
+   "decay_ms_late": 269.4,
+   "phrase_ends_late": 1,
+   "tail_db_late": -11.7,
+   "decay_late_minus_early_ms": null,
+   "profile": [
+    [
+     32.66,
+     269.4,
+     -11.73
+    ]
+   ]
+  },
+  "timbre": {
+   "hf_hnr_db": 12.83,
+   "lf_hnr_db": 19.17,
+   "flatness_4_8k": 0.0351,
+   "peak_ringing_db": 9.17,
+   "hf_ratio_db": -16.36,
+   "voiced_frames": 1744
+  },
+  "artifacts": {
+   "clicks": 1,
+   "clicks_per_min": 1.56,
+   "click_times": [
+    24.988
+   ],
+   "clipped_samples": 0
+  },
+  "intelligibility": {
+   "primary": "gigaam",
+   "word_recall": 0.828,
+   "cer": 0.104,
+   "word_recall_sound": 0.862,
+   "lost_words": [
+    "и",
+    "ситцы",
+    "зазнобушка",
+    "молодецкого",
+    "рожь"
+   ],
+   "same_sound_words": [
+    "и"
+   ],
+   "asr": {
+    "gigaam": {
+     "word_recall": 0.828,
+     "cer": 0.104,
+     "ref_words": 29,
+     "hyp_words": 30,
+     "clips_dropped": 0,
+     "clips_total": 2,
+     "device": null,
+     "hyp": "ой полна полна на коробушка есть исицы и парча пожалей май моя сосновушка молуденского плеча выйду выйду в рощу высокую там до ночки погожу как завижу черноокую все товары разложу",
+     "word_recall_sound": 0.862,
+     "lost_words": [
+      "и",
+      "ситцы",
+      "зазнобушка",
+      "молодецкого",
+      "рожь"
+     ],
+     "same_sound_words": [
+      "и"
+     ]
+    },
+    "whisper": {
+     "word_recall": 0.759,
+     "cer": 0.104,
+     "ref_words": 29,
+     "hyp_words": 31,
+     "clips_dropped": 0,
+     "clips_total": 2,
+     "device": "cuda",
+     "hyp": "ой полна полна на коробушках есть и ситцы и парча пожалей мой моя сосновушка молодежского плеча выйду выйду в рожи высокою там до ночки погожу как завишу черноокою все товары разложу",
+     "word_recall_sound": 0.759,
+     "lost_words": [
+      "коробушка",
+      "зазнобушка",
+      "молодецкого",
+      "рожь",
+      "высокую",
+      "завижу",
+      "черноокую"
+     ],
+     "same_sound_words": []
+    }
+   }
+  },
+  "completeness": {
+   "primary": "gigaam",
+   "skipped_lines": 0,
+   "garbled_lines": 0,
+   "repeated_lines": 0,
+   "line_coverage_mean": 0.95,
+   "n_lines": 8,
+   "by_asr": {
+    "gigaam": {
+     "lines": [
+      {
+       "line": 0,
+       "text": "ой полна полна коробушка",
+       "coverage": 1.0,
+       "status": "ok",
+       "time": [
+        3.19,
+        7.16
+       ]
+      },
+      {
+       "line": 1,
+       "text": "есть и ситцы и парча",
+       "coverage": 0.8,
+       "status": "ok",
+       "time": [
+        8.16,
+        11.14
+       ]
+      },
+      {
+       "line": 2,
+       "text": "пожалей моя зазнобушка",
+       "coverage": 1.0,
+       "status": "ok",
+       "time": [
+        12.13,
+        15.11
+       ]
+      },
+      {
+       "line": 3,
+       "text": "молодецкого плеча",
+       "coverage": 1.0,
+       "status": "ok",
+       "time": [
+        16.1,
+        17.1
+       ]
+      },
+      {
+       "line": 4,
+       "text": "выйду выйду в рожь высокую",
+       "coverage": 0.8,
+       "status": "ok",
+       "time": [
+        18.09,
+        22.06
+       ]
+      },
+      {
+       "line": 5,
+       "text": "там до ночки погожу",
+       "coverage": 1.0,
+       "status": "ok",
+       "time": [
+        23.06,
+        26.04
+       ]
+      },
+      {
+       "line": 6,
+       "text": "как завижу черноокую",
+       "coverage": 1.0,
+       "status": "ok",
+       "time": [
+        27.03,
+        29.02
+       ]
+      },
+      {
+       "line": 7,
+       "text": "все товары разложу",
+       "coverage": 1.0,
+       "status": "ok",
+       "time": [
+        30.01,
+        32.0
+       ]
+      }
+     ],
+     "n_lines": 8,
+     "skipped_lines": 0,
+     "garbled_lines": 0,
+     "repeated_lines": 0,
+     "repeats": [],
+     "line_coverage_mean": 0.95,
+     "unaligned_hyp_words": 3
+    },
+    "whisper": {
+     "lines": [
+      {
+       "line": 0,
+       "text": "ой полна полна коробушка",
+       "coverage": 1.0,
+       "status": "ok",
+       "time": [
+        3.19,
+        5.89
+       ]
+      },
+      {
+       "line": 1,
+       "text": "есть и ситцы и парча",
+       "coverage": 1.0,
+       "status": "ok",
+       "time": [
+        7.07,
+        9.15
+       ]
+      },
+      {
+       "line": 2,
+       "text": "пожалей моя зазнобушка",
+       "coverage": 1.0,
+       "status": "ok",
+       "time": [
+        10.73,
+        13.07
+       ]
+      },
+      {
+       "line": 3,
+       "text": "молодецкого плеча",
+       "coverage": 1.0,
+       "status": "ok",
+       "time": [
+        14.31,
+        16.25
+       ]
+      },
+      {
+       "line": 4,
+       "text": "выйду выйду в рожь высокую",
+       "coverage": 1.0,
+       "status": "ok",
+       "time": [
+        18.09,
+        20.53
+       ]
+      },
+      {
+       "line": 5,
+       "text": "там до ночки погожу",
+       "coverage": 1.0,
+       "status": "ok",
+       "time": [
+        21.63,
+        23.33
+       ]
+      },
+      {
+       "line": 6,
+       "text": "как завижу черноокую",
+       "coverage": 1.0,
+       "status": "ok",
+       "time": [
+        24.83,
+        26.99
+       ]
+      },
+      {
+       "line": 7,
+       "text": "все товары разложу",
+       "coverage": 1.0,
+       "status": "ok",
+       "time": [
+        28.89,
+        30.57
+       ]
+      }
+     ],
+     "n_lines": 8,
+     "skipped_lines": 0,
+     "garbled_lines": 0,
+     "repeated_lines": 0,
+     "repeats": [],
+     "line_coverage_mean": 1.0,
+     "unaligned_hyp_words": 2
+    }
+   }
+  },
+  "melody": {
+   "transpose_st": 0,
+   "global_offset_s": 0.0,
+   "pitch_acc_50c": 0.503,
+   "pitch_acc_50c_transp": 0.503,
+   "chroma_acc_50c": 0.583,
+   "voicing_recall": 0.743,
+   "onset_f1_100ms": 0.689,
+   "notes_right": 0.746,
+   "notes_readable": 0.985,
+   "notes_right_shuffled": 0.091,
+   "dtw_acc_transp": 0.54,
+   "dtw_chance_transp": 0.32,
+   "dtw_excess": 0.22,
+   "dtw_kappa": 0.324,
+   "dtw_off_diagonal_share": 0.09,
+   "score_notes": 68
+  }
+ },
+ "vocal_segments": [
+  [
+   3.44,
+   32.74
+  ]
+ ],
+ "gates": {
+  "checks": {
+   "intelligibility_ru": {
+    "dimension": "intelligibility",
+    "metric": "word_recall",
+    "value": 0.828,
+    "rule": ">= 0.55",
+    "tier": "provisional",
+    "pass": true
+   },
+   "no_skipped_line": {
+    "dimension": "completeness",
+    "metric": "skipped_lines",
+    "value": 0,
+    "rule": "<= 0",
+    "tier": "content",
+    "pass": true
+   },
+   "no_repeated_line": {
+    "dimension": "completeness",
+    "metric": "repeated_lines",
+    "value": 0,
+    "rule": "<= 0",
+    "tier": "content",
+    "pass": true
+   },
+   "melody_notes": {
+    "dimension": "melody",
+    "metric": "notes_right",
+    "value": 0.746,
+    "rule": ">= 0.75",
+    "tier": "gate",
+    "pass": false
+   },
+   "melody_notes_readable": {
+    "dimension": "melody",
+    "metric": "notes_readable",
+    "value": 0.985,
+    "rule": ">= 0.75",
+    "tier": "provisional",
+    "pass": true
+   },
+   "vocal_present": {
+    "dimension": "structure",
+    "metric": "vocal_time_s",
+    "value": 29.3,
+    "rule": ">= 5.0",
+    "tier": "gate",
+    "pass": true
+   },
+   "longest_vocal_gap": {
+    "dimension": "structure",
+    "metric": "longest_vocal_gap_s",
+    "value": 0.0,
+    "rule": "<= 8.0",
+    "tier": "gate",
+    "pass": true
+   },
+   "dead_air": {
+    "dimension": "structure",
+    "metric": "longest_dead_air_s",
+    "value": 1.75,
+    "rule": "<= 2.0",
+    "tier": "gate",
+    "pass": true
+   },
+   "trailing_silence": {
+    "dimension": "structure",
+    "metric": "trailing_silence_s",
+    "value": 0.05,
+    "rule": "<= 5.0",
+    "tier": "provisional",
+    "pass": true
+   },
+   "first_vocal": {
+    "dimension": "start",
+    "metric": "first_vocal_s",
+    "value": 3.44,
+    "rule": "<= 15.0",
+    "tier": "gate",
+    "pass": true
+   },
+   "register_p90": {
+    "dimension": "register",
+    "metric": "f0_p90_midi",
+    "value": 77.06,
+    "rule": "<= 76.0",
+    "tier": "provisional",
+    "pass": false
+   },
+   "reverb_decay": {
+    "dimension": "room",
+    "metric": "decay_ms",
+    "value": 269.4,
+    "rule": "<= 400.0",
+    "tier": "gate",
+    "pass": true
+   },
+   "reverb_late": {
+    "dimension": "room",
+    "metric": "decay_ms_late",
+    "value": 269.4,
+    "rule": "<= 400.0",
+    "tier": "gate",
+    "pass": true
+   },
+   "metallic_ringing": {
+    "dimension": "timbre",
+    "metric": "peak_ringing_db",
+    "value": 9.17,
+    "rule": "<= 12.0",
+    "tier": "gate",
+    "pass": true
+   },
+   "metallic_buzz": {
+    "dimension": "timbre",
+    "metric": "hf_hnr_db",
+    "value": 12.83,
+    "rule": "<= 8.0",
+    "tier": "provisional",
+    "pass": false
+   },
+   "clicks": {
+    "dimension": "artifacts",
+    "metric": "clicks",
+    "value": 1,
+    "rule": "<= 3",
+    "tier": "provisional",
+    "pass": true
+   }
+  },
+  "failed": [
+   "melody_notes",
+   "register_p90",
+   "metallic_buzz"
+  ],
+  "failed_quality": [
+   "melody_notes",
+   "register_p90",
+   "metallic_buzz"
+  ]
+ },
+ "seconds": 9.8,
+ "label": "dm_tanh_korob_pop_s8"
+}

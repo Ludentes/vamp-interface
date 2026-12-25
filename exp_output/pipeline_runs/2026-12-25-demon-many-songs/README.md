@@ -29,11 +29,10 @@ correction on, timbre from the guide. No answers were fixed before the run, and 
 - `dm_own`: the same direction, smaller for notes (5 of 6 songs), quality level.
 - **Speed:** 0.32 s a take (typical, generate and decode; recordings of 20 to 66 s).
 
-## Possible reason, not tested
+## Reason, tested the same day
 
-More notes right together with more buzz is what a start closer to the guide would give: in most of our older runs the buzz
-number rises with a later start. "The same recipe" may therefore not be the same amount of noise in both programs. If so,
-this is a trade we can also choose, not a better generator. **Next step if wanted:** our chain with K = 3 and 4 on these ten cells, and the
-amount of noise at the start read out in both programs.
+DEMON rounds the guide's codes as ACE's authors do; ComfyUI squeezes the numbers once more. With the same rounding the two
+programs keep equally many notes (`exp_output/pipeline_runs/2026-12-25-rounding-many-songs/README.md`). An earlier guess here, that DEMON starts closer to the guide, was wrong:
+both start at noise 0.8333 and take the same five steps.
 
 Not listened to yet.

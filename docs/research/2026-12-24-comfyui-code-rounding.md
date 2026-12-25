@@ -52,6 +52,11 @@ This touches every cover made in ComfyUI, stock node or ours, because both make 
 - **We do not know why the blues suffers.** Correct codes should help. Guesses, none tested: our other settings were chosen with ComfyUI's rounding in place; the blues guide sits on more extreme values; the blues guide's blue notes and slides fit the codes worse.
 - Many numbers were compared, so a single p of .02 is weak. The blues verdict rests mainly on notes and tune; the loss of words is not confirmed by the second recogniser. **Checked by a reviewer** with ACE's weights in the authors' library (`vector_quantize_pytorch` 1.27.21): same codes, silence 99.3 % against 0 %. Which version the authors trained with is unknown.
 
+## More songs, 2026-12-25
+
+Ten recordings of six other songs, eight seeds: the authors' rounding keeps about 7 points more right notes in all six (0.857 to 0.925), words level, buzz about 3 dB up.
+The same swap inside DEMON gives the same change (`exp_output/pipeline_runs/2026-12-25-rounding-many-songs/README.md`). So the blues above looks like the exception, and the decision is open again: next is a switch in our node and a blind listen.
+
 ## What to know from now on
 
 - Everything we measured about codes before today (which digits carry pitch, for example) was measured with ComfyUI's rounding.

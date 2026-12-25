@@ -19,7 +19,7 @@ I have read DEMON's code, so ours must not follow its files or structure; note w
 
 **Tried the same evening (one Russian blues, eight seeds, three settings; `exp_output/pipeline_runs/2026-12-25-demon-yardstick/README.md`):** the words survive as well as in our chain, the tune a little less (79 % of notes against 86 %),
 and a 101 s song takes 0.7 s instead of 4.0 s with the model kept loaded. So the speed below is real on our card, and Russian singing does not break. No listening yet; live control not tried.
-**Corrected by ten recordings of six other songs (`exp_output/pipeline_runs/2026-12-25-demon-many-songs/README.md`):** there DEMON keeps *more* notes than our chain in all six songs (94 % against 86 %), words are level, and the buzz number is worse in all six. A possible reason, not tested: it starts closer to the guide.
+**Corrected by ten recordings of six other songs (`exp_output/pipeline_runs/2026-12-25-demon-many-songs/README.md`):** there DEMON keeps *more* notes than our chain in all six songs (94 % against 86 %), words are level, and the buzz number is worse in all six. The reason is the rounding of the guide's codes, not the program: with the same rounding both keep about 93 % (`exp_output/pipeline_runs/2026-12-25-rounding-many-songs/README.md`).
 Our own chain needs 0.9 s a take once ComfyUI may keep the model loaded, with one setting (`exp_output/pipeline_runs/2026-12-25-resident-model/README.md`).
 
 ## In short
