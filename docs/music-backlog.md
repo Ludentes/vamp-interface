@@ -477,7 +477,7 @@ quotes. Draft and reviews: `exp_output/fundamentals_acceptance/jazz_en/`.
 
 Compared with eight theory courses and books: `docs/research/2026-12-23-missing-theory-lessons.md`. Main gap: the lessons
 start in the middle, with "home" and "key" unexplained by ear. Suggested order: home note, major or minor, phrase endings,
-swing, why a tune sticks, form, words and tune; blue notes any time (audio exists). **Chosen 2026-12-25 (Kirill: "Let's build all the lessons").** Design: `docs/superpowers/specs/2026-12-25-all-lessons-design.md`. Open: do listeners hear blue notes and the three genres as meant?
+swing, why a tune sticks, form, words and tune; blue notes any time (audio exists). **Chosen 2026-12-25 (Kirill: "Let's build all the lessons").** Design: `docs/superpowers/specs/2026-12-25-all-lessons-design.md`. Open: do listeners hear blue notes and the three genres as meant? **Built 2026-12-25 in both languages (dc7b7552): these seven and "What makes a genre?".** Not confirmed by ear: blue notes, the three genres, the phrase endings. Still to build: "Guess the word", "Make it darker" (both need listener tests first).
 
 ## The number guide (Kirill, 2026-12-24)
 
