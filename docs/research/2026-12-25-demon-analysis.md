@@ -17,6 +17,9 @@ I have read DEMON's code, so ours must not follow its files or structure; note w
 **Correction, same day:** the paper says the source sound is read once, and the first version of this document repeated it. The newer code can write new sound into the running piece
 (`write_audio`: replace or add at a given second; the form guide is refreshed too). So **our live score could feed a live ACE-Step**. How fast it is heard is not stated; to be measured in our own build.
 
+**Tried the same evening (one Russian blues, eight seeds, three settings; `exp_output/pipeline_runs/2026-12-25-demon-yardstick/README.md`):** the words survive as well as in our chain, the tune a little less (79 % of notes against 86 %),
+and a 101 s song takes 0.7 s instead of 4.0 s with the model kept loaded. So the speed below is real on our card, and Russian singing does not break. No listening yet; live control not tried.
+
 ## In short
 
 - DEMON plays **our generator (ACE-Step 1.5 turbo) live**: it keeps making new versions of a 60 s piece while the piece plays, and controls change the next versions.

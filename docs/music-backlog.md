@@ -536,3 +536,5 @@ Kirill: "I still want the full vector "voyage". So it can stay as separate doc w
 (4) CHiAKi's breath, tension and voice size one at a time; (5) playground: game "Guess the word" first, lesson "Make it darker" after. A word that passes may become a button. Get Livingstone 2010's rule table from a library.
 
 **From the dome (2026-12-25).** Read Friberg 2005 "Home conducting" and Nordin 2024 "Dream" before saying a composing orchestra for visitors is new. `docs/research/2026-12-25-dome-conductor.md`.
+
+**Our own always-loaded ACE program (2026-12-25, next step after the DEMON yardstick).** Target: a 101 s take in about 1 s, words and tune no worse than now. First check ACE-Step's licence and time our chain in parts. Then the checks (words, tune) become the slow part: 17 s a take (24 takes in 407 s). No DEMON code.
