@@ -207,6 +207,8 @@ Follows from the decision; proposed, not yet approved in detail.
 - **The first two lines** (16 seconds), not the whole song, going round.
 - **The crosses on the map follow the version that plays.** That is the thing to move by hand, besides tapping a head.
 - **Two shares for each head:** on the word while it is sung, and on the same word while other words are sung. Without the second, a dull head looks like a reader: 289 of 384 heads rest on a stress mark that happens to lie in our word.
+- **After two reviews** (`exp_output/pipeline_runs/2026-12-25-under-the-hood/reviews/`): on a phone the chosen head's two shares stay at the bottom of the screen; a head can also be chosen by layer and number; the crosses work without the sound. The page now says that the demo has the words too, that C holds the strongest other heads *of the same layers*, and that the reading heads rest on the stress mark as well.
+- **Known weak spot:** the title "Where do the words live?" hints at the answer to "What is missing in one of them?". Kept, because Kirill chose it; the reviewer's other title is "What did we switch off?".
 - **Not built:** "Next" (there is no page 2), and sending the answer to the answer server.
 
 ## Open for Kirill

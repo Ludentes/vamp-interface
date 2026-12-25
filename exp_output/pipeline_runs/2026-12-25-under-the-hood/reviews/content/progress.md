@@ -1,0 +1,4 @@
+- pass 1 started: texts, guide, findings, claims, tables, scripts read; running probe_heads.py
+- pass 1 (truth) done. Main: C is not "the strongest others" of 384, only of layers 2-6 (ranks 18, 119-147); random sevens from all 384 are as big as the reading seven (median 80.6 vs 81.7); 6 of the 7 reading heads are among the 289; stress mark is top in all 64 words for only 80 heads; English 14 % = function words
+- pass 2 (reader) done. Main: title gives the answer away; э unexplained on start page; music tokens have no stated use; demo sings the words too and the page does not say so
+- pass 3 (language) done. Report returned as the answer (not written as report.md)

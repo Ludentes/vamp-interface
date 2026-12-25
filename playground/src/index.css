@@ -235,6 +235,40 @@
     outline: 3px solid var(--changed);
     outline-offset: 0;
   }
+  /* The chosen square is also the one with the focus: a second ring says so. */
+  .head-map button:focus-visible {
+    z-index: 2;
+    outline: 3px solid var(--foreground);
+    outline-offset: 3px;
+    box-shadow: 0 0 0 3px var(--changed);
+  }
+  .head-cross {
+    display: grid;
+    place-items: center;
+    width: 70%;
+    height: 70%;
+    margin: auto;
+    background: var(--card);
+    color: var(--foreground);
+  }
+  .head-now {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  /* On a phone the answer to a tap stays in sight at the bottom while the map is on screen. */
+  @media (width < 40rem) {
+    .head-now {
+      position: sticky;
+      bottom: 0;
+      z-index: 5;
+      margin-inline: -0.5rem;
+      padding: 0.5rem;
+      background: var(--background);
+      border-top: 1px solid var(--input);
+      font-size: 0.875rem;
+    }
+  }
 
   /* The stops of a word: a line with a dot at each; the one with a page is filled. */
   .word-way {

@@ -49,11 +49,14 @@ export function HeadMap({ heads, off, lang }: { heads: Heads; off: HeadId[]; lan
                   data-off={isOff || undefined}
                   style={{
                     background: `color-mix(in srgb, var(--primary) ${Math.round((value / max) * 100)}%, var(--card))`,
-                    color: value / max > 0.45 ? "var(--primary-foreground)" : "var(--foreground)",
                   }}
                   onClick={() => setChosen(id)}
                 >
-                  {isOff && <span aria-hidden="true">×</span>}
+                  {isOff && (
+                    <span aria-hidden="true" className="head-cross">
+                      ×
+                    </span>
+                  )}
                 </button>
               );
             }),
@@ -63,7 +66,7 @@ export function HeadMap({ heads, off, lang }: { heads: Heads; off: HeadId[]; lan
           {t.mapLegend(percent(max, lang))} <span className="max-sm:hidden">{t.mapKeys}</span>
         </p>
       </div>
-      <HeadLook heads={heads} id={chosen} lang={lang} />
+      <HeadLook heads={heads} id={chosen} onChoose={setChosen} lang={lang} />
     </div>
   );
 }
@@ -84,7 +87,7 @@ export function tokenName({ kind, text, word, again }: Token, lang: Lang): strin
   }
 }
 
-function HeadLook({ heads, id, lang }: { heads: Heads; id: HeadId; lang: Lang }) {
+function HeadLook({ heads, id, onChoose, lang }: { heads: Heads; id: HeadId; onChoose: (id: HeadId) => void; lang: Lang }) {
   const t = UI[lang];
   const { top, now, other } = heads.looks[id[0] * heads.per_layer + id[1]];
   const rows = [
@@ -92,13 +95,18 @@ function HeadLook({ heads, id, lang }: { heads: Heads; id: HeadId; lang: Lang })
     { name: t.rest, value: Math.max(0, 100 - top.reduce((sum, [, v]) => sum + v, 0)) },
   ];
   return (
-    <div role="status" className="flex min-w-0 flex-1 flex-col gap-3">
-      <h3 className="font-serif text-lg">{t.head(...id)}</h3>
-      <p>
-        <strong className="tabular-nums">{percent(now, lang)}</strong> {t.nowShare}.
-        <br />
-        <strong className="tabular-nums">{percent(other, lang)}</strong> {t.otherShare}.
-      </p>
+    <section aria-label={t.head(...id)} className="flex min-w-0 flex-1 flex-col gap-3 max-sm:contents">
+      <div className="head-now">
+        <div className="flex gap-4">
+          <Pick label={t.layer} count={heads.layers} value={id[0]} onPick={(layer) => onChoose([layer, id[1]])} />
+          <Pick label={t.headWord} count={heads.per_layer} value={id[1]} onPick={(head) => onChoose([id[0], head])} />
+        </div>
+        <p>
+          <strong className="tabular-nums">{percent(now, lang)}</strong> {t.nowShare}.
+          <br />
+          <strong className="tabular-nums">{percent(other, lang)}</strong> {t.otherShare}.
+        </p>
+      </div>
       <p className="text-sm text-muted-foreground">{t.looksMost}:</p>
       <ul className="flex flex-col gap-2 text-sm">
         {rows.map(({ name, value }, i) => (
@@ -113,6 +121,24 @@ function HeadLook({ heads, id, lang }: { heads: Heads; id: HeadId; lang: Lang })
           </li>
         ))}
       </ul>
-    </div>
+    </section>
+  );
+}
+
+/** The same choice as in the map, in a size for a finger. */
+function Pick({ label, count, value, onPick }: { label: string; count: number; value: number; onPick: (n: number) => void }) {
+  return (
+    <label className="flex items-center gap-2 font-serif text-lg">
+      {label}
+      <select
+        className="h-11 rounded border border-input bg-card px-2 font-sans text-base tabular-nums"
+        value={value}
+        onChange={(event) => onPick(Number(event.target.value))}
+      >
+        {Array.from({ length: count }, (_, n) => (
+          <option key={n}>{n}</option>
+        ))}
+      </select>
+    </label>
   );
 }

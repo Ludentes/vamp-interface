@@ -31,7 +31,16 @@ for (const lang of ["en", "ru"] as const) {
     // The word alone: starts at the word and stops by itself after it.
     await page.getByRole("button", { name: t.word }).click();
     const clip = page.locator("audio").last();
-    await expect.poll(() => clip.evaluate((a: HTMLAudioElement) => !a.paused && a.currentTime > 4)).toBe(true);
+    // The first moment heard must lie at the word, not at the start of the song.
+    const first = await clip.evaluate(
+      (a: HTMLAudioElement) =>
+        new Promise<number>((done) => {
+          const look = () => (!a.paused && a.readyState > 2 ? done(a.currentTime) : requestAnimationFrame(look));
+          look();
+        }),
+    );
+    expect(first).toBeGreaterThan(3.9);
+    expect(first).toBeLessThan(4.7);
     await expect.poll(() => clip.evaluate((a: HTMLAudioElement) => a.paused)).toBe(true);
     const end = await clip.evaluate((a: HTMLAudioElement) => a.currentTime);
     expect(end).toBeGreaterThanOrEqual(5.29);
@@ -53,6 +62,13 @@ for (const lang of ["en", "ru"] as const) {
     await page.getByText(t.list).click();
     await page.getByRole("button", { name: t.show }).click();
     await expect(page.getByText(page1.check_answer[lang])).toBeVisible();
+
+    // A tap on the map is answered on the screen, also on a phone, where the list stands below it.
+    const map = page.locator(".head-map");
+    await map.evaluate((m) => window.scrollTo(0, m.getBoundingClientRect().top + window.scrollY - document.querySelector(".deck")!.clientHeight - 8));
+    await map.getByRole("button").nth(3 * 16 + 10).click();
+    await expect(page.locator(".head-now")).toBeInViewport({ ratio: 0.99 });
+    await page.screenshot({ path: `${screens}hood-map-${lang}-${width}.png` });
 
     // The arrows walk in the map and do not move the music.
     const engine = () => page.evaluate(() => (window as never as { playgroundEngine: { state: { positionQ: number } } }).playgroundEngine.state.positionQ);

@@ -30,7 +30,7 @@ Unless a line says otherwise, a measurement is from one take of one song. *(sour
 - **Measured: the song needs them, on three songs** (8 seeds each, `cover_lab.py`; tables in `exp_output/number_guide/heads_off*/results/`). The seven off: word recall 0.94 → 0.00 (Russian jazz), 0.89 → 0.03 (blues),
   0.91 → 0.14 (English); every line lost. The tune stays: notes right 87 / 84 / 88 % against 88 / 87 / 88 % normally, 89 / 87 / 87 % with seven strong others off, and 16-21 % for a shuffled tune (`tune_check.py`, repeated 2026-12-25 with the repeatable pitch reader).
   Clicks rise (1 → 6.5, 6 → 12, 2 → 8).
-- **The control had to be made fairer.** My first control, seven random heads, happened to pick weak ones (the reviewer measured 3-6 times less output than the seven). The seven strongest other heads in layers 3, 5 and 6 (5.1, 5.4,
+- **The control had to be made fairer.** My first control, seven random heads, happened to pick weak ones (the reviewer measured 3-6 times less output than the seven). The seven strongest other heads of layers 2 to 6 (5.1, 5.4,
   3.13, 6.0, 6.12, 6.1, 5.5) add at least as much, and without them recall is 0.90 / 0.89 / 0.89 (p .12, 1.0, .16). **Rule:** a control must be as big as the thing it controls.
 - **Without the words the model invents its own.** English takes came out with fluent made-up lyrics ("did i get so lost in your dream"), Russian ones with syllables. Whisper wrote nothing for the Russian jazz only because its filter
   threw the clips away, so that zero is not a second witness.
@@ -48,7 +48,7 @@ Unless a line says otherwise, a measurement is from one take of one song. *(sour
 
 ## Many other heads lean on one empty token
 
-- **Measured: layer 2 head 4.** On average 46 % of its attention (7-78 %) sits on one token, the stress mark in the first «флэ́шки», whatever is sung. 289 of the 384 heads have that token as their favourite, though most
+- **Measured: layer 2 head 4.** On average 46 % of its attention (7-78 %) sits on one token, the stress mark in the first «флэ́шки», whatever is sung. Averaged over the song, 289 of the 384 heads have that token as their favourite (six of the seven reading heads too; only 80 heads during every word), though most
   give it only 10-25 %. In the blues 300 heads favour a full stop; in English 273 favour a comma.
 - **Known elsewhere** as an attention sink: language models do this with first tokens, full stops and commas *(source)*.
 - **Tested: is the small content the cause? Only partly.** What this head could copy from the token is 0.60 long (typical 10.04; over all heads about a quarter of the typical length). When we made the token's vector normal, 264 heads

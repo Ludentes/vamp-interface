@@ -32,7 +32,7 @@ describe("HeadMap", () => {
   it("opens on the strongest head and says what it looks at", () => {
     render(<HeadMap heads={heads} off={[]} lang="en" />);
     expect(square(/^Layer 1, head 0: 80\u00a0% on the sung word$/).getAttribute("aria-pressed")).toBe("true");
-    const look = within(screen.getByRole("status"));
+    const look = within(screen.getByRole("region", { name: "Layer 1, head 0" }));
     look.getByText("“фл” in “флэшки”");
     look.getByText("the stress mark in “флэшки” (where the word comes back)");
     // Head 3 of 6: 13 + 5 on the two places, the rest elsewhere.
@@ -53,13 +53,22 @@ describe("HeadMap", () => {
     fireEvent.keyDown(square(/^Layer 0, head 0/), { key: "ArrowUp" });
     fireEvent.keyDown(square(/^Layer 0, head 0/), { key: "ArrowRight" });
     expect(document.activeElement).toBe(square(/^Layer 0, head 1/));
-    screen.getByRole("heading", { name: "Layer 0, head 1" });
+    screen.getByRole("region", { name: "Layer 0, head 1" });
+  });
+
+  it("can be chosen by layer and head as well", () => {
+    render(<HeadMap heads={heads} off={[]} lang="en" />);
+    fireEvent.change(screen.getByLabelText("Head"), { target: { value: "2" } });
+    expect(square(/^Layer 1, head 2/).getAttribute("aria-pressed")).toBe("true");
+    fireEvent.change(screen.getByLabelText("Layer"), { target: { value: "0" } });
+    screen.getByRole("region", { name: "Layer 0, head 2" });
   });
 });
 
 describe("the data and the texts of the page", () => {
   it("name every place a head can look at, in both languages", () => {
     for (const token of Object.values(data.heads.tokens)) {
+      if (token.kind === "piece" || token.kind === "stress") expect(token.word).toBeTruthy();
       for (const lang of ["en", "ru"] as const) expect(tokenName(token, lang)).not.toMatch(/undefined|^$/);
     }
   });
@@ -147,6 +156,12 @@ describe("the pages", () => {
     fireEvent.click(screen.getByRole("button", { name: "Skip to the explanation" }));
     expect(screen.getAllByRole("table")).toHaveLength(2);
     expect(document.querySelectorAll(".head-map button")).toHaveLength(384);
+    // B and C cannot be played, but their heads can still be shown.
+    const crosses = within(screen.getByRole("group", { name: "Crosses for version" }));
+    fireEvent.click(crosses.getByRole("button", { name: "C" }));
+    square(/^Layer 5, head 1: .*switched off$/);
+    fireEvent.click(crosses.getByRole("button", { name: "A" }));
+    expect(document.querySelectorAll(".head-map [data-off]")).toHaveLength(0);
   });
 
   it("without the data it says that the page could not be loaded", async () => {

@@ -1,0 +1,4 @@
+- read diff, spec, README; listed tests pass (pytest 15, tsc, vitest 11, e2e 4)
+- probe_numbers.py: export reproduces committed data; token windows match attention_heads.py. probe_audio.py: start recording is chiA_s6 (corr .999), word times apply.
+- probe_ui.mjs: e2e clip check passes with seek removed; map focus looks like selection; crosses 0 without sound; cross contrast; unmount pauses OK; no 320px overflow.
+- phone and mutation probes done; report.md written

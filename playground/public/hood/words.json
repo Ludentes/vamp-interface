@@ -34,7 +34,7 @@
       "en": "The tune",
       "ru": "Не хватает мелодии",
       "reply": {
-        "en": "By our measure the tune is still there: 87 % of the sung notes in B are the written ones, against 88 % in A. What has gone is the words.",
+        "en": "By our measure the tune is still there: 87 % of the notes sung in B are right, against 88 % in A. What has gone is the words.",
         "ru": "По нашим измерениям мелодия на месте: в B верны 87 % спетых нот, а в A 88 %. Пропали слова.",
         "claims": [
           {
@@ -53,7 +53,17 @@
       "ru": "Не хватает ритма",
       "reply": {
         "en": "By our measure the rhythm is as close to the written one as before. What has gone is the words.",
-        "ru": "По нашим измерениям ритм так же близок к записанному в нотах, как и раньше. Пропали слова."
+        "ru": "По нашим измерениям ритм так же близок к записанному в нотах, как и раньше. Пропали слова.",
+        "claims": [
+          {
+            "from": "rhythm.A",
+            "value": 70
+          },
+          {
+            "from": "rhythm.B",
+            "value": 72
+          }
+        ]
       }
     },
     {
@@ -97,7 +107,7 @@
       ]
     },
     {
-      "en": "In B we switched off 7 of them: their output is set to zero, and nothing else changes. The voice still sings our tune, but not our words.",
+      "en": "In B we switched off 7 of them: their output is set to zero, and we changed nothing else. The voice still sings our tune, but not our words.",
       "ru": "В записи B мы выключили 7 из них: вместо их ответа подставили нули, а больше ничего не меняли. Голос по-прежнему поёт нашу мелодию, но не наши слова.",
       "claims": [
         {
@@ -107,8 +117,8 @@
       ]
     },
     {
-      "en": "C is the control. There we switched off 7 other heads, and together they add even more to the song than the reading ones. The words stay.",
-      "ru": "C — контрольная запись. В ней выключены 7 других голов, и вместе они вносят в песню даже больше, чем читающие. Слова остались.",
+      "en": "C is the control: 7 other strong heads from the same layers are off. At the first step, where we measured it, they add even more than the reading ones. The words stay. So B did not lose them just because we broke something big.",
+      "ru": "C — контрольная запись: выключены 7 других сильных голов из тех же слоёв. На первом шаге, где мы это измерили, они вносят даже больше, чем читающие. Слова остались. Значит, в B они пропали не просто потому, что мы сломали что-то большое.",
       "claims": [
         {
           "from": "heads.off_count",
@@ -119,8 +129,8 @@
   ],
   "numbers": [
     {
-      "en": "One recording could be luck. So we made 8 of each, with different random starts, and did the same for two more songs. The numbers are medians.",
-      "ru": "Одна запись может быть случайностью. Поэтому мы сделали по 8 записей каждого вида, с разным случайным началом, и повторили всё ещё для двух песен. В таблицах медианы.",
+      "en": "One recording could be luck. So we made 8 of each, from 8 random starts, and did the same for two more songs. The three above share one start; their A is the clearest of its 8. The tables show medians.",
+      "ru": "Одна запись может быть случайностью. Поэтому мы сделали по 8 записей каждого варианта, с 8 разными случайными началами, и повторили всё ещё для двух песен. У трёх записей наверху начало общее, и A среди своих 8 — самая разборчивая. В таблицах медианы.",
       "claims": [
         {
           "from": "songs[0].takes",
@@ -129,7 +139,7 @@
       ]
     },
     {
-      "en": "Words heard: the share of our words that a speech recogniser wrote down. Notes on the tune: the share of sung notes that lie within half a semitone, the smallest step on a piano, of the written ones.",
+      "en": "Words heard: the share of our words that a speech recogniser wrote down. Right notes: the share of sung notes within half a semitone of the written ones (a semitone is the smallest step on a piano).",
       "ru": "Услышанные слова: доля наших слов, которые записала программа распознавания речи. Верные ноты: доля спетых нот, которые отличаются от написанных не больше чем на половину полутона, самого маленького шага на фортепиано."
     },
     {
@@ -145,8 +155,8 @@
   ],
   "map": [
     {
-      "en": "Every square is one head: 24 layers from top to bottom, 16 heads in each. The darker the square, the more of the head's attention lies on the word being sung. This is an average over the 64 words of the song. Crosses mark the heads that are off in the version you have chosen above.",
-      "ru": "Каждый квадрат — одна голова: 24 слоя сверху вниз, по 16 голов в каждом. Чем темнее квадрат, тем больше внимания голова отдаёт слову, которое сейчас поётся. Это среднее по 64 словам песни. Крестиками отмечены головы, выключенные в варианте, который выбран наверху.",
+      "en": "Every square is one head: 24 layers from top to bottom, 16 heads in each. The darker the square, the more of the head's attention lies on the word being sung. This is an average over the 64 sung words, measured in a near-twin of recording A at the first of the 5 steps. Choose B or C above, and crosses mark the heads that are off.",
+      "ru": "Каждый квадрат — одна голова: 24 слоя сверху вниз, по 16 голов в каждом. Чем темнее квадрат, тем больше внимания голова отдаёт слову, которое сейчас поётся. Это среднее по 64 спетым словам; измерено на почти точном двойнике записи A, на первом из 5 шагов. Выберите наверху B или C, и крестики отметят выключенные головы.",
       "claims": [
         {
           "from": "heads.layers",
@@ -159,22 +169,26 @@
         {
           "from": "heads.sung_words",
           "value": 64
+        },
+        {
+          "from": "heads.steps",
+          "value": 5
         }
       ]
     },
     {
-      "en": "Tap a square to see what the head looks at while «флешки» (“fleshki”, flash drives) is sung.",
-      "ru": "Нажмите на квадрат и посмотрите, куда смотрит голова, пока поётся слово «флешки»."
+      "en": "The network reads our word «флешки» (“fleshki”, flash drives) as four pieces: «фл» (fl), «э» (e), a stress mark and «шки» (shki). We spell it with «э» and mark the stress so that it is sung the right way.",
+      "ru": "Слово «флешки» нейросеть читает как четыре кусочка: «фл», «э», знак ударения и «шки». Мы пишем его через «э» и со знаком ударения, чтобы его правильно спели."
+    },
+    {
+      "en": "Tap a square to see what the head looks at while this word is sung.",
+      "ru": "Нажмите на квадрат, и увидите, на что приходится внимание головы, пока поётся это слово."
     }
   ],
   "after_map": [
     {
-      "en": "The network reads the word as four pieces: «фл», «э», a stress mark and «шки». We spell it with «э» and mark the stress so that it is sung the right way.",
-      "ru": "Слово нейросеть читает как четыре кусочка: «фл», «э», знак ударения и «шки». Мы пишем его через «э» и со знаком ударения, чтобы оно правильно спелось."
-    },
-    {
-      "en": "Do not be fooled by that stress mark. For 289 of the 384 heads it is the favourite place in the whole text, whatever is being sung. Attention has to add up to 100 %, so a head with nothing to do parks it somewhere. Language models do this too, often with the first token; it is called an attention sink. A head that reads is different: it looks at a word only while that word is sung.",
-      "ru": "Пусть этот знак ударения вас не обманет. Для 289 из 384 голов это любимое место во всём тексте, что бы ни пелось. Сумма внимания всегда равна 100 %, и голова, которой нечего делать, оставляет его где-нибудь. Так бывает и в языковых моделях, часто с первым токеном; это называют «стоком внимания» (attention sink). Читающая голова ведёт себя иначе: она смотрит на слово, только пока оно поётся.",
+      "en": "Do not be fooled by that stress mark. Averaged over the song, it is the favourite place in the whole text for 289 of the 384 heads, even for 6 of the 7 reading ones. Attention has to add up to 100 %, so a head that finds nothing useful still has to put it somewhere. Language models do this too, often with the first token; it is called an attention sink. You know a reading head by its movement: it turns to a word when that word is sung, and then moves on.",
+      "ru": "Пусть этот знак ударения вас не обманет. В среднем по песне это любимое место во всём тексте для 289 из 384 голов, даже для 6 из 7 читающих. Сумма внимания всегда равна 100 %, и если голова не нашла ничего полезного, ей всё равно нужно куда-то его деть. Так бывает и в языковых моделях, часто с первым токеном; это называют «стоком внимания» (attention sink). Читающую голову выдаёт движение: она переходит к слову, когда его поют, а потом идёт дальше.",
       "claims": [
         {
           "from": "heads.stare.heads",
@@ -183,14 +197,22 @@
         {
           "from": "heads.total",
           "value": 384
+        },
+        {
+          "from": "heads.stare.reading",
+          "value": 6
+        },
+        {
+          "from": "heads.off_count",
+          "value": 7
         }
       ]
     }
   ],
   "limits": [
     {
-      "en": "The words of the song come in through these 7 heads. The tune comes another way: from a demo of the song, sung by another program, which the network gets along with the text.",
-      "ru": "Слова песни входят через эти 7 голов. Мелодия приходит другим путём: из демозаписи, которую спела другая программа и которую нейросеть получает вместе с текстом.",
+      "en": "Without these 7 heads the words do not get in. The tune comes another way: from a demo of the song, sung by another program, which the network gets along with the text. The demo has the words too, but in B that did not help.",
+      "ru": "Без этих 7 голов слова в песню не попадают. Мелодия приходит другим путём: из демозаписи, которую спела другая программа и которую нейросеть получает вместе с текстом. Слова в демозаписи тоже есть, но в B это не помогло.",
       "claims": [
         {
           "from": "heads.off_count",
@@ -227,8 +249,8 @@
       ]
     },
     {
-      "en": "In the English song B keeps 14 % of the words. We chose the heads by watching the Russian song, and in English the list fits less well.",
-      "ru": "В английской песне в B остаётся 14 % слов. Головы мы выбрали, наблюдая за русской песней, и для английской этот список подходит хуже.",
+      "en": "In the English song B still scores 14 %. Those are mostly chance hits on small words such as “the” and “to”: the voice sings a text of its own. The list also fits English a little less well; we chose it on the Russian song.",
+      "ru": "В английской песне у B всё же 14 %. Это в основном случайные совпадения коротких слов вроде the и to: голос поёт собственный текст. К тому же для английского этот список подходит чуть хуже: мы выбрали его на русской песне.",
       "claims": [
         {
           "from": "songs[2].words.B",
@@ -249,15 +271,15 @@
   ],
   "llm": {
     "en": "In a language model the same test is called ablation: switch a part off and see what breaks. The formula of a head is the same too. The difference is where it looks: there, back at the text so far; here, across, from the sound to the words (cross-attention).",
-    "ru": "В языковых моделях такой опыт называют абляцией: выключить часть и посмотреть, что сломается. Формула у головы та же. Разница в том, куда она смотрит: там — назад, на уже написанный текст, а здесь — вбок, от звука к словам (cross-attention)."
+    "ru": "В языковых моделях такой опыт называют абляцией: выключить часть и посмотреть, что сломается. Формула у головы та же. Разница в том, куда она смотрит: там — назад, на уже написанный текст, а здесь — в другую последовательность, от звука к словам (cross-attention)."
   },
   "check": {
-    "en": "Suppose you switch off seven heads picked at random, and the words stay. Why does that prove little?",
-    "ru": "Допустим, вы выключили семь случайных голов, и слова остались. Почему это почти ничего не доказывает?"
+    "en": "At first we switched off seven random heads from the same layers, and the words stayed. Why did that prove little?",
+    "ru": "Сначала мы выключили семь случайных голов из тех же слоёв, и слова остались. Почему это почти ничего не доказывало?"
   },
   "check_answer": {
-    "en": "Because most heads add little, so there was not much to break. That was our own first mistake: our two random picks added 3 and 6 times less than the reading heads. For C we took the strongest others instead. A control has to be at least as big as the thing it is compared with.",
-    "ru": "Потому что большинство голов вносит мало, и ломаться было почти нечему. Мы сами сначала так ошиблись: две наши случайные семёрки вносили в 3 и в 6 раз меньше, чем читающие головы. Поэтому для C мы взяли самые сильные из остальных. Контроль должен быть не слабее того, с чем его сравнивают.",
+    "en": "Because our two random picks added 3 and 6 times less than the reading heads: there was not much to break. So for C we took the strongest others in these layers. A control has to be at least as big as the thing it is compared with.",
+    "ru": "Потому что две наши случайные семёрки вносили в 3 и в 6 раз меньше, чем читающие головы: ломаться было почти нечему. Поэтому для C мы взяли самые сильные из остальных голов в этих слоях. Контроль должен быть не слабее того, с чем его сравнивают.",
     "claims": [
       {
         "from": "strength.times_less[0]",

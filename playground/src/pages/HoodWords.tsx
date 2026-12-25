@@ -56,7 +56,11 @@ function Body({ page, data, lang }: { page: WordsPage; data: WordsData; lang: La
     label: revealed ? page.labels[i][lang] : undefined,
   }));
   const { heads } = data;
-  const off: HeadId[] = state.variantId === "B" || state.variantId === "C" ? heads.off[state.variantId] : [];
+  // The crosses follow the version that plays. If a sound is missing, its version cannot be chosen there, so choose by the map.
+  const deaf = state.status === "error" || state.failed.length > 0;
+  const [crossed, setCrossed] = useState("B");
+  const shown = deaf ? crossed : state.variantId;
+  const off: HeadId[] = shown === "B" || shown === "C" ? heads.off[shown] : [];
 
   return (
     <>
@@ -128,6 +132,22 @@ function Body({ page, data, lang }: { page: WordsPage; data: WordsData; lang: La
           <section className="flex flex-col gap-4">
             <h2 className="font-serif text-2xl">{t.theMap}</h2>
             <Blocks blocks={page.map} lang={lang} />
+            {deaf && (
+              <div role="group" aria-label={t.crossesFor} className="flex items-center gap-2">
+                <span>{t.crossesFor}</span>
+                {LETTERS.map((letter) => (
+                  <button
+                    key={letter}
+                    type="button"
+                    aria-pressed={crossed === letter}
+                    className="size-11 rounded border border-input bg-card font-serif aria-pressed:bg-primary aria-pressed:text-primary-foreground"
+                    onClick={() => setCrossed(letter)}
+                  >
+                    {letter}
+                  </button>
+                ))}
+              </div>
+            )}
             <HeadMap heads={heads} off={off} lang={lang} />
             <HeadList data={data} lang={lang} />
             <Blocks blocks={page.after_map} lang={lang} />

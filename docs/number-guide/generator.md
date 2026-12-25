@@ -218,7 +218,7 @@ The generator has 24 × 16 = 384 such heads. **Seven of them follow the sung wor
 
 ![Where all 384 heads look](img/all-heads.png)
 
-*What to notice, left: seven bright cells. Right: most heads give 10 to 25 % to one favourite token. For 289 of the 384 it is the same one, a stress mark.*
+*What to notice, left: seven bright cells. Right: most heads give 10 to 25 % to one favourite token. For 289 of the 384 it is, averaged over the song, the same one, a stress mark. Six of the seven reading heads are among them: they rest there too, but turn to each word while it is sung.*
 
 Looking is not proof of needing. So we switched the seven off (their answers become 0) and made the same 8 takes again, for three songs. As a control we switched off the seven *strongest other* heads in the same layers instead:
 

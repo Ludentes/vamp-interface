@@ -74,6 +74,27 @@ def test_the_songs_and_switches_are_still_what_the_number_guide_measured():
     assert shown["strength"]["C"] >= shown["strength"]["B"], "the control must be at least as strong"
 
 
+def test_what_the_sentences_say_about_clicks_rhythm_the_sink_and_the_take():
+    shown = data("words")
+    assert shown["clicks"] == hood.clicks() and shown["rhythm"] == hood.rhythm()
+    assert abs(shown["rhythm"]["A"] - shown["rhythm"]["B"]) <= 3, "the rhythm is as close as before"
+    saved = hood.read(hood.GUIDE / "chiA_s6/heads.json")["heads"]
+    favourites = [(h["layer"], h["head"]) for h in saved if h["stare_token"] == shown["heads"]["stare"]["token"]]
+    assert shown["heads"]["stare"]["heads"] == len(favourites)
+    assert shown["heads"]["stare"]["reading"] == len(set(favourites) & set(hood.READING))
+    heard = hood.of_eight("base", "intelligibility", "word_recall")
+    assert heard[hood.SEED - 1] == max(heard), "A is the clearest of its eight"
+    assert f"For {len(favourites)} of the {len(saved)}" in hood.CHAPTER.read_text(encoding="utf-8")
+    assert f"({shown['clicks']['A']:g} → {shown['clicks']['B']:g}," in (hood.CHAPTER.parent / "findings.md").read_text(encoding="utf-8")
+
+
+def test_the_committed_data_is_what_the_trace_gives():
+    if not (hood.GUIDE / "chiA_s6/trace.pt").is_file():
+        pytest.skip("no trace here (not in git)")
+    pytest.importorskip("torch")
+    assert {name: data(name) for name in PAGES} == json.loads(json.dumps({k: v for k, v in hood.numbers().items()}))
+
+
 def test_the_control_shares_no_head_with_the_reading_seven():
     off = data("words")["heads"]["off"]
     assert len(off["B"]) == len(off["C"]) == data("words")["heads"]["off_count"]

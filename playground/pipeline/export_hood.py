@@ -66,6 +66,20 @@ def songs() -> list[dict]:
     return made
 
 
+def of_eight(arm: str, dim: str, key: str) -> list[float]:
+    """One number of the test bench for each of the eight takes of the Russian jazz."""
+    return [read(GUIDE / f"heads_off/results/harness/{arm}_s{s}.json")["dims"][dim][key] for s in range(1, 9)]
+
+
+def clicks() -> dict[str, float]:
+    return {k: statistics.median(of_eight(arm, "artifacts", "clicks")) for k, arm in ARMS.items()}
+
+
+def rhythm() -> dict[str, int]:
+    """Note starts within 100 ms of the written ones (F1)."""
+    return {k: percent(statistics.median(of_eight(arm, "melody", "onset_f1_100ms"))) for k, arm in ARMS.items()}
+
+
 def switched_off() -> dict[str, list[list[int]]]:
     return {"B": [list(h) for h in READING],
             "C": sorted(read(GUIDE / "heads_off/results/arms.json")["strong7"]["heads"])}
@@ -128,7 +142,9 @@ def heads(trace: dict, saved: dict) -> dict:
     stares = [h["stare_token"] for h in saved["heads"]]
     return {"layers": layers, "per_layer": 16, "total": len(saved["heads"]), "sung_words": len(words), "share": share,
             "looks": looks, "tokens": tokens, "off": switched_off(), "off_count": len(READING),
-            "stare": {"token": ours[2], "heads": stares.count(ours[2])}}
+            "steps": len(trace["steps"]),
+            "stare": {"token": ours[2], "heads": stares.count(ours[2]),
+                      "reading": sum(h["stare_token"] == ours[2] and (h["layer"], h["head"]) in READING for h in saved["heads"])}}
 
 
 def start(trace: dict, saved: dict) -> dict:
@@ -158,9 +174,7 @@ def numbers() -> dict[str, dict]:
     saved = read(GUIDE / "chiA_s6/heads.json")
     trace = torch.load(GUIDE / "chiA_s6/trace.pt", weights_only=False)
     table = read(GUIDE / "heads_off/results/tune.json")
-    clicks = {k: statistics.median(read(GUIDE / f"heads_off/results/harness/{arm}_s{s}.json")["dims"]["artifacts"]["clicks"]
-                                   for s in range(1, 9)) for k, arm in ARMS.items()}
-    return {"words": {"songs": songs(), "heads": heads(trace, saved), "strength": strength(), "clicks": clicks,
+    return {"words": {"songs": songs(), "heads": heads(trace, saved), "strength": strength(), "clicks": clicks(), "rhythm": rhythm(),
                       "notes_with_a_pitch": percent(table["read7"]["notes_with_a_pitch"]),
                       "versions": [{"id": k, "file": f"words_{k}.m4a", "length_s": round(EXCERPT_S[1] - EXCERPT_S[0], 3)}
                                    for k in ARMS]},

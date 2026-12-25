@@ -31,7 +31,7 @@
       },
       "text": {
         "en": "Our composer puts the word on two notes, G4 and F#4. It works by rules; no network decides here.",
-        "ru": "Наша программа-композитор ставит слово на две ноты, соль и фа-диез. Она работает по правилам, нейросети здесь нет.",
+        "ru": "Наша программа-композитор кладёт слово на две ноты, соль и фа-диез. Она работает по правилам, нейросети здесь нет.",
         "claims": [
           {
             "from": "pitches[0]",
@@ -60,7 +60,7 @@
         "ru": "Музыкальные токены"
       },
       "text": {
-        "en": "The demo is squeezed into 5 codes a second, each one of 64,000. They keep the gist and lose the detail.",
+        "en": "The demo is squeezed into 5 codes a second, each one of 64,000 possible values. They keep the gist and lose the detail.",
         "ru": "Демозапись сжимается до 5 кодов в секунду, и каждый — один из 64 000. Суть остаётся, подробности теряются.",
         "claims": [
           {
@@ -80,8 +80,8 @@
         "ru": "Токены текста"
       },
       "text": {
-        "en": "The lyrics go in separately. The word is cut into 4 pieces: «фл», «э», a stress mark, «шки».",
-        "ru": "Текст песни подаётся отдельно. Слово режется на 4 кусочка: «фл», «э», знак ударения, «шки».",
+        "en": "The lyrics go in separately. We write the word as «флэ́шки», so that it is sung right. It is cut into 4 pieces: «фл» (fl), «э» (e), a stress mark, «шки» (shki).",
+        "ru": "Текст песни подаётся отдельно. Слово мы пишем как «флэ́шки», чтобы его правильно спели. Оно режется на 4 кусочка: «фл», «э», знак ударения, «шки».",
         "claims": [
           {
             "from": "piece_count",
@@ -97,8 +97,8 @@
       },
       "page": "words",
       "text": {
-        "en": "The big network, ACE-Step 1.5, starts from noise with a little of the demo mixed in and improves the whole song 5 times. Here the text meets the sound.",
-        "ru": "Большая нейросеть, ACE-Step 1.5, начинает с шума, к которому подмешано немного демозаписи, и 5 раз улучшает всю песню целиком. Здесь текст встречается со звуком.",
+        "en": "The big network, ACE-Step 1.5, starts from noise with a little of the demo mixed in. In 5 steps it turns this into the whole song, reading the music tokens and the text as it goes.",
+        "ru": "Большая нейросеть, ACE-Step 1.5, начинает с шума, к которому подмешано немного демозаписи. За 5 шагов она делает из него всю песню и на каждом шаге читает музыкальные токены и текст.",
         "claims": [
           {
             "from": "steps",
@@ -134,8 +134,8 @@
   ],
   "shared": [
     {
-      "en": "Tokens, embeddings, attention, softmax, residual connections. LoRA would work here too.",
-      "ru": "Токены, эмбеддинги, внимание, softmax, остаточные связи. LoRA здесь тоже применима."
+      "en": "Tokens, embeddings, attention, softmax, residual connections. LoRA works here too: the authors offer training for it.",
+      "ru": "Токены, эмбеддинги, внимание, softmax, остаточные связи. LoRA здесь тоже работает: авторы предлагают такое дообучение."
     },
     {
       "en": "The description of the style (“swing, walking bass…”) passes through a language model, Qwen3.",
@@ -148,8 +148,8 @@
   ],
   "different": [
     {
-      "en": "It does not write the next piece. It improves all moments of the song together, 5 times.",
-      "ru": "Она не дописывает следующий кусочек, а 5 раз улучшает все мгновения песни сразу.",
+      "en": "The music network does not write the next token. It improves all moments of the song together, in 5 steps.",
+      "ru": "Музыкальная нейросеть не дописывает следующий токен, а за 5 шагов улучшает всю песню сразу.",
       "claims": [
         {
           "from": "steps",
@@ -158,12 +158,12 @@
       ]
     },
     {
-      "en": "The lyrics take only the word table from Qwen3. After that they go through an encoder of the music network's own.",
-      "ru": "Для текста песни от Qwen3 берётся только таблица слов. Дальше его читает собственный кодировщик музыкальной нейросети."
+      "en": "The lyrics take only the embedding table from Qwen3. After that they go through an encoder of the music network's own.",
+      "ru": "Для текста песни от Qwen3 берётся только таблица эмбеддингов. Дальше его читает собственный кодировщик музыкальной нейросети."
     },
     {
-      "en": "We keep the planner switched off. The notes come from our composer.",
-      "ru": "Планировщик у нас выключен. Ноты пишет наша программа-композитор."
+      "en": "We keep the planner switched off: our music tokens come from the demo.",
+      "ru": "Планировщик у нас выключен: музыкальные токены берутся из демозаписи."
     }
   ]
 }
