@@ -537,4 +537,6 @@ Kirill: "I still want the full vector "voyage". So it can stay as separate doc w
 
 **From the dome (2026-12-25).** Read Friberg 2005 "Home conducting" and Nordin 2024 "Dream" before saying a composing orchestra for visitors is new. `docs/research/2026-12-25-dome-conductor.md`.
 
-**Our own always-loaded ACE program (2026-12-25, next step after the DEMON yardstick).** Target: a 101 s take in about 1 s, words and tune no worse than now. First check ACE-Step's licence and time our chain in parts. Then the checks (words, tune) become the slow part: 17 s a take (24 takes in 407 s). No DEMON code.
+**Always-loaded ACE: done with a setting, no program needed (2026-12-25).** ComfyUI without `--cache-none` makes a 101 s take in 0.9 s, sample for sample as before (72 of 72 takes); 2.6 GB program memory, 6.8 GB on the card. Left over: (1) build the voice without the parts a voice-only guide throws away, about 111 s down to 45 s (guess from the parts); (2) make the singing program use the graphics card; (3) a small quick check for live takes. `exp_output/pipeline_runs/2026-12-25-resident-model/README.md`.
+
+**One table of all recordings (Kirill, 2026-12-25: "Our general one test approach is wrong").** `scripts/music_catalog.py`: every take with settings, scores and listening notes; grows down (takes) and across (measures). Verdicts from one song are only hints from now on: compare over songs, `compare` counts songs, not seeds. How to use: `docs/guides/music-recordings-table.md`.

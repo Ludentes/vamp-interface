@@ -71,6 +71,12 @@ not enumerated). Sizes / row counts are 2026-04-30 snapshots.
 |---|---|---|
 | `models/blendshape_nmf/calibration_table.parquet` | 576 | Per-(atom, axis, base) calibration: slope, r², monotonicity, usability flag. Drives "is this prompt-pair clean enough to publish?" gating. |
 
+## Music
+
+| Path | Rows | What it is |
+|---|---|---|
+| `exp_output/music_catalog/recordings.parquet` | 2,127 (2026-12-25) | One row per recording: settings, bench scores, listening notes. Built by `scripts/music_catalog.py`; how to use: `docs/guides/music-recordings-table.md`. |
+
 ## Test fixtures
 
 | Path | Rows | What it is |
