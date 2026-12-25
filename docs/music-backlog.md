@@ -515,4 +515,6 @@ Kirill: "I still want the full vector "voyage". So it can stay as separate doc w
 
 **Many listeners through the playground (Kirill, 2026-12-24).** Give it to different people; answers save and report themselves. Proposal: `docs/research/2026-12-24-listeners-through-the-playground.md`. It will run on the office network, GPU boxes make takes ahead. Not built.
 
+**Genres in the playground (2026-12-25, proposal).** No redesign: add a "which genre do you hear?" question type to "Help us choose", and later one lesson, "What makes a genre?". Waits for Kirill's answers on the genre scan. `docs/research/2026-12-25-playground-and-genres.md`.
+
 **First jingle (2026-12-25).** 15 s, Russian, made by hand; three takes wait for Kirill's ear. Words are heard worse than in full songs; «музей» is weak in every version. Next, after the verdict: a two-line jingle form in the composer, other ideas for the same brief, a version without singing, a 2-3 s logo. `docs/research/2026-12-25-first-jingle.md`.

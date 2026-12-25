@@ -390,6 +390,7 @@ CLAUDE.md for now.)
 
 - **Genre scan (2026-12-25, `2026-12-25-genre-scan.md`):** one even-eighth tune in six genres by caption only: words 0.86-1.00,
   notes 0.82-0.88; the guide thins the band; genre waits for the ear (CLAP judge is weak).
+- **Genres in the playground (2026-12-25, `2026-12-25-playground-and-genres.md`):** proposal: a genre question for listeners and one lesson, no redesign.
 - **Wider genres (2026-12-25, `2026-12-25-wider-genres.md`):** composer ready, band patterns and listening are per genre;
   bossa, waltz, pop, disco and funk are cheapest. Proposed first: a genre scan with a voice-only guide (untested).
 - **Theory gaps and new genres (2026-12-22, `2026-12-22-theory-gaps-and-new-genres.md`):** the theory left is voice
