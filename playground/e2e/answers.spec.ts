@@ -48,6 +48,20 @@ test("a lesson's answer is saved, and one given while the server is away arrives
   await expect.poll(report).toContain(`| dominant | en | ${second} | 1 |`);
   expect(report()).toContain("1 person answered");
   expect(report()).not.toContain(`| ${first} |`);
+
+  // A place in the song: the bar the lesson starts on, not the start of the file.
+  await page.getByRole("button", { name: "Something sounds wrong" }).click();
+  await page.getByRole("button", { name: "Wrong word" }).click();
+  await expect(page.getByText("the place is noted")).toBeVisible();
+  await expect.poll(report).toMatch(/\| song\/umka-jazz-en \| original \| [01]:\d\d \| 1 \| word 1 \|/);
+  expect(await faults(page)).toEqual([]);
+
+  await page.goto(`http://127.0.0.1:${port}/#/song/umka-jazz-en`);
+  await page.getByRole("button", { name: /^Listen: / }).first().click();
+  await page.getByRole("button", { name: "Something sounds wrong" }).first().click();
+  expect(await faults(page)).toEqual([]);
+  await page.getByRole("button", { name: "It trembles" }).click();
+  await expect.poll(report).toMatch(/\| songs\/umka-jazz-en\/steps\/\w+\.m4a \|/);
 });
 
 const WORDS = {

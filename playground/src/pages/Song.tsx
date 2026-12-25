@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { SoundsWrong } from "../answers/SoundsWrong";
 import { UI } from "../i18n";
 import { PageTitle } from "./PageTitle";
 import { StepAudio } from "./StepAudio";
@@ -115,6 +116,7 @@ function SongBody({ song, id, lang }: { song: Song; id: string; lang: Lang }) {
         </h2>
         <PlayerNotices state={state} versions={versions} lang={lang} />
         <Deck engine={engine} state={state} song={song} versions={versions} lang={lang} />
+        <SoundsWrong lang={lang} place={() => ({ what: `song/${id}`, version: state.variantId, second: (state.positionQ * 60) / song.bpm })} />
         <NowChord chord={chord} names={names} toggle={toggleNames} lang={lang} />
         <ScoreStrip song={song} variant={current} others={others} positionQ={state.positionQ} anchorQ={0} names={names} lang={lang} />
         <ScoreLegend variant={current} others={others} onScreen={chordsOnPage(song, current, state.positionQ, 0)} compared={compared} lang={lang} />

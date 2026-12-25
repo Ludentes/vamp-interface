@@ -65,6 +65,31 @@ def genres(rows: list, key: dict) -> tuple[list[str], int]:
     return table(["Genre we asked for", "Made with", "Recognised", "Heard as"], out), unknown
 
 
+NEAR_S = 3        # marks this close to the one before are one place: people tap a little late, each in their own time
+
+
+def places(rows: list, key: dict) -> list[str]:
+    marks = defaultdict(list)
+    for listener, what, fault, detail in rows:
+        k = key.get(what.removeprefix("excerpt/"))
+        name = f"{k.get('song') or k.get('genre')}, {', '.join(k['sides'].values()) or k.get('guide')} ({what.removeprefix('excerpt/')})" if k else what
+        marks[name, detail.get("version") or "-"].append((float(detail.get("second") or 0), listener, fault))
+    out = []
+    for (name, version), found in marks.items():
+        groups: list[list] = []
+        for mark in sorted(found):
+            if groups and mark[0] - groups[-1][-1][0] <= NEAR_S:
+                groups[-1].append(mark)
+            else:
+                groups.append([mark])
+        clock = lambda s: f"{int(s) // 60}:{int(s) % 60:02d}"
+        for g in groups:
+            first, last = clock(g[0][0]), clock(g[-1][0])
+            said = Counter(fault for _, fault in {(who, fault) for _, who, fault in g})
+            out.append((name, version, first if first == last else f"{first}-{last}", len({who for _, who, _ in g}), ", ".join(f"{f} {n}" for f, n in said.most_common())))
+    return table(["Recording", "Version", "Place", "People", "What"], sorted(out, key=lambda r: (-r[3], r)))
+
+
 def report(db: Path, key_file: Path = HERE.parent / "choose/key.json") -> str:
     if not Path(db).exists():
         raise SystemExit(f"no answers yet: {db}")
@@ -76,6 +101,7 @@ def report(db: Path, key_file: Path = HERE.parent / "choose/key.json") -> str:
                            group by question, lang, answer order by question, lang, votes desc, answer""").fetchall()
     get = lambda kind: [(who, q, a, json.loads(d)) for who, q, a, d in c.execute("select listener, question, answer, detail from answers where kind = ? order by n", (kind,))]
     pair_rows, genre_rows = get("pair"), get("genre")
+    marks = get("fault")
     c.close()
     out, lost = [f"{people} {'person' if people == 1 else 'people'} answered.", ""], 0
     if pair_rows:
@@ -84,6 +110,8 @@ def report(db: Path, key_file: Path = HERE.parent / "choose/key.json") -> str:
     if genre_rows:
         part, n = genres(genre_rows, key); lost += n
         out += ["Which genre do you hear (answers, not people)", "", *part]
+    if marks:
+        out += ["Something sounds wrong", "", *places(marks, key)]
     if lessons:
         out += ["Lessons", "", *table(["Lesson", "Page in", "Answer", "People"], lessons)]
     if lost:

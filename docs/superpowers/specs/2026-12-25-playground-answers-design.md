@@ -42,6 +42,12 @@ Builds the "first version" of `docs/research/2026-12-24-listeners-through-the-pl
 - The page and the file names do not tell which side is which. The key stays on the computer that makes the report.
 - Genre answers are counted as answers, not as people, and say so.
 
+## "Something sounds wrong"
+
+- In every player: lessons, the song page, each step's recording, the blind questions. Only where answers are saved.
+- The first tap keeps recording, version and second; the second tap says what it was: trembles, wrong word, wrong note, noise, something else. "Wrong note" is my addition to the plan.
+- The report joins marks at most three seconds apart into one place and counts people, not taps.
+
 ## Not in this slice
 
 Limits per person, live takes, https.

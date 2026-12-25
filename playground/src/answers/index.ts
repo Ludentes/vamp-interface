@@ -8,7 +8,10 @@ export const outbox = createOutbox({
 
 const RETRY_MS = 30_000;
 
-/** Keeps sending what waits while the site is open; true once it is known that this site saves answers. */
+/** True once it is known that this site saves answers. */
+export const useSaves = () => useSyncExternalStore(outbox.subscribe, outbox.saves);
+
+/** Once for the whole site: keeps sending what waits while the site is open; true once it is known that this site saves answers. */
 export function useSavesAnswers(): boolean {
   useEffect(() => {
     const flush = () => void outbox.flush();
@@ -22,5 +25,5 @@ export function useSavesAnswers(): boolean {
       clearInterval(timer);
     };
   }, []);
-  return useSyncExternalStore(outbox.subscribe, outbox.saves);
+  return useSaves();
 }

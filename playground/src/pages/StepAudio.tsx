@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { SoundsWrong } from "../answers/SoundsWrong";
 import { UI } from "../i18n";
 import type { Lang } from "../types";
 
@@ -79,6 +80,8 @@ export function StepAudio({
         />
       </div>
       <span className="text-xs tabular-nums text-muted-foreground">{time}</span>
+      {/* Only once it has been heard, or a page of steps would be a page of these. */}
+      {(playing || at > 0) && <SoundsWrong lang={lang} place={() => ({ what: src, second: ref.current?.currentTime ?? at })} />}
       {failed && (
         <p role="alert" className="text-sm text-destructive">
           {t.audioFailed}

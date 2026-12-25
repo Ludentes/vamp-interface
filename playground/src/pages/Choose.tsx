@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { outbox, useSavesAnswers } from "../answers";
+import { outbox, useSaves } from "../answers";
+import { SoundsWrong } from "../answers/SoundsWrong";
 import { makeSession, parseQuestions, type Item, type Questions } from "../choose/session";
 import { UI } from "../i18n";
 import { useJson } from "../song/useJson";
@@ -15,7 +16,7 @@ const ENOUGH_S = 3;
 
 export function Choose({ lang }: { lang: Lang }) {
   const t = UI[lang];
-  const saves = useSavesAnswers();
+  const saves = useSaves();
   const list = useJson(saves ? "choose/index.json" : "", parseQuestions);
   if (!saves || list.failed) {
     return (
@@ -168,6 +169,7 @@ function Question({
           <Button variant="outline" className="h-11 min-w-28 self-start rounded-full" onClick={() => (playing ? pause() : play(current))}>
             {playing ? t.pause : t.play}
           </Button>
+          <SoundsWrong lang={lang} place={() => ({ what: `excerpt/${takes[current]}`, second: audio[current].ref.current?.currentTime ?? 0 })} />
           <p className="prose-line text-muted-foreground">
             {item.kind === "pair" ? t.switchFreely : t.listenGenre} {!enough && (item.kind === "pair" ? t.hearBothFirst : t.hearFirst)}
           </p>

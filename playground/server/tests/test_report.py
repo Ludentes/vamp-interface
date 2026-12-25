@@ -43,3 +43,16 @@ def test_genres_are_counted_by_guide(site, tmp_path):
 def test_answers_without_a_key_are_told(site, tmp_path):
     post(site[0], pair("xx", "yy", "xx"))
     assert "1 answers are about recordings that the key does not know" in text(site, tmp_path)
+
+
+def fault(what, word, second, version=None):
+    return answer(f"eeeeee{next(n):04d}", kind="fault", question=what, answer=word, detail={"second": second, "version": version})
+
+
+def test_marked_places_are_grouped_and_count_people(site, tmp_path):
+    for who, second in (("1", 21.0), ("1", 21.4), ("2", 22.6), ("3", 40.0)):
+        post(site[0], fault("song/umka", "trembles", second, "original"), listener=who * 32)
+    post(site[0], fault("excerpt/p1", "word", 5), listener="1" * 32)
+    t = text(site, tmp_path)
+    assert "| song/umka | original | 0:21-0:22 | 2 | trembles 2 |" in t and "| song/umka | original | 0:40 | 1 | trembles 1 |" in t
+    assert t.index("0:21-0:22") < t.index("0:40") and "| blues, plain (p1) | - | 0:05 | 1 | word 1 |" in t

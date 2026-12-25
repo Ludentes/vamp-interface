@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { outbox } from "../answers";
+import { SoundsWrong } from "../answers/SoundsWrong";
 import { UI } from "../i18n";
 import { PageTitle } from "./PageTitle";
 import { NowChord, useChordNames } from "../score/ChordNames";
@@ -140,6 +141,7 @@ function LessonBody({
             {whole ? t.backToFocus(firstBar, lastBar) : t.wholeSong}
           </button>
         </div>
+        <SoundsWrong lang={lang} place={() => ({ what: `song/${songId}`, version: state.variantId, second: (state.positionQ * 60) / song.bpm })} />
         <Volumes volume={volume} setVolume={setVolume} lang={lang} />
         <p className="hidden text-xs text-muted-foreground sm:block">{t.keys}</p>
       </div>
