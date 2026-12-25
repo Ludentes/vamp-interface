@@ -388,6 +388,8 @@ CLAUDE.md for now.)
 
 **Product idea (2026-12-22)** (`2026-12-22-music-theory-playground-idea.md`): an interactive music-theory playground on the composing pipeline — every stage's choice explained and editable, any intermediary rendered, one-change A/B on a whole song; not designed yet.
 
+- **Wider genres (2026-12-25, `2026-12-25-wider-genres.md`):** composer ready, band patterns and listening are per genre;
+  bossa, waltz, pop, disco and funk are cheapest. Proposed first: a genre scan with a voice-only guide (untested).
 - **Theory gaps and new genres (2026-12-22, `2026-12-22-theory-gaps-and-new-genres.md`):** the theory left is voice
   types, instrumental sections, dynamics, modulation within a section, melody craft and an ACE line-density gate.
   Estimates: trance 2–3 days for a vocal song, metal 3–4 days plus a male range, hip-hop about 1 week plus a
