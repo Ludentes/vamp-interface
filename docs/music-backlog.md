@@ -529,3 +529,5 @@ Kirill: "I still want the full vector "voyage". So it can stay as separate doc w
 
 **From the DEMON reading (2026-12-25, `docs/research/2026-12-25-demon-analysis.md`), not started:** (1) time one ACE take in parts; if loading dominates, a small program that keeps ACE loaded; (2) DEMON trial with one Russian guide: do words and tune survive (needs Kirill's yes: 18 GB download, 40 GB disk);
 (3) freedom per moment of the song, morph between two takes; (4) style directions: find the style layers of ACE 1.5, push "brighter" against a random direction; (5) DreamVAE for quick sketches.
+
+**Famous tunes (2026-12-25):** made and ranked, blind set waits for Kirill. Ideas from it: speed up the checks (10 s a take); test whether quick syllables or old words cost Korobeiniki its words.

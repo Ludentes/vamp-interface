@@ -1,0 +1,426 @@
+{
+ "file": "/home/newub/w/vamp-interface/exp_output/pipeline_runs/2026-12-25-known-tunes/audio/cover/auld_pop_s4_00001.flac",
+ "sha256": "339d61785ac7d86110dc37447cc60701320409657a51f8c96e448aca9fb93269",
+ "lang": "en",
+ "lyrics": "/home/newub/w/vamp-interface/exp_output/pipeline_runs/2026-12-25-known-tunes/lyrics/auld.en.txt",
+ "score": "/home/newub/w/vamp-interface/exp_output/pipeline_runs/2026-12-25-known-tunes/guides/auld_v_acc-none_full_score_sung.mid",
+ "version": "1.5",
+ "inputs": {
+  "audio": "339d61785ac7d86110dc37447cc60701320409657a51f8c96e448aca9fb93269",
+  "lang": "en",
+  "lyrics": "52f8220fe0e37b16e4834320d83a0838e47bb4bfeb824816b80b9297da650c49",
+  "score": "98d70f15a17e92b3c76c764f7b288d137c2d4e8b401e71ebc442a82d2008645c",
+  "asr": [
+   "whisper"
+  ]
+ },
+ "dims": {
+  "structure": {
+   "duration_s": 48.4,
+   "intro_s": 3.78,
+   "outro_s": 8.4,
+   "longest_vocal_gap_s": 1.12,
+   "vocal_gaps_over_3s": 0,
+   "vocal_gap_time_over_1p5s": 0.0,
+   "vocal_time_s": 35.1,
+   "longest_dead_air_s": 0.85,
+   "leading_silence_s": 0.4,
+   "trailing_silence_s": 0.05,
+   "tail_fade_db": -14.2
+  },
+  "start": {
+   "first_vocal_s": 3.78,
+   "start_mix_rel_db_30": -2.39,
+   "arc_db": [
+    -5.1,
+    -2.5,
+    -0.6,
+    -0.5
+   ],
+   "start_onset_ratio_30": 1.648
+  },
+  "register": {
+   "voiced_s": 30.72,
+   "f0_p10_midi": 65.86,
+   "f0_median_midi": 71.06,
+   "f0_p90_midi": 78.06,
+   "f0_p95_midi": 78.06,
+   "f0_p10_note": "F#4",
+   "f0_median_note": "B4",
+   "f0_p90_note": "F#5",
+   "f0_p95_note": "F#5",
+   "f0_median_hz": 495.6,
+   "share_above_E5": 0.261,
+   "share_above_A5": 0.0
+  },
+  "room": {
+   "decay_ms": 468.9,
+   "tail_db": -18.7,
+   "phrase_ends": 2,
+   "decay_ms_early": 114.7,
+   "decay_ms_late": 823.1,
+   "phrase_ends_late": 1,
+   "tail_db_late": -17.8,
+   "decay_late_minus_early_ms": 708.4,
+   "profile": [
+    [
+     21.05,
+     114.7,
+     -19.62
+    ],
+    [
+     39.66,
+     823.1,
+     -17.82
+    ]
+   ]
+  },
+  "timbre": {
+   "hf_hnr_db": 12.05,
+   "lf_hnr_db": 26.13,
+   "flatness_4_8k": 0.0405,
+   "peak_ringing_db": 13.75,
+   "hf_ratio_db": -21.53,
+   "voiced_frames": 2582
+  },
+  "artifacts": {
+   "clicks": 0,
+   "clicks_per_min": 0.0,
+   "click_times": [],
+   "clipped_samples": 0
+  },
+  "intelligibility": {
+   "primary": "whisper",
+   "word_recall": 0.825,
+   "cer": 0.066,
+   "word_recall_sound": 0.825,
+   "lost_words": [
+    "auld",
+    "and",
+    "auld",
+    "auld",
+    "lang",
+    "syne",
+    "yet"
+   ],
+   "same_sound_words": [],
+   "asr": {
+    "whisper": {
+     "word_recall": 0.825,
+     "cer": 0.066,
+     "ref_words": 40,
+     "hyp_words": 40,
+     "clips_dropped": 0,
+     "clips_total": 2,
+     "device": "cuda",
+     "hyp": "should old acquaintance be forgot and never brought to mind should old acquaintance be forgot an old blank sign for auld lang syne my dear for auld lang syne well take a cup of kindness yeah for auld lang syne",
+     "word_recall_sound": 0.825,
+     "lost_words": [
+      "auld",
+      "and",
+      "auld",
+      "auld",
+      "lang",
+      "syne",
+      "yet"
+     ],
+     "same_sound_words": []
+    }
+   }
+  },
+  "completeness": {
+   "primary": "whisper",
+   "skipped_lines": 1,
+   "garbled_lines": 0,
+   "repeated_lines": 0,
+   "line_coverage_mean": 0.838,
+   "n_lines": 8,
+   "by_asr": {
+    "whisper": {
+     "lines": [
+      {
+       "line": 0,
+       "text": "should auld acquaintance be forgot",
+       "coverage": 0.8,
+       "status": "ok",
+       "time": [
+        3.53,
+        6.91
+       ]
+      },
+      {
+       "line": 1,
+       "text": "and never brought to mind",
+       "coverage": 1.0,
+       "status": "ok",
+       "time": [
+        8.35,
+        11.03
+       ]
+      },
+      {
+       "line": 2,
+       "text": "should auld acquaintance be forgot",
+       "coverage": 0.8,
+       "status": "ok",
+       "time": [
+        12.57,
+        16.25
+       ]
+      },
+      {
+       "line": 3,
+       "text": "and auld lang syne",
+       "coverage": 0.25,
+       "status": "skipped",
+       "time": [
+        18.67,
+        18.67
+       ]
+      },
+      {
+       "line": 4,
+       "text": "for auld lang syne my dear",
+       "coverage": 1.0,
+       "status": "ok",
+       "time": [
+        22.02,
+        26.32
+       ]
+      },
+      {
+       "line": 5,
+       "text": "for auld lang syne",
+       "coverage": 1.0,
+       "status": "ok",
+       "time": [
+        26.88,
+        29.06
+       ]
+      },
+      {
+       "line": 6,
+       "text": "well take a cup of kindness yet",
+       "coverage": 0.857,
+       "status": "ok",
+       "time": [
+        31.4,
+        34.4
+       ]
+      },
+      {
+       "line": 7,
+       "text": "for auld lang syne",
+       "coverage": 1.0,
+       "status": "ok",
+       "time": [
+        35.98,
+        38.18
+       ]
+      }
+     ],
+     "n_lines": 8,
+     "skipped_lines": 1,
+     "garbled_lines": 0,
+     "repeated_lines": 0,
+     "repeats": [],
+     "line_coverage_mean": 0.838,
+     "unaligned_hyp_words": 6
+    }
+   }
+  },
+  "melody": {
+   "transpose_st": 0,
+   "global_offset_s": 0.0,
+   "pitch_acc_50c": 0.706,
+   "pitch_acc_50c_transp": 0.706,
+   "chroma_acc_50c": 0.708,
+   "voicing_recall": 0.866,
+   "onset_f1_100ms": 0.652,
+   "notes_right": 0.911,
+   "notes_readable": 1.0,
+   "notes_right_shuffled": 0.161,
+   "dtw_acc_transp": 0.831,
+   "dtw_chance_transp": 0.523,
+   "dtw_excess": 0.308,
+   "dtw_kappa": 0.646,
+   "dtw_off_diagonal_share": 0.165,
+   "score_notes": 56
+  },
+  "aesthetics": {
+   "songeval": {
+    "Coherence": 4.0647,
+    "Musicality": 3.9827,
+    "Memorability": 4.0247,
+    "Clarity": 3.9016,
+    "Naturalness": 3.9252,
+    "mean": 3.9798
+   },
+   "audiobox": {
+    "CE": 7.337,
+    "CU": 7.905,
+    "PC": 5.212,
+    "PQ": 8.272
+   }
+  }
+ },
+ "vocal_segments": [
+  [
+   3.78,
+   21.15
+  ],
+  [
+   22.27,
+   40.0
+  ]
+ ],
+ "gates": {
+  "checks": {
+   "intelligibility_en": {
+    "dimension": "intelligibility",
+    "metric": "word_recall",
+    "value": 0.825,
+    "rule": ">= 0.7",
+    "tier": "gate",
+    "pass": true
+   },
+   "no_skipped_line": {
+    "dimension": "completeness",
+    "metric": "skipped_lines",
+    "value": 1,
+    "rule": "<= 0",
+    "tier": "content",
+    "pass": false
+   },
+   "no_repeated_line": {
+    "dimension": "completeness",
+    "metric": "repeated_lines",
+    "value": 0,
+    "rule": "<= 0",
+    "tier": "content",
+    "pass": true
+   },
+   "melody_notes": {
+    "dimension": "melody",
+    "metric": "notes_right",
+    "value": 0.911,
+    "rule": ">= 0.75",
+    "tier": "gate",
+    "pass": true
+   },
+   "melody_notes_readable": {
+    "dimension": "melody",
+    "metric": "notes_readable",
+    "value": 1.0,
+    "rule": ">= 0.75",
+    "tier": "provisional",
+    "pass": true
+   },
+   "vocal_present": {
+    "dimension": "structure",
+    "metric": "vocal_time_s",
+    "value": 35.1,
+    "rule": ">= 5.0",
+    "tier": "gate",
+    "pass": true
+   },
+   "longest_vocal_gap": {
+    "dimension": "structure",
+    "metric": "longest_vocal_gap_s",
+    "value": 1.12,
+    "rule": "<= 8.0",
+    "tier": "gate",
+    "pass": true
+   },
+   "dead_air": {
+    "dimension": "structure",
+    "metric": "longest_dead_air_s",
+    "value": 0.85,
+    "rule": "<= 2.0",
+    "tier": "gate",
+    "pass": true
+   },
+   "trailing_silence": {
+    "dimension": "structure",
+    "metric": "trailing_silence_s",
+    "value": 0.05,
+    "rule": "<= 5.0",
+    "tier": "provisional",
+    "pass": true
+   },
+   "first_vocal": {
+    "dimension": "start",
+    "metric": "first_vocal_s",
+    "value": 3.78,
+    "rule": "<= 15.0",
+    "tier": "gate",
+    "pass": true
+   },
+   "register_p90": {
+    "dimension": "register",
+    "metric": "f0_p90_midi",
+    "value": 78.06,
+    "rule": "<= 76.0",
+    "tier": "provisional",
+    "pass": false
+   },
+   "reverb_decay": {
+    "dimension": "room",
+    "metric": "decay_ms",
+    "value": 468.9,
+    "rule": "<= 400.0",
+    "tier": "gate",
+    "pass": false
+   },
+   "reverb_late": {
+    "dimension": "room",
+    "metric": "decay_ms_late",
+    "value": 823.1,
+    "rule": "<= 400.0",
+    "tier": "gate",
+    "pass": false
+   },
+   "metallic_ringing": {
+    "dimension": "timbre",
+    "metric": "peak_ringing_db",
+    "value": 13.75,
+    "rule": "<= 12.0",
+    "tier": "gate",
+    "pass": false
+   },
+   "metallic_buzz": {
+    "dimension": "timbre",
+    "metric": "hf_hnr_db",
+    "value": 12.05,
+    "rule": "<= 8.0",
+    "tier": "provisional",
+    "pass": false
+   },
+   "clicks": {
+    "dimension": "artifacts",
+    "metric": "clicks",
+    "value": 0,
+    "rule": "<= 3",
+    "tier": "provisional",
+    "pass": true
+   }
+  },
+  "failed": [
+   "no_skipped_line",
+   "register_p90",
+   "reverb_decay",
+   "reverb_late",
+   "metallic_ringing",
+   "metallic_buzz"
+  ],
+  "failed_quality": [
+   "register_p90",
+   "reverb_decay",
+   "reverb_late",
+   "metallic_ringing",
+   "metallic_buzz"
+  ]
+ },
+ "seconds": 6.9,
+ "label": "auld_pop_s4"
+}

@@ -1,0 +1,200 @@
+{
+ "tag": "auld_rock_s2",
+ "cell": "auld_rock",
+ "seed": 2,
+ "guide": "/home/newub/w/vamp-interface/exp_output/pipeline_runs/2026-12-25-known-tunes/guides/auld_h.json",
+ "guide_audio": "/home/newub/w/vamp-interface/exp_output/pipeline_runs/2026-12-25-known-tunes/guides/auld_h_guide.flac",
+ "score_midi": "/home/newub/w/vamp-interface/exp_output/pipeline_runs/2026-12-25-known-tunes/guides/auld_v_acc-none_full_score_sung.mid",
+ "lyrics_file": "/home/newub/w/vamp-interface/exp_output/pipeline_runs/2026-12-25-known-tunes/lyrics/auld.en.txt",
+ "lang": "en",
+ "ace_lang": "en",
+ "lyric_mode": "plain",
+ "strength": 1.0,
+ "caption": "rock",
+ "caption_text": "rock song, distorted electric guitars, power chords, driving bass, loud acoustic drum kit, dry close-mic female vocal, minimal reverb, intimate, 104 bpm",
+ "timbre_ref": null,
+ "source": "fsq",
+ "noise_start": 3,
+ "jitter": "off",
+ "plain": false,
+ "bpm": 104,
+ "seconds": 48.4,
+ "keyscale": "A major",
+ "lyrics": "[verse]\nShould auld acquaintance be forgot,\nand never brought to mind?\nShould auld acquaintance be forgot,\nand auld lang syne?\n\n[chorus]\nFor auld lang syne, my dear,\nfor auld lang syne,\nwe'll take a cup of kindness yet,\nfor auld lang syne.",
+ "wall_s": 3.0,
+ "status": "success",
+ "audio": "/home/newub/w/vamp-interface/exp_output/pipeline_runs/2026-12-25-known-tunes/audio/cover/auld_rock_s2_00001.flac",
+ "workflow": {
+  "1": {
+   "class_type": "CheckpointLoaderSimple",
+   "inputs": {
+    "ckpt_name": "ace_step_1.5_turbo_aio.safetensors"
+   }
+  },
+  "2": {
+   "class_type": "TextEncodeAceStepAudio1.5",
+   "inputs": {
+    "clip": [
+     "1",
+     1
+    ],
+    "tags": "rock song, distorted electric guitars, power chords, driving bass, loud acoustic drum kit, dry close-mic female vocal, minimal reverb, intimate, 104 bpm",
+    "lyrics": "[verse]\nShould auld acquaintance be forgot,\nand never brought to mind?\nShould auld acquaintance be forgot,\nand auld lang syne?\n\n[chorus]\nFor auld lang syne, my dear,\nfor auld lang syne,\nwe'll take a cup of kindness yet,\nfor auld lang syne.",
+    "seed": 2,
+    "bpm": 104,
+    "duration": 48.4,
+    "timesignature": "4",
+    "language": "en",
+    "keyscale": "A major",
+    "generate_audio_codes": false,
+    "cfg_scale": 2.0,
+    "temperature": 0.85,
+    "top_p": 0.9,
+    "top_k": 0,
+    "min_p": 0.0
+   }
+  },
+  "3": {
+   "class_type": "ConditioningZeroOut",
+   "inputs": {
+    "conditioning": [
+     "2",
+     0
+    ]
+   }
+  },
+  "5": {
+   "class_type": "ModelSamplingAuraFlow",
+   "inputs": {
+    "model": [
+     "1",
+     0
+    ],
+    "shift": 3.0
+   }
+  },
+  "7": {
+   "class_type": "VAEDecodeAudio",
+   "inputs": {
+    "samples": [
+     "6",
+     0
+    ],
+    "vae": [
+     "1",
+     2
+    ]
+   }
+  },
+  "8": {
+   "class_type": "SaveAudio",
+   "inputs": {
+    "audio": [
+     "7",
+     0
+    ],
+    "filename_prefix": "cover/auld_rock_s2"
+   }
+  },
+  "10": {
+   "class_type": "LoadAudio",
+   "inputs": {
+    "audio": "fundamentals/auld_h_guide_041ff7a6.flac"
+   }
+  },
+  "11": {
+   "class_type": "AceStepEncodeGuide",
+   "inputs": {
+    "audio": [
+     "10",
+     0
+    ],
+    "vae": [
+     "1",
+     2
+    ],
+    "jitter": "off",
+    "jitter_seed": 0
+   }
+  },
+  "20": {
+   "class_type": "AceStepCoverControl",
+   "inputs": {
+    "model": [
+     "5",
+     0
+    ],
+    "guide": [
+     "11",
+     0
+    ],
+    "cover_strength": 1.0,
+    "timbre_mode": "none",
+    "timbre_crop": "3x10s"
+   }
+  },
+  "4": {
+   "class_type": "EmptyAceStep1.5LatentAudio",
+   "inputs": {
+    "seconds": 48.4,
+    "batch_size": 1
+   }
+  },
+  "6": {
+   "class_type": "KSamplerAdvanced",
+   "inputs": {
+    "model": [
+     "20",
+     0
+    ],
+    "positive": [
+     "2",
+     0
+    ],
+    "negative": [
+     "3",
+     0
+    ],
+    "latent_image": [
+     "11",
+     0
+    ],
+    "add_noise": "enable",
+    "noise_seed": 2,
+    "steps": 8,
+    "cfg": 1.0,
+    "sampler_name": "euler",
+    "scheduler": "simple",
+    "start_at_step": 3,
+    "end_at_step": 10000,
+    "return_with_leftover_noise": "disable"
+   }
+  },
+  "9": {
+   "class_type": "AceStepLyricCoverage",
+   "inputs": {
+    "model": [
+     "5",
+     0
+    ],
+    "clip": [
+     "1",
+     1
+    ],
+    "positive": [
+     "2",
+     0
+    ],
+    "latent": [
+     "6",
+     0
+    ],
+    "lyrics": "[verse]\nShould auld acquaintance be forgot,\nand never brought to mind?\nShould auld acquaintance be forgot,\nand auld lang syne?\n\n[chorus]\nFor auld lang syne, my dear,\nfor auld lang syne,\nwe'll take a cup of kindness yet,\nfor auld lang syne.",
+    "language": "en",
+    "inference_steps": 8,
+    "noise_seed": 42,
+    "save_path": "/home/newub/w/vamp-interface/exp_output/pipeline_runs/2026-12-25-known-tunes/aas/auld_rock_s2.json"
+   }
+  }
+ }
+}

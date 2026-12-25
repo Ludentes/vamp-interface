@@ -390,6 +390,7 @@ CLAUDE.md for now.)
 
 - **Genre scan (2026-12-25, `2026-12-25-genre-scan.md`):** one even-eighth tune in six genres by caption only: words 0.86-1.00,
   notes 0.82-0.88; the guide thins the band; genre waits for the ear (CLAP judge is weak).
+- **Famous tunes through our chain (2026-12-25, `2026-12-25-known-tunes-result.md`):** tune kept (84-90 % of notes), computer judge cannot tell them from our quick tune, Korobeiniki loses words; waits for the ear. Checking a take (10 s) takes longer than making it (4 s).
 - **DEMON analysis (2026-12-25, `2026-12-25-demon-analysis.md`):** runs our generator live; for us first a speed idea (keep the model loaded), then freedom per moment, morph, style directions; singing in it is unproven; nothing run yet.
 - **Interactive orchestra (2026-12-25, `2026-12-25-interactive-orchestra.md`):** three speeds of real time, our step times, live projects (DEMON runs ACE-Step 1.5 live on a 5090 by its authors' numbers), spike plan.
 - **Human-led iteration (2026-12-25, `2026-12-25-human-led-iteration.md`):** what a composer iterates on, plain words to causes, first small version of a workshop in the playground; proposal.
