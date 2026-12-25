@@ -54,12 +54,14 @@ Nothing in our present chain is live, but it was never built for that: whole son
 | **DEMON** (2026, open code, 318 stars, last change December 2026) | steers **our generator, ACE-Step 1.5 turbo**, while it plays; also Stable Audio 3, Magenta, YuE2 | RTX 5090: 12.3 versions of a 60 s song per second; some controls act in 14-81 ms, a new description or source in 112-649 ms. RTX 4090: 8.9 a second, RTX 3090: 4.2; about 12 GB used | no listening test at all (they say so); licence AGPL: if people use it over a network we must offer them the source of our version; singing in live use not shown |
 | **Magenta RealTime 2** (Google, open weights) | endless instrumental music from description, sound example and **notes (MIDI)** | about 200 ms on Apple computers. Inside DEMON on a 5090: about 750 ms; small model 1.7 times faster than playing, large model 0.93 = too slow | no words; official live program only for Apple, on NVIDIA through DEMON, marked experimental |
 | **Magenta RealTime 3** | plays bass, drums or other parts along with live sound | on a 5090 1.4-1.7 times faster than playing, about 750 ms | same |
-| **Museum dome in Stockholm** (2026, https://arxiv.org/abs/2604.27957) | visitors conduct a recorded orchestra with their arms, tried with 23 museum visitors | only the tempo changes | hesitant movements were read badly; changes could lag by beats |
+| **Dome Conductor**, Tekniska museet, Stockholm (opened 2025; https://www.ivar.studio/projects/dome-conductor/, paper https://arxiv.org/abs/2604.27957) | visitors conduct a recording of the Swedish Radio Symphony Orchestra (first 90 s of Beethoven's Fifth) with their arms; camera only; a short instruction film first; the players get unhappy or applaud; field study with 23 people | only the tempo changes | hesitant movements were read badly; changes could lag by beats |
 
 **What DEMON's authors say it cannot do** (their "Limitations"): it cannot place a note, enforce a chord or guarantee a beat; it reworks a piece of fixed length and does not run on without end; the source sound is
 read once at the start, so it does not take in a live sound. It changes *how* the music is played, not *what* is played.
 
 The dome is the nearest to the idea and to our museum product, and it shows the open space: there the music is a recording. **Nobody we found lets a visitor's conducting change what is composed.** This was a short search, not proof.
+
+Full reading of DEMON, with its hand, face and agent controls and what we can take: `2026-12-25-demon-analysis.md`. MiniMax-Music3 inside it writes on endlessly and takes a new description in about 3.6 s, the first model here that changes *what* is composed.
 
 ## Shape of the input (to research)
 
