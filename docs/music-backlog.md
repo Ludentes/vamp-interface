@@ -239,8 +239,8 @@ Workarounds we should not need, kept here so they are ready if the main route st
 
 ## Styles and meter
 
-- **Genre scan (idea, 2026-12-25):** `docs/research/2026-12-25-wider-genres.md`. One straight-eighth tune, voice-only guide,
-  one caption per genre: shows which genres need no band patterns of their own. Waits for Kirill.
+- **Genre scan (2026-12-25, `docs/research/2026-12-25-genre-scan.md`):** made; words and tune hold in six genres; the band is thinner
+  than without a guide. Waits for Kirill's ear, then: simple drums in the guide or K=2 for genres the guide holds back.
 
 - **Acceptance drafts done on CPU (2026-12-21):** blues_ru_a1, jazz_ru_a1, modal_ru_a1 under
   `data/song_spec/drafts/fundamentals/`, reports under `exp_output/fundamentals_acceptance/`. Follow-ups they found:
