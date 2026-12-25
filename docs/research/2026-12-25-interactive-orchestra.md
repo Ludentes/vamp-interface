@@ -56,8 +56,8 @@ Nothing in our present chain is live, but it was never built for that: whole son
 | **Magenta RealTime 3** | plays bass, drums or other parts along with live sound | on a 5090 1.4-1.7 times faster than playing, about 750 ms | same |
 | **Dome Conductor**, Tekniska museet, Stockholm (opened 2025; https://www.ivar.studio/projects/dome-conductor/, paper https://arxiv.org/abs/2604.27957) | visitors conduct a recording of the Swedish Radio Symphony Orchestra (first 90 s of Beethoven's Fifth) with their arms; camera only; a short instruction film first; the players get unhappy or applaud; field study with 23 people | only the tempo changes | hesitant movements were read badly; changes could lag by beats |
 
-**What DEMON's authors say it cannot do** (their "Limitations"): it cannot place a note, enforce a chord or guarantee a beat; it reworks a piece of fixed length and does not run on without end; the source sound is
-read once at the start, so it does not take in a live sound. It changes *how* the music is played, not *what* is played.
+**What DEMON's authors say it cannot do** (their "Limitations"): it cannot place a note, enforce a chord or guarantee a beat; it reworks a piece of fixed length and does not run on without end. The paper says the source sound is
+read once at the start; **the newer code can replace parts of it while the piece plays**, so a live score can feed it. It changes *how* the music is played, not *what* is played.
 
 The dome is the nearest to the idea and to our museum product, and it shows the open space: there the music is a recording. **Nobody we found lets a visitor's conducting change what is composed.** This was a short search, not proof.
 
@@ -82,9 +82,9 @@ Rule: few wishes, each clearly heard. A wish nobody can hear in the result shoul
 1. **Time everything from today** (`scripts/timed.py`, `docs/guides/timing-experiments.md`).
 2. **Spike A, generator live:** run DEMON here with one of our guides. Measure ourselves: change to sound; does the tune stay; do seams or jumps annoy; does singing survive.
    It ends the generator branch if the tune is lost or the sound jumps.
-   Because the source is read once, a changed tune means a new source; test how long that takes and whether the change is smooth.
+   A changed tune means writing new sound into the source; measure how long until it is heard and whether the change is smooth.
 3. **Spike B, score live:** eight bars that never stop, sampled instruments, five wishes: faster, louder, add flute, go up, darker. Each must land on the next beat or bar.
-4. **Spike C, both:** B's score feeds a generator. Not possible in DEMON's ACE-Step mode as it stands (source read once). Candidates: Magenta RealTime 3, which takes live sound; or rendering the next phrase ahead.
+4. **Spike C, both:** B's score feeds a generator. Possible with ACE-Step in principle: DEMON's newer code does it. We build our own (Kirill, 2026-12-25: DEMON is a yardstick, not a part). Others: Magenta RealTime 3, which takes live sound; or rendering the next phrase ahead.
 5. **Which wishes do people hear?** Blind: play before and after, ask what changed. Emotion words included.
 6. **Input:** what do conductors and visitors do; hand tracking; the museum side.
 7. Wider reading: conducting systems, adaptive game music, live accompaniment, emotion and musical means.

@@ -11,6 +11,12 @@ Kirill: "https://daydreamlive.github.io/DEMON/ is a treasure trove. Let's analyz
 Skimmed or not read: the TensorRT document's details, plugins, the sound-test references, most of the code. **Nothing was run.** Every number below is the authors' unless it says "ours".
 Copies: `sources/2026-12-25-demon/`; the paper is in `sources/2026-12-25-live-music/`.
 
+**Decision (Kirill, 2026-12-25): we do not use DEMON. "We want to build something better based on our own research."** It is a yardstick and a source of ideas. We write our own code from the papers and from ACE-Step's own release (check its licence first).
+I have read DEMON's code, so ours must not follow its files or structure; note where each idea comes from.
+
+**Correction, same day:** the paper says the source sound is read once, and the first version of this document repeated it. The newer code can write new sound into the running piece
+(`write_audio`: replace or add at a given second; the form guide is refreshed too). So **our live score could feed a live ACE-Step**. How fast it is heard is not stated; to be measured in our own build.
+
 ## In short
 
 - DEMON plays **our generator (ACE-Step 1.5 turbo) live**: it keeps making new versions of a 60 s piece while the piece plays, and controls change the next versions.
@@ -40,6 +46,8 @@ About 12 GB of card memory in use; they ask for a 16 GB card. A pass gets slower
 |---|---|---|
 | Eight 30-50 s takes of one guide | 40.6 s (today, Korobeiniki pop) | about 0.3 s per 60 s cover in their simplest fast mode, so a few seconds for eight |
 | Why | the model is loaded again and again (`--cache-none`, our protection against running out of memory), files between steps | model stays loaded; source and text prepared once; only the seed changes |
+
+**First look at our own log (last take of today's run, 48 s song, 4.1 s):** about 2 s pass before the first generation step: opening the model file again, loading the text reader, preparing the guide. The rest is generation, our lyric-coverage check and decoding. One take, read from log times; a proper measurement is still to do.
 
 So part of the gain needs no DEMON: a small program of our own that loads ACE once would do. **First check how much of our 40.6 s is loading.** If most, build that; DEMON's engine only matters after it.
 
@@ -113,7 +121,7 @@ MiniMax is the interesting one: it changes **what** is composed, which DEMON's A
 ## What it cannot do
 
 - Place a note, enforce a chord, guarantee a beat (their own list).
-- Run on without end with ACE-Step: the piece has a fixed length. Nor take in live sound: the source is read once.
+- Run on without end with ACE-Step: the piece has a fixed length and loops. New sound can be written into it while it plays (see the correction above).
 - Follow sharp changes exactly: they come out smoothed.
 - Serve several people: one session per server.
 - Prove it sounds good: the paper has no listening test.
@@ -121,7 +129,7 @@ MiniMax is the interesting one: it changes **what** is composed, which DEMON's A
 
 ## Licence
 
-The code is AGPL-3.0 (some parts MIT). If people use our changed version over a network, we must offer them its source. Fine for experiments. For the songfirst repository or a museum installation: decide before building on it.
+The code is AGPL-3.0 (some parts MIT). If people use our changed version over a network, we must offer them its source. Fine for experiments. We do not build on it (decision above).
 Ideas are free to rebuild ourselves; copying the code is not.
 
 ## What to do, in order
@@ -132,5 +140,6 @@ Ideas are free to rebuild ourselves; copying the code is not.
    In the same trial: time per take, control to sound, memory.
 3. **Freedom per moment and morph**, if the trial says yes.
 4. **Style directions**, as part of the number guide.
+5. **Our own live program**, designed from what the trial and the timing show.
 
 The five-button score test does not depend on any of this and stays first for the orchestra.
