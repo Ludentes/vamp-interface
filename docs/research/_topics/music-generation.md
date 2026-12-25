@@ -9,6 +9,8 @@ ComfyUI rounds the guide to other codes than ACE's authors; the correct way help
 
 **What is left (2026-12-24):** `2026-12-24-what-is-left.md`. Suggested first: one real jingle by hand, then the one-command pipeline.
 
+**First jingle (2026-12-25):** 15 s, by hand, waiting for the ear; words are weaker than in full songs, about 2 of 8 takes usable. `2026-12-25-first-jingle.md`.
+
 **Listening by many people (idea, 2026-12-24):** one listen is not reliable; the playground should collect blind answers by itself. `2026-12-24-listeners-through-the-playground.md`.
 
 **New words where covers lose them (2026-12-24):** same music, 8 seeds: blues 0.906 to 0.975 words heard by sound (adopted, waiting for the ear); English adopted: Kirill hears "Umka", though the recogniser cannot write it; the voice is "a bit synthetic". Word rules in the recipe; take ranking `scripts/music_eval/rank.py`. `2026-12-24-rewrite-lost-words.md`.
