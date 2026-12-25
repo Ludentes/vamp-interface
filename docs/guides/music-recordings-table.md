@@ -27,7 +27,7 @@ FIRST and SECOND are conditions on the columns, for example `run = 'pipeline_run
 ## How it compares
 
 - Pairs have the same song (same words and score), style and seed. `--any-genre` lets the styles differ.
-- **Each song counts once**, however many seeds or styles it has. "Chance" is how often a difference this large comes up if nothing differs. With fewer than six songs it cannot go below 0.05, whatever the seeds say.
+- **Each song counts once**, however many seeds or styles it has. "Chance" is how often so lopsided a result comes up if nothing differs (Wilcoxon signed ranks, so one odd song cannot decide it). With fewer than six songs it cannot go below 0.05, whatever the seeds say.
 - Many measures at once: about one in twenty looks special by luck.
 - Sound measures (`timbre.*`) are compared only within one bench version: 1.5 moved them.
 - The buzz number (`timbre.hf_hnr_db`) has not followed the ear so far.

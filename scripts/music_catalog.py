@@ -72,7 +72,8 @@ def build(root: Path = ROOT) -> pl.DataFrame:
                 continue
             if "dims" in j and "sha256" in j and "file" in j:
                 key = _where(j["file"], root)
-                if key not in scores or _version(j.get("version")) > _version(scores[key][0].get("version")):
+                rank = lambda j, p: (_version(j.get("version")), p.stat().st_mtime)       # same bench version: the later score
+                if key not in scores or rank(j, p) > rank(*scores[key]):
                     scores[key] = (j, p)
             elif "tag" in j and "seed" in j and j.get("audio"):
                 settings[_where(j["audio"], root)] = (j, p)
@@ -114,8 +115,20 @@ def _frame(rows: list[dict]) -> pl.DataFrame:
     return pl.DataFrame(data, schema=schema)
 
 
+NOT_SAME = ("scored", "has_settings", "run", "date", "tag", "program", "kind", "failed_gates")     # may differ when only one half is there
+
+
 def grow(old: pl.DataFrame, new: pl.DataFrame) -> pl.DataFrame:
-    """The new table plus every old row whose files are gone."""
+    """The new table plus every old row whose files are gone, and the half of a row whose own file is gone."""
+    before, rows = {r["recording"]: r for r in old.iter_rows(named=True)}, new.to_dicts()
+    for r in rows:
+        o = before.get(r["recording"])
+        for half in ("scored", "has_settings"):
+            # A row that has another setting or score than before is a new take under an old name: nothing is carried over.
+            if o and o[half] and not r[half] and all(o.get(k) == v for k, v in r.items() if v is not None and k in o and k not in NOT_SAME):
+                r.update({k: v for k, v in o.items() if r.get(k) is None or k in (half, *(NOT_SAME if half == "has_settings" else ()))})
+                r["scored"] = r["has_settings"] = True
+    new = _frame(rows)
     gone = old.filter(~pl.col("recording").is_in(new["recording"].to_list()))
     return _frame(new.to_dicts() + gone.to_dicts()) if gone.height else new
 
@@ -133,12 +146,15 @@ def with_ear(df: pl.DataFrame, path: Path = EAR) -> pl.DataFrame:
 
 
 def sign_flip(d: list[float]) -> float:
-    """Two-sided chance of so large a mean if the sign of every song's difference were a coin toss."""
-    seen = abs(sum(d)) - 1e-12
+    """Two-sided chance of so lopsided a result if the sign of every song's difference were a coin toss (Wilcoxon's
+    signed ranks: like the median shown beside it, one odd song cannot decide it)."""
+    order = sorted(round(abs(x), 9) for x in d)
+    ranks = [0 if round(x, 9) == 0 else (order.index(round(abs(x), 9)) + len(order) - order[::-1].index(round(abs(x), 9)) + 1) / 2 * (1 if x > 0 else -1) for x in d]
+    seen = abs(sum(ranks)) - 1e-9
     if len(d) <= 16:
-        return sum(abs(sum(x * s for x, s in zip(d, z))) >= seen for z in itertools.product((1, -1), repeat=len(d))) / 2 ** len(d)
+        return sum(abs(sum(x * s for x, s in zip(ranks, z))) >= seen for z in itertools.product((1, -1), repeat=len(d))) / 2 ** len(d)
     rng = random.Random(0)
-    return (1 + sum(abs(sum(x * rng.choice((1, -1)) for x in d)) >= seen for _ in range(20000))) / 20001
+    return (1 + sum(abs(sum(x * rng.choice((1, -1)) for x in ranks)) >= seen for _ in range(20000))) / 20001
 
 
 def compare(a: pl.DataFrame, b: pl.DataFrame, measures: list[str], any_genre: bool = False) -> pl.DataFrame:
@@ -149,12 +165,15 @@ def compare(a: pl.DataFrame, b: pl.DataFrame, measures: list[str], any_genre: bo
         twice = x.group_by(keys).agg(pl.col("run").unique(), pl.col("tag")).filter(pl.col("tag").list.len() > 1)
         if twice.height:
             raise ValueError(f"the {name} side has more than one take for a pair, narrow it: {twice['tag'][0].to_list()} in {twice['run'][0].to_list()}")
+    itself = set(a["recording"]) & set(b["recording"])
+    if itself:
+        raise ValueError(f"{len(itself)} recordings are on both sides, for example {min(itself)}")
     both, rows = a.join(b, on=keys, suffix="_b"), []
     for m in measures:
         if m not in a.columns or m not in b.columns:
             continue
         # Bench 1.5 reads pitch differently, which moved the sound numbers by 0.7 to 1.9 dB: compare them within one version only.
-        x = (both.filter(pl.col("bench_version") == pl.col("bench_version_b")) if m.startswith("timbre.") else both).select("song_id", pl.col(m).cast(pl.Float64).alias("a"), pl.col(m + "_b").cast(pl.Float64).alias("b")).drop_nulls()
+        x = (both.filter(pl.col("bench_version") == pl.col("bench_version_b")) if m.startswith("timbre.") else both).select("song_id", pl.col(m).cast(pl.Float64).alias("a"), pl.col(m + "_b").cast(pl.Float64).alias("b")).fill_nan(None).drop_nulls()
         if not x.height:
             continue
         per = x.group_by("song_id").agg(pl.col("a").median(), pl.col("b").median(), (pl.col("b") - pl.col("a")).median().alias("d"))
@@ -180,7 +199,15 @@ def main(argv=None) -> int:
         return 0
     df = pl.read_parquet(TABLE)
     pick = lambda q: pl.SQLContext(t=df).execute(f"SELECT * FROM t WHERE {q}", eager=True)
-    r = compare(pick(a.first), pick(a.second), a.measures, a.any_genre)
+    first, second = pick(a.first), pick(a.second)
+    unknown = [m for m in a.measures if m not in df.columns]
+    if unknown:
+        ap.error(f"no such measure: {', '.join(unknown)}")
+    try:
+        r = compare(first, second, a.measures, a.any_genre)
+    except ValueError as error:
+        ap.error(str(error))
+    print(f"{first.height} recordings against {second.height}; the pairs column says how many of them were used\n")
     if not r.height:
         print("no song, style and seed is on both sides"); return 1
     print("| measure | songs | pairs | first | second | typical difference | lowest to highest song | higher in | lower in | chance |\n|---|---|---|---|---|---|---|---|---|---|")

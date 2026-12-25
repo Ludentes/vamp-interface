@@ -65,7 +65,8 @@ test.each(["static", "page"] as const)("a site without the server keeps nothing 
   await box.start();
   await box.record("ru", "lesson", "q", "a");
   expect(box.saves()).toBe(false);
-  expect([...store.keys()]).toEqual([]);
+  expect(store.get("answers-waiting") ?? "[]").toBe("[]");
+  expect(store.has("listener")).toBe(false);
 });
 
 test("an answer given while one is being sent is not lost or sent twice", async () => {
@@ -138,4 +139,49 @@ test("one refused answer does not take its neighbours with it", async () => {
   await box.flush();
   expect(all(s.sent)).toEqual(["one", "two"]);
   expect(store.get("answers-waiting")).toBe("[]");
+});
+
+test("a page that answers 200 but is not our server does not swallow an answer", async () => {
+  const s = server();
+  const box = createOutbox({ fetch: s.fetch, storage });
+  await box.start();
+  s.state.mode = "page";
+  await box.record("ru", "lesson", "q", "a");
+  expect(store.get("answers-waiting")).toContain('"a"');
+  s.state.mode = "saves";
+  await box.flush();
+  expect(all(s.sent)).toEqual(["a"]);
+});
+
+test("an answer is kept at once, before the server has been asked", () => {
+  void createOutbox({ fetch: () => new Promise(() => {}), storage }).record("ru", "lesson", "q", "early");
+  expect(store.get("answers-waiting")).toContain("early");
+});
+
+test("a server that restarts while the page opens does not cost the answers", async () => {
+  const s = server();
+  await createOutbox({ fetch: s.fetch, storage }).start();
+  s.state.mode = "static";
+  const box = createOutbox({ fetch: s.fetch, storage });
+  await box.start();
+  await box.record("ru", "lesson", "q", "a");
+  s.state.mode = "saves";
+  await box.flush();
+  expect(all(s.sent)).toEqual(["a"]);
+});
+
+test("with a full storage answers are sent once and not over and over", async () => {
+  const s = server();
+  const box = createOutbox({ fetch: s.fetch, storage });
+  await box.start();
+  s.state.mode = "offline";
+  await box.record("ru", "lesson", "q", "1");
+  storage.setItem = () => {
+    throw new DOMException("full", "QuotaExceededError");
+  };
+  await box.record("ru", "lesson", "q", "2");
+  s.state.mode = "saves";
+  await box.flush();
+  await box.flush();
+  expect(all(s.sent)).toEqual(["1", "2"]);
 });

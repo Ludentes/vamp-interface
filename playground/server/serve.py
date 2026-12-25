@@ -39,6 +39,8 @@ def checked(data) -> list[tuple]:
             raise ValueError("answer")
         if not all(isinstance(a.get(k), str) and 0 < len(a[k]) <= 500 for k in ("question", "answer")):
             raise ValueError("text")
+        if any(re.search("[\ud800-\udfff]", x) for x in (a["question"], a["answer"], json.dumps(a.get("detail") or {}, ensure_ascii=False))):
+            raise ValueError("broken character")
         detail = json.dumps(a.get("detail") or {}, ensure_ascii=False)
         if len(detail) > 2000:
             raise ValueError("detail")
@@ -48,6 +50,10 @@ def checked(data) -> list[tuple]:
 
 class Handler(SimpleHTTPRequestHandler):
     db: Path
+    timeout = 60          # a connection that says nothing is let go
+
+    def list_directory(self, path):
+        self.send_error(404)
 
     def log_message(self, *args) -> None:
         """No list of visitors."""

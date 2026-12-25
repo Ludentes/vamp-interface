@@ -108,3 +108,29 @@ def test_two_styles_of_the_same_tune_can_be_compared(tmp_path):
     df = mc.build(tmp_path)
     r = mc.compare(df.filter(pl.col("genre") == "rock"), df.filter(pl.col("genre") == "funk"), ["intelligibility.word_recall"], any_genre=True)
     assert r["pairs"].to_list() == [1]
+
+
+@pytest.mark.parametrize("gone,kept", [("results/harness", "takes"), ("takes", "results/harness")])
+def test_a_row_keeps_the_half_whose_file_is_gone(tmp_path, gone, kept):
+    write(tmp_path, "r", "a_s1"); old = mc.build(tmp_path)
+    (tmp_path / "r" / gone / "a_s1.json").unlink()
+    row = mc.grow(old, mc.build(tmp_path)).row(0, named=True)
+    assert row == old.row(0, named=True)
+
+
+def test_a_new_take_under_an_old_name_does_not_inherit_the_old_scores(tmp_path):
+    write(tmp_path, "r", "a_s1", genre="rock"); old = mc.build(tmp_path)
+    (tmp_path / "r/results/harness/a_s1.json").unlink()
+    t = tmp_path / "r/takes/a_s1.json"; t.write_text(t.read_text().replace('"rock"', '"funk"'))
+    row = mc.grow(old, mc.build(tmp_path)).row(0, named=True)
+    assert row["genre"] == "funk" and not row["scored"] and row.get("intelligibility.word_recall") is None
+
+
+def test_chance_belongs_to_the_difference_that_is_shown():
+    assert mc.sign_flip([0.01] * 11 + [-5.0]) < 0.05            # one odd song does not hide eleven that agree
+
+
+def test_a_recording_is_not_compared_with_itself(tmp_path):
+    write(tmp_path, "r", "a_s1"); df = mc.build(tmp_path)
+    with pytest.raises(ValueError, match="both sides"):
+        mc.compare(df, df, ["intelligibility.word_recall"])

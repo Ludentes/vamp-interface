@@ -18,6 +18,7 @@ const LISTENER = "listener";
 const SERVER_SEEN = "answers-server";
 /** The server takes no more at once. */
 const AT_ONCE = 100;
+const TIMEOUT_MS = 10_000;
 /** The oldest go first when a browser has been offline for very long. */
 const MOST_WAITING = 500;
 
@@ -33,7 +34,7 @@ export function createOutbox({ fetch, storage }: { fetch: (url: string, init?: R
   const memory = new Map<string, string>();
   const read = (key: string) => {
     try {
-      return storage.getItem(key) ?? memory.get(key) ?? null;
+      return memory.get(key) ?? storage.getItem(key);
     } catch {
       return memory.get(key) ?? null;
     }
@@ -71,13 +72,18 @@ export function createOutbox({ fetch, storage }: { fetch: (url: string, init?: R
 
   async function ask() {
     try {
-      const response = await fetch(URL);
+      const response = await fetch(URL, { signal: AbortSignal.timeout(TIMEOUT_MS) });
       // A static host may answer any address with its page.
       const data = response.ok && response.headers.get("Content-Type")?.includes("json") ? await response.json() : null;
       if (data?.saves === true) {
         if (read(SERVER_SEEN) !== "yes") write(SERVER_SEEN, "yes");
         setServer(true);
-      } else setServer(false);
+      } else if (read(SERVER_SEEN) === "yes") {
+        setServer(true); // It was here before: a server that is restarting, not a site without one.
+      } else {
+        setServer(false);
+        if (waiting().length) write(WAITING, "[]"); // Given before this was known.
+      }
     } catch {
       // No connection: trust what this browser saw last time.
       if (read(SERVER_SEEN) === "yes") setServer(true);
@@ -101,12 +107,13 @@ export function createOutbox({ fetch, storage }: { fetch: (url: string, init?: R
           body: JSON.stringify({ listener, lang: part[0].lang, answers: part.map(({ lang: _, ...a }) => a) }),
           // Lets the last answer out while the page closes.
           keepalive: true,
+          signal: AbortSignal.timeout(TIMEOUT_MS),
         });
       } catch {
         return;
       }
       // A refusal will not change by asking again; anything else (a busy or restarting server) may.
-      if (!response.ok && response.status !== 400) return;
+      if (!response.ok && response.status !== 400 && response.status !== 413) return;
       if (!response.ok) {
         // One bad answer spoils its message: send them one by one, so that only that one is given up.
         if (part.length > 1) {
@@ -115,7 +122,10 @@ export function createOutbox({ fetch, storage }: { fetch: (url: string, init?: R
         }
         console.error("answer refused", await response.text());
       }
-      drop(new Set(part.map((a) => a.id)));
+      // Only what the server itself says it has: a login page or a proxy can also answer "200".
+      const saved = response.ok ? await response.json().then((d) => d?.saved, () => null) : part.map((a) => a.id);
+      if (!Array.isArray(saved) || !part.some((a) => saved.includes(a.id))) return;
+      drop(new Set(saved));
     }
   }
   /** Everything that waits, one message at a time. */
@@ -133,8 +143,8 @@ export function createOutbox({ fetch, storage }: { fetch: (url: string, init?: R
     start: flush,
     flush,
     async record(lang: Lang, kind: Kind, question: string, answer: string, detail?: Record<string, unknown>) {
-      await known();
       if (server === false) return;
+      // Kept before anything is asked, so that closing the page now loses nothing.
       write(WAITING, JSON.stringify([...waiting(), { id: random(), lang, kind, question, answer, detail }].slice(-MOST_WAITING)));
       await flush();
     },

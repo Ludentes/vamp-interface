@@ -56,7 +56,7 @@ def test_saves_an_answer_once_however_often_it_is_sent(site):
 @pytest.mark.parametrize("bad", [b"{", b"[]", {"listener": "x", "lang": "ru", "answers": []}, {"listener": "0" * 32, "lang": "de", "answers": []},
                                  {"listener": "0" * 32, "lang": "ru", "answers": [{"id": "aaaaaaaa1"}]}, {"listener": "0" * 32, "lang": "ru", "answers": [answer(kind="other")]},
                                  {"listener": "0" * 32, "lang": "ru", "answers": [answer(answer="x" * 2000)]}, {"listener": "0" * 32, "lang": "ru", "answers": [answer(id=5)]},
-                                 {"listener": "0" * 32, "lang": "ru", "answers": [answer(f"aaaaaaaa{i}") for i in range(101)]}])
+                                 {"listener": "0" * 32, "lang": "ru", "answers": [answer(answer="x\ud800")]}, {"listener": "0" * 32, "lang": "ru", "answers": [answer(f"aaaaaaaa{i}") for i in range(101)]}])
 def test_refuses_what_is_not_an_answer_and_saves_none_of_it(site, bad):
     assert call(site[0] + "/api/answers", bad)[0] == 400 and rows(site[1]) == []
 
@@ -96,3 +96,8 @@ def test_report_counts_people_and_their_last_answer(site):
     text = report.report(site[1])
     assert "2 people" in text and "| lesson | dominant | A sounds finished | 1 |" in text and "| lesson | dominant | B sounds finished | 1 |" in text
     assert "0" * 32 not in text
+
+
+def test_folders_are_not_listed(site, tmp_path):
+    (tmp_path / "dist/songs").mkdir()
+    assert call(site[0] + "/songs/")[0] == 404
