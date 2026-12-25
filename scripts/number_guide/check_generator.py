@@ -36,5 +36,5 @@ import statistics as st                                            # the switche
 def rec(d, a): return st.median(json.loads((D.parent / d / f"results/harness/{a}_s{s}.json").read_text())["dims"]["intelligibility"]["word_recall"] for s in range(1, 9)) * 100
 for name, d in (("Russian jazz", "heads_off"), ("Russian blues", "heads_off_blues"), ("English jazz", "heads_off_en")):
     u = json.loads((D.parent / d / "results/tune.json").read_text()); row = re.search(rf"\| {name} \|(.*)\|", C); got = [int(x) for x in re.findall(r"(\d+) %", row[1])] if row else []
-    want = [rec(d, "base"), rec(d, "strong7"), rec(d, "read7"), u["base"]["notes_right"] * 100, u["read7"]["notes_right"] * 100, u["read7"]["same_notes_shuffled"] * 100]; true(len(got) == 6 and all(abs(x - y) <= .51 for x, y in zip(got, want)), f"heads-off row {name}: {got} vs {[round(x, 1) for x in want]}")
+    want = [rec(d, "base"), rec(d, "strong7"), rec(d, "read7"), u["base"]["notes_right"] * 100, u["strong7"]["notes_right"] * 100, u["read7"]["notes_right"] * 100, u["read7"]["same_notes_shuffled"] * 100]; true(len(got) == 7 and all(abs(x - y) <= .51 for x, y in zip(got, want)), f"heads-off row {name}: {got} vs {[round(x, 1) for x in want]}")
 print(f"{n} checks, {len(bad)} wrong"); print("\n".join(bad)); sys.exit(bool(bad))

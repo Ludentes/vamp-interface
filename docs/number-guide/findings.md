@@ -28,7 +28,7 @@ Unless a line says otherwise, a measurement is from one take of one song. *(sour
   layer 3 heads 10 and 11; layer 4 head 3; layer 5 heads 8 and 9; layer 6 head 8. In the jazz each picks the right word for 86-100 % of the 64 words; the best holds 76 % of its attention on the word being sung.
   They are the heads ACE's own lyric score reads; our script found them without that list. In English they are less clear: layer 4 head 3 is right for 42 %.
 - **Measured: the song needs them, on three songs** (8 seeds each, `cover_lab.py`; tables in `exp_output/number_guide/heads_off*/results/`). The seven off: word recall 0.94 → 0.00 (Russian jazz), 0.89 → 0.03 (blues),
-  0.91 → 0.14 (English); every line lost. The tune stays: notes right 88 / 85 / 89 % against 88 / 88 / 89 % normally and 17-21 % for a shuffled tune (`tune_check.py`).
+  0.91 → 0.14 (English); every line lost. The tune stays: notes right 87 / 84 / 88 % against 88 / 87 / 88 % normally, 89 / 87 / 87 % with seven strong others off, and 16-21 % for a shuffled tune (`tune_check.py`, repeated 2026-12-25 with the repeatable pitch reader).
   Clicks rise (1 → 6.5, 6 → 12, 2 → 8).
 - **The control had to be made fairer.** My first control, seven random heads, happened to pick weak ones (the reviewer measured 3-6 times less output than the seven). The seven strongest other heads in layers 3, 5 and 6 (5.1, 5.4,
   3.13, 6.0, 6.12, 6.1, 5.5) add at least as much, and without them recall is 0.90 / 0.89 / 0.89 (p .12, 1.0, .16). **Rule:** a control must be as big as the thing it controls.

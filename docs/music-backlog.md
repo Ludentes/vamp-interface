@@ -510,7 +510,8 @@ Kirill: "I still want the full vector "voyage". So it can stay as separate doc w
   switched off, is one. Say clearly what is shared and what is not (noise to music against next word).
 - **First piece to try:** "Where do the words live?" (seven heads off: the words vanish, the tune stays).
 - Audio and numbers made in advance, so no GPU for the site. Nothing goes online without Kirill's word.
-- **Design (2026-12-25):** seven short pages, page 1 first: `docs/superpowers/specs/2026-12-25-under-the-hood-design.md`. Checked by a builder; not built. Whether to build page 1 is Kirill's call. Proposal 0.3 (2026-12-25): attach it to the song page, not to the lessons, because the lessons do not play the network's recording. Missing for it: tune number with seven strong heads off in the Russian jazz.
+- **Design (2026-12-25):** seven short pages, page 1 first: `docs/superpowers/specs/2026-12-25-under-the-hood-design.md`. **Start page and page 1 are built (2026-12-25)**, `#/hood` and `#/hood/words`; Kirill chose the LLM enthusiast as the first reader. Next: try them with Kirill and two or three people who know LLMs (`docs/guides/playground-listeners-check.md`, *Under the hood*). Pages 2 to 7 only if they read the numbers.
+- **Seven strong other heads off, Russian jazz (measured 2026-12-25):** 89 % of the notes right, so the control keeps the tune too. All three songs were measured again with the repeatable pitch reader; the older tune numbers moved by at most 1.2 points.
 
 **English covers sound "a bit synthetic", more than the Russian (Kirill, 2026-12-24; not critical).** Heard blind with three guide voices: CHiAKi plain good and without tremble (now the English default), Awata good and softer decent, both with a slight tremble. The buzz number does not follow the ear. Next, if wanted: guides without vibrato on short notes. Also: set the buzz limit again for bench 1.5. `docs/research/2026-12-24-rewrite-lost-words.md`.
 

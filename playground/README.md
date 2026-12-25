@@ -50,6 +50,8 @@ without it the answers mean nothing. The front page shows the link only where an
 - `#/` the lessons and a link to the song view.
 - `#/lesson/<id>` one lesson.
 - `#/song/<id>` the song step by step, then the whole song.
+- `#/hood` "Under the hood": one word on its way through the networks, for people who know language models. `#/hood/words` is
+  its first page. The front page links to it below the lessons.
 - `#/credits` who and what the songs and the page are made with (`src/content/credits.ts`). `public/licences.txt` holds the
   library licences: run `pnpm licences` after changing dependencies.
 
@@ -89,6 +91,21 @@ relies on. `variants[n]` counts the variants **of the song**, not of the lesson.
 `public/lessons/` (shape, variants, bars, claims), so give each factual sentence its claim.
 
 Unknown extra fields are ignored.
+
+## "Under the hood"
+
+Texts are written by hand in `public/hood/<id>.json`; numbers come from `public/hood/<id>.data.json`, which
+`pipeline/export_hood.py` reads out of the number guide's own files. Do not edit the numbers by hand. The sounds
+(`public/hood/words_*.m4a`) are not in git: make them with `.venv-music/bin/python -m playground.pipeline.export_hood --sounds`.
+Without them the page says so and still shows its numbers.
+
+- Every text is `{ "en", "ru", "claims" }`. Each number written in digits needs a claim, `{ "from": "songs[0].words.A",
+  "value": 94 }`, in the data file of the same page; `pipeline/tests/test_hood.py` checks that, and that both languages say the
+  same numbers. A text that is empty in one language is left out there.
+- The export stops if its numbers differ from the table in `docs/number-guide/generator.md`.
+- Layers and heads count from 0, as in the code.
+- `src/hood/HeadMap.tsx` gets plain numbers and knows no files.
+- Answers on these pages are not sent to the answer server.
 
 ## What the page takes from song.json
 

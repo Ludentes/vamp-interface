@@ -4,6 +4,8 @@ import { initialLang, UI } from "./i18n";
 import { Choose } from "./pages/Choose";
 import { Credits } from "./pages/Credits";
 import { Home } from "./pages/Home";
+import { HoodStart } from "./pages/HoodStart";
+import { HoodWords } from "./pages/HoodWords";
 import { Lesson } from "./pages/Lesson";
 import { SongView } from "./pages/Song";
 import { noteNavigation } from "./pages/PageTitle";
@@ -22,7 +24,7 @@ const subscribe = (onChange: () => void) => {
 export default function App() {
   const [lang, setLang] = useState<Lang>(initialLang);
   const hash = useSyncExternalStore(subscribe, () => location.hash);
-  const [, page, id] = /^#\/(lesson|song)\/([\w-]+)/.exec(hash) ?? /^#\/(credits|choose)$/.exec(hash) ?? [];
+  const [, page, id] = /^#\/(lesson|song|hood)\/([\w-]+)/.exec(hash) ?? /^#\/(credits|choose|hood)$/.exec(hash) ?? [];
   const t = UI[lang];
   const saves = useSavesAnswers();
 
@@ -64,6 +66,8 @@ export default function App() {
           <Lesson key={id} id={id} lang={lang} />
         ) : page === "song" ? (
           <SongView key={id} id={id} lang={lang} />
+        ) : page === "hood" ? (
+          id === "words" ? <HoodWords lang={lang} /> : <HoodStart lang={lang} />
         ) : page === "credits" ? (
           <Credits lang={lang} />
         ) : page === "choose" ? (

@@ -411,7 +411,7 @@ CLAUDE.md for now.)
   checked is a lone loud eighth in our own guide. Songs are rewritten rhythm-first; the guide question is parked.
 - **CHiAKi guide retest (2026-12-23, `2026-12-23-chiaki-guide-retest.md`):** the voice whose terms allow paid work gives RU jazz
   covers with words as clear as Awata's, though its own guide is much less clear; note starts are looser. Kirill, 2026-12-24: "I like CHiAKi" → default RU guide voice.
-- **All lessons and the design for "Under the hood" (2026-12-25):** eight more lessons (`docs/superpowers/specs/2026-12-25-all-lessons-design.md`); seven designed pages for LLM enthusiasts, not built (`docs/superpowers/specs/2026-12-25-under-the-hood-design.md`).
+- **All lessons and the design for "Under the hood" (2026-12-25):** eight more lessons (`docs/superpowers/specs/2026-12-25-all-lessons-design.md`); seven designed pages for LLM enthusiasts, the start page and page 1 built, waiting for a try-out (`docs/superpowers/specs/2026-12-25-under-the-hood-design.md`).
 - **Missing playground lessons (2026-12-23, `2026-12-23-missing-theory-lessons.md`):** checked against eight theory courses
   and books. The two lessons start in the middle: home note, beat, major/minor and chord come first everywhere else.
 - **Words to music (2026-12-25, `2026-12-25-words-to-music-map.md`):** wish words to means, with evidence marks, and what carries each in our score, CHiAKi and ACE; from reading, corrected after a hostile review, no word tested by us. "Darker" has three meanings, "menacing" two opposite ones; ask or test before naming a button.

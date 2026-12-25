@@ -65,6 +65,11 @@ Russian Wikipedia for Russian; all under `docs/research/sources/`.
 | written (in notes) | - | написано, записано нотами | - | «записанная песня» (that is a recorded one) |
 | music model | a program | музыкальная нейросеть | программа | «музыкальная модель» |
 | version | - | вариант | - | «версия» |
+| attention head | a small search engine in the network | голова внимания | маленькая поисковая машина | «головка» |
+| layer (of a network) | - | слой | - | "level", «уровень» |
+| token, code | a piece the network reads | токен, код | кусочек | - |
+| control | the test's fair opponent | контроль, контрольная запись | - | "baseline" for version C |
+| Under the hood | - | Под капотом | - | "level", "depth", «уровень», «глубина» |
 
 ## Chord labels on the score
 

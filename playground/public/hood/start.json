@@ -1,0 +1,169 @@
+{
+  "title": {
+    "en": "Under the hood",
+    "ru": "Под капотом"
+  },
+  "question": {
+    "en": "One word on its way through the networks",
+    "ru": "Одно слово на пути через нейросети"
+  },
+  "intro": [
+    {
+      "en": "For people who know roughly how a language model works and wonder what changes when the result is a song. No music theory needed.",
+      "ru": "Для тех, кто примерно знает, как устроена языковая модель, и хочет понять, что меняется, когда на выходе песня. Теория музыки не нужна."
+    },
+    {
+      "en": "This recording was made by our program and several neural networks. At 0:04 the voice sings «флешки» (“fleshki”, flash drives). We follow that word.",
+      "ru": "Эту запись сделали наша программа и несколько нейросетей. На 0:04 голос поёт слово «флешки». За ним мы и пойдём.",
+      "claims": [
+        {
+          "from": "word_s[0]",
+          "value": 4.11
+        }
+      ]
+    }
+  ],
+  "path": [
+    {
+      "title": {
+        "en": "Two notes",
+        "ru": "Две ноты"
+      },
+      "text": {
+        "en": "Our composer puts the word on two notes, G4 and F#4. It works by rules; no network decides here.",
+        "ru": "Наша программа-композитор ставит слово на две ноты, соль и фа-диез. Она работает по правилам, нейросети здесь нет.",
+        "claims": [
+          {
+            "from": "pitches[0]",
+            "value": 67
+          },
+          {
+            "from": "pitches[1]",
+            "value": 66
+          }
+        ]
+      }
+    },
+    {
+      "title": {
+        "en": "A demo",
+        "ru": "Демозапись"
+      },
+      "text": {
+        "en": "A small singing network (DiffSinger) sings the notes, and our program adds a simple band. This demo shows the big network the tune.",
+        "ru": "Небольшая нейросеть-певица (DiffSinger) поёт эти ноты, а наша программа добавляет простой ансамбль. По этой демозаписи большая нейросеть узнаёт мелодию."
+      }
+    },
+    {
+      "title": {
+        "en": "Music tokens",
+        "ru": "Музыкальные токены"
+      },
+      "text": {
+        "en": "The demo is squeezed into 5 codes a second, each one of 64,000. They keep the gist and lose the detail.",
+        "ru": "Демозапись сжимается до 5 кодов в секунду, и каждый — один из 64 000. Суть остаётся, подробности теряются.",
+        "claims": [
+          {
+            "from": "codes_per_s",
+            "value": 5
+          },
+          {
+            "from": "vocabulary",
+            "value": 64000
+          }
+        ]
+      }
+    },
+    {
+      "title": {
+        "en": "Text tokens",
+        "ru": "Токены текста"
+      },
+      "text": {
+        "en": "The lyrics go in separately. The word is cut into 4 pieces: «фл», «э», a stress mark, «шки».",
+        "ru": "Текст песни подаётся отдельно. Слово режется на 4 кусочка: «фл», «э», знак ударения, «шки».",
+        "claims": [
+          {
+            "from": "piece_count",
+            "value": 4
+          }
+        ]
+      }
+    },
+    {
+      "title": {
+        "en": "From noise to song",
+        "ru": "Из шума — песня"
+      },
+      "page": "words",
+      "text": {
+        "en": "The big network, ACE-Step 1.5, starts from noise with a little of the demo mixed in and improves the whole song 5 times. Here the text meets the sound.",
+        "ru": "Большая нейросеть, ACE-Step 1.5, начинает с шума, к которому подмешано немного демозаписи, и 5 раз улучшает всю песню целиком. Здесь текст встречается со звуком.",
+        "claims": [
+          {
+            "from": "steps",
+            "value": 5
+          }
+        ]
+      }
+    },
+    {
+      "title": {
+        "en": "Sound",
+        "ru": "Звук"
+      },
+      "text": {
+        "en": "The result is a table of 1640 moments with 64 numbers each. A last network turns it into sound: 48,000 samples a second for each ear.",
+        "ru": "Получается таблица: 1640 мгновений по 64 числа. Последняя нейросеть превращает её в звук: 48 000 отсчётов в секунду для каждого уха.",
+        "claims": [
+          {
+            "from": "state[0]",
+            "value": 1640
+          },
+          {
+            "from": "state[1]",
+            "value": 64
+          },
+          {
+            "from": "samples_per_s",
+            "value": 48000
+          }
+        ]
+      }
+    }
+  ],
+  "shared": [
+    {
+      "en": "Tokens, embeddings, attention, softmax, residual connections. LoRA would work here too.",
+      "ru": "Токены, эмбеддинги, внимание, softmax, остаточные связи. LoRA здесь тоже применима."
+    },
+    {
+      "en": "The description of the style (“swing, walking bass…”) passes through a language model, Qwen3.",
+      "ru": "Описание стиля («свинг, шагающий бас…») проходит через языковую модель Qwen3."
+    },
+    {
+      "en": "The music network has a planner, and that is a language model: it writes music tokens one after another.",
+      "ru": "У музыкальной нейросети есть планировщик, и это языковая модель: она пишет музыкальные токены один за другим."
+    }
+  ],
+  "different": [
+    {
+      "en": "It does not write the next piece. It improves all moments of the song together, 5 times.",
+      "ru": "Она не дописывает следующий кусочек, а 5 раз улучшает все мгновения песни сразу.",
+      "claims": [
+        {
+          "from": "steps",
+          "value": 5
+        }
+      ]
+    },
+    {
+      "en": "The lyrics take only the word table from Qwen3. After that they go through an encoder of the music network's own.",
+      "ru": "Для текста песни от Qwen3 берётся только таблица слов. Дальше его читает собственный кодировщик музыкальной нейросети."
+    },
+    {
+      "en": "We keep the planner switched off. The notes come from our composer.",
+      "ru": "Планировщик у нас выключен. Ноты пишет наша программа-композитор."
+    }
+  ]
+}

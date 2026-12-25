@@ -222,13 +222,13 @@ The generator has 24 × 16 = 384 such heads. **Seven of them follow the sung wor
 
 Looking is not proof of needing. So we switched the seven off (their answers become 0) and made the same 8 takes again, for three songs. As a control we switched off the seven *strongest other* heads in the same layers instead:
 
-| Song | Words recognised: normal | strong others off | **the seven off** | Notes right: normal | **the seven off** | same notes, shuffled |
-|---|---|---|---|---|---|---|
-| Russian jazz | 94 % | 90 % | **0 %** | 88 % | 88 % | 17 % |
-| Russian blues | 89 % | 89 % | **3 %** | 88 % | 85 % | 21 % |
-| English jazz | 91 % | 89 % | **14 %** | 89 % | 89 % | 17 % |
+| Song | Words recognised: normal | strong others off | **the seven off** | Notes right: normal | strong others off | **the seven off** | same notes, shuffled |
+|---|---|---|---|---|---|---|---|
+| Russian jazz | 94 % | 90 % | **0 %** | 88 % | 89 % | 87 % | 17 % |
+| Russian blues | 89 % | 89 % | **3 %** | 87 % | 87 % | 84 % | 21 % |
+| English jazz | 91 % | 89 % | **14 %** | 88 % | 87 % | 88 % | 16 % |
 
-*Medians of 8 seeds. "Notes right": the sung pitch is within half a semitone of our score. The last column shows what a wrong tune would get.*
+*Medians of 8 seeds. "Notes right": the sung pitch is within half a semitone of our score. The last column shows what a wrong tune would get. Tune numbers measured again on 2026-12-25, after the pitch reader became repeatable; they moved by a point at most.*
 
 **The words come in through these seven heads. The tune does not.** Without them a voice still sings our melody, in nonsense syllables or in words of its own. The recogniser wrote down for the English song: "did i get so lost in your dream". Its few "right" words are mostly chance hits. The takes also have more clicks (1 → 6.5 in the
 Russian jazz), so switching heads off is a test, not a recipe.

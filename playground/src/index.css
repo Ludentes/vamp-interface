@@ -213,6 +213,59 @@
   }
 }
 
+@layer components {
+  /* 24 layers of 16 heads. The gaps are lines of the background, so the squares touch no edge of another. */
+  .head-map {
+    display: grid;
+    grid-template-columns: repeat(16, minmax(0, 1fr));
+    gap: 1px;
+    padding: 1px;
+    background: var(--input);
+  }
+  .head-map button {
+    aspect-ratio: 1;
+    min-width: 0;
+    font-weight: 700;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .head-map button[aria-pressed="true"] {
+    position: relative;
+    z-index: 1;
+    outline: 3px solid var(--changed);
+    outline-offset: 0;
+  }
+
+  /* The stops of a word: a line with a dot at each; the one with a page is filled. */
+  .word-way {
+    display: flex;
+    flex-direction: column;
+    margin-left: 0.5rem;
+    border-left: 2px solid var(--input);
+  }
+  .word-way li {
+    position: relative;
+    padding: 0 0 1.25rem 1.5rem;
+  }
+  .word-way li:last-child {
+    padding-bottom: 0;
+  }
+  .word-way li::before {
+    content: "";
+    position: absolute;
+    left: calc(-0.4375rem - 1px);
+    top: 0.5rem;
+    width: 0.875rem;
+    height: 0.875rem;
+    border: 2px solid var(--primary);
+    border-radius: 9999px;
+    background: var(--background);
+  }
+  .word-way li[data-here]::before {
+    background: var(--primary);
+  }
+}
+
 /* Scrolling to a control stops short of the sticky keys, which would cover a short screen held sideways. */
 :root:has(.deck) {
   scroll-padding-top: 13rem;

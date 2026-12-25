@@ -1,7 +1,7 @@
 ---
 title: "Under the hood" - the part of the music guide for people who like networks
-status: draft
-version: 0.4
+status: current
+version: 0.5
 last_verified: 2026-12-25
 owner: Kirill
 area: music
@@ -16,6 +16,7 @@ depends_on: docs/number-guide/README.md, docs/superpowers/specs/2026-12-23-theor
 
 | Date | What |
 |---|---|
+| 2026-12-25 | 0.5: the start page and page 1 are built; what differs from this design is in *As built* |
 | 2026-12-25 | 0.4: Kirill chose the LLM enthusiast as the first reader; what follows from that (*The journey*) |
 | 2026-12-25 | 0.3: proposal to attach the part to the song page instead of the lessons (*Where it attaches*); not decided |
 | 2026-12-25 | 0.2: corrected after a builder check (report: `exp_output/pipeline_runs/2026-12-25-lesson-voices/reviews/under-the-hood-builder-check.md`): what exists, what each number means, page 5 waits, less to build for page 1 |
@@ -199,6 +200,15 @@ Follows from the decision; proposed, not yet approved in detail.
 - **Ruling:** page 5 waits for Kirill's blind listening and does not hide the difference afterwards. If wrong: it comes a little later than it could.
 - **Ruling:** Russian and English from the start, with the Russian song as the example on both sides, since the saved traces are of the Russian take. The English page explains the word («флешки», "flash drives"). If wrong: traces of the English take must be made.
 
+## As built (2026-12-25)
+
+- **Files:** `playground/public/hood/`, `playground/src/hood/`, `src/pages/HoodStart.tsx`, `HoodWords.tsx`, `pipeline/export_hood.py`.
+- **Numbers.** The tune was measured again with the repeatable pitch reader: 88 % in A, 87 % in B, 89 % in C (blues 87 / 84 / 87, English 88 / 88 / 87; a wrong tune 17 / 21 / 16). The numbers in *Page 1 in detail* are the older ones.
+- **The first two lines** (16 seconds), not the whole song, going round.
+- **The crosses on the map follow the version that plays.** That is the thing to move by hand, besides tapping a head.
+- **Two shares for each head:** on the word while it is sung, and on the same word while other words are sung. Without the second, a dull head looks like a reader: 289 of 384 heads rest on a stress mark that happens to lie in our word.
+- **Not built:** "Next" (there is no page 2), and sending the answer to the answer server.
+
 ## Open for Kirill
 
-Whether the start page and page 1 may be built next. Nothing else blocks them.
+The try-out: himself, and two or three people who know LLMs. `docs/guides/playground-listeners-check.md`, *Under the hood*.

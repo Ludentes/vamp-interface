@@ -100,6 +100,14 @@ export function Home({ lang, saves }: { lang: Lang; saves: boolean }) {
           <p className="text-sm text-muted-foreground">{t.chooseHome}</p>
         </section>
       )}
+      {found !== null && (
+        <section className="flex flex-col gap-1 border-t border-border pt-5">
+          <a className="font-serif text-2xl text-primary hover:underline" href="#/hood">
+            {t.hood}
+          </a>
+          <p className="text-sm text-muted-foreground">{t.hoodHome}</p>
+        </section>
+      )}
       {current !== null && (
         <p>
           <a className="link" href={`#/song/${first?.song?.id ?? (first ? songIds(first.lesson.song, lang)[0] : DEFAULT_SONG)}`}>

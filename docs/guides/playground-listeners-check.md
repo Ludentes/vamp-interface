@@ -45,6 +45,20 @@ Tell me three things especially: in the lesson about phrase ends, does A sound f
 plays its home chord without the home note there); do blue notes sound like blue notes and not like mistakes, and do you recognise the three
 genres? Nobody but the programs has checked that yet.
 
+## Under the hood
+
+For you and two or three people who know language models. Do not explain anything beforehand. The start page is
+http://127.0.0.1:8300/#/hood, and the front page links to it below the lessons.
+
+1. **Start page.** Play the recording, then "Play just the word": you hear «флешки» and it stops by itself.
+2. **"Where do the words live?"** Play, switch between A, B and C, answer. Before the answer nothing says what was changed.
+3. **After the answer.** In B you hear the tune without our words; in C the words are there.
+4. **The map.** Choose B, then C: seven crosses move. Tap a dark square, then a white one, and compare the two shares.
+5. **The other language, and a phone.** Same numbers, nothing cut off.
+
+Then ask the person two questions, without help: **where do the words enter, and what was C for?** Watch whether they read
+the numbers and the map or only play the sounds. If most only play the sounds, we stop here and build no more of these pages.
+
 ## Report
 
 ```bash

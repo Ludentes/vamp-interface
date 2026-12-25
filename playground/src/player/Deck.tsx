@@ -18,19 +18,22 @@ export function Deck({
   state,
   song,
   versions,
+  place,
   lang,
 }: {
   engine: PlayerEngine | null;
   state: PlayerState;
   song: Song;
   versions: Version[];
+  /** How to say a position, for a recording that is not counted in bars. */
+  place?: (q: number) => string;
   lang: Lang;
 }) {
   const t = UI[lang];
   const usable = state.status === "ready" || state.status === "playing";
   const perBar = quartersPerBar(song.metre);
   const barAt = (q: number) => Math.min(Math.floor(q / perBar + 1e-6) + 1, song.bars);
-  const bar = barAt(state.positionQ);
+  const say = place ?? ((q: number) => t.bar(barAt(q), song.bars));
   const [from, to] = state.loop ?? [0, song.length_q];
 
   return (
@@ -43,7 +46,7 @@ export function Deck({
         >
           {state.status === "playing" ? t.pause : t.play}
         </Button>
-        <span className="text-sm tabular-nums text-muted-foreground">{t.bar(bar, song.bars)}</span>
+        <span className="text-sm tabular-nums text-muted-foreground">{say(state.positionQ)}</span>
       </div>
       <div role="group" aria-label={t.versions} className={
           versions.length > 3
@@ -76,10 +79,10 @@ export function Deck({
       <div className="py-1.5">
         <SeekSlider
           label={t.position}
-          valueText={(q) => t.bar(barAt(q), song.bars)}
+          valueText={say}
           minQ={from}
           maxQ={to}
-          stepQ={perBar}
+          stepQ={place ? 1 : perBar}
           positionQ={state.positionQ}
           disabled={!usable}
           onSeek={(q) => engine?.seek(q)}

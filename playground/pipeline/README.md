@@ -27,6 +27,8 @@ The tests and the test song need the local build `exp_output/fundamentals_accept
 - `make_lesson_songs.py`: exports the songs described by `work/<id>/lesson_song.json`: kind `blues` (sung builds under a
   shared band) or `genres` (finished recordings at one loudness, one stem each).
 - `export.py`: build directory to variant and `song.json`; `resolve` for lesson claims.
+- `export_hood.py`: numbers and sounds of "Under the hood", from the number guide's files. Numbers need the saved trace
+  (`exp_output/number_guide/chiA_s6/trace.pt`, not in git); `--sounds` needs only the takes.
 - `run_record.py`: `run.json` from step files and artefacts. The step file format is in its docstring.
 - `render_steps.py`: chords, rhythm and melody on the build's piano.
 - `make_test_song.py`: the recipe for the test song; its drafts and run record are in `work/test-jazz/`.

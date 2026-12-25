@@ -15,8 +15,9 @@ import { ScoreLegend, ScoreStrip } from "../score/ScoreStrip";
 import { songIds } from "../lesson/songRef";
 import { useJson } from "../song/useJson";
 import { useSong } from "../song/useSong";
+import { CheckAnswer } from "./CheckAnswer";
 import { SungNote } from "./SungNote";
-import type { Lang, Lesson as LessonData, Song, Text } from "../types";
+import type { Lang, Lesson as LessonData, Song } from "../types";
 
 export function Lesson({ id, lang }: { id: string; lang: Lang }) {
   const t = UI[lang];
@@ -324,22 +325,6 @@ function Explanation({ blocks, lang }: { blocks: LessonData["explanation"]; lang
           </div>
         </>
       )}
-    </div>
-  );
-}
-
-/** The answer to "Try your ear": below its button, and announced when it appears. */
-function CheckAnswer({ answer, lang }: { answer: Text; lang: Lang }) {
-  const [shown, setShown] = useState(false);
-  return (
-    <div className="flex flex-col items-start">
-      <button type="button" className="link py-2" aria-expanded={shown} onClick={() => setShown(!shown)}>
-        {shown ? UI[lang].hideAnswer : UI[lang].showAnswer}
-      </button>
-      {/* Present before it is filled, so that screen readers announce it. */}
-      <p role="status" className="prose-line">
-        {shown && answer[lang]}
-      </p>
     </div>
   );
 }
