@@ -74,6 +74,8 @@ def workflow(a, seed, tag):
           "11": encode_node(a.jitter, "10")})}
     inp = {"model": ["5", 0], "guide": ["11", 0], "cover_strength": a.strength,
            "timbre_mode": "reference" if a.timbre_ref else "none", "timbre_crop": "3x10s"}
+    if a.rounding != "comfyui":
+        inp["rounding"] = a.rounding
     if a.source != "fsq":
         inp["source"] = a.source
     if a.timbre_ref:
@@ -104,7 +106,7 @@ def workflow(a, seed, tag):
             "score_midi": g["score_midi"], "lyrics_file": str(Path(a.lyrics).resolve()), "lang": a.lang, "ace_lang": a.ace_lang or a.lang,
             "lyric_mode": a.lyric_mode, "strength": a.strength, "caption": a.caption, "caption_text": tags,
             "timbre_ref": a.timbre_ref, "source": a.source,
-            "noise_start": a.noise_start, "jitter": a.jitter, "plain": a.plain, "bpm": bpm, "seconds": seconds, "keyscale": keyscale,
+            "noise_start": a.noise_start, "jitter": a.jitter, "rounding": a.rounding, "plain": a.plain, "bpm": bpm, "seconds": seconds, "keyscale": keyscale,
             "lyrics": lyr}
     return wf, meta
 
@@ -124,6 +126,7 @@ def main(argv=None):
     ap.add_argument("--source", choices=["fsq", "raw"], default="fsq")
     ap.add_argument("--noise-start", type=int, default=0, help="start from the noised guide at this step (0 = noise)")
     ap.add_argument("--jitter", default="off", help="the encoder's hidden noise: off (repeatable), a whole number (seeded) or stock (unseeded)")
+    ap.add_argument("--rounding", choices=["comfyui", "authors"], default="comfyui", help="how the guide becomes codes (AceStepCoverControl)")
     ap.add_argument("--seeds", default="1-4")
     ap.add_argument("--cell", default=None)
     ap.add_argument("--no-aas", action="store_true")

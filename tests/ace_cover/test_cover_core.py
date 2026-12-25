@@ -452,3 +452,55 @@ def test_jitter_restores_after_an_error_and_refuses_what_it_cannot_control():
     with pytest.raises(ValueError):
         with core.encoder_jitter(object(), "off", 0):
             pass
+
+
+# ------------------------------------------------------------------ rounding of the guide's codes
+class Quantizer:
+    """ComfyUI's FSQ rounding for one 8-level slot: a second tanh, so the outer levels cannot appear."""
+    _levels = torch.tensor([8])
+
+    def bound(self, z):
+        return 2 / 7 * (7 * (torch.tanh(z) + 1) / 2 + .5).floor() - 1
+
+
+def _tokenizer(layers=1):
+    return types.SimpleNamespace(quantizer=types.SimpleNamespace(layers=[Quantizer() for _ in range(layers)]))
+
+
+def test_authors_rounding_reaches_the_outer_levels_and_is_put_back():
+    tok, z = _tokenizer(), torch.tensor([-1.0, -0.02, 0.0, 0.5, 1.0])
+    q = tok.quantizer.layers[0]
+    level = lambda: ((q.bound(z) + 1) * 3.5).round().int().tolist()
+    before = level()
+    assert 0 not in before and 7 not in before
+    with core.code_rounding(tok, "authors"):
+        assert level() == [0, 3, 4, 5, 7]
+    assert level() == before
+    with pytest.raises(RuntimeError), core.code_rounding(tok, "authors"):
+        raise RuntimeError
+    assert level() == before
+
+
+def test_comfyui_rounding_touches_nothing_and_unknown_names_are_refused():
+    with core.code_rounding(object(), "comfyui"):   # not even looked at
+        pass
+    with pytest.raises(ValueError, match="rounding"), core.code_rounding(_tokenizer(), "clip"):
+        pass
+    with pytest.raises(ValueError, match="layers"), core.code_rounding(_tokenizer(2), "authors"):
+        pass
+
+
+@pytest.mark.parametrize("rounding", ["comfyui", "authors"])
+def test_the_state_rounds_the_guide_as_asked(rounding):
+    dm = StubDM()
+    dm.tokenizer.quantizer = _tokenizer().quantizer
+    q, seen, real = dm.tokenizer.quantizer.layers[0], [], dm.tokenizer.tokenize
+    dm.tokenizer.tokenize = lambda x: (seen.append(float(q.bound(torch.tensor([1.0])))), real(x))[1]
+    state = core.CoverState(guide=torch.zeros(1, 64, 10), timbre=torch.zeros(1, 64, 750), rounding=rounding)
+    state.hints(dm, 10, silence, "cpu", torch.float32)
+    assert seen == [pytest.approx(1.0 if rounding == "authors" else 5 / 7)]
+
+
+def test_driver_leaves_the_stock_workflow_alone_unless_asked():
+    src = (REPO / "exp_output/fundamentals_acceptance/scripts/run_cover.py").read_text()
+    assert '"--rounding", choices=["comfyui", "authors"], default="comfyui"' in src

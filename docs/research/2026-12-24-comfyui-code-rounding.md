@@ -55,7 +55,7 @@ This touches every cover made in ComfyUI, stock node or ours, because both make 
 ## More songs, 2026-12-25
 
 Ten recordings of six other songs, eight seeds: the authors' rounding keeps about 7 points more right notes in all six (0.857 to 0.925), words level, buzz about 3 dB up.
-The same swap inside DEMON gives the same change (`exp_output/pipeline_runs/2026-12-25-rounding-many-songs/README.md`). So the blues above looks like the exception, and the decision is open again: next is a switch in our node and a blind listen.
+The same swap inside DEMON gives the same change (`exp_output/pipeline_runs/2026-12-25-rounding-many-songs/README.md`). So the blues above looks like the exception, and the decision is open again. The switch is in our node (`rounding`), the blind set waits for Kirill (`exp_output/pipeline_runs/2026-12-25-rounding-listening/README.md`). The blues with its current words loses less: 0.857 to 0.829, chance 0.11.
 
 ## What to know from now on
 

@@ -20,8 +20,8 @@ import logging
 
 import comfy.ldm.ace.ace_step15 as ace15
 
-from .cover_core import (JITTER_MODES, TIMBRE_CROPS, TIMBRE_MODES, CoverState, encoder_jitter, make_prepare_condition,
-                         make_wrapper, timbre_latent)
+from .cover_core import (JITTER_MODES, ROUNDINGS, TIMBRE_CROPS, TIMBRE_MODES, CoverState, encoder_jitter,
+                         make_prepare_condition, make_wrapper, timbre_latent)
 
 log = logging.getLogger("ace_cover_control")
 
@@ -50,14 +50,18 @@ class AceStepCoverControl:
             },
             "optional": {
                 "timbre": ("LATENT", {"tooltip": "VAEEncodeAudio of the voice reference (timbre_mode=reference)."}),
+                "rounding": (list(ROUNDINGS), {"default": "comfyui", "tooltip": "How the guide becomes codes. authors = "
+                                               "as ACE's authors do: more notes right, more buzz by our measure."}),
             },
         }
 
-    def patch(self, model, guide, cover_strength, timbre_mode, timbre_crop, timbre=None):
+    def patch(self, model, guide, cover_strength, timbre_mode, timbre_crop, timbre=None, rounding="comfyui"):
         if timbre_mode not in TIMBRE_MODES:
             raise ValueError(f"timbre_mode {timbre_mode!r} not in {TIMBRE_MODES}")
         if timbre_mode == "reference" and timbre is None:
             raise ValueError("timbre_mode=reference needs the timbre input")
+        if rounding not in ROUNDINGS:
+            raise ValueError(f"rounding {rounding!r} not in {ROUNDINGS}")
         if not 0.0 <= float(cover_strength) <= 1.0:
             raise ValueError(f"cover_strength {cover_strength} outside [0, 1]")
         silence = ace15.get_silence_latent(max(750, guide["samples"].shape[-1]), "cpu")
@@ -65,14 +69,14 @@ class AceStepCoverControl:
                "guide": guide["samples"]}[timbre_mode]
         state = CoverState(guide=guide["samples"][:1].float().cpu(),
                            timbre=timbre_latent(None if ref is None else ref.float().cpu(), timbre_crop, silence),
-                           strength=float(cover_strength))
+                           strength=float(cover_strength), rounding=rounding)
         m = model.clone()
         dm = m.get_model_object("diffusion_model")
         m.add_object_patch("diffusion_model.prepare_condition",
                            make_prepare_condition(dm, state, ace15.get_silence_latent))
         m.set_model_unet_function_wrapper(make_wrapper(state, m.model_options.get("model_function_wrapper")))
-        log.info("ace_cover_control: guide %s frames, timbre=%s/%s, strength=%.2f",
-                 guide["samples"].shape[-1], timbre_mode, timbre_crop, cover_strength)
+        log.info("ace_cover_control: guide %s frames, timbre=%s/%s, strength=%.2f, rounding=%s",
+                 guide["samples"].shape[-1], timbre_mode, timbre_crop, cover_strength, rounding)
         return (m,)
 
 

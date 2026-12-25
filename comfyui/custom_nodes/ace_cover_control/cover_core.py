@@ -39,6 +39,7 @@ REF_FRAMES = 750    # 30 s at 25 Hz
 TIMBRE_MODES = ("none", "reference", "guide")
 TIMBRE_CROPS = ("3x10s", "first_30s", "full")
 JITTER_MODES = ("off", "seeded")
+ROUNDINGS = ("comfyui", "authors")
 log = logging.getLogger("ace_cover_control")
 
 
@@ -62,6 +63,34 @@ def encoder_jitter(ae, mode: str, seed: int):
             yield
     finally:
         ae.sample_latent = before
+
+
+# ------------------------------------------------------------------ rounding of the guide's codes
+@contextmanager
+def code_rounding(tokenizer, mode: str):
+    """How the guide's numbers become codes while the block runs. comfyui = ComfyUI's own way, untouched: after the
+    soft tanh a second tanh, so the outer levels never appear. authors = clip to -1...1 instead, the rule of ACE's
+    authors (symmetry-preserving bound of arXiv:2411.19842 with a hard clamp). The tokenizer is put back afterwards.
+    Measured: exp_output/pipeline_runs/2026-12-25-rounding-many-songs/README.md."""
+    if mode not in ROUNDINGS:
+        raise ValueError(f"rounding {mode!r} not in {ROUNDINGS}")
+    if mode == "comfyui":
+        yield
+        return
+    layers = tokenizer.quantizer.layers
+    if len(layers) != 1:
+        raise ValueError(f"rounding=authors expects one quantizer, not {len(layers)} layers")
+    q = layers[0]
+
+    def bound(z):
+        n = q._levels.to(z) - 1
+        return 2 / n * (n * (z.clamp(-1, 1) + 1) / 2 + .5).floor() - 1
+
+    q.bound = bound
+    try:
+        yield
+    finally:
+        del q.bound
 
 
 # ------------------------------------------------------------------ schedule
@@ -137,6 +166,7 @@ class CoverState:
     guide: torch.Tensor                       # [1,64,T_guide] guide latent (cover source)
     timbre: torch.Tensor                      # [1,64,750] timbre reference latent
     strength: float = 1.0
+    rounding: str = "comfyui"                 # how the guide becomes codes, see code_rounding
     cover: bool = True                        # set per step by the wrapper
     log: list = field(default_factory=list)   # (step_cover_flag) per call, for tests and the run log
     _hints: dict = field(default_factory=dict)
@@ -152,7 +182,8 @@ class CoverState:
             # through the indices: ComfyUI's FSQ.codes_to_indices runs in the model dtype, and in bf16 the
             # index sum (up to 63999) is not exact, so get_output_from_indices(indices) decodes wrong codes
             # (measured 2026-12-20: takes lost their vocal line entirely; see exp_output/ace_cover/report.md).
-            q, _ = dm.tokenizer.tokenize(g.movedim(-1, -2))
+            with code_rounding(dm.tokenizer, self.rounding):
+                q, _ = dm.tokenizer.tokenize(g.movedim(-1, -2))
             self._hints[key] = dm.detokenizer(q)[:, :length, :]
         return self._hints[key]
 
