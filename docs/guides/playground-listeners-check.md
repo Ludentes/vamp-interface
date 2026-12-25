@@ -26,6 +26,24 @@ Open http://127.0.0.1:8300. `/tmp/try.sqlite` keeps the trial apart from real an
 5. **The server away.** Stop it with Ctrl+C, answer one more question on the open page, start it again with the same command. The answer arrives within half a minute.
 6. **The other language.** Switch it at the top right in the middle of a round: the texts change, the question stays.
 
+## The eleven lessons
+
+Open each one from the front page, answer, and open "Show the answer" at the end. By ear, check:
+
+| Lesson | You should hear |
+|---|---|
+| How does a phrase end? | A comes home; B stops one step short; in C the band goes elsewhere under the same last note |
+| Major or minor | B is brighter; bars 19 to 26 are the same in both |
+| What are blue notes? | in A the voice leans against the band; the band itself is the same |
+| What is swing? | the cymbal between the beats is late in A, even in B |
+| Why does a tune stay in your head? | in A the second line begins like the first |
+| Verse, chorus, middle | in A the voice climbs and the key changes in bar 19; in B it does not |
+| Why do some words fit a tune | B leans on the wrong syllables in the first half of each line |
+| What makes a genre? | the same singing part with a rock, a pop and a bossa nova band; no volume sliders here |
+
+Tell me two things especially: do blue notes sound like blue notes and not like mistakes, and do you recognise the three
+genres? Nobody but the programs has checked that yet.
+
 ## Report
 
 ```bash

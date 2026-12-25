@@ -47,7 +47,14 @@ Russian Wikipedia for Russian; all under `docs/research/sources/`.
 | syncopation | shifted stress | синкопа | сдвиг | «мимо доли» (sounds like a mistake) |
 | swing | lilt | свинг | покачивание | treating it as syncopation |
 | rhythm | - | ритмический рисунок | - | "rhythm picture", «рисунок ритма» |
-| motif | tiny figure | мотив | короткая фигура | «мотив» in a lesson (a test forbids it; steps may) |
+| motif | a short figure that comes back | мотив | короткая фигура, которая возвращается | «мотив» in any lesson but its own (a test forbids it; steps may) |
+| hook | a motif made to stay in your head | хук | мотив, который остаётся в голове | «крючок» |
+| cadence: perfect, half, interrupted (US: authentic, half, deceptive) | full stop, comma, surprise | каданс: полный, половинный, прерванный | точка, запятая, неожиданность | «каденция» (also a soloist's solo) |
+| chorus | returns with the same words | припев | возвращается с теми же словами | - |
+| prosody (in songwriting) | how words and tune agree | просодия | насколько слова ложатся на мелодию | - |
+| blue note | a note that leans against the band | блюзовая нота | нота, которая спорит с ансамблем | «грязная нота», "wrong note" |
+| arrangement | everything besides tune and words | аранжировка | всё, кроме мелодии и слов | - |
+| bossa nova | a soft Brazilian style | босса-нова | мягкий бразильский стиль | «босанова» |
 | verse | same tune, new words | куплет | мелодия та же, слова новые | "a part whose tune comes back" (a chorus does too) |
 | bridge, middle eight | the middle | бридж | середина | - |
 | AABA | - | форма AABA | - | - |
@@ -73,6 +80,6 @@ Russian Wikipedia for Russian; all under `docs/research/sources/`.
 
 ## Left for later lessons
 
-- Where the D# in E minor comes from (harmonic minor): the lesson on major and minor.
-- Resolution («разрешение»), cadences, the plagal ending: the lesson on phrase endings.
-- Backbeat («бэкбит») and time signature («размер»): the lesson on swing.
+- The name "harmonic minor" for the borrowed D# (the lesson on major and minor explains the note, without the name).
+- Resolution («разрешение») and the plagal ending, which this song has only in its last two bars.
+- Backbeat («бэкбит») as a term, and time signature («размер»).

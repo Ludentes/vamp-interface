@@ -1,0 +1,2 @@
+python3 scripts/timed.py --log exp_output/pipeline_runs/2026-12-25-lesson-voices/logs/timings.jsonl --step export_ru_jazz -- .venv-music/bin/python -m playground.pipeline.make_song --song umka-jazz > exp_output/pipeline_runs/2026-12-25-lesson-voices/logs/export_ru.log 2>&1
+python3 scripts/timed.py --log exp_output/pipeline_runs/2026-12-25-lesson-voices/logs/timings.jsonl --step export_en_jazz -- .venv-music/bin/python -m playground.pipeline.make_song --song umka-jazz-en > exp_output/pipeline_runs/2026-12-25-lesson-voices/logs/export_en.log 2>&1

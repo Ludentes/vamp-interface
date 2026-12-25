@@ -477,7 +477,7 @@ quotes. Draft and reviews: `exp_output/fundamentals_acceptance/jazz_en/`.
 
 Compared with eight theory courses and books: `docs/research/2026-12-23-missing-theory-lessons.md`. Main gap: the lessons
 start in the middle, with "home" and "key" unexplained by ear. Suggested order: home note, major or minor, phrase endings,
-swing, why a tune sticks, form, words and tune; blue notes any time (audio exists). Not chosen by Kirill yet.
+swing, why a tune sticks, form, words and tune; blue notes any time (audio exists). **Chosen 2026-12-25 (Kirill: "Let's build all the lessons").** Design: `docs/superpowers/specs/2026-12-25-all-lessons-design.md`. Open: do listeners hear blue notes and the three genres as meant?
 
 ## The number guide (Kirill, 2026-12-24)
 
@@ -510,6 +510,7 @@ Kirill: "I still want the full vector "voyage". So it can stay as separate doc w
   switched off, is one. Say clearly what is shared and what is not (noise to music against next word).
 - **First piece to try:** "Where do the words live?" (seven heads off: the words vanish, the tune stays).
 - Audio and numbers made in advance, so no GPU for the site. Nothing goes online without Kirill's word.
+- **Design (2026-12-25):** seven short pages, page 1 first: `docs/superpowers/specs/2026-12-25-under-the-hood-design.md`. Checked by a builder; not built. Whether to build page 1 is Kirill's call. Missing for it: tune number with seven strong heads off in the Russian jazz.
 
 **English covers sound "a bit synthetic", more than the Russian (Kirill, 2026-12-24; not critical).** Heard blind with three guide voices: CHiAKi plain good and without tremble (now the English default), Awata good and softer decent, both with a slight tremble. The buzz number does not follow the ear. Next, if wanted: guides without vibrato on short notes. Also: set the buzz limit again for bench 1.5. `docs/research/2026-12-24-rewrite-lost-words.md`.
 
