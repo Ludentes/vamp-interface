@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useState, useSyncExternalStore } from "react";
+import { useSavesAnswers } from "./answers";
 import { initialLang, UI } from "./i18n";
 import { Credits } from "./pages/Credits";
 import { Home } from "./pages/Home";
@@ -22,6 +23,7 @@ export default function App() {
   const hash = useSyncExternalStore(subscribe, () => location.hash);
   const [, page, id] = /^#\/(lesson|song)\/([\w-]+)/.exec(hash) ?? /^#\/(credits)$/.exec(hash) ?? [];
   const t = UI[lang];
+  const saves = useSavesAnswers();
 
   useEffect(() => {
     document.documentElement.lang = lang;
@@ -67,8 +69,9 @@ export default function App() {
           <Home lang={lang} />
         )}
       </main>
-      <footer className="border-t border-border pt-2 text-sm">
-        <a className="link py-2" href="#/credits">
+      <footer className="flex flex-col gap-1 border-t border-border pt-2 text-sm">
+        {saves && <p className="prose-line text-muted-foreground">{t.answersSaved}</p>}
+        <a className="link self-start py-2" href="#/credits">
           {t.credits}
         </a>
       </footer>

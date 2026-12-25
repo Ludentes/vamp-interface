@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { outbox } from "../answers";
 import { UI } from "../i18n";
 import { PageTitle } from "./PageTitle";
 import { NowChord, useChordNames } from "../score/ChordNames";
@@ -37,15 +38,17 @@ export function Lesson({ id, lang }: { id: string; lang: Lang }) {
     );
   }
   // Another song is another lesson body: nothing is carried over.
-  return <LessonBody key={`${id}/${song.id}`} songId={song.id} lesson={lesson.data} song={song.data} lang={lang} />;
+  return <LessonBody key={`${id}/${song.id}`} id={id} songId={song.id} lesson={lesson.data} song={song.data} lang={lang} />;
 }
 
 function LessonBody({
+  id,
   lesson,
   song,
   songId,
   lang,
 }: {
+  id: string;
   lesson: LessonData;
   song: Song;
   songId: string;
@@ -84,6 +87,12 @@ function LessonBody({
   useEffect(() => {
     if (revealed) explanationRef.current?.focus({ preventScroll: true });
   }, [revealed]);
+
+  /** Saved as the English words of the choice: a reworded choice is then a new answer, not the old one's. */
+  const give = (i: number) => {
+    setAnswer(i);
+    void outbox.record(lang, "lesson", id, i < 0 ? "skipped" : lesson.choices[i].en, { song: songId });
+  };
 
   const playFromTop = () => {
     setWhole(true);
@@ -142,12 +151,12 @@ function LessonBody({
         {/* A list of statements, so that an answer is not mistaken for a version key. */}
         <div id="answers" role="group" aria-labelledby="listening-question" className="flex flex-col">
           {lesson.choices.map((choice, i) => (
-            <button key={i} type="button" className="answer" aria-pressed={answer === i} onClick={() => setAnswer(i)}>
+            <button key={i} type="button" className="answer" aria-pressed={answer === i} onClick={() => give(i)}>
               {choice[lang]}
             </button>
           ))}
           {!revealed && (
-            <button type="button" className="link self-start py-3 text-sm" onClick={() => setAnswer(-1)}>
+            <button type="button" className="link self-start py-3 text-sm" onClick={() => give(-1)}>
               {t.skip}
             </button>
           )}

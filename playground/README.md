@@ -19,6 +19,21 @@ pnpm test:e2e            # needs installed Google Chrome (the bundled Chromium m
 Audio is git-ignored: on a fresh clone build the test song first (`pipeline/README.md`). Until `public/lessons/`
 exists the front page says there are no lessons; the song view is at `#/song/test-jazz`.
 
+## Saving what listeners answer
+
+```bash
+pnpm build
+python3 server/serve.py                    # http://127.0.0.1:8300, this computer only
+python3 server/serve.py --host 0.0.0.0     # for the office network
+python3 server/report.py                   # totals: each person counts once a question
+```
+
+The server needs only Python 3.10 or newer. Answers go to `server/answers.sqlite` (not in git). Kept: a random number per
+browser, language, answers, the day. The browser keeps an answer until the server has it. On a site without this server
+(`pnpm dev`, a static host) nothing is saved and the page does not say so.
+Design: `../docs/superpowers/specs/2026-12-25-playground-answers-design.md`. Tests: `.venv-music/bin/python -m pytest
+playground/server/tests` from the repository's root, and `e2e/answers.spec.ts` (after `pnpm build`).
+
 ## Pages
 
 - `#/` the lessons and a link to the song view.
