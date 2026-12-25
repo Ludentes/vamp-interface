@@ -215,3 +215,18 @@ for (const lang of ["en", "ru"] as const) {
     });
   }
 }
+
+for (const lang of ["en", "ru"] as const) {
+  test(`the credits page opens from the foot of the front page, with the licences behind it (${lang})`, async ({ page }) => {
+    const { errors, shot } = await visit(page, lang);
+    await page.goto("/");
+    await page.locator('footer a[href="#/credits"]').click();
+    await expect(page.getByText("Guide Vocal: CHiAKi (DiffSinger)")).toBeVisible();
+    await page.evaluate(() => document.fonts.ready);
+    await shot("credits");
+    expect(await faults(page)).toEqual([]);
+    const licences = await page.request.get(await page.locator("main a").last().evaluate((a: HTMLAnchorElement) => a.href));
+    expect(await licences.text()).toContain("Permission is hereby granted");
+    expect(errors).toEqual([]);
+  });
+}

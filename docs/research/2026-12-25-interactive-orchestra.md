@@ -1,0 +1,92 @@
+---
+status: live
+topic: music-generation
+---
+
+# An interactive orchestra: music composed live from a conductor's input (2026-12-25)
+
+Kirill: "I have this idea of interactive orchestra. When music is being composed in real life based on conductors input. Now the shape of this input is yet to be researched ... constrained by our
+capabilities (can we add specific instrument, can tell the melody to go a certain place, can the input be an emotion to be achieved, etc). This needs a large research. But we need to
+know what we can do in close to real time and on what hardware."
+
+Status: idea with a first look at speed. Our times are measured; other projects' times are **their** claims, not repeated by us. Sources: `sources/2026-12-25-live-music/`.
+
+## "Real time" has three speeds
+
+Music gives us waiting time. At 100 beats a minute one 4/4 bar lasts 2.4 s, so a change that arrives on the next bar can feel natural.
+
+| Speed | Must be ready in | Conductor's wish |
+|---|---|---|
+| At once | about 0.05-0.1 s (our working figure, to be tested) | tempo, louder and softer, stop, accent |
+| Next bar | 1-2 s | bring in the flutes, tune goes up, darker chord, hold back |
+| Next phrase or section | 5-20 s | new theme, build to a climax, "make it hopeful", other genre |
+
+## Can we do it? By kind of wish
+
+| Wish | With a score and sampled instruments | With a generator |
+|---|---|---|
+| Add a specific instrument | exact, at once | by description only; not sure to appear, may change the rest. Not measured by us |
+| Take the melody to a certain place | exact: the composer writes the next bars to that note | follows our guide: 82-88 % of notes right in the genre scan |
+| Tempo | exact | hard: the generator makes audio at a given tempo |
+| Louder, fuller, calmer | exact | by description or by blending; not measured |
+| Emotion | a table from feeling to means (mode, tempo, height, density, loudness), then checked by listeners | by description; not measured |
+| Beautiful, real sound | weak: sounds like samples | strong |
+
+So the exact wishes belong to the score, the sound to the generator. A live system probably needs both.
+
+## Our own times today (RTX 5090, i5-12600)
+
+| Step | Time | Note |
+|---|---|---|
+| Theory checks of a song | 0.03 s | after loading |
+| Quick sketch, plain tone, 30 s song | 1.6 s | whole song at once |
+| Band from the score (mix step) | about 6 s median, 16 s worst (70) | whole song, files on disk |
+| Sung voice | 58 s median, 170 s worst (35) | processor work, whole song; too slow for live |
+| Generator, one take of 20-190 s | 2-8 s median by run; first take up to 31 s | not live: whole take, one at a time, model reloaded by our memory setting |
+| An agent composing a line | not measured | must be |
+
+Nothing in our present chain is live, but it was never built for that: whole songs, files between steps, nothing kept loaded.
+
+## What others reached
+
+| Project | What it does | Their speed | Limits |
+|---|---|---|---|
+| **DEMON** (2026, open code, 318 stars, last change December 2026) | steers **our generator, ACE-Step 1.5 turbo**, while it plays; also Stable Audio 3, Magenta, YuE2 | RTX 5090: 12.3 versions of a 60 s song per second; some controls act in 14-81 ms, a new description or source in 112-649 ms. RTX 4090: 8.9 a second, RTX 3090: 4.2; about 12 GB used | no listening test at all (they say so); licence AGPL: if people use it over a network we must offer them the source of our version; singing in live use not shown |
+| **Magenta RealTime 2** (Google, open weights) | endless instrumental music from description, sound example and **notes (MIDI)** | about 200 ms on Apple computers. Inside DEMON on a 5090: about 750 ms; small model 1.7 times faster than playing, large model 0.93 = too slow | no words; official live program only for Apple, on NVIDIA through DEMON, marked experimental |
+| **Magenta RealTime 3** | plays bass, drums or other parts along with live sound | on a 5090 1.4-1.7 times faster than playing, about 750 ms | same |
+| **Museum dome in Stockholm** (2026, https://arxiv.org/abs/2604.27957) | visitors conduct a recorded orchestra with their arms, tried with 23 museum visitors | only the tempo changes | hesitant movements were read badly; changes could lag by beats |
+
+**What DEMON's authors say it cannot do** (their "Limitations"): it cannot place a note, enforce a chord or guarantee a beat; it reworks a piece of fixed length and does not run on without end; the source sound is
+read once at the start, so it does not take in a live sound. It changes *how* the music is played, not *what* is played.
+
+The dome is the nearest to the idea and to our museum product, and it shows the open space: there the music is a recording. **Nobody we found lets a visitor's conducting change what is composed.** This was a short search, not proof.
+
+## Shape of the input (to research)
+
+Buttons and sliders first: they test the music without the problem of reading arms. Later: hand and body tracking, a baton, a phone, voice ("more hope"), several visitors at once.
+Rule: few wishes, each clearly heard. A wish nobody can hear in the result should not exist.
+
+## Hardware we have
+
+| Machine | Guess for live use |
+|---|---|
+| RTX 5090, 32 GB | everything above, by their numbers |
+| RTX 3090, 24 GB (the shard) | DEMON at 4.2 versions a second by their numbers: usable, slower |
+| Office boxes | cards unknown: must be listed |
+| Ordinary computer, no card | score with sampled instruments only |
+
+## Research plan
+
+1. **Time everything from today** (`scripts/timed.py`, `docs/guides/timing-experiments.md`).
+2. **Spike A, generator live:** run DEMON here with one of our guides. Measure ourselves: change to sound; does the tune stay; do seams or jumps annoy; does singing survive.
+   It ends the generator branch if the tune is lost or the sound jumps.
+   Because the source is read once, a changed tune means a new source; test how long that takes and whether the change is smooth.
+3. **Spike B, score live:** eight bars that never stop, sampled instruments, five wishes: faster, louder, add flute, go up, darker. Each must land on the next beat or bar.
+4. **Spike C, both:** B's score feeds a generator. Not possible in DEMON's ACE-Step mode as it stands (source read once). Candidates: Magenta RealTime 3, which takes live sound; or rendering the next phrase ahead.
+5. **Which wishes do people hear?** Blind: play before and after, ask what changed. Emotion words included.
+6. **Input:** what do conductors and visitors do; hand tracking; the museum side.
+7. Wider reading: conducting systems, adaptive game music, live accompaniment, emotion and musical means.
+
+Order: B first, since only the score can obey exact wishes. A and B are independent and small. The large research on input comes after them, because they decide which wishes exist.
+
+The Workshop (`2026-12-25-human-led-iteration.md`) is the same thing at a slower pace: a person says a wish, the system changes one thing. Its table of wishes and causes serves both.
