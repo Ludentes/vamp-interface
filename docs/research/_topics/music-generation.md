@@ -410,7 +410,7 @@ CLAUDE.md for now.)
   covers with words as clear as Awata's, though its own guide is much less clear; note starts are looser. Kirill, 2026-12-24: "I like CHiAKi" → default RU guide voice.
 - **Missing playground lessons (2026-12-23, `2026-12-23-missing-theory-lessons.md`):** checked against eight theory courses
   and books. The two lessons start in the middle: home note, beat, major/minor and chord come first everywhere else.
-- **Words to music (2026-12-25, `2026-12-25-words-to-music-map.md`):** wish words to means, with evidence marks, and what carries each in our score, CHiAKi and ACE; from reading, not tested by us.
+- **Words to music (2026-12-25, `2026-12-25-words-to-music-map.md`):** wish words to means, with evidence marks, and what carries each in our score, CHiAKi and ACE; from reading, corrected after a hostile review, no word tested by us. "Darker" has three meanings, "menacing" two opposite ones; ask or test before naming a button.
 - **Stockholm dome (2026-12-25, `2026-12-25-dome-conductor.md`):** visitors change only the speed of a recording; answers came 2-4 beats late and felt deaf; hesitant movements were misread.
 - **Sampler experiments (2026-12-24, `2026-12-24-ace-sampler-experiments.md`):** Heun and 16 steps bring nothing, chunk mask 2 breaks the generator; keep five Euler steps.
 - **Product strategy (2026-12-23, `2026-12-23-product-strategy-playground-to-jingles.md`; parked by Kirill):** playground into jingle writer. Evidence in `2026-12-23-jingle-market.md` (cheap and fast rivals exist; wish for control weakly
