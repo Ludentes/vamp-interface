@@ -1,7 +1,7 @@
 ---
 title: "Under the hood" - the part of the music guide for people who like networks
 status: draft
-version: 0.2
+version: 0.3
 last_verified: 2026-12-25
 owner: Kirill
 area: music
@@ -16,6 +16,7 @@ depends_on: docs/number-guide/README.md, docs/superpowers/specs/2026-12-23-theor
 
 | Date | What |
 |---|---|
+| 2026-12-25 | 0.3: proposal to attach the part to the song page instead of the lessons (*Where it attaches*); not decided |
 | 2026-12-25 | 0.2: corrected after a builder check (report: `exp_output/pipeline_runs/2026-12-25-lesson-voices/reviews/under-the-hood-builder-check.md`): what exists, what each number means, page 5 waits, less to build for page 1 |
 | 2026-12-25 | First version. A design only; nothing is built |
 
@@ -86,6 +87,37 @@ A small table reached from every page, because this is the question such a visit
 | tokens, embeddings, attention, softmax, residual layers, LoRA | it does not write the next piece; it improves all 65 seconds together, five times |
 | the caption passes through a language model, Qwen3 | the lyrics use only Qwen3's word table, then ACE's own encoder |
 | ACE's song planner is a language model that writes music tokens | we keep the planner switched off; our composer writes the notes |
+
+## Where it attaches (proposal, brainstorm of 2026-12-25, not decided)
+
+Kirill: "Let's brainstorm the best way to integrate the under the hood." If accepted, this replaces *The way in and the way back* below.
+
+**The problem with links from lessons.** The jazz lessons play our synthetic voice and band, made from the score. The numbers here belong to the network that made the finished recording, which those lessons never play. "How the network sings these words" after "Words and tune" would be untrue. Only three of eleven lessons had a page anyway.
+
+**The song page already fits.** "How the song was made, step by step" ends with the finished recording, take `chiA_s6`. The number guide traces a close twin of it.
+
+| | How | For | Against |
+|---|---|---|---|
+| **A. Along the song (recommended)** | steps made by a network link to their page | sound and numbers match; the order exists | fewer visitors reach the song page |
+| B. A separate section | own entry and list | easy to find and to send | feels like a second site |
+| C. A switch on every page | numbers added to the page you are on | feels like one guide | empty on most lessons, clutter for musicians |
+
+A, with one direct link from the front page:
+
+| Song step | Pages |
+|---|---|
+| Lyrics | 6 |
+| Sung guide | 5 |
+| Finished recording | 3, 4, 1, 2 |
+| After the last step | 7 |
+
+- The word «флешки» comes back at every step: letters, codes, sound. The song page is then the map, and no separate strip is needed.
+- Steps without a network say so: "No network here: we chose these chords by rule."
+- One lesson keeps a link: "What makes a genre?" plays network recordings, so it can lead to page 4.
+- Page 1 is still built first.
+- Weak point: the traces are Russian. English visitors go to the Russian recording, or the English take is traced too.
+
+**Open question to Kirill:** who comes first, an LLM enthusiast sent straight to it (the pages work as one journey) or a music visitor who gets curious (each page stands alone)? Recommendation: the enthusiast.
 
 ## The way in and the way back
 
