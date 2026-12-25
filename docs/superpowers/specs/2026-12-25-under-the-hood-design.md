@@ -1,7 +1,7 @@
 ---
 title: "Under the hood" - the part of the music guide for people who like networks
 status: draft
-version: 0.3
+version: 0.4
 last_verified: 2026-12-25
 owner: Kirill
 area: music
@@ -16,6 +16,7 @@ depends_on: docs/number-guide/README.md, docs/superpowers/specs/2026-12-23-theor
 
 | Date | What |
 |---|---|
+| 2026-12-25 | 0.4: Kirill chose the LLM enthusiast as the first reader; what follows from that (*The journey*) |
 | 2026-12-25 | 0.3: proposal to attach the part to the song page instead of the lessons (*Where it attaches*); not decided |
 | 2026-12-25 | 0.2: corrected after a builder check (report: `exp_output/pipeline_runs/2026-12-25-lesson-voices/reviews/under-the-hood-builder-check.md`): what exists, what each number means, page 5 waits, less to build for page 1 |
 | 2026-12-25 | First version. A design only; nothing is built |
@@ -117,7 +118,18 @@ A, with one direct link from the front page:
 - Page 1 is still built first.
 - Weak point: the traces are Russian. English visitors go to the Russian recording, or the English take is traced too.
 
-**Open question to Kirill:** who comes first, an LLM enthusiast sent straight to it (the pages work as one journey) or a music visitor who gets curious (each page stands alone)? Recommendation: the enthusiast.
+**Decided (Kirill, 2026-12-25): the LLM enthusiast comes first.** The pages work as one journey; the links from the song page come second.
+
+## The journey
+
+Follows from the decision; proposed, not yet approved in detail.
+
+- **A start page at `#/hood`, built together with page 1.** This reader arrives by a direct link and has seen no lesson. The start page plays the finished recording, points at one word («флешки»), shows the path of the word as a small map, and has the table *What is shared with an LLM, and what is not*. This replaces the earlier rule "no list while there is one page". Pages not built yet are not shown.
+- **The order stays 1 to 7:** first hear the effect, then look inside. 1 where the words live, 2 how one head finds a word, 3 noise to song, 4 how much is copied, 5 codes, 6 reading the letters, 7 learning. This is not the order in which the song is made; the map on the start page shows that one. Until page 5 may be shown, 4 leads to 6.
+- **Each page ends with "Next".** The way back to music is a second, quieter link.
+- **Musical words are explained where they appear,** since this reader skipped the lessons: guide, score, take, bar. Machine-learning words too, one line each. Matrices and dot products are not explained.
+- **The front page** has one entry below the lessons.
+- **Song page:** links from its steps come after page 3, when there is something to link to.
 
 ## The way in and the way back
 
@@ -189,4 +201,4 @@ A, with one direct link from the front page:
 
 ## Open for Kirill
 
-Whether page 1 may be built next. Nothing else blocks it.
+Whether the start page and page 1 may be built next. Nothing else blocks them.
