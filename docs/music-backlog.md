@@ -517,6 +517,8 @@ Kirill: "I still want the full vector "voyage". So it can stay as separate doc w
 
 **Playground voice and credits (2026-12-25): done, waits for Kirill's ear.** CHiAKi sings both songs, the English one has the new words, and there is a credits page. Words in the voice alone are less clear than Awata's (Russian about 0.66-0.82 against 0.87-0.90). Next in group 1: the answer server, "Help us choose", "Something sounds wrong", the report. `docs/research/2026-12-25-playground-chiaki-voice.md`.
 
+**Composer capability test (2026-12-25, proposal).** Theory is used as a grammar check; missing: a tension curve, planned motifs, hooks, dynamics. Test: public-domain tunes through our chain, then an anthem brief in three arms, blind. `docs/research/2026-12-25-composer-capability-test.md`.
+
 **Genres in the playground (2026-12-25, proposal).** No redesign: add a "which genre do you hear?" question type to "Help us choose", and later one lesson, "What makes a genre?". Waits for Kirill's answers on the genre scan. `docs/research/2026-12-25-playground-and-genres.md`.
 
 **First jingle (2026-12-25).** 15 s, Russian, made by hand; three takes wait for Kirill's ear. Words are heard worse than in full songs; «музей» is weak in every version. Next, after the verdict: a two-line jingle form in the composer, other ideas for the same brief, a version without singing, a 2-3 s logo. `docs/research/2026-12-25-first-jingle.md`.

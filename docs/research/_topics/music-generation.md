@@ -390,6 +390,7 @@ CLAUDE.md for now.)
 
 - **Genre scan (2026-12-25, `2026-12-25-genre-scan.md`):** one even-eighth tune in six genres by caption only: words 0.86-1.00,
   notes 0.82-0.88; the guide thins the band; genre waits for the ear (CLAP judge is weak).
+- **Composer capability (2026-12-25, `2026-12-25-composer-capability-test.md`):** theory prevents wrong notes but does not plan tension, motif or hook; three-part test proposed.
 - **Playground voice (2026-12-25, `2026-12-25-playground-chiaki-voice.md`):** CHiAKi replaced Awata everywhere on the site, credits page added; words in the voice alone are less clear, waits for the ear.
 - **Genres in the playground (2026-12-25, `2026-12-25-playground-and-genres.md`):** proposal: a genre question for listeners and one lesson, no redesign.
 - **Wider genres (2026-12-25, `2026-12-25-wider-genres.md`):** composer ready, band patterns and listening are per genre;
