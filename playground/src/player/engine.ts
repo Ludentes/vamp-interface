@@ -120,7 +120,7 @@ export class PlayerEngine {
     for (const variant of song.variants) {
       for (const part of PARTS) {
         const stem = variant.stems[part];
-        wanted.set(trackKey(part, stem.file), { part, ...stem });
+        if (stem) wanted.set(trackKey(part, stem.file), { part, ...stem });
       }
     }
     const decoded = await Promise.all(
@@ -135,7 +135,10 @@ export class PlayerEngine {
       this.tracks.push({ part, file, buffer, fade, source: null, envelope: null, startsAt: 0 });
     }
     this.failed = song.variants
-      .filter((v) => PARTS.some((part) => !this.tracks.some((t) => t.part === part && t.file === v.stems[part].file)))
+      .filter((v) => PARTS.some((part) => {
+        const file = v.stems[part]?.file;
+        return file !== undefined && !this.tracks.some((t) => t.part === part && t.file === file);
+      }))
       .map((v) => v.id);
     const first = song.variants.find((v) => !this.failed.includes(v.id));
     if (first) {
@@ -279,7 +282,7 @@ export class PlayerEngine {
 
   private heard(track: Track): boolean {
     const variant = this.song?.variants.find((v) => v.id === this.variantId);
-    return variant?.stems[track.part].file === track.file;
+    return variant?.stems[track.part]?.file === track.file;
   }
 
   private secondsPerQuarter(): number {

@@ -75,6 +75,47 @@ def splice(first: np.ndarray, second: np.ndarray, sr: int, score: dict, changed_
     return out, places
 
 
+def splice_span(first: np.ndarray, second: np.ndarray, sr: int, scores: list[dict], span_q: tuple[float, float]) -> np.ndarray:
+    """`first` with the part `span_q` (quarters) taken from `second`, cut in the rests on both sides of it."""
+    if first.shape != second.shape:
+        raise SpliceError("the two recordings differ in length")
+    q, mix = 60.0 / scores[0]["bpm"], np.zeros(len(first))
+    cuts = []
+    for edge in span_q:
+        before = max(v["onset_q"] + v["dur_q"] for s in scores for v in _sung(s) if v["onset_q"] < edge - 1e-6)
+        after = min(v["onset_q"] for s in scores for v in _sung(s) if v["onset_q"] >= edge - 1e-6)
+        if before >= after:
+            raise SpliceError(f"the voice sings across {edge:g} quarters: no place to cut")
+        cuts.append(_quiet_point([first, second], sr, before * q, after * q))
+    half = int(FADE_S * sr) // 2
+    mix[cuts[0]:cuts[1]] = 1.0
+    mix[cuts[0] - half:cuts[0] + half] = np.linspace(0, 1, 2 * half)
+    mix[cuts[1] - half:cuts[1] + half] = np.linspace(1, 0, 2 * half)
+    return first * (1 - mix[:, None]) + second * mix[:, None]
+
+
+def _notes(score: dict, keep=lambda q: True) -> list[tuple[float, int]]:
+    return sorted((round(v["onset_q"], 3), v["pitch"]) for v in _sung(score) if keep(v["onset_q"]))
+
+
+def spanned_base(base: Path, other: Path, span_q: tuple[float, float], sings: Path, out: Path) -> Path:
+    """A sung build made of `base` with `span_q` from `other`; its score is the one of `sings`, which it now sings."""
+    scores = [json.loads((p / "logs/score.json").read_text(encoding="utf-8")) for p in (base, other)]
+    (first, sr), (second, other_sr) = (sf.read(p / "audio/vocal_dry.wav", always_2d=True) for p in (base, other))
+    if sr != other_sr or scores[0]["form"]["transpose_semitones"] != scores[1]["form"]["transpose_semitones"]:
+        raise SpliceError(f"{base} and {other} differ in transposition or sample rate")
+    target = json.loads((sings / "logs/score.json").read_text(encoding="utf-8"))
+    joined = [_notes(s, lambda q, use=use: (span_q[0] - 1e-6 <= q < span_q[1] - 1e-6) == use)
+              for s, use in zip(scores, (False, True))]
+    if sorted(joined[0] + joined[1]) != _notes(target) or len({s["bpm"] for s in [*scores, target]}) > 1:
+        raise SpliceError(f"{base} with a part of {other} does not sing the notes of {sings}")
+    for folder in ("logs", "audio"):
+        (out / folder).mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(sings / "logs/score.json", out / "logs/score.json")
+    sf.write(out / "audio/vocal_dry.wav", splice_span(first, second, sr, scores, span_q), sr, subtype="PCM_16")
+    return out
+
+
 def spliced_base(base: Path, changed: Path, out: Path) -> Path:
     """A sung build as `build_band` reads it (key and dry vocal), sung by `base` except the phrases `changed` changes."""
     scores = [json.loads((p / "logs/score.json").read_text(encoding="utf-8")) for p in (base, changed)]

@@ -1,7 +1,7 @@
 # Music-theory playground
 
-A static web page: two lessons and a song view, playing pipeline-made versions of one song in sync.
-Design: `../docs/superpowers/specs/2026-12-23-theory-playground-design.md`.
+A static web page: eleven lessons and a song view, playing pipeline-made versions of one song in sync.
+Design: `../docs/superpowers/specs/2026-12-23-theory-playground-design.md`; the lessons: `../docs/superpowers/specs/2026-12-25-all-lessons-design.md`.
 The data (`song.json`, stems) comes from the Python pipeline: see `pipeline/README.md`.
 
 ## Run
@@ -94,6 +94,10 @@ Unknown extra fields are ignored.
 
 - Switching language on a lesson or song page loads the other song from scratch (playback stops, the lesson starts over
   on the same bars). The song page finds the pair in the lessons' `song` fields.
+- A version's `stems` always have `band`. `voice` may be missing: then `band` is a finished recording, the player has one
+  track, and the lesson shows no volume sliders.
+- A version with `lesson_only: true` is for lessons: the song page neither lists nor downloads it.
+- A song with an empty `steps` is for lessons only; the lesson then has no link to the song page.
 - `language` (`"ru"` or `"en"`, what is sung; taken as `ru` when absent) decides whether the English page says the song
   is sung in Russian.
 - `title` (optional) heads the song view.

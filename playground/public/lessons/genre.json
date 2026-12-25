@@ -1,0 +1,192 @@
+{
+ "song": {
+  "en": "umka-genres-en",
+  "ru": "umka-genres"
+ },
+ "variants": [
+  "rock",
+  "pop",
+  "bossa"
+ ],
+ "focus_bars": [
+  2,
+  9
+ ],
+ "hide_chords": true,
+ "title": {
+  "en": "One tune, three bands",
+  "ru": "Одна мелодия, три ансамбля"
+ },
+ "question": {
+  "en": "What makes a genre?",
+  "ru": "Из чего складывается жанр?"
+ },
+ "listen_for": {
+  "en": "The tune, the words and the speed are the same in all three. Listen to everything around the voice: which instruments play, and how.",
+  "ru": "Мелодия, слова и скорость во всех трёх одинаковы. Слушайте всё, что вокруг голоса: какие инструменты играют и как."
+ },
+ "labels": [
+  {
+   "en": "Rock",
+   "ru": "Рок"
+  },
+  {
+   "en": "Pop",
+   "ru": "Поп"
+  },
+  {
+   "en": "Bossa nova",
+   "ru": "Босса-нова"
+  }
+ ],
+ "listening_question": {
+  "en": "Which one would you call a rock song?",
+  "ru": "Какой вариант вы назвали бы роком?"
+ },
+ "choices": [
+  {
+   "en": "A sounds like rock",
+   "ru": "На рок похож A",
+   "reply": {
+    "en": "A was meant to be rock: we asked for electric guitars and a loud drum kit. Now play B and C and compare the drums.",
+    "ru": "Роком и должен был стать вариант A: мы попросили электрогитары и громкие ударные. Теперь включите B и C и сравните ударные."
+   }
+  },
+  {
+   "en": "B sounds like rock",
+   "ru": "На рок похож B",
+   "reply": {
+    "en": "B was meant to be pop. The two are close relatives. Compare the guitars and the drums in A.",
+    "ru": "Вариант B задуман как поп. Эти жанры — близкие родственники. Сравните гитары и ударные в варианте A."
+   }
+  },
+  {
+   "en": "C sounds like rock",
+   "ru": "На рок похож C",
+   "reply": {
+    "en": "C was meant to be bossa nova, a soft Brazilian style. Play A next and compare the guitars and the drums.",
+    "ru": "Вариант C задуман как босса-нова, это мягкий бразильский стиль. Включите следом A и сравните гитары и ударные."
+   }
+  },
+  {
+   "en": "None sounds like rock",
+   "ru": "На рок не похож ни один",
+   "reply": {
+    "en": "That is a fair answer. A was meant to be the rock version. What would it need to convince you?",
+    "ru": "И такой ответ возможен. Роком должен был стать вариант A. Чего ему не хватает, чтобы вас убедить?"
+   }
+  }
+ ],
+ "explanation": [
+  {
+   "text": {
+    "en": "One singing part was given to a music model three times. The notes, the words and the speed were the same. Only a short description of the band was different: rock, pop or bossa nova.",
+    "ru": "Одну и ту же партию голоса мы трижды дали музыкальной нейросети. Ноты, слова и скорость были те же. Менялось только короткое описание ансамбля: рок, поп или босса-нова."
+   },
+   "claims": [
+    {
+     "from": "variants[0].melody[0].pitch",
+     "value": 67
+    },
+    {
+     "from": "variants[1].melody[0].pitch",
+     "value": 67
+    },
+    {
+     "from": "variants[2].melody[0].pitch",
+     "value": 67
+    },
+    {
+     "from": "bpm",
+     "value": 112
+    }
+   ]
+  },
+  {
+   "text": {
+    "en": "The first thing you notice is the instruments. For rock we asked for distorted electric guitars and a loud drum kit, for pop for synthesizers and electric bass, for bossa nova for a guitar with nylon strings and a light shaker.",
+    "ru": "Первое, что замечает слух, — инструменты. Для рока мы попросили электрогитары с искажённым звуком и громкие ударные, для попа — синтезаторы и бас-гитару, для босса-новы — гитару с нейлоновыми струнами и лёгкий шейкер."
+   },
+   "claims": [
+    {
+     "from": "variants[0].changes.to",
+     "value": "rock"
+    },
+    {
+     "from": "variants[1].changes.to",
+     "value": "pop"
+    },
+    {
+     "from": "variants[2].changes.to",
+     "value": "bossa"
+    }
+   ]
+  },
+  {
+   "text": {
+    "en": "The second is the rhythm of the band. Rock usually stresses the second and fourth beats. Bossa nova is softer and more even, and its guitar plays shifted chords. So the same tune can sound driving or relaxed.",
+    "ru": "Второе — ритм ансамбля. Рок обычно подчёркивает вторую и четвёртую доли. Босса-нова мягче и ровнее, а гитара в ней играет сдвинутые аккорды. Поэтому одна и та же мелодия может звучать и напористо, и спокойно."
+   },
+   "claims": [
+    {
+     "from": "variants[0].changes.to",
+     "value": "rock"
+    },
+    {
+     "from": "variants[2].changes.to",
+     "value": "bossa"
+    }
+   ]
+  },
+  {
+   "text": {
+    "en": "The third is the sound of the voice: close and quiet, or loud and rough. A singer can change that without changing a note.",
+    "ru": "Третье — звучание голоса: он может быть тихим и близким или громким, с хрипотцой. Для этого певцу не нужно менять ни одной ноты."
+   },
+   "claims": [
+    {
+     "from": "variants[0].melody[2].pitch",
+     "value": 67
+    },
+    {
+     "from": "variants[2].melody[2].pitch",
+     "value": 67
+    }
+   ]
+  },
+  {
+   "text": {
+    "en": "A genre is a habit shared by players and listeners, so its borders are soft. A model has learned these habits from recordings and does not always hit them. If one of the three does not convince you, trust your ear.",
+    "ru": "Жанр держится на привычках музыкантов и слушателей, поэтому чётких границ у него нет. Нейросеть выучила эти привычки по записям и попадает в жанр не всегда. Если какой-то из трёх вариантов вас не убедил, доверяйте своему слуху."
+   },
+   "claims": [
+    {
+     "from": "variants[1].changes.to",
+     "value": "pop"
+    }
+   ]
+  }
+ ],
+ "term": {
+  "name": {
+   "en": "Arrangement",
+   "ru": "Аранжировка"
+  },
+  "meaning": {
+   "en": "Everything that is decided about a song besides its tune and words: which instruments play, what each of them plays, when they come in and how loud. The same song can move to another genre by its arrangement alone.",
+   "ru": "Всё, что решают в песне помимо мелодии и слов: какие инструменты играют, что играет каждый, когда вступает и насколько громко. Одной аранжировки достаточно, чтобы песня перешла в другой жанр."
+  }
+ },
+ "change_question": {
+  "en": "Which band should play the whole song?",
+  "ru": "Какому ансамблю играть всю песню?"
+ },
+ "check": {
+  "en": "Play the whole song in A and switch to C in the middle of a line. What stays the same, and what changes?",
+  "ru": "Включите всю песню в варианте A и переключитесь на C посреди строки. Что осталось прежним, а что изменилось?"
+ },
+ "check_answer": {
+  "en": "The tune, the words and the speed stay, so the line goes on as if nothing had happened. The instruments, their rhythm and the sound of the voice change, and with them the genre.",
+  "ru": "Мелодия, слова и скорость остались, поэтому строка продолжается как ни в чём не бывало. Изменились инструменты, их ритм и звучание голоса, а вместе с ними и жанр."
+ }
+}

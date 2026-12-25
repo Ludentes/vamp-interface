@@ -70,7 +70,7 @@ export function Home({ lang, saves }: { lang: Lang; saves: boolean }) {
           {found.lessons.map(({ id, lesson, song }) => {
             // The length of the recording, not of the bars: the players show the file, with its last chord ringing.
             const stems = found.lang === lang ? song?.data.variants.find((v) => v.id === lesson.variants[0])?.stems : undefined;
-            const seconds = stems && Math.max(stems.band.length_s, stems.voice.length_s);
+            const seconds = stems && Math.max(stems.band.length_s, stems.voice?.length_s ?? 0);
             return (
             <li key={id} className="border-b border-border py-5">
               <a className="block text-balance font-serif text-2xl leading-snug text-primary hover:underline" href={`#/lesson/${id}`}>

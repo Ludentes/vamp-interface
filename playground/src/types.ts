@@ -37,7 +37,10 @@ export interface Variant {
   changes: Record<string, unknown>;
   chords: Chord[];
   melody: Note[];
-  stems: Record<Part, Stem>;
+  /** A finished recording has no voice of its own: it is all in `band`. */
+  stems: { band: Stem; voice?: Stem };
+  /** Made for a lesson: the song page leaves it out. */
+  lesson_only?: boolean;
   /** What the composer's validators say about this variant, in plain words. */
   checks: Check[];
 }

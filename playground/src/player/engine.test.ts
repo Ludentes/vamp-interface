@@ -56,6 +56,20 @@ describe("loading", () => {
   });
 });
 
+describe("finished recordings", () => {
+  it("play in sync, one at a time, with no voice to look for", async () => {
+    const song = fixtureSong();
+    song.variants = song.variants.map((v) => ({ ...v, stems: { band: { file: `${v.id}.m4a`, length_s: 8 } } }));
+    await engine.load(song);
+    expect(engine.state).toMatchObject({ status: "ready", failed: [] });
+    engine.play();
+    expect(ctx.live).toHaveLength(2);
+    expect(new Set(ctx.live.map((s) => s.started!.when)).size).toBe(1);
+    engine.setVariant("dominant-iv");
+    expect(engine.state.variantId).toBe("dominant-iv");
+  });
+});
+
 describe("playing", () => {
   beforeEach(() => engine.load(fixtureSong()));
 

@@ -55,7 +55,9 @@ export function parseSong(data: unknown): Song {
       need(note, n, "stressed", "boolean");
     });
     const stems = need(variant, at, "stems", "object");
+    if (record(variant).lesson_only !== undefined) need(variant, at, "lesson_only", "boolean");
     for (const part of ["band", "voice"]) {
+      if (part === "voice" && record(stems).voice === undefined) continue; // a finished recording
       const stem = need(stems, `${at}stems.`, part, "object");
       need(stem, `${at}stems.${part}.`, "file", "string");
       need(stem, `${at}stems.${part}.`, "length_s", "number");

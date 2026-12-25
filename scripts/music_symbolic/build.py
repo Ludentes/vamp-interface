@@ -83,8 +83,23 @@ class Ctx:
             self._song = self._straight
             if pattern_texture(self._straight.spec.style):
                 from scripts.music_symbolic import feel
-                self._song = feel.apply_song(feel.feel_for(self._straight.spec.style), self._straight)
+                self._song = feel.apply_song(self.feel(), self._straight)
         return self._song
+
+    def feel(self):
+        """The style's feel, or the one --feel asks for. A resumed build keeps the feel its score was made with."""
+        from scripts.music_symbolic import feel
+        if self._straight is None:
+            self.song
+        natural = feel.feel_for(self._straight.spec.style)
+        log = self.out / "logs" / "score.json"
+        wanted = getattr(self.args, "feel", None)
+        if getattr(self.args, "from_stage", None) != "score" and log.exists():
+            logged = json.loads(log.read_text())["feel"]
+            if wanted not in (None, logged):
+                raise ValueError(f"resume: --feel {wanted}, the score stage used {logged}; rerun from score")
+            wanted = logged
+        return natural if wanted in (None, natural.kind) else feel.Feel(wanted)
 
     @property
     def straight_song(self):
@@ -173,7 +188,7 @@ def stage_score(ctx: Ctx) -> dict:
         raise RuntimeError(f"MusicXML round trip: {problems}")
     texture = accomp.texture_for(song.spec.style)   # the draft's style picks the texture; unknown -> ValueError
     hits = []
-    fl = feel.feel_for(song.spec.style)
+    fl = ctx.feel()
     if texture in patterns.TEXTURES:
         # rendered straight against the written song, then the feel on every part and hit (the vocal already has it)
         straight = ctx.straight_song
@@ -318,6 +333,8 @@ def main(argv=None) -> int:
     ap.add_argument("--accomp-rule", default="auto", choices=["auto", "v1", "v2"],
                     help="left-hand voicing: v1 = the pre-tessitura window, v2 = the narrow-window ladder; "
                          "auto = v1 with --tessitura none, else v2")
+    ap.add_argument("--feel", default=None, choices=["straight"],
+                    help="play a swinging style without its swing (default: the style's own feel)")
     ap.add_argument("--vocal-over-piano-lu", type=float, default=None)
     ap.add_argument("--whisper-model", default="large-v3-turbo")
     ap.add_argument("--reverb", default="plate", choices=["plate", "freeverb"])

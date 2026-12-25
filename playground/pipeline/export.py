@@ -178,6 +178,9 @@ def _chords(built: Spec, original: Spec) -> list[dict]:
             if i and readings[i - 1].function == "D" and "/" in readings[i - 1].figure \
                     and (built.chords[i - 1].root - chord.root) % 12 == 7:
                 return STOP
+        if r.function == "T" and r.figure.lower().startswith("vi") \
+                and not re.match(r"i(?![iv])", marks.get(i, {}).get("roman", ""), re.I):
+            return PLAIN["S"]                      # a relative of home (vi, VI) is not home: the surprise ending rests on it
         return PLAIN[r.function]
 
     return [{"onset_q": c.time, "symbol": c.symbol, "roman": r.figure, "function": r.function,
@@ -186,16 +189,8 @@ def _chords(built: Spec, original: Spec) -> list[dict]:
             for i, (c, r) in enumerate(zip(built.chords, readings))]
 
 
-def export_variant(build_dir: Path, lead: Path, out: Path, variant_id: str, label: dict[str, str], changes: dict,
-                   voice_from: dict | None = None, original_lead: Path | None = None) -> dict:
-    """The variant object of the design's *Data the page reads*, its stems written into `out`. It also carries the
-    SHARED fields, which export_song checks and lifts. `voice_from`: an exported variant whose voice stem this one
-    reuses (the sung line must be the same; the build's own voice is then ignored). `original_lead`: the unchanged
-    draft, required when `changes` is not empty; arrivals and "new" checks are judged against it."""
-    if changes and original_lead is None:
-        raise ExportError(f"variant {variant_id!r} changes something: pass original_lead")
-    build_dir, out = Path(build_dir), Path(out)
-    score = json.loads((build_dir / "logs/score.json").read_text(encoding="utf-8"))
+def _written(build_dir: Path, lead: Path, score: dict, original_lead: Path | None) -> dict:
+    """{chords, melody, checks and the SHARED fields} of a build, checked against its lead."""
     form = score["form"]
     draft = lead_spec(Path(lead).read_text(encoding="utf-8"), Path(lead).stem)
     song = build_song(draft, transpose=form["transpose_semitones"], accomp_rule=form["accomp_rule"])
@@ -210,7 +205,6 @@ def export_variant(build_dir: Path, lead: Path, out: Path, variant_id: str, labe
         original = build_song(base, transpose=form["transpose_semitones"], accomp_rule=form["accomp_rule"]).spec
         if [c.time for c in original.chords] != [c.time for c in built.chords]:
             raise ExportError(f"the chords of {original_lead} do not sit where this variant's do")
-    chords = _chords(built, original)
 
     syllables = iter(draft.lyrics.syllables)
     melody = []
@@ -233,9 +227,36 @@ def export_variant(build_dir: Path, lead: Path, out: Path, variant_id: str, labe
         sections.insert(0, {"name": "intro", "onset_q": 0.0})
     if form["outro_quarters"]:
         sections.append({"name": "outro", "onset_q": song.end_q - form["outro_quarters"]})
+    return {"chords": _chords(built, original), "melody": melody, "checks": _checks(built, original),
+            "bpm": int(score["bpm"]), "metre": score["meter"][0][1], "sections": sections, "bars": form["bars"],
+            "length_q": song.end_q}
 
-    bpm = int(score["bpm"])
-    need_s = song.end_q * 60.0 / bpm
+
+def score_of(build_dir: Path, lead: Path) -> dict:
+    """The score fields of a variant whose sound is not this build's: a recording made after it."""
+    score = json.loads((Path(build_dir) / "logs/score.json").read_text(encoding="utf-8"))
+    notes = _written(Path(build_dir), lead, score, None)
+    del notes["checks"]
+    return notes
+
+
+def export_variant(build_dir: Path, lead: Path, out: Path, variant_id: str, label: dict[str, str], changes: dict,
+                   voice_from: dict | None = None, original_lead: Path | None = None, own_harmony: bool = False,
+                   lesson_only: bool = False) -> dict:
+    """The variant object of the design's *Data the page reads*, its stems written into `out`. It also carries the
+    SHARED fields, which export_song checks and lifts. `voice_from`: an exported variant whose voice stem this one
+    reuses (the sung line must be the same; the build's own voice is then ignored). `original_lead`: the unchanged
+    draft, required when `changes` is not empty; arrivals and "new" checks are judged against it. `own_harmony`: the
+    variant has another key or other chord places, so its arrivals are its own and no check of it is "new". `lesson_only`:
+    the song page leaves it out."""
+    if changes and original_lead is None:
+        raise ExportError(f"variant {variant_id!r} changes something: pass original_lead")
+    build_dir, out = Path(build_dir), Path(out)
+    score = json.loads((build_dir / "logs/score.json").read_text(encoding="utf-8"))
+    notes = _written(build_dir, lead, score, None if own_harmony else original_lead)
+    melody, checks = notes["melody"], notes.pop("checks")
+
+    need_s = notes["length_q"] * 60.0 / notes["bpm"]
     out.mkdir(parents=True, exist_ok=True)
     band = [p for p in (_stem(build_dir, "piano"), _stem(build_dir, "drums")) if p]
     if not band or (score.get("drums") and len(band) < 2):
@@ -251,10 +272,8 @@ def export_variant(build_dir: Path, lead: Path, out: Path, variant_id: str, labe
             raise ExportError(f"cannot reuse the voice of {voice_from['id']}: the sung line differs")
         stems["voice"] = dict(voice_from["stems"]["voice"])
 
-    return {"id": variant_id, "label": label, "changes": changes, "chords": chords, "melody": melody,
-            "stems": stems, "checks": _checks(built, original),
-            "bpm": bpm, "metre": score["meter"][0][1], "sections": sections, "bars": form["bars"],
-            "length_q": song.end_q}
+    return {"id": variant_id, "label": label, "changes": changes, "stems": stems, "checks": checks,
+            **({"lesson_only": True} if lesson_only else {}), **notes}
 
 
 def _share_band(body: list[dict], share: list[str], out: Path) -> tuple[list[dict], set[str]]:

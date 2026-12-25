@@ -19,6 +19,16 @@ describe("parseSong", () => {
     );
   });
 
+  it("takes a finished recording, which has no voice of its own, but no version without a band", () => {
+    const song = JSON.parse(JSON.stringify(fixtureSong()));
+    delete song.variants[0].stems.voice;
+    song.variants[1].lesson_only = true;
+    expect(parseSong(song).variants[0].stems.voice).toBeUndefined();
+    delete song.variants[0].stems.band;
+    song.variants[1].lesson_only = "yes";
+    expect(() => parseSong(song)).toThrow(/variants\[0\]\.stems\.band.*variants\[1\]\.lesson_only/s);
+  });
+
   it("checks plain labels, arrivals and rub marks", () => {
     const song = JSON.parse(JSON.stringify(fixtureSong()));
     delete song.variants[0].chords[0].plain;

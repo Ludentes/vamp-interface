@@ -21,7 +21,9 @@ import type { Lang, Song, SongRef, Step, Text } from "../types";
 export function SongView({ id, lang }: { id: string; lang: Lang }) {
   const t = UI[lang];
   const ref = useSongRef(id);
-  const { data, id: songId, failed } = useSong(ref ? songIds(ref, lang) : []);
+  const { data: whole, id: songId, failed } = useSong(ref ? songIds(ref, lang) : []);
+  // A version made for one lesson is heard there: a dozen of them would be a long download and a wall of keys.
+  const data = useMemo(() => whole && { ...whole, variants: whole.variants.filter((v) => !v.lesson_only) }, [whole]);
   if (failed) {
     return (
       <p role="alert" className="text-destructive">

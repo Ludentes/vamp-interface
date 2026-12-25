@@ -144,7 +144,7 @@ function LessonBody({
         {(state.status === "playing" || state.positionQ > focusFrom) && (
           <SoundsWrong lang={lang} place={() => ({ what: `song/${songId}`, version: state.variantId, second: (state.positionQ * 60) / song.bpm })} />
         )}
-        <Volumes volume={volume} setVolume={setVolume} lang={lang} />
+        {variants.every((v) => v.stems.voice) && <Volumes volume={volume} setVolume={setVolume} lang={lang} />}
         <p className="hidden text-xs text-muted-foreground sm:block">{t.keys}</p>
       </div>
 
@@ -275,11 +275,13 @@ function LessonBody({
             </section>
           )}
 
-          <p>
-            <a className="link" href={`#/song/${songId}`}>
-              {t.songView}
-            </a>
-          </p>
+          {song.steps.length > 0 && (
+            <p>
+              <a className="link" href={`#/song/${songId}`}>
+                {t.songView}
+              </a>
+            </p>
+          )}
         </>
       )}
     </>

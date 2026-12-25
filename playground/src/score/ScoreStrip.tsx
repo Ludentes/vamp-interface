@@ -218,6 +218,8 @@ export function ScoreLegend({
   lang: Lang;
 }) {
   const t = UI[lang];
+  const chordsMarked = !hideChords && changedChords(variant, others).size > 0;
+  const notesMarked = movedNotes(variant, others).size > 0;
   return (
     <div className="flex flex-col gap-1 text-sm text-muted-foreground">
       {!hideChords && <p>{t.legendTension}</p>}
@@ -226,9 +228,9 @@ export function ScoreLegend({
       {!hideChords && onScreen.some((c) => c.plain.en === "pull") && <p>{t.legendPull}</p>}
       {!hideChords && onScreen.some((c) => c.plain.en === "pull elsewhere") && <p>{t.legendElsewhere}</p>}
       <p>{t.legendBeats}</p>
-      {!hideChords && changedChords(variant, others).size > 0 && <p>{t.legendChords}</p>}
-      {movedNotes(variant, others).size > 0 && <p>{t.legendNotes}</p>}
-      {compared && <p>{compared}</p>}
+      {chordsMarked && <p>{t.legendChords}</p>}
+      {notesMarked && <p>{t.legendNotes}</p>}
+      {compared && (chordsMarked || notesMarked) && <p>{compared}</p>}
     </div>
   );
 }

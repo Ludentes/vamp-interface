@@ -1,0 +1,35 @@
+{
+ "kind": "blues",
+ "title": {
+  "en": "Not the one that fits",
+  "ru": "Ни один не тот"
+ },
+ "language": "ru",
+ "voice_config": "exp_output/guide_singers_ru/scripts/cfg_chi_pexp60.json",
+ "lyrics": "playground/pipeline/work/umka-blues/lyrics.txt",
+ "variants": [
+  {
+   "id": "original",
+   "label": {
+    "en": "With blue notes",
+    "ru": "С блюзовыми нотами"
+   },
+   "lead": "playground/pipeline/work/umka-blues/leads/original.lead",
+   "sung": "exp_output/pipeline_runs/2026-12-25-lesson-voices/builds/blues_ru_original"
+  },
+  {
+   "id": "no-blue-notes",
+   "label": {
+    "en": "Plain major",
+    "ru": "Обычный мажор"
+   },
+   "changes": {
+    "decision": "scale",
+    "from": "blues",
+    "to": "major"
+   },
+   "lead": "playground/pipeline/work/umka-blues/leads/no_blue_notes.lead",
+   "sung": "exp_output/pipeline_runs/2026-12-25-lesson-voices/builds/blues_ru_no_blue_notes"
+  }
+ ]
+}

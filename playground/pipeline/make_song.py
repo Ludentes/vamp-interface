@@ -1,4 +1,5 @@
-"""Export a song of the lessons to `public/songs/<id>`: `original`, `square`, `dominant-iv`, `dominant-i`, `open-end`.
+"""Export a song of the lessons to `public/songs/<id>`: `original`, `square`, `dominant-iv`, `dominant-i`, `open-end`,
+and the versions only lessons play (`LESSON_LABELS`, marked `lesson_only`).
 
     .venv-music/bin/python -m playground.pipeline.make_song                      # umka-jazz, sung in Russian
     .venv-music/bin/python -m playground.pipeline.make_song --song umka-jazz-en  # the same song sung in English
@@ -6,7 +7,8 @@
 A song is described by `work/<id>/recipe.json`: its title ({en, ru}), language, key, style, voice settings, lead
 sheets (as written, with the square rhythm, and with verses that do not end on home), lyrics file, and the sung builds
 of those leads (`builds`, `base`, `square_base`, `open_base`), paths from the repo root. The builds are only read: their dry vocal and key are reused, and every band
-is built here. The dominant variants keep the melody, so they keep the original's voice. The step texts a visitor reads
+is built here. The dominant variants keep the melody, so they keep the original's voice.
+`lesson_builds` is the path prefix of the sung builds of the lesson versions; their leads are in `work/<id>/leads/`. The step texts a visitor reads
 are `work/<id>/steps/`; the run record is `work/<id>/run.json`. A second song names the first in `same_form_as`: it
 must keep its variants, bars, sections and chords, because the lessons' bar numbers serve both.
 
@@ -24,6 +26,7 @@ import argparse
 import json
 import re
 import subprocess
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -32,13 +35,14 @@ from playground.pipeline.make_test_song import build_band
 from playground.pipeline.render_steps import render_midi_steps
 from playground.pipeline.run_record import parse_step, write_run
 from playground.pipeline.variants import check_same_except, with_dominant, with_open_endings
-from playground.pipeline.voice import spliced_base
+from playground.pipeline.voice import spanned_base, spliced_base
 from scripts.music_spec.lyrics import norm
 
 REPO = Path(__file__).resolve().parents[2]
 WORKS = REPO / "playground/pipeline/work"
 SONGS = REPO / "playground/public/songs"
 WORK, OUT = WORKS / "umka-jazz", SONGS / "umka-jazz"      # the first song, which the tests read
+SAME_BAND = ("square", "open-end", "no-motif", "wrong-stress")      # only the voice differs: they play the original's band
 TEXT_FIELDS = ("title", "chosen", "why", "sound", "alternatives")
 
 
@@ -60,6 +64,7 @@ class Recipe:
     square_base: Path
     open_base: Path
     same_form_as: str | None
+    lesson_builds: Path | None = None      # the sung builds of the lessons' versions: this path + the version's name
 
 
 def load_recipe(song_id: str, works: Path = WORKS) -> Recipe:
@@ -76,7 +81,8 @@ def load_recipe(song_id: str, works: Path = WORKS) -> Recipe:
                       **{k: REPO / data[k] for k in ("voice_config", "lead", "square", "open", "lyrics")},
                       base=REPO / data["builds"] / data["base"], square_base=REPO / data["builds"] / data["square_base"],
                       open_base=REPO / data["builds"] / data["open_base"],
-                      same_form_as=data.get("same_form_as"))
+                      same_form_as=data.get("same_form_as"),
+                      lesson_builds=REPO / data["lesson_builds"] if "lesson_builds" in data else None)
     except KeyError as e:
         raise SystemExit(f"make_song: {path}: the recipe has no {e.args[0]!r}") from None
 
@@ -106,10 +112,10 @@ def check_sung(sung: dict, written: dict, base: Path) -> None:
         raise ExportError(f"the voice of {base} does not sing this lead: note {at + 1} is {a[at:at + 1]}, not {b[at:at + 1]}")
 
 
-def built(recipe: Recipe, name: str, lead: Path, base: Path) -> Path:
+def built(recipe: Recipe, name: str, lead: Path, base: Path, feel: str | None = None) -> Path:
     """This song's own band for `lead` (today's composer), under the dry vocal of the sung build `base`."""
     build_dir = recipe.work / "builds" / name
-    build_band(lead, build_dir, base, recipe.voice_config)
+    build_band(lead, build_dir, base, recipe.voice_config, feel)
     check_sung(*(json.loads((d / "logs/score.json").read_text(encoding="utf-8")) for d in (base, build_dir)), base)
     return build_dir
 
@@ -158,9 +164,60 @@ def variants(recipe: Recipe) -> list[dict]:
                               _label("Verses stop short of home", "Куплеты не доходят до дома"),
                               {"decision": "ending", "from": "the home note", "to": "the next note up"},
                               original_lead=recipe.lead))
+    if recipe.lesson_builds:
+        out += lesson_versions(recipe, original, sung)
     for variant in out:
         respell(variant["melody"], recipe.lyrics.read_text(encoding="utf-8"))
     return out
+
+
+LESSON_LABELS = {
+    "major": _label("The verses in a major key", "Куплеты в мажоре"),
+    "half-close": _label("Verses stop on the dominant", "Куплеты останавливаются на доминанте"),
+    "surprise": _label("Another chord in place of home", "Вместо тоники другой аккорд"),
+    "straight": _label("Without swing", "Без свинга"),
+    "no-motif": _label("New notes in every line", "В каждой строке новые ноты"),
+    "same-middle": _label("The middle goes like the verse", "Середина звучит как куплет"),
+    "wrong-stress": _label("Weak syllables on the beats", "На долях безударные слоги")}
+
+
+def lesson_voices(recipe: Recipe) -> list[Path]:
+    """The sung builds the lesson versions are made of."""
+    names = ("major", "straight", "no_motif", "same_middle", "wrong_stress") if recipe.lesson_builds else ()
+    return [Path(f"{recipe.lesson_builds}{name}") for name in names]
+
+
+def lesson_versions(recipe: Recipe, original: dict, open_voice: Path) -> list[dict]:
+    """The versions only lessons use (`lesson_leads.py` writes their leads), in the order of LESSON_LABELS."""
+    middle = next((a["onset_q"], b["onset_q"]) for a, b in zip(original["sections"], original["sections"][1:]) if a["name"] == "b")
+
+    def sung(version: str) -> Path:
+        return Path(f"{recipe.lesson_builds}{version.replace('-', '_')}")
+
+    voices = recipe.work / "builds"
+    # A part that does not change keeps the performance: the ear would compare the singing, not the music.
+    major = spanned_base(sung("major"), recipe.base, middle, sung("major"), voices / "major_voice")
+    same = spanned_base(recipe.base, sung("same-middle"), middle, sung("same-middle"), voices / "same_middle_voice")
+    plan = {"major": (major, {"decision": "mode", "from": "minor", "to": "major"}),
+            "half-close": (open_voice, {"decision": "phrase end", "from": "home", "to": "the dominant"}),
+            "surprise": (recipe.base, {"decision": "phrase end", "from": "home", "to": "the sixth chord"}),
+            "straight": (sung("straight"), {"decision": "feel", "from": "swing", "to": "straight"}),
+            "no-motif": (sung("no-motif"), {"decision": "motif", "from": "one figure", "to": "new notes"}),
+            "same-middle": (same, {"decision": "form", "from": "a a b a", "to": "a a a a"}),
+            "wrong-stress": (sung("wrong-stress"), {"decision": "word stress", "from": "on the beat", "to": "off the beat"})}
+
+    def build_of(version: str) -> tuple[Path, Path]:
+        source = recipe.work / "leads" / f"{version.replace('-', '_')}.lead"
+        lead = voices / "drafts" / f"{recipe.lead.stem}_{source.name}"      # the build writes beside its draft
+        lead.write_text(source.read_text(encoding="utf-8"), encoding="utf-8")
+        return source, built(recipe, version, lead, plan[version][0], "straight" if version == "straight" else None)
+
+    with ThreadPoolExecutor(3) as pool:
+        builds = dict(zip(plan, pool.map(build_of, plan)))
+    return [export_variant(builds[version][1], builds[version][0], recipe.out, version, LESSON_LABELS[version], changes,
+                           voice_from=original if version == "surprise" else None, original_lead=recipe.lead,
+                           own_harmony=version in ("major", "same-middle"), lesson_only=True)
+            for version, (_, changes) in plan.items()]
 
 
 def _write(path: Path, data: dict) -> None:
@@ -210,7 +267,7 @@ def main(argv: list[str] | None = None) -> None:
         return
     try:
         take = recording(args.recording, recipe.work)
-        for build_dir in (recipe.base, recipe.square_base, recipe.open_base):
+        for build_dir in (recipe.base, recipe.square_base, recipe.open_base, *lesson_voices(recipe)):
             if not (build_dir / "audio/vocal_dry.wav").is_file():
                 raise FileNotFoundError(f"no sung build at {build_dir}")
     except FileNotFoundError as e:
@@ -244,7 +301,7 @@ def main(argv: list[str] | None = None) -> None:
         artefacts["recording"] = [take]
         folders.append(recipe.work / "final")
     record = write_run(recipe.work, meta, folders, artefacts)
-    print(export_song(recipe.id, made, page_steps(record, playable, recipe.out), recipe.out, ["original", "square", "open-end"],
+    print(export_song(recipe.id, made, page_steps(record, playable, recipe.out), recipe.out, ["original", *(v["id"] for v in made if v["id"] in SAME_BAND)],
                       run=record))
 
 

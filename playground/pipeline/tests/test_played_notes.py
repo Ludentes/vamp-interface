@@ -57,7 +57,8 @@ def test_only_a_dominant_or_a_chord_that_writes_it_sounds_the_keys_leading_note(
     bad = []
     for chord, after in zip(chords, chords[1:] + [{"onset_q": SONG["length_q"]}]):
         t0, t1 = chord["onset_q"], after["onset_q"]
-        leading = 6 if 72 <= t0 < 104 else D_SHARP          # the middle is in G major, the rest in E minor
+        # the middle is in G major, the rest in E minor; `same-middle` stays in E minor
+        leading = 6 if 72 <= t0 < 104 and variant_id != "same-middle" else D_SHARP
         if chord["function"] == "D" or leading in parse_chord(t0, chord["symbol"]).pcs:
             continue
         bad += [(chord["symbol"], t, p) for t, p in notes if t0 <= t < t1 - 0.05 and p % 12 == leading]
@@ -67,11 +68,14 @@ def test_only_a_dominant_or_a_chord_that_writes_it_sounds_the_keys_leading_note(
 def test_the_home_chord_sits_in_the_same_octave_in_every_version():
     """Wherever the song as written is on its home chord, so a listener compares like with like."""
     home = {c["onset_q"] for c in VARIANTS["original"]["chords"] if c["symbol"].startswith("Em")}
-    heard = {}
+    heard, replaced = {}, set()
     for variant_id, variant in VARIANTS.items():
         notes = played(variant_id)
         for chord in variant["chords"]:
-            if chord["onset_q"] in home:
+            if chord["onset_q"] in home and parse_chord(chord["onset_q"], chord["symbol"]).root != E2 % 12:
+                replaced.add(variant_id)
+            elif chord["onset_q"] in home:
                 bass = min(p for t, p in notes if abs(t - chord["onset_q"]) < 0.02)
                 heard.setdefault(chord["onset_q"], {})[variant_id] = bass
     assert len(heard) == len(home) and {p for by in heard.values() for p in by.values()} == {E2}, heard
+    assert replaced == {"half-close", "surprise"}       # the two versions that put another chord in place of home

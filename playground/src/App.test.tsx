@@ -353,6 +353,8 @@ describe("a lesson", () => {
     expect(document.querySelectorAll("[data-changed]")).toHaveLength(1);
     key("2");
     expect(screen.getByText("Marked: what differs from A.")).toBeTruthy();
+    key("3"); // the same score as A: nothing is marked, so nothing is said to be
+    expect(screen.queryByText(/^Marked:/)).toBeNull();
   });
 
   it("with three versions, one outline for a note both others move, also after switching", async () => {
@@ -512,6 +514,18 @@ describe("a lesson", () => {
     expect(button(/^Version B/).disabled).toBe(true);
     expect(screen.getByRole("alert").textContent).toContain("B");
     expect(button(/^Version A/).disabled).toBe(false);
+  });
+
+  it("plays finished recordings: no volume of band and voice, no link to steps the song does not have", async () => {
+    const song = fixtureSong();
+    song.steps = [];
+    for (const v of song.variants) v.stems = { band: { file: `${v.id}.m4a`, length_s: 8 } };
+    serve({ ...FILES, "songs/test/song.json": song });
+    await open("#/lesson/dominant");
+    expect(screen.queryByText("Volume")).toBeNull();
+    fireEvent.click(button(lesson.choices[0].en));
+    expect(screen.queryByRole("link", { name: /step by step/ })).toBeNull();
+    expect(screen.getByText(lesson.explanation[0].text.en)).toBeTruthy();
   });
 
   it("says when there is no such lesson", async () => {
@@ -760,6 +774,16 @@ describe("the song view", () => {
     fireEvent.change(screen.getByLabelText("To bar"), { target: { value: "2" } });
     expect(button("Loop these bars").disabled).toBe(true);
     expect(screen.getByText(/from 1 to 4/)).toBeTruthy();
+  });
+
+  it("leaves out the versions made for one lesson, and does not download them", async () => {
+    const song = fixtureSong();
+    song.variants[1].lesson_only = true;
+    serve({ ...FILES, "songs/test/song.json": song });
+    await open("#/song/test");
+    expect(screen.queryByRole("button", { name: /IV instead of V/ })).toBeNull();
+    fireEvent.click(button("Play"));
+    expect(ctx.live.map((x) => x.buffer!.url).join()).not.toContain("dominant-iv");
   });
 
   it("says when there is no such song", async () => {

@@ -7,11 +7,12 @@ Turns a lead sheet and a build into the files the page reads. Run everything fro
 .venv-music/bin/python -m playground.pipeline.make_song                         # public/songs/umka-jazz, the lessons' song
 .venv-music/bin/python -m playground.pipeline.make_song --texts-only            # step texts only; no audio touched
 .venv-music/bin/python -m playground.pipeline.make_song --song umka-jazz-en     # the second song, once it has a recipe
+.venv-music/bin/python -m playground.pipeline.make_lesson_songs                 # the blues and the genre tune, only for lessons
 .venv-music/bin/python -m playground.pipeline.make_test_song    # public/songs/test-jazz, the tests' song
 ```
 
-`make_song` also needs the sung builds of `exp_output/pipeline_runs/2026-12-23-jazz/builds/` (read only). The lesson
-tests read the exported audio, so run `make_song` before the tests on a fresh clone. A built site (`pnpm build`) does
+The songs also need sung builds and recordings under `exp_output/pipeline_runs/` (read only; the recipes name them). The lesson
+tests read the exported audio, so run `make_song` (for both songs) and `make_lesson_songs` before the tests on a fresh clone. A built site (`pnpm build`) does
 not carry `test-jazz`.
 
 The tests and the test song need the local build `exp_output/fundamentals_acceptance/spike_gap_band/builds/jazz_ru_a1_tr5_pexp60fixvib`
@@ -20,6 +21,11 @@ The tests and the test song need the local build `exp_output/fundamentals_accept
 ## Modules
 
 - `variants.py`: a draft with one decision changed; refuses any other difference.
+- `lesson_leads.py`, `lesson_variants.py`: the lead sheets of the lesson versions, each made by one rule (major, half close,
+  surprise, straight, no motif, same middle, wrong stress, no blue notes). Written to `work/<id>/leads/`.
+- `voice.py`: puts a voice from two sung builds together, cut only in rests.
+- `make_lesson_songs.py`: exports the songs described by `work/<id>/lesson_song.json`: kind `blues` (sung builds under a
+  shared band) or `genres` (finished recordings at one loudness, one stem each).
 - `export.py`: build directory to variant and `song.json`; `resolve` for lesson claims.
 - `run_record.py`: `run.json` from step files and artefacts. The step file format is in its docstring.
 - `render_steps.py`: chords, rhythm and melody on the build's piano.
@@ -45,6 +51,7 @@ folder of `song.json`. All stems start at time zero.
   chord's), `roman` (in that key)),
   `melody[]` (`onset_q`, `dur_q`, `pitch` MIDI, `syllable`, `stressed`), `stems` (`band`, `voice`: `file`,
   `length_s`), `checks[]` (`en`, `ru`, `new`: the original does not have it).
+- `lesson_only: true` on a variant: only lessons play it. `stems.voice` is absent for a finished recording.
 - A melody `syllable` of `"_"` continues the syllable before it (a melisma). Breaths are left out.
 - Variants may point at the same stem file.
 - `steps[]`: `id`, `title`, `chosen`, `why`, `sound` (each `en`, `ru`), `alternatives[]` (`what`, `effect`), `files[]`

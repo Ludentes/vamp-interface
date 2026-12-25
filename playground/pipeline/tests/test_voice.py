@@ -130,3 +130,49 @@ def test_the_finished_recording_was_guided_by_this_songs_chiaki_build(song):
     a, b = (decode(p).mean(axis=1) for p in (note, recipe.out / "steps/recording.m4a"))
     n = min(len(a), len(b))
     assert np.corrcoef(a[:n], b[:n])[0, 1] > 0.99
+
+
+def test_a_span_comes_from_the_other_recording_and_the_rest_is_untouched():
+    from playground.pipeline.voice import splice_span
+    sr, bpm = 1000, 60
+    notes = [{"onset_q": q, "dur_q": 1.0, "pitch": 60, "syllable": "la", "kind": "syllable"} for q in (0, 2, 4, 6)]
+    score = {"bpm": bpm, "vocal": notes}
+    def sung(value):
+        y = np.zeros((8000, 1))
+        for n in notes:
+            y[int(n["onset_q"] * sr):int((n["onset_q"] + 1) * sr)] = value
+        return y
+    out = splice_span(sung(0.2), sung(0.5), sr, [score, score], (2, 6))
+    assert [round(float(out[t, 0]), 3) for t in (500, 2500, 4500, 6500)] == [0.2, 0.5, 0.5, 0.2]
+    assert float(np.abs(out[1500]).max()) == 0
+
+
+def test_a_span_that_cuts_through_a_note_is_refused():
+    from playground.pipeline.voice import SpliceError, splice_span
+    score = {"bpm": 60, "vocal": [{"onset_q": 0, "dur_q": 3.0, "pitch": 60, "syllable": "la", "kind": "syllable"},
+                                  {"onset_q": 4, "dur_q": 1.0, "pitch": 60, "syllable": "la", "kind": "syllable"}]}
+    y = np.zeros((6000, 1))
+    with pytest.raises(SpliceError, match="sings across"):
+        splice_span(y, y, 1000, [score, {**score, "vocal": [{**score["vocal"][0], "onset_q": 2.5}, score["vocal"][1]]}], (2, 5))
+
+
+def _spoken(folder, pitches, bpm=120):
+    """A build that sings one note a bar for half a bar."""
+    (folder / "logs").mkdir(parents=True)
+    (folder / "audio").mkdir()
+    vocal = [{"kind": "note", "onset_q": 4.0 * i, "dur_q": 2.0, "pitch": p} for i, p in enumerate(pitches)]
+    (folder / "logs/score.json").write_text(json.dumps({"bpm": bpm, "form": {"transpose_semitones": 0}, "vocal": vocal}))
+    import soundfile as sf
+    sf.write(folder / "audio/vocal_dry.wav", np.zeros((8 * 8000, 2)), 8000)
+    return folder
+
+
+def test_a_joined_voice_must_sing_the_score_it_is_given(tmp_path):
+    from playground.pipeline.voice import SpliceError, spanned_base
+    base, other = _spoken(tmp_path / "a", [60, 64, 64, 60]), _spoken(tmp_path / "b", [72, 70, 70, 72])
+    right, wrong = _spoken(tmp_path / "c", [60, 70, 70, 60]), _spoken(tmp_path / "d", [60, 64, 64, 60])
+    spanned_base(base, other, (4, 12), right, tmp_path / "out")
+    with pytest.raises(SpliceError, match="does not sing"):
+        spanned_base(base, other, (4, 12), wrong, tmp_path / "out2")
+    with pytest.raises(SpliceError, match="does not sing"):
+        spanned_base(base, other, (4, 12), _spoken(tmp_path / "e", [60, 70, 70, 60], bpm=121), tmp_path / "out3")
