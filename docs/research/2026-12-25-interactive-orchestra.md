@@ -63,6 +63,26 @@ The dome is the nearest to the idea and to our museum product, and it shows the 
 
 Full reading of DEMON, with its hand, face and agent controls and what we can take: `2026-12-25-demon-analysis.md`. MiniMax-Music3 inside it writes on endlessly and takes a new description in about 3.6 s, the first model here that changes *what* is composed.
 
+## The session Kirill describes (2026-12-25)
+
+"User provides a start. Then the auto composer starts. Then user asks for more tempo, or genre change, or some instrument (or voice for that matter) and we can adapt in real time?"
+
+**Judgement: plausible, not shown by us.** The composer always stays a few bars ahead; a wish throws away the bars not yet played and writes them again. Music hides the wait if the change lands on a beat, bar or phrase.
+
+| Wish | Lands on (target) | How | State |
+|---|---|---|---|
+| Start: hum, tap, a few notes, or a mood | before the music | notes from the voice, then key, chords, tempo | not built |
+| Tempo | next beat | score player | not built; easy |
+| Add or remove an instrument | next bar | new part from the same chords | not built; parts exist only for whole songs |
+| Genre | next phrase, with a short fill | other band pattern, same tune and chords | we have patterns for jazz, blues, electro-swing; the rest are to be written |
+| Tune higher, darker chords, build up | next bar or phrase | composer rewrites the bars ahead | composer checks are fast; live writing not built |
+| **Sung voice with new words** | not live today | 110-144 s for a 40-50 s song | hardest part. Ways round: verses prepared before the show; a wordless choir from samples; a faster singer program |
+| Beautiful generated sound on top | after the exact change | live score written into the generator's running source | seen in DEMON's code, not tried by us; tempo change is the doubtful one, because the piece has a fixed length |
+
+**Who composes live:** a language model is probably too slow for the next bar (not measured). So rules write the next bars, and the model plans the next section ahead: theme, build-up, ending.
+
+**Order:** score player with five wishes; then the start from the user and genre change; then generated sound; live voice last.
+
 ## Shape of the input (to research)
 
 Buttons and sliders first: they test the music without the problem of reading arms. Later: hand and body tracking, a baton, a phone, voice ("more hope"), several visitors at once.
