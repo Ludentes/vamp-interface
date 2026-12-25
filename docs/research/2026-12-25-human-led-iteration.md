@@ -107,6 +107,8 @@ A person says a symptom; the tool looks at likely causes. The first six are from
 | "I can't remember it" | hook: too long, no repeat, no contrast |
 | "feels wrong here" | mark the place, offer the likely causes in turn |
 
+Wish words (darker, brighter, slower, menacing): `2026-12-25-words-to-music-map.md`.
+
 ## Speed decides whether it is a tool
 
 | Change | Hear it as | Time now |

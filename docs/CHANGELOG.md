@@ -3,6 +3,11 @@
 Major documentation changes, newest first. Research docs are append-only evidence. The topic indexes in
 `docs/research/_topics/` hold current beliefs.
 
+## 2026-12-25 — Discipline for research documents
+
+- `scripts/research/check_docs.py` checks dated documents from December 2026 on; rules in `docs/research/_topics/README.md`. Six documents missing from the music index were added.
+- New: `docs/research/_topics/reusable-finds.md`, finds that may serve another project later.
+
 ## 2026-12-23 — Playground glossary
 
 - `docs/guides/playground-glossary.md`: the music terms of the playground in English and Russian, with the plain word allowed beside each and the wording to avoid. Merged from two term reviews; lessons, step texts, interface and chord labels were changed to follow it.

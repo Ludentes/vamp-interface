@@ -61,6 +61,8 @@ read once at the start; **the newer code can replace parts of it while the piece
 
 The dome is the nearest to the idea and to our museum product, and it shows the open space: there the music is a recording. **Nobody we found lets a visitor's conducting change what is composed.** This was a short search, not proof.
 
+Full reading of the dome: `2026-12-25-dome-conductor.md`. What wish words mean in music: `2026-12-25-words-to-music-map.md`.
+
 Full reading of DEMON, with its hand, face and agent controls and what we can take: `2026-12-25-demon-analysis.md`. MiniMax-Music3 inside it writes on endlessly and takes a new description in about 3.6 s, the first model here that changes *what* is composed.
 
 ## The session Kirill describes (2026-12-25)

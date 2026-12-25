@@ -531,3 +531,8 @@ Kirill: "I still want the full vector "voyage". So it can stay as separate doc w
 (3) freedom per moment of the song, morph between two takes; (4) style directions: find the style layers of ACE 1.5, push "brighter" against a random direction; (5) DreamVAE for quick sketches.
 
 **Famous tunes (2026-12-25):** made and ranked, blind set waits for Kirill. Ideas from it: speed up the checks (10 s a take); test whether quick syllables or old words cost Korobeiniki its words.
+
+**Words to music, our Rosetta stone (2026-12-25).** `docs/research/2026-12-25-words-to-music-map.md`. Next: (1) blind test of a few words in ACE against a neutral word, and the same words made in the score; (2) CHiAKi's breath, tension and voice size one at a time; (3) Russian words asked of Russian listeners;
+(4) playground: lesson "Make it darker" and the game "Guess the word", which also fills the dictionary. A word that passes may become a button. Get Livingstone 2010's rule table from a library.
+
+**From the dome (2026-12-25).** Read Friberg 2005 "Home conducting" and Nordin 2024 "Dream" before saying a composing orchestra for visitors is new. `docs/research/2026-12-25-dome-conductor.md`.
