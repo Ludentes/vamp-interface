@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useState, useSyncExternalStore } from "react";
 import { initialLang, UI } from "./i18n";
+import { Credits } from "./pages/Credits";
 import { Home } from "./pages/Home";
 import { Lesson } from "./pages/Lesson";
 import { SongView } from "./pages/Song";
@@ -19,7 +20,7 @@ const subscribe = (onChange: () => void) => {
 export default function App() {
   const [lang, setLang] = useState<Lang>(initialLang);
   const hash = useSyncExternalStore(subscribe, () => location.hash);
-  const [, page, id] = /^#\/(lesson|song)\/([\w-]+)/.exec(hash) ?? [];
+  const [, page, id] = /^#\/(lesson|song)\/([\w-]+)/.exec(hash) ?? /^#\/(credits)$/.exec(hash) ?? [];
   const t = UI[lang];
 
   useEffect(() => {
@@ -60,10 +61,17 @@ export default function App() {
           <Lesson key={id} id={id} lang={lang} />
         ) : page === "song" ? (
           <SongView key={id} id={id} lang={lang} />
+        ) : page === "credits" ? (
+          <Credits lang={lang} />
         ) : (
           <Home lang={lang} />
         )}
       </main>
+      <footer className="border-t border-border pt-2 text-sm">
+        <a className="link py-2" href="#/credits">
+          {t.credits}
+        </a>
+      </footer>
     </div>
   );
 }

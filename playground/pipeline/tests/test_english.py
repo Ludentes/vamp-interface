@@ -54,7 +54,7 @@ def test_every_step_of_the_russian_song_has_an_english_one():
 @pytest.mark.parametrize("step,words", [
     ("idea_and_form", ["Rise, museum! Shine, museum!"]),
     ("rhythm_picture", ["Rise, museum! Shine, museum!", "Rise", "Shine"]),
-    ("lyrics", ["Umka’s tablet runs the show", "Portraits talk when you’re around", "Videos keep right on rolling",
+    ("lyrics", ["Watch how Umka runs the show", "Portraits talk when you’re around", "Videos keep right on rolling",
                 "Umka wakes them all for you"]),
     ("melody", ["show", "sound", "through", "go", "around", "you", "misses", "story", "museum"]),
 ])
@@ -65,7 +65,7 @@ def test_the_words_the_steps_quote_are_the_words_sung(step, words):
         assert word in quoted and f" {plain(word)} " in f" {lyrics()} ", word
 
 
-LYRIC_QUOTES = {"home": {"you", "go"}, "dominant": {"wakes them", "see ’em"}, "syncopation": {"Rise", "Shine"}}
+LYRIC_QUOTES = {"home": {"you", "go"}, "dominant": {"wakes them", "see them"}, "syncopation": {"Rise", "Shine"}}
 
 
 @pytest.mark.parametrize("name", LESSONS)
@@ -107,4 +107,4 @@ def test_the_quoted_words_are_sung_where_the_lessons_say():
 def test_the_score_spells_the_words_with_their_apostrophes():
     for variant in exported()["variants"]:
         sung = [n["syllable"] for n in variant["melody"]]
-        assert {"you’re", "it’s", "’em"} <= set(sung) and not {"youre", "its", "em"} & set(sung)
+        assert {"you’re", "you’ll"} <= set(sung) and not {"youre", "youll"} & set(sung)

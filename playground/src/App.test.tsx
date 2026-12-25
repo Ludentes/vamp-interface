@@ -767,3 +767,26 @@ describe("the song view", () => {
     expect(screen.getByRole("alert").textContent).toContain("nope");
   });
 });
+
+describe("the credits page", () => {
+  it("is linked from every page, and names the voice and the piano as their owners ask", async () => {
+    for (const hash of ["", "#/lesson/dominant", "#/song/test"]) {
+      await open(hash, { loaded: false });
+      expect(screen.getByRole("link", { name: "Credits" }).getAttribute("href")).toBe("#/credits");
+      cleanup();
+    }
+    await open("#/credits", { loaded: false });
+    expect(document.title).toBe("Credits | Music theory playground");
+    for (const line of ["Vocal: CHiAKi (DiffSinger)", "Guide Vocal: CHiAKi (DiffSinger)", "Salamander Grand Piano V3, Alexander Holm"])
+      expect(screen.getByText(line)).toBeTruthy();
+    expect(screen.getByRole("link", { name: "CC BY 3.0" }).getAttribute("href")).toBe("https://creativecommons.org/licenses/by/3.0/");
+    expect(screen.getByText(/made with AI/)).toBeTruthy();
+  });
+
+  it("is in Russian on the Russian page", async () => {
+    localStorage.setItem("lang", "ru");
+    await open("#/credits", { loaded: false });
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Авторы и лицензии");
+    expect(screen.getByText(/с помощью искусственного интеллекта/)).toBeTruthy();
+  });
+});

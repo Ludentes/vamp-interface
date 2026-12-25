@@ -79,6 +79,9 @@ export const UI = {
     volumes: "Volume",
     voice: "Voice volume",
     band: "Band volume",
+    credits: "Credits",
+    madeWithAi: "The songs on this site are made with AI. A computer program sings in the lessons, a music model performs the finished recordings, and the words, tunes and lesson texts were written with an AI assistant.",
+    licences: "Licences of this page’s libraries and fonts",
   },
   ru: {
     title: "Теория музыки на слух",
@@ -160,6 +163,9 @@ export const UI = {
     volumes: "Громкость",
     voice: "Громкость голоса",
     band: "Громкость ансамбля",
+    credits: "Авторы и лицензии",
+    madeWithAi: "Песни на этом сайте сделаны с помощью искусственного интеллекта. В уроках поёт компьютерная программа, готовые записи исполняет музыкальная нейросеть, а слова, мелодии и тексты уроков написаны вместе с ИИ-помощником.",
+    licences: "Лицензии библиотек и шрифтов этой страницы",
   },
 } satisfies Record<Lang, unknown>;
 

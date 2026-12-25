@@ -24,6 +24,8 @@ exists the front page says there are no lessons; the song view is at `#/song/tes
 - `#/` the lessons and a link to the song view.
 - `#/lesson/<id>` one lesson.
 - `#/song/<id>` the song step by step, then the whole song.
+- `#/credits` who and what the songs and the page are made with (`src/content/credits.ts`). `public/licences.txt` holds the
+  library licences: run `pnpm licences` after changing dependencies.
 
 Keyboard: space plays and pauses, number keys choose a version, left and right arrows move by a bar.
 

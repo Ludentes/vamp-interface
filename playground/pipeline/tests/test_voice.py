@@ -1,4 +1,5 @@
 import json
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -99,3 +100,33 @@ def test_the_open_ending_is_the_same_singing_except_in_its_three_phrases(song):
     size = lambda x: np.sqrt(np.mean(x ** 2))
     d, ref = a[:n] - b[:n], size(a)
     assert size(d[~changed]) < 0.1 * ref and size(d[changed]) > 0.5 * ref
+
+
+@pytest.mark.parametrize("song", ["umka-jazz", "umka-jazz-en"])
+def test_every_shipped_voice_is_chiaki_whose_terms_allow_it(song):
+    """Awata's vocoder and training data are non-commercial: nothing it sang may be on the page."""
+    recipe = make_song.load_recipe(song)
+    assert json.loads(recipe.voice_config.read_text(encoding="utf-8"))["singer"].startswith("CHiAKi")
+    if not (recipe.base / "audio/vocal_dry.wav").is_file():
+        pytest.skip("the sung builds are only on the computer where the song was made")
+    for base in (recipe.base, recipe.square_base, recipe.open_base):
+        log = (base / "openutau/vocal_vib.log").read_text(encoding="utf-8").lower()
+        assert "chiaki" in log and "awata" not in log
+    # The page's files are compared with the builds under work/ above; those must hold these very voices.
+    for variant, base in (("original", recipe.base), ("square", recipe.square_base)):
+        used = recipe.work / "builds" / variant / "audio/vocal_dry.wav"
+        assert used.read_bytes() == (base / "audio/vocal_dry.wav").read_bytes()
+
+
+@pytest.mark.parametrize("song", ["umka-jazz", "umka-jazz-en"])
+def test_the_finished_recording_was_guided_by_this_songs_chiaki_build(song):
+    recipe = make_song.load_recipe(song)
+    note = make_song.REPO / (recipe.work / "recording.txt").read_text(encoding="utf-8").strip()
+    if not note.is_file():
+        pytest.skip("audio is not in git")
+    runs = [json.loads(line) for line in (note.parents[2] / "logs/runs.jsonl").read_text(encoding="utf-8").splitlines()]
+    guides = {r["guide"] for r in runs if r.get("tag") == note.name.removesuffix("_00001.flac") and r.get("guide")}
+    assert len(guides) == 1 and Path(guides.pop()).name.startswith(f"{recipe.base.name}_d_")
+    a, b = (decode(p).mean(axis=1) for p in (note, recipe.out / "steps/recording.m4a"))
+    n = min(len(a), len(b))
+    assert np.corrcoef(a[:n], b[:n])[0, 1] > 0.99
