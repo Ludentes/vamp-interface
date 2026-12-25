@@ -3,8 +3,8 @@ import json
 from playground.server import report, serve
 from playground.server.tests.test_server import answer, call, post, rows, site  # noqa: F401
 
-KEY = {"p1": {"sides": {"voice": "plain"}, "song": "blues"}, "s1": {"sides": {"voice": "soft"}, "song": "blues"},
-       "p2": {"sides": {"voice": "plain"}, "song": "jazz"}, "s2": {"sides": {"voice": "soft"}, "song": "jazz"},
+KEY = {"p1": {"sides": {"voice": {"side": 0, "label": "plain"}}, "song": "blues"}, "s1": {"sides": {"voice": {"side": 1, "label": "soft"}}, "song": "blues"},
+       "p2": {"sides": {"voice": {"side": 0, "label": "plain"}}, "song": "jazz"}, "s2": {"sides": {"voice": {"side": 1, "label": "soft"}}, "song": "jazz"},
        "g1": {"sides": {}, "genre": "funk", "guide": "voice alone"}}
 n = iter(range(10**6))
 
@@ -56,3 +56,9 @@ def test_marked_places_are_grouped_and_count_people(site, tmp_path):
     t = text(site, tmp_path)
     assert "| song/umka | original | 0:21-0:22 | 2 | trembles 2 |" in t and "| song/umka | original | 0:40 | 1 | trembles 1 |" in t
     assert t.index("0:21-0:22") < t.index("0:40") and "| blues, plain (p1) | - | 0:05 | 1 | word 1 |" in t
+
+
+def test_a_renamed_side_keeps_its_votes(site, tmp_path, monkeypatch):
+    post(site[0], pair("p1", "s1", "s1"), listener="1" * 32); post(site[0], pair("p2", "s2", "s2"), listener="2" * 32)
+    monkeypatch.setitem(KEY, "s2", {"sides": {"voice": {"side": 1, "label": "softer"}}, "song": "jazz"})
+    assert "| voice | plain | 0 | softer | 2 | 0 |" in text(site, tmp_path)

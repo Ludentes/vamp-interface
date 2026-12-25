@@ -61,13 +61,17 @@ export function createOutbox({ fetch, storage }: { fetch: (url: string, init?: R
   const listeners = new Set<() => void>();
   /** undefined until it is known. */
   let server: boolean | undefined;
+  let asked = false;
   let asking: Promise<void> | null = null;
   let sending: Promise<void> | null = null;
 
+  const tell = () => {
+    for (const listener of listeners) listener();
+  };
   const setServer = (value: boolean) => {
     if (server === value) return;
     server = value;
-    for (const listener of listeners) listener();
+    tell();
   };
 
   async function ask() {
@@ -89,7 +93,11 @@ export function createOutbox({ fetch, storage }: { fetch: (url: string, init?: R
       if (read(SERVER_SEEN) === "yes") setServer(true);
     }
   }
-  const known = () => (server === undefined ? (asking ??= ask().finally(() => (asking = null))) : Promise.resolve());
+  const known = () => (server === undefined ? (asking ??= ask().finally(() => {
+          asking = null;
+          asked = true;
+          tell();
+        })) : Promise.resolve());
 
   async function send() {
     let atOnce = AT_ONCE;
@@ -149,6 +157,8 @@ export function createOutbox({ fetch, storage }: { fetch: (url: string, init?: R
       await flush();
     },
     saves: () => server === true,
+    /** The first question to the server has ended, one way or the other. */
+    asked: () => asked,
     subscribe(listener: () => void) {
       listeners.add(listener);
       return () => void listeners.delete(listener);

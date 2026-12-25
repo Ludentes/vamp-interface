@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { outbox, useSaves } from "../answers";
+import { outbox, useAsked, useSaves } from "../answers";
 import { SoundsWrong } from "../answers/SoundsWrong";
 import { makeSession, parseQuestions, type Item, type Questions } from "../choose/session";
 import { UI } from "../i18n";
@@ -17,7 +17,9 @@ const ENOUGH_S = 3;
 export function Choose({ lang }: { lang: Lang }) {
   const t = UI[lang];
   const saves = useSaves();
+  const asked = useAsked();
   const list = useJson(saves ? "choose/index.json" : "", parseQuestions);
+  if (!asked) return <p role="status">{t.loadingPage}</p>;
   if (!saves || list.failed) {
     return (
       <>
@@ -169,7 +171,7 @@ function Question({
           <Button variant="outline" className="h-11 min-w-28 self-start rounded-full" onClick={() => (playing ? pause() : play(current))}>
             {playing ? t.pause : t.play}
           </Button>
-          <SoundsWrong lang={lang} place={() => ({ what: `excerpt/${takes[current]}`, second: audio[current].ref.current?.currentTime ?? 0 })} />
+          {heard[current] > 0 && <SoundsWrong lang={lang} place={() => ({ what: `excerpt/${takes[current]}`, second: audio[current].ref.current?.currentTime ?? 0 })} />}
           <p className="prose-line text-muted-foreground">
             {item.kind === "pair" ? t.switchFreely : t.listenGenre} {!enough && (item.kind === "pair" ? t.hearBothFirst : t.hearFirst)}
           </p>
@@ -204,13 +206,24 @@ function useTakes(names: string[]) {
   const [playing, setPlaying] = useState(false);
   const [heard, setHeard] = useState(() => names.map(() => 0));
   const [failed, setFailed] = useState(false);
+  /** The one that should be sounding: the other one's pause is only the switch. */
+  const active = useRef(0);
+  const fail = () => {
+    for (const ref of refs) ref.current?.pause();
+    setPlaying(false);
+    setFailed(true);
+  };
 
   const play = (i: number) => {
     const next = refs[i].current!;
     const old = refs[current].current!;
     if (i !== current) {
+      active.current = i;
       old.pause();
-      next.currentTime = old.currentTime;
+      const at = old.currentTime;
+      next.currentTime = at;
+      // Phones load nothing before the first tap, and may forget the place then.
+      if (next.readyState === 0) next.addEventListener("loadedmetadata", () => (next.currentTime = at), { once: true });
       last.current[i] = old.currentTime;
       setCurrent(i);
     }
@@ -219,7 +232,7 @@ function useTakes(names: string[]) {
       // Another key was pressed before this one could start.
       if ((error as DOMException)?.name === "AbortError") return;
       console.error(error);
-      setFailed(true);
+      fail();
     });
   };
   const pause = () => {
@@ -236,7 +249,10 @@ function useTakes(names: string[]) {
         // A jump back is the loop, a long one a switch: neither was heard.
         if (step > 0 && step < 1.5) setHeard((h) => h.map((s, j) => (j === i ? s + step : s)));
       },
-      onError: () => setFailed(true),
+      onPlay: () => i === active.current && setPlaying(true),
+      // Also a call or a headset key, not only our button.
+      onPause: () => i === active.current && setPlaying(false),
+      onError: fail,
     },
   }));
   return { audio, playing, current, heard, failed, play, pause };

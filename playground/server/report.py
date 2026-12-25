@@ -27,15 +27,19 @@ def table(head: list[str], rows: list) -> list[str]:
 
 def pairs(rows: list, key: dict) -> tuple[list[str], int]:
     """rows: (listener, question, answer, detail) in the order given"""
-    votes, repeats, sides, unknown = defaultdict(lambda: defaultdict(int)), defaultdict(list), {}, 0
+    votes, repeats, unknown = defaultdict(lambda: defaultdict(int)), defaultdict(list), 0
+    # A side is known by its number; its name may have been changed since, and the newest one is shown.
+    labels = defaultdict(dict)
+    for entry in key.values():
+        for question, side in entry.get("sides", {}).items():
+            labels[question][side["side"]] = side["label"]
     before: dict = {}
     for listener, question, answer, detail in rows:
-        names = {stem: key.get(stem, {}).get("sides", {}).get(question) for stem in (detail.get("a"), detail.get("b"))}
+        names = {stem: key.get(stem, {}).get("sides", {}).get(question, {}).get("side") for stem in (detail.get("a"), detail.get("b"))}
         if None in names.values() or len(set(names.values())) != 2 or answer not in (*names, "same"):
             unknown += 1
             continue
-        one, two = sides.setdefault(question, sorted(names.values()))
-        vote = {one: 1, two: -1}.get(names.get(answer), 0)
+        vote = {0: 1, 1: -1}.get(names.get(answer), 0)
         take = (listener, question, *sorted(names))
         if detail.get("repeat"):
             if take in before:
@@ -44,7 +48,8 @@ def pairs(rows: list, key: dict) -> tuple[list[str], int]:
             before[take] = vote
             votes[question][listener] += vote
     out = []
-    for question, (one, two) in sorted(sides.items()):
+    for question in sorted(votes):
+        one, two = labels[question][0], labels[question][1]
         v = votes[question].values()
         a, b = sum(x > 0 for x in v), sum(x < 0 for x in v)
         same = repeats[question]
@@ -72,8 +77,9 @@ def places(rows: list, key: dict) -> list[str]:
     marks = defaultdict(list)
     for listener, what, fault, detail in rows:
         k = key.get(what.removeprefix("excerpt/"))
-        name = f"{k.get('song') or k.get('genre')}, {', '.join(k['sides'].values()) or k.get('guide')} ({what.removeprefix('excerpt/')})" if k else what
-        marks[name, detail.get("version") or "-"].append((float(detail.get("second") or 0), listener, fault))
+        name = f"{k.get('song') or k.get('genre')}, {', '.join(s['label'] for s in k['sides'].values()) or k.get('guide')} ({what.removeprefix('excerpt/')})" if k else what
+        second = detail.get("second")
+        marks[name, str(detail.get("version") or "-")].append((float(second) if isinstance(second, (int, float)) else 0.0, listener, fault))
     out = []
     for (name, version), found in marks.items():
         groups: list[list] = []

@@ -55,7 +55,7 @@ def test_saves_an_answer_once_however_often_it_is_sent(site):
 
 @pytest.mark.parametrize("bad", [b"{", b"[]", {"listener": "x", "lang": "ru", "answers": []}, {"listener": "0" * 32, "lang": "de", "answers": []},
                                  {"listener": "0" * 32, "lang": "ru", "answers": [{"id": "aaaaaaaa1"}]}, {"listener": "0" * 32, "lang": "ru", "answers": [answer(kind="other")]},
-                                 {"listener": "0" * 32, "lang": "ru", "answers": [answer(answer="x" * 2000)]}, {"listener": "0" * 32, "lang": "ru", "answers": [answer(id=5)]},
+                                 {"listener": "0" * 32, "lang": "ru", "answers": [answer(answer="x" * 2000)]}, {"listener": "0" * 32, "lang": "ru", "answers": [answer(id=5)]}, {"listener": "0" * 32, "lang": "ru", "answers": [answer(detail=[1])]},
                                  {"listener": "0" * 32, "lang": "ru", "answers": [answer(answer="x\ud800")]}, {"listener": "0" * 32, "lang": "ru", "answers": [answer(f"aaaaaaaa{i}") for i in range(101)]}])
 def test_refuses_what_is_not_an_answer_and_saves_none_of_it(site, bad):
     assert call(site[0] + "/api/answers", bad)[0] == 400 and rows(site[1]) == []
@@ -69,7 +69,7 @@ def test_refuses_big_bodies_and_other_sites_forms(site):
 
 def test_recordings_can_be_wound_forward(site):
     status, body, head = call(site[0] + "/a.m4a", Range="bytes=10-19")
-    assert (status, body, head["Content-Range"]) == (206, bytes(range(10, 20)), "bytes 10-19/100")
+    assert (status, body, head["Content-Range"]) == (206, bytes(range(10, 20)), "bytes 10-19/100") and head["Content-Type"] == "audio/mp4"
     assert call(site[0] + "/a.m4a", Range="bytes=90-")[1] == bytes(range(90, 100)) and call(site[0] + "/a.m4a", Range="bytes=-5")[1] == bytes(range(95, 100))
     assert call(site[0] + "/a.m4a", Range="bytes=100-")[0] == 416 and call(site[0] + "/a.m4a", Range="bytes=5-2")[0] == 200
     assert call(site[0] + "/a.m4a")[1] == bytes(range(100))

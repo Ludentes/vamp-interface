@@ -11,6 +11,9 @@ const RETRY_MS = 30_000;
 /** True once it is known that this site saves answers. */
 export const useSaves = () => useSyncExternalStore(outbox.subscribe, outbox.saves);
 
+/** Whether that is known yet. */
+export const useAsked = () => useSyncExternalStore(outbox.subscribe, outbox.asked);
+
 /** Once for the whole site: keeps sending what waits while the site is open; true once it is known that this site saves answers. */
 export function useSavesAnswers(): boolean {
   useEffect(() => {

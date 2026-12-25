@@ -41,7 +41,7 @@ def test_the_page_is_not_told_which_side_is_which(setup):
     assert not any(word in page for word in ("plain", "soft", "a_s1", "with chords"))
     index, key = json.loads(page), json.loads((root / "key.json").read_text())
     take = index["pairs"][0]["takes"][0]
-    assert {key[take["x"]]["sides"]["voice"], key[take["y"]]["sides"]["voice"]} == {"plain", "soft"}
+    assert {key[take[x]]["sides"]["voice"]["label"] for x in "xy"} == {"plain", "soft"}
     assert key[index["genres"]["takes"][0]]["genre"] == "funk"
 
 
@@ -61,3 +61,12 @@ def test_excerpts_of_dropped_questions_are_removed(setup):
     questions["pairs"][0]["songs"][0]["seeds"] = [1]
     mc.make(questions, root, root / "out", root / "key.json")
     assert len(list((root / "out").glob("*.m4a"))) == 2
+
+
+def test_the_key_still_knows_a_question_that_is_no_longer_asked(setup):
+    root, questions = setup
+    mc.make(questions, root, root / "out", root / "key.json")
+    shared = json.loads((root / "out/index.json").read_text())["genres"]["takes"][0]
+    mc.make({**questions, "pairs": []}, root, root / "out", root / "key.json")
+    entry = json.loads((root / "key.json").read_text())[shared]
+    assert entry["genre"] == "funk" and entry["sides"]["voice"] == {"side": 0, "label": "plain"}

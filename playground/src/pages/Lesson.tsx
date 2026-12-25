@@ -141,7 +141,9 @@ function LessonBody({
             {whole ? t.backToFocus(firstBar, lastBar) : t.wholeSong}
           </button>
         </div>
-        <SoundsWrong lang={lang} place={() => ({ what: `song/${songId}`, version: state.variantId, second: (state.positionQ * 60) / song.bpm })} />
+        {(state.status === "playing" || state.positionQ > focusFrom) && (
+          <SoundsWrong lang={lang} place={() => ({ what: `song/${songId}`, version: state.variantId, second: (state.positionQ * 60) / song.bpm })} />
+        )}
         <Volumes volume={volume} setVolume={setVolume} lang={lang} />
         <p className="hidden text-xs text-muted-foreground sm:block">{t.keys}</p>
       </div>

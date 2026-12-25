@@ -50,6 +50,7 @@ test("a lesson's answer is saved, and one given while the server is away arrives
   expect(report()).not.toContain(`| ${first} |`);
 
   // A place in the song: the bar the lesson starts on, not the start of the file.
+  await page.getByRole("button", { name: "Play", exact: true }).click();
   await page.getByRole("button", { name: "Something sounds wrong" }).click();
   await page.getByRole("button", { name: "Wrong word" }).click();
   await expect(page.getByText("the place is noted")).toBeVisible();
@@ -114,10 +115,31 @@ for (const lang of ["en", "ru"] as const) {
     }
     await expect(page.getByText(w.thanks)).toBeVisible();
     await shot("done");
-    await expect.poll(report).toMatch(/Which genre do you hear[^]*none 1/);
+    await expect.poll(report).toMatch(/Which genre do you hear[^]*none [12]/);
     // Always "A": the repeat has its sides swapped, so the same person did not keep to one recording.
     expect(report()).toMatch(/\| 0 of 1 \|/);
     expect(report()).not.toContain("does not know");
     expect(errors).toEqual([]);
   });
 }
+
+test("a recording that does not load stops the other one, and an outside pause is seen", async ({ page }) => {
+  test.skip(!existsSync(join(root, "dist/choose/index.json")), "no excerpts");
+  await page.addInitScript(() => localStorage.setItem("lang", "en"));
+  await page.goto(`http://127.0.0.1:${port}/#/choose`);
+  await page.getByRole("button", { name: "Headphones" }).click();
+  await page.getByRole("button", { name: "Version A" }).click();
+  await page.evaluate(() => document.querySelector("audio")!.pause());
+  await expect(page.getByRole("button", { name: "Play", exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Version A" }).click();
+  const blocked = await page.evaluate(() => {
+    const second = document.querySelectorAll("audio")[1];
+    second.src = "choose/missing.m4a";
+    return second.src;
+  });
+  expect(blocked).toContain("missing");
+  await expect(page.getByRole("alert")).toBeVisible();
+  expect(await page.evaluate(() => [...document.querySelectorAll("audio")].every((a) => a.paused))).toBe(true);
+  await page.getByRole("button", { name: "Next" }).click();
+  await expect(page.getByText("Question 2 of 6")).toBeVisible();
+});

@@ -41,6 +41,8 @@ def checked(data) -> list[tuple]:
             raise ValueError("text")
         if any(re.search("[\ud800-\udfff]", x) for x in (a["question"], a["answer"], json.dumps(a.get("detail") or {}, ensure_ascii=False))):
             raise ValueError("broken character")
+        if not isinstance(a.get("detail") or {}, dict):
+            raise ValueError("detail")
         detail = json.dumps(a.get("detail") or {}, ensure_ascii=False)
         if len(detail) > 2000:
             raise ValueError("detail")
@@ -50,6 +52,7 @@ def checked(data) -> list[tuple]:
 
 class Handler(SimpleHTTPRequestHandler):
     db: Path
+    extensions_map = {**SimpleHTTPRequestHandler.extensions_map, ".m4a": "audio/mp4", ".js": "text/javascript"}
     timeout = 60          # a connection that says nothing is let go
 
     def list_directory(self, path):

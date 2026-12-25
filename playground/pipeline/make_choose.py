@@ -70,8 +70,8 @@ def plan(questions: dict) -> tuple[dict, dict, dict]:
         for song in q["songs"]:
             for seed in song["seeds"]:
                 # In the order of the hashes, which says nothing about the sides.
-                x, y = sorted(name(path.format(seed=seed), song["from"], song["to"], sides={q["id"]: side}, song=song["song"], seed=seed)
-                              for path, side in zip(song["takes"], q["sides"], strict=True))
+                x, y = sorted(name(path.format(seed=seed), song["from"], song["to"], sides={q["id"]: {"side": number, "label": side}}, song=song["song"], seed=seed)
+                              for number, (path, side) in enumerate(zip(song["takes"], q["sides"], strict=True)))
                 takes.append({"x": x, "y": y})
         pairs.append({"id": q["id"], "takes": takes})
     g = questions["genres"]
@@ -90,7 +90,10 @@ def make(questions: dict, root: Path, out: Path, key_file: Path) -> int:
         list(pool.map(lambda job: excerpt(root / job[1][0], job[1][1], job[1][2], out / f"{job[0]}.m4a"), jobs.items()))
     # The old key is kept: answers about excerpts that are no longer asked still need it.
     old = json.loads(key_file.read_text(encoding="utf-8")) if key_file.exists() else {}
-    key_file.write_text(json.dumps({**old, **key}, ensure_ascii=False, indent=1), encoding="utf-8")
+    for stem, entry in key.items():
+        before = old.pop(stem, {})          # last in the file, so that the newest labels win
+        old[stem] = {**before, **entry, "sides": {**before.get("sides", {}), **entry["sides"]}}
+    key_file.write_text(json.dumps(old, ensure_ascii=False, indent=1), encoding="utf-8")
     (out / "index.json").write_text(json.dumps(index), encoding="utf-8")
     for file in out.glob("*.m4a"):
         if file.stem not in jobs:
