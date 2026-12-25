@@ -6,7 +6,7 @@ One row per find: what it is, what else it could serve, what stands in the way. 
 
 | Find | What it gives | Could also serve | In the way |
 |---|---|---|---|
-| DEMON (`2026-12-25-demon-analysis.md`) | how to run a music generator live; hands, face or an agent as controls | sound for games, shows, museum halls; any slow generator that must answer at once, pictures too | AGPL: ideas only, no code; nothing measured by us yet |
+| DEMON (`2026-12-25-demon-analysis.md`) | how to run a music generator live; hands, face or an agent as controls | sound for games, shows, museum halls; any slow generator that must answer at once, pictures too | AGPL: ideas only, no code; measured by us as a yardstick only: 0.3 s for recordings of 20 to 66 s |
 | Stockholm dome (`2026-12-25-dome-conductor.md`) | a museum piece that visitors steer with their arms; what failed | any gesture-led exhibit, a museum tour that listens; answer within a beat; practice round | their data and code not checked |
 | Words to music (`2026-12-25-words-to-music-map.md`) | what people mean by "darker", with sources | brief-writing tool for clients, music search by mood, game music, lessons, a listening survey | untested by us; mostly Western listeners |
 | Directions inside a model (`2026-12-25-demon-analysis.md`) | push one quality without changing the text | our face project: the same question as its sliders | works differently in every model |

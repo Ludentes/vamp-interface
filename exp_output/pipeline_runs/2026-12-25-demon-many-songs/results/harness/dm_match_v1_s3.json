@@ -1,0 +1,413 @@
+{
+ "file": "/home/newub/w/vamp-interface/exp_output/pipeline_runs/2026-12-25-demon-many-songs/audio/dm_match_v1_s3.flac",
+ "sha256": "af0cf21d1fe32823b55768288cf04fd46a095b608ff2795e61b62e1b907fc40d",
+ "lang": "ru",
+ "lyrics": "/home/newub/w/vamp-interface/exp_output/pipeline_runs/2026-12-25-jingle/lyrics/umka_jingle_v1.ru.txt",
+ "score": "/home/newub/w/vamp-interface/exp_output/pipeline_runs/2026-12-25-jingle/guides/jingle_v1_d_acc-texture_full_score_sung.mid",
+ "version": "1.5",
+ "inputs": {
+  "audio": "af0cf21d1fe32823b55768288cf04fd46a095b608ff2795e61b62e1b907fc40d",
+  "lang": "ru",
+  "lyrics": "2ee1837bd6e5f623d3659e2b078437d3e290ad771e632e8028c68b8bef4776dc",
+  "score": "b3cf150a1e330c9e3801139b6a6dd38b917a3c2779322c85008253fb34db0a42",
+  "asr": [
+   "gigaam",
+   "whisper"
+  ]
+ },
+ "dims": {
+  "structure": {
+   "duration_s": 20.4,
+   "intro_s": 1.65,
+   "outro_s": 5.8,
+   "longest_vocal_gap_s": 0.85,
+   "vocal_gaps_over_3s": 0,
+   "vocal_gap_time_over_1p5s": 0.0,
+   "vocal_time_s": 11.58,
+   "longest_dead_air_s": 1.5,
+   "leading_silence_s": 0.0,
+   "trailing_silence_s": 5.6,
+   "tail_fade_db": -5.8
+  },
+  "start": {
+   "first_vocal_s": 1.65,
+   "arc_db": [
+    -0.8,
+    -1.1
+   ]
+  },
+  "register": {
+   "voiced_s": 10.77,
+   "f0_p10_midi": 64.06,
+   "f0_median_midi": 68.06,
+   "f0_p90_midi": 70.26,
+   "f0_p95_midi": 70.86,
+   "f0_p10_note": "E4",
+   "f0_median_note": "G#4",
+   "f0_p90_note": "A#4",
+   "f0_p95_note": "B4",
+   "f0_median_hz": 416.8,
+   "share_above_E5": 0.0,
+   "share_above_A5": 0.0
+  },
+  "room": {
+   "decay_ms": 354.2,
+   "tail_db": -13.3,
+   "phrase_ends": 3,
+   "decay_ms_early": 354.2,
+   "decay_ms_late": 324.3,
+   "phrase_ends_late": 2,
+   "tail_db_late": -12.9,
+   "decay_late_minus_early_ms": -29.9,
+   "profile": [
+    [
+     7.43,
+     354.2,
+     -15.47
+    ],
+    [
+     11.46,
+     369.2,
+     -13.33
+    ],
+    [
+     14.33,
+     279.4,
+     -12.47
+    ]
+   ]
+  },
+  "timbre": {
+   "hf_hnr_db": 12.68,
+   "lf_hnr_db": 30.47,
+   "flatness_4_8k": 0.019,
+   "peak_ringing_db": 9.43,
+   "hf_ratio_db": -21.93,
+   "voiced_frames": 927
+  },
+  "artifacts": {
+   "clicks": 1,
+   "clicks_per_min": 2.94,
+   "click_times": [
+    12.799
+   ],
+   "clipped_samples": 3
+  },
+  "intelligibility": {
+   "primary": "gigaam",
+   "word_recall": 0.615,
+   "cer": 0.187,
+   "word_recall_sound": 0.615,
+   "lost_words": [
+    "весь",
+    "музей",
+    "парадом",
+    "умка",
+    "умка"
+   ],
+   "same_sound_words": [],
+   "asr": {
+    "gigaam": {
+     "word_recall": 0.615,
+     "cer": 0.187,
+     "ref_words": 13,
+     "hyp_words": 12,
+     "clips_dropped": 0,
+     "clips_total": 1,
+     "device": null,
+     "hyp": "раз экраны два витрины три сияет вестень кто командует паралетом уко уко",
+     "word_recall_sound": 0.615,
+     "lost_words": [
+      "весь",
+      "музей",
+      "парадом",
+      "умка",
+      "умка"
+     ],
+     "same_sound_words": []
+    },
+    "whisper": {
+     "word_recall": 0.615,
+     "cer": 0.173,
+     "ref_words": 13,
+     "hyp_words": 12,
+     "clips_dropped": 0,
+     "clips_total": 1,
+     "device": "cuda",
+     "hyp": "раз экраны два витрины три сияет веселье кто командует паранотом ура ура",
+     "word_recall_sound": 0.615,
+     "lost_words": [
+      "весь",
+      "музей",
+      "парадом",
+      "умка",
+      "умка"
+     ],
+     "same_sound_words": []
+    }
+   }
+  },
+  "completeness": {
+   "primary": "gigaam",
+   "skipped_lines": 0,
+   "garbled_lines": 1,
+   "repeated_lines": 0,
+   "line_coverage_mean": 0.675,
+   "n_lines": 2,
+   "by_asr": {
+    "gigaam": {
+     "lines": [
+      {
+       "line": 0,
+       "text": "раз экраны два витрины три сияет весь музей",
+       "coverage": 0.75,
+       "status": "ok",
+       "time": [
+        1.4,
+        7.0
+       ]
+      },
+      {
+       "line": 1,
+       "text": "кто командует парадом умка умка",
+       "coverage": 0.6,
+       "status": "garbled",
+       "time": [
+        9.25,
+        11.49
+       ]
+      }
+     ],
+     "n_lines": 2,
+     "skipped_lines": 0,
+     "garbled_lines": 1,
+     "repeated_lines": 0,
+     "repeats": [],
+     "line_coverage_mean": 0.675,
+     "unaligned_hyp_words": 3
+    },
+    "whisper": {
+     "lines": [
+      {
+       "line": 0,
+       "text": "раз экраны два витрины три сияет весь музей",
+       "coverage": 0.75,
+       "status": "ok",
+       "time": [
+        1.4,
+        4.98
+       ]
+      },
+      {
+       "line": 1,
+       "text": "кто командует парадом умка умка",
+       "coverage": 0.6,
+       "status": "garbled",
+       "time": [
+        7.74,
+        10.02
+       ]
+      }
+     ],
+     "n_lines": 2,
+     "skipped_lines": 0,
+     "garbled_lines": 1,
+     "repeated_lines": 0,
+     "repeats": [],
+     "line_coverage_mean": 0.675,
+     "unaligned_hyp_words": 3
+    }
+   }
+  },
+  "melody": {
+   "transpose_st": 0,
+   "global_offset_s": 0.0,
+   "pitch_acc_50c": 0.702,
+   "pitch_acc_50c_transp": 0.702,
+   "chroma_acc_50c": 0.702,
+   "voicing_recall": 0.885,
+   "onset_f1_100ms": 0.839,
+   "notes_right": 0.923,
+   "notes_readable": 0.963,
+   "notes_right_shuffled": 0.217,
+   "dtw_acc_transp": 0.724,
+   "dtw_chance_transp": 0.499,
+   "dtw_excess": 0.225,
+   "dtw_kappa": 0.449,
+   "dtw_off_diagonal_share": 0.075,
+   "score_notes": 27
+  },
+  "aesthetics": {
+   "songeval": {
+    "Coherence": 3.0181,
+    "Musicality": 3.331,
+    "Memorability": 3.0833,
+    "Clarity": 2.8156,
+    "Naturalness": 2.7642,
+    "mean": 3.0024
+   },
+   "audiobox": {
+    "CE": 6.922,
+    "CU": 7.48,
+    "PC": 4.681,
+    "PQ": 7.839
+   }
+  }
+ },
+ "vocal_segments": [
+  [
+   1.65,
+   7.8
+  ],
+  [
+   8.65,
+   11.81
+  ],
+  [
+   12.33,
+   14.6
+  ]
+ ],
+ "gates": {
+  "checks": {
+   "intelligibility_ru": {
+    "dimension": "intelligibility",
+    "metric": "word_recall",
+    "value": 0.615,
+    "rule": ">= 0.55",
+    "tier": "provisional",
+    "pass": true
+   },
+   "no_skipped_line": {
+    "dimension": "completeness",
+    "metric": "skipped_lines",
+    "value": 0,
+    "rule": "<= 0",
+    "tier": "content",
+    "pass": true
+   },
+   "no_repeated_line": {
+    "dimension": "completeness",
+    "metric": "repeated_lines",
+    "value": 0,
+    "rule": "<= 0",
+    "tier": "content",
+    "pass": true
+   },
+   "melody_notes": {
+    "dimension": "melody",
+    "metric": "notes_right",
+    "value": 0.923,
+    "rule": ">= 0.75",
+    "tier": "gate",
+    "pass": true
+   },
+   "melody_notes_readable": {
+    "dimension": "melody",
+    "metric": "notes_readable",
+    "value": 0.963,
+    "rule": ">= 0.75",
+    "tier": "provisional",
+    "pass": true
+   },
+   "vocal_present": {
+    "dimension": "structure",
+    "metric": "vocal_time_s",
+    "value": 11.58,
+    "rule": ">= 5.0",
+    "tier": "gate",
+    "pass": true
+   },
+   "longest_vocal_gap": {
+    "dimension": "structure",
+    "metric": "longest_vocal_gap_s",
+    "value": 0.85,
+    "rule": "<= 8.0",
+    "tier": "gate",
+    "pass": true
+   },
+   "dead_air": {
+    "dimension": "structure",
+    "metric": "longest_dead_air_s",
+    "value": 1.5,
+    "rule": "<= 2.0",
+    "tier": "gate",
+    "pass": true
+   },
+   "trailing_silence": {
+    "dimension": "structure",
+    "metric": "trailing_silence_s",
+    "value": 5.6,
+    "rule": "<= 5.0",
+    "tier": "provisional",
+    "pass": false
+   },
+   "first_vocal": {
+    "dimension": "start",
+    "metric": "first_vocal_s",
+    "value": 1.65,
+    "rule": "<= 15.0",
+    "tier": "gate",
+    "pass": true
+   },
+   "register_p90": {
+    "dimension": "register",
+    "metric": "f0_p90_midi",
+    "value": 70.26,
+    "rule": "<= 76.0",
+    "tier": "provisional",
+    "pass": true
+   },
+   "reverb_decay": {
+    "dimension": "room",
+    "metric": "decay_ms",
+    "value": 354.2,
+    "rule": "<= 400.0",
+    "tier": "gate",
+    "pass": true
+   },
+   "reverb_late": {
+    "dimension": "room",
+    "metric": "decay_ms_late",
+    "value": 324.3,
+    "rule": "<= 400.0",
+    "tier": "gate",
+    "pass": true
+   },
+   "metallic_ringing": {
+    "dimension": "timbre",
+    "metric": "peak_ringing_db",
+    "value": 9.43,
+    "rule": "<= 12.0",
+    "tier": "gate",
+    "pass": true
+   },
+   "metallic_buzz": {
+    "dimension": "timbre",
+    "metric": "hf_hnr_db",
+    "value": 12.68,
+    "rule": "<= 8.0",
+    "tier": "provisional",
+    "pass": false
+   },
+   "clicks": {
+    "dimension": "artifacts",
+    "metric": "clicks",
+    "value": 1,
+    "rule": "<= 3",
+    "tier": "provisional",
+    "pass": true
+   }
+  },
+  "failed": [
+   "trailing_silence",
+   "metallic_buzz"
+  ],
+  "failed_quality": [
+   "trailing_silence",
+   "metallic_buzz"
+  ]
+ },
+ "seconds": 21.9,
+ "label": "dm_match_v1_s3"
+}
